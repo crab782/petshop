@@ -228,6 +228,94 @@
         "navigationBarBackgroundColor": "#1989fa",
         "navigationBarTextStyle": "white"
       }
+    },
+    {
+      "path": "pages/insurance/index",
+      "style": {
+        "navigationBarTitleText": "保险管理",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/insurance/policy-detail",
+      "style": {
+        "navigationBarTitleText": "保单详情",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/insurance/claim-apply",
+      "style": {
+        "navigationBarTitleText": "申请理赔",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/insurance/my-claims",
+      "style": {
+        "navigationBarTitleText": "我的理赔",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/insurance/claim-detail",
+      "style": {
+        "navigationBarTitleText": "理赔详情",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/installment/plans",
+      "style": {
+        "navigationBarTitleText": "分期方案",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/installment/calculator",
+      "style": {
+        "navigationBarTitleText": "分期计算器",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/installment/my-orders",
+      "style": {
+        "navigationBarTitleText": "我的分期订单",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/installment/order-detail",
+      "style": {
+        "navigationBarTitleText": "分期订单详情",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/credit/index",
+      "style": {
+        "navigationBarTitleText": "我的信用",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/credit/detail",
+      "style": {
+        "navigationBarTitleText": "信用评估详情",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
     }
   ],
   "subPackages": [

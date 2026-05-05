@@ -28,12 +28,12 @@ export const theme: ThemeConfig = {
     Input: {
       borderRadius: 6,
       colorBorder: '#d9d9d9',
-      colorBorderHover: '#4096ff',
+      hoverBorderColor: '#4096ff',
     },
     Select: {
       borderRadius: 6,
       colorBorder: '#d9d9d9',
-      colorBorderHover: '#4096ff',
+      hoverBorderColor: '#4096ff',
     },
     Modal: {
       borderRadiusLG: 8,

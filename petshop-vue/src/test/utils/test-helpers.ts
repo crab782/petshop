@@ -1,595 +1,671 @@
-/**
- * ERP 系统联调测试工具文件
- * 包含通用测试工具、Mock 数据和测试辅助函数
- */
-
+import { mount, MountingOptions, VueWrapper, ThisTypedMountingOptions } from '@vue/test-utils'
 import { vi } from 'vitest'
-import request from '@/api/request'
+import { Router, createRouter, createWebHistory } from 'vue-router'
+import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
+import { ElMessage, ElMessageBox, ElLoading } from 'element-plus'
+import type { AxiosRequestConfig, AxiosResponse } from 'axios'
+import axios from 'axios'
 
-// ==================== Mock 数据生成器 ====================
-
-/**
- * 库存 Mock 数据
- */
-export const mockInventoryData = {
-  productList: [
-    {
-      id: 1,
-      productNo: 'P001',
-      name: '宠物狗粮',
-      category: '食品',
-      spec: '5kg',
-      unit: '袋',
-      costPrice: 100,
-      sellingPrice: 150,
-      stock: 500,
-      warningStock: 50,
-      status: 'active'
-    },
-    {
-      id: 2,
-      productNo: 'P002',
-      name: '宠物猫粮',
-      category: '食品',
-      spec: '3kg',
-      unit: '袋',
-      costPrice: 80,
-      sellingPrice: 120,
-      stock: 300,
-      warningStock: 30,
-      status: 'active'
-    },
-    {
-      id: 3,
-      productNo: 'P003',
-      name: '宠物零食',
-      category: '零食',
-      spec: '500g',
-      unit: '包',
-      costPrice: 20,
-      sellingPrice: 35,
-      stock: 20,
-      warningStock: 50,
-      status: 'active'
-    }
-  ],
-  
-  inventoryList: [
-    {
-      id: 1,
-      productId: 1,
-      productName: '宠物狗粮',
-      spec: '5kg',
-      warehouseId: 1,
-      warehouseName: '主仓库',
-      shelfId: 1,
-      shelfName: 'A 区 -01 架',
-      quantity: 500,
-      lockedQuantity: 50,
-      availableQuantity: 450,
-      unit: '袋',
-      costPrice: 100,
-      totalValue: 50000,
-      lastInTime: '2024-01-15 10:00',
-      lastOutTime: '2024-01-16 14:00'
-    },
-    {
-      id: 2,
-      productId: 2,
-      productName: '宠物猫粮',
-      spec: '3kg',
-      warehouseId: 1,
-      warehouseName: '主仓库',
-      shelfId: 2,
-      shelfName: 'A 区 -02 架',
-      quantity: 300,
-      lockedQuantity: 30,
-      availableQuantity: 270,
-      unit: '袋',
-      costPrice: 80,
-      totalValue: 24000,
-      lastInTime: '2024-01-14 09:00',
-      lastOutTime: '2024-01-16 11:00'
-    },
-    {
-      id: 3,
-      productId: 3,
-      productName: '宠物零食',
-      spec: '500g',
-      warehouseId: 2,
-      warehouseName: '分仓库',
-      shelfId: 1,
-      shelfName: 'B 区 -01 架',
-      quantity: 20,
-      lockedQuantity: 0,
-      availableQuantity: 20,
-      unit: '包',
-      costPrice: 20,
-      totalValue: 400,
-      lastInTime: '2024-01-10 08:00',
-      lastOutTime: '2024-01-15 16:00',
-      isWarning: true
-    }
-  ],
-
-  warningList: [
-    {
-      id: 1,
-      productId: 3,
-      productName: '宠物零食',
-      currentStock: 20,
-      warningStock: 50,
-      shortage: 30,
-      lastRestockDate: '2024-01-10',
-      suggestedRestockQuantity: 100
-    }
-  ],
-
-  warehouses: [
-    {
-      id: 1,
-      name: '主仓库',
-      code: 'WH001',
-      address: '北京市朝阳区 XX 路 XX 号',
-      manager: '张三',
-      phone: '13800138000',
-      area: 1000,
-      type: 'main',
-      status: 'active'
-    },
-    {
-      id: 2,
-      name: '分仓库',
-      code: 'WH002',
-      address: '北京市海淀区 XX 路 XX 号',
-      manager: '李四',
-      phone: '13900139000',
-      area: 500,
-      type: 'sub',
-      status: 'active'
-    }
-  ],
-
-  shelves: [
-    {
-      id: 1,
-      warehouseId: 1,
-      code: 'A-01',
-      name: 'A 区 -01 架',
-      zone: 'A',
-      row: 1,
-      column: 1,
-      layer: 5,
-      status: 'active'
-    },
-    {
-      id: 2,
-      warehouseId: 1,
-      code: 'A-02',
-      name: 'A 区 -02 架',
-      zone: 'A',
-      row: 1,
-      column: 2,
-      layer: 5,
-      status: 'active'
-    }
-  ],
-
-  transferRecords: [
-    {
-      id: 1,
-      transferNo: 'TR202401001',
-      fromWarehouseId: 1,
-      fromWarehouseName: '主仓库',
-      toWarehouseId: 2,
-      toWarehouseName: '分仓库',
-      productId: 1,
-      productName: '宠物狗粮',
-      quantity: 100,
-      status: 'completed',
-      applicantId: 1,
-      applicantName: '张三',
-      approverId: 2,
-      approverName: '李四',
-      applyTime: '2024-01-15 09:00',
-      approveTime: '2024-01-15 10:00',
-      completeTime: '2024-01-15 14:00'
-    }
-  ],
-
-  inRecords: [
-    {
-      id: 1,
-      inNo: 'IN202401001',
-      warehouseId: 1,
-      warehouseName: '主仓库',
-      productId: 1,
-      productName: '宠物狗粮',
-      quantity: 200,
-      unit: '袋',
-      costPrice: 100,
-      totalPrice: 20000,
-      sourceType: 'purchase',
-      sourceId: 1,
-      sourceNo: 'PO202401001',
-      supplierId: 1,
-      supplierName: 'XX 供应商',
-      operatorId: 1,
-      operatorName: '张三',
-      operateTime: '2024-01-15 10:00',
-      status: 'completed'
-    }
-  ],
-
-  outRecords: [
-    {
-      id: 1,
-      outNo: 'OUT202401001',
-      warehouseId: 1,
-      warehouseName: '主仓库',
-      productId: 1,
-      productName: '宠物狗粮',
-      quantity: 50,
-      unit: '袋',
-      costPrice: 100,
-      totalPrice: 5000,
-      sourceType: 'sales',
-      sourceId: 1,
-      sourceNo: 'SO202401001',
-      operatorId: 1,
-      operatorName: '张三',
-      operateTime: '2024-01-16 14:00',
-      status: 'completed'
-    }
-  ],
-
-  ledgerRecords: [
-    {
-      id: 1,
-      recordNo: 'LED202401001',
-      productId: 1,
-      productName: '宠物狗粮',
-      warehouseId: 1,
-      warehouseName: '主仓库',
-      beforeQuantity: 450,
-      inQuantity: 200,
-      outQuantity: 50,
-      afterQuantity: 600,
-      businessType: 'in',
-      businessNo: 'IN202401001',
-      operatorId: 1,
-      operatorName: '张三',
-      operateTime: '2024-01-15 10:00',
-      remark: '采购入库'
-    }
-  ]
+export interface MountOptions {
+  router?: boolean
+  store?: boolean
+  i18n?: boolean
+  mockStore?: Record<string, any>
+  mockRouter?: Record<string, any>
+  provide?: Record<string, any>
+  stubs?: Record<string, any>
 }
 
-/**
- * 采购 Mock 数据
- */
-export const mockPurchaseData = {
-  suppliers: [
-    {
-      id: 1,
-      name: 'XX 宠物食品有限公司',
-      type: 'manufacturer',
-      contactPerson: '王经理',
-      phone: '13800138001',
-      email: 'contact@xxpet.com',
-      address: '北京市朝阳区 XX 路 XX 号',
-      level: 'A',
-      status: 'active',
-      rating: 4.8,
-      creditScore: 95,
-      createTime: '2023-01-01 00:00:00',
-      updateTime: '2024-01-15 10:00:00'
-    },
-    {
-      id: 2,
-      name: 'YY 宠物用品经销商',
-      type: 'distributor',
-      contactPerson: '李经理',
-      phone: '13900139002',
-      email: 'contact@yypet.com',
-      level: 'B',
-      status: 'active',
-      rating: 4.5,
-      creditScore: 88,
-      createTime: '2023-06-01 00:00:00',
-      updateTime: '2024-01-14 09:00:00'
-    }
-  ],
+export function createMockRouter(options: {
+  path?: string
+  name?: string
+  params?: Record<string, string>
+  query?: Record<string, string>
+  meta?: Record<string, any>
+  routes?: Array<{ path: string; name?: string; component?: any }>
+} = {}) {
+  const {
+    path = '/',
+    name = 'home',
+    params = {},
+    query = {},
+    meta = {},
+    routes = []
+  } = options
 
-  purchaseOrders: [
-    {
-      id: 1,
-      orderNo: 'PO202401001',
-      supplierId: 1,
-      supplierName: 'XX 宠物食品有限公司',
-      productId: 1,
-      productName: '宠物狗粮',
-      quantity: 200,
-      unitPrice: 100,
-      totalPrice: 20000,
-      status: 'completed',
-      purchaserId: 1,
-      purchaserName: '采购员 A',
-      approverId: 2,
-      approverName: '审核员 B',
-      approveTime: '2024-01-10 10:00',
-      expectedDeliveryDate: '2024-01-15',
-      actualDeliveryDate: '2024-01-14',
-      qualityCheckStatus: 'passed',
-      qualityCheckTime: '2024-01-14 15:00',
-      createTime: '2024-01-09 09:00',
-      updateTime: '2024-01-14 15:00'
-    },
-    {
-      id: 2,
-      orderNo: 'PO202401002',
-      supplierId: 2,
-      supplierName: 'YY 宠物用品经销商',
-      productId: 2,
-      productName: '宠物猫粮',
-      quantity: 150,
-      unitPrice: 80,
-      totalPrice: 12000,
-      status: 'processing',
-      purchaserId: 1,
-      purchaserName: '采购员 A',
-      expectedDeliveryDate: '2024-01-20',
-      createTime: '2024-01-12 10:00',
-      updateTime: '2024-01-13 09:00'
-    },
-    {
-      id: 3,
-      orderNo: 'PO202401003',
-      supplierId: 1,
-      supplierName: 'XX 宠物食品有限公司',
-      productId: 3,
-      productName: '宠物零食',
-      quantity: 300,
-      unitPrice: 20,
-      totalPrice: 6000,
-      status: 'pending',
-      purchaserId: 2,
-      purchaserName: '采购员 B',
-      expectedDeliveryDate: '2024-01-25',
-      createTime: '2024-01-14 11:00',
-      updateTime: '2024-01-14 11:00'
-    }
-  ],
-
-  purchasePlans: [
-    {
-      id: 1,
-      planNo: 'PP202401001',
-      productId: 1,
-      productName: '宠物狗粮',
-      plannedQuantity: 500,
-      purchasedQuantity: 200,
-      remainingQuantity: 300,
-      estimatedAmount: 50000,
-      actualAmount: 20000,
-      planDate: '2024-01-01',
-      status: 'processing',
-      remark: '月度采购计划'
-    }
-  ]
-}
-
-/**
- * 销售 Mock 数据
- */
-export const mockSalesData = {
-  statistics: {
-    totalSales: 150000,
-    totalOrders: 1200,
-    avgOrderValue: 125,
-    totalCustomers: 800,
-    newCustomers: 150,
-    returningCustomers: 650,
-    topProductId: 1,
-    topProductName: '宠物狗粮',
-    period: '2024-01'
-  },
-
-  analysis: {
-    dailySales: [
-      { date: '2024-01-01', sales: 5000, orders: 40 },
-      { date: '2024-01-02', sales: 6000, orders: 48 },
-      { date: '2024-01-03', sales: 5500, orders: 44 }
-    ],
-    categorySales: [
-      { category: '食品', sales: 80000, percentage: 53.3 },
-      { category: '用品', sales: 50000, percentage: 33.3 },
-      { category: '零食', sales: 20000, percentage: 13.4 }
-    ],
-    trendData: {
-      growthRate: 15.5,
-      growth: 8.2
-    }
-  },
-
-  rankings: [
-    {
-      rank: 1,
-      productId: 1,
-      productName: '宠物狗粮',
-      sales: 50000,
-      quantity: 500,
-      revenue: 75000
-    },
-    {
-      rank: 2,
-      productId: 2,
-      productName: '宠物猫粮',
-      sales: 40000,
-      quantity: 400,
-      revenue: 48000
-    },
-    {
-      rank: 3,
-      productId: 3,
-      productName: '宠物零食',
-      sales: 30000,
-      quantity: 1000,
-      revenue: 35000
-    }
-  ],
-
-  discounts: [
-    {
-      id: 1,
-      name: '新年促销',
-      type: 'discount',
-      value: 0.8,
-      startTime: '2024-01-01 00:00',
-      endTime: '2024-01-31 23:59',
-      status: 'active',
-      usedCount: 500,
-      totalCount: 1000
-    }
-  ],
-
-  exceptions: [
-    {
-      id: 1,
-      orderNo: 'SO202401001',
-      type: 'refund',
-      reason: '商品破损',
-      status: 'pending',
-      amount: 200,
-      createTime: '2024-01-15 10:00'
-    }
-  ]
-}
-
-/**
- * 财务 Mock 数据
- */
-export const mockFinanceData = {
-  reconciliation: [
-    {
-      id: 1,
-      reconciliationNo: 'REC202401001',
-      merchantId: 1,
-      merchantName: 'XX 店铺',
-      period: '2024-01',
-      orderAmount: 100000,
-      platformFee: 5000,
-      commission: 3000,
-      penalty: 0,
-      finalAmount: 92000,
-      status: 'pending',
-      createTime: '2024-01-31 23:59'
-    }
-  ],
-
-  costs: [
-    {
-      id: 1,
-      type: 'purchase',
-      description: '采购成本',
-      amount: 50000,
-      date: '2024-01-15',
-      voucherNo: 'VOU202401001'
-    }
-  ],
-
-  profit: {
-    totalRevenue: 150000,
-    totalCost: 80000,
-    grossProfit: 70000,
-    netProfit: 55000,
-    profitMargin: 36.7,
-    period: '2024-01'
-  },
-
-  expenses: [
-    {
-      id: 1,
-      type: 'rent',
-      description: '仓库租金',
-      amount: 10000,
-      date: '2024-01-01',
-      status: 'paid'
-    }
-  ],
-
-  invoices: [
-    {
-      id: 1,
-      invoiceNo: 'INV202401001',
-      type: 'special',
-      amount: 100000,
-      taxRate: 0.13,
-      taxAmount: 13000,
-      status: 'issued',
-      issueDate: '2024-01-15'
-    }
-  ]
-}
-
-// ==================== Mock API 响应 ====================
-
-/**
- * 创建 Mock API 响应
- */
-export function createMockResponse<T>(data: T, success = true, message = 'success') {
   return {
-    code: success ? 200 : 500,
-    message,
-    data,
-    success
+    install: vi.fn(),
+    currentRoute: {
+      value: {
+        path,
+        name,
+        params,
+        query,
+        meta,
+        fullPath: path + (Object.keys(query).length ? `?${new URLSearchParams(query).toString()}` : '')
+      }
+    },
+    push: vi.fn().mockResolvedValue(undefined),
+    replace: vi.fn().mockResolvedValue(undefined),
+    go: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    beforeEach: vi.fn(),
+    afterEach: vi.fn(),
+    onError: vi.fn(),
+    resolve: vi.fn().mockReturnValue({
+      href: path,
+      location: { path, query, params, hash: '' },
+      isExact: true,
+      route: {}
+    }),
+    addRoute: vi.fn(),
+    removeRoute: vi.fn(),
+    hasRoute: vi.fn().mockReturnValue(true),
+    getRoutes: vi.fn().mockReturnValue(routes.map(r => ({ path: r.path, name: r.name }))),
+    isReady: vi.fn().mockResolvedValue(true),
+    onReady: vi.fn().mockResolvedValue(true)
   }
 }
 
-/**
- * 创建分页 Mock 响应
- */
-export function createMockPageResponse<T>(list: T[], total: number, page = 1, pageSize = 10) {
-  return createMockResponse({
-    list,
-    total,
-    page,
-    pageSize
+export function createMockStore(storeName: string, initialState: Record<string, any> = {}) {
+  const state = { ...initialState }
+  const actions: Record<string, any> = {}
+  const getters: Record<string, any> = {}
+
+  function useStore() {
+    return {
+      $id: storeName,
+      $state: state,
+      $patch: vi.fn().mockImplementation((updater: any) => {
+        if (typeof updater === 'function') {
+          Object.assign(state, updater(state))
+        } else {
+          Object.assign(state, updater)
+        }
+      }),
+      $subscribe: vi.fn(),
+      $onAction: vi.fn(),
+      ...Object.keys(actions).reduce((acc, key) => {
+        acc[key] = vi.fn().mockImplementation(actions[key])
+        return acc
+      }, {} as Record<string, any>),
+      ...Object.keys(getters).reduce((acc, key) => {
+        acc[key] = getters[key]
+        return acc
+      }, {} as Record<string, any>)
+    }
+  }
+
+  useStore.$id = storeName
+
+  return useStore
+}
+
+export function createMockAxios(mockResponses: Record<string, any> = {}) {
+  const mock = vi.fn()
+
+  mock.mockImplementation(async (config: AxiosRequestConfig) => {
+    const url = config.url || ''
+    const method = (config.method || 'get').toLowerCase()
+
+    for (const [pattern, response] of Object.entries(mockResponses)) {
+      if (url.includes(pattern)) {
+        const resp: AxiosResponse = {
+          data: response.data || response,
+          status: response.status || 200,
+          statusText: response.statusText || 'OK',
+          headers: response.headers || {},
+          config: config as AxiosRequestConfig
+        }
+        return Promise.resolve(resp)
+      }
+    }
+
+    const defaultResponse: AxiosResponse = {
+      data: null,
+      status: 404,
+      statusText: 'Not Found',
+      headers: {},
+      config: config as AxiosRequestConfig
+    }
+    return Promise.reject(new Error(`No mock for ${method} ${url}`))
+  })
+
+  mock.get = vi.fn().mockImplementation((url: string, config?: AxiosRequestConfig) => {
+    return mock({ ...config, url, method: 'get' })
+  })
+
+  mock.post = vi.fn().mockImplementation((url: string, data?: any, config?: AxiosRequestConfig) => {
+    return mock({ ...config, url, method: 'post', data })
+  })
+
+  mock.put = vi.fn().mockImplementation((url: string, data?: any, config?: AxiosRequestConfig) => {
+    return mock({ ...config, url, method: 'put', data })
+  })
+
+  mock.delete = vi.fn().mockImplementation((url: string, config?: AxiosRequestConfig) => {
+    return mock({ ...config, url, method: 'delete' })
+  })
+
+  mock.patch = vi.fn().mockImplementation((url: string, data?: any, config?: AxiosRequestConfig) => {
+    return mock({ ...config, url, method: 'patch', data })
+  })
+
+  mock.create = vi.fn().mockReturnValue(mock)
+
+  return mock
+}
+
+export async function flushPromises() {
+  return new Promise(resolve => setTimeout(resolve, 0))
+}
+
+export async function waitFor(
+  condition: () => boolean | Promise<boolean>,
+  timeout: number = 5000,
+  interval: number = 50
+): Promise<boolean> {
+  const startTime = Date.now()
+
+  while (Date.now() - startTime < timeout) {
+    const result = await condition()
+    if (result) {
+      return true
+    }
+    await new Promise(resolve => setTimeout(resolve, interval))
+  }
+
+  return false
+}
+
+export function mockAxiosWithDelay(mockResponses: Record<string, any> = {}, delay: number = 100) {
+  const mock = createMockAxios(mockResponses)
+
+  mock.mockImplementation(async (config: AxiosRequestConfig) => {
+    await new Promise(resolve => setTimeout(resolve, delay))
+
+    const url = config.url || ''
+    const method = (config.method || 'get').toLowerCase()
+
+    for (const [pattern, response] of Object.entries(mockResponses)) {
+      if (url.includes(pattern)) {
+        const resp: AxiosResponse = {
+          data: response.data || response,
+          status: response.status || 200,
+          statusText: response.statusText || 'OK',
+          headers: response.headers || {},
+          config: config as AxiosRequestConfig
+        }
+        return Promise.resolve(resp)
+      }
+    }
+
+    return Promise.reject(new Error(`No mock for ${method} ${url}`))
+  })
+
+  return mock
+}
+
+const defaultStore = {
+  user: {
+    token: 'test-token',
+    userInfo: {
+      id: 1,
+      username: 'testuser',
+      email: 'test@example.com',
+      phone: '13800138000'
+    },
+    permissions: ['*:*:*'],
+    isLoggedIn: true
+  },
+  merchant: {
+    token: 'merchant-token',
+    merchantInfo: {
+      id: 1,
+      merchantName: '测试商家',
+      businessLicense: '123456789',
+      contactPhone: '13900139000',
+      address: '北京市朝阳区'
+    },
+    isLoggedIn: true
+  }
+}
+
+const defaultRouter = {
+  currentRoute: {
+    value: {
+      path: '/',
+      name: 'home',
+      meta: {}
+    }
+  },
+  push: vi.fn(),
+  replace: vi.fn(),
+  back: vi.fn(),
+  forward: vi.fn(),
+  go: vi.fn(),
+  addRoute: vi.fn(),
+  removeRoute: vi.fn(),
+  hasRoute: vi.fn().mockReturnValue(true),
+  getRoutes: vi.fn().mockReturnValue([])
+}
+
+export function createTestingStore(customStore?: Record<string, any>) {
+  const pinia = createPinia()
+  const storeData = { ...defaultStore, ...customStore }
+
+  for (const [storeName, storeState] of Object.entries(storeData)) {
+    const store = pinia.state.value[storeName]
+    if (store) {
+      Object.assign(store, storeState)
+    }
+  }
+
+  return pinia
+}
+
+export function createTestingRouter(customRouter?: Record<string, any>) {
+  return {
+    ...defaultRouter,
+    ...customRouter
+  }
+}
+
+export function mockRouter(options: { path?: string; name?: string; meta?: Record<string, any> } = {}) {
+  return createTestingRouter({
+    currentRoute: {
+      value: {
+        path: options.path || '/',
+        name: options.name || 'home',
+        meta: options.meta || {}
+      }
+    }
   })
 }
 
-// ==================== 测试辅助函数 ====================
-
-/**
- * Mock request 模块
- */
-export function mockRequest() {
-  return vi.spyOn(request, 'get').mockImplementation(() => Promise.resolve({ data: {} }))
+export function mockStore(storeName: 'user' | 'merchant', customData?: Record<string, any>) {
+  return {
+    ...defaultStore[storeName],
+    ...customData
+  }
 }
 
-/**
- * 等待异步操作完成
- */
-export async function waitForAsyncOperations(ms = 100) {
+export function mockI18n() {
+  return {
+    t: (key: string) => key,
+    tm: (key: string) => key,
+    d: (value: any, locale?: string) => value,
+    n: (value: any, locale?: string) => value,
+    locale: { value: 'zh-CN' },
+    availableLocales: ['zh-CN', 'en'],
+    fallbackLocale: 'zh-CN'
+  }
+}
+
+export function mockElementPlus() {
+  return {
+    ElMessage: {
+      success: vi.fn(),
+      error: vi.fn(),
+      warning: vi.fn(),
+      info: vi.fn()
+    },
+    ElMessageBox: {
+      confirm: vi.fn().mockResolvedValue('confirm'),
+      alert: vi.fn().mockResolvedValue('alert'),
+      prompt: vi.fn().mockResolvedValue('prompt'),
+      confirm: vi.fn().mockResolvedValue('confirm')
+    },
+    ElLoading: {
+      service: vi.fn().mockReturnValue({
+        close: vi.fn()
+      })
+    }
+  }
+}
+
+export interface GlobalConfig {
+  router?: Router | boolean
+  pinia?: ReturnType<typeof createPinia>
+  i18n?: any
+  provide?: Record<string, any>
+  stubs?: Record<string, any>
+}
+
+export function createWrapper(
+  component: any,
+  options: MountingOptions<any> & { global?: GlobalConfig } = {}
+): VueWrapper<any> {
+  const {
+    router = true,
+    pinia = true,
+    i18n = false,
+    provide = {},
+    stubs = {},
+    ...mountOptions
+  } = options
+
+  const globalConfig: GlobalConfig & { stubs?: Record<string, any> } = {
+    stubs: {
+      'router-link': true,
+      'router-view': true,
+      'el-table': true,
+      'el-table-column': true,
+      'el-pagination': true,
+      'el-form': true,
+      'el-form-item': true,
+      'el-input': true,
+      'el-select': true,
+      'el-option': true,
+      'el-button': true,
+      'el-card': true,
+      'el-dialog': true,
+      'el-tag': true,
+      'el-switch': true,
+      'el-date-picker': true,
+      'el-dropdown': true,
+      'el-dropdown-menu': true,
+      'el-dropdown-item': true,
+      'el-row': true,
+      'el-col': true,
+      'el-space': true,
+      'el-avatar': true,
+      'el-badge': true,
+      'el-tabs': true,
+      'el-tab-pane': true,
+      'el-alert': true,
+      'el-empty': true,
+      'el-spin': true,
+      'el-loading': true,
+      'el-progress': true,
+      'el-slider': true,
+      'el-checkbox': true,
+      'el-checkbox-group': true,
+      'el-radio': true,
+      'el-radio-group': true,
+      'el-textarea': true,
+      'el-upload': true,
+      'el-image': true,
+      'el-divider': true,
+      'el-step': true,
+      'el-link': true,
+      ...stubs
+    },
+    provide: {
+      ...provide
+    },
+    ...(router !== false && {
+      router: typeof router === 'boolean' ? createTestingRouter() : router
+    }),
+    ...(pinia !== false && {
+      pinia: typeof pinia === 'boolean' ? createTestingStore() : pinia
+    }),
+    ...(i18n !== false && {
+      i18n: typeof i18n === 'boolean' ? mockI18n() : i18n
+    })
+  }
+
+  return mount(component, {
+    ...mountOptions,
+    global: globalConfig
+  } as any)
+}
+
+export function createShallowWrapper(
+  component: any,
+  options: MountingOptions<any> & { global?: GlobalConfig } = {}
+): VueWrapper<any> {
+  const { stubs = {}, ...rest } = options
+
+  return createWrapper(component, {
+    ...rest,
+    stubs: {
+      ...stubs
+    }
+  })
+}
+
+export function mountWithSetup(
+  component: any,
+  options: MountingOptions<any> & { global?: GlobalConfig } = {}
+) {
+  const wrapper = createWrapper(component, options)
+
+  const vm = wrapper.vm as any
+
+  return {
+    wrapper,
+    vm,
+    router: options.global?.router,
+    pinia: options.global?.pinia,
+    async flush() {
+      await nextTick()
+      await new Promise(resolve => setTimeout(resolve, 0))
+      return wrapper
+    }
+  }
+}
+
+export function createMockedStore(storeName: string, state: Record<string, any> = {}) {
+  const pinia = createPinia()
+
+  if (storeName === 'user') {
+    pinia.state.value.user = {
+      token: state.token || 'mock-token',
+      userInfo: state.userInfo || {
+        id: 1,
+        username: 'mockuser',
+        email: 'mock@example.com'
+      },
+      permissions: state.permissions || ['*:*:*'],
+      isLoggedIn: state.isLoggedIn !== false
+    }
+  } else if (storeName === 'merchant') {
+    pinia.state.value.merchant = {
+      token: state.token || 'mock-merchant-token',
+      merchantInfo: state.merchantInfo || {
+        id: 1,
+        merchantName: 'Mock Merchant'
+      },
+      isLoggedIn: state.isLoggedIn !== false
+    }
+  } else if (storeName === 'counter') {
+    pinia.state.value.counter = {
+      count: state.count || 0
+    }
+  }
+
+  return pinia
+}
+
+export function createMockedRouter(routes: Array<{ path: string; name?: string; component?: any }> = []) {
+  return createTestingRouter({
+    currentRoute: {
+      value: {
+        path: '/',
+        name: 'home',
+        meta: {}
+      }
+    },
+    addRoute: vi.fn(),
+    removeRoute: vi.fn(),
+    hasRoute: vi.fn().mockReturnValue(true),
+    getRoutes: vi.fn().mockReturnValue(routes.map(r => ({ path: r.path, name: r.name }))),
+    push: vi.fn(),
+    replace: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    go: vi.fn()
+  })
+}
+
+export function createMockedI18n(messages: Record<string, any> = {}) {
+  return {
+    t: (key: string) => messages[key] || key,
+    tm: (key: string) => messages[key] || key,
+    d: (value: any) => value,
+    n: (value: any) => value,
+    locale: { value: 'zh-CN' },
+    availableLocales: ['zh-CN', 'en'],
+    fallbackLocale: 'zh-CN',
+    ...messages
+  }
+}
+
+export function mockHttpClient(responses: Record<string, any> = {}) {
+  const mock = vi.fn()
+
+  for (const [url, response] of Object.entries(responses)) {
+    mock.mockImplementation((requestUrl: string) => {
+      if (requestUrl.includes(url)) {
+        return Promise.resolve(response)
+      }
+      return Promise.reject(new Error(`No mock for ${requestUrl}`))
+    })
+  }
+
+  return mock
+}
+
+export function createFormTester(
+  wrapper: VueWrapper<any>,
+  formRef: string = 'formRef'
+) {
+  const vm = wrapper.vm as any
+
+  return {
+    async fillInput(field: string, value: any) {
+      const input = wrapper.find(`[data-testid="${field}"]`)
+      if (input.exists()) {
+        await input.setValue(value)
+      } else {
+        const el = wrapper.find(`#${field}`)
+        if (el.exists()) {
+          await el.setValue(value)
+        }
+      }
+    },
+
+    async submit() {
+      if (vm && typeof vm[formRef]?.validate === 'function') {
+        return new Promise((resolve, reject) => {
+          vm[formRef].validate((valid: boolean) => {
+            if (valid) {
+              resolve(true)
+            } else {
+              reject(new Error('Form validation failed'))
+            }
+          })
+        })
+      }
+      return false
+    },
+
+    async reset() {
+      if (vm && typeof vm[formRef]?.resetFields === 'function') {
+        vm[formRef].resetFields()
+      }
+    },
+
+    getFieldError(field: string) {
+      if (vm && vm[formRef]?.fields) {
+        const fieldObj = vm[formRef].fields?.find((f: any) => f.prop === field)
+        return fieldObj?.validateMessage
+      }
+      return null
+    }
+  }
+}
+
+export async function waitFor(ms: number = 0) {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
 
-/**
- * 创建测试容器
- */
-export function createTestContainer() {
-  const container = document.createElement('div')
-  container.setAttribute('data-testid', 'test-container')
-  document.body.appendChild(container)
-  return container
+export async function waitForElement(
+  wrapper: VueWrapper<any>,
+  selector: string,
+  timeout: number = 1000
+) {
+  const startTime = Date.now()
+
+  while (Date.now() - startTime < timeout) {
+    const element = wrapper.find(selector)
+    if (element.exists()) {
+      return element
+    }
+    await new Promise(resolve => setTimeout(resolve, 50))
+  }
+
+  throw new Error(`Element ${selector} not found within ${timeout}ms`)
 }
 
-/**
- * 清理测试容器
- */
-export function cleanupTestContainer() {
-  const container = document.querySelector('[data-testid="test-container"]')
-  if (container) {
-    container.remove()
+export function triggerEvent(
+  wrapper: VueWrapper<any>,
+  selector: string,
+  eventName: string,
+  options: any = {}
+) {
+  const element = wrapper.find(selector)
+  if (element.exists()) {
+    return element.trigger(eventName, options)
+  }
+  return Promise.reject(new Error(`Element ${selector} not found`))
+}
+
+export function createPaginationMock(
+  total: number = 100,
+  page: number = 1,
+  pageSize: number = 10
+) {
+  return {
+    total,
+    page,
+    pageSize,
+    pageSizes: [10, 20, 50, 100]
+  }
+}
+
+export function createTableMock<T extends Record<string, any>[]>(
+  data: T,
+  total: number = data.length
+) {
+  return {
+    list: data,
+    total,
+    page: 1,
+    pageSize: 10
+  }
+}
+
+export const testElementPlus = {
+  mockMessage() {
+    vi.mock('element-plus', async () => {
+      const actual = await vi.importActual('element-plus')
+      return {
+        ...actual,
+        ElMessage: {
+          success: vi.fn(),
+          error: vi.fn(),
+          warning: vi.fn(),
+          info: vi.fn()
+        },
+        ElMessageBox: {
+          confirm: vi.fn().mockResolvedValue('confirm'),
+          alert: vi.fn(),
+          prompt: vi.fn()
+        },
+        ElLoading: {
+          service: vi.fn().mockReturnValue({
+            close: vi.fn()
+          })
+        }
+      }
+    })
+  },
+
+  mockAll() {
+    testElementPlus.mockMessage()
   }
 }

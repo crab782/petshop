@@ -16,8 +16,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'happy-dom',
-    include: ['src/**/*.test.ts'],
-    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'src/**/*.spec.ts', 'src/**/*.spec.tsx'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', '**/cypress/**'],
     coverage: {
       reporter: ['text', 'json', 'html'],
       include: ['src/**/*.{vue,ts}'],

@@ -1,11 +1,11 @@
 import React from 'react';
 import { Tag } from 'antd';
-import { PawPrint, Package } from '@ant-design/icons';
+import { SmileOutlined, AppstoreOutlined } from '@ant-design/icons';
 import type { TagProps } from 'antd';
 
 export type ProductType = 'live_pet' | 'pet_supplies';
 
-interface ProductTypeTagProps {
+export interface ProductTypeTagProps {
   type: ProductType;
   className?: string;
   style?: React.CSSProperties;
@@ -18,12 +18,12 @@ const tagConfig: Record<ProductType, {
 }> = {
   live_pet: {
     text: '活体宠物',
-    icon: <PawPrint />,
+    icon: <SmileOutlined />,
     color: '#f59e0b',
   },
   pet_supplies: {
     text: '宠物周边',
-    icon: <Package />,
+    icon: <AppstoreOutlined />,
     color: '#10b981',
   },
 };

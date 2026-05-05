@@ -3,7 +3,7 @@ package handlers
 import (
 	"strconv"
 
-	"petshop-go/internal/api/dto/response"
+	responseDTO "petshop-go/internal/api/dto/response"
 	"petshop-go/internal/service"
 	"petshop-go/pkg/response"
 

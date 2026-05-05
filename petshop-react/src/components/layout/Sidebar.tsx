@@ -14,7 +14,7 @@ import {
   EnvironmentOutlined,
   CommentOutlined,
   UndoOutlined,
-  TicketOutlined,
+  GiftOutlined,
   WalletOutlined,
   TeamOutlined,
   BarChartOutlined,
@@ -57,7 +57,7 @@ const iconMap: Record<string, React.ReactNode> = {
   EnvironmentOutlined: <EnvironmentOutlined />,
   CommentOutlined: <CommentOutlined />,
   UndoOutlined: <UndoOutlined />,
-  TicketOutlined: <TicketOutlined />,
+  TicketOutlined: <GiftOutlined />,
   WalletOutlined: <WalletOutlined />,
   TeamOutlined: <TeamOutlined />,
   BarChartOutlined: <BarChartOutlined />,
@@ -79,15 +79,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   collapsed = false,
   onCollapse,
   mode = 'inline',
-  theme = 'dark',
+  theme: propTheme = 'dark',
   style,
 }) => {
   const [internalCollapsed, setInternalCollapsed] = useState(collapsed)
   const navigate = useNavigate()
   const location = useLocation()
-  const {
-    token: { colorBgContainer, borderRadiusLG },
-  } = theme.useToken()
+  const { token } = theme.useToken()
 
   const handleCollapse = (collapsed: boolean) => {
     setInternalCollapsed(collapsed)
@@ -123,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       collapsed={internalCollapsed}
       onCollapse={handleCollapse}
       trigger={null}
-      theme={theme}
+      theme={propTheme}
       style={{
         overflow: 'auto',
         height: '100vh',
@@ -132,10 +130,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         top: 0,
         bottom: 0,
         zIndex: 1000,
+        backgroundColor: propTheme === 'dark' ? '#001529' : token.colorBgContainer,
         ...style,
-      }}
-      sx={{
-        backgroundColor: theme === 'dark' ? '#001529' : colorBgContainer,
       }}
     >
       <div
@@ -145,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           justifyContent: 'center',
           height: 32,
           margin: '16px 0',
-          color: theme === 'dark' ? '#fff' : '#001529',
+          color: propTheme === 'dark' ? '#fff' : '#001529',
           fontSize: internalCollapsed ? 12 : 18,
           fontWeight: 'bold',
           overflow: 'hidden',
@@ -154,7 +150,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {internalCollapsed ? '宠物' : '宠物服务平台'}
       </div>
       <Menu
-        theme={theme}
+        theme={propTheme}
         mode={mode}
         items={convertMenuItems(menuItems)}
         selectedKeys={getSelectedKeys()}
@@ -177,8 +173,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
           cursor: 'pointer',
-          color: theme === 'dark' ? '#fff' : '#001529',
-          backgroundColor: theme === 'dark' ? '#002140' : '#fafafa',
+          color: propTheme === 'dark' ? '#fff' : '#001529',
+          backgroundColor: propTheme === 'dark' ? '#002140' : '#fafafa',
           transition: 'all 0.3s',
         }}
       >

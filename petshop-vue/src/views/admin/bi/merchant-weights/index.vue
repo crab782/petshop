@@ -1,4 +1,4 @@
-﻿<template>
+﻿﻿<template>
   <div class="merchant-weights">
     <el-card class="header-card">
       <div class="header-content">

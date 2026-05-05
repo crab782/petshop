@@ -1,5 +1,6 @@
 package com.petshop.service.api;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.entity.api.ApiKey;
 import com.petshop.entity.api.ApiPermission;
 
@@ -9,7 +10,7 @@ import java.util.List;
  * API网关服务接口
  * 提供API密钥验证、权限验证、限流、日志记录等功能
  */
-public interface ApiGatewayService {
+public interface ApiGatewayService extends IService<ApiKey> {
 
     /**
      * 验证API密钥

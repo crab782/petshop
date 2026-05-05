@@ -26,7 +26,14 @@ public class MybatisPlusConfig {
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        DbType dbType = datasourceUrl.contains("h2") ? DbType.H2 : DbType.MYSQL;
+        DbType dbType;
+        if (datasourceUrl.contains("postgresql")) {
+            dbType = DbType.POSTGRE_SQL;
+        } else if (datasourceUrl.contains("h2")) {
+            dbType = DbType.H2;
+        } else {
+            dbType = DbType.MYSQL;
+        }
         interceptor.addInnerInterceptor(new PaginationInnerInterceptor(dbType));
         return interceptor;
     }
@@ -55,7 +62,7 @@ public class MybatisPlusConfig {
         GlobalConfig globalConfig = new GlobalConfig();
         GlobalConfig.DbConfig dbConfig = new GlobalConfig.DbConfig();
         
-        if (datasourceUrl.contains("h2")) {
+        if (datasourceUrl.contains("postgresql") || datasourceUrl.contains("h2")) {
             dbConfig.setColumnFormat("\"%s\"");
             dbConfig.setTableFormat("\"%s\"");
         } else {

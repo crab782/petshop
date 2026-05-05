@@ -10,16 +10,16 @@ export type { ImageGalleryProps } from './ImageGallery';
 export { VideoPlayer } from './VideoPlayer';
 export type { VideoPlayerProps } from './VideoPlayer';
 
-export { DocumentPreview } from './DocumentPreview';
+export { default as DocumentPreview } from './DocumentPreview';
 export type { DocumentPreviewProps, DocumentPreviewData } from './DocumentPreview';
 
 export { DeliveryMethodSelector } from './DeliveryMethodSelector';
 export type { DeliveryMethodSelectorProps, ProductType as DeliveryProductType, DeliveryMethod } from './DeliveryMethodSelector';
 
-export { RecommendProductsDialog } from './RecommendProductsDialog';
+export { default as RecommendProductsDialog } from './RecommendProductsDialog';
 export type { RecommendProductsDialogProps, TriggerType } from './RecommendProductsDialog';
 
-export { SkuGenerator } from './SkuGenerator';
+export { default as SkuGenerator } from './SkuGenerator';
 export type {
   SkuGeneratorProps,
   ProductSpec,
