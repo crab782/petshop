@@ -19,6 +19,17 @@ import Store from 'electron-store'
 import * as fs from 'fs'
 import * as path from 'path'
 import * as os from 'os'
+import {
+  saveToken,
+  getToken,
+  removeToken,
+  isTokenValid,
+  updateAccessToken,
+  getAccessToken,
+  getRefreshToken,
+  getTokenExpiry,
+  getUserInfo,
+} from '../utils/auth'
 
 interface WindowState {
   width: number
@@ -545,6 +556,89 @@ function setupAppIPC(): void {
   })
 }
 
+function setupAuthIPC(): void {
+  ipcMain.handle('auth:saveToken', async (_event, tokenData) => {
+    try {
+      saveToken(tokenData)
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('auth:getToken', async () => {
+    try {
+      const token = getToken()
+      return { success: true, data: token }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('auth:removeToken', async () => {
+    try {
+      removeToken()
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('auth:isTokenValid', async () => {
+    try {
+      const isValid = isTokenValid()
+      return { success: true, data: isValid }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('auth:updateAccessToken', async (_event, accessToken, expiresAt) => {
+    try {
+      updateAccessToken(accessToken, expiresAt)
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('auth:getAccessToken', async () => {
+    try {
+      const accessToken = getAccessToken()
+      return { success: true, data: accessToken }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('auth:getRefreshToken', async () => {
+    try {
+      const refreshToken = getRefreshToken()
+      return { success: true, data: refreshToken }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('auth:getTokenExpiry', async () => {
+    try {
+      const expiry = getTokenExpiry()
+      return { success: true, data: expiry }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('auth:getUserInfo', async () => {
+    try {
+      const userInfo = getUserInfo()
+      return { success: true, data: userInfo }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+}
+
 function setupWindowIPC(): void {
   ipcMain.on('window:minimize', () => {
     mainWindow?.minimize()
@@ -763,6 +857,7 @@ app.whenReady().then(() => {
   registerDevToolsShortcuts()
 
   setupAppIPC()
+  setupAuthIPC()
   setupNotificationIPC()
   setupFileSystemIPC()
   setupClipboardIPC()
