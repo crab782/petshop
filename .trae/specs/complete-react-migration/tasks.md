@@ -43,34 +43,34 @@
 ## Phase 2: 商家端 HIS 系统 + 高级功能 (P1 - 第 2-3 周)
 
 ### HIS 医疗系统迁移
-- [ ] Task 2.1: 迁移 HIS 系统页面 (20 个)
-  - [ ] SubTask 2.1.1: 迁移 his/index.vue - HIS 首页
-  - [ ] SubTask 2.1.2: 迁移 his/medical-record/* - 病历管理 (3 个文件)
-  - [ ] SubTask 2.1.3: 迁移 his/examination/* - 检查管理 (3 个文件)
-  - [ ] SubTask 2.1.4: 迁移 his/treatment/* - 治疗管理 (3 个文件)
-  - [ ] SubTask 2.1.5: 迁移 his/medicine/* - 药品管理 (4 个文件)
-  - [ ] SubTask 2.1.6: 迁移 his/hospitalization/* - 住院管理 (3 个文件)
-  - [ ] SubTask 2.1.7: 迁移 his/operating-room/* - 手术室管理 (3 个文件)
+- [x] Task 2.1: 迁移 HIS 系统页面 (20 个) ✅
+  - [x] SubTask 2.1.1: 迁移 his/index.vue - HIS 首页 ✅
+  - [x] SubTask 2.1.2: 迁移 his/medical-record/* - 病历管理 (3 个文件) ✅
+  - [x] SubTask 2.1.3: 迁移 his/examination/* - 检查管理 (3 个文件) ✅
+  - [x] SubTask 2.1.4: 迁移 his/treatment/* - 治疗管理 (3 个文件) ✅
+  - [x] SubTask 2.1.5: 迁移 his/medicine/* - 药品管理 (4 个文件) ✅
+  - [x] SubTask 2.1.6: 迁移 his/hospitalization/* - 住院管理 (3 个文件) ✅
+  - [x] SubTask 2.1.7: 迁移 his/operating-room/* - 手术室管理 (3 个文件) ✅
 
 ### 商家端高级功能
-- [ ] Task 2.2: 迁移商家端高级功能页面 (30 个)
-  - [ ] SubTask 2.2.1: 迁移 auction-manage/* - 拍卖管理
-  - [ ] SubTask 2.2.2: 迁移 finance/merchant-loan/* - 商户贷款 (4 个文件)
-  - [ ] SubTask 2.2.3: 迁移 staff/* - 员工管理 (4 个文件)
-  - [ ] SubTask 2.2.4: 迁移 roles/* - 角色管理 (2 个文件)
-  - [ ] SubTask 2.2.5: 迁移 shop-*/* - 店铺管理 (7 个文件)
-  - [ ] SubTask 2.2.6: 迁移 schedule/* - 排班管理 (2 个文件)
-  - [ ] SubTask 2.2.7: 迁移 queue/index.vue - 排队叫号
-  - [ ] SubTask 2.2.8: 迁移 categories/index.vue - 分类管理
-  - [ ] SubTask 2.2.9: 迁移 settings/* - 设置 (3 个文件)
-  - [ ] SubTask 2.2.10: 迁移 application/* - 入驻申请 (5 个文件)
+- [x] Task 2.2: 迁移商家端高级功能页面 (30 个) ✅
+  - [x] SubTask 2.2.1: 迁移 auction-manage/* - 拍卖管理 ✅
+  - [x] SubTask 2.2.2: 迁移 finance/merchant-loan/* - 商户贷款 (4 个文件) ✅
+  - [x] SubTask 2.2.3: 迁移 staff/* - 员工管理 (4 个文件) ✅
+  - [x] SubTask 2.2.4: 迁移 roles/* - 角色管理 (2 个文件) ✅
+  - [x] SubTask 2.2.5: 迁移 shop-*/* - 店铺管理 (7 个文件) ✅
+  - [x] SubTask 2.2.6: 迁移 schedule/* - 排班管理 (2 个文件) ✅
+  - [x] SubTask 2.2.7: 迁移 queue/index.vue - 排队叫号 ✅
+  - [x] SubTask 2.2.8: 迁移 categories/index.vue - 分类管理 ✅
+  - [x] SubTask 2.2.9: 迁移 settings/* - 设置 (3 个文件) ✅
+  - [x] SubTask 2.2.10: 迁移 application/* - 入驻申请 (5 个文件) ✅
 
 ### 商家端 ERP 扩展
-- [ ] Task 2.3: 迁移 ERP 扩展功能 (20 个)
-  - [ ] SubTask 2.3.1: 迁移 erp/inventory/* - 库存扩展 (4 个文件)
-  - [ ] SubTask 2.3.2: 迁移 erp/purchase/* - 采购扩展 (4 个文件)
-  - [ ] SubTask 2.3.3: 迁移 erp/sales/* - 销售扩展 (4 个文件)
-  - [ ] SubTask 2.3.4: 迁移 erp/warehouse/* - 仓库扩展 (4 个文件)
+- [x] Task 2.3: 迁移 ERP 扩展功能 (20 个) ✅
+  - [x] SubTask 2.3.1: 迁移 erp/inventory/* - 库存扩展 (4 个文件) ✅
+  - [x] SubTask 2.3.2: 迁移 erp/purchase/* - 采购扩展 (4 个文件) ✅
+  - [x] SubTask 2.3.3: 迁移 erp/sales/* - 销售扩展 (5 个文件) ✅
+  - [x] SubTask 2.3.4: 迁移 erp/warehouse/* - 仓库扩展 (4 个文件) ✅
 
 ### 商家端 PMS/CRM/OA扩展
 - [ ] Task 2.4: 迁移 PMS/CRM/OA扩展功能 (25 个)

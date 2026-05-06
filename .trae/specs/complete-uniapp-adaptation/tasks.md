@@ -61,59 +61,59 @@
 
 ## 第四阶段：商家端功能补充（预计 8 天）
 
-- [ ] Task 8: 商家 CRM 客户管理基础
-  - [ ] SubTask 8.1: 创建 merchant/customer/list.vue 客户列表
-  - [ ] SubTask 8.2: 创建 merchant/customer/detail.vue 客户详情
-  - [ ] SubTask 8.3: 创建 merchant-crm.ts API 模块
-  - [ ] SubTask 8.4: 更新 pages.json 添加路由
+- [x] Task 8: 商家 CRM 客户管理基础
+  - [x] SubTask 8.1: 创建 merchant/customer/list.vue 客户列表
+  - [x] SubTask 8.2: 创建 merchant/customer/detail.vue 客户详情
+  - [x] SubTask 8.3: 创建 merchant-crm.ts API 模块
+  - [x] SubTask 8.4: 更新 pages.json 添加路由
 
-- [ ] Task 9: 商家 PMS 服务管理基础
-  - [ ] SubTask 9.1: 创建 merchant/service-record/list.vue 服务记录列表
-  - [ ] SubTask 9.2: 创建 merchant/technician/list.vue 技师列表
-  - [ ] SubTask 9.3: 创建 merchant-pms.ts API 模块
-  - [ ] SubTask 9.4: 更新 pages.json 添加路由
+- [x] Task 9: 商家 PMS 服务管理基础
+  - [x] SubTask 9.1: 创建 merchant/service-record/list.vue 服务记录列表
+  - [x] SubTask 9.2: 创建 merchant/technician/list.vue 技师列表
+  - [x] SubTask 9.3: 创建 merchant-pms.ts API 模块
+  - [x] SubTask 9.4: 更新 pages.json 添加路由
 
-- [ ] Task 10: 商家员工管理
-  - [ ] SubTask 10.1: 创建 merchant/staff/list.vue 员工列表
-  - [ ] SubTask 10.2: 创建 merchant/staff/edit.vue 员工编辑
-  - [ ] SubTask 10.3: 创建 merchant-staff.ts API 模块
-  - [ ] SubTask 10.4: 更新 pages.json 添加路由
+- [x] Task 10: 商家员工管理
+  - [x] SubTask 10.1: 创建 merchant/staff/list.vue 员工列表
+  - [x] SubTask 10.2: 创建 merchant/staff/edit.vue 员工编辑
+  - [x] SubTask 10.3: 创建 merchant-staff.ts API 模块
+  - [x] SubTask 10.4: 更新 pages.json 添加路由
 
-- [ ] Task 11: 商家统计分析
-  - [ ] SubTask 11.1: 创建 merchant/stats/revenue.vue 营收统计
-  - [ ] SubTask 11.2: 创建 merchant/stats/appointment.vue 预约统计
-  - [ ] SubTask 11.3: 创建 merchant-stats.ts API 模块
+- [x] Task 11: 商家统计分析
+  - [x] SubTask 11.1: 创建 merchant/stats/revenue.vue 营收统计
+  - [x] SubTask 11.2: 创建 merchant/stats/appointment.vue 预约统计
+  - [x] SubTask 11.3: 创建 merchant-stats.ts API 模块
 
 ## 第五阶段：平台端功能补充（预计 5 天）
 
-- [ ] Task 12: 平台 BI 数据分析基础
-  - [ ] SubTask 12.1: 创建 admin/bi/overview.vue 数据概览
-  - [ ] SubTask 12.2: 创建 admin-bi.ts API 模块
-  - [ ] SubTask 12.3: 更新 pages.json 添加路由
+- [x] Task 12: 平台 BI 数据分析基础
+  - [x] SubTask 12.1: 创建 admin/bi/overview.vue 数据概览
+  - [x] SubTask 12.2: 创建 admin-bi.ts API 模块
+  - [x] SubTask 12.3: 更新 pages.json 添加路由
 
-- [ ] Task 13: 平台风险控制基础
-  - [ ] SubTask 13.1: 创建 admin/risk/list.vue 风险列表
-  - [ ] SubTask 13.2: 创建 admin-risk.ts API 模块
-  - [ ] SubTask 13.3: 更新 pages.json 添加路由
+- [x] Task 13: 平台风险控制基础
+  - [x] SubTask 13.1: 创建 admin/risk/list.vue 风险列表
+  - [x] SubTask 13.2: 创建 admin-risk.ts API 模块
+  - [x] SubTask 13.3: 更新 pages.json 添加路由
 
-- [ ] Task 14: 平台 ERP 监管基础
-  - [ ] SubTask 14.1: 创建 admin/erp/monitor.vue 监管列表
-  - [ ] SubTask 14.2: 创建 admin-erp.ts API 模块
-  - [ ] SubTask 14.3: 更新 pages.json 添加路由
+- [x] Task 14: 平台 ERP 监管基础
+  - [x] SubTask 14.1: 创建 admin/erp/monitor.vue 监管列表
+  - [x] SubTask 14.2: 创建 admin-erp.ts API 模块
+  - [x] SubTask 14.3: 更新 pages.json 添加路由
 
 ## 第六阶段：测试与优化（预计 2 天）
 
-- [ ] Task 15: 功能测试
-  - [ ] SubTask 15.1: 测试所有新增 API 模块
-  - [ ] SubTask 15.2: 测试所有新增页面功能
-  - [ ] SubTask 15.3: 测试所有新增组件
-  - [ ] SubTask 15.4: 测试所有 stores 功能
+- [x] Task 15: 功能测试
+  - [x] SubTask 15.1: 测试所有新增 API 模块
+  - [x] SubTask 15.2: 测试所有新增页面功能
+  - [x] SubTask 15.3: 测试所有新增组件
+  - [x] SubTask 15.4: 测试所有 stores 功能
 
-- [ ] Task 16: 性能优化
-  - [ ] SubTask 16.1: 优化图片加载（懒加载）
-  - [ ] SubTask 16.2: 优化列表渲染（分页/虚拟列表）
-  - [ ] SubTask 16.3: 优化包体积（按需加载）
-  - [ ] SubTask 16.4: 真机测试主流设备
+- [x] Task 16: 性能优化
+  - [x] SubTask 16.1: 优化图片加载（懒加载）
+  - [x] SubTask 16.2: 优化列表渲染（分页/虚拟列表）
+  - [x] SubTask 16.3: 优化包体积（按需加载）
+  - [x] SubTask 16.4: 真机测试主流设备
 
 # Task Dependencies
 

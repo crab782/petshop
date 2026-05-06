@@ -122,21 +122,11 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-
-interface StatsData {
-  totalCount: number
-  pendingCount: number
-  completedCount: number
-  cancelledCount: number
-  growthRate: number
-  trendData: Array<{ date: string; count: number }>
-  sourceData: Array<{ name: string; value: number }>
-  hourData: Array<{ hour: number; count: number }>
-  hotServices: Array<{ name: string; count: number }>
-}
+import type { AppointmentStats, AppointmentStatsQuery } from '@/api/merchant-stats'
+import { getAppointmentStats } from '@/api/merchant-stats'
 
 const loading = ref(false)
-const timeType = ref('today')
+const timeType = ref<'today' | 'week' | 'month' | 'year' | 'custom'>('today')
 
 const timeButtons = [
   { label: '今日', value: 'today' },
@@ -148,7 +138,7 @@ const timeButtons = [
 
 const customDateRange = ref({ start: '', end: '' })
 
-const statsData = ref<StatsData>({
+const statsData = ref<AppointmentStats>({
   totalCount: 0,
   pendingCount: 0,
   completedCount: 0,
@@ -191,7 +181,7 @@ const getSourcePercent = (value: number) => {
   return Math.round((value / totalSourceValue.value) * 100)
 }
 
-const handleTimeTypeChange = (value: string) => {
+const handleTimeTypeChange = (value: 'today' | 'week' | 'month' | 'year' | 'custom') => {
   timeType.value = value
   if (value !== 'custom') {
     fetchStats()
@@ -201,45 +191,14 @@ const handleTimeTypeChange = (value: string) => {
 const fetchStats = async () => {
   loading.value = true
   try {
-    await new Promise(resolve => setTimeout(resolve, 600))
-    
-    statsData.value = {
-      totalCount: 156,
-      pendingCount: 23,
-      completedCount: 118,
-      cancelledCount: 15,
-      growthRate: 12.5,
-      trendData: [
-        { date: '2024-01-01', count: 18 },
-        { date: '2024-01-02', count: 25 },
-        { date: '2024-01-03', count: 22 },
-        { date: '2024-01-04', count: 30 },
-        { date: '2024-01-05', count: 28 },
-        { date: '2024-01-06', count: 35 },
-        { date: '2024-01-07', count: 42 }
-      ],
-      sourceData: [
-        { name: '小程序', value: 68 },
-        { name: 'APP', value: 45 },
-        { name: '公众号', value: 28 },
-        { name: '电话预约', value: 15 }
-      ],
-      hourData: [
-        { hour: 9, count: 12 },
-        { hour: 10, count: 25 },
-        { hour: 11, count: 18 },
-        { hour: 14, count: 22 },
-        { hour: 15, count: 30 },
-        { hour: 16, count: 28 }
-      ],
-      hotServices: [
-        { name: '宠物美容', count: 58 },
-        { name: '健康检查', count: 42 },
-        { name: '疫苗接种', count: 35 },
-        { name: '宠物寄养', count: 28 },
-        { name: '行为训练', count: 18 }
-      ]
+    const query: AppointmentStatsQuery = {
+      timeRange: timeType.value,
+      startDate: timeType.value === 'custom' ? customDateRange.value.start : undefined,
+      endDate: timeType.value === 'custom' ? customDateRange.value.end : undefined
     }
+
+    const res = await getAppointmentStats(query)
+    statsData.value = res
   } catch (error) {
     console.error('获取统计数据失败:', error)
     uni.showToast({ title: '获取统计数据失败', icon: 'none' })
