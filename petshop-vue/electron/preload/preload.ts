@@ -45,6 +45,27 @@ interface VersionInfo {
   v8: string
 }
 
+interface TokenData {
+  accessToken: string
+  refreshToken?: string
+  expiresAt?: number
+  userId?: string
+  username?: string
+}
+
+interface UserInfo {
+  userId?: string
+  username?: string
+}
+
+interface EnvConfig {
+  VITE_API_BASE_URL: string
+  VITE_APP_TITLE: string
+  VITE_APP_ENV: string
+  VITE_ENABLE_OFFLINE_CACHE: boolean
+  VITE_USE_MOCK: boolean
+}
+
 interface ApiResponse<T = unknown> {
   success: boolean
   data?: T
@@ -55,6 +76,7 @@ const validChannels = {
   invoke: [
     'app:getVersion',
     'app:getSystemInfo',
+    'app:getEnv',
     'dialog:openFile',
     'dialog:saveFile',
     'dialog:selectFolder',
@@ -68,6 +90,15 @@ const validChannels = {
     'clipboard:getImage',
     'clipboard:clear',
     'notification:show',
+    'auth:saveToken',
+    'auth:getToken',
+    'auth:removeToken',
+    'auth:isTokenValid',
+    'auth:updateAccessToken',
+    'auth:getAccessToken',
+    'auth:getRefreshToken',
+    'auth:getTokenExpiry',
+    'auth:getUserInfo',
     'window:minimize',
     'window:maximize',
     'window:close',
@@ -89,6 +120,10 @@ const electronAPI = {
 
   getSystemInfo: async (): Promise<ApiResponse<SystemInfo>> => {
     return await ipcRenderer.invoke('app:getSystemInfo')
+  },
+
+  getEnv: async (): Promise<ApiResponse<EnvConfig>> => {
+    return await ipcRenderer.invoke('app:getEnv')
   },
 
   selectFile: async (options?: OpenFileOptions): Promise<ApiResponse<string[] | null>> => {
@@ -142,6 +177,42 @@ const electronAPI = {
   showNotification: async (title: string, body: string): Promise<ApiResponse<void>> => {
     const options: NotificationOptions = { title, body }
     return await ipcRenderer.invoke('notification:show', options)
+  },
+
+  saveToken: async (tokenData: TokenData): Promise<ApiResponse<void>> => {
+    return await ipcRenderer.invoke('auth:saveToken', tokenData)
+  },
+
+  getToken: async (): Promise<ApiResponse<TokenData | null>> => {
+    return await ipcRenderer.invoke('auth:getToken')
+  },
+
+  removeToken: async (): Promise<ApiResponse<void>> => {
+    return await ipcRenderer.invoke('auth:removeToken')
+  },
+
+  isTokenValid: async (): Promise<ApiResponse<boolean>> => {
+    return await ipcRenderer.invoke('auth:isTokenValid')
+  },
+
+  updateAccessToken: async (accessToken: string, expiresAt?: number): Promise<ApiResponse<void>> => {
+    return await ipcRenderer.invoke('auth:updateAccessToken', accessToken, expiresAt)
+  },
+
+  getAccessToken: async (): Promise<ApiResponse<string | null>> => {
+    return await ipcRenderer.invoke('auth:getAccessToken')
+  },
+
+  getRefreshToken: async (): Promise<ApiResponse<string | null>> => {
+    return await ipcRenderer.invoke('auth:getRefreshToken')
+  },
+
+  getTokenExpiry: async (): Promise<ApiResponse<number | null>> => {
+    return await ipcRenderer.invoke('auth:getTokenExpiry')
+  },
+
+  getUserInfo: async (): Promise<ApiResponse<UserInfo | null>> => {
+    return await ipcRenderer.invoke('auth:getUserInfo')
   },
 
   minimize: (): void => {
@@ -215,4 +286,4 @@ if (process.contextIsolated) {
   (window as unknown as { electronAPI: typeof electronAPI }).electronAPI = electronAPI
 }
 
-export type { FileFilter, OpenFileOptions, SaveFileOptions, SelectFolderOptions, NotificationOptions, SystemInfo, VersionInfo, ApiResponse }
+export type { FileFilter, OpenFileOptions, SaveFileOptions, SelectFolderOptions, NotificationOptions, SystemInfo, VersionInfo, TokenData, UserInfo, EnvConfig, ApiResponse }
