@@ -559,6 +559,38 @@ const router = createRouter({
           meta: { title: '申请进度查询' },
         },
         {
+          path: 'kyc',
+          name: 'merchant-kyc',
+          redirect: '/merchant/kyc/index',
+          meta: { title: 'KYC 实名认证' },
+          children: [
+            {
+              path: 'index',
+              name: 'merchant-kyc-index',
+              component: () => import('../views/merchant/kyc/index.vue'),
+              meta: { title: 'KYC 认证首页' },
+            },
+            {
+              path: 'legal',
+              name: 'merchant-kyc-legal',
+              component: () => import('../views/merchant/kyc/legal.vue'),
+              meta: { title: '法人认证' },
+            },
+            {
+              path: 'operator',
+              name: 'merchant-kyc-operator',
+              component: () => import('../views/merchant/kyc/operator.vue'),
+              meta: { title: '运营管理员认证' },
+            },
+            {
+              path: 'vet',
+              name: 'merchant-kyc-vet',
+              component: () => import('../views/merchant/kyc/vet.vue'),
+              meta: { title: '兽医认证' },
+            },
+          ],
+        },
+        {
           path: 'stats/appointments',
           name: 'stats-appointments',
           component: () => import('../views/merchant/stats-appointments/index.vue'),
@@ -621,30 +653,6 @@ const router = createRouter({
         ...CRMRoutes.children,
         ...OARoutes.children,
         ...PMSRoutes.children,
-        {
-          path: 'qualification',
-          name: 'merchant-qualification',
-          component: () => import('../views/merchant/qualification/index.vue'),
-          meta: { title: '资质管理' },
-        },
-        {
-          path: 'qualification/upload',
-          name: 'merchant-qualification-upload',
-          component: () => import('../views/merchant/qualification/upload.vue'),
-          meta: { title: '上传资质' },
-        },
-        {
-          path: 'qualification/review',
-          name: 'merchant-qualification-review',
-          component: () => import('../views/merchant/qualification/review.vue'),
-          meta: { title: '审核资质' },
-        },
-        {
-          path: 'qualification/detail/:id',
-          name: 'merchant-qualification-detail',
-          component: () => import('../views/merchant/qualification/detail.vue'),
-          meta: { title: '资质详情' },
-        },
         // 商户贷款路由
         {
           path: 'finance/merchant-loan',
@@ -895,6 +903,12 @@ const router = createRouter({
           name: 'review-audit',
           component: () => import('../views/admin/review-audit/index.vue'),
           meta: { title: '评价审核' },
+        },
+        {
+          path: 'kyc/review',
+          name: 'admin-kyc-review',
+          component: () => import('../views/admin/kyc-review.vue'),
+          meta: { title: 'KYC 认证审核' },
         },
         {
           path: 'shop/audit',

@@ -1,7 +1,23 @@
-import { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, shell, globalShortcut } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  Tray,
+  Menu,
+  nativeImage,
+  shell,
+  globalShortcut,
+  Notification,
+  dialog,
+  clipboard,
+  nativeTheme,
+  MenuItemConstructorOptions,
+} from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import Store from 'electron-store'
+import * as fs from 'fs'
+import * as path from 'path'
 
 interface WindowState {
   width: number
@@ -36,6 +52,431 @@ function getWindowIcon(): nativeImage {
     console.error('Failed to load window icon:', error)
     return nativeImage.createEmpty()
   }
+}
+
+function createApplicationMenu(): void {
+  const template: MenuItemConstructorOptions[] = []
+
+  if (process.platform === 'darwin') {
+    template.push({
+      label: app.name,
+      submenu: [
+        { role: 'about' as const, label: '关于宠物服务平台' },
+        { type: 'separator' },
+        { role: 'services' as const },
+        { type: 'separator' },
+        { role: 'hide' as const, label: '隐藏' },
+        { role: 'hideOthers' as const, label: '隐藏其他' },
+        { role: 'unhide' as const, label: '显示所有' },
+        { type: 'separator' },
+        { role: 'quit' as const, label: '退出' },
+      ],
+    })
+  }
+
+  template.push({
+    label: '文件',
+    submenu: [
+      {
+        label: '新建窗口',
+        accelerator: process.platform === 'darwin' ? 'Cmd+N' : 'Ctrl+N',
+        click: (): void => {
+          createWindow()
+        },
+      },
+      { type: 'separator' },
+      {
+        label: '关闭窗口',
+        accelerator: process.platform === 'darwin' ? 'Cmd+W' : 'Ctrl+W',
+        click: (): void => {
+          mainWindow?.close()
+        },
+      },
+      { type: 'separator' },
+      {
+        label: '退出',
+        accelerator: process.platform === 'darwin' ? 'Cmd+Q' : 'Alt+F4',
+        click: (): void => {
+          app.quit()
+        },
+      },
+    ],
+  })
+
+  template.push({
+    label: '编辑',
+    submenu: [
+      { role: 'undo' as const, label: '撤销' },
+      { role: 'redo' as const, label: '重做' },
+      { type: 'separator' },
+      { role: 'cut' as const, label: '剪切' },
+      { role: 'copy' as const, label: '复制' },
+      { role: 'paste' as const, label: '粘贴' },
+      { role: 'selectAll' as const, label: '全选' },
+    ],
+  })
+
+  template.push({
+    label: '视图',
+    submenu: [
+      { role: 'reload' as const, label: '重新加载' },
+      { role: 'forceReload' as const, label: '强制重新加载' },
+      { role: 'toggleDevTools' as const, label: '切换开发工具' },
+      { type: 'separator' },
+      { role: 'resetZoom' as const, label: '实际大小' },
+      { role: 'zoomIn' as const, label: '放大' },
+      { role: 'zoomOut' as const, label: '缩小' },
+      { type: 'separator' },
+      { role: 'togglefullscreen' as const, label: '全屏' },
+    ],
+  })
+
+  template.push({
+    label: '帮助',
+    submenu: [
+      {
+        label: '关于',
+        click: (): void => {
+          dialog.showMessageBox(mainWindow!, {
+            type: 'info',
+            title: '关于宠物服务平台',
+            message: '宠物服务平台',
+            detail: `版本: ${app.getVersion()}\n一个现代化的宠物服务电商平台`,
+            buttons: ['确定'],
+          })
+        },
+      },
+      {
+        label: '文档',
+        click: async (): Promise<void> => {
+          await shell.openExternal('https://github.com/your-repo/petshop')
+        },
+      },
+      { type: 'separator' },
+      {
+        label: '切换开发者工具',
+        accelerator: process.platform === 'darwin' ? 'Alt+Cmd+I' : 'Ctrl+Shift+I',
+        click: (): void => {
+          if (mainWindow) {
+            if (mainWindow.webContents.isDevToolsOpened()) {
+              mainWindow.webContents.closeDevTools()
+            } else {
+              mainWindow.webContents.openDevTools()
+            }
+          }
+        },
+      },
+    ],
+  })
+
+  const menu = Menu.buildFromTemplate(template)
+  Menu.setApplicationMenu(menu)
+}
+
+interface NotificationOptions {
+  title: string
+  body: string
+  icon?: string
+  silent?: boolean
+}
+
+function showNotification(options: NotificationOptions): void {
+  if (!Notification.isSupported()) {
+    console.warn('Notification is not supported on this system')
+    return
+  }
+
+  const notification = new Notification({
+    title: options.title,
+    body: options.body,
+    icon: options.icon ? nativeImage.createFromPath(options.icon) : undefined,
+    silent: options.silent ?? false,
+  })
+
+  notification.on('click', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) {
+        mainWindow.restore()
+      }
+      mainWindow.show()
+      mainWindow.focus()
+    }
+  })
+
+  notification.show()
+}
+
+function setupNotificationIPC(): void {
+  ipcMain.handle('notification:show', async (_event, options: NotificationOptions) => {
+    try {
+      showNotification(options)
+      return { success: true }
+    } catch (error) {
+      console.error('Failed to show notification:', error)
+      return { success: false, error: String(error) }
+    }
+  })
+}
+
+interface FileFilter {
+  name: string
+  extensions: string[]
+}
+
+async function showOpenFileDialog(
+  title: string = '选择文件',
+  filters: FileFilter[] = [{ name: '所有文件', extensions: ['*'] }],
+  multiSelections: boolean = false,
+): Promise<string[] | null> {
+  const result = await dialog.showOpenDialog(mainWindow!, {
+    title,
+    filters,
+    properties: multiSelections ? ['openFile', 'multiSelections'] : ['openFile'],
+  })
+
+  return result.canceled ? null : result.filePaths
+}
+
+async function showSaveFileDialog(
+  title: string = '保存文件',
+  defaultPath: string = '',
+  filters: FileFilter[] = [{ name: '所有文件', extensions: ['*'] }],
+): Promise<string | null> {
+  const result = await dialog.showSaveDialog(mainWindow!, {
+    title,
+    defaultPath,
+    filters,
+  })
+
+  return result.canceled ? null : result.filePath ?? null
+}
+
+async function showSelectFolderDialog(title: string = '选择文件夹'): Promise<string | null> {
+  const result = await dialog.showOpenDialog(mainWindow!, {
+    title,
+    properties: ['openDirectory'],
+  })
+
+  return result.canceled ? null : result.filePaths[0] ?? null
+}
+
+async function readFile(filePath: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    fs.readFile(filePath, 'utf8', (err, data) => {
+      if (err) {
+        reject(err)
+      } else {
+        resolve(data)
+      }
+    })
+  })
+}
+
+async function writeFile(filePath: string, content: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const dir = path.dirname(filePath)
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true })
+    }
+
+    fs.writeFile(filePath, content, 'utf8', (err) => {
+      if (err) {
+        reject(err)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+async function fileExists(filePath: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    fs.access(filePath, fs.constants.F_OK, (err) => {
+      resolve(!err)
+    })
+  })
+}
+
+async function deleteFile(filePath: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    fs.unlink(filePath, (err) => {
+      if (err) {
+        reject(err)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+function setupFileSystemIPC(): void {
+  ipcMain.handle('dialog:openFile', async (_event, options) => {
+    try {
+      const result = await showOpenFileDialog(
+        options?.title,
+        options?.filters,
+        options?.multiSelections,
+      )
+      return { success: true, data: result }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('dialog:saveFile', async (_event, options) => {
+    try {
+      const result = await showSaveFileDialog(options?.title, options?.defaultPath, options?.filters)
+      return { success: true, data: result }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('dialog:selectFolder', async (_event, options) => {
+    try {
+      const result = await showSelectFolderDialog(options?.title)
+      return { success: true, data: result }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('file:read', async (_event, filePath: string) => {
+    try {
+      const content = await readFile(filePath)
+      return { success: true, data: content }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('file:write', async (_event, filePath: string, content: string) => {
+    try {
+      await writeFile(filePath, content)
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('file:exists', async (_event, filePath: string) => {
+    try {
+      const exists = await fileExists(filePath)
+      return { success: true, data: exists }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('file:delete', async (_event, filePath: string) => {
+    try {
+      await deleteFile(filePath)
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+}
+
+function copyTextToClipboard(text: string): boolean {
+  try {
+    clipboard.writeText(text)
+    return true
+  } catch (error) {
+    console.error('Failed to copy text to clipboard:', error)
+    return false
+  }
+}
+
+function getTextFromClipboard(): string {
+  try {
+    return clipboard.readText()
+  } catch (error) {
+    console.error('Failed to get text from clipboard:', error)
+    return ''
+  }
+}
+
+function copyImageToClipboard(imagePath: string): boolean {
+  try {
+    const image = nativeImage.createFromPath(imagePath)
+    if (image.isEmpty()) {
+      console.error('Failed to create image from path:', imagePath)
+      return false
+    }
+    clipboard.writeImage(image)
+    return true
+  } catch (error) {
+    console.error('Failed to copy image to clipboard:', error)
+    return false
+  }
+}
+
+function getImageFromClipboard(): nativeImage {
+  try {
+    return clipboard.readImage()
+  } catch (error) {
+    console.error('Failed to get image from clipboard:', error)
+    return nativeImage.createEmpty()
+  }
+}
+
+function clearClipboard(): boolean {
+  try {
+    clipboard.clear()
+    return true
+  } catch (error) {
+    console.error('Failed to clear clipboard:', error)
+    return false
+  }
+}
+
+function setupClipboardIPC(): void {
+  ipcMain.handle('clipboard:copyText', async (_event, text: string) => {
+    try {
+      const result = copyTextToClipboard(text)
+      return { success: result }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('clipboard:getText', async () => {
+    try {
+      const text = getTextFromClipboard()
+      return { success: true, data: text }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('clipboard:copyImage', async (_event, imagePath: string) => {
+    try {
+      const result = copyImageToClipboard(imagePath)
+      return { success: result }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('clipboard:getImage', async () => {
+    try {
+      const image = getImageFromClipboard()
+      const buffer = image.toPNG()
+      return { success: true, data: buffer.toString('base64') }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('clipboard:clear', async () => {
+    try {
+      const result = clearClipboard()
+      return { success: result }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
 }
 
 function createTray(): void {
@@ -222,9 +663,14 @@ app.whenReady().then(() => {
 
   ipcMain.on('ping', () => console.log('pong'))
 
+  createApplicationMenu()
   createWindow()
   createTray()
   registerDevToolsShortcuts()
+
+  setupNotificationIPC()
+  setupFileSystemIPC()
+  setupClipboardIPC()
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) {
