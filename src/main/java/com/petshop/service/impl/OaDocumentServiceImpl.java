@@ -1,5 +1,15 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.impl.OaDocumentServiceImpl;
+
+
+import com.petshop.dto.DocumentReadDTO;
+import com.petshop.dto.DocumentStatsDTO;
+import com.petshop.dto.OaDocumentDTO;
+import com.petshop.dto.OaDocumentRequest;
+import com.petshop.service.OaDocumentService;
+
+
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;

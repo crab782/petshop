@@ -1,5 +1,17 @@
 package com.petshop.service.impl.risk;
 
+import com.petshop.entity.risk.RiskSensitiveWord;
+import com.petshop.service.impl.risk.SensitiveWordServiceImpl;
+
+
+import com.petshop.dto.BatchOperationRequest;
+import com.petshop.dto.request.SensitiveWordRequest;
+import com.petshop.dto.risk.BatchImportRequest;
+import com.petshop.dto.risk.CreateRequest;
+import com.petshop.dto.risk.UpdateRequest;
+import com.petshop.service.risk.SensitiveWordService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;

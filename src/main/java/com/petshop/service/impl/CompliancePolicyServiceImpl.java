@@ -1,5 +1,13 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.impl.CompliancePolicyServiceImpl;
+
+
+import com.petshop.dto.CompliancePolicyDTO;
+import com.petshop.dto.PolicyConsentDTO;
+import com.petshop.service.CompliancePolicyService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 

@@ -1,5 +1,14 @@
 package com.petshop.service.impl;
 
+import com.petshop.entity.ConversionFunnel;
+import com.petshop.entity.FunnelStep;
+import com.petshop.service.impl.ConversionFunnelServiceImpl;
+
+
+import com.petshop.dto.FunnelStatisticsDTO;
+import com.petshop.service.ConversionFunnelService;
+
+
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

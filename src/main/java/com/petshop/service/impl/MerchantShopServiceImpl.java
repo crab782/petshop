@@ -1,5 +1,11 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.impl.MerchantShopServiceImpl;
+
+
+import com.petshop.service.MerchantShopService;
+import com.petshop.entity.Merchant;
+import com.petshop.entity.ShopQualification;
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;

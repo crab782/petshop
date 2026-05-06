@@ -1,5 +1,13 @@
 package com.petshop.service.impl.pms;
 
+import com.petshop.service.impl.pms.PmsTechnicianSkillServiceImpl;
+
+
+import com.petshop.dto.pms.TechnicianSkillDTO;
+import com.petshop.dto.pms.TechnicianSkillUpdateRequest;
+import com.petshop.service.pms.PmsTechnicianSkillService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 

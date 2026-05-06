@@ -1,5 +1,10 @@
 package com.petshop.service.impl.marketing;
 
+import com.petshop.service.impl.marketing.SeckillActivityServiceImpl;
+
+
+import com.petshop.entity.marketing.SeckillActivity;
+import com.petshop.service.marketing.SeckillActivityService;
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDate;

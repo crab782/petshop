@@ -1,5 +1,16 @@
 package com.petshop.service.impl;
 
+import com.petshop.entity.FlashSale;
+import com.petshop.service.impl.FlashSaleServiceImpl;
+
+
+import com.petshop.dto.FlashOrderDTO;
+import com.petshop.dto.FlashSaleCreateRequest;
+import com.petshop.dto.FlashSaleDTO;
+import com.petshop.dto.FlashSaleParticipateRequest;
+import com.petshop.service.FlashSaleService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;

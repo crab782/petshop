@@ -1,5 +1,16 @@
 package com.petshop.service.impl;
 
+import com.petshop.entity.CrmCoupon;
+import com.petshop.entity.CrmCouponInstance;
+import com.petshop.entity.CrmMarketingCampaign;
+import com.petshop.service.impl.CrmMarketingServiceImpl;
+
+
+import com.petshop.dto.CampaignDTO;
+import com.petshop.dto.CouponDTO;
+import com.petshop.service.CrmMarketingService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDate;

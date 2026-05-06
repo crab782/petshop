@@ -1,5 +1,12 @@
 package com.petshop.service.impl.prediction;
 
+import com.petshop.entity.prediction.PetSupplyDemand;
+import com.petshop.service.impl.prediction.PetSupplyDemandServiceImpl;
+
+
+import com.petshop.service.prediction.PetSupplyDemandService;
+
+
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

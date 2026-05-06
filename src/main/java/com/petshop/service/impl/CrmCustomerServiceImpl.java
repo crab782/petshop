@@ -1,5 +1,17 @@
 package com.petshop.service.impl;
 
+import com.petshop.entity.CrmCustomerFollowup;
+import com.petshop.entity.CrmCustomerTag;
+import com.petshop.service.impl.CrmCustomerServiceImpl;
+
+
+import com.petshop.dto.CustomerDTO;
+import com.petshop.dto.CustomerPortraitDTO;
+import com.petshop.dto.CustomerStatsDTO;
+import com.petshop.service.CrmCustomerService;
+import com.petshop.entity.CrmCustomer;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDate;

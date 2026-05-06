@@ -1,5 +1,15 @@
 package com.petshop.service.impl.analytics;
 
+import com.petshop.service.analytics.impl.AnalyticsStatisticsServiceImpl;
+
+
+import com.petshop.dto.DashboardStatsDTO;
+import com.petshop.dto.analytics.BusinessStatsDTO;
+import com.petshop.dto.analytics.ServiceAnalysisDTO;
+import com.petshop.dto.analytics.UserAnalysisDTO;
+import com.petshop.service.analytics.AnalyticsStatisticsService;
+
+
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 

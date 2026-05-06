@@ -1,5 +1,18 @@
 package com.petshop.service.impl.his;
 
+import com.petshop.entity.his.HisDisinfectionRecord;
+import com.petshop.entity.his.HisSurgeryAppointment;
+import com.petshop.entity.his.HisSurgeryInstrument;
+import com.petshop.entity.his.HisSurgeryRecord;
+import com.petshop.entity.his.HisSurgeryRoom;
+import com.petshop.mapper.his.HisDisinfectionRecordMapper;
+import com.petshop.mapper.his.HisSurgeryAppointmentMapper;
+import com.petshop.mapper.his.HisSurgeryInstrumentMapper;
+import com.petshop.mapper.his.HisSurgeryRecordMapper;
+import com.petshop.mapper.his.HisSurgeryRoomMapper;
+import com.petshop.service.impl.his.HisSurgeryServiceImpl;
+
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ApiResponse;

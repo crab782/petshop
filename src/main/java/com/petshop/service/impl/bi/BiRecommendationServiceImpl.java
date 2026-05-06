@@ -1,5 +1,12 @@
 package com.petshop.service.impl.bi;
 
+import com.petshop.entity.bi.BiRecommendation;
+import com.petshop.service.bi.impl.BiRecommendationServiceImpl;
+
+
+import com.petshop.service.bi.BiRecommendationService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;

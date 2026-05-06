@@ -1,5 +1,12 @@
 package com.petshop.service.impl.analytics;
 
+import com.petshop.entity.analytics.AnalyticsEvent;
+import com.petshop.service.analytics.impl.AnalyticsEventServiceImpl;
+
+
+import com.petshop.service.analytics.AnalyticsEventService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDate;

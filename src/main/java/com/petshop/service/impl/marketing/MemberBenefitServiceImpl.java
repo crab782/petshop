@@ -1,5 +1,12 @@
 package com.petshop.service.impl.marketing;
 
+import com.petshop.entity.marketing.MemberBenefit;
+import com.petshop.service.impl.marketing.MemberBenefitServiceImpl;
+
+
+import com.petshop.service.marketing.MemberBenefitService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 

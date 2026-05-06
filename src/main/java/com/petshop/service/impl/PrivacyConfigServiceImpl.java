@@ -1,5 +1,13 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.impl.PrivacyConfigServiceImpl;
+
+
+import com.petshop.dto.ConsentDTO;
+import com.petshop.dto.PrivacyConfigDTO;
+import com.petshop.service.PrivacyConfigService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 

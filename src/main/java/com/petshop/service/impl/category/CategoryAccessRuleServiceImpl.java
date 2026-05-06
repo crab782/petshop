@@ -1,5 +1,17 @@
 package com.petshop.service.impl.category;
 
+import com.petshop.service.impl.category.CategoryAccessRuleServiceImpl;
+
+
+import com.petshop.dto.category.CategoryAccessRuleCreateRequest;
+import com.petshop.dto.category.CategoryAccessRuleDTO;
+import com.petshop.dto.category.CategoryAccessRuleUpdateRequest;
+import com.petshop.dto.category.MerchantQualificationStatusDTO;
+import com.petshop.dto.category.QualificationValidationRequest;
+import com.petshop.dto.category.QualificationValidationResult;
+import com.petshop.service.category.CategoryAccessRuleService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;

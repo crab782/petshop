@@ -1,5 +1,14 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.impl.KnowledgeBaseServiceImpl;
+
+
+import com.petshop.dto.KnowledgeBaseDTO;
+import com.petshop.dto.KnowledgeBaseRequest;
+import com.petshop.dto.KnowledgeBaseSearchRequest;
+import com.petshop.service.KnowledgeBaseService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 

@@ -1,5 +1,12 @@
 package com.petshop.service.impl.promotion;
 
+import com.petshop.service.impl.promotion.PromotionFlashSaleServiceImpl;
+
+
+import com.petshop.dto.promotion.PromotionFlashSaleDTO;
+import com.petshop.service.promotion.PromotionFlashSaleService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;

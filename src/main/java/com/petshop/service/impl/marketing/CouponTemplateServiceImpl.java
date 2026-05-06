@@ -1,5 +1,12 @@
 package com.petshop.service.impl.marketing;
 
+import com.petshop.entity.marketing.CouponTemplate;
+import com.petshop.service.impl.marketing.CouponTemplateServiceImpl;
+
+
+import com.petshop.service.marketing.CouponTemplateService;
+
+
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

@@ -1,5 +1,11 @@
 package com.petshop.service.impl.erp.inventory;
 
+import com.petshop.service.impl.erp.inventory.InventoryLockServiceImpl;
+
+
+import com.petshop.service.erp.inventory.InventoryLockService;
+
+
 import org.springframework.stereotype.Service;
 import com.petshop.dto.ApiResponse;
 import java.util.List;

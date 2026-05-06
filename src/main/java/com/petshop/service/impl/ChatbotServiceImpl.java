@@ -1,5 +1,14 @@
 package com.petshop.service.impl;
 
+import com.petshop.entity.ChatbotLog;
+import com.petshop.service.impl.ChatbotServiceImpl;
+
+
+import com.petshop.dto.ChatbotRequest;
+import com.petshop.dto.ChatbotResponse;
+import com.petshop.service.ChatbotService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 

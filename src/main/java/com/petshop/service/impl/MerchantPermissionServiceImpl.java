@@ -1,5 +1,12 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.impl.MerchantPermissionServiceImpl;
+
+
+import com.petshop.service.MerchantPermissionService;
+import com.petshop.entity.MerchantPermission;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 

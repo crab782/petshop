@@ -1,5 +1,13 @@
 package com.petshop.service.impl.cs;
 
+import com.petshop.entity.cs.ChatbotConversation;
+import com.petshop.entity.cs.ChatbotKnowledge;
+import com.petshop.service.impl.ChatbotServiceImpl;
+
+
+import com.petshop.service.ChatbotService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;

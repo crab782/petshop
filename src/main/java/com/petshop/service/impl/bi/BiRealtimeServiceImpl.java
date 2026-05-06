@@ -1,5 +1,12 @@
 package com.petshop.service.impl.bi;
 
+import com.petshop.service.bi.impl.BiRealtimeServiceImpl;
+
+
+import com.petshop.dto.bi.RealtimeMetricsDTO;
+import com.petshop.service.bi.BiRealtimeService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;

@@ -1,5 +1,26 @@
 package com.petshop.service.impl.his;
 
+import com.petshop.dto.his.HisMedicalRecordPrintData;
+import com.petshop.entity.his.HisMedicalRecord;
+import com.petshop.entity.his.HisMedicalRecordAttachment;
+import com.petshop.entity.his.HisMedicalRecordDetail;
+import com.petshop.entity.his.HisMedicalRecordPermission;
+import com.petshop.mapper.his.HisMedicalRecordAttachmentMapper;
+import com.petshop.mapper.his.HisMedicalRecordDetailMapper;
+import com.petshop.mapper.his.HisMedicalRecordMapper;
+import com.petshop.mapper.his.HisMedicalRecordPermissionMapper;
+import com.petshop.service.impl.his.HisMedicalRecordServiceImpl;
+
+
+import com.petshop.dto.his.HisMedicalRecordAttachmentRequest;
+import com.petshop.dto.his.HisMedicalRecordCreateRequest;
+import com.petshop.dto.his.HisMedicalRecordPermissionRequest;
+import com.petshop.dto.his.HisMedicalRecordPrintRequest;
+import com.petshop.dto.his.HisMedicalRecordSearchRequest;
+import com.petshop.dto.his.HisMedicalRecordSyncRequest;
+import com.petshop.dto.his.HisMedicalRecordUpdateRequest;
+
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.his.*;

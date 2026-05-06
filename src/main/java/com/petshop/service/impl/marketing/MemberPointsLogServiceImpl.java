@@ -1,5 +1,12 @@
 package com.petshop.service.impl.marketing;
 
+import com.petshop.entity.marketing.MemberPointsLog;
+import com.petshop.service.impl.marketing.MemberPointsLogServiceImpl;
+
+
+import com.petshop.service.marketing.MemberPointsLogService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;

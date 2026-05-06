@@ -1,5 +1,15 @@
 package com.petshop.service.impl.bi;
 
+import com.petshop.entity.BiReport;
+import com.petshop.entity.BiReportTemplate;
+import com.petshop.service.bi.impl.BiReportServiceImpl;
+
+
+import com.petshop.dto.BiReportDTO;
+import com.petshop.dto.ReportShareConfig;
+import com.petshop.service.bi.BiReportService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;

@@ -1,5 +1,8 @@
 package com.petshop.service.impl.prediction;
 
+import com.petshop.service.impl.prediction.MedicalResourceServiceImpl;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.response.ApiResponse;

@@ -1,5 +1,11 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.analytics.impl.RecommendationServiceImpl;
+
+
+import com.petshop.dto.RecommendationRequest;
+import com.petshop.dto.RecommendationResult;
+import com.petshop.service.RecommendationService;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;

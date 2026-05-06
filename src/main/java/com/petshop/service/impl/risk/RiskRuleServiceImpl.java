@@ -1,5 +1,16 @@
 package com.petshop.service.impl.risk;
 
+import com.petshop.entity.risk.RiskRule;
+import com.petshop.service.impl.risk.RiskRuleServiceImpl;
+
+
+import com.petshop.dto.risk.RiskAssessmentResult;
+import com.petshop.dto.risk.RuleExecutionResult;
+import com.petshop.dto.risk.RuleStatisticsDTO;
+import com.petshop.dto.risk.RuleTestResult;
+import com.petshop.service.risk.RiskRuleService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDate;
@@ -76,7 +87,7 @@ public class RiskRuleServiceImpl implements RiskRuleService {
     }
 
     @Override
-    public com.petshop.dto.risk.RuleTestResult testRule(Integer ruleId, List<Map<String, Object>> testData arg1) {
+    public com.petshop.dto.risk.RuleTestResult testRule(Integer ruleId, List<Map<String, Object>> testData) {
         return null;
     }
 

@@ -1,5 +1,12 @@
 package com.petshop.service.impl;
 
+import com.petshop.entity.ShopQualification;
+import com.petshop.service.impl.ShopQualificationServiceImpl;
+
+
+import com.petshop.service.ShopQualificationService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 

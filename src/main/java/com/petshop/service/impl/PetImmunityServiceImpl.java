@@ -1,5 +1,12 @@
 package com.petshop.service.impl;
 
+import com.petshop.entity.PetImmunity;
+import com.petshop.service.impl.PetImmunityServiceImpl;
+
+
+import com.petshop.service.PetImmunityService;
+
+
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDate;

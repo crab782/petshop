@@ -1,5 +1,30 @@
 package com.petshop.service.impl.his;
 
+import com.petshop.entity.his.HisConsultationRecord;
+import com.petshop.entity.his.HisPrescription;
+import com.petshop.entity.his.HisPrescriptionItem;
+import com.petshop.entity.his.HisTreatmentFee;
+import com.petshop.entity.his.HisTreatmentPlan;
+import com.petshop.entity.his.HisTreatmentRecord;
+import com.petshop.mapper.his.HisConsultationRecordMapper;
+import com.petshop.mapper.his.HisDiagnosisResultMapper;
+import com.petshop.mapper.his.HisPrescriptionItemMapper;
+import com.petshop.mapper.his.HisPrescriptionMapper;
+import com.petshop.mapper.his.HisTreatmentFeeMapper;
+import com.petshop.mapper.his.HisTreatmentPlanMapper;
+import com.petshop.mapper.his.HisTreatmentRecordMapper;
+import com.petshop.service.impl.his.HisTreatmentServiceImpl;
+
+
+import com.petshop.dto.his.HisTreatmentFeeCalculateRequest;
+import com.petshop.dto.his.HisTreatmentFeeCalculateResponse;
+import com.petshop.dto.his.HisTreatmentPlanRequest;
+import com.petshop.dto.his.HisTreatmentPlanResponse;
+import com.petshop.dto.his.HisTreatmentRecordDTO;
+import com.petshop.dto.his.HisTreatmentRecordStatusUpdateRequest;
+import com.petshop.entity.his.HisDiagnosisResult;
+
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.petshop.dto.his.*;
 import com.petshop.entity.his.*;

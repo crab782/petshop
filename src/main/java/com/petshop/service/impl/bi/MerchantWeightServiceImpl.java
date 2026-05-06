@@ -1,5 +1,12 @@
 package com.petshop.service.impl.bi;
 
+import com.petshop.entity.bi.MerchantWeight;
+import com.petshop.service.bi.impl.MerchantWeightServiceImpl;
+
+
+import com.petshop.service.bi.MerchantWeightService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 

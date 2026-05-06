@@ -1,5 +1,15 @@
 package com.petshop.service.impl;
 
+import com.petshop.entity.Ticket;
+import com.petshop.service.impl.TicketServiceImpl;
+
+
+import com.petshop.dto.TicketAssignRequest;
+import com.petshop.dto.TicketCreateRequest;
+import com.petshop.dto.TicketUpdateRequest;
+import com.petshop.service.TicketService;
+
+
 import org.springframework.stereotype.Service;
 import java.util.List;
 
