@@ -395,9 +395,8 @@ const FinancialManagement: React.FC = () => {
               title="待结算"
               value={financialStats.pendingSettlement}
               precision={2}
-              prefix="¥"
-              valueStyle={{ color: '#1890ff' }}
               prefix={<DollarOutlined />}
+              valueStyle={{ color: '#1890ff' }}
             />
           </Card>
         </Col>

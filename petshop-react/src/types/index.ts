@@ -1,6 +1,7 @@
 export interface User {
   id?: number
   username: string
+  nickname: string
   email?: string
   phone?: string
   avatar?: string
@@ -33,6 +34,8 @@ export interface Merchant {
   id?: number
   userId: number
   name: string
+  shopName: string
+  logo: string
   description?: string
   address?: string
   phone?: string
@@ -46,6 +49,7 @@ export interface Merchant {
 export interface Admin {
   id?: number
   username: string
+  name: string
   email?: string
   phone?: string
   avatar?: string

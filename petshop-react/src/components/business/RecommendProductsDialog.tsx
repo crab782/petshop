@@ -177,7 +177,6 @@ const RecommendProductsDialog: React.FC<RecommendProductsDialogProps> = ({
       width={900}
       footer={null}
       onCancel={handleClose}
-      closeOnIconClick={false}
     >
       <Divider style={{ margin: '16px 0' }} />
 

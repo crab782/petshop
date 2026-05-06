@@ -5,8 +5,6 @@ import com.petshop.entity.crm.CrmCustomerServiceTicket;
 import com.petshop.service.crm.CrmCustomerServiceTicketService;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,12 +18,12 @@ public class CrmCustomerServiceTicketServiceImpl implements CrmCustomerServiceTi
 
     @Override
     public Page<CrmCustomerServiceTicket> getTickets(Integer page, Integer size, String status, String priority, String keyword) {
-        return new Page<>(page == null ? 1 : page, size == null ? 10 : size);
+        return new Page<>();
     }
 
     @Override
     public CrmCustomerServiceTicket createTicket(CrmCustomerServiceTicket ticket) {
-        return ticket;
+        return null;
     }
 
     @Override
@@ -53,17 +51,17 @@ public class CrmCustomerServiceTicketServiceImpl implements CrmCustomerServiceTi
 
     @Override
     public Map<String, Object> getTicketStatistics() {
-        return new HashMap<>();
+        return Map.of();
     }
 
     @Override
     public List<CrmCustomerServiceTicket> getUnassignedTickets() {
-        return new ArrayList<>();
+        return List.of();
     }
 
     @Override
     public List<CrmCustomerServiceTicket> getAgentTickets(Integer agentId, String status) {
-        return new ArrayList<>();
+        return List.of();
     }
 
     @Override

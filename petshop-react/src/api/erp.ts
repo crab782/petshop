@@ -52,7 +52,7 @@ export interface Invoice {
   paidDate?: string
   remark?: string
   createTime: string
-  updateTime: string
+  updateTime?: string
 }
 
 export interface Expense {
@@ -71,7 +71,7 @@ export interface Expense {
   paidTime?: string
   attachments?: string[]
   createTime: string
-  updateTime: string
+  updateTime?: string
 }
 
 export interface CostRecord {
@@ -135,19 +135,20 @@ export interface InRecord {
   id: number
   inNo: string
   type: 'purchase' | 'return' | 'transfer' | 'other'
-  warehouseId: number
+  warehouseId?: number
   warehouseName: string
   supplierId?: number
   supplierName?: string
+  customerName?: string
   totalQuantity: number
   totalAmount: number
-  operatorId: number
+  operatorId?: number
   operatorName: string
   status: 'pending' | 'completed' | 'cancelled'
   remark?: string
   items: InRecordItem[]
   createTime: string
-  updateTime: string
+  updateTime?: string
 }
 
 export interface InRecordItem {
@@ -167,19 +168,19 @@ export interface OutRecord {
   id: number
   outNo: string
   type: 'sales' | 'transfer' | 'damage' | 'other'
-  warehouseId: number
+  warehouseId?: number
   warehouseName: string
   customerId?: number
   customerName?: string
   totalQuantity: number
   totalAmount: number
-  operatorId: number
+  operatorId?: number
   operatorName: string
   status: 'pending' | 'completed' | 'cancelled'
   remark?: string
   items: OutRecordItem[]
   createTime: string
-  updateTime: string
+  updateTime?: string
 }
 
 export interface OutRecordItem {
@@ -196,34 +197,34 @@ export interface OutRecordItem {
 export interface InventoryCheck {
   id: number
   checkNo: string
-  warehouseId: number
+  warehouseId?: number
   warehouseName: string
   checkDate: string
   status: 'pending' | 'checking' | 'completed' | 'cancelled'
   totalItems: number
   diffItems: number
-  operatorId: number
+  operatorId?: number
   operatorName: string
   remark?: string
   createTime: string
-  updateTime: string
+  updateTime?: string
 }
 
 export interface TransferRecord {
   id: number
   transferNo: string
-  fromWarehouseId: number
+  fromWarehouseId?: number
   fromWarehouseName: string
-  toWarehouseId: number
+  toWarehouseId?: number
   toWarehouseName: string
   status: 'pending' | 'in_transit' | 'completed' | 'cancelled'
   totalQuantity: number
-  operatorId: number
+  operatorId?: number
   operatorName: string
   remark?: string
   items: TransferItem[]
   createTime: string
-  updateTime: string
+  updateTime?: string
 }
 
 export interface TransferItem {
@@ -237,9 +238,9 @@ export interface TransferItem {
 export interface PurchaseOrder {
   id: number
   orderNo: string
-  supplierId: number
+  supplierId?: number
   supplierName: string
-  warehouseId: number
+  warehouseId?: number
   warehouseName: string
   totalQuantity: number
   totalAmount: number
@@ -250,7 +251,7 @@ export interface PurchaseOrder {
   remark?: string
   items: PurchaseOrderItem[]
   createTime: string
-  updateTime: string
+  updateTime?: string
 }
 
 export interface PurchaseOrderItem {
@@ -276,7 +277,7 @@ export interface Supplier {
   status: 'active' | 'inactive'
   remark?: string
   createTime: string
-  updateTime: string
+  updateTime?: string
 }
 
 export interface PurchasePlan {
@@ -291,7 +292,7 @@ export interface PurchasePlan {
   remark?: string
   items: PurchasePlanItem[]
   createTime: string
-  updateTime: string
+  updateTime?: string
 }
 
 export interface PurchasePlanItem {

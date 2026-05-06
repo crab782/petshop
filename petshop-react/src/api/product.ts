@@ -37,42 +37,26 @@ export interface ProductListResponse {
   pageSize: number
 }
 
-export const getProducts = (params?: { name?: string; categoryId?: string; page?: number; pageSize?: number }) => {
-  return api.get<Product[]>('/api/products', { params })
-}
-
-export const getProductById = (id: number) => {
-  return api.get<Product>(`/api/products/${id}`)
-}
-
-export const searchProducts = (keyword: string) => {
-  return api.get<Product[]>('/api/products/search', { params: { keyword } })
-}
-
-export const getProductReviews = (productId: number) => {
-  return api.get<any[]>(`/api/products/${productId}/reviews`)
-}
-
-export const getCategories = () => {
+export const getProductCategories = () => {
   return api.get<ProductCategory[]>('/api/products/categories')
 }
 
-export const getCategoryTree = () => {
+export const getProductCategoryTree = () => {
   return api.get<ProductCategory[]>('/api/products/categories/tree')
 }
 
-export const addCategory = (data: Omit<ProductCategory, 'id' | 'productCount' | 'createdAt'>) => {
+export const addProductCategory = (data: Omit<ProductCategory, 'id' | 'productCount' | 'createdAt'>) => {
   return api.post<ProductCategory>('/api/products/categories', data)
 }
 
-export const updateCategory = (id: number, data: Partial<ProductCategory>) => {
+export const updateProductCategory = (id: number, data: Partial<ProductCategory>) => {
   return api.put<ProductCategory>(`/api/products/categories/${id}`, data)
 }
 
-export const deleteCategory = (id: number) => {
+export const deleteProductCategory = (id: number) => {
   return api.delete(`/api/products/categories/${id}`)
 }
 
-export const updateCategoryStatus = (id: number, status: 'enabled' | 'disabled') => {
+export const updateProductCategoryStatus = (id: number, status: 'enabled' | 'disabled') => {
   return api.put<ProductCategory>(`/api/products/categories/${id}/status`, { status })
 }

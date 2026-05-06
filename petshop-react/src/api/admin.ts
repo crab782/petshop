@@ -60,7 +60,7 @@ export interface Review {
   orderNo?: string
 }
 
-export interface Product {
+export interface AdminProduct {
   id: number
   name: string
   merchantId: number
@@ -152,7 +152,7 @@ export interface MerchantDetail extends Merchant {
   auditStatus?: string
   auditReason?: string
   services?: AdminService[]
-  products?: Product[]
+  products?: AdminProduct[]
   orders?: RecentOrder[]
 }
 
@@ -236,15 +236,15 @@ export const deleteReview = (id: number) => {
 }
 
 export const getAllProducts = () => {
-  return api.get<Product[]>('/api/admin/products')
+  return api.get<AdminProduct[]>('/api/admin/products')
 }
 
 export const getAdminProducts = (params?: PaginationParams) => {
-  return api.get<Product[]>('/api/admin/products', { params })
+  return api.get<AdminProduct[]>('/api/admin/products', { params })
 }
 
 export const updateProductStatus = (id: number, status: string) => {
-  return api.put<Product>(`/api/admin/products/${id}/status`, { status })
+  return api.put<AdminProduct>(`/api/admin/products/${id}/status`, { status })
 }
 
 export const deleteProduct = (id: number) => {
@@ -357,7 +357,7 @@ export const toggleActivityStatus = (id: number, status: string) => {
   return api.put<Activity>(`/api/admin/activities/${id}/status`, { status })
 }
 
-export interface Task {
+export interface AdminTask {
   id: number
   name: string
   type: string
@@ -371,15 +371,15 @@ export interface Task {
 }
 
 export const getTasks = (params?: any) => {
-  return api.get<Task[]>('/api/admin/tasks', { params })
+  return api.get<AdminTask[]>('/api/admin/tasks', { params })
 }
 
-export const addTask = (data: Partial<Task>) => {
-  return api.post<Task>('/api/admin/tasks', data)
+export const addTask = (data: Partial<AdminTask>) => {
+  return api.post<AdminTask>('/api/admin/tasks', data)
 }
 
-export const updateTask = (id: number, data: Partial<Task>) => {
-  return api.put<Task>(`/api/admin/tasks/${id}`, data)
+export const updateAdminTask = (id: number, data: Partial<AdminTask>) => {
+  return api.put<AdminTask>(`/api/admin/tasks/${id}`, data)
 }
 
 export const deleteTask = (id: number) => {
@@ -387,7 +387,7 @@ export const deleteTask = (id: number) => {
 }
 
 export const executeTask = (id: number) => {
-  return api.post<Task>(`/api/admin/tasks/${id}/execute`)
+  return api.post<AdminTask>(`/api/admin/tasks/${id}/execute`)
 }
 
 export const getReviewsForAudit = () => {
@@ -523,11 +523,11 @@ export const createCategory = (data: Partial<Category>) => {
   return api.post<Category>('/api/admin/categories', data)
 }
 
-export const updateCategory = (id: number, data: Partial<Category>) => {
+export const updateAdminCategory = (id: number, data: Partial<Category>) => {
   return api.put<Category>(`/api/admin/categories/${id}`, data)
 }
 
-export const deleteCategory = (id: number) => {
+export const deleteAdminCategory = (id: number) => {
   return api.delete(`/api/admin/categories/${id}`)
 }
 
