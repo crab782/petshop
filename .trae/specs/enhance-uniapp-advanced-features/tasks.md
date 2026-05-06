@@ -22,47 +22,47 @@
 
 ## 第二阶段：商家端 HIS 医疗管理（预计 5 天）
 
-- [ ] Task 4: 电子病历管理
-  - [ ] SubTask 4.1: 创建 merchant-his.ts API 模块
-  - [ ] SubTask 4.2: 创建 merchant/medical-record/list.vue 病历列表
-  - [ ] SubTask 4.3: 创建 merchant/medical-record/detail.vue 病历详情
-  - [ ] SubTask 4.4: 创建 merchant/medical-record/edit.vue 病历编辑
-  - [ ] SubTask 4.5: 更新 pages.json 添加路由
+- [x] Task 4: 电子病历管理
+  - [x] SubTask 4.1: 创建 merchant-his.ts API 模块
+  - [x] SubTask 4.2: 创建 merchant/medical-record/list.vue 病历列表
+  - [x] SubTask 4.3: 创建 merchant/medical-record/detail.vue 病历详情
+  - [x] SubTask 4.4: 创建 merchant/medical-record/edit.vue 病历编辑
+  - [x] SubTask 4.5: 更新 pages.json 添加路由
 
-- [ ] Task 5: 处方管理
-  - [ ] SubTask 5.1: 创建 merchant-prescription.ts API 模块
-  - [ ] SubTask 5.2: 创建 merchant/prescription/list.vue 处方列表
-  - [ ] SubTask 5.3: 创建 merchant/prescription/detail.vue 处方详情
-  - [ ] SubTask 5.4: 创建 merchant/prescription/edit.vue 处方编辑
-  - [ ] SubTask 5.5: 更新 pages.json 添加路由
+- [x] Task 5: 处方管理
+  - [x] SubTask 5.1: 创建 merchant-prescription.ts API 模块
+  - [x] SubTask 5.2: 创建 merchant/prescription/list.vue 处方列表
+  - [x] SubTask 5.3: 创建 merchant/prescription/detail.vue 处方详情
+  - [x] SubTask 5.4: 创建 merchant/prescription/edit.vue 处方编辑
+  - [x] SubTask 5.5: 更新 pages.json 添加路由
 
-- [ ] Task 6: 药品管理
-  - [ ] SubTask 6.1: 创建 merchant-medicine.ts API 模块
-  - [ ] SubTask 6.2: 创建 merchant/medicine/list.vue 药品列表
-  - [ ] SubTask 6.3: 创建 merchant/medicine/stock.vue 库存管理
-  - [ ] SubTask 6.4: 更新 pages.json 添加路由
+- [x] Task 6: 药品管理
+  - [x] SubTask 6.1: 创建 merchant-medicine.ts API 模块
+  - [x] SubTask 6.2: 创建 merchant/medicine/list.vue 药品列表
+  - [x] SubTask 6.3: 创建 merchant/medicine/stock.vue 库存管理
+  - [x] SubTask 6.4: 更新 pages.json 添加路由
 
 ## 第三阶段：商家端 ERP 进销存（预计 5 天）
 
-- [ ] Task 7: 库存管理
-  - [ ] SubTask 7.1: 创建 merchant-inventory.ts API 模块
-  - [ ] SubTask 7.2: 创建 merchant/inventory/list.vue 库存列表
-  - [ ] SubTask 7.3: 创建 merchant/inventory/in.vue 入库管理
-  - [ ] SubTask 7.4: 创建 merchant/inventory/out.vue 出库管理
-  - [ ] SubTask 7.5: 创建 merchant/inventory/check.vue 库存盘点
-  - [ ] SubTask 7.6: 更新 pages.json 添加路由
+- [x] Task 7: 库存管理
+  - [x] SubTask 7.1: 创建 merchant-inventory.ts API 模块
+  - [x] SubTask 7.2: 创建 merchant/inventory/list.vue 库存列表
+  - [x] SubTask 7.3: 创建 merchant/inventory/in.vue 入库管理
+  - [x] SubTask 7.4: 创建 merchant/inventory/out.vue 出库管理
+  - [x] SubTask 7.5: 创建 merchant/inventory/check.vue 库存盘点
+  - [x] SubTask 7.6: 更新 pages.json 添加路由
 
-- [ ] Task 8: 采购管理
-  - [ ] SubTask 8.1: 创建 merchant-purchase.ts API 模块
-  - [ ] SubTask 8.2: 创建 merchant/purchase/order-list.vue 采购订单
-  - [ ] SubTask 8.3: 创建 merchant/purchase/supplier-list.vue 供应商列表
-  - [ ] SubTask 8.4: 更新 pages.json 添加路由
+- [x] Task 8: 采购管理
+  - [x] SubTask 8.1: 创建 merchant-purchase.ts API 模块
+  - [x] SubTask 8.2: 创建 merchant/purchase/order-list.vue 采购订单
+  - [x] SubTask 8.3: 创建 merchant/purchase/supplier-list.vue 供应商列表
+  - [x] SubTask 8.4: 更新 pages.json 添加路由
 
-- [ ] Task 9: 销售管理
-  - [ ] SubTask 9.1: 创建 merchant-sales.ts API 模块
-  - [ ] SubTask 9.2: 创建 merchant/sales/order-list.vue 销售订单
-  - [ ] SubTask 9.3: 创建 merchant/sales/analysis.vue 销售分析
-  - [ ] SubTask 9.4: 更新 pages.json 添加路由
+- [x] Task 9: 销售管理
+  - [x] SubTask 9.1: 创建 merchant-sales.ts API 模块
+  - [x] SubTask 9.2: 创建 merchant/sales/order-list.vue 销售订单
+  - [x] SubTask 9.3: 创建 merchant/sales/analysis.vue 销售分析
+  - [x] SubTask 9.4: 更新 pages.json 添加路由
 
 ## 第四阶段：平台端高级功能（预计 5 天）
 

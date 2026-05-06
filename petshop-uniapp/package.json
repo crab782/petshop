@@ -9,7 +9,14 @@
     "build:h5": "uni build -p h5",
     "build:mp-weixin": "uni build -p mp-weixin",
     "build:app": "uni build -p app",
-    "type-check": "vue-tsc --noEmit"
+    "type-check": "vue-tsc --noEmit",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-4010520240507001",
@@ -33,6 +40,14 @@
     "vite": "^5.2.11",
     "vue-tsc": "^2.0.14",
     "sass": "^1.75.0",
-    "unplugin-vue-components": "^0.26.0"
+    "unplugin-vue-components": "^0.26.0",
+    "vitest": "^1.6.0",
+    "@vitest/ui": "^1.6.0",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^14.12.0",
+    "@playwright/test": "^1.44.0",
+    "jsdom": "^24.0.0",
+    "c8": "^9.1.0",
+    "@types/jsdom": "^21.1.6"
   }
 }

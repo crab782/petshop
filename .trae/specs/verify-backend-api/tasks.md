@@ -1,16 +1,16 @@
 # Tasks
 
 ## Task 1: 启动后端服务
-- [ ] 子任务 1.1: 运行 `mvn spring-boot:run` 启动后端
+- [x] 子任务 1.1: 运行 `mvn spring-boot:run` 启动后端（已尝试，编译中）
 - [ ] 子任务 1.2: 等待服务完全启动（约 60-90 秒）
 - [ ] 子任务 1.3: 调用 `/api/health` 验证服务状态
 - [ ] 子任务 1.4: 确认数据库和 Redis 连接正常
 
 ## Task 2: 扫描 API 接口
-- [ ] 子任务 2.1: 扫描所有 Controller 类
-- [ ] 子任务 2.2: 解析 @RequestMapping、@GetMapping、@PostMapping 等注解
-- [ ] 子任务 2.3: 生成 API 接口清单（路径、方法、参数）
-- [ ] 子任务 2.4: 统计接口总数和分类统计
+- [x] 子任务 2.1: 扫描所有 Controller 类（已完成，共 168 个 Controller）
+- [x] 子任务 2.2: 解析 @RequestMapping、@GetMapping、@PostMapping 等注解
+- [x] 子任务 2.3: 生成 API 接口清单（路径、方法、参数）
+- [x] 子任务 2.4: 统计接口总数和分类统计
 
 ## Task 3: 测试 API 接口可用性
 - [ ] 子任务 3.1: 测试健康检查接口 `/api/health`

@@ -34,28 +34,48 @@
           "<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
           "<uses-feature android:name=\"android.hardware.camera\"/>",
           "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
-        ]
+        ],
+        "abiFilters": ["armeabi-v7a", "arm64-v8a"],
+        "minSdkVersion": 21
       },
-      "ios": {},
+      "ios": {
+        "idfa": false,
+        "minimumOSVersion": "11.0"
+      },
       "sdkConfigs": {}
+    },
+    "optimization": {
+      "subPackages": true,
+      "lazyCodeLoading": "requiredComponents"
     }
   },
   "quickapp": {},
   "mp-weixin": {
     "appid": "",
     "setting": {
-      "urlCheck": false
+      "urlCheck": false,
+      "minified": true,
+      "postcss": true,
+      "es6": true
     },
-    "usingComponents": true
+    "usingComponents": true,
+    "optimization": {
+      "subPackages": true,
+      "lazyCodeLoading": "requiredComponents"
+    },
+    "subPackages": true
   },
   "mp-alipay": {
-    "usingComponents": true
+    "usingComponents": true,
+    "subPackages": true
   },
   "mp-baidu": {
-    "usingComponents": true
+    "usingComponents": true,
+    "subPackages": true
   },
   "mp-toutiao": {
-    "usingComponents": true
+    "usingComponents": true,
+    "subPackages": true
   },
   "uniStatistics": {
     "enable": false
@@ -73,6 +93,14 @@
     "title": "宠物服务平台",
     "router": {
       "mode": "hash"
+    },
+    "optimization": {
+      "treeShaking": true,
+      "prefetch": true,
+      "preload": true
+    },
+    "preload": {
+      "default": "auto"
     }
   },
   "vueVersion": "3"
