@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { message, Card, Button, Radio, Row, Col, Divider, Skeleton, Empty, Statistic, QRCode } from 'antd'
 import { ArrowLeft, CreditCard, Wallet, Clock, Shield, CheckCircle, Loader2 } from 'lucide-react'
-import { getOrderDetail, payOrder, getPaymentStatus } from '../../api/user'
+import { getOrderDetail, getPaymentStatus } from '../../api/user'
+import { payOrder } from '../../api/order'
 
 interface OrderInfo {
   id: number

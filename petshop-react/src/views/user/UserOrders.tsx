@@ -29,12 +29,14 @@ import {
 import dayjs from 'dayjs'
 import {
   getProductOrders,
+  type ProductOrder
+} from '../../api/user'
+import {
   cancelOrder,
   confirmReceiveOrder,
   deleteOrder,
-  refundOrder,
-  type ProductOrder
-} from '../../api/user'
+  refundOrder
+} from '../../api/order'
 import { usePagination } from '../../hooks'
 
 const { RangePicker } = DatePicker

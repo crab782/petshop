@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Button, Radio, Input, Row, Col, Divider, List, Image, Skeleton, Empty, Tag, Steps } from 'antd'
 import { ArrowLeft, MapPin, CreditCard, Wallet, Truck, Loader2 } from 'lucide-react'
-import { getCartList, createOrder, getAddresses } from '../../api/user'
+import { getCartList, getAddresses } from '../../api/user'
+import { createOrder } from '../../api/order'
 
 const { TextArea } = Input
 
