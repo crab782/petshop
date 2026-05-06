@@ -1,6 +1,6 @@
 package com.petshop.service.impl.erp.shop;
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.ShopLevel;
 
 import com.petshop.service.erp.shop.ShopLevelService;
