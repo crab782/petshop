@@ -1,0 +1,7 @@
+export { default as AnalysisPopularity } from './AnalysisPopularity'
+export { default as AnalysisPerformance } from './AnalysisPerformance'
+export { default as AnalysisSatisfaction } from './AnalysisSatisfaction'
+export { default as AnalysisRevenue } from './AnalysisRevenue'
+export { default as AnalysisServiceVolume } from './AnalysisServiceVolume'
+export { default as AnalysisAppointments } from './AnalysisAppointments'
+export { default as AnalysisCustomers } from './AnalysisCustomers'
