@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { message, Card, Button, Radio, Row, Col, Divider, Skeleton, Empty, Countdown, QRCode } from 'antd'
+import { message, Card, Button, Radio, Row, Col, Divider, Skeleton, Empty, Statistic, QRCode } from 'antd'
 import { ArrowLeft, CreditCard, Wallet, Clock, Shield, CheckCircle, Loader2 } from 'lucide-react'
 import { getOrderDetail, payOrder, getPaymentStatus } from '../../api/user'
 
@@ -52,7 +52,7 @@ const Pay: React.FC = () => {
   }, [orderId])
 
   useEffect(() => {
-    let timer: NodeJS.Timeout
+    let timer: ReturnType<typeof setInterval>
     if (showQRCode && order) {
       timer = setInterval(async () => {
         try {
@@ -151,7 +151,7 @@ const Pay: React.FC = () => {
           {order.expireTime && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ color: '#6b7280' }}>支付剩余时间</span>
-              <Countdown
+              <Statistic.Countdown
                 value={new Date(order.expireTime).getTime()}
                 format="mm:ss"
                 valueStyle={{ color: '#ef4444', fontSize: 16 }}
