@@ -1,13 +1,10 @@
 package com.petshop.service.impl;
 
+import com.petshop.dto.response.ApiResponse;
 import com.petshop.entity.Coupon;
-
-
 import com.petshop.dto.CouponCreateRequest;
 import com.petshop.dto.CouponUseRequest;
 import com.petshop.service.CouponService;
-
-
 import org.springframework.stereotype.Service;
 import java.util.Map;
 
