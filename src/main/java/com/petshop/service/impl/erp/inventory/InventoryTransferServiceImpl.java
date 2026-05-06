@@ -6,7 +6,7 @@ import com.petshop.entity.InventoryTransfer;
 import com.petshop.service.erp.inventory.InventoryTransferService;
 
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
