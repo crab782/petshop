@@ -16,24 +16,52 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'happy-dom',
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'src/**/*.spec.ts', 'src/**/*.spec.tsx'],
-    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', '**/cypress/**'],
+    include: [
+      'src/**/*.test.ts',
+      'src/**/*.test.tsx',
+      'src/**/*.spec.ts',
+      'src/**/*.spec.tsx',
+      'electron/**/*.test.ts',
+      'electron/**/*.spec.ts',
+      'tests/unit/**/*.test.ts',
+      'tests/unit/**/*.spec.ts',
+      'tests/integration/**/*.test.ts',
+      'tests/integration/**/*.spec.ts'
+    ],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/out/**', '**/e2e/**', '**/cypress/**'],
     coverage: {
-      reporter: ['text', 'json', 'html'],
-      include: ['src/**/*.{vue,ts}'],
+      provider: 'v8',
+      reporter: ['text', 'json', 'html', 'lcov'],
+      include: [
+        'src/**/*.{vue,ts}',
+        'electron/**/*.{ts,js}'
+      ],
       exclude: [
         'src/**/*.d.ts',
         'src/main.ts',
         'src/**/index.ts',
         'src/mock/**',
         'src/**/mock.ts',
-        '**/*.test.ts'
-      ]
+        '**/*.test.ts',
+        '**/*.spec.ts',
+        'electron/**/*.d.ts',
+        'electron/main/main.ts',
+        'electron/preload/preload.ts'
+      ],
+      thresholds: {
+        lines: 80,
+        functions: 80,
+        branches: 80,
+        statements: 80
+      }
     },
     server: {
       deps: {
         inline: ['element-plus']
       }
-    }
+    },
+    testTimeout: 10000,
+    hookTimeout: 10000,
+    setupFiles: ['./src/test/setup.ts']
   }
 })
