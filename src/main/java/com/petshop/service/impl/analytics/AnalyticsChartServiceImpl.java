@@ -1,8 +1,5 @@
 package com.petshop.service.impl.analytics;
 
-import com.petshop.service.analytics.impl.AnalyticsChartServiceImpl;
-
-
 import com.petshop.dto.analytics.ChartDataDTO;
 import com.petshop.dto.analytics.DashboardDTO;
 import com.petshop.service.analytics.AnalyticsChartService;

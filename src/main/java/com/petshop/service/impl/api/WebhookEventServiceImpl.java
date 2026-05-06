@@ -1,9 +1,6 @@
 package com.petshop.service.impl.api;
 
 import com.petshop.entity.WebhookEvent;
-import com.petshop.service.impl.WebhookEventServiceImpl;
-
-
 import com.petshop.service.WebhookEventService;
 
 

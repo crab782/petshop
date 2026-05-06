@@ -2,12 +2,8 @@ package com.petshop.service.impl.bi;
 
 import com.petshop.entity.bi.BiAlertLog;
 import com.petshop.entity.bi.BiAlertRule;
-import com.petshop.service.bi.impl.BiAlertServiceImpl;
-
-
 import com.petshop.dto.bi.BiAlertRuleDTO;
 import com.petshop.service.bi.BiAlertService;
-
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

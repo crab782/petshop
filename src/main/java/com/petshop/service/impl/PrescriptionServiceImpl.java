@@ -2,14 +2,11 @@ package com.petshop.service.impl;
 
 import com.petshop.entity.Prescription;
 import com.petshop.entity.PrescriptionItem;
-import com.petshop.service.impl.PrescriptionServiceImpl;
-
-
 import com.petshop.service.PrescriptionService;
-
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 

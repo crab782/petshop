@@ -2,9 +2,6 @@ package com.petshop.service.impl.api;
 
 import com.petshop.entity.ApiPermission;
 import com.petshop.entity.api.ApiKey;
-import com.petshop.service.api.impl.ApiGatewayServiceImpl;
-
-
 import com.petshop.service.api.ApiGatewayService;
 
 

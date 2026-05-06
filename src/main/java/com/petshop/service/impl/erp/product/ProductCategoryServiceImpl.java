@@ -1,9 +1,6 @@
 package com.petshop.service.impl.erp.product;
 
 import com.petshop.entity.ProductCategory;
-import com.petshop.service.impl.category.ProductCategoryServiceImpl;
-
-
 import com.petshop.service.category.ProductCategoryService;
 
 

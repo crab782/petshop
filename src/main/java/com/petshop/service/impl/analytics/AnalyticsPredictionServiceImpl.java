@@ -1,14 +1,11 @@
 package com.petshop.service.impl.analytics;
 
-import com.petshop.service.analytics.impl.AnalyticsPredictionServiceImpl;
-
-
 import com.petshop.dto.analytics.PredictionDTO;
 import com.petshop.service.analytics.AnalyticsPredictionService;
 
-
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service

@@ -1,9 +1,6 @@
 package com.petshop.service.impl.analytics;
 
 import com.petshop.entity.UserSegment;
-import com.petshop.service.analytics.impl.UserSegmentServiceImpl;
-
-
 import com.petshop.service.UserSegmentService;
 
 

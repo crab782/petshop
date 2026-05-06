@@ -1,2 +1,5 @@
 export * from './user'
 export * from './cart'
+export * from './merchant'
+export * from './appointment'
+export * from './member'

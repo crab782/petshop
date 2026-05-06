@@ -2,9 +2,6 @@ package com.petshop.service.impl.bi;
 
 import com.petshop.entity.bi.BiCollectionLog;
 import com.petshop.entity.bi.BiCollectionTask;
-import com.petshop.service.bi.impl.BiCollectionServiceImpl;
-
-
 import com.petshop.dto.bi.BiCollectionTaskDTO;
 import com.petshop.service.bi.BiCollectionService;
 

@@ -63,7 +63,7 @@ export class ApiTester {
   
   private async makeRequest(
     endpoint: string,
-    method: string,
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'HEAD' | 'OPTIONS' | 'TRACE' | 'CONNECT',
     data?: any,
     headers?: Record<string, string>
   ): Promise<ApiResponse<any>> {

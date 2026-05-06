@@ -1,8 +1,5 @@
 package com.petshop.service.impl.bi;
 
-import com.petshop.service.bi.impl.BiRegionServiceImpl;
-
-
 import com.petshop.dto.bi.RegionAnomalyDTO;
 import com.petshop.dto.bi.RegionDrillDownDTO;
 import com.petshop.dto.bi.RegionHeatmapDTO;

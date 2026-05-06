@@ -1,13 +1,9 @@
 package com.petshop.service.impl.api;
 
 import com.petshop.entity.WebhookSubscription;
-import com.petshop.service.impl.WebhookSubscriptionServiceImpl;
-
-
 import com.petshop.dto.api.WebhookSubscriptionCreateDTO;
 import com.petshop.dto.api.WebhookSubscriptionDTO;
 import com.petshop.service.WebhookSubscriptionService;
-
 
 import org.springframework.stereotype.Service;
 import java.util.List;

@@ -1,16 +1,13 @@
 package com.petshop.service.impl.promotion;
 
-import com.petshop.service.impl.promotion.PromotionFullReductionServiceImpl;
-
-
 import com.petshop.dto.promotion.PromotionFullReductionDTO;
 import com.petshop.service.promotion.PromotionFullReductionService;
-
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
+import java.math.BigDecimal;
 
 @Service
 public class PromotionFullReductionServiceImpl implements PromotionFullReductionService {

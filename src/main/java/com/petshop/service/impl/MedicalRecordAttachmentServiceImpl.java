@@ -1,13 +1,10 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.MedicalRecordAttachment;
-import com.petshop.service.impl.MedicalRecordAttachmentServiceImpl;
-
-
 import com.petshop.service.MedicalRecordAttachmentService;
 
-
 import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 

@@ -1,9 +1,6 @@
 package com.petshop.service.impl.erp.shop;
 
 import com.petshop.entity.ShopQualification;
-import com.petshop.service.impl.ShopQualificationServiceImpl;
-
-
 import com.petshop.service.ShopQualificationService;
 
 

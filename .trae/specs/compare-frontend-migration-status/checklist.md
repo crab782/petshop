@@ -1,0 +1,213 @@
+# 前端项目迁移状态对比分析检查清单
+
+## 项目结构对比
+- [x] petshop-vue 目录结构完整分析
+- [x] petshop-react 目录结构完整分析
+- [x] 识别目录结构差异
+
+## 用户端页面 (User Views)
+- [x] 首页 (HomePage/UserHome)
+- [x] 登录/注册 (Login/Register)
+- [x] 个人资料 (UserProfile)
+- [x] 地址管理 (AddressList/AddressEdit)
+- [x] 宠物管理 (UserPets)
+- [x] 商品详情 (ProductDetail)
+- [x] 服务详情 (ServiceDetail)
+- [x] 购物车 (UserCart)
+- [x] 收藏夹 (Favorites)
+- [x] 订单列表 (OrderList)
+- [x] 订单详情 (OrderDetail)
+- [x] 结算页面 (Checkout)
+- [x] 支付页面 (Pay)
+- [x] 支付成功 (PaySuccess)
+- [x] 退款列表 (RefundList)
+- [x] 退款详情 (RefundDetail)
+- [x] 评价列表 (ReviewList)
+- [x] 评价创建 (ReviewCreate)
+- [x] 预约列表 (AppointmentList)
+- [x] 预约详情 (AppointmentDetail)
+- [x] 预约创建 (AppointmentCreate)
+- [x] 消息列表 (MessageList)
+- [x] 通知设置 (Settings)
+- [x] 会员卡 (Membership)
+- [x] 钱包 (Wallet)
+- [x] 优惠券 (CouponList)
+- [x] 健康套餐 (HealthPackage)
+- [x] 保险服务 (Insurance)
+- [x] 医疗记录 (MedicalRecordList/MedicalRecordDetail)
+- [x] 搜索页面 (Search)
+- [x] 领养列表 (AdoptionList)
+- [x] 领养详情 (AdoptionDetail)
+- [x] 领养申请 (AdoptionApply)
+- [x] 拍卖列表 (AuctionList)
+- [x] 拍卖详情 (AuctionDetail)
+- [x] 繁育列表 (BreedingList)
+- [x] 繁育详情 (BreedingDetail)
+- [x] 签到 (CheckIn)
+
+## 商家端页面 (Merchant Views)
+- [ ] 商家首页 (HomePage)
+- [ ] 登录/注册 (Login/Register)
+- [ ] 预约管理 (AppointmentManage)
+- [ ] 订单管理 (OrderManage)
+- [ ] 商品管理 (ProductManage)
+- [ ] 服务管理 (ServiceManage)
+- [ ] 店铺管理 (ShopManage)
+- [ ] 员工管理 (StaffManage)
+- [ ] 财务管理 (FinanceManage)
+- [ ] 统计概览 (StatsOverview)
+- [ ] 设置 (Settings)
+- [ ] CRM 客户管理
+- [ ] CRM 会员管理
+- [ ] CRM 标签管理
+- [ ] CRM 等级管理
+- [ ] CRM 积分管理
+- [ ] CRM 营销管理
+- [ ] CRM 服务管理
+- [ ] ERP 库存管理
+- [ ] ERP 采购管理
+- [ ] ERP 销售管理
+- [ ] ERP 财务管理
+- [ ] ERP 仓库管理
+- [ ] OA 审批管理
+- [ ] OA 文档管理
+- [ ] OA 会议管理
+- [ ] OA 任务管理
+- [ ] OA 资料管理
+- [ ] OA 统计
+- [ ] PMS 服务项目管理
+- [ ] PMS 服务流程管理
+- [ ] PMS 服务套餐管理
+- [ ] PMS 服务质量管理
+- [ ] PMS 服务标准管理
+- [ ] PMS 服务记录管理
+- [ ] PMS 技师管理
+- [ ] PMS 数据分析
+
+## 平台管理端页面 (Admin Views)
+- [ ] 平台首页 (HomePage/Dashboard)
+- [ ] 登录/注册 (Login/Register)
+- [ ] 用户管理 (UserManage)
+- [ ] 商家管理 (MerchantManage)
+- [ ] 订单管理 (OrderManage)
+- [ ] 服务管理 (ServiceManage)
+- [ ] 角色管理 (RoleManage)
+- [ ] 财务管理 (FinanceManage)
+- [ ] 统计概览 (StatsOverview)
+- [ ] 系统配置 (SystemConfig)
+- [ ] 设置 (Settings)
+- [ ] ERP 财务管理
+  - [ ] 佣金结算
+  - [ ] 保证金管理
+  - [ ] 财务报表
+  - [ ] 退款管理
+  - [ ] 收入统计
+- [ ] ERP 库存管理
+  - [ ] 临期商品
+  - [ ] 库存汇总
+  - [ ] 库存调拨
+  - [ ] 库存预警
+  - [ ] 滞销商品
+- [ ] ERP 商品管理
+  - [ ] 商品审核
+  - [ ] 商品分类
+  - [ ] 商品价格
+  - [ ] 商品质量
+- [ ] ERP 店铺管理
+  - [ ] 店铺关闭
+  - [ ] 店铺等级
+  - [ ] 店铺资质
+  - [ ] 店铺违规
+- [ ] ERP 供应链管理
+  - [ ] 冷链管理
+  - [ ] 物流管理
+  - [ ] 采购管理
+  - [ ] 供应商管理
+- [ ] PMS 预约管理
+  - [ ] 预约概览
+  - [ ] 预约监控
+  - [ ] 预约异常
+  - [ ] 预约资源
+- [ ] PMS 项目管理
+  - [ ] 项目列表
+  - [ ] 项目编辑
+  - [ ] 项目监控
+  - [ ] 项目统计
+- [ ] PMS 质量管理
+  - [ ] 质量评分
+  - [ ] 质量审核汇总
+  - [ ] 质量异常
+  - [ ] 质量标准优化
+  - [ ] 质量培训
+- [ ] PMS 服务管理
+  - [ ] 服务分类
+  - [ ] 服务审核列表
+  - [ ] 服务价格指导
+  - [ ] 服务质量监控
+  - [ ] 服务标准
+  - [ ] 服务建议
+  - [ ] 服务违规
+- [ ] 风险控制管理
+  - [ ] 内容风控
+  - [ ] 数据安全
+  - [ ] 资质管理
+  - [ ] 规则管理
+  - [ ] 安全监控
+  - [ ] 交易风险
+  - [ ] 预警管理
+
+## API 模块对比
+- [ ] 用户 API (user.ts)
+- [ ] 商家 API (merchant.ts)
+- [ ] 平台 API (admin.ts)
+- [ ] 认证 API (auth.ts)
+- [ ] 预约 API (appointment.ts)
+- [ ] 订单 API (order.ts)
+- [ ] 支付 API (payment.ts)
+- [ ] 商品 API (product.ts)
+- [ ] 服务 API (pms.ts)
+- [ ] CRM API
+- [ ] ERP API
+- [ ] OA API
+- [ ] BI 分析 API
+- [ ] 风险 API
+- [ ] 医疗 API (his.ts)
+- [ ] 保险 API (insurance.ts)
+
+## 路由配置对比
+- [ ] 用户端路由完整性
+- [ ] 商家端路由完整性
+- [ ] 平台端路由完整性
+- [ ] 路由守卫配置
+
+## 状态管理对比
+- [ ] 用户 store (useUserStore)
+- [ ] 商家 store (useMerchantStore)
+- [ ] 平台 store (useAdminStore)
+- [ ] 会员 store (useMemberStore)
+- [ ] 应用 store (useAppStore)
+
+## 功能模块覆盖度
+- [ ] 核心电商功能完整
+- [ ] 预约服务功能完整
+- [ ] CRM 功能完整
+- [ ] ERP 功能完整
+- [ ] OA 功能完整
+- [ ] BI 功能完整
+- [ ] 风控功能完整
+- [ ] 医疗服务功能完整
+
+## 迁移质量评估
+- [ ] 组件实现符合 React 规范
+- [ ] 使用 TypeScript 类型定义
+- [ ] 使用 Tailwind CSS 样式
+- [ ] 使用 shadcn/ui 组件库
+- [ ] Hooks 使用合理
+- [ ] 状态管理规范
+
+## 迁移报告生成
+- [ ] 总体迁移完成度计算
+- [ ] 按模块统计迁移状态
+- [ ] 缺失功能详细列表
+- [ ] 迁移质量评估
+- [ ] 后续工作建议

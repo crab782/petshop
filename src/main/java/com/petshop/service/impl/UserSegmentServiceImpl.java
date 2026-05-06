@@ -2,12 +2,8 @@ package com.petshop.service.impl;
 
 import com.petshop.dto.UserSegmentRule;
 import com.petshop.entity.UserSegment;
-import com.petshop.service.analytics.impl.UserSegmentServiceImpl;
-
-
 import com.petshop.dto.UserSegmentResult;
 import com.petshop.service.UserSegmentService;
-
 
 import org.springframework.stereotype.Service;
 import java.util.List;

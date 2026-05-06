@@ -1,8 +1,5 @@
 package com.petshop.service.impl;
 
-import com.petshop.service.analytics.impl.RecommendationServiceImpl;
-
-
 import com.petshop.dto.RecommendationRequest;
 import com.petshop.dto.RecommendationResult;
 import com.petshop.service.RecommendationService;
