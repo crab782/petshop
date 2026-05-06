@@ -6,7 +6,7 @@ import com.petshop.entity.erp.inventory.InventoryMedicine;
 import com.petshop.service.erp.inventory.InventoryMedicineService;
 
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
