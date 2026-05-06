@@ -460,6 +460,310 @@ export type {
   PaymentCallback
 } from './payment'
 
+// ==================== 新增迁移的 API 模块 ====================
+
+// Tracking - 用户行为追踪
+export {
+  sendTrackingEvent,
+  sendTrackingEvents,
+  queryTrackingEvents,
+  getTrackingStats
+} from './tracking'
+
+export type {
+  TrackingEvent,
+  TrackingEventQuery,
+  TrackingStatsQuery,
+  TrackingEventListResponse,
+  TrackingStats
+} from './tracking'
+
+// Logistics - 物流查询
+export {
+  getLogisticsProviders,
+  createLogisticsOrder,
+  queryLogisticsOrder,
+  subscribeTracking,
+  generateLogisticsLabel,
+  cancelLogisticsOrder,
+  getLogisticsTrackingInfo,
+  logisticsHealthCheck
+} from './logistics'
+
+export type {
+  LogisticsProvider,
+  LogisticsOrder,
+  TrackingInfo,
+  TrackingEvent as LogisticsTrackingEvent,
+  CreateLogisticsOrderRequest,
+  SubscribeTrackingRequest,
+  GenerateLabelRequest
+} from './logistics'
+
+// Merchant Loan - 商户贷款
+export {
+  getMerchantLoanProducts,
+  getMerchantLoanProductDetail,
+  getAvailableLoanProducts,
+  applyMerchantLoan,
+  getMyLoanApplications,
+  getLoanApplicationDetail,
+  cancelLoanApplication,
+  getLoanApplicationStats,
+  getMyLoans,
+  getLoanDetail,
+  getLoanRepaymentPlan,
+  repayMerchantLoan,
+  calculateLoanPrepayment,
+  getLoanStats,
+  getLoanRepayments,
+  getRepaymentStats,
+  getNextLoanRepayment
+} from './merchant-loan'
+
+export type {
+  MerchantLoanProduct,
+  MerchantLoanApplication,
+  MerchantLoan,
+  MerchantLoanRepayment,
+  LoanDetail,
+  ApplicationStats,
+  LoanStats,
+  RepaymentStats,
+  PrepaymentCalculation
+} from './merchant-loan'
+
+// Insurance - 保险服务
+export {
+  getInsuranceProducts,
+  getInsuranceProductDetail,
+  purchaseInsurance,
+  getInsurancePolicyDetail,
+  getMyInsurancePolicies,
+  cancelInsurancePolicy,
+  submitInsuranceClaim,
+  getInsuranceClaimDetail,
+  getMyInsuranceClaims,
+  getClaimsByPolicyId,
+  auditInsuranceClaim,
+  approveInsuranceClaim,
+  rejectInsuranceClaim,
+  markInsuranceClaimAsPaid
+} from './insurance'
+
+export type {
+  InsuranceProduct,
+  InsurancePolicy,
+  PurchaseInsuranceRequest,
+  InsuranceClaim,
+  ClaimApplicationRequest,
+  InsuranceProductQuery,
+  InsuranceProductListResponse,
+  InsurancePolicyQuery,
+  InsurancePolicyListResponse,
+  InsuranceClaimQuery,
+  InsuranceClaimListResponse
+} from './insurance'
+
+// Finance - 财务管理
+export {
+  getAdminFinanceOverview,
+  getAdminInsuranceStats,
+  getAdminInstallmentStats,
+  getAdminLoanStats,
+  getAdminRiskStats,
+  getAdminInsuranceProducts,
+  createAdminInsuranceProduct,
+  updateAdminInsuranceProduct,
+  updateAdminInsuranceProductStatus,
+  getAdminInstallmentPlans,
+  createAdminInstallmentPlan,
+  updateAdminInstallmentPlan,
+  updateAdminInstallmentPlanStatus,
+  getAdminMerchantLoanProducts,
+  createAdminMerchantLoanProduct,
+  updateAdminMerchantLoanProduct,
+  updateAdminMerchantLoanProductStatus,
+  getAdminLoanApplications,
+  approveAdminLoanApplication,
+  rejectAdminLoanApplication,
+  getAdminClaims,
+  approveAdminClaim,
+  rejectAdminClaim,
+  getAdminHighRiskUsers,
+  getAdminFinanceReports
+} from './finance'
+
+export type {
+  FinanceOverview,
+  InsuranceStats,
+  InstallmentStats,
+  LoanStats,
+  RiskStats,
+  InstallmentPlan,
+  HighRiskUser,
+  PageResponse,
+  FinanceReport,
+  FinanceListParams
+} from './finance'
+
+// Schedule - 排班管理
+export {
+  getSchedules,
+  getSchedule,
+  createSchedule,
+  updateSchedule,
+  deleteSchedule,
+  createTimeSlots,
+  generateTimeSlots,
+  updateTimeSlot,
+  deleteTimeSlot,
+  batchCreateSchedules,
+  getSchedulesByDateRange,
+  getSchedulesByDate
+} from './schedule'
+
+export type {
+  Schedule,
+  TimeSlot,
+  ScheduleQuery,
+  ScheduleListResponse,
+  CreateScheduleData,
+  UpdateScheduleData,
+  CreateTimeSlotData,
+  GenerateTimeSlotsParams,
+  BatchCreateSchedulesParams,
+  ScheduleRequest
+} from './schedule'
+
+// Announcement - 公告管理
+export {
+  getAnnouncements,
+  getAnnouncementById,
+  getAnnouncementDetail,
+  createAnnouncement,
+  updateAnnouncement,
+  deleteAnnouncement,
+  publishAnnouncement,
+  unpublishAnnouncement
+} from './announcement'
+
+export type {
+  Announcement,
+  CreateAnnouncementRequest,
+  UpdateAnnouncementRequest
+} from './announcement'
+
+// Message - 消息中心
+export {
+  getMessages,
+  getUnreadMessages,
+  getUnreadMessageCount,
+  getMessage,
+  sendMessage,
+  markMessageAsRead,
+  markAllMessagesAsRead,
+  markBatchMessagesAsRead,
+  deleteMessage,
+  deleteBatchMessages,
+  getMessageStats,
+  searchMessages,
+  getMessagePreference,
+  updateMessagePreference,
+  updateMessageChannels,
+  updateMessageTypes,
+  updateMessageQuietMode
+} from './message'
+
+export type {
+  Message,
+  MessageStats,
+  SendMessageRequest,
+  MessagePreference,
+  MessageQuery,
+  MessageListResponse
+} from './message'
+
+// Promotion - 促销活动
+export {
+  getFullReductionPromotions,
+  getFullReductionDetail,
+  createFullReduction,
+  updateFullReduction,
+  deleteFullReduction,
+  startFullReduction,
+  endFullReduction,
+  checkFullReductionEligibility,
+  calculateFullReduction,
+  getDiscountPromotions,
+  getDiscountDetail,
+  createDiscount,
+  updateDiscount,
+  deleteDiscount,
+  startDiscount,
+  endDiscount,
+  checkDiscountEligibility,
+  calculateDiscount,
+  getFlashSalePromotions,
+  getFlashSaleDetail,
+  createFlashSale,
+  updateFlashSale,
+  deleteFlashSale,
+  startFlashSale,
+  endFlashSale,
+  joinFlashSale,
+  getFlashSaleOrders,
+  getFlashSaleStatistics,
+  getActiveFlashSales,
+  getGroupBuyingPromotions,
+  getGroupBuyingDetail,
+  createGroupBuying,
+  updateGroupBuying,
+  deleteGroupBuying,
+  startGroupBuying,
+  endGroupBuying,
+  joinGroupBuying,
+  getGroupBuyingOrders,
+  getGroupBuyingStatistics,
+  getGroupMembers,
+  getPromotionStackRules,
+  createPromotionStackRule,
+  updatePromotionStackRule,
+  deletePromotionStackRule,
+  calculateStackedDiscount
+} from './promotion'
+
+export type {
+  FullReductionPromotion,
+  DiscountPromotion,
+  FlashSalePromotion,
+  GroupBuyingPromotion,
+  PromotionStackRule,
+  PromotionListParams,
+  PromotionListResponse,
+  CheckEligibilityParams,
+  StackedDiscountParams,
+  StackedDiscountResult,
+  JoinFlashSaleRequest,
+  JoinFlashSaleResponse,
+  JoinGroupBuyingRequest,
+  JoinGroupBuyingResponse
+} from './promotion'
+
+// Search - 搜索服务
+export {
+  getSearchSuggestions,
+  getHotKeywords,
+  saveSearchHistory,
+  getSearchHistory,
+  clearSearchHistory
+} from './search'
+
+export type {
+  SearchSuggestions,
+  HotKeyword
+} from './search'
+
 export {
   getServiceItems,
   getServiceItemDetail,
