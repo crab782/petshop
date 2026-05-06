@@ -316,6 +316,31 @@
         "navigationBarBackgroundColor": "#1989fa",
         "navigationBarTextStyle": "white"
       }
+    },
+    {
+      "path": "pages/adoption/list",
+      "style": {
+        "navigationBarTitleText": "宠物领养",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/adoption/detail",
+      "style": {
+        "navigationBarTitleText": "领养详情",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/adoption/apply",
+      "style": {
+        "navigationBarTitleText": "领养申请",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
     }
   ],
   "subPackages": [
