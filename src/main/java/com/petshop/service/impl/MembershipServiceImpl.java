@@ -2,7 +2,7 @@ package com.petshop.service.impl;
 
 import com.petshop.entity.MembershipLevel;
 import com.petshop.entity.UserMembership;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 
 import com.petshop.dto.MembershipLevelRequest;
 import com.petshop.dto.PointsUpdateRequest;
