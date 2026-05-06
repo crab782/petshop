@@ -4,7 +4,7 @@ import com.petshop.entity.erp.warehouse.WarehouseStaff;
 
 import com.petshop.service.erp.warehouse.WarehouseStaffService;
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
