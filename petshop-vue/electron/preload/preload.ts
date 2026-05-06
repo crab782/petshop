@@ -99,6 +99,16 @@ const validChannels = {
     'auth:getRefreshToken',
     'auth:getTokenExpiry',
     'auth:getUserInfo',
+    'cache:set',
+    'cache:get',
+    'cache:remove',
+    'cache:clear',
+    'cache:has',
+    'cache:getTimestamp',
+    'cache:getExpiry',
+    'cache:getAllKeys',
+    'cache:getSize',
+    'cache:cleanExpired',
     'window:minimize',
     'window:maximize',
     'window:close',
@@ -213,6 +223,46 @@ const electronAPI = {
 
   getUserInfo: async (): Promise<ApiResponse<UserInfo | null>> => {
     return await ipcRenderer.invoke('auth:getUserInfo')
+  },
+
+  setCache: async <T = unknown>(key: string, data: T, duration?: number): Promise<ApiResponse<void>> => {
+    return await ipcRenderer.invoke('cache:set', key, data, duration)
+  },
+
+  getCache: async <T = unknown>(key: string): Promise<ApiResponse<T | null>> => {
+    return await ipcRenderer.invoke('cache:get', key)
+  },
+
+  removeCache: async (key: string): Promise<ApiResponse<void>> => {
+    return await ipcRenderer.invoke('cache:remove', key)
+  },
+
+  clearCache: async (): Promise<ApiResponse<void>> => {
+    return await ipcRenderer.invoke('cache:clear')
+  },
+
+  hasCache: async (key: string): Promise<ApiResponse<boolean>> => {
+    return await ipcRenderer.invoke('cache:has', key)
+  },
+
+  getCacheTimestamp: async (key: string): Promise<ApiResponse<number | null>> => {
+    return await ipcRenderer.invoke('cache:getTimestamp', key)
+  },
+
+  getCacheExpiry: async (key: string): Promise<ApiResponse<number | null>> => {
+    return await ipcRenderer.invoke('cache:getExpiry', key)
+  },
+
+  getAllCacheKeys: async (): Promise<ApiResponse<string[]>> => {
+    return await ipcRenderer.invoke('cache:getAllKeys')
+  },
+
+  getCacheSize: async (): Promise<ApiResponse<number>> => {
+    return await ipcRenderer.invoke('cache:getSize')
+  },
+
+  cleanExpiredCache: async (): Promise<ApiResponse<number>> => {
+    return await ipcRenderer.invoke('cache:cleanExpired')
   },
 
   minimize: (): void => {
