@@ -10,7 +10,6 @@ import com.petshop.service.CouponService;
 
 import org.springframework.stereotype.Service;
 import java.util.Map;
-import com.petshop.common.Response;
 
 @Service
 public class CouponServiceImpl implements CouponService {
