@@ -2,7 +2,7 @@ package com.petshop.service.impl.market;
 
 import com.petshop.entity.LogisticsProvider;
 import com.petshop.service.market.LogisticsProviderService;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import java.math.BigDecimal;
 
 import org.springframework.stereotype.Service;
