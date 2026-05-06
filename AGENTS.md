@@ -1,3 +1,57 @@
+# 仓库结构说明
+
+## Monorepo（单仓库）架构
+
+本项目采用 **Monorepo（单仓库）** 结构，所有代码、文档和配置都在同一个 Git 仓库中进行管理。
+
+### 核心特点
+
+- **统一仓库**: 整个项目（包括后端、前端 petshop-vue、文档、配置等）在同一个 Git 仓库中
+- **子模块管理**: 项目内的子模块（如 `petshop-vue/`、`src/` 等）**不再需要独立的 Git 仓库**
+- **集中式版本控制**: 所有代码变更通过统一的仓库进行管理
+- **统一 CI/CD**: 版本控制和持续集成/部署流程针对整个仓库
+
+### Git 操作指南
+
+- ✅ **可以直接在根目录添加和提交任何文件**
+  ```powershell
+  git add petshop-vue/src/components/MyComponent.vue
+  git commit -m "feat(ui): 添加我的组件"
+  ```
+
+- ✅ **提交时不需要进入子模块目录**
+  ```powershell
+  # 推荐：在根目录操作
+  git add src/main/java/com/petshop/controller/UserController.java
+  git commit -m "feat(api): 添加用户控制器"
+  ```
+
+- ✅ **推送操作针对整个仓库**
+  ```powershell
+  git push origin 1:main
+  ```
+
+- ✅ **分支管理适用于整个项目**
+  - 所有分支都在根仓库上管理
+  - 不需要为子模块创建独立分支
+
+### Monorepo 优势
+
+1. **统一的版本控制**: 所有模块版本一致，避免版本不匹配问题
+2. **简化的依赖管理**: 前端和后端依赖在同一个仓库中，便于协调更新
+3. **更容易的代码共享**: 跨模块代码共享和重构更加简单
+4. **简化的 CI/CD 流程**: 统一的构建、测试和部署流程
+5. **原子性提交**: 跨多个模块的变更可以原子性提交，保证一致性
+
+### 注意事项
+
+- ⚠️ **不要**在子模块目录（如 `petshop-vue/`）中初始化 Git 仓库
+- ⚠️ **不要**在子模块目录中执行 `git init`、`git add` 等操作
+- ⚠️ 如果遇到 `.git` 目录出现在子模块中，请删除该目录
+- ✅ 所有 Git 操作都应在项目根目录（`e:\g\petshop`）执行
+
+---
+
 # 终端操作要求
 - 终端环境是 **PowerShell 7**（Windows PowerShell），不是 Linux bash 终端
 - 所有命令必须使用 **PowerShell 语法**，不能使用 bash 或 cmd 语法
