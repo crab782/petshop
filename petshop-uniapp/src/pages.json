@@ -435,6 +435,23 @@
         "navigationBarBackgroundColor": "#1989fa",
         "navigationBarTextStyle": "white"
       }
+    },
+    {
+      "path": "pages/feedback/submit",
+      "style": {
+        "navigationBarTitleText": "提交反馈",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/feedback/list",
+      "style": {
+        "navigationBarTitleText": "反馈管理",
+        "navigationBarBackgroundColor": "#2d8cf0",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true
+      }
     }
   ],
   "subPackages": [
