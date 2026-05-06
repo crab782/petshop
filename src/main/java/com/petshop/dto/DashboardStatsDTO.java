@@ -14,4 +14,15 @@ public class DashboardStatsDTO {
     private long merchantCount;
     private long orderCount;
     private long serviceCount;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class RealtimeMetrics {
+        private long onlineUsers;
+        private long pendingOrders;
+        private long processingServices;
+        private double conversionRate;
+    }
 }
