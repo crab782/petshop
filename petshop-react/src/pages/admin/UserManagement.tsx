@@ -55,9 +55,9 @@ const UserManagement: React.FC = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true)
-      const data = await getAllUsers()
-      setUsers(data)
-      pagination.setTotal(data.length)
+      const res = await getAllUsers()
+      setUsers(res.data)
+      pagination.setTotal(res.data.length)
     } catch (error) {
       message.error('获取用户列表失败')
     } finally {

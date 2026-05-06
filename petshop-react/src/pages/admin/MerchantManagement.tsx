@@ -69,9 +69,9 @@ const MerchantManagement: React.FC = () => {
   const fetchMerchants = async () => {
     try {
       setLoading(true)
-      const data = await getAllMerchants()
-      setMerchants(data)
-      pagination.setTotal(data.length)
+      const res = await getAllMerchants()
+      setMerchants(res.data)
+      pagination.setTotal(res.data.length)
     } catch (error) {
       message.error('获取商家列表失败')
     } finally {
@@ -81,8 +81,8 @@ const MerchantManagement: React.FC = () => {
 
   const fetchMerchantDetail = async (id: number) => {
     try {
-      const data = await getMerchantDetailById(id)
-      setMerchantDetail(data)
+      const res = await getMerchantDetailById(id)
+      setMerchantDetail(res.data)
     } catch (error) {
       message.error('获取商家详情失败')
     }

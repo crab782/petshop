@@ -49,13 +49,13 @@ const AdminDashboard: React.FC = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true)
-      const data = await getAdminDashboard()
-      setDashboardData(data)
+      const res = await getAdminDashboard()
+      setDashboardData(res.data)
       setStats({
-        userCount: data.userCount || 0,
-        merchantCount: data.merchantCount || 0,
-        orderCount: data.orderCount || 0,
-        serviceCount: data.serviceCount || 0,
+        userCount: res.data.userCount || 0,
+        merchantCount: res.data.merchantCount || 0,
+        orderCount: res.data.orderCount || 0,
+        serviceCount: res.data.serviceCount || 0,
         todayOrders: Math.floor(Math.random() * 100) + 50,
         todayRevenue: Math.floor(Math.random() * 10000) + 5000,
         pendingApprovals: Math.floor(Math.random() * 20) + 5,

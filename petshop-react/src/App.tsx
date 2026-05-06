@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { RouterProvider } from 'react-router-dom'
-import type { Router } from 'react-router-dom'
 import { useAppStore } from './stores/useAppStore'
-import { createAppRouter, type UserRole } from './router'
+import { createAppRouter } from './router'
 import { permissionGuard } from './router/permission'
+import type { UserRole } from './types'
+
+type AppRouter = ReturnType<typeof createAppRouter>
 
 function App() {
   const { token, role } = useAppStore()
-  const [router, setRouter] = useState<Router | null>(null)
+  const [router, setRouter] = useState<AppRouter | null>(null)
 
   useEffect(() => {
     const userRole: UserRole | undefined = role || undefined

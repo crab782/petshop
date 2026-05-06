@@ -60,8 +60,8 @@ const RoleManagement: React.FC = () => {
   const fetchRoles = async () => {
     try {
       setLoading(true)
-      const data = await getRoles()
-      const mockRoles: RoleWithCount[] = data.map((role) => ({
+      const res = await getRoles()
+      const mockRoles: RoleWithCount[] = res.data.map((role) => ({
         ...role,
         userCount: Math.floor(Math.random() * 100) + 10,
         createTime: new Date().toISOString(),

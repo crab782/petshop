@@ -1,6 +1,6 @@
 import type { ComponentType, LazyExoticComponent, ReactNode } from 'react'
 
-export type UserRole = 'user' | 'merchant' | 'admin'
+export type UserRole = 'user' | 'member' | 'merchant' | 'admin'
 
 export interface RouteMeta {
   title: string

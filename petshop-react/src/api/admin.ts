@@ -239,7 +239,7 @@ export const getAllProducts = () => {
   return api.get<Product[]>('/api/admin/products')
 }
 
-export const getProducts = (params?: PaginationParams) => {
+export const getAdminProducts = (params?: PaginationParams) => {
   return api.get<Product[]>('/api/admin/products', { params })
 }
 
@@ -515,7 +515,7 @@ export const getAllCategories = (params?: any) => {
   return api.get<Category[]>('/api/admin/categories', { params })
 }
 
-export const getCategoryTree = (params?: any) => {
+export const getAdminCategoryTree = (params?: any) => {
   return api.get<Category[]>('/api/admin/categories/tree', { params })
 }
 

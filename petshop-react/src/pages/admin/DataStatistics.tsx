@@ -13,6 +13,7 @@ import {
   Tabs,
   Progress,
   Tag,
+  message,
 } from 'antd'
 import {
   SearchOutlined,
@@ -23,7 +24,7 @@ import {
   DollarOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
-  TrendingUpOutlined,
+  RiseOutlined,
 } from '@ant-design/icons'
 import type { RangePickerProps } from 'antd/es/date-picker'
 import dayjs from 'dayjs'

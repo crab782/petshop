@@ -60,9 +60,9 @@ const ServiceManagement: React.FC = () => {
   const fetchServices = async () => {
     try {
       setLoading(true)
-      const data = await getAllServices()
-      setServices(data)
-      pagination.setTotal(data.length)
+      const res = await getAllServices()
+      setServices(res.data)
+      pagination.setTotal(res.data.length)
     } catch (error) {
       message.error('获取服务列表失败')
     } finally {

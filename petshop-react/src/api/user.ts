@@ -185,7 +185,7 @@ export const cancelAppointment = (id: number) => {
   return api.put(`/api/user/appointments/${id}/cancel`)
 }
 
-export const createAppointment = (data: {
+export const createUserAppointment = (data: {
   serviceId: number
   petId: number
   appointmentTime: string
@@ -636,26 +636,26 @@ export const batchRemoveFromCart = (ids: number[]) => {
   return api.delete('/api/user/cart/batch', { data: { ids } })
 }
 
-export const getMerchantProducts = (id: number) => {
+export const getMerchantProductsById = (id: number) => {
   return api.get<Product[]>(`/api/merchant/${id}/products`)
 }
 
-export interface AvailableSlot {
+export interface MerchantAvailableSlot {
   time: string
   available: boolean
 }
 
-export interface AvailableSlotsResponse {
+export interface MerchantAvailableSlotsResponse {
   date: string
-  slots: AvailableSlot[]
+  slots: MerchantAvailableSlot[]
   workingHours: {
     start: string
     end: string
   }
 }
 
-export const getAvailableSlots = (merchantId: number, date: string) => {
-  return api.get<AvailableSlotsResponse>(`/api/merchant/${merchantId}/available-slots`, { params: { date } })
+export const getMerchantAvailableSlots = (merchantId: number, date: string) => {
+  return api.get<MerchantAvailableSlotsResponse>(`/api/merchant/${merchantId}/available-slots`, { params: { date } })
 }
 
 export const searchMerchants = (keyword: string) => {
