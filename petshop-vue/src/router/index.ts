@@ -621,6 +621,30 @@ const router = createRouter({
         ...CRMRoutes.children,
         ...OARoutes.children,
         ...PMSRoutes.children,
+        {
+          path: 'qualification',
+          name: 'merchant-qualification',
+          component: () => import('../views/merchant/qualification/index.vue'),
+          meta: { title: '资质管理' },
+        },
+        {
+          path: 'qualification/upload',
+          name: 'merchant-qualification-upload',
+          component: () => import('../views/merchant/qualification/upload.vue'),
+          meta: { title: '上传资质' },
+        },
+        {
+          path: 'qualification/review',
+          name: 'merchant-qualification-review',
+          component: () => import('../views/merchant/qualification/review.vue'),
+          meta: { title: '审核资质' },
+        },
+        {
+          path: 'qualification/detail/:id',
+          name: 'merchant-qualification-detail',
+          component: () => import('../views/merchant/qualification/detail.vue'),
+          meta: { title: '资质详情' },
+        },
         // 商户贷款路由
         {
           path: 'finance/merchant-loan',
