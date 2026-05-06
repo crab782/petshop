@@ -5,7 +5,7 @@ import com.petshop.dto.category.ProductCategoryCreateRequest;
 import com.petshop.dto.category.ProductCategoryImportRequest;
 import com.petshop.dto.category.ProductCategoryResponse;
 import com.petshop.dto.category.ProductCategoryUpdateRequest;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.service.category.ProductCategoryService;
 
 import org.springframework.stereotype.Service;
