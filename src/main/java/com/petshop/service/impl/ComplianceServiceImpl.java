@@ -4,7 +4,7 @@ import com.petshop.entity.RegionCompliance;
 import com.petshop.dto.ComplianceCheckRequest;
 import com.petshop.dto.ComplianceReportRequest;
 import com.petshop.service.ComplianceService;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 
 import org.springframework.stereotype.Service;
 import java.util.List;
