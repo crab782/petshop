@@ -528,6 +528,21 @@ function setupAppIPC(): void {
       return { success: false, error: String(error) }
     }
   })
+
+  ipcMain.handle('app:getEnv', async () => {
+    try {
+      const env = {
+        VITE_API_BASE_URL: process.env.VITE_API_BASE_URL || '',
+        VITE_APP_TITLE: process.env.VITE_APP_TITLE || '宠物服务平台',
+        VITE_APP_ENV: process.env.VITE_APP_ENV || 'development',
+        VITE_ENABLE_OFFLINE_CACHE: process.env.VITE_ENABLE_OFFLINE_CACHE === 'true',
+        VITE_USE_MOCK: process.env.VITE_USE_MOCK === 'true',
+      }
+      return { success: true, data: env }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
 }
 
 function setupWindowIPC(): void {
@@ -659,6 +674,8 @@ function unregisterDevToolsShortcuts(): void {
 function createWindow(): void {
   const savedState = restoreWindowState()
 
+  const isDev = is.dev
+
   mainWindow = new BrowserWindow({
     width: savedState.width,
     height: savedState.height,
@@ -675,7 +692,7 @@ function createWindow(): void {
       sandbox: false,
       contextIsolation: true,
       nodeIntegration: false,
-      webSecurity: true,
+      webSecurity: !isDev,
     },
   })
 
@@ -724,7 +741,7 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+  if (isDev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
     mainWindow.loadFile(join(__dirname, '../../renderer/index.html'))
