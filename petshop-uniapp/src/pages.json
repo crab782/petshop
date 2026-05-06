@@ -587,6 +587,67 @@
             "navigationBarTextStyle": "white",
             "enablePullDownRefresh": true
           }
+        },
+        {
+          "path": "workflow/designer",
+          "style": {
+            "navigationBarTitleText": "流程设计器",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "workflow/instances",
+          "style": {
+            "navigationBarTitleText": "流程实例",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "workflow/tasks",
+          "style": {
+            "navigationBarTitleText": "任务管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "openapi/applications",
+          "style": {
+            "navigationBarTitleText": "应用管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "openapi/keys",
+          "style": {
+            "navigationBarTitleText": "API 密钥管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "bi/multi-dimension",
+          "style": {
+            "navigationBarTitleText": "多维分析",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "bi/custom-report",
+          "style": {
+            "navigationBarTitleText": "自定义报表",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
         }
       ]
     },
