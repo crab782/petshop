@@ -1,354 +1,743 @@
-# 测试数据管理模块
+# 测试数据管理工具使用指南
 
-完整的测试数据管理解决方案，提供测试数据的构建、管理和清理功能。
+## 概述
+
+本目录提供了完整的测试数据管理解决方案，包括数据管理器、数据工厂、数据清理工具和数据构建器。这些工具帮助测试人员高效地创建、管理和清理测试数据。
 
 ## 目录结构
 
 ```
 tests/testdata/
-├── __init__.py              # 模块初始化文件
-├── data_builder.py          # 测试数据构建器
-├── data_manager.py          # 测试数据管理器
-├── data_cleanup.py          # 测试数据清理工具
-├── test_example.py          # 使用示例
-├── README.md                # 本文档
-└── fixtures/                # 测试数据fixture目录
-    ├── __init__.py
-    └── README.md
+├── __init__.py                 # 包初始化文件
+├── data_manager.py             # 测试数据管理器（基础版）
+├── data_builder.py             # 测试数据构建器（基础版）
+├── data_cleanup.py             # 测试数据清理工具（基础版）
+├── README.md                   # 本文档
+└── test_example.py             # 使用示例
+
+tests/fixtures/
+├── test_data_manager.py        # 测试数据管理器（增强版）
+└── data_factory.py             # 测试数据工厂类
+
+tests/utils/
+├── data_cleanup.py             # 数据清理工具（增强版）
+└── test_data_builder.py        # 测试数据构建器（增强版）
 ```
 
-## 功能特性
+## 核心组件
 
-### 1. TestDataBuilder - 测试数据构建器
+### 1. 测试数据管理器 (TestDataManager)
 
-使用工厂模式创建各类测试数据，支持自定义字段和默认值。
+**位置**: `tests/fixtures/test_data_manager.py`
 
-**支持的数据类型**：
-- `build_user()` - 用户数据
-- `build_merchant()` - 商家数据
-- `build_service()` - 服务数据
-- `build_product()` - 商品数据
-- `build_appointment()` - 预约数据
-- `build_order()` - 订单数据
-- `build_review()` - 评价数据
-- `build_pet()` - 宠物数据
-- `build_address()` - 地址数据
+**功能**:
+- 统一的数据管理接口
+- 支持多种数据源（数据库、API、文件）
+- 数据版本管理
+- 数据隔离机制
+- 批量数据操作
 
-**使用示例**：
+**基本使用**:
 
 ```python
-from tests.testdata import TestDataBuilder
+from tests.fixtures.test_data_manager import TestDataManager
 
-builder = TestDataBuilder()
-
-# 使用默认值
-user = builder.build_user()
-
-# 自定义字段
-user = builder.build_user(
-    username="custom_user",
-    email="custom@example.com",
-    status="active"
-)
-
-# 批量构建
-users = builder.build_batch('user', 5, status='active')
-```
-
-### 2. TestDataManager - 测试数据管理器
-
-管理测试数据的完整生命周期，包括数据准备、获取、清理和隔离。
-
-**主要功能**：
-- `prepare_test_data()` - 准备测试数据
-- `get_test_data()` - 获取测试数据
-- `cleanup_test_data()` - 清理指定测试数据
-- `cleanup_all_test_data()` - 清理所有测试数据
-- `isolate_test_data` - 测试数据隔离装饰器
-- `transaction_context()` - 事务上下文管理器
-
-**使用示例**：
-
-```python
-from tests.testdata import TestDataManager
-
+# 创建管理器实例
 manager = TestDataManager()
 
-# 准备测试数据
-user = manager.prepare_test_data('user', username="test_user")
+# 准备单个数据
+user = manager.prepare_test_data('user', username='test_user')
 
-# 获取测试数据
-user_id = list(manager.get_all_test_data().keys())[0]
-retrieved_user = manager.get_test_data(user_id)
+# 批量准备数据
+users = manager.prepare_batch('user', count=5, status='active')
 
-# 清理测试数据
+# 获取数据
+user_data = manager.get_test_data(user_id)
+
+# 清理单个数据
 manager.cleanup_test_data(user_id)
 
 # 清理所有数据
-manager.cleanup_all_test_data()
+manager.cleanup_all()
 ```
 
-**使用装饰器自动管理数据生命周期**：
+**使用数据隔离**:
 
 ```python
-@manager.isolate_test_data
-def test_function():
+# 使用隔离上下文
+with manager.isolation_context("test_user_creation") as ctx:
     user = manager.prepare_test_data('user')
     # 测试代码...
-    # 测试结束后自动清理
+    # 退出上下文时自动清理
+
+# 获取统计信息
+stats = manager.get_statistics()
+print(f"创建的数据记录数：{stats['total_records']}")
 ```
 
-**使用上下文管理器**：
+**导出/导入数据**:
 
 ```python
-with TestDataManager() as manager:
-    user = manager.prepare_test_data('user')
+# 导出数据到文件
+manager.export_to_file('test_data.json', format='json')
+
+# 从文件导入数据
+count = manager.import_from_file('test_data.json')
+```
+
+**Pytest Fixture 使用**:
+
+```python
+def test_data_management(test_data_manager):
+    """使用 test_data_manager fixture"""
+    user = test_data_manager.prepare_test_data('user')
     # 测试代码...
-    # 退出时自动清理
-```
 
-### 3. 数据清理工具
-
-提供各类测试数据的清理功能，支持级联删除。
-
-**主要功能**：
-- `cleanup_users()` - 清理用户数据（级联删除关联数据）
-- `cleanup_merchants()` - 清理商家数据（级联删除关联数据）
-- `cleanup_services()` - 清理服务数据
-- `cleanup_products()` - 清理商品数据
-- `cleanup_appointments()` - 清理预约数据
-- `cleanup_orders()` - 清理订单数据
-- `cleanup_reviews()` - 清理评价数据
-- `cleanup_all()` - 清理所有测试数据
-
-**使用示例**：
-
-```python
-from tests.testdata import cleanup_users, cleanup_all
-
-# 清理指定用户
-cleanup_users([1, 2, 3], db_connection)
-
-# 清理所有数据（需要确认）
-cleanup_all(db_connection, confirm=True)
-```
-
-## 完整使用示例
-
-### 示例 1：基本使用
-
-```python
-from tests.testdata import TestDataBuilder, TestDataManager
-
-# 构建测试数据
-builder = TestDataBuilder()
-user_data = builder.build_user(username="test_user")
-
-# 管理测试数据
-manager = TestDataManager()
-user = manager.prepare_test_data('user', username="test_user")
-
-# 测试代码...
-
-# 清理数据
-manager.cleanup_all_test_data()
-```
-
-### 示例 2：使用装饰器
-
-```python
-from tests.testdata import TestDataManager
-
-manager = TestDataManager()
-
-@manager.isolate_test_data
-def test_user_creation():
-    user = manager.prepare_test_data('user')
-    # 测试代码...
-    # 测试结束后自动清理
-```
-
-### 示例 3：使用上下文管理器
-
-```python
-from tests.testdata import TestDataManager
-
-def test_with_context_manager():
-    with TestDataManager() as manager:
-        user = manager.prepare_test_data('user')
-        merchant = manager.prepare_test_data('merchant')
+def test_isolated_data(isolated_test_data):
+    """使用 isolated_test_data fixture"""
+    with isolated_test_data.isolation_context("test_name"):
+        user = isolated_test_data.prepare_test_data('user')
         # 测试代码...
-        # 退出时自动清理
 ```
 
-### 示例 4：数据库集成
+### 2. 测试数据工厂 (DataFactory)
+
+**位置**: `tests/fixtures/data_factory.py`
+
+**功能**:
+- 工厂模式生成测试数据
+- 支持链式调用
+- 支持数据模板
+- 支持随机数据生成
+- 支持关联数据生成
+
+**基本使用**:
 
 ```python
-import pymysql
-from tests.testdata import TestDataManager
+from tests.fixtures.data_factory import DataFactory
 
-# 创建数据库连接
-connection = pymysql.connect(
-    host='localhost',
-    user='root',
-    password='password',
-    database='test_db'
+factory = DataFactory()
+
+# 快速创建
+user = factory.make('user', username='test')
+
+# 批量创建
+users = factory.make_many('user', 5, status='active')
+```
+
+**链式调用**:
+
+```python
+# 使用构建器
+user = (factory
+        .create('user')
+        .with_data(username='test_user', email='test@example.com')
+        .with_data(status='active')
+        .build())
+
+# 批量创建
+users = (factory
+         .create('user')
+         .count(5)
+         .with_data(status='active')
+         .build())
+```
+
+**使用模板**:
+
+```python
+# 使用内置模板
+vip_user = factory.create('user').using_template('vip_user').build()
+admin_user = factory.create('user').using_template('admin_user').build()
+
+# 查看可用模板
+templates = factory.list_templates()
+for template in templates:
+    print(f"{template['name']}: {template['description']}")
+
+# 注册自定义模板
+factory.register_template(
+    name='senior_user',
+    data_type='user',
+    template={'age': 60, 'status': 'active'},
+    description='老年用户模板'
 )
+```
+
+**随机数据生成**:
+
+```python
+# 生成随机数据
+random_user = factory.randomize('user')
+random_users = factory.randomize('user', count=5)
+
+# 使用随机生成器
+from tests.fixtures.data_factory import RandomDataGenerator
+
+email = RandomDataGenerator.generate_email()
+phone = RandomDataGenerator.generate_phone()
+price = RandomDataGenerator.generate_price(50, 500)
+date = RandomDataGenerator.generate_date()
+```
+
+**关联数据**:
+
+```python
+# 创建商家
+merchant = factory.create('merchant').build()
+
+# 创建带商家的服务
+service = (factory
+           .create('service')
+           .with_relation('merchant', merchant)
+           .build())
+```
+
+**Pytest Fixture 使用**:
+
+```python
+def test_data_factory(data_factory):
+    """使用 data_factory fixture"""
+    user = data_factory.create('user').build()
+    assert user['username'] is not None
+
+def test_factory_with_templates(data_factory_with_templates):
+    """使用带模板的 factory"""
+    user = data_factory_with_templates.create('user')
+                              .using_template('test_user')
+                              .build()
+```
+
+### 3. 数据清理工具 (DataCleanupManager)
+
+**位置**: `tests/utils/data_cleanup.py`
+
+**功能**:
+- 自动清理测试数据
+- 支持级联删除
+- 支持事务回滚
+- 清理日志记录
+
+**基本使用**:
+
+```python
+from tests.utils.data_cleanup import DataCleanupManager
+
+# 创建清理管理器
+manager = DataCleanupManager(db_connection)
+
+# 清理指定数据
+record = manager.cleanup('user', [1, 2, 3])
+print(f"删除了 {record.deleted_count} 条记录")
+
+# 级联清理
+report = manager.cleanup_with_cascade('merchant', [1])
+print(f"总共删除了 {report.total_deleted} 条记录")
+```
+
+**使用事务**:
+
+```python
+with manager.transaction():
+    manager.cleanup('user', [1])
+    manager.cleanup('order', [2])
+    # 如果发生异常，自动回滚
+```
+
+**获取清理报告**:
+
+```python
+# 获取最后一次清理报告
+report = manager.get_cleanup_report()
+summary = report.get_summary()
+print(f"删除总数：{summary['total_deleted']}")
+print(f"按类型统计：{summary['by_type']}")
+
+# 保存报告到文件
+manager.save_report(filename='cleanup_report.json')
+
+# 查看所有报告
+all_reports = manager.get_all_reports()
+```
+
+**便捷函数**:
+
+```python
+from tests.utils.data_cleanup import cleanup_test_data
+
+# 简单清理
+deleted_count = cleanup_test_data('user', [1, 2, 3], db_connection)
+
+# 级联清理
+deleted_count = cleanup_test_data(
+    'merchant', 
+    [1], 
+    db_connection, 
+    cascade=True
+)
+```
+
+**使用上下文管理器**:
+
+```python
+from tests.utils.data_cleanup import cleanup_context
+
+with cleanup_context(db_connection) as cleanup:
+    cleanup.cleanup('user', [1, 2])
+    cleanup.cleanup('order', [3, 4])
+    # 退出时自动记录报告
+```
+
+**Pytest Fixture 集成**:
+
+```python
+import pytest
+from tests.utils.data_cleanup import DataCleanupManager
+
+@pytest.fixture(scope="function")
+def cleanup_manager(db_connection):
+    """创建清理管理器 fixture"""
+    manager = DataCleanupManager(db_connection)
+    yield manager
+    # 测试结束后自动清理
+
+def test_with_cleanup(cleanup_manager):
+    """使用清理管理器"""
+    cleanup_manager.cleanup('user', [1])
+```
+
+### 4. 测试数据构建器 (TestDataBuilder)
+
+**位置**: `tests/utils/test_data_builder.py`
+
+**功能**:
+- Builder 模式构建复杂数据
+- 支持数据验证
+- 支持数据转换
+- 支持数据复制
+
+**基本使用**:
+
+```python
+from tests.utils.test_data_builder import TestDataBuilder
+
+builder = TestDataBuilder()
+
+# 链式构建
+user = (builder
+        .create('user')
+        .set('username', 'test_user')
+        .set('email', 'test@example.com')
+        .set('status', 'active')
+        .build())
+```
+
+**数据验证**:
+
+```python
+from tests.utils.test_data_builder import FieldValidator
+
+# 设置验证器
+builder = TestDataBuilder()
+user = (builder
+        .create('user')
+        .set('username', 'test')
+        .set('email', 'test@example.com')
+        .validate('email', FieldValidator.validate_email)
+        .validate('username', lambda v, f: FieldValidator.validate_string_length(v, f, min_length=3))
+        .build())
+
+# 单独验证数据
+result = builder.validate_data(user)
+if not result.is_valid:
+    for error in result.errors:
+        print(f"{error.field}: {error.message}")
+```
+
+**数据转换**:
+
+```python
+from tests.utils.test_data_builder import DataTransformer
+
+# 设置转换器
+builder = TestDataBuilder()
+user = (builder
+        .create('user')
+        .set('email', 'TEST@EXAMPLE.COM')
+        .transform('email', DataTransformer.lowercase_string)
+        .set('username', '  test  ')
+        .transform('username', DataTransformer.trim_string)
+        .build())
+
+# 使用内置转换器
+DataTransformer.to_int("123")      # 123
+DataTransformer.to_decimal("99.9") # Decimal('99.9')
+DataTransformer.to_bool("true")    # True
+```
+
+**数据复制**:
+
+```python
+builder = TestDataBuilder()
+
+# 创建基础用户
+user1 = builder.create('user').set('username', 'user1').build()
+
+# 复制并修改
+user2 = builder.copy(user1).set('username', 'user2').build()
+
+# 克隆构建器
+new_builder = builder.clone()
+```
+
+**应用默认值**:
+
+```python
+defaults = {
+    'status': 'active',
+    'created_at': datetime.now().isoformat(),
+}
+
+user = (builder
+        .create('user')
+        .set('username', 'test')
+        .apply_defaults(defaults)
+        .build())
+```
+
+**复杂数据构建**:
+
+```python
+from tests.utils.test_data_builder import ComplexDataBuilder
+
+complex_builder = ComplexDataBuilder()
+
+order = (complex_builder
+         .create_complex('order')
+         .set('order_no', 'ORD123')
+         .add_nested('user', TestDataBuilder().create('user').set('username', 'test'))
+         .add_list('items', [
+             {'product_id': 1, 'quantity': 2},
+             {'product_id': 2, 'quantity': 1}
+         ])
+         .build())
+```
+
+**Pytest Fixture 使用**:
+
+```python
+def test_builder(test_data_builder):
+    """使用 test_data_builder fixture"""
+    user = test_data_builder.create('user').set('username', 'test').build()
+    assert user['username'] == 'test'
+
+def test_complex_builder(complex_data_builder):
+    """使用 complex_data_builder fixture"""
+    order = complex_data_builder.create_complex('order').build()
+    assert order is not None
+```
+
+## 数据模板说明
+
+### 用户模板
+
+| 模板名称 | 描述 | 默认字段 |
+|---------|------|---------|
+| basic_user | 基础用户 | username, email, password, status |
+| vip_user | VIP 用户 | username, email, password, status, membership |
+| admin_user | 管理员用户 | username, email, password, status, role |
+
+### 商家模板
+
+| 模板名称 | 描述 | 默认字段 |
+|---------|------|---------|
+| basic_merchant | 基础商家 | name, contact_person, email, status |
+| premium_merchant | 优质商家 | name, contact_person, email, status, rating |
+
+### 服务模板
+
+| 模板名称 | 描述 | 默认字段 |
+|---------|------|---------|
+| basic_service | 基础服务 | name, description, price, duration, status |
+| premium_service | 高端服务 | name, description, price, duration, status |
+
+### 商品模板
+
+| 模板名称 | 描述 | 默认字段 |
+|---------|------|---------|
+| basic_product | 基础商品 | name, description, price, stock, status |
+| hot_product | 热销商品 | name, description, price, stock, status, sales_count |
+
+### 预约模板
+
+| 模板名称 | 描述 | 默认字段 |
+|---------|------|---------|
+| pending_appointment | 待处理预约 | status, notes |
+| confirmed_appointment | 已确认预约 | status, notes |
+
+### 订单模板
+
+| 模板名称 | 描述 | 默认字段 |
+|---------|------|---------|
+| pending_order | 待支付订单 | status, pay_method |
+| paid_order | 已支付订单 | status, pay_method |
+
+### 评价模板
+
+| 模板名称 | 描述 | 默认字段 |
+|---------|------|---------|
+| five_star_review | 五星好评 | rating, comment, status |
+| one_star_review | 一星差评 | rating, comment, status |
+
+## 数据生成指南
+
+### 1. 使用数据工厂
+
+```python
+from tests.fixtures.data_factory import DataFactory
+
+factory = DataFactory()
+
+# 方法 1: 快速创建
+user = factory.make('user', username='test')
+
+# 方法 2: 链式创建
+user = factory.create('user').with_data(username='test').build()
+
+# 方法 3: 使用模板
+user = factory.create('user').using_template('vip_user').build()
+
+# 方法 4: 随机生成
+user = factory.randomize('user')
+```
+
+### 2. 使用构建器
+
+```python
+from tests.utils.test_data_builder import TestDataBuilder
+
+builder = TestDataBuilder()
+
+# 链式构建
+user = (builder
+        .create('user')
+        .set('username', 'test')
+        .set('email', 'test@example.com')
+        .build())
+```
+
+### 3. 使用管理器
+
+```python
+from tests.fixtures.test_data_manager import TestDataManager
 
 manager = TestDataManager()
 
-# 准备测试数据并插入数据库
-user = manager.prepare_test_data(
-    'user',
-    use_db=True,
-    db_connection=connection,
-    username="db_user"
-)
+# 准备数据
+user = manager.prepare_test_data('user', username='test')
 
-# 测试代码...
-
-# 清理数据库中的测试数据
-manager.cleanup_all_test_data(db_connection=connection)
-
-connection.close()
+# 批量准备
+users = manager.prepare_batch('user', 5)
 ```
 
-### 示例 5：事务管理
+## 数据清理指南
+
+### 1. 简单清理
 
 ```python
-from tests.testdata import TestDataManager
+from tests.utils.data_cleanup import DataCleanupManager
 
-manager = TestDataManager()
+manager = DataCleanupManager(db_connection)
+manager.cleanup('user', [1, 2, 3])
+```
 
-# 使用事务上下文管理器
-with manager.transaction_context(db_connection) as conn:
-    user = manager.prepare_test_data(
-        'user',
-        use_db=True,
-        db_connection=conn
-    )
-    # 测试代码...
-    # 事务自动回滚
+### 2. 级联清理
+
+```python
+# 级联删除商家及其关联数据
+report = manager.cleanup_with_cascade('merchant', [1])
+```
+
+### 3. 事务清理
+
+```python
+with manager.transaction():
+    manager.cleanup('user', [1])
+    manager.cleanup('order', [2])
+```
+
+### 4. 自动清理
+
+```python
+# 使用上下文管理器
+with cleanup_context(db_connection) as cleanup:
+    cleanup.cleanup('user', [1])
+```
+
+### 5. 使用便捷函数
+
+```python
+from tests.utils.data_cleanup import cleanup_test_data
+
+cleanup_test_data('user', [1, 2, 3], db_connection, cascade=True)
 ```
 
 ## 最佳实践
 
-### 1. 数据隔离
+### 1. 选择合适的工具
 
-使用装饰器或上下文管理器确保测试数据隔离：
+- **简单数据创建**: 使用 `DataFactory.make()`
+- **复杂数据构建**: 使用 `TestDataBuilder`
+- **数据管理**: 使用 `TestDataManager`
+- **数据清理**: 使用 `DataCleanupManager`
 
-```python
-# 推荐：使用装饰器
-@manager.isolate_test_data
-def test_something():
-    # 测试代码
-
-# 或者：使用上下文管理器
-with TestDataManager() as manager:
-    # 测试代码
-```
-
-### 2. 命名规范
-
-为测试数据使用有意义的名称：
+### 2. 使用 Pytest Fixtures
 
 ```python
-user = builder.build_user(username="test_user_for_login")
+def test_example(test_data_manager, data_factory, test_data_builder):
+    # 组合使用多个工具
+    user = data_factory.create('user').build()
+    # 测试代码...
 ```
 
-### 3. 批量操作
-
-使用批量构建提高效率：
+### 3. 数据隔离
 
 ```python
-users = builder.build_batch('user', 10, status='active')
+def test_isolated(isolated_test_data):
+    with isolated_test_data.isolation_context("test_name"):
+        # 创建的数据会在退出时自动清理
+        user = isolated_test_data.prepare_test_data('user')
 ```
 
-### 4. 清理策略
-
-- 使用装饰器自动清理
-- 使用上下文管理器自动清理
-- 手动清理时确保清理所有关联数据
-
-### 5. 数据库事务
-
-对于需要数据库操作的测试，使用事务确保数据隔离：
+### 4. 使用模板
 
 ```python
-with manager.transaction_context(db_connection) as conn:
-    # 所有数据库操作在事务中
-    # 测试结束后自动回滚
+def test_with_template(data_factory):
+    # 使用预定义模板，提高代码复用性
+    user = data_factory.create('user').using_template('vip_user').build()
 ```
 
-## 注意事项
-
-1. **数据隔离**：确保测试数据不影响其他测试和生产数据
-2. **清理数据**：测试结束后及时清理测试数据
-3. **事务管理**：使用事务进行数据隔离
-4. **性能考虑**：避免创建过多的测试数据
-5. **并发测试**：注意并发测试时的数据冲突
-
-## 扩展功能
-
-### 自定义数据构建器
-
-可以继承 `TestDataBuilder` 创建自定义构建器：
+### 5. 验证数据
 
 ```python
-from tests.testdata import TestDataBuilder
-
-class CustomDataBuilder(TestDataBuilder):
-    def build_custom_user(self, **kwargs):
-        user = self.build_user(**kwargs)
-        user['custom_field'] = 'custom_value'
-        return user
+def test_validation(test_data_builder):
+    user = (test_data_builder
+            .create('user')
+            .validate('email', FieldValidator.validate_email)
+            .build())
 ```
 
-### 自定义清理逻辑
-
-可以扩展清理功能：
+### 6. 记录清理报告
 
 ```python
-from tests.testdata.data_cleanup import cleanup_users
-
-def custom_cleanup_users(user_ids, db_connection):
-    # 自定义清理逻辑
-    # ...
-    # 调用原有清理函数
-    return cleanup_users(user_ids, db_connection)
+def test_cleanup(cleanup_manager):
+    cleanup_manager.cleanup('user', [1])
+    # 保存报告
+    cleanup_manager.save_report('cleanup_report.json')
 ```
 
-## 测试
+## 错误处理
 
-运行测试：
+### 1. 数据验证错误
 
-```bash
-# 运行所有测试
-pytest tests/testdata/test_example.py -v
+```python
+from tests.utils.test_data_builder import FieldValidator
 
-# 运行特定测试
-pytest tests/testdata/test_example.py::TestTestDataBuilder::test_build_user_with_defaults -v
+try:
+    user = (TestDataBuilder()
+            .create('user')
+            .set('email', 'invalid_email')
+            .validate('email', FieldValidator.validate_email)
+            .build())
+except ValueError as e:
+    print(f"验证失败：{e}")
 ```
 
-## 版本历史
+### 2. 清理错误
 
-- v1.0.0 (2024-04-24)
-  - 初始版本
-  - 实现测试数据构建器
-  - 实现测试数据管理器
-  - 实现数据清理工具
-  - 添加使用示例和文档
+```python
+record = manager.cleanup('user', [1])
+if not record.success:
+    print(f"清理失败：{record.error_message}")
+```
 
-## 贡献指南
+### 3. 数据源错误
 
-欢迎贡献代码和建议！请遵循以下步骤：
+```python
+try:
+    manager.prepare_test_data('user', use_db=True, db_connection=None)
+except RuntimeError as e:
+    print(f"数据源错误：{e}")
+```
 
-1. Fork 项目
-2. 创建功能分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 创建 Pull Request
+## 性能优化
 
-## 许可证
+### 1. 批量操作
 
-本项目采用 MIT 许可证。
+```python
+# 推荐：批量创建
+users = manager.prepare_batch('user', 100)
+
+# 不推荐：循环创建
+users = []
+for i in range(100):
+    users.append(manager.prepare_test_data('user'))
+```
+
+### 2. 复用构建器
+
+```python
+# 推荐：克隆构建器
+builder = TestDataBuilder()
+user1 = builder.create('user').set('status', 'active').build()
+user2 = builder.clone().set('username', 'user2').build()
+
+# 不推荐：重复创建
+builder1 = TestDataBuilder()
+user1 = builder1.create('user').build()
+builder2 = TestDataBuilder()
+user2 = builder2.create('user').build()
+```
+
+### 3. 延迟清理
+
+```python
+# 推荐：测试结束后统一清理
+def test_batch():
+    users = manager.prepare_batch('user', 10)
+    # 测试代码...
+    manager.cleanup_all()
+
+# 不推荐：每条测试都清理
+def test_single():
+    user = manager.prepare_test_data('user')
+    # 测试代码...
+    manager.cleanup_test_data(user['id'])
+```
+
+## 常见问题
+
+### Q: 如何选择数据作用域？
+
+A: 
+- **function**: 每个测试独立数据
+- **session**: 整个测试会话共享数据
+- **module**: 模块内共享数据
+
+### Q: 如何确保数据隔离？
+
+A: 使用 `isolation_context` 上下文管理器，测试结束后自动清理。
+
+### Q: 如何处理大量测试数据？
+
+A: 使用批量操作和延迟清理策略，避免频繁的数据库操作。
+
+### Q: 如何自定义数据模板？
+
+A: 使用 `factory.register_template()` 注册自定义模板。
+
+## 相关文档
+
+- [pytest fixture 文档](https://docs.pytest.org/en/stable/fixture.html)
+- [Python dataclasses 文档](https://docs.python.org/3/library/dataclasses.html)
+- [项目测试规则](../../.trae/rules/project_rules.md)
