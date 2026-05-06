@@ -1,7 +1,6 @@
 package com.petshop.service.impl.erp.sales;
 
 import com.petshop.entity.erp.sales.SalesRanking;
-import com.petshop.service.impl.erp.sales.SalesRankingServiceImpl;
 
 
 import com.petshop.service.erp.sales.SalesRankingService;

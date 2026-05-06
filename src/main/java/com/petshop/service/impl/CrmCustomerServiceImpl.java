@@ -2,7 +2,6 @@ package com.petshop.service.impl;
 
 import com.petshop.entity.CrmCustomerFollowup;
 import com.petshop.entity.CrmCustomerTag;
-import com.petshop.service.impl.CrmCustomerServiceImpl;
 
 
 import com.petshop.dto.CustomerDTO;
@@ -19,6 +18,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import org.springframework.data.domain.Pageable;
+import java.math.BigDecimal;
 
 @Service
 public class CrmCustomerServiceImpl implements CrmCustomerService {

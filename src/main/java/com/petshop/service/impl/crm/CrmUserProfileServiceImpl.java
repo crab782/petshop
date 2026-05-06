@@ -2,7 +2,6 @@ package com.petshop.service.impl.crm;
 
 import com.petshop.entity.crm.CrmUserProfile;
 import com.petshop.entity.crm.CrmUserTag;
-import com.petshop.service.impl.crm.CrmUserProfileServiceImpl;
 
 
 import com.petshop.service.crm.CrmUserProfileService;

@@ -1,7 +1,6 @@
 package com.petshop.service.impl.erp.product;
 
 import com.petshop.entity.ProductPriceMonitor;
-import com.petshop.service.impl.erp.product.ProductPriceMonitorServiceImpl;
 
 
 import com.petshop.service.erp.product.ProductPriceMonitorService;

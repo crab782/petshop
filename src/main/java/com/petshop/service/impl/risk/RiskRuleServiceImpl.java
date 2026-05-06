@@ -1,7 +1,6 @@
 package com.petshop.service.impl.risk;
 
 import com.petshop.entity.risk.RiskRule;
-import com.petshop.service.impl.risk.RiskRuleServiceImpl;
 
 
 import com.petshop.dto.risk.RiskAssessmentResult;
@@ -17,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 
 @Service
 public class RiskRuleServiceImpl implements RiskRuleService {

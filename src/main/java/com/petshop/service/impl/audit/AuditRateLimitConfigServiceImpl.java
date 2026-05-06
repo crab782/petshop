@@ -1,7 +1,6 @@
 package com.petshop.service.impl.audit;
 
 import com.petshop.dto.audit.AuditRateLimitConfigQuery;
-import com.petshop.service.impl.audit.AuditRateLimitConfigServiceImpl;
 
 
 import com.petshop.dto.audit.AuditRateLimitConfigDTO;

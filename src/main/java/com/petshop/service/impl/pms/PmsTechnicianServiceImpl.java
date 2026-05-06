@@ -1,6 +1,5 @@
 package com.petshop.service.impl.pms;
 
-import com.petshop.service.impl.pms.PmsTechnicianServiceImpl;
 
 
 import com.petshop.dto.pms.TechnicianCreateRequest;

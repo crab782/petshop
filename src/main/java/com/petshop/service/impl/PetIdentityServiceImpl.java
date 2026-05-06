@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.PetIdentity;
-import com.petshop.service.impl.PetIdentityServiceImpl;
 
 
 import com.petshop.service.PetIdentityService;

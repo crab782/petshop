@@ -1,7 +1,6 @@
 package com.petshop.service.impl.category;
 
 import com.petshop.entity.category.CategoryOperationLog;
-import com.petshop.service.impl.category.CategoryOperationLogServiceImpl;
 
 
 import com.petshop.dto.category.CategoryOperationLogDTO;

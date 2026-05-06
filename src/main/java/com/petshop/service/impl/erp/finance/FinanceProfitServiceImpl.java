@@ -1,6 +1,5 @@
 package com.petshop.service.impl.erp.finance;
 
-import com.petshop.service.impl.erp.finance.FinanceProfitServiceImpl;
 
 
 import com.petshop.service.erp.finance.FinanceProfitService;

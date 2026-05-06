@@ -3,7 +3,6 @@ package com.petshop.service.impl;
 import com.petshop.entity.CrmMember;
 import com.petshop.entity.CrmMemberLevel;
 import com.petshop.entity.CrmMemberPointsLog;
-import com.petshop.service.impl.CrmMemberServiceImpl;
 
 
 import com.petshop.service.CrmMemberService;
@@ -14,6 +13,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import java.util.Map;
 import org.springframework.data.domain.Pageable;
+import java.math.BigDecimal;
 
 @Service
 public class CrmMemberServiceImpl implements CrmMemberService {

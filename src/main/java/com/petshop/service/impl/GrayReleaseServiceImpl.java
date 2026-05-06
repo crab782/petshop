@@ -2,7 +2,6 @@ package com.petshop.service.impl;
 
 import com.petshop.entity.AbTest;
 import com.petshop.entity.GrayRelease;
-import com.petshop.service.impl.GrayReleaseServiceImpl;
 
 
 import com.petshop.dto.ABTestRequest;
@@ -12,6 +11,7 @@ import com.petshop.service.GrayReleaseService;
 
 import org.springframework.stereotype.Service;
 import java.util.Map;
+import com.petshop.common.Response;
 
 @Service
 public class GrayReleaseServiceImpl implements GrayReleaseService {

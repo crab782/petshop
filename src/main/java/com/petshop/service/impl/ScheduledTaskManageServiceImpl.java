@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.ScheduledTask;
-import com.petshop.service.impl.ScheduledTaskManageServiceImpl;
 
 
 import com.petshop.service.ScheduledTaskManageService;

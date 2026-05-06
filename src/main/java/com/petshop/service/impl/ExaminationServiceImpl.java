@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.Examination;
-import com.petshop.service.impl.ExaminationServiceImpl;
 
 
 import com.petshop.service.ExaminationService;

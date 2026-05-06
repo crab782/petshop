@@ -1,6 +1,5 @@
 package com.petshop.service.impl.marketing;
 
-import com.petshop.service.impl.marketing.SeckillActivityServiceImpl;
 
 
 import com.petshop.entity.marketing.SeckillActivity;

@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.PetImmunity;
-import com.petshop.service.impl.PetImmunityServiceImpl;
 
 
 import com.petshop.service.PetImmunityService;

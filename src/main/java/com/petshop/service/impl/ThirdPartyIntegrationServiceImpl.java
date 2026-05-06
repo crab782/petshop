@@ -1,6 +1,5 @@
 package com.petshop.service.impl;
 
-import com.petshop.service.impl.ThirdPartyIntegrationServiceImpl;
 
 
 import com.petshop.dto.DeviceDataRequest;

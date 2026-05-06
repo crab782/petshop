@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.exception.ExceptionRule;
-import com.petshop.service.impl.ExceptionRuleServiceImpl;
 
 
 import com.petshop.service.ExceptionRuleService;

@@ -1,7 +1,6 @@
 package com.petshop.service.impl.prediction;
 
 import com.petshop.entity.prediction.InventoryReplenishment;
-import com.petshop.service.impl.prediction.InventoryPredictionServiceImpl;
 
 
 import com.petshop.service.prediction.InventoryPredictionService;
@@ -12,6 +11,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import com.petshop.common.Response;
+import java.math.BigDecimal;
 
 @Service
 public class InventoryPredictionServiceImpl implements InventoryPredictionService {

@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.MonitoringAlert;
-import com.petshop.service.impl.MonitoringServiceImpl;
 
 
 import com.petshop.dto.AlertCreateRequest;

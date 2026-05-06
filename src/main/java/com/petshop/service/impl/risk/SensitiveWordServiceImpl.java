@@ -1,7 +1,6 @@
 package com.petshop.service.impl.risk;
 
 import com.petshop.entity.risk.RiskSensitiveWord;
-import com.petshop.service.impl.risk.SensitiveWordServiceImpl;
 
 
 import com.petshop.dto.BatchOperationRequest;

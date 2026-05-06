@@ -1,7 +1,6 @@
 package com.petshop.service.impl.pms;
 
 import com.petshop.entity.pms.PmsAppointmentReminder;
-import com.petshop.service.impl.pms.PmsAppointmentReminderServiceImpl;
 
 
 import com.petshop.dto.pms.AppointmentReminderRequest;

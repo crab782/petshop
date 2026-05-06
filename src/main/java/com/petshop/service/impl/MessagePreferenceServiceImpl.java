@@ -1,6 +1,5 @@
 package com.petshop.service.impl;
 
-import com.petshop.service.impl.MessagePreferenceServiceImpl;
 
 
 import com.petshop.dto.MessagePreferenceDTO;

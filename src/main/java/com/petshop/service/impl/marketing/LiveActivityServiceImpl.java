@@ -1,7 +1,6 @@
 package com.petshop.service.impl.marketing;
 
 import com.petshop.entity.marketing.LiveActivity;
-import com.petshop.service.impl.marketing.LiveActivityServiceImpl;
 
 
 import com.petshop.service.marketing.LiveActivityService;

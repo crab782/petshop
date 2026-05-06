@@ -1,7 +1,6 @@
 package com.petshop.service.impl.pms;
 
 import com.petshop.entity.pms.PmsServicePackage;
-import com.petshop.service.impl.pms.PmsServicePackageServiceImpl;
 
 
 import com.petshop.dto.pms.ServicePackageCreateRequest;

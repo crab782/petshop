@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.ProductOrder;
-import com.petshop.service.impl.PurchaseLimitServiceImpl;
 
 
 import com.petshop.service.PurchaseLimitService;

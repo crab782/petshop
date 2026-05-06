@@ -1,7 +1,6 @@
 package com.petshop.service.impl.erp.product;
 
 import com.petshop.entity.ProductQuality;
-import com.petshop.service.impl.erp.product.ProductQualityServiceImpl;
 
 
 import com.petshop.service.erp.product.ProductQualityService;

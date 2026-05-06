@@ -13,7 +13,6 @@ import com.petshop.mapper.his.HisPrescriptionMapper;
 import com.petshop.mapper.his.HisTreatmentFeeMapper;
 import com.petshop.mapper.his.HisTreatmentPlanMapper;
 import com.petshop.mapper.his.HisTreatmentRecordMapper;
-import com.petshop.service.impl.his.HisTreatmentServiceImpl;
 
 
 import com.petshop.dto.his.HisTreatmentFeeCalculateRequest;
@@ -39,6 +38,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class HisTreatmentServiceImpl implements HisTreatmentService {

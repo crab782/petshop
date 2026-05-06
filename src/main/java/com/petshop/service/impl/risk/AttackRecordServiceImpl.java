@@ -1,7 +1,6 @@
 package com.petshop.service.impl.risk;
 
 import com.petshop.entity.risk.AttackRecord;
-import com.petshop.service.impl.risk.AttackRecordServiceImpl;
 
 
 import com.petshop.dto.risk.AttackRecordRequest;
@@ -11,6 +10,7 @@ import com.petshop.service.risk.AttackRecordService;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
+import com.petshop.common.PageResult;
 
 @Service
 public class AttackRecordServiceImpl implements AttackRecordService {

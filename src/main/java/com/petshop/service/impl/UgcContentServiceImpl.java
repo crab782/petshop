@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.UgcContent;
-import com.petshop.service.impl.UgcContentServiceImpl;
 
 
 import com.petshop.dto.UgcContentInteractionRequest;

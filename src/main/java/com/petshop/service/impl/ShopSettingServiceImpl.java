@@ -4,7 +4,6 @@ import com.petshop.entity.ShopAnnouncement;
 import com.petshop.entity.ShopAppointmentRule;
 import com.petshop.entity.ShopPromotion;
 import com.petshop.entity.ShopSetting;
-import com.petshop.service.impl.ShopSettingServiceImpl;
 
 
 import com.petshop.service.ShopSettingService;

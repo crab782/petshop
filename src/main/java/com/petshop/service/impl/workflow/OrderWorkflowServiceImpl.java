@@ -1,6 +1,5 @@
 package com.petshop.service.impl.workflow;
 
-import com.petshop.service.impl.workflow.OrderWorkflowServiceImpl;
 
 
 import com.petshop.dto.workflow.ProcessInstanceDTO;
@@ -8,6 +7,7 @@ import com.petshop.service.workflow.OrderWorkflowService;
 
 
 import org.springframework.stereotype.Service;
+import java.math.BigDecimal;
 
 @Service
 public class OrderWorkflowServiceImpl implements OrderWorkflowService {

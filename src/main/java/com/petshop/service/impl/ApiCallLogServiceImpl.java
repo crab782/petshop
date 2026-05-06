@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.api.ApiCallLog;
-import com.petshop.service.impl.ApiCallLogServiceImpl;
 
 
 import com.petshop.service.ApiCallLogService;

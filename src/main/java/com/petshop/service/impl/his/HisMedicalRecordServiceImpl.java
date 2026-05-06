@@ -9,7 +9,6 @@ import com.petshop.mapper.his.HisMedicalRecordAttachmentMapper;
 import com.petshop.mapper.his.HisMedicalRecordDetailMapper;
 import com.petshop.mapper.his.HisMedicalRecordMapper;
 import com.petshop.mapper.his.HisMedicalRecordPermissionMapper;
-import com.petshop.service.impl.his.HisMedicalRecordServiceImpl;
 
 
 import com.petshop.dto.his.HisMedicalRecordAttachmentRequest;

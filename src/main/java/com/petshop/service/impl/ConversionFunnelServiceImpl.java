@@ -2,7 +2,6 @@ package com.petshop.service.impl;
 
 import com.petshop.entity.ConversionFunnel;
 import com.petshop.entity.FunnelStep;
-import com.petshop.service.impl.ConversionFunnelServiceImpl;
 
 
 import com.petshop.dto.FunnelStatisticsDTO;

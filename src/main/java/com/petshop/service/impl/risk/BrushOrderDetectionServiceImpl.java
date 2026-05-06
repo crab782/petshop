@@ -1,7 +1,6 @@
 package com.petshop.service.impl.risk;
 
 import com.petshop.entity.risk.RiskBrushOrderDetection;
-import com.petshop.service.impl.risk.BrushOrderDetectionServiceImpl;
 
 
 import com.petshop.dto.risk.BatchAuditRequest;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 
 @Service
 public class BrushOrderDetectionServiceImpl implements BrushOrderDetectionService {

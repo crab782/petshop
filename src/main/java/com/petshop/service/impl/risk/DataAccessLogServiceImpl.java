@@ -1,7 +1,6 @@
 package com.petshop.service.impl.risk;
 
 import com.petshop.entity.risk.DataAccessLog;
-import com.petshop.service.impl.risk.DataAccessLogServiceImpl;
 
 
 import com.petshop.dto.risk.DataAccessLogRequest;
@@ -13,6 +12,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import com.petshop.common.PageResult;
 
 @Service
 public class DataAccessLogServiceImpl implements DataAccessLogService {

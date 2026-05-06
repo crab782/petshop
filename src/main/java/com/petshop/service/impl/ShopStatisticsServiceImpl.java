@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.ShopStatistics;
-import com.petshop.service.impl.ShopStatisticsServiceImpl;
 
 
 import com.petshop.service.ShopStatisticsService;

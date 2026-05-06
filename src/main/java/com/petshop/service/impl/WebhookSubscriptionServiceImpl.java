@@ -2,7 +2,6 @@ package com.petshop.service.impl;
 
 import com.petshop.entity.WebhookEvent;
 import com.petshop.entity.WebhookSubscription;
-import com.petshop.service.impl.WebhookSubscriptionServiceImpl;
 
 
 import com.petshop.dto.WebhookSubscriptionRequest;

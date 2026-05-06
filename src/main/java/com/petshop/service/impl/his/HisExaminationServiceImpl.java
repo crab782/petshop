@@ -1,6 +1,5 @@
 package com.petshop.service.impl.his;
 
-import com.petshop.service.impl.his.HisExaminationServiceImpl;
 
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;

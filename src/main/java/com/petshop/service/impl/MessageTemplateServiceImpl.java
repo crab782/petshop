@@ -1,6 +1,5 @@
 package com.petshop.service.impl;
 
-import com.petshop.service.impl.MessageTemplateServiceImpl;
 
 
 import com.petshop.dto.CreateTemplateRequest;

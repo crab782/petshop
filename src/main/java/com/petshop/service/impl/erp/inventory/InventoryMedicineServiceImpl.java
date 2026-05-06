@@ -1,7 +1,6 @@
 package com.petshop.service.impl.erp.inventory;
 
 import com.petshop.entity.erp.inventory.InventoryMedicine;
-import com.petshop.service.impl.erp.inventory.InventoryMedicineServiceImpl;
 
 
 import com.petshop.service.erp.inventory.InventoryMedicineService;

@@ -1,7 +1,6 @@
 package com.petshop.service.impl.marketing;
 
 import com.petshop.entity.marketing.GroupBuyActivity;
-import com.petshop.service.impl.marketing.GroupBuyActivityServiceImpl;
 
 
 import com.petshop.service.marketing.GroupBuyActivityService;

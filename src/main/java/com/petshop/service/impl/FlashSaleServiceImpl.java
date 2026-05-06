@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.FlashSale;
-import com.petshop.service.impl.FlashSaleServiceImpl;
 
 
 import com.petshop.dto.FlashOrderDTO;

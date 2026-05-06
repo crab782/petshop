@@ -4,7 +4,6 @@ import com.petshop.dto.ReplenishmentSuggestion;
 import com.petshop.entity.InventoryPrediction;
 import com.petshop.entity.MedicalResourceSchedule;
 import com.petshop.entity.SupplyDemandMatch;
-import com.petshop.service.impl.PredictionServiceImpl;
 
 
 import com.petshop.dto.PredictionResult;

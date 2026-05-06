@@ -1,6 +1,5 @@
 package com.petshop.service.impl;
 
-import com.petshop.service.impl.MerchantShopServiceImpl;
 
 
 import com.petshop.service.MerchantShopService;

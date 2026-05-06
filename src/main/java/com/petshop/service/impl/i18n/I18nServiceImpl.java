@@ -1,7 +1,6 @@
 package com.petshop.service.impl.i18n;
 
 import com.petshop.entity.I18nLanguage;
-import com.petshop.service.impl.i18n.I18nServiceImpl;
 
 
 import com.petshop.service.i18n.I18nService;

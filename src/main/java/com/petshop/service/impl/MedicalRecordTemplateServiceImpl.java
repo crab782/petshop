@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.MedicalRecordTemplate;
-import com.petshop.service.impl.MedicalRecordTemplateServiceImpl;
 
 
 import com.petshop.service.MedicalRecordTemplateService;
@@ -10,6 +9,7 @@ import com.petshop.service.MedicalRecordTemplateService;
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 
 @Service
 public class MedicalRecordTemplateServiceImpl implements MedicalRecordTemplateService {

@@ -1,7 +1,6 @@
 package com.petshop.service.impl.erp.inventory;
 
 import com.petshop.entity.InventoryWarning;
-import com.petshop.service.impl.erp.inventory.InventoryWarningEnhancedServiceImpl;
 
 
 import com.petshop.service.erp.inventory.InventoryWarningEnhancedService;

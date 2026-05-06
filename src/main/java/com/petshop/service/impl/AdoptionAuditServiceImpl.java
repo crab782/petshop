@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.AdoptionApplication;
-import com.petshop.service.impl.AdoptionAuditServiceImpl;
 
 
 import com.petshop.service.AdoptionAuditService;

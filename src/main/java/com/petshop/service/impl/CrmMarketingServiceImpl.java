@@ -3,7 +3,6 @@ package com.petshop.service.impl;
 import com.petshop.entity.CrmCoupon;
 import com.petshop.entity.CrmCouponInstance;
 import com.petshop.entity.CrmMarketingCampaign;
-import com.petshop.service.impl.CrmMarketingServiceImpl;
 
 
 import com.petshop.dto.CampaignDTO;
@@ -17,6 +16,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import org.springframework.data.domain.Pageable;
+import java.math.BigDecimal;
 
 @Service
 public class CrmMarketingServiceImpl implements CrmMarketingService {

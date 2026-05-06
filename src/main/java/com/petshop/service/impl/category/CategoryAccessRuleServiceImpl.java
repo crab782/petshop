@@ -1,6 +1,5 @@
 package com.petshop.service.impl.category;
 
-import com.petshop.service.impl.category.CategoryAccessRuleServiceImpl;
 
 
 import com.petshop.dto.category.CategoryAccessRuleCreateRequest;

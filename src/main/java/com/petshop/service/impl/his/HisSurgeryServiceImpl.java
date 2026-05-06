@@ -10,7 +10,6 @@ import com.petshop.mapper.his.HisSurgeryAppointmentMapper;
 import com.petshop.mapper.his.HisSurgeryInstrumentMapper;
 import com.petshop.mapper.his.HisSurgeryRecordMapper;
 import com.petshop.mapper.his.HisSurgeryRoomMapper;
-import com.petshop.service.impl.his.HisSurgeryServiceImpl;
 
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;

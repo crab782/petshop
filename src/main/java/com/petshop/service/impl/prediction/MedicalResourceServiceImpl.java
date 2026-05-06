@@ -1,6 +1,5 @@
 package com.petshop.service.impl.prediction;
 
-import com.petshop.service.impl.prediction.MedicalResourceServiceImpl;
 
 
 import org.springframework.stereotype.Service;

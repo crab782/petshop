@@ -1,7 +1,6 @@
 package com.petshop.service.impl.erp.shop;
 
 import com.petshop.entity.ShopViolation;
-import com.petshop.service.impl.erp.shop.ShopViolationServiceImpl;
 
 
 import com.petshop.service.erp.shop.ShopViolationService;

@@ -1,7 +1,6 @@
 package com.petshop.service.impl.pms;
 
 import com.petshop.dto.pms.QueueInfoVO;
-import com.petshop.service.impl.pms.PmsAppointmentQueueServiceImpl;
 
 
 import com.petshop.service.pms.PmsAppointmentQueueService;

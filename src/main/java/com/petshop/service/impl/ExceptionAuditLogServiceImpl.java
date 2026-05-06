@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.exception.ExceptionAuditLog;
-import com.petshop.service.impl.ExceptionAuditLogServiceImpl;
 
 
 import com.petshop.service.ExceptionAuditLogService;

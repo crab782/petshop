@@ -1,6 +1,5 @@
 package com.petshop.service.impl.erp.inventory;
 
-import com.petshop.service.impl.erp.inventory.InventoryStatsServiceImpl;
 
 
 import com.petshop.service.erp.inventory.InventoryStatsService;

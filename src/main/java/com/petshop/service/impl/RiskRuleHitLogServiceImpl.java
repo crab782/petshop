@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.RiskRuleHitLog;
-import com.petshop.service.impl.RiskRuleHitLogServiceImpl;
 
 
 import com.petshop.dto.RiskRuleHitLogDTO;

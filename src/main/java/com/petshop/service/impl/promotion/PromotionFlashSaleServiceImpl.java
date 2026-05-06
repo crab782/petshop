@@ -1,6 +1,5 @@
 package com.petshop.service.impl.promotion;
 
-import com.petshop.service.impl.promotion.PromotionFlashSaleServiceImpl;
 
 
 import com.petshop.dto.promotion.PromotionFlashSaleDTO;

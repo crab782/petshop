@@ -2,7 +2,6 @@ package com.petshop.service.impl.audit;
 
 import com.petshop.dto.audit.AuditIpBlacklistQuery;
 import com.petshop.entity.audit.AuditIpBlacklist;
-import com.petshop.service.impl.audit.AuditIpBlacklistServiceImpl;
 
 
 import com.petshop.dto.audit.AuditIpBlacklistDTO;

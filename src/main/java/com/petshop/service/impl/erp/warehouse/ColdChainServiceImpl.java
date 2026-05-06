@@ -1,7 +1,6 @@
 package com.petshop.service.impl.erp.warehouse;
 
 import com.petshop.entity.erp.warehouse.ColdChainRecord;
-import com.petshop.service.impl.erp.warehouse.ColdChainServiceImpl;
 
 
 import com.petshop.service.erp.warehouse.ColdChainService;

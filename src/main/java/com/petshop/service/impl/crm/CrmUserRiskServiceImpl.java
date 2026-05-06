@@ -1,7 +1,6 @@
 package com.petshop.service.impl.crm;
 
 import com.petshop.entity.crm.CrmUserRisk;
-import com.petshop.service.impl.crm.CrmUserRiskServiceImpl;
 
 
 import com.petshop.service.crm.CrmUserRiskService;

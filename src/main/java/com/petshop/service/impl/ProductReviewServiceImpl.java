@@ -1,6 +1,5 @@
 package com.petshop.service.impl;
 
-import com.petshop.service.impl.ProductReviewServiceImpl;
 
 
 import com.petshop.dto.ProductReviewDTO;

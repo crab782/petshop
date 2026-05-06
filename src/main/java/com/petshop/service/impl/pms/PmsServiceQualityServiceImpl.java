@@ -1,7 +1,6 @@
 package com.petshop.service.impl.pms;
 
 import com.petshop.entity.pms.PmsServiceQualityCheck;
-import com.petshop.service.impl.pms.PmsServiceQualityServiceImpl;
 
 
 import com.petshop.dto.QualityCheckRequest;
@@ -12,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
+import java.math.BigDecimal;
 
 @Service
 public class PmsServiceQualityServiceImpl implements PmsServiceQualityService {

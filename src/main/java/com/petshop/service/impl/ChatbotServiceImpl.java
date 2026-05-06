@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.ChatbotLog;
-import com.petshop.service.impl.ChatbotServiceImpl;
 
 
 import com.petshop.dto.ChatbotRequest;

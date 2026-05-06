@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.UserBehaviorLog;
-import com.petshop.service.impl.UserBehaviorServiceImpl;
 
 
 import com.petshop.service.UserBehaviorService;

@@ -2,7 +2,6 @@ package com.petshop.service.impl.crm;
 
 import com.petshop.entity.CrmMemberPointsLog;
 import com.petshop.entity.crm.CrmMemberPoints;
-import com.petshop.service.impl.crm.CrmMemberPointsServiceImpl;
 
 
 import com.petshop.service.crm.CrmMemberPointsService;

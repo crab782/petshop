@@ -2,7 +2,6 @@ package com.petshop.service.impl;
 
 import com.petshop.entity.Product;
 import com.petshop.entity.ProductRecommendation;
-import com.petshop.service.impl.ProductRecommendationServiceImpl;
 
 
 import com.petshop.service.ProductRecommendationService;

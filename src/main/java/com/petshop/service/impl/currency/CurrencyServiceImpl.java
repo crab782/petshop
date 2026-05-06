@@ -1,7 +1,6 @@
 package com.petshop.service.impl.currency;
 
 import com.petshop.entity.CurrencyRate;
-import com.petshop.service.impl.currency.CurrencyServiceImpl;
 
 
 import com.petshop.entity.CurrencyConfig;
@@ -10,6 +9,7 @@ import com.petshop.service.currency.CurrencyService;
 
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.math.BigDecimal;
 
 @Service
 public class CurrencyServiceImpl implements CurrencyService {

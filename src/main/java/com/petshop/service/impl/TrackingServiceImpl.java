@@ -1,7 +1,6 @@
 package com.petshop.service.impl;
 
 import com.petshop.entity.TrackingEvent;
-import com.petshop.service.impl.TrackingServiceImpl;
 
 
 import com.petshop.dto.BatchEventTrackingDTO;

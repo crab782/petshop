@@ -1,7 +1,6 @@
 package com.petshop.service.impl.pms;
 
 import com.petshop.entity.pms.PmsProjectTask;
-import com.petshop.service.impl.pms.PmsProjectTaskServiceImpl;
 
 
 import com.petshop.dto.pms.ProjectTaskDTO;
