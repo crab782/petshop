@@ -760,3 +760,235 @@ export const createPet = addPet
 export const getTodayAppointment = () => {
   return api.get<AppointmentDetail>('/api/user/appointments/today')
 }
+
+export const getOrderDetail = getOrderById
+export const getPaymentStatus = getPayStatus
+
+export interface AdoptionApplication {
+  id: number
+  petId: number
+  petName: string
+  applicantName: string
+  applicantPhone: string
+  applicantAddress: string
+  reason: string
+  status: string
+  createdAt: string
+}
+
+export const submitApplication = (data: Partial<AdoptionApplication>) => {
+  return api.post<AdoptionApplication>('/api/user/adoptions/apply', data)
+}
+
+export const getAdoptionDetail = (id: number) => {
+  return api.get<AdoptionApplication>(`/api/user/adoptions/${id}`)
+}
+
+export const getAdoptionList = (params?: { page?: number; pageSize?: number; status?: string }) => {
+  return api.get<{ list: AdoptionApplication[]; total: number }>('/api/user/adoptions', { params })
+}
+
+export interface Auction {
+  id: number
+  title: string
+  description: string
+  imageUrl: string
+  startPrice: number
+  currentPrice: number
+  endTime: string
+  status: string
+}
+
+export const getAuctionDetail = (id: number) => {
+  return api.get<Auction>(`/api/user/auctions/${id}`)
+}
+
+export const placeBid = (auctionId: number, amount: number) => {
+  return api.post<{ success: boolean; currentPrice: number }>(`/api/user/auctions/${auctionId}/bid`, { amount })
+}
+
+export const getAuctionList = (params?: { page?: number; pageSize?: number }) => {
+  return api.get<{ list: Auction[]; total: number }>('/api/user/auctions', { params })
+}
+
+export interface Breeding {
+  id: number
+  petName: string
+  petType: string
+  breed: string
+  age: number
+  gender: string
+  status: string
+  createdAt: string
+}
+
+export const getBreedingDetail = (id: number) => {
+  return api.get<Breeding>(`/api/user/breeding/${id}`)
+}
+
+export const getBreedingList = (params?: { page?: number; pageSize?: number }) => {
+  return api.get<{ list: Breeding[]; total: number }>('/api/user/breeding', { params })
+}
+
+export interface CheckInRecord {
+  id: number
+  date: string
+  points: number
+  createdAt: string
+}
+
+export const getCheckInStatus = () => {
+  return api.get<{ checkedIn: boolean; consecutiveDays: number; todayPoints: number }>('/api/user/check-in/status')
+}
+
+export const getCheckInRecords = (params?: { page?: number; pageSize?: number }) => {
+  return api.get<{ list: CheckInRecord[]; total: number }>('/api/user/check-in/records', { params })
+}
+
+export const getCartList = () => {
+  return api.get<CartItem[]>('/api/user/cart')
+}
+
+export interface InstallmentOrder {
+  id: number
+  orderId: number
+  totalAmount: number
+  paidAmount: number
+  remainingAmount: number
+  nextPaymentDate: string
+  nextPaymentAmount: number
+  status: string
+}
+
+export const getInstallmentOrders = (params?: { page?: number; pageSize?: number }) => {
+  return api.get<{ list: InstallmentOrder[]; total: number }>('/api/user/installment/orders', { params })
+}
+
+export const getInstallmentOrderDetail = (id: number) => {
+  return api.get<InstallmentOrder>(`/api/user/installment/orders/${id}`)
+}
+
+export const repayInstallment = (orderId: number, amount: number) => {
+  return api.post(`/api/user/installment/orders/${orderId}/repay`, { amount })
+}
+
+export interface InstallmentPlan {
+  id: number
+  name: string
+  description: string
+  periods: number
+  rate: number
+}
+
+export const getInstallmentPlans = () => {
+  return api.get<InstallmentPlan[]>('/api/user/installment/plans')
+}
+
+export interface HealthPackage {
+  id: number
+  name: string
+  description: string
+  price: number
+  originalPrice: number
+  services: string[]
+  validityDays: number
+}
+
+export const getHealthPackages = () => {
+  return api.get<HealthPackage[]>('/api/user/health-packages')
+}
+
+export interface InsuranceProduct {
+  id: number
+  name: string
+  description: string
+  price: number
+  coverage: string
+  duration: number
+}
+
+export interface MyInsurance {
+  id: number
+  insuranceId: number
+  insuranceName: string
+  startDate: string
+  endDate: string
+  status: string
+}
+
+export const getInsuranceProducts = () => {
+  return api.get<InsuranceProduct[]>('/api/user/insurance/products')
+}
+
+export const getMyInsurances = () => {
+  return api.get<MyInsurance[]>('/api/user/insurance/my')
+}
+
+export const applyInsurance = (insuranceId: number) => {
+  return api.post(`/api/user/insurance/apply`, { insuranceId })
+}
+
+export interface MedicalRecord {
+  id: number
+  petId: number
+  petName: string
+  hospital: string
+  doctor: string
+  diagnosis: string
+  treatment: string
+  date: string
+  createdAt: string
+}
+
+export const getMedicalRecordDetail = (id: number) => {
+  return api.get<MedicalRecord>(`/api/user/medical-records/${id}`)
+}
+
+export const getMedicalRecords = (params?: { page?: number; pageSize?: number; petId?: number }) => {
+  return api.get<{ list: MedicalRecord[]; total: number }>('/api/user/medical-records', { params })
+}
+
+export interface MembershipInfo {
+  level: string
+  points: number
+  benefits: string[]
+  discount: number
+  nextLevel: string
+  pointsToNextLevel: number
+}
+
+export interface MembershipLevel {
+  level: string
+  name: string
+  minPoints: number
+  discount: number
+  benefits: string[]
+}
+
+export const getMembershipInfo = () => {
+  return api.get<MembershipInfo>('/api/user/membership/info')
+}
+
+export const getMembershipLevels = () => {
+  return api.get<MembershipLevel[]>('/api/user/membership/levels')
+}
+
+export interface Article {
+  id: number
+  title: string
+  content: string
+  author: string
+  createdAt: string
+}
+
+export const searchArticles = (keyword: string, params?: { page?: number; pageSize?: number }) => {
+  return api.get<{ list: Article[]; total: number }>('/api/user/articles/search', { params: { keyword, ...params } })
+}
+
+export const getHotKeywords = () => {
+  return api.get<string[]>('/api/user/search/hot-keywords')
+}
+
+export const getSearchHistory = () => {
+  return api.get<string[]>('/api/user/search/history')
+}
