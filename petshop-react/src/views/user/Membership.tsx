@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { message, Card, Button, Row, Col, Tag, Progress, Statistic, List, Avatar, Skeleton, Empty, Tabs } from 'antd'
+import { message, Card, Button, Row, Col, Tag, Progress, Statistic, List, Avatar, Skeleton, Empty, Tabs, Divider } from 'antd'
 import { Crown, Star, Gift, CheckCircle, ArrowRight, Loader2 } from 'lucide-react'
 import { getMembershipInfo, getMembershipLevels } from '../../api/user'
 
