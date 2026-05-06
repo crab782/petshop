@@ -1,6 +1,6 @@
 package com.petshop.controller;
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.integration.tool.ToolRequest;
 import com.petshop.integration.tool.ToolResult;
 import com.petshop.integration.tool.ToolService;

@@ -1,7 +1,7 @@
 package com.petshop.controller;
 
 import com.petshop.dto.*;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.DocumentPreviewRecord;
 import com.petshop.entity.DocumentThumbnail;
 import com.petshop.service.DocumentPreviewService;

@@ -2,7 +2,7 @@ package com.petshop.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.petshop.dto.PetIdentityDTO;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.PetIdentity;
 import com.petshop.security.service.TokenService;
 import com.petshop.service.PetIdentityService;

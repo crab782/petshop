@@ -2,7 +2,7 @@ package com.petshop.controller.api;
 
 import com.petshop.dto.api.ApiKeyCreateDTO;
 import com.petshop.dto.api.ApiKeyDTO;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.service.api.ApiKeyService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

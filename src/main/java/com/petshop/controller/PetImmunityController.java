@@ -1,7 +1,7 @@
 package com.petshop.controller;
 
 import com.petshop.dto.PetImmunityDTO;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.PetImmunity;
 import com.petshop.security.service.TokenService;
 import com.petshop.service.PetImmunityService;

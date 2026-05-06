@@ -2,7 +2,7 @@ package com.petshop.controller;
 
 import com.petshop.dto.CreateTemplateRequest;
 import com.petshop.dto.MessageTemplateDTO;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.service.MessageTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

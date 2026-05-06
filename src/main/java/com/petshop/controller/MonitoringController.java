@@ -2,7 +2,7 @@ package com.petshop.controller;
 
 import com.petshop.dto.AlertCreateRequest;
 import com.petshop.dto.HealthCheckRequest;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.MonitoringAlert;
 import com.petshop.service.MonitoringService;
 import io.swagger.v3.oas.annotations.Operation;

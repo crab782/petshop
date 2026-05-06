@@ -1,6 +1,6 @@
 package com.petshop.controller;
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.exception.ExceptionRule;
 import com.petshop.service.ExceptionRuleService;
 import io.swagger.v3.oas.annotations.Operation;

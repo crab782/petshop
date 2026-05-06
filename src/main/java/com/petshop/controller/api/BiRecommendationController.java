@@ -1,7 +1,7 @@
 package com.petshop.controller.api;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.bi.BiRecommendation;
 import com.petshop.service.bi.BiRecommendationService;
 import io.swagger.v3.oas.annotations.Operation;

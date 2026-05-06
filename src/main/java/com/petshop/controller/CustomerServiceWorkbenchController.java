@@ -3,7 +3,7 @@ package com.petshop.controller;
 import com.petshop.dto.AgentLoginRequest;
 import com.petshop.dto.CustomerServiceQualityCheckRequest;
 import com.petshop.dto.SessionAssignRequest;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.CustomerServiceSession;
 import com.petshop.service.CustomerServiceWorkbenchService;
 import io.swagger.v3.oas.annotations.Operation;

@@ -2,7 +2,7 @@ package com.petshop.controller.api.risk;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.request.RiskRuleRequest;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.dto.response.PageResult;
 import com.petshop.entity.risk.RiskModel;
 import com.petshop.entity.risk.RiskRule;

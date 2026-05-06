@@ -1,7 +1,7 @@
 package com.petshop.controller.api;
 
 import com.petshop.dto.analytics.*;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.service.analytics.AnalyticsStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

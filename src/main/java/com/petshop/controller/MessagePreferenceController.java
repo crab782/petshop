@@ -1,7 +1,7 @@
 package com.petshop.controller;
 
 import com.petshop.dto.MessagePreferenceDTO;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.service.MessagePreferenceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

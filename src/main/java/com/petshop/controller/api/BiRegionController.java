@@ -4,7 +4,7 @@ import com.petshop.dto.bi.RegionAnomalyDTO;
 import com.petshop.dto.bi.RegionDrillDownDTO;
 import com.petshop.dto.bi.RegionHeatmapDTO;
 import com.petshop.dto.bi.RegionStatsDTO;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.service.bi.BiRegionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

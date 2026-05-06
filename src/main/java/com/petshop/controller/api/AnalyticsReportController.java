@@ -2,7 +2,7 @@ package com.petshop.controller.api;
 
 import com.petshop.dto.analytics.ReportConfigDTO;
 import com.petshop.dto.analytics.ReportDataDTO;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.service.analytics.AnalyticsReportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

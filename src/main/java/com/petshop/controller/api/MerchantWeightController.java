@@ -1,7 +1,7 @@
 package com.petshop.controller.api;
 
 import com.petshop.dto.bi.MerchantWeightDTO;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.bi.MerchantWeight;
 import com.petshop.service.bi.MerchantWeightService;
 import io.swagger.v3.oas.annotations.Operation;

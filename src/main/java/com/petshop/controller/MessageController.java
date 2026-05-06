@@ -3,7 +3,7 @@ package com.petshop.controller;
 import com.petshop.dto.MessageDTO;
 import com.petshop.dto.MessageStatsDTO;
 import com.petshop.dto.SendMessageRequest;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.service.MessageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

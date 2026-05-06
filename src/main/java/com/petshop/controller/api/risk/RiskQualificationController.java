@@ -2,7 +2,7 @@ package com.petshop.controller.api.risk;
 
 import com.petshop.dto.request.QualificationAuditRequest;
 import com.petshop.dto.response.PageResult;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.risk.MerchantQualification;
 import com.petshop.service.risk.MerchantQualificationService;
 import io.swagger.v3.oas.annotations.Operation;

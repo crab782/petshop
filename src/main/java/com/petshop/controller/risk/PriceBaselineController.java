@@ -2,7 +2,7 @@ package com.petshop.controller.risk;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.dto.risk.PriceBaselineDTO;
 import com.petshop.dto.risk.PriceBaselineRequest;
 import com.petshop.entity.risk.RiskPriceBaseline;

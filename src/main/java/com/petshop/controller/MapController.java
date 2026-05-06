@@ -1,6 +1,6 @@
 package com.petshop.controller;
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.integration.map.MapRequest;
 import com.petshop.integration.map.MapResult;
 import com.petshop.integration.map.MapService;
