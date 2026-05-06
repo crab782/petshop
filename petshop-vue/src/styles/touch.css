@@ -1,0 +1,466 @@
+@layer utilities {
+  .touch-feedback {
+    transition: transform 0.1s ease-out, opacity 0.1s ease-out;
+  }
+
+  .touch-feedback:active {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+
+  .touch-feedback-light:active {
+    transform: scale(0.99);
+    opacity: 0.95;
+  }
+
+  .touch-feedback-strong:active {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+
+  .ripple {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ripple::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease-out, height 0.3s ease-out, opacity 0.3s ease-out;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ripple:active::after {
+    width: 200%;
+    height: 200%;
+    opacity: 1;
+    transition: width 0s, height 0s, opacity 0s;
+  }
+
+  .ripple-dark::after {
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  .swipe-indicator {
+    position: relative;
+  }
+
+  .swipe-indicator::before {
+    content: '';
+    position: absolute;
+    bottom: 0.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2rem;
+    height: 0.25rem;
+    border-radius: 0.125rem;
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .long-press-indicator {
+    position: relative;
+  }
+
+  .long-press-indicator::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.05);
+    transition: width 0.5s ease-out;
+    pointer-events: none;
+  }
+
+  .long-press-indicator:active::after {
+    width: 100%;
+  }
+
+  .pull-indicator {
+    position: relative;
+  }
+
+  .pull-indicator::before {
+    content: '';
+    position: absolute;
+    top: -2rem;
+    left: 50%;
+    transform: translateX(-50%) rotate(0deg);
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+  }
+
+  .pull-indicator.pulling::before {
+    opacity: 1;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: translateX(-50%) rotate(360deg);
+    }
+  }
+
+  .gesture-hint {
+    animation: gesture-hint 2s ease-in-out infinite;
+  }
+
+  @keyframes gesture-hint {
+    0%, 100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(-10px);
+    }
+  }
+
+  .scroll-smooth {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .scroll-bounce {
+    overscroll-behavior-y: contain;
+  }
+
+  .scroll-no-bounce {
+    overscroll-behavior: none;
+  }
+
+  .scroll-inertia {
+    -webkit-overflow-scrolling: touch;
+    overflow-scrolling: touch;
+  }
+
+  .scroll-performance {
+    will-change: scroll-position;
+    transform: translateZ(0);
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  .gpu-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  .will-change-transform {
+    will-change: transform;
+  }
+
+  .will-change-opacity {
+    will-change: opacity;
+  }
+
+  .will-change-scroll {
+    will-change: scroll-position;
+  }
+
+  .transform-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .touch-action-pan-x {
+    touch-action: pan-x;
+  }
+
+  .touch-action-pan-y {
+    touch-action: pan-y;
+  }
+
+  .touch-action-manipulation {
+    touch-action: manipulation;
+  }
+
+  .touch-action-none {
+    touch-action: none;
+  }
+
+  .tap-highlight-transparent {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tap-highlight-color {
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .touch-callout-none {
+    -webkit-touch-callout: none;
+  }
+
+  .touch-select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .touch-select-text {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .touch-select-all {
+    -webkit-user-select: all;
+    user-select: all;
+  }
+}
+
+@layer components {
+  .touch-button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.15s ease-out;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .touch-button:active {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+
+  .touch-button-primary {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  .touch-button-primary:active {
+    background-color: hsl(var(--primary) / 0.9);
+  }
+
+  .touch-button-secondary {
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+
+  .touch-button-secondary:active {
+    background-color: hsl(var(--secondary) / 0.9);
+  }
+
+  .touch-button-ghost {
+    background-color: transparent;
+    color: hsl(var(--foreground));
+  }
+
+  .touch-button-ghost:active {
+    background-color: hsl(var(--muted));
+  }
+
+  .touch-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0;
+    color: hsl(var(--primary));
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.15s ease-out;
+  }
+
+  .touch-link:active {
+    opacity: 0.7;
+  }
+
+  .touch-card {
+    min-height: 44px;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .touch-card:active {
+    transform: scale(0.99);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .touch-list-item {
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid hsl(var(--border));
+    transition: background-color 0.15s ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .touch-list-item:active {
+    background-color: hsl(var(--muted) / 0.5);
+  }
+
+  .touch-input {
+    min-height: 44px;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-size: 1rem;
+    transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .touch-input:focus {
+    outline: none;
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.1);
+  }
+
+  .touch-swipe-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .touch-swipe-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .touch-swipe-item {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .touch-drawer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 90vh;
+    border-radius: 1rem 1rem 0 0;
+    background-color: hsl(var(--background));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .touch-drawer.open {
+    transform: translateY(0);
+  }
+
+  .touch-drawer-handle {
+    width: 2rem;
+    height: 0.25rem;
+    border-radius: 0.125rem;
+    background-color: hsl(var(--muted-foreground) / 0.3);
+    margin: 0.5rem auto;
+  }
+
+  .touch-pull-to-refresh {
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .touch-pull-to-refresh-indicator {
+    position: absolute;
+    top: -3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid hsl(var(--primary));
+    border-top-color: transparent;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+  }
+
+  .touch-pull-to-refresh.pulling .touch-pull-to-refresh-indicator {
+    opacity: 1;
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .touch-hover-none\:bg-muted:active {
+    background-color: hsl(var(--muted));
+  }
+
+  .touch-hover-none\:opacity-80:active {
+    opacity: 0.8;
+  }
+
+  .touch-hover-none\:scale-98:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-feedback,
+  .touch-feedback:active {
+    transition: none;
+    transform: none;
+  }
+
+  .ripple::after {
+    transition: none;
+  }
+
+  .gesture-hint {
+    animation: none;
+  }
+
+  .scroll-smooth {
+    scroll-behavior: auto;
+  }
+}
