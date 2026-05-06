@@ -23,19 +23,42 @@ public class MybatisPlusConfig {
     @Value("${spring.datasource.url}")
     private String datasourceUrl;
 
+    private final DatabaseProperties databaseProperties;
+
+    public MybatisPlusConfig(DatabaseProperties databaseProperties) {
+        this.databaseProperties = databaseProperties;
+    }
+
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        DbType dbType;
-        if (datasourceUrl.contains("postgresql")) {
-            dbType = DbType.POSTGRE_SQL;
-        } else if (datasourceUrl.contains("h2")) {
-            dbType = DbType.H2;
-        } else {
-            dbType = DbType.MYSQL;
-        }
+        DbType dbType = determineDbType();
         interceptor.addInnerInterceptor(new PaginationInnerInterceptor(dbType));
         return interceptor;
+    }
+
+    private DbType determineDbType() {
+        if (databaseProperties != null && databaseProperties.isExplicitTypeConfigured()) {
+            DatabaseType explicitType = databaseProperties.getDatabaseType();
+            if (explicitType != null) {
+                return mapToMybatisDbType(explicitType);
+            }
+        }
+        
+        DatabaseType detectedType = DatabaseType.fromUrl(datasourceUrl);
+        if (detectedType != null) {
+            return mapToMybatisDbType(detectedType);
+        }
+        
+        return DbType.MYSQL;
+    }
+
+    private DbType mapToMybatisDbType(DatabaseType type) {
+        return switch (type) {
+            case POSTGRESQL -> DbType.POSTGRE_SQL;
+            case H2 -> DbType.H2;
+            case MYSQL -> DbType.MYSQL;
+        };
     }
 
     @Bean
@@ -62,7 +85,8 @@ public class MybatisPlusConfig {
         GlobalConfig globalConfig = new GlobalConfig();
         GlobalConfig.DbConfig dbConfig = new GlobalConfig.DbConfig();
         
-        if (datasourceUrl.contains("postgresql") || datasourceUrl.contains("h2")) {
+        DatabaseType dbType = getDatabaseType();
+        if (dbType == DatabaseType.POSTGRESQL || dbType == DatabaseType.H2) {
             dbConfig.setColumnFormat("\"%s\"");
             dbConfig.setTableFormat("\"%s\"");
         } else {
@@ -81,5 +105,21 @@ public class MybatisPlusConfig {
         factory.setMapperLocations(resolver.getResources("classpath*:mapper/**/*.xml"));
         
         return factory.getObject();
+    }
+
+    private DatabaseType getDatabaseType() {
+        if (databaseProperties != null && databaseProperties.isExplicitTypeConfigured()) {
+            DatabaseType explicitType = databaseProperties.getDatabaseType();
+            if (explicitType != null) {
+                return explicitType;
+            }
+        }
+        
+        DatabaseType detectedType = DatabaseType.fromUrl(datasourceUrl);
+        if (detectedType != null) {
+            return detectedType;
+        }
+        
+        return DatabaseType.MYSQL;
     }
 }
