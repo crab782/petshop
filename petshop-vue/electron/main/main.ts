@@ -30,6 +30,18 @@ import {
   getTokenExpiry,
   getUserInfo,
 } from '../utils/auth'
+import {
+  setCache,
+  getCache,
+  removeCache,
+  clearCache,
+  hasCache,
+  getCacheTimestamp,
+  getCacheExpiry,
+  getAllCacheKeys,
+  getCacheSize,
+  cleanExpiredCache,
+} from '../utils/cache'
 
 interface WindowState {
   width: number
@@ -639,6 +651,98 @@ function setupAuthIPC(): void {
   })
 }
 
+function setupCacheIPC(): void {
+  ipcMain.handle('cache:set', async (_event, key: string, data: unknown, duration?: number) => {
+    try {
+      setCache(key, data, duration)
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('cache:get', async (_event, key: string) => {
+    try {
+      const data = getCache(key)
+      return { success: true, data }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('cache:remove', async (_event, key: string) => {
+    try {
+      removeCache(key)
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('cache:clear', async () => {
+    try {
+      clearCache()
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('cache:has', async (_event, key: string) => {
+    try {
+      const exists = hasCache(key)
+      return { success: true, data: exists }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('cache:getTimestamp', async (_event, key: string) => {
+    try {
+      const timestamp = getCacheTimestamp(key)
+      return { success: true, data: timestamp }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('cache:getExpiry', async (_event, key: string) => {
+    try {
+      const expiry = getCacheExpiry(key)
+      return { success: true, data: expiry }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('cache:getAllKeys', async () => {
+    try {
+      const keys = getAllCacheKeys()
+      return { success: true, data: keys }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('cache:getSize', async () => {
+    try {
+      const size = getCacheSize()
+      return { success: true, data: size }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('cache:cleanExpired', async () => {
+    try {
+      const count = cleanExpiredCache()
+      return { success: true, data: count }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+}
+
 function setupWindowIPC(): void {
   ipcMain.on('window:minimize', () => {
     mainWindow?.minimize()
@@ -858,6 +962,7 @@ app.whenReady().then(() => {
 
   setupAppIPC()
   setupAuthIPC()
+  setupCacheIPC()
   setupNotificationIPC()
   setupFileSystemIPC()
   setupClipboardIPC()
