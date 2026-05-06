@@ -1,6 +1,7 @@
 import type { ApiResponse } from '@/types'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
+const TIMEOUT = 10000
 
 interface RequestOptions {
   url: string
@@ -9,7 +10,13 @@ interface RequestOptions {
   header?: Record<string, string>
   showLoading?: boolean
   showError?: boolean
+  timeout?: number
   retryCount?: number
+}
+
+interface RequestError {
+  errMsg: string
+  errno?: number
 }
 
 let isRefreshing = false
@@ -73,7 +80,7 @@ async function refreshToken(): Promise<string> {
           reject(new Error('Token 刷新失败'))
         }
       },
-      fail: (err) => {
+      fail: (err: RequestError) => {
         clearToken()
         reject(err)
       }
@@ -89,6 +96,7 @@ export function request<T = any>(options: RequestOptions): Promise<T> {
     header = {}, 
     showLoading = true, 
     showError = true,
+    timeout = TIMEOUT,
     retryCount = 0 
   } = options
   
@@ -108,6 +116,7 @@ export function request<T = any>(options: RequestOptions): Promise<T> {
       method,
       data,
       header,
+      timeout,
       success: async (res) => {
         if (showLoading) {
           hideLoadingToast()
@@ -132,12 +141,12 @@ export function request<T = any>(options: RequestOptions): Promise<T> {
               reject(new Error('登录已过期，请重新登录'))
             }
           } else {
-            return new Promise((resolve, reject) => {
+            return new Promise<void>((resolve, reject) => {
               subscribeTokenRefresh(async (newToken) => {
                 header['Authorization'] = `Bearer ${newToken}`
                 try {
-                  const result = await request<T>({ ...options, retryCount: retryCount + 1 })
-                  resolve(result)
+                  await request<T>({ ...options, retryCount: retryCount + 1 })
+                  resolve()
                 } catch (error) {
                   reject(error)
                 }
@@ -169,7 +178,7 @@ export function request<T = any>(options: RequestOptions): Promise<T> {
           reject(new Error(responseData.message || '请求失败'))
         }
       },
-      fail: (err) => {
+      fail: (err: RequestError) => {
         if (showLoading) {
           hideLoadingToast()
         }
