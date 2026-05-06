@@ -385,6 +385,56 @@
         "navigationBarTextStyle": "white",
         "enablePullDownRefresh": true
       }
+    },
+    {
+      "path": "pages/auction/list",
+      "style": {
+        "navigationBarTitleText": "竞拍中心",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/auction/detail",
+      "style": {
+        "navigationBarTitleText": "竞拍详情",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/breeding/list",
+      "style": {
+        "navigationBarTitleText": "繁殖服务",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/breeding/detail",
+      "style": {
+        "navigationBarTitleText": "繁殖详情",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/map/nearby",
+      "style": {
+        "navigationBarTitleText": "附近商家",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/map/route",
+      "style": {
+        "navigationBarTitleText": "路线规划",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
     }
   ],
   "subPackages": [
