@@ -51,3 +51,35 @@ export {
 export { Checkbox } from './Checkbox';
 
 export { Switch } from './Switch';
+
+export { Badge, badgeVariants } from './Badge';
+export type { BadgeProps } from './Badge';
+
+export { Label } from './Label';
+
+export {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuGroup,
+  DropdownMenuPortal,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuRadioGroup,
+} from './DropdownMenu';
+
+export { Progress } from './Progress';
+export type { ProgressProps } from './Progress';
+
+export { ScrollArea, ScrollBar } from './ScrollArea';
+
+export { Separator } from './Separator';
+
+export { Avatar, AvatarImage, AvatarFallback } from './Avatar';
