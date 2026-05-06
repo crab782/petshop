@@ -80,6 +80,37 @@
   "uniStatistics": {
     "enable": false
   },
+  "performance": {
+    "enable": true,
+    "reportUrl": "/api/performance/report",
+    "reportInterval": 30000,
+    "sampleRate": 0.1,
+    "enableBatchReport": true,
+    "maxBatchSize": 50,
+    "enableDetailedLog": false,
+    "alertConfigs": [
+      {
+        "name": "高响应时间告警",
+        "type": "responseTime",
+        "threshold": 3000,
+        "operator": ">",
+        "level": "warning",
+        "enabled": true,
+        "notifications": ["webhook"],
+        "cooldown": 300
+      },
+      {
+        "name": "高错误率告警",
+        "type": "errorRate",
+        "threshold": 0.05,
+        "operator": ">",
+        "level": "error",
+        "enabled": true,
+        "notifications": ["email", "webhook"],
+        "cooldown": 600
+      }
+    ]
+  },
   "h5": {
     "devServer": {
       "port": 5174,
