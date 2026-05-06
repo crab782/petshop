@@ -52,22 +52,6 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Flyway Database Version Management -->
-        <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-mysql</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-postgresql</artifactId>
-        </dependency>
-
         <!-- H2 Database for Testing -->
         <dependency>
             <groupId>com.h2database</groupId>
