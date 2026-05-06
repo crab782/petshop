@@ -7,7 +7,6 @@
 -- ----------------------------
 -- 1. 检查检验项目表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_examination_item`;
 CREATE TABLE `his_examination_item` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键 ID',
   `item_code` VARCHAR(50) NOT NULL COMMENT '项目编码',
@@ -36,7 +35,6 @@ CREATE TABLE `his_examination_item` (
 -- ----------------------------
 -- 2. 检查检验申请单表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_examination_application`;
 CREATE TABLE `his_examination_application` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键 ID',
   `application_no` VARCHAR(50) NOT NULL COMMENT '申请单号',
@@ -79,7 +77,6 @@ CREATE TABLE `his_examination_application` (
 -- ----------------------------
 -- 3. 检查检验申请单项目明细表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_examination_application_item`;
 CREATE TABLE `his_examination_application_item` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键 ID',
   `application_id` BIGINT NOT NULL COMMENT '申请单 ID',
@@ -110,7 +107,6 @@ CREATE TABLE `his_examination_application_item` (
 -- ----------------------------
 -- 4. 检查检验结果表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_examination_result`;
 CREATE TABLE `his_examination_result` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键 ID',
   `application_id` BIGINT NOT NULL COMMENT '申请单 ID',
@@ -150,7 +146,6 @@ CREATE TABLE `his_examination_result` (
 -- ----------------------------
 -- 5. 检查检验报告表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_examination_report`;
 CREATE TABLE `his_examination_report` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键 ID',
   `report_no` VARCHAR(50) NOT NULL COMMENT '报告编号',

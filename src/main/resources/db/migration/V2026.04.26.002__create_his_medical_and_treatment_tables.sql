@@ -6,7 +6,6 @@
 -- ----------------------------
 -- 1. 病历主表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_medical_record`;
 CREATE TABLE `his_medical_record` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '病历 ID',
   `record_number` VARCHAR(64) NOT NULL COMMENT '病历编号',
@@ -58,7 +57,6 @@ CREATE TABLE `his_medical_record` (
 -- ----------------------------
 -- 2. 病历明细表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_medical_record_detail`;
 CREATE TABLE `his_medical_record_detail` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '病历明细 ID',
   `medical_record_id` BIGINT NOT NULL COMMENT '病历 ID',
@@ -90,7 +88,6 @@ CREATE TABLE `his_medical_record_detail` (
 -- ----------------------------
 -- 3. 接诊记录表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_consultation_record`;
 CREATE TABLE `his_consultation_record` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '接诊记录 ID',
   `medical_record_id` BIGINT NOT NULL COMMENT '病历 ID',
@@ -119,7 +116,6 @@ CREATE TABLE `his_consultation_record` (
 -- ----------------------------
 -- 4. 诊断结果表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_diagnosis_result`;
 CREATE TABLE `his_diagnosis_result` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '诊断结果 ID',
   `medical_record_id` BIGINT NOT NULL COMMENT '病历 ID',
@@ -152,7 +148,6 @@ CREATE TABLE `his_diagnosis_result` (
 -- ----------------------------
 -- 5. 处方表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_prescription`;
 CREATE TABLE `his_prescription` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '处方 ID',
   `prescription_number` VARCHAR(64) NOT NULL COMMENT '处方编号',
@@ -197,7 +192,6 @@ CREATE TABLE `his_prescription` (
 -- ----------------------------
 -- 6. 处方明细表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_prescription_item`;
 CREATE TABLE `his_prescription_item` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '处方明细 ID',
   `prescription_id` BIGINT NOT NULL COMMENT '处方 ID',
@@ -222,7 +216,6 @@ CREATE TABLE `his_prescription_item` (
 -- ----------------------------
 -- 7. 治疗方案表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_treatment_plan`;
 CREATE TABLE `his_treatment_plan` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '治疗方案 ID',
   `medical_record_id` BIGINT NOT NULL COMMENT '病历 ID',
@@ -257,7 +250,6 @@ CREATE TABLE `his_treatment_plan` (
 -- ----------------------------
 -- 8. 治疗记录表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_treatment_record`;
 CREATE TABLE `his_treatment_record` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '治疗记录 ID',
   `treatment_plan_id` BIGINT NOT NULL COMMENT '治疗方案 ID',
@@ -296,7 +288,6 @@ CREATE TABLE `his_treatment_record` (
 -- ----------------------------
 -- 9. 费用明细表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_treatment_fee`;
 CREATE TABLE `his_treatment_fee` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '费用 ID',
   `medical_record_id` BIGINT NOT NULL COMMENT '病历 ID',
@@ -336,7 +327,6 @@ CREATE TABLE `his_treatment_fee` (
 -- ----------------------------
 -- 10. 病历附件表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_medical_record_attachment`;
 CREATE TABLE `his_medical_record_attachment` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '附件 ID',
   `medical_record_id` BIGINT NOT NULL COMMENT '病历 ID',
@@ -358,7 +348,6 @@ CREATE TABLE `his_medical_record_attachment` (
 -- ----------------------------
 -- 11. 病历权限表
 -- ----------------------------
-DROP TABLE IF EXISTS `his_medical_record_permission`;
 CREATE TABLE `his_medical_record_permission` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '权限 ID',
   `medical_record_id` BIGINT NOT NULL COMMENT '病历 ID',

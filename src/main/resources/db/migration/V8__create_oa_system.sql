@@ -15,7 +15,6 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- 1. oa_approval_process - 审批流程定义表（平台级）
 -- 说明：定义平台内部的审批流程模板
 -- ============================================================
-DROP TABLE IF EXISTS `oa_approval_process`;
 CREATE TABLE `oa_approval_process` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '审批流程 ID',
   `process_name` VARCHAR(100) NOT NULL COMMENT '流程名称（如：请假审批、报销审批、采购审批）',
@@ -44,7 +43,6 @@ CREATE TABLE `oa_approval_process` (
 -- 2. oa_approval_node - 审批节点表
 -- 说明：定义审批流程中的各个节点和审批人
 -- ============================================================
-DROP TABLE IF EXISTS `oa_approval_node`;
 CREATE TABLE `oa_approval_node` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '审批节点 ID',
   `process_id` INT NOT NULL COMMENT '所属审批流程 ID',
@@ -74,7 +72,6 @@ CREATE TABLE `oa_approval_node` (
 -- 3. oa_approval_instance - 审批实例表
 -- 说明：记录每次审批申请的实例信息
 -- ============================================================
-DROP TABLE IF EXISTS `oa_approval_instance`;
 CREATE TABLE `oa_approval_instance` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '审批实例 ID',
   `instance_no` VARCHAR(50) NOT NULL COMMENT '实例编号（格式：AP202604260001）',
@@ -117,7 +114,6 @@ CREATE TABLE `oa_approval_instance` (
 -- 4. oa_approval_record - 审批记录表
 -- 说明：记录审批过程中的每一条审批记录
 -- ============================================================
-DROP TABLE IF EXISTS `oa_approval_record`;
 CREATE TABLE `oa_approval_record` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '审批记录 ID',
   `instance_id` INT NOT NULL COMMENT '审批实例 ID',
@@ -149,7 +145,6 @@ CREATE TABLE `oa_approval_record` (
 -- 5. oa_document - 公文表（平台级）
 -- 说明：管理平台内部的公文、通知、公告等文档
 -- ============================================================
-DROP TABLE IF EXISTS `oa_document`;
 CREATE TABLE `oa_document` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '公文 ID',
   `doc_number` VARCHAR(50) NOT NULL COMMENT '公文编号（如：[2026] 第 001 号）',
@@ -198,7 +193,6 @@ CREATE TABLE `oa_document` (
 -- 6. oa_document_read - 公文阅读记录表
 -- 说明：记录公文的阅读情况
 -- ============================================================
-DROP TABLE IF EXISTS `oa_document_read`;
 CREATE TABLE `oa_document_read` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '阅读记录 ID',
   `document_id` INT NOT NULL COMMENT '公文 ID',
@@ -227,7 +221,6 @@ CREATE TABLE `oa_document_read` (
 -- 7. oa_meeting - 会议表（平台级）
 -- 说明：管理平台内部的会议安排
 -- ============================================================
-DROP TABLE IF EXISTS `oa_meeting`;
 CREATE TABLE `oa_meeting` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '会议 ID',
   `meeting_no` VARCHAR(50) NOT NULL COMMENT '会议编号（格式：MT20260426001）',
@@ -289,7 +282,6 @@ CREATE TABLE `oa_meeting` (
 -- 8. oa_meeting_room - 会议室表
 -- 说明：管理平台内部的会议室资源
 -- ============================================================
-DROP TABLE IF EXISTS `oa_meeting_room`;
 CREATE TABLE `oa_meeting_room` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '会议室 ID',
   `room_name` VARCHAR(100) NOT NULL COMMENT '会议室名称',
@@ -331,7 +323,6 @@ CREATE TABLE `oa_meeting_room` (
 -- 9. oa_task - 任务表（平台级）
 -- 说明：管理平台内部的工作任务
 -- ============================================================
-DROP TABLE IF EXISTS `oa_task`;
 CREATE TABLE `oa_task` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '任务 ID',
   `task_no` VARCHAR(50) NOT NULL COMMENT '任务编号（格式：TK20260426001）',
@@ -395,7 +386,6 @@ CREATE TABLE `oa_task` (
 -- 10. oa_task_log - 任务日志表
 -- 说明：记录任务的操作日志和进度更新
 -- ============================================================
-DROP TABLE IF EXISTS `oa_task_log`;
 CREATE TABLE `oa_task_log` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '任务日志 ID',
   `task_id` INT NOT NULL COMMENT '任务 ID',
@@ -425,7 +415,6 @@ CREATE TABLE `oa_task_log` (
 -- 11. oa_material - 资料表（平台级）
 -- 说明：管理平台内部的文档资料、学习材料等
 -- ============================================================
-DROP TABLE IF EXISTS `oa_material`;
 CREATE TABLE `oa_material` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '资料 ID',
   `material_no` VARCHAR(50) NOT NULL COMMENT '资料编号（格式：ML20260426001）',
@@ -487,7 +476,6 @@ CREATE TABLE `oa_material` (
 -- 12. oa_material_category - 资料分类表
 -- 说明：管理资料的分类结构
 -- ============================================================
-DROP TABLE IF EXISTS `oa_material_category`;
 CREATE TABLE `oa_material_category` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '分类 ID',
   `category_name` VARCHAR(100) NOT NULL COMMENT '分类名称',
@@ -522,7 +510,6 @@ CREATE TABLE `oa_material_category` (
 -- 13. oa_meeting_attendee - 会议参会人员表
 -- 说明：记录会议参会人员的详细信息
 -- ============================================================
-DROP TABLE IF EXISTS `oa_meeting_attendee`;
 CREATE TABLE `oa_meeting_attendee` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '参会 ID',
   `meeting_id` INT NOT NULL COMMENT '会议 ID',
@@ -550,7 +537,6 @@ CREATE TABLE `oa_meeting_attendee` (
 -- 14. oa_reminder - 提醒表（平台级）
 -- 说明：管理平台内部的各类提醒通知
 -- ============================================================
-DROP TABLE IF EXISTS `oa_reminder`;
 CREATE TABLE `oa_reminder` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '提醒 ID',
   `admin_id` INT NOT NULL COMMENT '管理员 ID',
