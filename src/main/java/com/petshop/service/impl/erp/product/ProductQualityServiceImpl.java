@@ -6,7 +6,7 @@ import com.petshop.entity.ProductQuality;
 import com.petshop.service.erp.product.ProductQualityService;
 
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
