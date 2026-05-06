@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "main": "./out/main/index.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -19,7 +20,11 @@
     "lint": "run-s lint:*",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "electron:dev": "concurrently -k \"npm run dev\" \"wait-on http://localhost:5173 && cross-env ELECTRON_RENDERER_URL=http://localhost:5173 electron .\"",
+    "electron:build": "npm run build && electron-builder --win",
+    "electron:build:all": "npm run build && electron-builder -wlm",
+    "electron:preview": "npm run build && electron ."
   },
   "dependencies": {
     "@ant-design/icons-vue": "^7.0.1",
@@ -35,6 +40,8 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "echarts": "^6.0.0",
+    "electron-store": "^11.0.2",
+    "electron-updater": "^6.8.3",
     "element-plus": "^2.13.7",
     "lucide-vue-next": "^1.0.0",
     "pinia": "^3.0.4",
@@ -48,6 +55,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@electron-toolkit/utils": "^4.0.0",
     "@pinia/testing": "^1.0.3",
     "@playwright/test": "^1.59.1",
     "@tailwindcss/postcss": "^4.2.4",
@@ -63,6 +71,10 @@
     "@vue/tsconfig": "^0.9.1",
     "autoprefixer": "^10.5.0",
     "axios-mock-adapter": "^2.1.0",
+    "concurrently": "^9.2.1",
+    "cross-env": "^7.0.3",
+    "electron": "^42.0.0",
+    "electron-builder": "^26.8.1",
     "eslint": "^10.1.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-oxlint": "~1.57.0",
@@ -81,7 +93,8 @@
     "typescript": "~6.0.0",
     "vite": "^8.0.3",
     "vitest": "^4.1.5",
-    "vue-tsc": "^3.2.6"
+    "vue-tsc": "^3.2.6",
+    "wait-on": "^9.0.5"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
