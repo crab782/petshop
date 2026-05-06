@@ -560,6 +560,33 @@
             "navigationBarBackgroundColor": "#2d8cf0",
             "navigationBarTextStyle": "white"
           }
+        },
+        {
+          "path": "bi/overview",
+          "style": {
+            "navigationBarTitleText": "数据概览",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "risk/list",
+          "style": {
+            "navigationBarTitleText": "风险列表",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "erp/monitor",
+          "style": {
+            "navigationBarTitleText": "监管列表",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
         }
       ]
     },
