@@ -1,9 +1,6 @@
 package com.petshop.service.impl.analytics;
 
 import com.petshop.entity.analytics.RecommendationStrategy;
-import com.petshop.service.analytics.impl.RecommendationServiceImpl;
-
-
 import com.petshop.dto.RecommendationResult;
 import com.petshop.service.RecommendationService;
 
