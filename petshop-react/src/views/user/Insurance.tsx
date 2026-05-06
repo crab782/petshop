@@ -198,7 +198,7 @@ const Insurance: React.FC = () => {
           {loading ? (
             <Skeleton active />
           ) : activeTab === 'products' ? (
-            packages.length === 0 ? (
+            products.length === 0 ? (
               <Empty description="暂无保险产品" />
             ) : (
               <Row gutter={[24, 24]}>
