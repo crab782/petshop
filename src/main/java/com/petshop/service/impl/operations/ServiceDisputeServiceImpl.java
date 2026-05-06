@@ -1,6 +1,6 @@
 package com.petshop.service.impl.operations;
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.DisputeProcess;
 import com.petshop.entity.ServiceDispute;
 import com.petshop.service.operations.ServiceDisputeService;
