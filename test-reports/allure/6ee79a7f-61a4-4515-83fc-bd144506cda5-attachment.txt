@@ -1,0 +1,29 @@
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_get_service_scripts_unauthorized
+INFO     tests.utils:utils.py:184 ============================================================
+INFO     tests.unit.conftest:conftest.py:293 ============================================================
+INFO     tests.unit.conftest:conftest.py:294 开始单元测试: test_get_service_scripts_unauthorized
+INFO     tests.unit.conftest:conftest.py:295 ============================================================
+INFO     tests.unit.conftest:conftest.py:40 创建单元测试HTTP客户端
+INFO     tests.utils:utils.py:83 GET http://localhost:8080/api/crm/service-script - Params: None
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (1): 127.0.0.1:7897
+DEBUG    urllib3.connectionpool:connectionpool.py:544 http://127.0.0.1:7897 "GET http://localhost:8080/api/crm/service-script HTTP/1.1" 502 0
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='http://localhost:8080/api/crm/service-script'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+DEBUG    urllib3.connectionpool:connectionpool.py:941 Retry: http://localhost:8080/api/crm/service-script
+DEBUG    urllib3.connectionpool:connectionpool.py:289 Resetting dropped connection: 127.0.0.1
+DEBUG    urllib3.connectionpool:connectionpool.py:544 http://127.0.0.1:7897 "GET http://localhost:8080/api/crm/service-script HTTP/1.1" 502 0
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='http://localhost:8080/api/crm/service-script'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+DEBUG    urllib3.connectionpool:connectionpool.py:941 Retry: http://localhost:8080/api/crm/service-script
+DEBUG    urllib3.connectionpool:connectionpool.py:289 Resetting dropped connection: 127.0.0.1
+DEBUG    urllib3.connectionpool:connectionpool.py:544 http://127.0.0.1:7897 "GET http://localhost:8080/api/crm/service-script HTTP/1.1" 502 0
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='http://localhost:8080/api/crm/service-script'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+DEBUG    urllib3.connectionpool:connectionpool.py:941 Retry: http://localhost:8080/api/crm/service-script
+DEBUG    urllib3.connectionpool:connectionpool.py:289 Resetting dropped connection: 127.0.0.1
+DEBUG    urllib3.connectionpool:connectionpool.py:544 http://127.0.0.1:7897 "GET http://localhost:8080/api/crm/service-script HTTP/1.1" 502 0
+INFO     tests.utils:utils.py:145 HTTP Client session closed
+INFO     tests.unit.conftest:conftest.py:43 关闭单元测试HTTP客户端
+INFO     tests.unit.base_test:base_test.py:381 开始清理测试数据
+INFO     tests.unit.base_test:base_test.py:400 测试数据清理完成
+INFO     tests.unit.conftest:conftest.py:299 ============================================================
+INFO     tests.unit.conftest:conftest.py:300 完成单元测试: test_get_service_scripts_unauthorized
+INFO     tests.unit.conftest:conftest.py:301 ============================================================

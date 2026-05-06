@@ -1,0 +1,19 @@
+2026-05-06 19:17:47,524 - tests.utils - INFO - ============================================================
+2026-05-06 19:17:47,524 - tests.utils - INFO - Test Case: test_user_login_wrong_password[123456]
+2026-05-06 19:17:47,525 - tests.utils - INFO - ============================================================
+2026-05-06 19:17:47,525 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:47,525 - tests.unit.conftest - INFO - 开始单元测试: test_user_login_wrong_password[123456]
+2026-05-06 19:17:47,526 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:47,527 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:17:47,527 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:17:47,528 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "user_hrnqqfyb_1", "email": "user_hrnqqfyb_1@mail.com", "password": "password123", "phone": "18748811899", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T19:17:47.528339", "updated_at": "2026-05-06T19:17:47.528345"}
+2026-05-06 19:17:47,530 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:17:51,361 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/register HTTP/1.1" 502 0
+2026-05-06 19:17:51,361 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:17:51,370 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:17:51,371 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:17:51,372 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:17:51,372 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:17:51,373 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:51,374 - tests.unit.conftest - INFO - 完成单元测试: test_user_login_wrong_password[123456]
+2026-05-06 19:17:51,374 - tests.unit.conftest - INFO - ============================================================

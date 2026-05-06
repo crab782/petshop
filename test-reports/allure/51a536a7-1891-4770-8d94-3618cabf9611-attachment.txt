@@ -1,0 +1,29 @@
+2026-05-06 19:33:16,393 - tests.utils - INFO - ============================================================
+2026-05-06 19:33:16,394 - tests.utils - INFO - Test Case: test_unauthorized_access[/api/crm/customers-GET]
+2026-05-06 19:33:16,394 - tests.utils - INFO - ============================================================
+2026-05-06 19:33:16,395 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:33:16,395 - tests.unit.conftest - INFO - 开始单元测试: test_unauthorized_access[/api/crm/customers-GET]
+2026-05-06 19:33:16,395 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:33:16,396 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:33:16,399 - tests.utils - INFO - GET http://localhost:8080/api/crm/customers - Params: None
+2026-05-06 19:33:16,401 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:33:18,623 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/crm/customers HTTP/1.1" 502 0
+2026-05-06 19:33:18,624 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/crm/customers'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:33:18,624 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/crm/customers
+2026-05-06 19:33:18,624 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:33:22,136 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/crm/customers HTTP/1.1" 502 0
+2026-05-06 19:33:22,137 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/crm/customers'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:33:24,137 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/crm/customers
+2026-05-06 19:33:24,138 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:33:27,102 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/crm/customers HTTP/1.1" 502 0
+2026-05-06 19:33:27,102 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/crm/customers'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:33:31,103 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/crm/customers
+2026-05-06 19:33:31,103 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:33:33,700 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/crm/customers HTTP/1.1" 502 0
+2026-05-06 19:33:33,719 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:33:33,720 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:33:33,721 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:33:33,722 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:33:33,723 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:33:33,723 - tests.unit.conftest - INFO - 完成单元测试: test_unauthorized_access[/api/crm/customers-GET]
+2026-05-06 19:33:33,724 - tests.unit.conftest - INFO - ============================================================

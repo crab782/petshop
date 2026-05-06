@@ -1,0 +1,19 @@
+2026-05-06 19:46:11,025 - tests.utils - INFO - ============================================================
+2026-05-06 19:46:11,025 - tests.utils - INFO - Test Case: test_register_with_invalid_email
+2026-05-06 19:46:11,026 - tests.utils - INFO - ============================================================
+2026-05-06 19:46:11,027 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:46:11,028 - tests.unit.conftest - INFO - 开始单元测试: test_register_with_invalid_email
+2026-05-06 19:46:11,028 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:46:11,030 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:46:11,031 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:46:11,035 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "user_qx2tx66m_1", "email": "invalid_email", "password": "password123", "phone": "13818081340", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T19:46:11.035114", "updated_at": "2026-05-06T19:46:11.035124"}
+2026-05-06 19:46:11,038 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:46:14,226 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/register HTTP/1.1" 502 0
+2026-05-06 19:46:14,227 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:46:14,268 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:46:14,269 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:46:14,270 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:46:14,271 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:46:14,272 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:46:14,273 - tests.unit.conftest - INFO - 完成单元测试: test_register_with_invalid_email
+2026-05-06 19:46:14,273 - tests.unit.conftest - INFO - ============================================================

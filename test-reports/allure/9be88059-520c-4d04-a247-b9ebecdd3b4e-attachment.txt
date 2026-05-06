@@ -1,0 +1,19 @@
+2026-05-06 19:36:22,302 - tests.utils - INFO - ============================================================
+2026-05-06 19:36:22,303 - tests.utils - INFO - Test Case: test_ticket_title_length_boundary[200]
+2026-05-06 19:36:22,303 - tests.utils - INFO - ============================================================
+2026-05-06 19:36:22,303 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:36:22,304 - tests.unit.conftest - INFO - 开始单元测试: test_ticket_title_length_boundary[200]
+2026-05-06 19:36:22,304 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:36:22,305 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:36:22,306 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:36:22,306 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_x8wqaqpc_1", "contact_person": "测试联系人", "phone": "15844713896", "email": "merchant_x8wqaqpc_1@demo.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:36:22.306565", "updated_at": "2026-05-06T19:36:22.306571"}
+2026-05-06 19:36:22,308 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:36:24,694 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:36:24,695 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:36:24,702 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:36:24,702 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:36:24,704 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:36:24,704 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:36:24,705 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:36:24,705 - tests.unit.conftest - INFO - 完成单元测试: test_ticket_title_length_boundary[200]
+2026-05-06 19:36:24,706 - tests.unit.conftest - INFO - ============================================================

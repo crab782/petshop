@@ -1,0 +1,19 @@
+2026-05-06 19:20:47,062 - tests.utils - INFO - ============================================================
+2026-05-06 19:20:47,063 - tests.utils - INFO - Test Case: test_change_password_invalid_new_password[]
+2026-05-06 19:20:47,063 - tests.utils - INFO - ============================================================
+2026-05-06 19:20:47,064 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:20:47,064 - tests.unit.conftest - INFO - 开始单元测试: test_change_password_invalid_new_password[]
+2026-05-06 19:20:47,065 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:20:47,066 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:20:47,067 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:20:47,068 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "user_89coicst_1", "email": "user_89coicst_1@mail.com", "password": "password123", "phone": "13829250476", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T19:20:47.067987", "updated_at": "2026-05-06T19:20:47.067996"}
+2026-05-06 19:20:47,081 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:20:50,087 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/register HTTP/1.1" 502 0
+2026-05-06 19:20:50,088 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:20:50,096 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:20:50,096 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:20:50,098 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:20:50,098 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:20:50,100 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:20:50,100 - tests.unit.conftest - INFO - 完成单元测试: test_change_password_invalid_new_password[]
+2026-05-06 19:20:50,101 - tests.unit.conftest - INFO - ============================================================

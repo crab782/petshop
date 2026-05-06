@@ -1,0 +1,14 @@
+2026-05-06 19:24:04,402 - tests.utils - INFO - ============================================================
+2026-05-06 19:24:04,403 - tests.utils - INFO - Test Case: test_get_collection_tasks_with_filter
+2026-05-06 19:24:04,403 - tests.utils - INFO - ============================================================
+2026-05-06 19:24:04,404 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:24:04,404 - tests.unit.conftest - INFO - 开始单元测试: test_get_collection_tasks_with_filter
+2026-05-06 19:24:04,404 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:24:04,405 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:24:04,411 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:24:04,412 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:24:04,413 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:24:04,413 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:24:04,414 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:24:04,415 - tests.unit.conftest - INFO - 完成单元测试: test_get_collection_tasks_with_filter
+2026-05-06 19:24:04,415 - tests.unit.conftest - INFO - ============================================================

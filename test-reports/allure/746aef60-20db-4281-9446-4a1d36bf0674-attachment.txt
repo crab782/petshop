@@ -1,0 +1,29 @@
+2026-05-06 19:15:00,320 - tests.utils - INFO - ============================================================
+2026-05-06 19:15:00,320 - tests.utils - INFO - Test Case: test_unauthorized_access[/api/admin/products-GET]
+2026-05-06 19:15:00,320 - tests.utils - INFO - ============================================================
+2026-05-06 19:15:00,321 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:15:00,322 - tests.unit.conftest - INFO - 开始单元测试: test_unauthorized_access[/api/admin/products-GET]
+2026-05-06 19:15:00,322 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:15:00,323 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:15:00,326 - tests.utils - INFO - GET http://localhost:8080/api/admin/products - Params: None
+2026-05-06 19:15:00,328 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:15:02,285 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/admin/products HTTP/1.1" 502 0
+2026-05-06 19:15:02,286 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/admin/products'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:15:02,286 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/admin/products
+2026-05-06 19:15:02,287 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:15:05,385 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/admin/products HTTP/1.1" 502 0
+2026-05-06 19:15:05,386 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/admin/products'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:15:07,387 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/admin/products
+2026-05-06 19:15:07,387 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:15:10,388 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/admin/products HTTP/1.1" 502 0
+2026-05-06 19:15:10,388 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/admin/products'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:15:14,389 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/admin/products
+2026-05-06 19:15:14,389 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:15:16,105 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/admin/products HTTP/1.1" 502 0
+2026-05-06 19:15:16,137 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:15:16,138 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:15:16,140 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:15:16,141 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:15:16,143 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:15:16,144 - tests.unit.conftest - INFO - 完成单元测试: test_unauthorized_access[/api/admin/products-GET]
+2026-05-06 19:15:16,144 - tests.unit.conftest - INFO - ============================================================

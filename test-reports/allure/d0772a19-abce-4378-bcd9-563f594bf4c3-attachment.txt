@@ -1,0 +1,19 @@
+2026-05-06 19:43:28,125 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:28,126 - tests.utils - INFO - Test Case: test_get_referrals_with_status_filter
+2026-05-06 19:43:28,126 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:28,127 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:28,127 - tests.unit.conftest - INFO - 开始单元测试: test_get_referrals_with_status_filter
+2026-05-06 19:43:28,127 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:28,128 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:43:28,129 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:43:28,129 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_kfnzpcd0_1", "contact_person": "测试联系人", "phone": "15924669430", "email": "merchant_kfnzpcd0_1@example.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:43:28.129849", "updated_at": "2026-05-06T19:43:28.129856"}
+2026-05-06 19:43:28,131 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:43:29,651 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:43:29,651 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:43:29,662 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:43:29,663 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:43:29,665 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:43:29,666 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:43:29,669 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:29,669 - tests.unit.conftest - INFO - 完成单元测试: test_get_referrals_with_status_filter
+2026-05-06 19:43:29,670 - tests.unit.conftest - INFO - ============================================================

@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="PetShop Test Suite" errors="1" failures="1" skipped="0" tests="2" time="45.014" timestamp="2026-05-06T21:17:23.829067+08:00" hostname="DESKTOP-9I0IQRG"><testcase classname="tests.unit.test_example.TestUserAPI" name="test_user_registration" time="14.170"><failure message="requests.exceptions.ProxyError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/auth/register (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(&quot;HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;)))">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py", line 204, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...&lt;2 lines&gt;...
+        socket_options=self.socket_options,
+    )
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py", line 85, in create_connection
+    raise err
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...&lt;10 lines&gt;...
+        **response_kw,
+    )
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py", line 493, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...&lt;6 lines&gt;...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py", line 500, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1333, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1093, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1037, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py", line 331, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py", line 219, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+
+urllib3.exceptions.ProxyError: ('Unable to connect to proxy', NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/auth/register (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")))
+
+During handling of the above exception, another exception occurred:
+unit\test_example.py:28: in test_user_registration
+    response = unit_http_client.post("/api/auth/register", json_data=user_data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:672: in send
+    raise ProxyError(e, request=request)
+E   requests.exceptions.ProxyError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/auth/register (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")))</failure><system-out>--------------------------------- Captured Log ---------------------------------
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.address`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.address` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.automotive`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.automotive` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.bank`.
+DEBUG    faker.factory:factory.py:86 Specified locale `en_US` is not available for provider `faker.providers.bank`. Locale reset to `en_GB` for this provider.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.barcode`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.barcode` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.color`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.color` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.company`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.company` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.credit_card`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.credit_card` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.currency`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.currency` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.date_time`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.date_time` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:106 Provider `faker.providers.doi` does not feature localization. Specified locale `en_US` is not used for this provider.
+DEBUG    faker.factory:factory.py:106 Provider `faker.providers.emoji` does not feature localization. Specified locale `en_US` is not used for this provider.
+DEBUG    faker.factory:factory.py:106 Provider `faker.providers.file` does not feature localization. Specified locale `en_US` is not used for this provider.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.geo`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.geo` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.internet`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.internet` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.isbn`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.isbn` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.job`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.job` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.lorem`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.lorem` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.misc`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.misc` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.passport`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.passport` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.person`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.person` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.phone_number`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.phone_number` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:106 Provider `faker.providers.profile` does not feature localization. Specified locale `en_US` is not used for this provider.
+DEBUG    faker.factory:factory.py:106 Provider `faker.providers.python` does not feature localization. Specified locale `en_US` is not used for this provider.
+DEBUG    faker.factory:factory.py:106 Provider `faker.providers.sbn` does not feature localization. Specified locale `en_US` is not used for this provider.
+DEBUG    faker.factory:factory.py:76 Looking for locale `en_US` in provider `faker.providers.ssn`.
+DEBUG    faker.factory:factory.py:95 Provider `faker.providers.ssn` has been localized to `en_US`.
+DEBUG    faker.factory:factory.py:106 Provider `faker.providers.user_agent` does not feature localization. Specified locale `en_US` is not used for this provider.
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_user_registration
+INFO     tests.utils:utils.py:184 ============================================================
+INFO     tests.unit.conftest:conftest.py:293 ============================================================
+INFO     tests.unit.conftest:conftest.py:294 开始单元测试: test_user_registration
+INFO     tests.unit.conftest:conftest.py:295 ============================================================
+INFO     tests.unit.conftest:conftest.py:40 创建单元测试HTTP客户端
+INFO     tests.unit.conftest:conftest.py:111 创建测试数据构建器
+INFO     tests.utils:utils.py:102 POST http://localhost:8080/api/auth/register - Data: {"username": "test_user_example", "email": "test@example.com", "password": "password123", "phone": "15974521711", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T21:17:24.404189", "updated_at": "2026-05-06T21:17:24.404196"}
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (1): 127.0.0.1:7897
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (2): 127.0.0.1:7897
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (3): 127.0.0.1:7897
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (4): 127.0.0.1:7897
+INFO     tests.utils:utils.py:145 HTTP Client session closed
+INFO     tests.unit.conftest:conftest.py:43 关闭单元测试HTTP客户端
+INFO     tests.unit.base_test:base_test.py:381 开始清理测试数据
+INFO     tests.unit.base_test:base_test.py:400 测试数据清理完成
+INFO     tests.unit.conftest:conftest.py:299 ============================================================
+INFO     tests.unit.conftest:conftest.py:300 完成单元测试: test_user_registration
+INFO     tests.unit.conftest:conftest.py:301 ============================================================
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+2026-05-06 21:17:24,106 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.address`.
+2026-05-06 21:17:24,127 - faker.factory - DEBUG - Provider `faker.providers.address` has been localized to `en_US`.
+2026-05-06 21:17:24,137 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.automotive`.
+2026-05-06 21:17:24,149 - faker.factory - DEBUG - Provider `faker.providers.automotive` has been localized to `en_US`.
+2026-05-06 21:17:24,153 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.bank`.
+2026-05-06 21:17:24,162 - faker.factory - DEBUG - Specified locale `en_US` is not available for provider `faker.providers.bank`. Locale reset to `en_GB` for this provider.
+2026-05-06 21:17:24,167 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.barcode`.
+2026-05-06 21:17:24,168 - faker.factory - DEBUG - Provider `faker.providers.barcode` has been localized to `en_US`.
+2026-05-06 21:17:24,178 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.color`.
+2026-05-06 21:17:24,190 - faker.factory - DEBUG - Provider `faker.providers.color` has been localized to `en_US`.
+2026-05-06 21:17:24,196 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.company`.
+2026-05-06 21:17:24,208 - faker.factory - DEBUG - Provider `faker.providers.company` has been localized to `en_US`.
+2026-05-06 21:17:24,211 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.credit_card`.
+2026-05-06 21:17:24,213 - faker.factory - DEBUG - Provider `faker.providers.credit_card` has been localized to `en_US`.
+2026-05-06 21:17:24,217 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.currency`.
+2026-05-06 21:17:24,226 - faker.factory - DEBUG - Provider `faker.providers.currency` has been localized to `en_US`.
+2026-05-06 21:17:24,230 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.date_time`.
+2026-05-06 21:17:24,240 - faker.factory - DEBUG - Provider `faker.providers.date_time` has been localized to `en_US`.
+2026-05-06 21:17:24,244 - faker.factory - DEBUG - Provider `faker.providers.doi` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-05-06 21:17:24,244 - faker.factory - DEBUG - Provider `faker.providers.emoji` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-05-06 21:17:24,244 - faker.factory - DEBUG - Provider `faker.providers.file` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-05-06 21:17:24,245 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.geo`.
+2026-05-06 21:17:24,248 - faker.factory - DEBUG - Provider `faker.providers.geo` has been localized to `en_US`.
+2026-05-06 21:17:24,251 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.internet`.
+2026-05-06 21:17:24,260 - faker.factory - DEBUG - Provider `faker.providers.internet` has been localized to `en_US`.
+2026-05-06 21:17:24,263 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.isbn`.
+2026-05-06 21:17:24,265 - faker.factory - DEBUG - Provider `faker.providers.isbn` has been localized to `en_US`.
+2026-05-06 21:17:24,268 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.job`.
+2026-05-06 21:17:24,280 - faker.factory - DEBUG - Provider `faker.providers.job` has been localized to `en_US`.
+2026-05-06 21:17:24,284 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.lorem`.
+2026-05-06 21:17:24,291 - faker.factory - DEBUG - Provider `faker.providers.lorem` has been localized to `en_US`.
+2026-05-06 21:17:24,291 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.misc`.
+2026-05-06 21:17:24,293 - faker.factory - DEBUG - Provider `faker.providers.misc` has been localized to `en_US`.
+2026-05-06 21:17:24,296 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.passport`.
+2026-05-06 21:17:24,298 - faker.factory - DEBUG - Provider `faker.providers.passport` has been localized to `en_US`.
+2026-05-06 21:17:24,301 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.person`.
+2026-05-06 21:17:24,318 - faker.factory - DEBUG - Provider `faker.providers.person` has been localized to `en_US`.
+2026-05-06 21:17:24,326 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.phone_number`.
+2026-05-06 21:17:24,340 - faker.factory - DEBUG - Provider `faker.providers.phone_number` has been localized to `en_US`.
+2026-05-06 21:17:24,343 - faker.factory - DEBUG - Provider `faker.providers.profile` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-05-06 21:17:24,344 - faker.factory - DEBUG - Provider `faker.providers.python` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-05-06 21:17:24,344 - faker.factory - DEBUG - Provider `faker.providers.sbn` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-05-06 21:17:24,344 - faker.factory - DEBUG - Looking for locale `en_US` in provider `faker.providers.ssn`.
+2026-05-06 21:17:24,357 - faker.factory - DEBUG - Provider `faker.providers.ssn` has been localized to `en_US`.
+2026-05-06 21:17:24,360 - faker.factory - DEBUG - Provider `faker.providers.user_agent` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-05-06 21:17:24,393 - tests.utils - INFO - ============================================================
+2026-05-06 21:17:24,394 - tests.utils - INFO - Test Case: test_user_registration
+2026-05-06 21:17:24,394 - tests.utils - INFO - ============================================================
+2026-05-06 21:17:24,395 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 21:17:24,395 - tests.unit.conftest - INFO - 开始单元测试: test_user_registration
+2026-05-06 21:17:24,397 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 21:17:24,398 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 21:17:24,399 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 21:17:24,404 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "test_user_example", "email": "test@example.com", "password": "password123", "phone": "15974521711", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T21:17:24.404189", "updated_at": "2026-05-06T21:17:24.404196"}
+2026-05-06 21:17:24,412 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 21:17:26,454 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-05-06 21:17:26,454 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+2026-05-06 21:17:26,454 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (2): 127.0.0.1:7897
+2026-05-06 21:17:28,488 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-05-06 21:17:30,489 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+2026-05-06 21:17:30,490 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (3): 127.0.0.1:7897
+2026-05-06 21:17:32,527 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-05-06 21:17:36,528 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+2026-05-06 21:17:36,528 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (4): 127.0.0.1:7897
+2026-05-06 21:17:39,277 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 21:17:39,277 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 21:17:39,279 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 21:17:39,280 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 21:17:39,282 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 21:17:39,282 - tests.unit.conftest - INFO - 完成单元测试: test_user_registration
+2026-05-06 21:17:39,283 - tests.unit.conftest - INFO - ============================================================
+
+</system-err></testcase><testcase classname="tests.unit.test_example.TestUserAPI" name="test_user_login" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ProxyError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/auth/register (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(&quot;HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;)))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py", line 204, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...&lt;2 lines&gt;...
+        socket_options=self.socket_options,
+    )
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py", line 85, in create_connection
+    raise err
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py", line 73, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...&lt;10 lines&gt;...
+        **response_kw,
+    )
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py", line 493, in _make_request
+    conn.request(
+    ~~~~~~~~~~~~^
+        method,
+        ^^^^^^^
+    ...&lt;6 lines&gt;...
+        enforce_content_length=enforce_content_length,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py", line 500, in request
+    self.endheaders()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1333, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1093, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py", line 1037, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py", line 331, in connect
+    self.sock = self._new_conn()
+                ~~~~~~~~~~~~~~^^
+  File "C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py", line 219, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+
+urllib3.exceptions.ProxyError: ('Unable to connect to proxy', NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/auth/register (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")))
+
+During handling of the above exception, another exception occurred:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\pytest_asyncio\plugin.py:730: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+unit\conftest.py:136: in test_user
+    response = unit_http_client.post("/api/auth/register", json_data=user_data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:672: in send
+    raise ProxyError(e, request=request)
+E   requests.exceptions.ProxyError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/auth/register (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")))</error><system-out>--------------------------------- Captured Log ---------------------------------
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_user_login
+INFO     tests.utils:utils.py:184 ============================================================
+INFO     tests.unit.conftest:conftest.py:293 ============================================================
+INFO     tests.unit.conftest:conftest.py:294 开始单元测试: test_user_login
+INFO     tests.unit.conftest:conftest.py:295 ============================================================
+INFO     tests.unit.conftest:conftest.py:40 创建单元测试HTTP客户端
+INFO     tests.unit.conftest:conftest.py:111 创建测试数据构建器
+INFO     tests.utils:utils.py:102 POST http://localhost:8080/api/auth/register - Data: {"username": "user_5uj5xs2o_1", "email": "user_5uj5xs2o_1@example.com", "password": "password123", "phone": "15990205039", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T21:17:39.302726", "updated_at": "2026-05-06T21:17:39.302733"}
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (1): 127.0.0.1:7897
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (2): 127.0.0.1:7897
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (3): 127.0.0.1:7897
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (4): 127.0.0.1:7897
+INFO     tests.utils:utils.py:145 HTTP Client session closed
+INFO     tests.unit.conftest:conftest.py:43 关闭单元测试HTTP客户端
+INFO     tests.unit.base_test:base_test.py:381 开始清理测试数据
+INFO     tests.unit.base_test:base_test.py:400 测试数据清理完成
+INFO     tests.unit.conftest:conftest.py:299 ============================================================
+INFO     tests.unit.conftest:conftest.py:300 完成单元测试: test_user_login
+INFO     tests.unit.conftest:conftest.py:301 ============================================================
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+2026-05-06 21:17:39,298 - tests.utils - INFO - ============================================================
+2026-05-06 21:17:39,298 - tests.utils - INFO - Test Case: test_user_login
+2026-05-06 21:17:39,299 - tests.utils - INFO - ============================================================
+2026-05-06 21:17:39,299 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 21:17:39,300 - tests.unit.conftest - INFO - 开始单元测试: test_user_login
+2026-05-06 21:17:39,300 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 21:17:39,301 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 21:17:39,302 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 21:17:39,302 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "user_5uj5xs2o_1", "email": "user_5uj5xs2o_1@example.com", "password": "password123", "phone": "15990205039", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T21:17:39.302726", "updated_at": "2026-05-06T21:17:39.302733"}
+2026-05-06 21:17:39,304 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 21:17:41,357 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-05-06 21:17:41,357 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+2026-05-06 21:17:41,358 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (2): 127.0.0.1:7897
+2026-05-06 21:17:43,404 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-05-06 21:17:45,404 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+2026-05-06 21:17:45,405 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (3): 127.0.0.1:7897
+2026-05-06 21:17:47,453 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/auth/register'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-05-06 21:17:51,454 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='127.0.0.1', port=7897): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': http://localhost:8080/api/auth/register
+2026-05-06 21:17:51,454 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (4): 127.0.0.1:7897
+2026-05-06 21:17:54,090 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 21:17:54,090 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 21:17:54,092 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 21:17:54,092 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 21:17:54,093 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 21:17:54,094 - tests.unit.conftest - INFO - 完成单元测试: test_user_login
+2026-05-06 21:17:54,094 - tests.unit.conftest - INFO - ============================================================
+
+</system-err></testcase></testsuite></testsuites>

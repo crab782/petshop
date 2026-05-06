@@ -1,0 +1,19 @@
+2026-05-06 19:28:46,329 - tests.utils - INFO - ============================================================
+2026-05-06 19:28:46,329 - tests.utils - INFO - Test Case: test_update_customer_tags_empty
+2026-05-06 19:28:46,330 - tests.utils - INFO - ============================================================
+2026-05-06 19:28:46,330 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:28:46,330 - tests.unit.conftest - INFO - 开始单元测试: test_update_customer_tags_empty
+2026-05-06 19:28:46,331 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:28:46,331 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:28:46,332 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:28:46,333 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_ooofffkp_1", "contact_person": "测试联系人", "phone": "15137668930", "email": "merchant_ooofffkp_1@demo.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:28:46.333094", "updated_at": "2026-05-06T19:28:46.333100"}
+2026-05-06 19:28:46,335 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:28:49,990 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:28:49,991 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:28:49,999 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:28:50,000 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:28:50,001 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:28:50,002 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:28:50,003 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:28:50,004 - tests.unit.conftest - INFO - 完成单元测试: test_update_customer_tags_empty
+2026-05-06 19:28:50,004 - tests.unit.conftest - INFO - ============================================================

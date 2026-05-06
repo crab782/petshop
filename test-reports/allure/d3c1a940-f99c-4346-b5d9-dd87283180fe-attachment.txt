@@ -1,0 +1,14 @@
+2026-05-06 19:24:04,507 - tests.utils - INFO - ============================================================
+2026-05-06 19:24:04,507 - tests.utils - INFO - Test Case: test_get_collection_logs_with_date_range
+2026-05-06 19:24:04,507 - tests.utils - INFO - ============================================================
+2026-05-06 19:24:04,508 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:24:04,508 - tests.unit.conftest - INFO - 开始单元测试: test_get_collection_logs_with_date_range
+2026-05-06 19:24:04,508 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:24:04,509 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:24:04,515 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:24:04,516 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:24:04,517 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:24:04,517 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:24:04,519 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:24:04,519 - tests.unit.conftest - INFO - 完成单元测试: test_get_collection_logs_with_date_range
+2026-05-06 19:24:04,519 - tests.unit.conftest - INFO - ============================================================

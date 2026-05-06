@@ -1,0 +1,14 @@
+2026-05-06 19:14:04,239 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:04,240 - tests.utils - INFO - Test Case: test_update_service_status_success
+2026-05-06 19:14:04,240 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:04,241 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:04,241 - tests.unit.conftest - INFO - 开始单元测试: test_update_service_status_success
+2026-05-06 19:14:04,242 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:04,243 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:14:04,250 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:14:04,251 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:14:04,252 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:14:04,253 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:14:04,258 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:04,259 - tests.unit.conftest - INFO - 完成单元测试: test_update_service_status_success
+2026-05-06 19:14:04,259 - tests.unit.conftest - INFO - ============================================================

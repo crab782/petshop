@@ -1,0 +1,14 @@
+2026-05-06 19:28:15,792 - tests.utils - INFO - ============================================================
+2026-05-06 19:28:15,793 - tests.utils - INFO - Test Case: test_alert_stats_date_range
+2026-05-06 19:28:15,793 - tests.utils - INFO - ============================================================
+2026-05-06 19:28:15,794 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:28:15,794 - tests.unit.conftest - INFO - 开始单元测试: test_alert_stats_date_range
+2026-05-06 19:28:15,794 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:28:15,795 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:28:15,802 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:28:15,802 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:28:15,804 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:28:15,804 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:28:15,805 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:28:15,805 - tests.unit.conftest - INFO - 完成单元测试: test_alert_stats_date_range
+2026-05-06 19:28:15,806 - tests.unit.conftest - INFO - ============================================================

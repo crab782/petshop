@@ -1,0 +1,19 @@
+2026-05-06 19:20:44,108 - tests.utils - INFO - ============================================================
+2026-05-06 19:20:44,109 - tests.utils - INFO - Test Case: test_change_password_invalid_new_password[123]
+2026-05-06 19:20:44,109 - tests.utils - INFO - ============================================================
+2026-05-06 19:20:44,110 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:20:44,110 - tests.unit.conftest - INFO - 开始单元测试: test_change_password_invalid_new_password[123]
+2026-05-06 19:20:44,110 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:20:44,111 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:20:44,112 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:20:44,113 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "user_dclcqsg1_1", "email": "user_dclcqsg1_1@demo.com", "password": "password123", "phone": "18883724125", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T19:20:44.113100", "updated_at": "2026-05-06T19:20:44.113107"}
+2026-05-06 19:20:44,115 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:20:47,037 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/register HTTP/1.1" 502 0
+2026-05-06 19:20:47,038 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:20:47,046 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:20:47,047 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:20:47,048 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:20:47,049 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:20:47,051 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:20:47,052 - tests.unit.conftest - INFO - 完成单元测试: test_change_password_invalid_new_password[123]
+2026-05-06 19:20:47,052 - tests.unit.conftest - INFO - ============================================================

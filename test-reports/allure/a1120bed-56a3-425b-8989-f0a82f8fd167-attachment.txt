@@ -1,0 +1,18 @@
+2026-05-06 19:17:58,380 - tests.utils - INFO - ============================================================
+2026-05-06 19:17:58,380 - tests.utils - INFO - Test Case: test_user_login_nonexistent_user[nonexistent_user_12345]
+2026-05-06 19:17:58,380 - tests.utils - INFO - ============================================================
+2026-05-06 19:17:58,381 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:58,381 - tests.unit.conftest - INFO - 开始单元测试: test_user_login_nonexistent_user[nonexistent_user_12345]
+2026-05-06 19:17:58,381 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:58,382 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:17:58,384 - tests.utils - INFO - POST http://localhost:8080/api/auth/login - Data: {"loginIdentifier": "nonexistent_user_12345", "password": "somepassword123"}
+2026-05-06 19:17:58,386 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:18:01,812 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/login HTTP/1.1" 502 0
+2026-05-06 19:18:01,813 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:18:01,824 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:18:01,824 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:18:01,828 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:18:01,828 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:18:01,830 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:18:01,830 - tests.unit.conftest - INFO - 完成单元测试: test_user_login_nonexistent_user[nonexistent_user_12345]
+2026-05-06 19:18:01,830 - tests.unit.conftest - INFO - ============================================================

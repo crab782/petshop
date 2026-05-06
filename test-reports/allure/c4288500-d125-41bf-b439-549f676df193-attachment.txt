@@ -1,0 +1,19 @@
+2026-05-06 19:43:39,862 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:39,863 - tests.utils - INFO - Test Case: test_issue_referral_reward_invalid_reward_type
+2026-05-06 19:43:39,864 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:39,865 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:39,865 - tests.unit.conftest - INFO - 开始单元测试: test_issue_referral_reward_invalid_reward_type
+2026-05-06 19:43:39,866 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:39,868 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:43:39,868 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:43:39,869 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_egy0cbp4_1", "contact_person": "测试联系人", "phone": "18798761719", "email": "merchant_egy0cbp4_1@example.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:43:39.869488", "updated_at": "2026-05-06T19:43:39.869494"}
+2026-05-06 19:43:39,871 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:43:42,469 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:43:42,470 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:43:42,479 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:43:42,480 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:43:42,482 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:43:42,482 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:43:42,484 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:42,485 - tests.unit.conftest - INFO - 完成单元测试: test_issue_referral_reward_invalid_reward_type
+2026-05-06 19:43:42,485 - tests.unit.conftest - INFO - ============================================================

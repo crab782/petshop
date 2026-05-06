@@ -1,0 +1,29 @@
+2026-05-06 19:43:50,594 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:50,595 - tests.utils - INFO - Test Case: test_get_sales_orders_unauthorized
+2026-05-06 19:43:50,595 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:50,596 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:50,596 - tests.unit.conftest - INFO - 开始单元测试: test_get_sales_orders_unauthorized
+2026-05-06 19:43:50,596 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:50,597 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:43:50,599 - tests.utils - INFO - GET http://localhost:8080/api/erp/sales/orders - Params: None
+2026-05-06 19:43:50,602 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:43:53,735 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/erp/sales/orders HTTP/1.1" 502 0
+2026-05-06 19:43:53,735 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/erp/sales/orders'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:43:53,736 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/erp/sales/orders
+2026-05-06 19:43:53,736 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:43:56,314 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/erp/sales/orders HTTP/1.1" 502 0
+2026-05-06 19:43:56,314 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/erp/sales/orders'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:43:58,315 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/erp/sales/orders
+2026-05-06 19:43:58,316 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:43:59,699 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/erp/sales/orders HTTP/1.1" 502 0
+2026-05-06 19:43:59,700 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/erp/sales/orders'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:44:03,701 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/erp/sales/orders
+2026-05-06 19:44:03,701 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:44:07,065 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/erp/sales/orders HTTP/1.1" 502 0
+2026-05-06 19:44:07,092 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:44:07,093 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:44:07,095 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:44:07,095 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:44:07,097 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:44:07,097 - tests.unit.conftest - INFO - 完成单元测试: test_get_sales_orders_unauthorized
+2026-05-06 19:44:07,098 - tests.unit.conftest - INFO - ============================================================

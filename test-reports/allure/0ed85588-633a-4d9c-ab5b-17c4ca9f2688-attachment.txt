@@ -1,0 +1,19 @@
+2026-05-06 19:17:03,625 - tests.utils - INFO - ============================================================
+2026-05-06 19:17:03,626 - tests.utils - INFO - Test Case: test_forbidden_access[/api/admin/announcements-GET]
+2026-05-06 19:17:03,626 - tests.utils - INFO - ============================================================
+2026-05-06 19:17:03,627 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:03,627 - tests.unit.conftest - INFO - 开始单元测试: test_forbidden_access[/api/admin/announcements-GET]
+2026-05-06 19:17:03,627 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:03,628 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:17:03,629 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:17:03,629 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "user_rhulkngo_1", "email": "user_rhulkngo_1@mail.com", "password": "password123", "phone": "15054676573", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T19:17:03.629730", "updated_at": "2026-05-06T19:17:03.629738"}
+2026-05-06 19:17:03,631 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:17:07,475 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/register HTTP/1.1" 502 0
+2026-05-06 19:17:07,476 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:17:07,484 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:17:07,484 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:17:07,485 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:17:07,486 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:17:07,487 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:07,487 - tests.unit.conftest - INFO - 完成单元测试: test_forbidden_access[/api/admin/announcements-GET]
+2026-05-06 19:17:07,487 - tests.unit.conftest - INFO - ============================================================

@@ -1,0 +1,14 @@
+2026-05-06 19:14:04,884 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:04,885 - tests.utils - INFO - Test Case: test_mark_review_violation_success
+2026-05-06 19:14:04,885 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:04,886 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:04,886 - tests.unit.conftest - INFO - 开始单元测试: test_mark_review_violation_success
+2026-05-06 19:14:04,887 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:04,888 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:14:04,894 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:14:04,894 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:14:04,896 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:14:04,896 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:14:04,898 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:04,898 - tests.unit.conftest - INFO - 完成单元测试: test_mark_review_violation_success
+2026-05-06 19:14:04,899 - tests.unit.conftest - INFO - ============================================================

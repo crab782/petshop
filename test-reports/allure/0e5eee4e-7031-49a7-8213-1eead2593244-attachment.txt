@@ -1,0 +1,18 @@
+2026-05-06 19:21:54,098 - tests.utils - INFO - ============================================================
+2026-05-06 19:21:54,099 - tests.utils - INFO - Test Case: test_xss_protection[<svg onload=alert('XSS')>]
+2026-05-06 19:21:54,099 - tests.utils - INFO - ============================================================
+2026-05-06 19:21:54,100 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:21:54,100 - tests.unit.conftest - INFO - 开始单元测试: test_xss_protection[<svg onload=alert('XSS')>]
+2026-05-06 19:21:54,100 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:21:54,101 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:21:54,103 - tests.utils - INFO - POST http://localhost:8080/api/auth/login - Data: {"loginIdentifier": "<svg onload=alert('XSS')>", "password": "anypassword"}
+2026-05-06 19:21:54,105 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:21:56,469 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/login HTTP/1.1" 502 0
+2026-05-06 19:21:56,469 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:21:56,480 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:21:56,481 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:21:56,482 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:21:56,482 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:21:56,484 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:21:56,484 - tests.unit.conftest - INFO - 完成单元测试: test_xss_protection[<svg onload=alert('XSS')>]
+2026-05-06 19:21:56,484 - tests.unit.conftest - INFO - ============================================================

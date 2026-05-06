@@ -1,0 +1,29 @@
+2026-05-06 19:13:46,121 - tests.utils - INFO - ============================================================
+2026-05-06 19:13:46,121 - tests.utils - INFO - Test Case: test_get_merchants_unauthorized
+2026-05-06 19:13:46,121 - tests.utils - INFO - ============================================================
+2026-05-06 19:13:46,122 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:13:46,122 - tests.unit.conftest - INFO - 开始单元测试: test_get_merchants_unauthorized
+2026-05-06 19:13:46,123 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:13:46,123 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:13:46,125 - tests.utils - INFO - GET http://localhost:8080/api/admin/merchants - Params: None
+2026-05-06 19:13:46,127 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:13:48,899 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/admin/merchants HTTP/1.1" 502 0
+2026-05-06 19:13:48,900 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/admin/merchants'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:13:48,900 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/admin/merchants
+2026-05-06 19:13:48,900 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:13:51,634 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/admin/merchants HTTP/1.1" 502 0
+2026-05-06 19:13:51,634 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/admin/merchants'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:13:53,635 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/admin/merchants
+2026-05-06 19:13:53,635 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:13:56,802 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/admin/merchants HTTP/1.1" 502 0
+2026-05-06 19:13:56,802 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/admin/merchants'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:14:00,803 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/admin/merchants
+2026-05-06 19:14:00,803 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:14:03,872 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/admin/merchants HTTP/1.1" 502 0
+2026-05-06 19:14:03,893 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:14:03,894 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:14:03,895 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:14:03,895 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:14:03,897 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:03,897 - tests.unit.conftest - INFO - 完成单元测试: test_get_merchants_unauthorized
+2026-05-06 19:14:03,897 - tests.unit.conftest - INFO - ============================================================

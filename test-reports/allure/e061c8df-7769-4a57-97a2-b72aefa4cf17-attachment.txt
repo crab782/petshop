@@ -1,0 +1,19 @@
+2026-05-06 19:27:42,213 - tests.utils - INFO - ============================================================
+2026-05-06 19:27:42,214 - tests.utils - INFO - Test Case: test_merchant_token_access[/api/bi/analysis/comparison-GET]
+2026-05-06 19:27:42,214 - tests.utils - INFO - ============================================================
+2026-05-06 19:27:42,215 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:27:42,215 - tests.unit.conftest - INFO - 开始单元测试: test_merchant_token_access[/api/bi/analysis/comparison-GET]
+2026-05-06 19:27:42,216 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:27:42,217 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:27:42,218 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:27:42,219 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_7sgrrhkz_1", "contact_person": "测试联系人", "phone": "15187337075", "email": "merchant_7sgrrhkz_1@test.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:27:42.219257", "updated_at": "2026-05-06T19:27:42.219265"}
+2026-05-06 19:27:42,222 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:27:46,120 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:27:46,121 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:27:46,132 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:27:46,132 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:27:46,134 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:27:46,134 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:27:46,135 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:27:46,135 - tests.unit.conftest - INFO - 完成单元测试: test_merchant_token_access[/api/bi/analysis/comparison-GET]
+2026-05-06 19:27:46,136 - tests.unit.conftest - INFO - ============================================================

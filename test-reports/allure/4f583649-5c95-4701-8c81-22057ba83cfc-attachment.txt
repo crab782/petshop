@@ -1,0 +1,18 @@
+2026-05-06 19:18:19,382 - tests.utils - INFO - ============================================================
+2026-05-06 19:18:19,382 - tests.utils - INFO - Test Case: test_user_login_invalid_phone_format[abc123]
+2026-05-06 19:18:19,382 - tests.utils - INFO - ============================================================
+2026-05-06 19:18:19,383 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:18:19,383 - tests.unit.conftest - INFO - 开始单元测试: test_user_login_invalid_phone_format[abc123]
+2026-05-06 19:18:19,384 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:18:19,385 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:18:19,388 - tests.utils - INFO - POST http://localhost:8080/api/auth/login - Data: {"loginIdentifier": "abc123", "password": "password123"}
+2026-05-06 19:18:19,390 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:18:22,278 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/login HTTP/1.1" 502 0
+2026-05-06 19:18:22,279 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:18:22,290 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:18:22,290 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:18:22,291 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:18:22,292 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:18:22,293 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:18:22,293 - tests.unit.conftest - INFO - 完成单元测试: test_user_login_invalid_phone_format[abc123]
+2026-05-06 19:18:22,294 - tests.unit.conftest - INFO - ============================================================

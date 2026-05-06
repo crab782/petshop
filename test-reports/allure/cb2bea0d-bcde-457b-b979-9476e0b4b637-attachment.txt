@@ -1,0 +1,14 @@
+2026-05-06 19:14:05,607 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:05,608 - tests.utils - INFO - Test Case: test_create_activity_success
+2026-05-06 19:14:05,608 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:05,609 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:05,609 - tests.unit.conftest - INFO - 开始单元测试: test_create_activity_success
+2026-05-06 19:14:05,610 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:05,611 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:14:05,618 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:14:05,619 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:14:05,621 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:14:05,621 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:14:05,623 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:05,623 - tests.unit.conftest - INFO - 完成单元测试: test_create_activity_success
+2026-05-06 19:14:05,624 - tests.unit.conftest - INFO - ============================================================

@@ -1,0 +1,19 @@
+2026-05-06 19:40:01,234 - tests.utils - INFO - ============================================================
+2026-05-06 19:40:01,234 - tests.utils - INFO - Test Case: test_batch_adjust_member_points_empty_ids
+2026-05-06 19:40:01,234 - tests.utils - INFO - ============================================================
+2026-05-06 19:40:01,235 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:40:01,235 - tests.unit.conftest - INFO - 开始单元测试: test_batch_adjust_member_points_empty_ids
+2026-05-06 19:40:01,236 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:40:01,237 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:40:01,237 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:40:01,238 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_p2fph5i8_1", "contact_person": "测试联系人", "phone": "18673702680", "email": "merchant_p2fph5i8_1@test.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:40:01.238248", "updated_at": "2026-05-06T19:40:01.238254"}
+2026-05-06 19:40:01,240 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:40:04,658 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:40:04,658 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:40:04,665 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:40:04,666 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:40:04,667 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:40:04,667 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:40:04,668 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:40:04,669 - tests.unit.conftest - INFO - 完成单元测试: test_batch_adjust_member_points_empty_ids
+2026-05-06 19:40:04,669 - tests.unit.conftest - INFO - ============================================================

@@ -1,0 +1,19 @@
+2026-05-06 19:43:16,362 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:16,362 - tests.utils - INFO - Test Case: test_send_repurchase_reminder_invalid_channel
+2026-05-06 19:43:16,363 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:16,365 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:16,365 - tests.unit.conftest - INFO - 开始单元测试: test_send_repurchase_reminder_invalid_channel
+2026-05-06 19:43:16,365 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:16,367 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:43:16,367 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:43:16,368 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_yqrc5r0c_1", "contact_person": "测试联系人", "phone": "18654190247", "email": "merchant_yqrc5r0c_1@demo.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:43:16.368506", "updated_at": "2026-05-06T19:43:16.368513"}
+2026-05-06 19:43:16,370 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:43:20,028 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:43:20,029 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:43:20,041 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:43:20,042 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:43:20,044 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:43:20,045 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:43:20,047 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:20,048 - tests.unit.conftest - INFO - 完成单元测试: test_send_repurchase_reminder_invalid_channel
+2026-05-06 19:43:20,048 - tests.unit.conftest - INFO - ============================================================

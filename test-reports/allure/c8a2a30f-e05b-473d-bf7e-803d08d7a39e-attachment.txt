@@ -1,0 +1,19 @@
+2026-05-06 19:35:59,498 - tests.utils - INFO - ============================================================
+2026-05-06 19:35:59,498 - tests.utils - INFO - Test Case: test_ticket_priority_validation[high]
+2026-05-06 19:35:59,498 - tests.utils - INFO - ============================================================
+2026-05-06 19:35:59,499 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:35:59,499 - tests.unit.conftest - INFO - 开始单元测试: test_ticket_priority_validation[high]
+2026-05-06 19:35:59,500 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:35:59,501 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:35:59,501 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:35:59,502 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_v4rrx12k_1", "contact_person": "测试联系人", "phone": "15836455648", "email": "merchant_v4rrx12k_1@test.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:35:59.502292", "updated_at": "2026-05-06T19:35:59.502299"}
+2026-05-06 19:35:59,504 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:36:03,415 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:36:03,416 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:36:03,424 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:36:03,425 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:36:03,426 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:36:03,427 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:36:03,429 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:36:03,430 - tests.unit.conftest - INFO - 完成单元测试: test_ticket_priority_validation[high]
+2026-05-06 19:36:03,430 - tests.unit.conftest - INFO - ============================================================

@@ -1,0 +1,19 @@
+2026-05-06 19:19:17,729 - tests.utils - INFO - ============================================================
+2026-05-06 19:19:17,729 - tests.utils - INFO - Test Case: test_merchant_register_duplicate_phone
+2026-05-06 19:19:17,729 - tests.utils - INFO - ============================================================
+2026-05-06 19:19:17,730 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:19:17,730 - tests.unit.conftest - INFO - 开始单元测试: test_merchant_register_duplicate_phone
+2026-05-06 19:19:17,730 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:19:17,731 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:19:17,732 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:19:17,733 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_fimos476_1", "contact_person": "测试联系人", "phone": "15129674030", "email": "merchant_fimos476_1@demo.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:19:17.733123", "updated_at": "2026-05-06T19:19:17.733129"}
+2026-05-06 19:19:17,735 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:19:20,889 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:19:20,889 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:19:20,896 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:19:20,896 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:19:20,898 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:19:20,898 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:19:20,899 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:19:20,900 - tests.unit.conftest - INFO - 完成单元测试: test_merchant_register_duplicate_phone
+2026-05-06 19:19:20,900 - tests.unit.conftest - INFO - ============================================================

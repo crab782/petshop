@@ -1,0 +1,14 @@
+2026-05-06 19:22:55,549 - tests.utils - INFO - ============================================================
+2026-05-06 19:22:55,550 - tests.utils - INFO - Test Case: test_get_service_ranking_success
+2026-05-06 19:22:55,551 - tests.utils - INFO - ============================================================
+2026-05-06 19:22:55,552 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:55,552 - tests.unit.conftest - INFO - 开始单元测试: test_get_service_ranking_success
+2026-05-06 19:22:55,553 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:55,554 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:22:55,561 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:22:55,562 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:22:55,564 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:22:55,564 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:22:55,566 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:55,567 - tests.unit.conftest - INFO - 完成单元测试: test_get_service_ranking_success
+2026-05-06 19:22:55,567 - tests.unit.conftest - INFO - ============================================================

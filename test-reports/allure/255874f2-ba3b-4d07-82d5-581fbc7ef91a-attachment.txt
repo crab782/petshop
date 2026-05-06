@@ -1,0 +1,14 @@
+2026-05-06 19:24:49,725 - tests.utils - INFO - ============================================================
+2026-05-06 19:24:49,726 - tests.utils - INFO - Test Case: test_predict_sales_trend_with_period[week]
+2026-05-06 19:24:49,726 - tests.utils - INFO - ============================================================
+2026-05-06 19:24:49,726 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:24:49,727 - tests.unit.conftest - INFO - 开始单元测试: test_predict_sales_trend_with_period[week]
+2026-05-06 19:24:49,727 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:24:49,728 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:24:49,734 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:24:49,735 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:24:49,736 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:24:49,736 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:24:49,737 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:24:49,738 - tests.unit.conftest - INFO - 完成单元测试: test_predict_sales_trend_with_period[week]
+2026-05-06 19:24:49,738 - tests.unit.conftest - INFO - ============================================================

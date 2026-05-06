@@ -1,0 +1,19 @@
+2026-05-06 19:40:23,820 - tests.utils - INFO - ============================================================
+2026-05-06 19:40:23,820 - tests.utils - INFO - Test Case: test_get_campaign_detail_success
+2026-05-06 19:40:23,821 - tests.utils - INFO - ============================================================
+2026-05-06 19:40:23,821 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:40:23,822 - tests.unit.conftest - INFO - 开始单元测试: test_get_campaign_detail_success
+2026-05-06 19:40:23,822 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:40:23,823 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:40:23,824 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:40:23,824 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_cos43urn_1", "contact_person": "测试联系人", "phone": "15002721003", "email": "merchant_cos43urn_1@demo.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:40:23.824671", "updated_at": "2026-05-06T19:40:23.824678"}
+2026-05-06 19:40:23,826 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:40:26,472 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:40:26,472 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:40:26,481 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:40:26,481 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:40:26,483 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:40:26,483 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:40:26,484 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:40:26,484 - tests.unit.conftest - INFO - 完成单元测试: test_get_campaign_detail_success
+2026-05-06 19:40:26,485 - tests.unit.conftest - INFO - ============================================================

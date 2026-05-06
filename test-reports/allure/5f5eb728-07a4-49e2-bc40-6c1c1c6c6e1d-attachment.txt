@@ -1,0 +1,14 @@
+2026-05-06 19:14:05,266 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:05,267 - tests.utils - INFO - Test Case: test_get_system_settings_success
+2026-05-06 19:14:05,267 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:05,268 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:05,268 - tests.unit.conftest - INFO - 开始单元测试: test_get_system_settings_success
+2026-05-06 19:14:05,268 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:05,270 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:14:05,276 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:14:05,277 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:14:05,279 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:14:05,280 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:14:05,283 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:05,283 - tests.unit.conftest - INFO - 完成单元测试: test_get_system_settings_success
+2026-05-06 19:14:05,284 - tests.unit.conftest - INFO - ============================================================

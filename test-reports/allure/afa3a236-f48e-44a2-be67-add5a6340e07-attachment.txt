@@ -1,0 +1,19 @@
+2026-05-06 19:43:23,199 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:23,200 - tests.utils - INFO - Test Case: test_batch_send_repurchase_reminders_empty_ids
+2026-05-06 19:43:23,200 - tests.utils - INFO - ============================================================
+2026-05-06 19:43:23,201 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:23,201 - tests.unit.conftest - INFO - 开始单元测试: test_batch_send_repurchase_reminders_empty_ids
+2026-05-06 19:43:23,201 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:23,203 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:43:23,204 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:43:23,205 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_8ftpethn_1", "contact_person": "测试联系人", "phone": "15962202785", "email": "merchant_8ftpethn_1@demo.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:43:23.205156", "updated_at": "2026-05-06T19:43:23.205166"}
+2026-05-06 19:43:23,208 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:43:24,745 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:43:24,746 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:43:24,759 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:43:24,760 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:43:24,761 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:43:24,762 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:43:24,763 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:43:24,764 - tests.unit.conftest - INFO - 完成单元测试: test_batch_send_repurchase_reminders_empty_ids
+2026-05-06 19:43:24,764 - tests.unit.conftest - INFO - ============================================================

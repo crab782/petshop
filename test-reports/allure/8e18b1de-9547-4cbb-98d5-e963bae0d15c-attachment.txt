@@ -1,0 +1,19 @@
+2026-05-06 19:39:31,867 - tests.utils - INFO - ============================================================
+2026-05-06 19:39:31,867 - tests.utils - INFO - Test Case: test_get_member_levels_success
+2026-05-06 19:39:31,867 - tests.utils - INFO - ============================================================
+2026-05-06 19:39:31,868 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:39:31,868 - tests.unit.conftest - INFO - 开始单元测试: test_get_member_levels_success
+2026-05-06 19:39:31,869 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:39:31,870 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:39:31,870 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:39:31,871 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_tdw54nys_1", "contact_person": "测试联系人", "phone": "18771733312", "email": "merchant_tdw54nys_1@demo.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:39:31.871340", "updated_at": "2026-05-06T19:39:31.871347"}
+2026-05-06 19:39:31,873 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:39:35,790 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:39:35,791 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:39:35,801 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:39:35,801 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:39:35,803 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:39:35,804 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:39:35,806 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:39:35,806 - tests.unit.conftest - INFO - 完成单元测试: test_get_member_levels_success
+2026-05-06 19:39:35,807 - tests.unit.conftest - INFO - ============================================================

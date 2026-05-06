@@ -1,0 +1,5 @@
+unit\test_example.py:172: in test_invalid_login
+    self.assert_response_error(response, 401)
+unit\base_test.py:102: in assert_response_error
+    response.status_code == expected_code
+E   AssertionError: Expected error code 401, but got 502. Response:

@@ -1,0 +1,14 @@
+2026-05-06 19:22:55,681 - tests.utils - INFO - ============================================================
+2026-05-06 19:22:55,682 - tests.utils - INFO - Test Case: test_get_alert_statistics_success
+2026-05-06 19:22:55,682 - tests.utils - INFO - ============================================================
+2026-05-06 19:22:55,683 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:55,683 - tests.unit.conftest - INFO - 开始单元测试: test_get_alert_statistics_success
+2026-05-06 19:22:55,683 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:55,684 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:22:55,690 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:22:55,690 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:22:55,692 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:22:55,693 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:22:55,695 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:55,695 - tests.unit.conftest - INFO - 完成单元测试: test_get_alert_statistics_success
+2026-05-06 19:22:55,696 - tests.unit.conftest - INFO - ============================================================

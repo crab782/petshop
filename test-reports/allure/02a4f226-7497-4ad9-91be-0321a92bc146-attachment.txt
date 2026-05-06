@@ -1,0 +1,14 @@
+2026-05-06 19:14:04,964 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:04,964 - tests.utils - INFO - Test Case: test_batch_delete_reviews_success
+2026-05-06 19:14:04,964 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:04,966 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:04,966 - tests.unit.conftest - INFO - 开始单元测试: test_batch_delete_reviews_success
+2026-05-06 19:14:04,966 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:04,968 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:14:04,974 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:14:04,975 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:14:04,976 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:14:04,977 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:14:04,979 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:04,979 - tests.unit.conftest - INFO - 完成单元测试: test_batch_delete_reviews_success
+2026-05-06 19:14:04,979 - tests.unit.conftest - INFO - ============================================================

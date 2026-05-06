@@ -1,0 +1,19 @@
+2026-05-06 19:31:05,436 - tests.utils - INFO - ============================================================
+2026-05-06 19:31:05,436 - tests.utils - INFO - Test Case: test_get_service_tickets_with_date_range
+2026-05-06 19:31:05,437 - tests.utils - INFO - ============================================================
+2026-05-06 19:31:05,437 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:31:05,437 - tests.unit.conftest - INFO - 开始单元测试: test_get_service_tickets_with_date_range
+2026-05-06 19:31:05,438 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:31:05,439 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:31:05,439 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:31:05,440 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_xwrijpjx_1", "contact_person": "测试联系人", "phone": "18770549207", "email": "merchant_xwrijpjx_1@test.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:31:05.440089", "updated_at": "2026-05-06T19:31:05.440095"}
+2026-05-06 19:31:05,441 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:31:08,830 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:31:08,830 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:31:08,838 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:31:08,839 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:31:08,840 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:31:08,840 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:31:08,842 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:31:08,842 - tests.unit.conftest - INFO - 完成单元测试: test_get_service_tickets_with_date_range
+2026-05-06 19:31:08,842 - tests.unit.conftest - INFO - ============================================================

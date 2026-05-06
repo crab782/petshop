@@ -1,0 +1,29 @@
+2026-05-06 19:44:42,388 - tests.utils - INFO - ============================================================
+2026-05-06 19:44:42,388 - tests.utils - INFO - Test Case: test_get_user_list
+2026-05-06 19:44:42,388 - tests.utils - INFO - ============================================================
+2026-05-06 19:44:42,389 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:44:42,389 - tests.unit.conftest - INFO - 开始单元测试: test_get_user_list
+2026-05-06 19:44:42,389 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:44:42,390 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:44:42,392 - tests.utils - INFO - GET http://localhost:8080/api/users - Params: {'page': 1, 'size': 10}
+2026-05-06 19:44:42,394 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:44:45,749 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/users?page=1&size=10 HTTP/1.1" 502 0
+2026-05-06 19:44:45,750 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/users?page=1&size=10'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:44:45,750 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/users?page=1&size=10
+2026-05-06 19:44:45,751 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:44:49,083 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/users?page=1&size=10 HTTP/1.1" 502 0
+2026-05-06 19:44:49,084 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/users?page=1&size=10'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:44:51,084 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/users?page=1&size=10
+2026-05-06 19:44:51,085 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:44:54,402 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/users?page=1&size=10 HTTP/1.1" 502 0
+2026-05-06 19:44:54,402 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/users?page=1&size=10'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:44:58,403 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/users?page=1&size=10
+2026-05-06 19:44:58,404 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:45:02,318 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/users?page=1&size=10 HTTP/1.1" 502 0
+2026-05-06 19:45:02,545 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:45:02,545 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:45:02,546 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:45:02,547 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:45:02,548 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:45:02,548 - tests.unit.conftest - INFO - 完成单元测试: test_get_user_list
+2026-05-06 19:45:02,549 - tests.unit.conftest - INFO - ============================================================

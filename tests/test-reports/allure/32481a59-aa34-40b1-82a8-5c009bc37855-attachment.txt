@@ -1,0 +1,38 @@
+urllib3.exceptions.ResponseError: too many 502 error responses
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:942: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:942: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:942: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:932: in urlopen
+    retries = retries.increment(method, url, response=response, _pool=self)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/users?page=1&size=10 (Caused by ResponseError('too many 502 error responses'))
+
+During handling of the above exception, another exception occurred:
+unit\test_example.py:58: in test_get_user_list
+    response = unit_http_client.get("/api/users", params={"page": 1, "size": 10})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+utils.py:85: in get
+    response = self.session.get(url, params=params, headers=request_headers, timeout=self.timeout, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:605: in get
+    return self.request("GET", url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:669: in send
+    raise RetryError(e, request=request)
+E   requests.exceptions.RetryError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/users?page=1&size=10 (Caused by ResponseError('too many 502 error responses'))

@@ -1,0 +1,14 @@
+2026-05-06 19:28:15,511 - tests.utils - INFO - ============================================================
+2026-05-06 19:28:15,512 - tests.utils - INFO - Test Case: test_prediction_period_validation[invalid-False]
+2026-05-06 19:28:15,512 - tests.utils - INFO - ============================================================
+2026-05-06 19:28:15,512 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:28:15,513 - tests.unit.conftest - INFO - 开始单元测试: test_prediction_period_validation[invalid-False]
+2026-05-06 19:28:15,513 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:28:15,514 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:28:15,520 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:28:15,521 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:28:15,523 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:28:15,523 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:28:15,525 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:28:15,525 - tests.unit.conftest - INFO - 完成单元测试: test_prediction_period_validation[invalid-False]
+2026-05-06 19:28:15,525 - tests.unit.conftest - INFO - ============================================================

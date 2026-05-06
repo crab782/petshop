@@ -1,0 +1,14 @@
+2026-05-06 19:14:05,398 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:05,398 - tests.utils - INFO - Test Case: test_get_payment_settings_success
+2026-05-06 19:14:05,399 - tests.utils - INFO - ============================================================
+2026-05-06 19:14:05,400 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:05,400 - tests.unit.conftest - INFO - 开始单元测试: test_get_payment_settings_success
+2026-05-06 19:14:05,400 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:05,402 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:14:05,409 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:14:05,410 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:14:05,411 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:14:05,412 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:14:05,413 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:14:05,413 - tests.unit.conftest - INFO - 完成单元测试: test_get_payment_settings_success
+2026-05-06 19:14:05,414 - tests.unit.conftest - INFO - ============================================================

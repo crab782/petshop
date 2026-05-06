@@ -1,0 +1,19 @@
+2026-05-06 19:36:36,704 - tests.utils - INFO - ============================================================
+2026-05-06 19:36:36,705 - tests.utils - INFO - Test Case: test_member_level_invalid_value[invalid_level]
+2026-05-06 19:36:36,705 - tests.utils - INFO - ============================================================
+2026-05-06 19:36:36,705 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:36:36,706 - tests.unit.conftest - INFO - 开始单元测试: test_member_level_invalid_value[invalid_level]
+2026-05-06 19:36:36,706 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:36:36,707 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:36:36,708 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:36:36,708 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_hpete87h_1", "contact_person": "测试联系人", "phone": "15277685616", "email": "merchant_hpete87h_1@mail.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:36:36.708702", "updated_at": "2026-05-06T19:36:36.708708"}
+2026-05-06 19:36:36,710 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:36:39,039 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:36:39,039 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:36:39,047 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:36:39,047 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:36:39,048 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:36:39,049 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:36:39,050 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:36:39,050 - tests.unit.conftest - INFO - 完成单元测试: test_member_level_invalid_value[invalid_level]
+2026-05-06 19:36:39,051 - tests.unit.conftest - INFO - ============================================================

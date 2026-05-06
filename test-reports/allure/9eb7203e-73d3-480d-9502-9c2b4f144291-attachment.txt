@@ -1,0 +1,19 @@
+2026-05-06 19:21:25,434 - tests.utils - INFO - ============================================================
+2026-05-06 19:21:25,434 - tests.utils - INFO - Test Case: test_reset_password_wrong_verify_code
+2026-05-06 19:21:25,434 - tests.utils - INFO - ============================================================
+2026-05-06 19:21:25,435 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:21:25,435 - tests.unit.conftest - INFO - 开始单元测试: test_reset_password_wrong_verify_code
+2026-05-06 19:21:25,435 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:21:25,436 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:21:25,437 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:21:25,437 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "user_2e9tflii_1", "email": "user_2e9tflii_1@test.com", "password": "password123", "phone": "13826598708", "avatar": "https://example.com/avatar/default.jpg", "status": "active", "created_at": "2026-05-06T19:21:25.437642", "updated_at": "2026-05-06T19:21:25.437647"}
+2026-05-06 19:21:25,439 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:21:29,186 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/register HTTP/1.1" 502 0
+2026-05-06 19:21:29,187 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:21:29,194 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:21:29,194 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:21:29,195 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:21:29,196 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:21:29,197 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:21:29,197 - tests.unit.conftest - INFO - 完成单元测试: test_reset_password_wrong_verify_code
+2026-05-06 19:21:29,197 - tests.unit.conftest - INFO - ============================================================

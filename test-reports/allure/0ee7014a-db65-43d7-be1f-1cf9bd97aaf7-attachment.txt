@@ -1,0 +1,14 @@
+2026-05-06 19:25:10,410 - tests.utils - INFO - ============================================================
+2026-05-06 19:25:10,410 - tests.utils - INFO - Test Case: test_create_alert_rule_missing_fields
+2026-05-06 19:25:10,411 - tests.utils - INFO - ============================================================
+2026-05-06 19:25:10,411 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:25:10,411 - tests.unit.conftest - INFO - 开始单元测试: test_create_alert_rule_missing_fields
+2026-05-06 19:25:10,412 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:25:10,413 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:25:10,419 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:25:10,419 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:25:10,420 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:25:10,421 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:25:10,422 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:25:10,423 - tests.unit.conftest - INFO - 完成单元测试: test_create_alert_rule_missing_fields
+2026-05-06 19:25:10,423 - tests.unit.conftest - INFO - ============================================================

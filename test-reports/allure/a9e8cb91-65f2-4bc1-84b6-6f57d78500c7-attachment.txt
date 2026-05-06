@@ -1,0 +1,14 @@
+2026-05-06 19:22:55,495 - tests.utils - INFO - ============================================================
+2026-05-06 19:22:55,496 - tests.utils - INFO - Test Case: test_get_order_trend_success
+2026-05-06 19:22:55,496 - tests.utils - INFO - ============================================================
+2026-05-06 19:22:55,497 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:55,497 - tests.unit.conftest - INFO - 开始单元测试: test_get_order_trend_success
+2026-05-06 19:22:55,498 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:55,499 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:22:55,507 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:22:55,508 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:22:55,510 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:22:55,511 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:22:55,512 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:55,512 - tests.unit.conftest - INFO - 完成单元测试: test_get_order_trend_success
+2026-05-06 19:22:55,513 - tests.unit.conftest - INFO - ============================================================

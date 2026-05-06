@@ -1,0 +1,5 @@
+unit\test_example.py:76: in test_merchant_registration
+    self.assert_response_success(response)
+unit\base_test.py:70: in assert_response_success
+    assert response.status_code in [
+E   AssertionError: Expected success status code, but got 502. Response:

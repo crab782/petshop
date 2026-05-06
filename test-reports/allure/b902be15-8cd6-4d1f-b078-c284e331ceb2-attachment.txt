@@ -1,0 +1,29 @@
+2026-05-06 19:22:59,134 - tests.utils - INFO - ============================================================
+2026-05-06 19:22:59,135 - tests.utils - INFO - Test Case: test_get_reports_unauthorized
+2026-05-06 19:22:59,135 - tests.utils - INFO - ============================================================
+2026-05-06 19:22:59,136 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:59,136 - tests.unit.conftest - INFO - 开始单元测试: test_get_reports_unauthorized
+2026-05-06 19:22:59,137 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:22:59,138 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:22:59,140 - tests.utils - INFO - GET http://localhost:8080/api/bi/reports - Params: None
+2026-05-06 19:22:59,141 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:23:01,943 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/bi/reports HTTP/1.1" 502 0
+2026-05-06 19:23:01,943 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/bi/reports'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:23:01,943 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/bi/reports
+2026-05-06 19:23:01,944 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:23:04,925 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/bi/reports HTTP/1.1" 502 0
+2026-05-06 19:23:04,925 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/bi/reports'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:23:06,926 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/bi/reports
+2026-05-06 19:23:06,927 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:23:09,576 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/bi/reports HTTP/1.1" 502 0
+2026-05-06 19:23:09,576 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/bi/reports'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:23:13,577 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/bi/reports
+2026-05-06 19:23:13,578 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:23:16,491 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/bi/reports HTTP/1.1" 502 0
+2026-05-06 19:23:16,511 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:23:16,512 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:23:16,513 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:23:16,514 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:23:16,515 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:23:16,515 - tests.unit.conftest - INFO - 完成单元测试: test_get_reports_unauthorized
+2026-05-06 19:23:16,515 - tests.unit.conftest - INFO - ============================================================

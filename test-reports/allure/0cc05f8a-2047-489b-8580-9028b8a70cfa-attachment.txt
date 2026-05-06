@@ -1,0 +1,19 @@
+2026-05-06 19:37:34,023 - tests.utils - INFO - ============================================================
+2026-05-06 19:37:34,023 - tests.utils - INFO - Test Case: test_script_pagination[1-20]
+2026-05-06 19:37:34,024 - tests.utils - INFO - ============================================================
+2026-05-06 19:37:34,024 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:37:34,025 - tests.unit.conftest - INFO - 开始单元测试: test_script_pagination[1-20]
+2026-05-06 19:37:34,025 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:37:34,026 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:37:34,026 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:37:34,027 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_xw3bpz9v_1", "contact_person": "测试联系人", "phone": "13915468774", "email": "merchant_xw3bpz9v_1@demo.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:37:34.027352", "updated_at": "2026-05-06T19:37:34.027359"}
+2026-05-06 19:37:34,029 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:37:36,501 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:37:36,502 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:37:36,510 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:37:36,510 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:37:36,512 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:37:36,512 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:37:36,513 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:37:36,514 - tests.unit.conftest - INFO - 完成单元测试: test_script_pagination[1-20]
+2026-05-06 19:37:36,514 - tests.unit.conftest - INFO - ============================================================

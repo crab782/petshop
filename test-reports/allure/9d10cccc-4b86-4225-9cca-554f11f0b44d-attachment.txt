@@ -1,0 +1,19 @@
+2026-05-06 19:19:20,909 - tests.utils - INFO - ============================================================
+2026-05-06 19:19:20,909 - tests.utils - INFO - Test Case: test_admin_login_success
+2026-05-06 19:19:20,909 - tests.utils - INFO - ============================================================
+2026-05-06 19:19:20,910 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:19:20,910 - tests.unit.conftest - INFO - 开始单元测试: test_admin_login_success
+2026-05-06 19:19:20,910 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:19:20,911 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:19:20,912 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:19:20,914 - tests.utils - INFO - POST http://localhost:8080/api/auth/admin/register - Data: {"username": "admin_9pcd4yh2_1", "email": "admin_9pcd4yh2_1@mail.com", "password": "admin123", "phone": "13981482416", "role": "admin", "created_at": "2026-05-06T19:19:20.914391", "updated_at": "2026-05-06T19:19:20.914397"}
+2026-05-06 19:19:20,916 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:19:24,582 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/admin/register HTTP/1.1" 502 0
+2026-05-06 19:19:24,582 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:19:24,585 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:19:24,586 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:19:24,587 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:19:24,588 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:19:24,589 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:19:24,589 - tests.unit.conftest - INFO - 完成单元测试: test_admin_login_success
+2026-05-06 19:19:24,589 - tests.unit.conftest - INFO - ============================================================

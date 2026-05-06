@@ -1,0 +1,14 @@
+2026-05-06 19:44:10,627 - tests.utils - INFO - ============================================================
+2026-05-06 19:44:10,627 - tests.utils - INFO - Test Case: test_audit_sales_order_invalid_status
+2026-05-06 19:44:10,628 - tests.utils - INFO - ============================================================
+2026-05-06 19:44:10,629 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:44:10,629 - tests.unit.conftest - INFO - 开始单元测试: test_audit_sales_order_invalid_status
+2026-05-06 19:44:10,629 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:44:10,631 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:44:10,638 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:44:10,639 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:44:10,641 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:44:10,642 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:44:10,643 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:44:10,644 - tests.unit.conftest - INFO - 完成单元测试: test_audit_sales_order_invalid_status
+2026-05-06 19:44:10,644 - tests.unit.conftest - INFO - ============================================================

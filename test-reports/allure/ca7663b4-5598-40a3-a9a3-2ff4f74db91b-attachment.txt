@@ -1,0 +1,19 @@
+2026-05-06 19:19:05,585 - tests.utils - INFO - ============================================================
+2026-05-06 19:19:05,585 - tests.utils - INFO - Test Case: test_merchant_login_not_approved
+2026-05-06 19:19:05,585 - tests.utils - INFO - ============================================================
+2026-05-06 19:19:05,586 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:19:05,586 - tests.unit.conftest - INFO - 开始单元测试: test_merchant_login_not_approved
+2026-05-06 19:19:05,587 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:19:05,588 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:19:05,588 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:19:05,590 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_phjtqld2_1", "contact_person": "测试联系人", "phone": "18716463369", "email": "merchant_phjtqld2_1@demo.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "pending", "created_at": "2026-05-06T19:19:05.590551", "updated_at": "2026-05-06T19:19:05.590557"}
+2026-05-06 19:19:05,592 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:19:08,449 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:19:08,449 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:19:08,453 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:19:08,453 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:19:08,454 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:19:08,455 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:19:08,457 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:19:08,457 - tests.unit.conftest - INFO - 完成单元测试: test_merchant_login_not_approved
+2026-05-06 19:19:08,457 - tests.unit.conftest - INFO - ============================================================

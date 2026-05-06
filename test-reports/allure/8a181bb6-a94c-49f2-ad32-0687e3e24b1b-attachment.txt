@@ -1,0 +1,19 @@
+2026-05-06 19:44:10,743 - tests.utils - INFO - ============================================================
+2026-05-06 19:44:10,744 - tests.utils - INFO - Test Case: test_merchant_token_access_sales_api
+2026-05-06 19:44:10,745 - tests.utils - INFO - ============================================================
+2026-05-06 19:44:10,746 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:44:10,746 - tests.unit.conftest - INFO - 开始单元测试: test_merchant_token_access_sales_api
+2026-05-06 19:44:10,747 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:44:10,748 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:44:10,750 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-05-06 19:44:10,751 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "merchant_jisqstfw_1", "contact_person": "测试联系人", "phone": "13826936642", "email": "merchant_jisqstfw_1@test.com", "password": "password123", "address": "测试地址123号", "logo": "https://example.com/logo/default.jpg", "status": "approved", "created_at": "2026-05-06T19:44:10.751068", "updated_at": "2026-05-06T19:44:10.751077"}
+2026-05-06 19:44:10,753 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:44:12,865 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/merchant/register HTTP/1.1" 502 0
+2026-05-06 19:44:12,866 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:44:12,877 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:44:12,878 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:44:12,879 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:44:12,880 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:44:12,882 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:44:12,882 - tests.unit.conftest - INFO - 完成单元测试: test_merchant_token_access_sales_api
+2026-05-06 19:44:12,882 - tests.unit.conftest - INFO - ============================================================

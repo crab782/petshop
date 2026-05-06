@@ -1,0 +1,29 @@
+2026-05-06 19:25:17,975 - tests.utils - INFO - ============================================================
+2026-05-06 19:25:17,976 - tests.utils - INFO - Test Case: test_unauthorized_access[/api/bi/dashboard-GET]
+2026-05-06 19:25:17,976 - tests.utils - INFO - ============================================================
+2026-05-06 19:25:17,977 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:25:17,977 - tests.unit.conftest - INFO - 开始单元测试: test_unauthorized_access[/api/bi/dashboard-GET]
+2026-05-06 19:25:17,977 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:25:17,978 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:25:17,981 - tests.utils - INFO - GET http://localhost:8080/api/bi/dashboard - Params: None
+2026-05-06 19:25:17,984 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:25:20,348 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/bi/dashboard HTTP/1.1" 502 0
+2026-05-06 19:25:20,348 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/bi/dashboard'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:25:20,349 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/bi/dashboard
+2026-05-06 19:25:20,349 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:25:22,915 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/bi/dashboard HTTP/1.1" 502 0
+2026-05-06 19:25:22,915 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/bi/dashboard'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:25:24,916 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/bi/dashboard
+2026-05-06 19:25:24,916 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:25:27,381 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/bi/dashboard HTTP/1.1" 502 0
+2026-05-06 19:25:27,381 - urllib3.util.retry - DEBUG - Incremented Retry for (url='http://localhost:8080/api/bi/dashboard'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-05-06 19:25:31,383 - urllib3.connectionpool - DEBUG - Retry: http://localhost:8080/api/bi/dashboard
+2026-05-06 19:25:31,383 - urllib3.connectionpool - DEBUG - Resetting dropped connection: 127.0.0.1
+2026-05-06 19:25:33,633 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "GET http://localhost:8080/api/bi/dashboard HTTP/1.1" 502 0
+2026-05-06 19:25:33,667 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:25:33,668 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:25:33,670 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:25:33,670 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:25:33,672 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:25:33,673 - tests.unit.conftest - INFO - 完成单元测试: test_unauthorized_access[/api/bi/dashboard-GET]
+2026-05-06 19:25:33,673 - tests.unit.conftest - INFO - ============================================================

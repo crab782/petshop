@@ -1,0 +1,14 @@
+2026-05-06 19:17:34,933 - tests.utils - INFO - ============================================================
+2026-05-06 19:17:34,933 - tests.utils - INFO - Test Case: test_merchant_audit_status_validation[rejected-True]
+2026-05-06 19:17:34,934 - tests.utils - INFO - ============================================================
+2026-05-06 19:17:34,934 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:34,934 - tests.unit.conftest - INFO - 开始单元测试: test_merchant_audit_status_validation[rejected-True]
+2026-05-06 19:17:34,935 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:34,936 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:17:34,942 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:17:34,942 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:17:34,944 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:17:34,944 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:17:34,945 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:17:34,946 - tests.unit.conftest - INFO - 完成单元测试: test_merchant_audit_status_validation[rejected-True]
+2026-05-06 19:17:34,946 - tests.unit.conftest - INFO - ============================================================

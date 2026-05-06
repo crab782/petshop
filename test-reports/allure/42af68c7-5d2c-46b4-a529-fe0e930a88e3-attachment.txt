@@ -1,0 +1,7 @@
+urllib3.exceptions.ResponseError: too many 502 error responses
+
+The above exception was the direct cause of the following exception:
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/merchant/crm/repurchase/stats (Caused by ResponseError('too many 502 error responses'))
+
+During handling of the above exception, another exception occurred:
+E   requests.exceptions.RetryError: HTTPConnectionPool(host='127.0.0.1', port=7897): Max retries exceeded with url: http://localhost:8080/api/merchant/crm/repurchase/stats (Caused by ResponseError('too many 502 error responses'))

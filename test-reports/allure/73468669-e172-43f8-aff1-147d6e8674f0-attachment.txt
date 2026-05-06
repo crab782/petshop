@@ -1,0 +1,18 @@
+2026-05-06 19:18:47,804 - tests.utils - INFO - ============================================================
+2026-05-06 19:18:47,804 - tests.utils - INFO - Test Case: test_user_register_validation_failure[invalid_data2-\u624b\u673a\u53f7\u4e3a\u7a7a]
+2026-05-06 19:18:47,804 - tests.utils - INFO - ============================================================
+2026-05-06 19:18:47,805 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:18:47,805 - tests.unit.conftest - INFO - 开始单元测试: test_user_register_validation_failure[invalid_data2-\u624b\u673a\u53f7\u4e3a\u7a7a]
+2026-05-06 19:18:47,806 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:18:47,806 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-05-06 19:18:47,809 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"phone": "", "password": "password123"}
+2026-05-06 19:18:47,811 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): 127.0.0.1:7897
+2026-05-06 19:18:50,911 - urllib3.connectionpool - DEBUG - http://127.0.0.1:7897 "POST http://localhost:8080/api/auth/register HTTP/1.1" 502 0
+2026-05-06 19:18:50,912 - tests.utils - INFO - Response Status: 502
+2026-05-06 19:18:50,924 - tests.utils - INFO - HTTP Client session closed
+2026-05-06 19:18:50,924 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-05-06 19:18:50,925 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-05-06 19:18:50,926 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-05-06 19:18:50,927 - tests.unit.conftest - INFO - ============================================================
+2026-05-06 19:18:50,927 - tests.unit.conftest - INFO - 完成单元测试: test_user_register_validation_failure[invalid_data2-\u624b\u673a\u53f7\u4e3a\u7a7a]
+2026-05-06 19:18:50,928 - tests.unit.conftest - INFO - ============================================================
