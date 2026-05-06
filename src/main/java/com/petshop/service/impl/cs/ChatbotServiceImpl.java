@@ -2,9 +2,6 @@ package com.petshop.service.impl.cs;
 
 import com.petshop.entity.cs.ChatbotConversation;
 import com.petshop.entity.cs.ChatbotKnowledge;
-import com.petshop.service.impl.ChatbotServiceImpl;
-
-
 import com.petshop.service.ChatbotService;
 
 

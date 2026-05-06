@@ -1,9 +1,6 @@
 package com.petshop.service.impl.bi;
 
 import com.petshop.entity.bi.BiRecommendation;
-import com.petshop.service.bi.impl.BiRecommendationServiceImpl;
-
-
 import com.petshop.service.bi.BiRecommendationService;
 
 

@@ -1,8 +1,5 @@
 package com.petshop.service.impl.analytics;
 
-import com.petshop.service.analytics.impl.AnalyticsReportServiceImpl;
-
-
 import com.petshop.service.analytics.AnalyticsReportService;
 
 

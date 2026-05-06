@@ -1,8 +1,5 @@
 package com.petshop.service.impl.bi;
 
-import com.petshop.service.bi.impl.BiRealtimeServiceImpl;
-
-
 import com.petshop.dto.bi.RealtimeMetricsDTO;
 import com.petshop.service.bi.BiRealtimeService;
 
