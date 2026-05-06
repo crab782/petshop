@@ -382,18 +382,18 @@ export interface Shelf {
 
 export interface ColdChainRecord {
   id: number
-  warehouseId: number
+  warehouseId?: number
   warehouseName: string
   locationId?: number
   locationCode?: string
   temperature: number
   humidity?: number
   recordTime: string
-  operatorId: number
+  operatorId?: number
   operatorName: string
   status: 'normal' | 'warning' | 'abnormal'
   remark?: string
-  createTime: string
+  createTime?: string
 }
 
 export interface WarehouseStaff {

@@ -379,8 +379,9 @@ const OrderManagement: React.FC = () => {
               <Descriptions.Item label="收货地址" span={2}>
                 {currentOrder.address && (
                   <div>
-                    {currentOrder.address.province}{currentOrder.address.city}{currentOrder.address.district}
-                    {currentOrder.address.detailAddress}
+                    {typeof currentOrder.address === 'string'
+                      ? currentOrder.address
+                      : `${currentOrder.address.province}${currentOrder.address.city}${currentOrder.address.district}${currentOrder.address.detailAddress}`}
                   </div>
                 )}
               </Descriptions.Item>

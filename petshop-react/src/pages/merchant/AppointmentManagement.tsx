@@ -383,9 +383,8 @@ const AppointmentManagement: React.FC = () => {
                           onClick={() => {
                             Modal.confirm({
                               title: '取消预约',
-                              content: '请输入取消原因',
-                              inputPlaceholder: '取消原因',
-                              onOk: (reason) => handleUpdateStatus(currentAppointment.id!, 'cancelled', reason),
+                              content: '确定要取消该预约吗？',
+                              onOk: () => handleUpdateStatus(currentAppointment.id!, 'cancelled'),
                             })
                           }}
                         >

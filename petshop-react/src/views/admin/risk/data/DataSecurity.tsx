@@ -17,7 +17,7 @@ interface DataSecurity {
 
 const DataSecurity: React.FC = () => {
   const [loading, setLoading] = useState(false);
-  [dataList, setDataList] = useState<DataSecurity[]>([]);
+  const [dataList, setDataList] = useState<DataSecurity[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [currentData, setCurrentData] = useState<DataSecurity | null>(null);

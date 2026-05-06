@@ -1,4 +1,4 @@
-import { api } from './index'
+import { api, type WrappedAxiosResponse } from './index'
 
 export interface PaymentMethod {
   code: string
@@ -97,29 +97,29 @@ export interface PaymentCallback {
 }
 
 export const paymentApi = {
-  createPayment(data: PaymentRequest): Promise<PaymentResult> {
+  createPayment(data: PaymentRequest): Promise<WrappedAxiosResponse<PaymentResult>> {
     return api.post('/api/payment/create', data)
   },
 
-  queryPayment(orderId: string, outTradeNo?: string, method?: string): Promise<PaymentResult> {
+  queryPayment(orderId: string, outTradeNo?: string, method?: string): Promise<WrappedAxiosResponse<PaymentResult>> {
     return api.get('/api/payment/query', {
       params: { orderId, outTradeNo, method }
     })
   },
 
-  refund(data: RefundRequest, method?: string): Promise<RefundResult> {
+  refund(data: RefundRequest, method?: string): Promise<WrappedAxiosResponse<RefundResult>> {
     return api.post('/api/payment/refund', data, {
       params: { method }
     })
   },
 
-  closePayment(orderId: string, outTradeNo?: string, method?: string): Promise<boolean> {
+  closePayment(orderId: string, outTradeNo?: string, method?: string): Promise<WrappedAxiosResponse<boolean>> {
     return api.post('/api/payment/close', null, {
       params: { orderId, outTradeNo, method }
     })
   },
 
-  getEnabledPaymentMethods(): Promise<PaymentMethod[]> {
+  getEnabledPaymentMethods(): Promise<WrappedAxiosResponse<PaymentMethod[]>> {
     return api.get('/api/payment/methods')
   }
 }

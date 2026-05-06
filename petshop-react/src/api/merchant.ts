@@ -298,19 +298,41 @@ export const updateAppointmentStatus = (id: number, status: string, rejectReason
   return api.put<MerchantAppointment>(`/api/merchant/appointments/${id}/status`, { status, rejectReason })
 }
 
+export interface OrderItem {
+  productId: number
+  productName: string
+  price: number
+  quantity: number
+  subtotal: number
+  image?: string
+}
+
+export interface OrderAddress {
+  province: string
+  city: string
+  district: string
+  detailAddress: string
+}
+
 export interface MerchantProductOrder {
   id: number
+  orderNo: string
   userId: number
   userName: string
+  customerName: string
+  customerPhone: string
   productId: number
   productName: string
   quantity: number
   totalPrice: number
   status: string
-  address?: string
+  address?: OrderAddress | string
   phone?: string
   receiverName?: string
   createTime: string
+  payTime?: string
+  shipTime?: string
+  completeTime?: string
   trackingNumber?: string
   logisticsCompany?: string
   orderType?: 'live_pet' | 'regular'
@@ -335,6 +357,7 @@ export interface MerchantProductOrder {
   crowdfundingConfig?: string
   crowdfundingCurrentAmount?: number
   crowdfundingTargetAmount?: number
+  items?: OrderItem[]
 }
 
 export const getMerchantProductOrders = () => {
@@ -832,5 +855,9 @@ export type Appointment = MerchantAppointment
 export type AppointmentStats = MerchantAppointmentStats
 export type Product = MerchantProduct
 export type MerchantOrder = MerchantProductOrder
+export type Category = MerchantCategory
+export type PetType = MerchantPetType
+export type ServiceCategory = MerchantServiceCategory
+export type RecentOrder = MerchantRecentOrder
 export const getProductById = getMerchantProductById
 export const getServiceById = getMerchantServiceById

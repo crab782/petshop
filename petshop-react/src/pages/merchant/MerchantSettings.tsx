@@ -26,12 +26,12 @@ import {
 import {
   getMerchantSettings,
   updateMerchantSettings,
-  MerchantSettings,
   changePassword,
   bindPhone,
   bindEmail,
   sendVerifyCode,
 } from '../../api/merchant'
+import type { MerchantSettings } from '../../api/merchant'
 import { useMerchantStore } from '../../stores/useMerchantStore'
 
 const { Title } = Typography
@@ -330,7 +330,7 @@ const MerchantSettings: React.FC = () => {
               >
                 <Form.Item label="通知类型" name="notificationSettings">
                   <Checkbox.Group>
-                    <Row direction="vertical">
+                    <Row>
                       <Col>
                         <Checkbox value="appointmentReminder" defaultChecked>
                           <BellOutlined /> 预约提醒

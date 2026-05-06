@@ -15,6 +15,7 @@ export interface Customer {
   totalConsumption?: number
   orderCount?: number
   lastVisitTime?: string
+  points?: number
   createTime: string
   updateTime: string
 }
@@ -30,9 +31,11 @@ export interface CustomerFollowup {
   id: number
   customerId: number
   customerName?: string
-  type: 'phone' | 'visit' | 'wechat' | 'sms' | 'other'
+  type: 'phone' | 'visit' | 'wechat' | 'email' | 'sms' | 'other'
   content: string
-  nextFollowupTime?: string
+  followUpTime: string
+  nextFollowUpTime?: string
+  status: 'pending' | 'completed' | 'cancelled'
   followupBy?: number
   followupByName?: string
   createTime: string
@@ -281,17 +284,7 @@ export interface Referral {
   createTime: string
 }
 
-export interface Followup {
-  id: number
-  customerId: number
-  customerName: string
-  type: 'phone' | 'visit' | 'wechat' | 'email'
-  content: string
-  followUpTime: string
-  nextFollowUpTime?: string
-  status: 'pending' | 'completed' | 'cancelled'
-  createTime: string
-}
+export type Followup = CustomerFollowup
 
 export interface CustomerListParams {
   page?: number
@@ -362,6 +355,10 @@ export interface FollowupListParams {
   pageSize?: number
   keyword?: string
   status?: string
+  customerId?: number
+  type?: string
+  startDate?: string
+  endDate?: string
 }
 
 export const getCustomers = (params?: CustomerListParams) => {

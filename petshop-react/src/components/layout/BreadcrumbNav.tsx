@@ -109,6 +109,7 @@ export const BreadcrumbNav: React.FC<BreadcrumbNavProps> = ({
         </span>
       ),
       key: `/${role}`,
+      href: `/${role}`,
     })
 
     return breadcrumbs

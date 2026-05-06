@@ -54,9 +54,9 @@ const MeetingsPage: React.FC = () => {
         keyword: searchKeyword || undefined
       })
 
-      if (res && res.list) {
-        setMeetings(res.list)
-        setTotal(res.total || 0)
+      if (res && res.data && res.data.list) {
+        setMeetings(res.data.list)
+        setTotal(res.data.total || 0)
       } else {
         setMeetings([])
         setTotal(0)

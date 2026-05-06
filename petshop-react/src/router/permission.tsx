@@ -23,6 +23,7 @@ const publicPaths = [
 
 const rolePaths: Record<UserRole, string> = {
   user: '/user',
+  member: '/user',
   merchant: '/merchant',
   admin: '/admin'
 }

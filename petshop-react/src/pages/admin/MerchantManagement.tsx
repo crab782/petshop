@@ -550,7 +550,7 @@ const MerchantManagement: React.FC = () => {
         width={600}
         destroyOnClose
       >
-        <Form auditForm={auditForm} layout="vertical">
+        <Form form={auditForm} layout="vertical">
           <Form.Item
             name="status"
             label="审核结果"

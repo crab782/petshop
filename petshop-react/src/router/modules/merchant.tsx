@@ -2,7 +2,7 @@ import type { RouteObject } from '../types'
 import { lazy } from 'react'
 
 const HomePage = lazy(() => import('../../views/merchant/HomePage'))
-const ShopManage = lazy(() => import('../../views/merchant/ShopManage'))
+const ShopManage = lazy(() => import('../../views/merchant/ShopManage').then(module => ({ default: module.ShopManage })))
 const ServiceManage = lazy(() => import('../../views/merchant/ServiceManage'))
 const ProductManage = lazy(() => import('../../views/merchant/ProductManage'))
 const AppointmentManage = lazy(() => import('../../views/merchant/AppointmentManage'))

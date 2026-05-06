@@ -375,7 +375,7 @@ const RoleManage = () => {
                     <th className="p-3 text-left w-12">
                       <Checkbox 
                         checked={isAllSelected} 
-                        onChange={(e) => handleSelectAll(e.target.checked)}
+                        onChange={(e) => handleSelectAll((e.target as HTMLInputElement).checked)}
                       />
                     </th>
                     <th className="p-3 text-left w-24">角色ID</th>
@@ -391,7 +391,7 @@ const RoleManage = () => {
                       <td className="p-3">
                         <Checkbox 
                           checked={isRowSelected(row)} 
-                          onChange={(e) => handleRowSelect(row, e.target.checked)}
+                          onChange={(e) => handleRowSelect(row, (e.target as HTMLInputElement).checked)}
                         />
                       </td>
                       <td className="p-3 text-sm">{row.id}</td>

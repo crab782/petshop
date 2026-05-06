@@ -1,3 +1,4 @@
+const HomePage: React.FC = () => <div style={{ padding: 24 }}><h1>商家首页</h1></div>
 const ShopManage: React.FC = () => <div style={{ padding: 24 }}><h1>店铺管理</h1></div>
 const ShopEdit: React.FC = () => <div style={{ padding: 24 }}><h1>编辑店铺</h1></div>
 const ServiceManage: React.FC = () => <div style={{ padding: 24 }}><h1>服务管理</h1></div>
