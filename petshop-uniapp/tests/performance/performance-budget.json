@@ -1,0 +1,259 @@
+{
+  "version": 2,
+  "budgets": [
+    {
+      "path": "/*",
+      "resourceSizes": [
+        {
+          "resourceType": "document",
+          "budget": 64
+        },
+        {
+          "resourceType": "script",
+          "budget": 512
+        },
+        {
+          "resourceType": "stylesheet",
+          "budget": 128
+        },
+        {
+          "resourceType": "image",
+          "budget": 1024
+        },
+        {
+          "resourceType": "font",
+          "budget": 128
+        },
+        {
+          "resourceType": "media",
+          "budget": 0
+        },
+        {
+          "resourceType": "other",
+          "budget": 64
+        },
+        {
+          "resourceType": "total",
+          "budget": 2048
+        }
+      ],
+      "resourceCounts": [
+        {
+          "resourceType": "document",
+          "budget": 1
+        },
+        {
+          "resourceType": "script",
+          "budget": 30
+        },
+        {
+          "resourceType": "stylesheet",
+          "budget": 10
+        },
+        {
+          "resourceType": "image",
+          "budget": 50
+        },
+        {
+          "resourceType": "font",
+          "budget": 5
+        },
+        {
+          "resourceType": "media",
+          "budget": 0
+        },
+        {
+          "resourceType": "other",
+          "budget": 5
+        },
+        {
+          "resourceType": "total",
+          "budget": 100
+        }
+      ]
+    },
+    {
+      "path": "/",
+      "timings": [
+        {
+          "metric": "first-contentful-paint",
+          "budget": 1800
+        },
+        {
+          "metric": "largest-contentful-paint",
+          "budget": 2500
+        },
+        {
+          "metric": "total-blocking-time",
+          "budget": 300
+        },
+        {
+          "metric": "cumulative-layout-shift",
+          "budget": 0.1
+        },
+        {
+          "metric": "speed-index",
+          "budget": 3400
+        },
+        {
+          "metric": "interactive",
+          "budget": 3800
+        },
+        {
+          "metric": "max-potential-fid",
+          "budget": 100
+        }
+      ]
+    },
+    {
+      "path": "/pages/product/*",
+      "timings": [
+        {
+          "metric": "first-contentful-paint",
+          "budget": 2000
+        },
+        {
+          "metric": "largest-contentful-paint",
+          "budget": 2800
+        },
+        {
+          "metric": "total-blocking-time",
+          "budget": 400
+        },
+        {
+          "metric": "cumulative-layout-shift",
+          "budget": 0.15
+        },
+        {
+          "metric": "speed-index",
+          "budget": 3800
+        }
+      ],
+      "resourceSizes": [
+        {
+          "resourceType": "image",
+          "budget": 1536
+        },
+        {
+          "resourceType": "total",
+          "budget": 2560
+        }
+      ]
+    },
+    {
+      "path": "/pages/cart/*",
+      "timings": [
+        {
+          "metric": "first-contentful-paint",
+          "budget": 1500
+        },
+        {
+          "metric": "largest-contentful-paint",
+          "budget": 2200
+        },
+        {
+          "metric": "total-blocking-time",
+          "budget": 250
+        },
+        {
+          "metric": "cumulative-layout-shift",
+          "budget": 0.05
+        },
+        {
+          "metric": "interactive",
+          "budget": 3000
+        }
+      ]
+    },
+    {
+      "path": "/pages/order/*",
+      "timings": [
+        {
+          "metric": "first-contentful-paint",
+          "budget": 1600
+        },
+        {
+          "metric": "largest-contentful-paint",
+          "budget": 2300
+        },
+        {
+          "metric": "total-blocking-time",
+          "budget": 300
+        },
+        {
+          "metric": "cumulative-layout-shift",
+          "budget": 0.1
+        },
+        {
+          "metric": "interactive",
+          "budget": 3200
+        }
+      ]
+    },
+    {
+      "path": "/pages/appointment/*",
+      "timings": [
+        {
+          "metric": "first-contentful-paint",
+          "budget": 1700
+        },
+        {
+          "metric": "largest-contentful-paint",
+          "budget": 2400
+        },
+        {
+          "metric": "total-blocking-time",
+          "budget": 350
+        },
+        {
+          "metric": "cumulative-layout-shift",
+          "budget": 0.1
+        },
+        {
+          "metric": "interactive",
+          "budget": 3500
+        }
+      ]
+    }
+  ],
+  "thresholds": {
+    "performance": {
+      "excellent": 90,
+      "good": 75,
+      "needsImprovement": 50
+    },
+    "accessibility": {
+      "excellent": 95,
+      "good": 85,
+      "needsImprovement": 70
+    },
+    "bestPractices": {
+      "excellent": 90,
+      "good": 80,
+      "needsImprovement": 60
+    },
+    "seo": {
+      "excellent": 90,
+      "good": 80,
+      "needsImprovement": 60
+    }
+  },
+  "alerts": {
+    "performance": {
+      "min": 75,
+      "target": 90
+    },
+    "accessibility": {
+      "min": 85,
+      "target": 95
+    },
+    "bestPractices": {
+      "min": 80,
+      "target": 90
+    },
+    "seo": {
+      "min": 80,
+      "target": 90
+    }
+  }
+}

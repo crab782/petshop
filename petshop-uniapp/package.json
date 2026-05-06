@@ -16,7 +16,13 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "perf:benchmark": "playwright test tests/performance/benchmark.ts",
+    "perf:lighthouse": "lighthouse http://localhost:5173 --config-path=tests/performance/lighthouse-config.json",
+    "perf:report": "powershell -ExecutionPolicy Bypass -File tests/performance/run-lighthouse.ps1",
+    "security:audit": "powershell -ExecutionPolicy Bypass -File scripts/security-audit.ps1",
+    "security:scan": "npm audit && npm run security:audit",
+    "security:checklist": "echo '查看安全检查清单：tests/security/security-checklist.md'"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-4010520240507001",

@@ -1,0 +1,277 @@
+{
+  "extends": "lighthouse:default",
+  "settings": {
+    "output": ["html", "json"],
+    "outputPath": "./tests/performance/reports/lighthouse-report",
+    "saveAssets": true,
+    "chromeFlags": [
+      "--headless",
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu"
+    ],
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 2.625,
+      "disabled": false
+    },
+    "emulatedFormFactor": "mobile",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate",
+    "onlyCategories": [
+      "performance",
+      "accessibility",
+      "best-practices",
+      "seo"
+    ],
+    "onlyAudits": [
+      "first-contentful-paint",
+      "largest-contentful-paint",
+      "total-blocking-time",
+      "cumulative-layout-shift",
+      "speed-index",
+      "interactive",
+      "max-potential-fid",
+      "cumulative-layout-shift",
+      "server-response-time",
+      "render-blocking-resources",
+      "uses-responsive-images",
+      "offscreen-images",
+      "unminified-css",
+      "unminified-javascript",
+      "uses-optimized-images",
+      "uses-webp-images",
+      "uses-text-compression",
+      "uses-rel-preconnect",
+      "font-display",
+      "diagnostics",
+      "main-thread-work-breakdown",
+      "bootup-time",
+      "network-requests",
+      "network-rtt",
+      "network-server-latency",
+      "main-thread-tasks",
+      "metrics"
+    ],
+    "skipAudits": [
+      "uses-passive-event-listeners",
+      "no-mutation-events",
+      "no-document-write",
+      "external-anchors-use-rel-noopener",
+      "geolocation-on-start",
+      "doctype",
+      "charset"
+    ],
+    "locale": "zh-CN",
+    "blockedUrlPatterns": [
+      "*.gif",
+      "*.tiff",
+      "*://*.doubleclick.net/*",
+      "*://*.google-analytics.com/*"
+    ],
+    "disableStorageReset": false,
+    "clearCache": true,
+    "pauseAfterFcpMs": 1000,
+    "pauseAfterLoadMs": 1000,
+    "networkQuietThresholdMs": 1000,
+    "cpuQuietThresholdMs": 1000,
+    "usePassiveGatherers": false,
+    "disableFullPageScreenshot": false
+  },
+  "categories": {
+    "performance": {
+      "title": "性能",
+      "supportedModes": ["navigation", "timespan", "snapshot"],
+      "auditRefs": [
+        {
+          "id": "first-contentful-paint",
+          "weight": 10,
+          "group": "metrics"
+        },
+        {
+          "id": "largest-contentful-paint",
+          "weight": 25,
+          "group": "metrics"
+        },
+        {
+          "id": "total-blocking-time",
+          "weight": 30,
+          "group": "metrics"
+        },
+        {
+          "id": "cumulative-layout-shift",
+          "weight": 25,
+          "group": "metrics"
+        },
+        {
+          "id": "speed-index",
+          "weight": 10,
+          "group": "metrics"
+        }
+      ]
+    }
+  },
+  "audits": {
+    "first-contentful-paint": {
+      "scoreDisplayMode": "numeric",
+      "numericUnit": "millisecond"
+    },
+    "largest-contentful-paint": {
+      "scoreDisplayMode": "numeric",
+      "numericUnit": "millisecond"
+    },
+    "total-blocking-time": {
+      "scoreDisplayMode": "numeric",
+      "numericUnit": "millisecond"
+    },
+    "cumulative-layout-shift": {
+      "scoreDisplayMode": "numeric"
+    }
+  },
+  "groups": {
+    "metrics": {
+      "title": "性能指标"
+    },
+    "diagnostics": {
+      "title": "诊断"
+    },
+    "opportunities": {
+      "title": "优化机会"
+    }
+  },
+  "performanceBudget": {
+    "resourceSizes": [
+      {
+        "resourceType": "total",
+        "budget": 2048
+      },
+      {
+        "resourceType": "script",
+        "budget": 512
+      },
+      {
+        "resourceType": "stylesheet",
+        "budget": 128
+      },
+      {
+        "resourceType": "image",
+        "budget": 1024
+      },
+      {
+        "resourceType": "font",
+        "budget": 128
+      },
+      {
+        "resourceType": "document",
+        "budget": 64
+      },
+      {
+        "resourceType": "media",
+        "budget": 0
+      },
+      {
+        "resourceType": "other",
+        "budget": 64
+      }
+    ],
+    "resourceCounts": [
+      {
+        "resourceType": "total",
+        "budget": 100
+      },
+      {
+        "resourceType": "script",
+        "budget": 30
+      },
+      {
+        "resourceType": "stylesheet",
+        "budget": 10
+      },
+      {
+        "resourceType": "image",
+        "budget": 50
+      },
+      {
+        "resourceType": "font",
+        "budget": 5
+      },
+      {
+        "resourceType": "document",
+        "budget": 1
+      },
+      {
+        "resourceType": "media",
+        "budget": 0
+      },
+      {
+        "resourceType": "other",
+        "budget": 5
+      }
+    ],
+    "timings": [
+      {
+        "metricId": "first-contentful-paint",
+        "budget": 1800
+      },
+      {
+        "metricId": "largest-contentful-paint",
+        "budget": 2500
+      },
+      {
+        "metricId": "total-blocking-time",
+        "budget": 300
+      },
+      {
+        "metricId": "cumulative-layout-shift",
+        "budget": 0.1
+      },
+      {
+        "metricId": "speed-index",
+        "budget": 3400
+      }
+    ]
+  },
+  "ci": {
+    "assert": {
+      "assertions": {
+        "first-contentful-paint": ["warn", { "maxNumericValue": 1800 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+        "total-blocking-time": ["error", { "maxNumericValue": 300 }],
+        "cumulative-layout-shift": ["warn", { "maxNumericValue": 0.1 }],
+        "speed-index": ["warn", { "maxNumericValue": 3400 }],
+        "interactive": ["warn", { "maxNumericValue": 3800 }],
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "categories:accessibility": ["error", { "minScore": 0.9 }],
+        "categories:best-practices": ["warn", { "minScore": 0.8 }],
+        "categories:seo": ["warn", { "minScore": 0.8 }]
+      }
+    },
+    "collect": {
+      "url": [
+        "http://localhost:5173/",
+        "http://localhost:5173/pages/product/list",
+        "http://localhost:5173/pages/cart/index",
+        "http://localhost:5173/pages/order/list",
+        "http://localhost:5173/pages/appointment/list"
+      ],
+      "settings": {
+        "preset": "desktop",
+        "chromeFlags": "--headless",
+        "numberOfRuns": 3
+      }
+    },
+    "upload": {
+      "target": "lhci",
+      "serverBaseUrl": "http://localhost:9001",
+      "projectToken": "${LHCI_PROJECT_TOKEN}",
+      "buildToken": "${LHCI_BUILD_TOKEN}"
+    }
+  }
+}
