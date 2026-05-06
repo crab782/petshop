@@ -479,4 +479,19 @@
         </plugins>
     </build>
 
+    <profiles>
+        <profile>
+            <id>mysql</id>
+            <properties>
+                <test.database.type>mysql</test.database.type>
+            </properties>
+        </profile>
+        <profile>
+            <id>postgresql</id>
+            <properties>
+                <test.database.type>postgresql</test.database.type>
+            </properties>
+        </profile>
+    </profiles>
+
 </project>
