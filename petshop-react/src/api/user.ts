@@ -206,15 +206,15 @@ export const getServicesByKeyword = (keyword: string) => {
   return api.get<Service[]>('/api/services/search', { params: { keyword } })
 }
 
-export const getMerchantInfo = (id: number) => {
+export const getMerchantInfoById = (id: number) => {
   return api.get<MerchantInfo>(`/api/merchant/${id}`)
 }
 
-export const getMerchantServices = (id: number) => {
+export const getMerchantServicesById = (id: number) => {
   return api.get<Service[]>(`/api/merchant/${id}/services`)
 }
 
-export const getMerchantReviews = (id: number) => {
+export const getMerchantReviewsById = (id: number) => {
   return api.get<MerchantReview[]>(`/api/merchant/${id}/reviews`)
 }
 

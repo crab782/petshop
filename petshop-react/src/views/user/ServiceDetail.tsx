@@ -35,10 +35,10 @@ import {
 import dayjs from 'dayjs'
 import {
   getServiceById,
-  getMerchantInfo,
-  getMerchantReviews,
-  getMerchantServices,
-  createAppointment,
+  getMerchantInfoById,
+  getMerchantReviewsById,
+  getMerchantServicesById,
+  createUserAppointment,
   type Service,
   type MerchantInfo,
   type MerchantReview
@@ -68,7 +68,7 @@ const ServiceDetail: React.FC = () => {
       setLoading(true)
       const [serviceRes, reviewsRes] = await Promise.all([
         getServiceById(serviceId),
-        getMerchantReviews(serviceId).catch(() => null)
+        getMerchantReviewsById(serviceId).catch(() => null)
       ])
 
       if (serviceRes.code === 200 && serviceRes.data) {
@@ -90,7 +90,7 @@ const ServiceDetail: React.FC = () => {
 
   const loadMerchant = async (merchantId: number) => {
     try {
-      const response = await getMerchantInfo(merchantId)
+      const response = await getMerchantInfoById(merchantId)
       if (response.code === 200 && response.data) {
         setMerchant(response.data)
       }
@@ -101,7 +101,7 @@ const ServiceDetail: React.FC = () => {
 
   const loadRelatedServices = async (merchantId: number) => {
     try {
-      const response = await getMerchantServices(merchantId)
+      const response = await getMerchantServicesById(merchantId)
       if (response.code === 200 && response.data) {
         setRelatedServices(response.data.filter(s => s.id !== parseInt(id!)).slice(0, 4))
       }
@@ -133,7 +133,7 @@ const ServiceDetail: React.FC = () => {
   const handleSubmitAppointment = async () => {
     try {
       const values = await appointmentForm.validateFields()
-      const response = await createAppointment({
+      const response = await createUserAppointment({
         serviceId: parseInt(id!),
         petId: values.petId,
         appointmentTime: dayjs(values.appointmentTime).format('YYYY-MM-DD HH:mm:ss'),

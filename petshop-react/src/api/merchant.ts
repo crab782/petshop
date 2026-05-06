@@ -105,7 +105,7 @@ export interface MerchantProduct {
   crowdfundingConfig?: string
 }
 
-export interface Category {
+export interface MerchantCategory {
   id: number
   name: string
   parentId?: number
@@ -114,11 +114,11 @@ export interface Category {
   sort: number
   status: 'enabled' | 'disabled'
   productCount?: number
-  children?: Category[]
+  children?: MerchantCategory[]
   createdAt?: string
 }
 
-export interface PetType {
+export interface MerchantPetType {
   id: number
   name: string
   icon?: string
@@ -271,19 +271,19 @@ export const getMerchantProductById = (id: number) => {
 }
 
 export const getCategories = () => {
-  return api.get<Category[]>('/api/merchant/categories/tree')
+  return api.get<MerchantCategory[]>('/api/merchant/categories/tree')
 }
 
 export const getPetTypes = () => {
-  return api.get<PetType[]>('/api/pet-types')
+  return api.get<MerchantPetType[]>('/api/pet-types')
 }
 
-export const addCategory = (data: Omit<Category, 'id' | 'productCount' | 'createdAt'>) => {
-  return api.post<Category>('/api/merchant/categories', data)
+export const addCategory = (data: Omit<MerchantCategory, 'id' | 'productCount' | 'createdAt'>) => {
+  return api.post<MerchantCategory>('/api/merchant/categories', data)
 }
 
-export const updateCategory = (id: number, data: Partial<Category>) => {
-  return api.put<Category>(`/api/merchant/categories/${id}`, data)
+export const updateCategory = (id: number, data: Partial<MerchantCategory>) => {
+  return api.put<MerchantCategory>(`/api/merchant/categories/${id}`, data)
 }
 
 export const deleteCategory = (id: number) => {
@@ -541,7 +541,7 @@ export interface DashboardStats {
   ratingCount: number
 }
 
-export interface RecentOrder {
+export interface MerchantRecentOrder {
   id: number
   customerName: string
   serviceName: string
@@ -565,7 +565,7 @@ export const getMerchantDashboard = () => {
 }
 
 export const getRecentOrders = (limit: number = 5) => {
-  return api.get<RecentOrder[]>('/api/merchant/appointments/recent', { params: { limit } })
+  return api.get<MerchantRecentOrder[]>('/api/merchant/appointments/recent', { params: { limit } })
 }
 
 export const getRecentReviews = (limit: number = 5) => {
@@ -704,7 +704,7 @@ export interface Promotion {
   updatedAt?: string
 }
 
-export interface PromotionQuery extends PaginationParams {
+export interface PromotionQuery extends MerchantPaginationParams {
   keyword?: string
   type?: 'discount' | 'coupon' | 'package' | 'membership' | 'referral'
   status?: 'all' | 'draft' | 'active' | 'paused' | 'expired' | 'disabled'
@@ -712,7 +712,7 @@ export interface PromotionQuery extends PaginationParams {
   endDate?: string
 }
 
-export interface PaginationParams {
+export interface MerchantPaginationParams {
   page: number
   pageSize: number
   sortBy?: string
@@ -750,7 +750,7 @@ export const updatePromotionStatus = (id: number, status: 'active' | 'paused' | 
   return api.put<Promotion>(`/api/merchant/promotions/${id}/status`, { status })
 }
 
-export interface ServiceCategory {
+export interface MerchantServiceCategory {
   id: number
   name: string
   code?: string
@@ -759,27 +759,78 @@ export interface ServiceCategory {
   parentId?: number
   sort?: number
   status: 'enabled' | 'disabled'
-  children?: ServiceCategory[]
+  children?: MerchantServiceCategory[]
   createdAt?: string
   updatedAt?: string
 }
 
 export const getAllServiceCategories = () => {
-  return api.get<ServiceCategory[]>('/api/merchant/service-categories')
+  return api.get<MerchantServiceCategory[]>('/api/merchant/service-categories')
 }
 
 export const getServiceCategories = () => {
-  return api.get<ServiceCategory[]>('/api/merchant/service-categories/tree')
+  return api.get<MerchantServiceCategory[]>('/api/merchant/service-categories/tree')
 }
 
-export const createServiceCategory = (data: Omit<ServiceCategory, 'id' | 'createdAt' | 'updatedAt'>) => {
-  return api.post<ServiceCategory>('/api/merchant/service-categories', data)
+export const createServiceCategory = (data: Omit<MerchantServiceCategory, 'id' | 'createdAt' | 'updatedAt'>) => {
+  return api.post<MerchantServiceCategory>('/api/merchant/service-categories', data)
 }
 
-export const updateServiceCategory = (id: number, data: Partial<ServiceCategory>) => {
-  return api.put<ServiceCategory>(`/api/merchant/service-categories/${id}`, data)
+export const updateServiceCategory = (id: number, data: Partial<MerchantServiceCategory>) => {
+  return api.put<MerchantServiceCategory>(`/api/merchant/service-categories/${id}`, data)
 }
 
 export const deleteServiceCategory = (id: number) => {
   return api.delete(`/api/merchant/service-categories/${id}`)
 }
+
+export interface OrderStats {
+  totalOrders: number
+  pendingOrders: number
+  completedOrders: number
+  cancelledOrders: number
+  totalRevenue: number
+}
+
+export interface OrderQuery {
+  page?: number
+  pageSize?: number
+  status?: string
+  startDate?: string
+  endDate?: string
+  keyword?: string
+}
+
+export const getMerchantOrders = (query?: OrderQuery) => {
+  const params = {
+    page: query?.page || 0,
+    size: query?.pageSize || 10,
+    status: query?.status,
+    startDate: query?.startDate,
+    endDate: query?.endDate,
+    keyword: query?.keyword
+  }
+  return api.get<MerchantProductOrder[]>('/api/merchant/product-orders', { params })
+}
+
+export const getMerchantOrderDetail = (id: number) => {
+  return api.get<MerchantProductOrder>(`/api/merchant/product-orders/${id}`)
+}
+
+export const shipOrder = (id: number, logisticsCompany: string, trackingNumber: string) => {
+  return api.put<MerchantProductOrder>(`/api/merchant/product-orders/${id}/logistics`, {
+    logisticsCompany,
+    trackingNumber
+  })
+}
+
+export const getOrderStats = () => {
+  return api.get<OrderStats>('/api/merchant/order-stats')
+}
+
+export type Appointment = MerchantAppointment
+export type AppointmentStats = MerchantAppointmentStats
+export type Product = MerchantProduct
+export type MerchantOrder = MerchantProductOrder
+export const getProductById = getMerchantProductById
+export const getServiceById = getMerchantServiceById

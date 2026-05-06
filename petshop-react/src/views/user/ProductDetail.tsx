@@ -28,8 +28,8 @@ import {
 import {
   getProductById,
   getProductReviews,
-  getMerchantInfo,
-  getMerchantProducts,
+  getMerchantInfoById,
+  getMerchantProductsById,
   addToCart,
   addProductFavorite,
   removeProductFavorite,
@@ -91,7 +91,7 @@ const ProductDetail: React.FC = () => {
 
   const loadMerchant = async (merchantId: number) => {
     try {
-      const response = await getMerchantInfo(merchantId)
+      const response = await getMerchantInfoById(merchantId)
       if (response.code === 200 && response.data) {
         setMerchant(response.data)
       }
@@ -102,7 +102,7 @@ const ProductDetail: React.FC = () => {
 
   const loadRelatedProducts = async (merchantId: number) => {
     try {
-      const response = await getMerchantProducts(merchantId)
+      const response = await getMerchantProductsById(merchantId)
       if (response.code === 200 && response.data) {
         setRelatedProducts(response.data.slice(0, 4))
       }
