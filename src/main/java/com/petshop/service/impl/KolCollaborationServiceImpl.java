@@ -1,0 +1,43 @@
+package com.petshop.service.impl;
+
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class KolCollaborationServiceImpl implements KolCollaborationService {
+
+    @Override
+    public KolCollaborationDTO createCollaboration(KolCollaborationRequest request) {
+        return null;
+    }
+
+    @Override
+    public KolPromotionEffectDTO trackPromotionEffect(Long collaborationId) {
+        return null;
+    }
+
+    @Override
+    public KolCollaborationDTO settleCommission(Long collaborationId, KolCommissionSettlementRequest request) {
+        return null;
+    }
+
+    @Override
+    public List<KolCollaborationDTO> getCollaborationsByKol(String kolName) {
+        return List.of();
+    }
+
+    @Override
+    public KolCollaborationDTO getCollaborationById(Long id) {
+        return null;
+    }
+
+    @Override
+    public List<KolCollaborationDTO> getCollaborationsByMerchant(Long merchantId) {
+        return List.of();
+    }
+
+    @Override
+    public KolCollaborationDTO updateCollaborationStatus(Long id, String status) {
+        return null;
+    }
+}

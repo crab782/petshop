@@ -619,14 +619,7 @@ export const deleteCustomerTag = (id: number) => {
   return api.delete(`/api/crm/tags/${id}`)
 }
 
-export const getFollowups = (params?: {
-  page?: number
-  pageSize?: number
-  customerId?: number
-  type?: string
-  startDate?: string
-  endDate?: string
-}) => {
+export const getFollowups = (params?: FollowupListParams) => {
   return api.get<{
     total: number
     data: CustomerFollowup[]

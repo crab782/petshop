@@ -1,0 +1,69 @@
+package com.petshop.service.impl.i18n;
+
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class I18nServiceImpl implements I18nService {
+
+    @Override
+    public List<I18nLanguage> getSupportedLanguages() {
+        return List.of();
+    }
+
+    @Override
+    public I18nLanguage getDefaultLanguage() {
+        return null;
+    }
+
+    @Override
+    public boolean switchLanguage(String languageCode) {
+        return false;
+    }
+
+    @Override
+    public String getContent(String entityType, Long entityId, String fieldName, String languageCode) {
+        return "";
+    }
+
+    @Override
+    public Map<String, String> getEntityContent(String entityType, Long entityId, String languageCode) {
+        return Map.of();
+    }
+
+    @Override
+    public boolean saveContent(String entityType, Long entityId, String fieldName, String languageCode, String content) {
+        return false;
+    }
+
+    @Override
+    public boolean batchSaveContent(String entityType, Long entityId, Map<String, String> contents, String languageCode) {
+        return false;
+    }
+
+    @Override
+    public String translate(String text, String sourceLanguage, String targetLanguage) {
+        return "";
+    }
+
+    @Override
+    public String findFromMemory(String sourceText, String sourceLanguage, String targetLanguage) {
+        return "";
+    }
+
+    @Override
+    public boolean saveToMemory(String sourceText, String targetText, String sourceLanguage, String targetLanguage, String contentType) {
+        return false;
+    }
+
+    @Override
+    public boolean deleteEntityContent(String entityType, Long entityId) {
+        return false;
+    }
+
+    @Override
+    public I18nLanguage getLanguageConfig(String languageCode) {
+        return null;
+    }
+}

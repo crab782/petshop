@@ -159,26 +159,27 @@ const ServiceItemEditPage: React.FC = () => {
     setLoading(true)
     try {
       const detail = await getServiceItemDetail(Number(editId))
+      const data = detail.data
       setFormData({
-        id: detail.id,
-        name: detail.name,
-        code: detail.code || '',
-        description: detail.description || '',
-        type: detail.type || 'other',
-        duration: detail.duration,
-        price: Number(detail.price),
-        costPrice: detail.costPrice ? Number(detail.costPrice) : 0,
-        unit: detail.unit || '次',
-        categoryId: detail.categoryId || undefined,
-        icon: detail.icon || '',
-        images: detail.images || '',
-        isPopular: detail.isPopular || 0,
-        sortOrder: detail.sortOrder || 0,
-        status: detail.status
+        id: data.id,
+        name: data.name,
+        code: data.code || '',
+        description: data.description || '',
+        type: data.type || 'other',
+        duration: data.duration,
+        price: Number(data.price),
+        costPrice: data.costPrice ? Number(data.costPrice) : 0,
+        unit: data.unit || '次',
+        categoryId: data.categoryId || undefined,
+        icon: data.icon || '',
+        images: data.images || '',
+        isPopular: data.isPopular || 0,
+        sortOrder: data.sortOrder || 0,
+        status: data.status
       })
 
-      if (detail.images) {
-        setImageUrl(detail.images.split(',')[0])
+      if (data.images) {
+        setImageUrl(data.images.split(',')[0])
       }
     } catch (error) {
       toast.error('获取服务项目详情失败')

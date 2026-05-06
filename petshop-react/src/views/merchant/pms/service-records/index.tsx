@@ -95,9 +95,9 @@ const ServiceRecordsPage: React.FC = () => {
         keyword: searchKeyword || undefined
       })
 
-      if (res && res.list) {
-        setServiceRecords(res.list)
-        setTotal(res.total || 0)
+      if (res && res.data && res.data.list) {
+        setServiceRecords(res.data.list)
+        setTotal(res.data.total || 0)
       } else {
         setServiceRecords([])
         setTotal(0)

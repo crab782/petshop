@@ -82,8 +82,8 @@ const AdoptionList: React.FC = () => {
     setLoading(true)
     try {
       const res = await getAdoptionList(filters)
-      setPets(res.records || res.list || [])
-      setTotal(res.total || 0)
+      setPets(res.data.records || res.data.list || [])
+      setTotal(res.data.total || 0)
     } catch {
       message.error('加载宠物列表失败')
     } finally {

@@ -1,0 +1,33 @@
+package com.petshop.service.impl.erp.inventory;
+
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class InventoryProductServiceImpl implements InventoryProductService {
+
+    @Override
+    public ApiResponse<List<InventoryProduct>> getProductInventoryList(Integer merchantId, String keyword) {
+        return List.of();
+    }
+
+    @Override
+    public ApiResponse<InventoryProduct> getProductInventoryDetail(Integer id) {
+        return null;
+    }
+
+    @Override
+    public ApiResponse<InventoryProduct> createProductInventory(InventoryProduct inventoryProduct) {
+        return null;
+    }
+
+    @Override
+    public ApiResponse<InventoryProduct> updateProductInventory(InventoryProduct inventoryProduct) {
+        return null;
+    }
+
+    @Override
+    public ApiResponse<String> batchCreateProductInventory(Integer merchantId, List<InventoryProduct> products) {
+        return null;
+    }
+}

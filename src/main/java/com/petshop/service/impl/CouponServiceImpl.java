@@ -1,0 +1,38 @@
+package com.petshop.service.impl;
+
+import org.springframework.stereotype.Service;
+import java.util.Map;
+
+@Service
+public class CouponServiceImpl implements CouponService {
+
+    @Override
+    public ApiResponse<Coupon> createCoupon(CouponCreateRequest request, Long createdBy) {
+        return null;
+    }
+
+    @Override
+    public ApiResponse<Coupon> claimCoupon(Long couponId, Long userId) {
+        return null;
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> useCoupon(Long couponId, CouponUseRequest request) {
+        return Map.of();
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getCouponStatistics(Long couponId) {
+        return Map.of();
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getAvailableCoupons(Long userId, Long merchantId) {
+        return Map.of();
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getUserCoupons(Long userId, String status) {
+        return Map.of();
+    }
+}

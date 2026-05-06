@@ -56,7 +56,7 @@ const ServiceItemsPage: React.FC = () => {
     setLoading(true)
     try {
       const res = await getServiceItems()
-      setServiceItems(res || [])
+      setServiceItems(res.data || [])
     } catch (error) {
       toast.error('获取服务项目列表失败')
       console.error('获取服务项目列表失败:', error)

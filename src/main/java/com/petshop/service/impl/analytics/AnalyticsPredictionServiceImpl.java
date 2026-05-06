@@ -1,0 +1,48 @@
+package com.petshop.service.impl.analytics;
+
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class AnalyticsPredictionServiceImpl implements AnalyticsPredictionService {
+
+    @Override
+    public PredictionDTO predictRevenue(LocalDate startDate, LocalDate endDate, String algorithm) {
+        return null;
+    }
+
+    @Override
+    public PredictionDTO predictOrders(LocalDate startDate, LocalDate endDate, String algorithm) {
+        return null;
+    }
+
+    @Override
+    public PredictionDTO predictUserGrowth(LocalDate startDate, LocalDate endDate, String algorithm) {
+        return null;
+    }
+
+    @Override
+    public PredictionDTO predictInventory(LocalDate startDate, LocalDate endDate, Long productId, String algorithm) {
+        return null;
+    }
+
+    @Override
+    public List<String> getAvailableAlgorithms() {
+        return List.of();
+    }
+
+    @Override
+    public PredictionDTO getPredictionHistory(String predictionType, LocalDate startDate, LocalDate endDate) {
+        return null;
+    }
+
+    @Override
+    public void trainModel(String predictionType, String algorithm, LocalDate trainingStartDate, LocalDate trainingEndDate) {
+        // TODO: implement
+    }
+
+    @Override
+    public BigDecimal calculateAccuracy(String predictionType, String algorithm, LocalDate testStartDate, LocalDate testEndDate) {
+        return 0;
+    }
+}

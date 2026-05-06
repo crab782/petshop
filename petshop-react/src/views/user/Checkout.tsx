@@ -64,8 +64,8 @@ const Checkout: React.FC = () => {
         getCartList({ page: 1, pageSize: 100 }),
         getAddresses()
       ])
-      setCartItems(cartRes.records || cartRes.list || [])
-      const addressList = addressRes.records || addressRes.list || []
+      setCartItems(cartRes.data.records || cartRes.data.list || [])
+      const addressList = addressRes.data.records || addressRes.data.list || []
       setAddresses(addressList)
       const defaultAddress = addressList.find((a: Address) => a.isDefault)
       if (defaultAddress) {

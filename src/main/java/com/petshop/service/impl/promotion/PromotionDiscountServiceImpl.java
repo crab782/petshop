@@ -1,0 +1,69 @@
+package com.petshop.service.impl.promotion;
+
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.util.List;
+
+@Service
+public class PromotionDiscountServiceImpl implements PromotionDiscountService {
+
+    @Override
+    public PromotionDiscountDTO getById(Integer id) {
+        return null;
+    }
+
+    @Override
+    public List<PromotionDiscountDTO> getByMerchantId(Integer merchantId) {
+        return List.of();
+    }
+
+    @Override
+    public Page<PromotionDiscountDTO> getAll(Pageable pageable) {
+        return new Page<>();
+    }
+
+    @Override
+    public Page<PromotionDiscountDTO> search(Integer merchantId, String keyword, Integer status, Pageable pageable) {
+        return new Page<>();
+    }
+
+    @Override
+    public PromotionDiscountDTO create(PromotionDiscountDTO dto) {
+        return null;
+    }
+
+    @Override
+    public PromotionDiscountDTO update(PromotionDiscountDTO dto) {
+        return null;
+    }
+
+    @Override
+    public void delete(Integer id) {
+        // TODO: implement
+    }
+
+    @Override
+    public void batchDelete(List<Integer> ids arg0) {
+        // TODO: implement
+    }
+
+    @Override
+    public PromotionDiscountDTO start(Integer id) {
+        return null;
+    }
+
+    @Override
+    public PromotionDiscountDTO end(Integer id) {
+        return null;
+    }
+
+    @Override
+    public boolean checkEligibility(Integer promotionId, BigDecimal orderAmount, Integer userId) {
+        return false;
+    }
+
+    @Override
+    public BigDecimal calculateDiscount(Integer promotionId, BigDecimal orderAmount) {
+        return 0;
+    }
+}
