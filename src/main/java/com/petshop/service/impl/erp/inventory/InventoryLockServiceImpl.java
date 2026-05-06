@@ -6,7 +6,7 @@ import com.petshop.service.erp.inventory.InventoryLockService;
 
 
 import org.springframework.stereotype.Service;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import java.util.List;
 import java.util.Map;
 
