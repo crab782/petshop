@@ -6,7 +6,7 @@ import com.petshop.entity.InventoryWarning;
 import com.petshop.service.erp.inventory.InventoryWarningEnhancedService;
 
 
-import com.petshop.dto.ApiResponse;
+import com.petshop.dto.response.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;

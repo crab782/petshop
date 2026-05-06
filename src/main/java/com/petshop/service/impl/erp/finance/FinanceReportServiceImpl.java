@@ -6,7 +6,7 @@ import com.petshop.entity.erp.finance.FinanceReport;
 import com.petshop.service.erp.finance.FinanceReportService;
 
 
-import com.petshop.dto.ApiResponse;
+import com.petshop.dto.response.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

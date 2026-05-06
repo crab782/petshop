@@ -18,7 +18,7 @@ import com.petshop.mapper.his.HisPrescriptionMapper;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.dto.ApiResponse;
+import com.petshop.dto.response.ApiResponse;
 import com.petshop.entity.his.*;
 import com.petshop.mapper.his.*;
 import com.petshop.service.his.HisDrugService;

@@ -4,7 +4,7 @@ import com.petshop.entity.ShopQualification;
 import com.petshop.service.ShopQualificationService;
 
 
-import com.petshop.dto.ApiResponse;
+import com.petshop.dto.response.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
