@@ -2,14 +2,11 @@ package com.petshop.service.impl.risk;
 
 import com.petshop.entity.risk.RiskContent;
 import com.petshop.entity.risk.RiskContentAudit;
-import com.petshop.service.impl.risk.RiskContentServiceImpl;
-
-
 import com.petshop.dto.risk.ContentAuditDTO;
 import com.petshop.dto.risk.ContentReportDTO;
 import com.petshop.dto.risk.ContentStatisticsDTO;
 import com.petshop.service.risk.RiskContentService;
-
+import com.petshop.dto.common.PageResult;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

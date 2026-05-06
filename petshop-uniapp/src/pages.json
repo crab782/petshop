@@ -335,11 +335,55 @@
       }
     },
     {
-      "path": "pages/adoption/apply",
+      "path": "pages/medical-record/list",
       "style": {
-        "navigationBarTitleText": "领养申请",
+        "navigationBarTitleText": "医疗记录",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/medical-record/detail",
+      "style": {
+        "navigationBarTitleText": "医疗记录详情",
         "navigationBarBackgroundColor": "#1989fa",
         "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/reminder/index",
+      "style": {
+        "navigationBarTitleText": "提醒管理",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/membership/index",
+      "style": {
+        "navigationBarTitleText": "会员中心",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/user-book/index",
+      "style": {
+        "navigationBarTitleText": "预约记录",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/notifications/index",
+      "style": {
+        "navigationBarTitleText": "消息通知",
+        "navigationBarBackgroundColor": "#1989fa",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true
       }
     }
   ],
