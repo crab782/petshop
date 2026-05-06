@@ -18,6 +18,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import Store from 'electron-store'
 import * as fs from 'fs'
 import * as path from 'path'
+import * as os from 'os'
 
 interface WindowState {
   width: number
@@ -479,6 +480,82 @@ function setupClipboardIPC(): void {
   })
 }
 
+interface VersionInfo {
+  app: string
+  electron: string
+  chrome: string
+  node: string
+  v8: string
+}
+
+interface SystemInfo {
+  platform: string
+  arch: string
+  version: string
+  hostname: string
+  homedir: string
+  tmpdir: string
+}
+
+function setupAppIPC(): void {
+  ipcMain.handle('app:getVersion', async () => {
+    try {
+      const versionInfo: VersionInfo = {
+        app: app.getVersion(),
+        electron: process.versions.electron,
+        chrome: process.versions.chrome,
+        node: process.versions.node,
+        v8: process.versions.v8,
+      }
+      return { success: true, data: versionInfo }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('app:getSystemInfo', async () => {
+    try {
+      const systemInfo: SystemInfo = {
+        platform: process.platform,
+        arch: process.arch,
+        version: os.release(),
+        hostname: os.hostname(),
+        homedir: os.homedir(),
+        tmpdir: os.tmpdir(),
+      }
+      return { success: true, data: systemInfo }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+}
+
+function setupWindowIPC(): void {
+  ipcMain.on('window:minimize', () => {
+    mainWindow?.minimize()
+  })
+
+  ipcMain.on('window:maximize', () => {
+    if (mainWindow?.isMaximized()) {
+      mainWindow.unmaximize()
+    } else {
+      mainWindow?.maximize()
+    }
+  })
+
+  ipcMain.on('window:close', () => {
+    mainWindow?.close()
+  })
+
+  ipcMain.on('window:show', () => {
+    mainWindow?.show()
+  })
+
+  ipcMain.on('window:hide', () => {
+    mainWindow?.hide()
+  })
+}
+
 function createTray(): void {
   const icon = getWindowIcon()
   tray = new Tray(icon.resize({ width: 16, height: 16 }))
@@ -668,9 +745,11 @@ app.whenReady().then(() => {
   createTray()
   registerDevToolsShortcuts()
 
+  setupAppIPC()
   setupNotificationIPC()
   setupFileSystemIPC()
   setupClipboardIPC()
+  setupWindowIPC()
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) {
