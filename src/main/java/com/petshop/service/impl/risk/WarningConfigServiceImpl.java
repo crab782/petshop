@@ -1,16 +1,13 @@
 package com.petshop.service.impl.risk;
 
-
-
+import com.petshop.common.PageResult;
 import com.petshop.dto.request.WarningConfigRequest;
 import com.petshop.entity.risk.WarningConfig;
 import com.petshop.service.risk.WarningConfigService;
 
-
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
-import com.petshop.common.PageResult;
 
 @Service
 public class WarningConfigServiceImpl implements WarningConfigService {
