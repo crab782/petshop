@@ -18,7 +18,7 @@ import {
 } from 'antd'
 import {
   ShoppingCartOutlined,
-  LightningOutlined,
+  ThunderboltOutlined,
   StarOutlined,
   ShopOutlined,
   HeartOutlined,
@@ -286,7 +286,7 @@ const ProductDetail: React.FC = () => {
                 <Button
                   type="primary"
                   size="large"
-                  icon={<LightningOutlined />}
+                  icon={<ThunderboltOutlined />}
                   onClick={handleBuyNow}
                   disabled={product.stock === 0}
                 >
