@@ -1,7 +1,7 @@
 package com.petshop.service.impl.risk;
 
 import com.petshop.entity.risk.AttackRecord;
-import com.petshop.common.PageResult;
+import com.petshop.dto.response.PageResult;
 
 import com.petshop.dto.risk.AttackRecordRequest;
 import com.petshop.service.risk.AttackRecordService;

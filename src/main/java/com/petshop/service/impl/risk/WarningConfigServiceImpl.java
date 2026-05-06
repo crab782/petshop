@@ -1,6 +1,6 @@
 package com.petshop.service.impl.risk;
 
-import com.petshop.common.PageResult;
+import com.petshop.dto.response.PageResult;
 import com.petshop.dto.request.WarningConfigRequest;
 import com.petshop.entity.risk.WarningConfig;
 import com.petshop.service.risk.WarningConfigService;

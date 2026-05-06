@@ -3,7 +3,7 @@ package com.petshop.service.impl;
 import com.petshop.entity.Appointment;
 import com.petshop.entity.ProductOrder;
 import com.petshop.entity.Review;
-import com.petshop.common.ApiResponse;
+import com.petshop.dto.response.ApiResponse;
 
 import com.petshop.service.MerchantStatsService;
 
