@@ -167,7 +167,7 @@ const ProductDetail: React.FC = () => {
   }
 
   if (loading) {
-    return <Skeleton active paragraphs={{ rows: 16 }} />
+    return <Skeleton active paragraph={{ rows: 16 }} />
   }
 
   if (!product) {

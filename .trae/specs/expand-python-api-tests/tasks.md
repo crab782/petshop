@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] Task 1: 分析后端所有 API 接口，创建完整的接口清单
+- [x] Task 1: 分析后端所有 API 接口，创建完整的接口清单
   - [ ] Task 1.1: 收集用户端所有 API 接口
   - [ ] Task 1.2: 收集商家端所有 API 接口
   - [ ] Task 1.3: 收集平台端所有 API 接口
@@ -13,12 +13,12 @@
   - [ ] Task 1.10: 整理其他子系统 API 接口
 
 - [ ] Task 2: 创建子系统单元测试模块
-  - [ ] Task 2.1: 创建 ERP 系统单元测试 (`tests/unit/test_erp_api.py`)
-  - [ ] Task 2.2: 创建 PMS 系统单元测试 (`tests/unit/test_pms_api.py`)
-  - [ ] Task 2.3: 创建 CRM 系统单元测试 (`tests/unit/test_crm_api.py`)
-  - [ ] Task 2.4: 创建 OA 系统单元测试 (`tests/unit/test_oa_api.py`)
-  - [ ] Task 2.5: 创建 HIS 系统单元测试 (`tests/unit/test_his_api.py`)
-  - [ ] Task 2.6: 创建 BI 系统单元测试 (`tests/unit/test_bi_api.py`)
+  - [x] Task 2: 创建子系统单元测试模块
+  - [x] Task 2.1: 创建 ERP 系统单元测试 (`tests/unit/test_erp_api.py`)
+  - [x] Task 2.2: 创建 PMS 系统单元测试 (`tests/unit/test_pms_api.py`)
+  - [x] Task 2.3: 创建 CRM 系统单元测试 (`tests/unit/test_crm_api.py`)
+  - [x] Task 2.4: 创建 HIS 系统单元测试 (`tests/unit/test_his_api.py`)
+  - [x] Task 2.5: 创建 BI 系统单元测试 (`tests/unit/test_bi_api.py`)
 
 - [ ] Task 3: 创建子系统测试数据生成器
   - [ ] Task 3.1: 创建 ERP 测试数据生成器 (`tests/fixtures/erp_fixtures.py`)

@@ -61,6 +61,17 @@ spring:
         # 使用本地缓存
         useLocalCache: true
 
+  # Flyway Database Migration Configuration
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    baseline-description: "Initial baseline for existing database"
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    clean-disabled: true
+    encoding: UTF-8
+
   # JPA Configuration
   jpa:
     hibernate:

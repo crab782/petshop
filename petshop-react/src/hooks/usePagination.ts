@@ -1,5 +1,11 @@
 import { useState, useCallback, useMemo } from 'react'
 
+interface PaginationState {
+  current: number
+  pageSize: number
+  total: number
+}
+
 interface UsePaginationReturn {
   page: number
   pageSize: number
@@ -7,9 +13,11 @@ interface UsePaginationReturn {
   totalPages: number
   hasNextPage: boolean
   hasPrevPage: boolean
+  pagination: PaginationState
   setPage: (newPage: number) => void
   setPageSize: (newSize: number) => void
   setTotal: (newTotal: number) => void
+  setPagination: (pagination: Partial<PaginationState> | ((prev: PaginationState) => PaginationState)) => void
   nextPage: () => void
   prevPage: () => void
   firstPage: () => void
@@ -34,6 +42,12 @@ export function usePagination(defaultPage = 1, defaultPageSize = 10): UsePaginat
     return page > 1
   }, [page])
 
+  const pagination = useMemo<PaginationState>(() => ({
+    current: page,
+    pageSize,
+    total
+  }), [page, pageSize, total])
+
   const setPage = useCallback((newPage: number): void => {
     const validPage = Math.max(1, Math.min(newPage, totalPages))
     setPageState(validPage)
@@ -53,6 +67,23 @@ export function usePagination(defaultPage = 1, defaultPageSize = 10): UsePaginat
       return prev > newTotalPages ? newTotalPages : prev
     })
   }, [pageSize])
+
+  const setPagination = useCallback((newPagination: Partial<PaginationState> | ((prev: PaginationState) => PaginationState)): void => {
+    const currentState = { current: page, pageSize, total }
+    const updates = typeof newPagination === 'function' 
+      ? newPagination(currentState) 
+      : newPagination
+    
+    if (updates.current !== undefined) {
+      setPageState(updates.current)
+    }
+    if (updates.pageSize !== undefined) {
+      setPageSizeState(updates.pageSize)
+    }
+    if (updates.total !== undefined) {
+      setTotalState(updates.total)
+    }
+  }, [page, pageSize, total])
 
   const nextPage = useCallback((): void => {
     if (hasNextPage) {
@@ -87,9 +118,11 @@ export function usePagination(defaultPage = 1, defaultPageSize = 10): UsePaginat
     totalPages,
     hasNextPage,
     hasPrevPage,
+    pagination,
     setPage,
     setPageSize,
     setTotal,
+    setPagination,
     nextPage,
     prevPage,
     firstPage,

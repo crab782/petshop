@@ -1,5 +1,6 @@
 import type { AxiosError, InternalAxiosRequestConfig, AxiosResponse } from 'axios'
-import axiosInstance from './axios'
+import { axiosInstance } from './axios'
+import type { WrappedAxiosResponse } from './axios'
 import { useAppStore, useUserStore, useMemberStore, useMerchantStore, useAdminStore } from '../stores'
 
 function getToken(): string | null {
@@ -112,15 +113,25 @@ axiosInstance.interceptors.response.use(
     const data = response.data
     
     if (data && typeof data === 'object') {
-      if (data.code === 200 || data.code === 0) {
-        return data.data !== undefined ? data.data : data
-      } else if (data.code !== undefined && data.code !== 200 && data.code !== 0) {
-        console.error('请求失败:', data.message)
-        return Promise.reject(new Error(data.message || '请求失败'))
+      if (data.code !== undefined) {
+        if (data.code === 200 || data.code === 0) {
+          return {
+            code: data.code,
+            message: data.message || '',
+            data: data.data !== undefined ? data.data : null
+          } as any
+        } else {
+          console.error('请求失败:', data.message)
+          return Promise.reject(new Error(data.message || '请求失败'))
+        }
       }
     }
     
-    return data
+    return {
+      code: 200,
+      message: '',
+      data: data
+    } as any
   },
   handleResponseError
 )

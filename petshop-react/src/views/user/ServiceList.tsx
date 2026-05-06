@@ -133,7 +133,7 @@ const ServiceList: React.FC = () => {
             <Col xs={24} sm={12} md={8} lg={6} key={i}>
               <Card>
                 <Skeleton.Image active style={{ width: '100%', height: 150 }} />
-                <Skeleton active paragraphs={{ rows: 2 }} />
+                <Skeleton active paragraph={{ rows: 2 }} />
               </Card>
             </Col>
           ))}

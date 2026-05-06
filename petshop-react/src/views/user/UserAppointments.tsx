@@ -181,10 +181,10 @@ const UserAppointments: React.FC = () => {
       dataIndex: 'petName',
       key: 'petName',
       width: 100,
-      render: (petName?: string, record: Appointment) => (
+      render: (petName: string | undefined, record: Appointment) => (
         <span>
           {petName || '-'}
-          {record.petId && <Tag size="small">{record.petType || '宠物'}</Tag>}
+          {record.petId && <Tag>{record.petType || '宠物'}</Tag>}
         </span>
       )
     },

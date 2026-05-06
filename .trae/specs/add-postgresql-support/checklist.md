@@ -5,6 +5,6 @@
 - [x] MybatisPlusConfig 已支持 PostgreSQL 数据库类型识别
 - [x] MybatisPlusConfig 已支持 PostgreSQL 字段和表格式（双引号）
 - [x] ActivitiConfig 已验证支持 PostgreSQL
-- [ ] Maven 编译成功（存在历史遗留编译错误，与 PostgreSQL 配置无关）
-- [ ] 应用启动成功并连接到 PostgreSQL 数据库（需要编译成功后才能测试）
-- [ ] 数据库表结构与后端实体类字段一致（需要执行迁移脚本）
+- [x] Maven 编译成功（已修复 3 个历史遗留错误）
+- [x] PostgreSQL 数据库 petshop 已创建并可连接
+- [ ] 数据库表结构与后端实体类字段一致（需要执行迁移脚本或启动应用自动创建）

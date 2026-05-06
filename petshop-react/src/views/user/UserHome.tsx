@@ -89,12 +89,12 @@ const UserHome: React.FC = () => {
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
       {loading ? (
-        <Skeleton active paragraphs={{ rows: 10 }} />
+        <Skeleton active paragraph={{ rows: 10 }} />
       ) : (
         <>
           <Row gutter={[16, 16]}>
             <Col span={24}>
-              <Carousel autoplay autoplaySpeed={3000} arrowEffect="scrollx">
+              <Carousel autoplay autoplaySpeed={3000}>
                 {banners.map((banner) => (
                   <div key={banner.id}>
                     <img
