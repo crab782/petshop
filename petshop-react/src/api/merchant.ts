@@ -42,7 +42,7 @@ export interface BookingRules {
   restDays?: number[]
 }
 
-export interface Order {
+export interface MerchantServiceOrder {
   id: number
   userId: number
   userName: string
@@ -55,7 +55,7 @@ export interface Order {
   totalPrice: number
 }
 
-export interface Product {
+export interface MerchantProduct {
   id: number
   name: string
   description?: string
@@ -127,7 +127,7 @@ export interface PetType {
   createdAt?: string
 }
 
-export interface Appointment {
+export interface MerchantAppointment {
   id: number
   userId: number
   userName: string
@@ -142,7 +142,7 @@ export interface Appointment {
   queueNumber?: number
 }
 
-export interface Review {
+export interface MerchantReviewType {
   id: number
   userId: number
   userName: string
@@ -168,7 +168,7 @@ export interface ReviewQuery {
 }
 
 export interface ReviewListResponse {
-  list: Review[]
+  list: MerchantReviewType[]
   total: number
   page: number
   pageSize: number
@@ -194,15 +194,15 @@ export const getMerchantReviews = (query?: ReviewQuery) => {
 }
 
 export const replyReview = (id: number, replyContent: string) => {
-  return api.put<Review>(`/api/merchant/reviews/${id}/reply`, { reply: replyContent })
+  return api.put<MerchantReviewType>(`/api/merchant/reviews/${id}/reply`, { reply: replyContent })
 }
 
-export const deleteReview = (id: number) => {
+export const deleteMerchantReview = (id: number) => {
   return api.delete(`/api/merchant/reviews/${id}`)
 }
 
-export interface MerchantInfo {
-  id: number
+export interface MerchantProfileInfo {
+  id?: number
   name: string
   contactPerson?: string
   phone?: string
@@ -215,11 +215,11 @@ export interface MerchantInfo {
 }
 
 export const getMerchantInfo = () => {
-  return api.get<MerchantInfo>('/api/merchant/info')
+  return api.get<MerchantProfileInfo>('/api/merchant/info')
 }
 
-export const updateMerchantInfo = (data: Partial<MerchantInfo>) => {
-  return api.put<MerchantInfo>('/api/merchant/info', data)
+export const updateMerchantInfo = (data: Partial<MerchantProfileInfo>) => {
+  return api.put<MerchantProfileInfo>('/api/merchant/info', data)
 }
 
 export const getMerchantServices = () => {
@@ -238,36 +238,36 @@ export const deleteService = (id: number) => {
   return api.delete(`/api/merchant/services/${id}`)
 }
 
-export const getServiceById = (id: number) => {
+export const getMerchantServiceById = (id: number) => {
   return api.get<MerchantService>(`/api/merchant/services/${id}`)
 }
 
-export const getMerchantOrders = () => {
-  return api.get<Order[]>('/api/merchant/appointments')
+export const getMerchantServiceOrders = () => {
+  return api.get<MerchantServiceOrder[]>('/api/merchant/appointments')
 }
 
-export const updateOrderStatus = (id: number, status: string, rejectReason?: string) => {
-  return api.put<Order>(`/api/merchant/appointments/${id}/status`, { status, rejectReason })
+export const updateServiceOrderStatus = (id: number, status: string, rejectReason?: string) => {
+  return api.put<MerchantServiceOrder>(`/api/merchant/appointments/${id}/status`, { status, rejectReason })
 }
 
 export const getMerchantProducts = () => {
-  return api.get<Product[]>('/api/merchant/products')
+  return api.get<MerchantProduct[]>('/api/merchant/products')
 }
 
-export const addProduct = (data: Omit<Product, 'id'>) => {
-  return api.post<Product>('/api/merchant/products', data)
+export const addProduct = (data: Omit<MerchantProduct, 'id'>) => {
+  return api.post<MerchantProduct>('/api/merchant/products', data)
 }
 
-export const updateProduct = (id: number, data: Partial<Product>) => {
-  return api.put<Product>(`/api/merchant/products/${id}`, data)
+export const updateProduct = (id: number, data: Partial<MerchantProduct>) => {
+  return api.put<MerchantProduct>(`/api/merchant/products/${id}`, data)
 }
 
 export const deleteProduct = (id: number) => {
   return api.delete(`/api/merchant/products/${id}`)
 }
 
-export const getProductById = (id: number) => {
-  return api.get<Product>(`/api/merchant/products/${id}`)
+export const getMerchantProductById = (id: number) => {
+  return api.get<MerchantProduct>(`/api/merchant/products/${id}`)
 }
 
 export const getCategories = () => {
@@ -291,14 +291,14 @@ export const deleteCategory = (id: number) => {
 }
 
 export const getMerchantAppointments = () => {
-  return api.get<Appointment[]>('/api/merchant/appointments')
+  return api.get<MerchantAppointment[]>('/api/merchant/appointments')
 }
 
 export const updateAppointmentStatus = (id: number, status: string, rejectReason?: string) => {
-  return api.put<Appointment>(`/api/merchant/appointments/${id}/status`, { status, rejectReason })
+  return api.put<MerchantAppointment>(`/api/merchant/appointments/${id}/status`, { status, rejectReason })
 }
 
-export interface ProductOrder {
+export interface MerchantProductOrder {
   id: number
   userId: number
   userName: string
@@ -338,15 +338,15 @@ export interface ProductOrder {
 }
 
 export const getMerchantProductOrders = () => {
-  return api.get<ProductOrder[]>('/api/merchant/product-orders')
+  return api.get<MerchantProductOrder[]>('/api/merchant/product-orders')
 }
 
 export const updateProductOrderStatus = (id: number, status: string) => {
-  return api.put<ProductOrder>(`/api/merchant/product-orders/${id}/status`, { status })
+  return api.put<MerchantProductOrder>(`/api/merchant/product-orders/${id}/status`, { status })
 }
 
 export const updateProductOrderLogistics = (id: number, logisticsCompany: string, trackingNumber: string) => {
-  return api.put<ProductOrder>(`/api/merchant/product-orders/${id}/logistics`, {
+  return api.put<MerchantProductOrder>(`/api/merchant/product-orders/${id}/logistics`, {
     logisticsCompany,
     trackingNumber
   })
@@ -428,7 +428,7 @@ export const getMerchantRevenueStats = (query: RevenueQuery) => {
   return api.get<RevenueStats>('/api/merchant/revenue-stats', { params: { startDate, endDate } })
 }
 
-export interface AppointmentStats {
+export interface MerchantAppointmentStats {
   totalCount: number
   pendingCount: number
   completedCount: number
@@ -471,7 +471,7 @@ export const getMerchantAppointmentStats = (timeRange: string, startDate?: strin
     }
   }
 
-  return api.get<AppointmentStats>('/api/merchant/appointment-stats', { params: { startDate: actualStartDate, endDate: actualEndDate } })
+  return api.get<MerchantAppointmentStats>('/api/merchant/appointment-stats', { params: { startDate: actualStartDate, endDate: actualEndDate } })
 }
 
 export interface MerchantSettings {
