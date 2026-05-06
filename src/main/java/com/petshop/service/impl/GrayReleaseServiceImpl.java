@@ -1,6 +1,6 @@
 package com.petshop.service.impl;
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.AbTest;
 import com.petshop.entity.GrayRelease;
 import com.petshop.dto.ABTestRequest;
