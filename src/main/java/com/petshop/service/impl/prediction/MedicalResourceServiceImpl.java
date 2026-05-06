@@ -4,7 +4,7 @@ package com.petshop.service.impl.prediction;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.prediction.MedicalResourceSchedule;
 import com.petshop.mapper.prediction.MedicalResourceScheduleMapper;
 import com.petshop.service.prediction.MedicalResourceService;
