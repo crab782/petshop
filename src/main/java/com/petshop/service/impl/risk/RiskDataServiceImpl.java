@@ -2,6 +2,8 @@ package com.petshop.service.impl.risk;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -14,7 +16,7 @@ public class RiskDataServiceImpl implements RiskDataService {
     }
 
     @Override
-    public int batchLogDataAccess(List<RiskDataAccessLog> logs arg0) {
+    public int batchLogDataAccess(List<RiskDataAccessLog> logs) {
         return 0;
     }
 
@@ -59,7 +61,7 @@ public class RiskDataServiceImpl implements RiskDataService {
     }
 
     @Override
-    public List<com.petshop.dto.risk.DataComplianceCheckDTO> batchCheckDataCompliance(List<String> dataTypes arg0) {
+    public List<com.petshop.dto.risk.DataComplianceCheckDTO> batchCheckDataCompliance(List<String> dataTypes) {
         return List.of();
     }
 

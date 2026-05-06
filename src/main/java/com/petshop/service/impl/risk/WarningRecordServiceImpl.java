@@ -53,8 +53,7 @@ public class WarningRecordServiceImpl implements WarningRecordService {
     }
 
     @Override
-    public PageResult<Map<String, Object>> getNotificationList(Integer page, Integer size, String notificationType, 
-                                                        String sendStatus, String startTime, String endTime) {
+    public PageResult<Map<String, Object>> getNotificationList(Integer page, Integer size, String notificationType, String sendStatus, String startTime, String endTime) {
         return Map.of();
     }
 

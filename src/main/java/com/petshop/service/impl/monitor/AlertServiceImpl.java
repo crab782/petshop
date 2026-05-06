@@ -2,6 +2,8 @@ package com.petshop.service.impl.monitor;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +36,7 @@ public class AlertServiceImpl implements AlertService {
     }
 
     @Override
-    public void batchDeleteRules(List<Integer> ids arg0) {
+    public void batchDeleteRules(List<Integer> ids) {
         // TODO: implement
     }
 

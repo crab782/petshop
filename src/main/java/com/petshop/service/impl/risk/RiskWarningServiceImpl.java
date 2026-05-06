@@ -2,6 +2,8 @@ package com.petshop.service.impl.risk;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -59,7 +61,7 @@ public class RiskWarningServiceImpl implements RiskWarningService {
     }
 
     @Override
-    public Page<RiskWarning> getPendingWarnings(Page<RiskWarning> page arg0) {
+    public Page<RiskWarning> getPendingWarnings(Page<RiskWarning> page) {
         return new Page<>();
     }
 

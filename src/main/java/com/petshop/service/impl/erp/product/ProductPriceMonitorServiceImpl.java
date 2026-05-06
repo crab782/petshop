@@ -48,7 +48,7 @@ public class ProductPriceMonitorServiceImpl implements ProductPriceMonitorServic
     }
 
     @Override
-    public ApiResponse<String> batchRecordPrices(List<ProductPriceMonitor> priceRecords arg0) {
+    public ApiResponse<String> batchRecordPrices(List<ProductPriceMonitor> priceRecords) {
         return null;
     }
 }

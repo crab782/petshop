@@ -1,10 +1,7 @@
 package com.petshop.service.impl.crm;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.entity.crm.CrmCustomerServiceSatisfaction;
-import com.petshop.service.crm.CrmCustomerServiceSatisfactionService;
 import org.springframework.stereotype.Service;
-
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -29,10 +26,12 @@ public class CrmCustomerServiceSatisfactionServiceImpl implements CrmCustomerSer
 
     @Override
     public void deleteSatisfaction(Integer id) {
+        // TODO: implement
     }
 
     @Override
     public void batchDeleteSatisfactions(List<Integer> ids) {
+        // TODO: implement
     }
 
     @Override

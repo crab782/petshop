@@ -38,8 +38,7 @@ public class BiAlertServiceImpl implements BiAlertService {
     }
 
     @Override
-    public Page<BiAlertLog> getAlertLogsPage(Page<BiAlertLog> page, String startDate, String endDate, 
-                                       String alertLevel, Boolean isHandled) {
+    public Page<BiAlertLog> getAlertLogsPage(Page<BiAlertLog> page, String startDate, String endDate, String alertLevel, Boolean isHandled) {
         return new Page<>();
     }
 

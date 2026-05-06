@@ -22,16 +22,12 @@ public class ExceptionHandlerServiceImpl implements ExceptionHandlerService {
     }
 
     @Override
-    public CompensationResult compensate(ExceptionRecord exceptionRecord, 
-                                   String compensationType, 
-                                   java.math.BigDecimal compensationAmount) {
+    public CompensationResult compensate(ExceptionRecord exceptionRecord, String compensationType, java.math.BigDecimal compensationAmount) {
         return null;
     }
 
     @Override
-    public void sendNotification(ExceptionRecord exceptionRecord, 
-                          boolean notifyUser, 
-                          boolean notifyAdmin) {
+    public void sendNotification(ExceptionRecord exceptionRecord, boolean notifyUser, boolean notifyAdmin) {
         // TODO: implement
     }
 
@@ -41,10 +37,7 @@ public class ExceptionHandlerServiceImpl implements ExceptionHandlerService {
     }
 
     @Override
-    public ExceptionHandleResult resolve(Long exceptionId, 
-                                   String solution, 
-                                   Long handlerId, 
-                                   String handlerName) {
+    public ExceptionHandleResult resolve(Long exceptionId, String solution, Long handlerId, String handlerName) {
         return null;
     }
 

@@ -43,7 +43,7 @@ public class ProductQualityServiceImpl implements ProductQualityService {
     }
 
     @Override
-    public ApiResponse<String> batchCreateQualityRecords(List<Long> productIds arg0) {
+    public ApiResponse<String> batchCreateQualityRecords(List<Long> productIds) {
         return null;
     }
 

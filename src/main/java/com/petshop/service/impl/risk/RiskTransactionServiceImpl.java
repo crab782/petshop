@@ -2,6 +2,8 @@ package com.petshop.service.impl.risk;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -84,7 +86,7 @@ public class RiskTransactionServiceImpl implements RiskTransactionService {
     }
 
     @Override
-    public Page<RiskTransactionRecord> getPendingRisks(Page<RiskTransactionRecord> page arg0) {
+    public Page<RiskTransactionRecord> getPendingRisks(Page<RiskTransactionRecord> page) {
         return new Page<>();
     }
 

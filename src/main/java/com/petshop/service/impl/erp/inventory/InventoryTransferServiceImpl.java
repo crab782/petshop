@@ -1,6 +1,8 @@
 package com.petshop.service.impl.erp.inventory;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -28,9 +30,7 @@ public class InventoryTransferServiceImpl implements InventoryTransferService {
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getTransferPage(Integer merchantId, String status,
-                                                      LocalDateTime startDate, LocalDateTime endDate,
-                                                      Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getTransferPage(Integer merchantId, String status, LocalDateTime startDate, LocalDateTime endDate, Integer pageNum, Integer pageSize) {
         return Map.of();
     }
 

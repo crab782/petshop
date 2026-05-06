@@ -37,8 +37,7 @@ public class DataWarningServiceImpl implements DataWarningService {
     }
 
     @Override
-    public Long createWarning(String warningType, String level, String title, String content, 
-                      String dataValue, String threshold) {
+    public Long createWarning(String warningType, String level, String title, String content, String dataValue, String threshold) {
         return 0;
     }
 

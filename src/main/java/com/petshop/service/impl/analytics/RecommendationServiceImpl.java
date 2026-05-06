@@ -2,6 +2,8 @@ package com.petshop.service.impl.analytics;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -9,15 +11,12 @@ import java.util.Map;
 public class RecommendationServiceImpl implements RecommendationService {
 
     @Override
-    public RecommendationStrategy createStrategy(String strategyName, String strategyCode, String strategyType,
-                                          String algorithmType, String description, String configJson,
-                                          BigDecimal weight, Integer priority, Integer createdBy) {
+    public RecommendationStrategy createStrategy(String strategyName, String strategyCode, String strategyType, String algorithmType, String description, String configJson, BigDecimal weight, Integer priority, Integer createdBy) {
         return null;
     }
 
     @Override
-    public boolean updateStrategy(Integer id, String strategyName, String description,
-                          String configJson, BigDecimal weight, Integer priority) {
+    public boolean updateStrategy(Integer id, String strategyName, String description, String configJson, BigDecimal weight, Integer priority) {
         return false;
     }
 
@@ -57,8 +56,7 @@ public class RecommendationServiceImpl implements RecommendationService {
     }
 
     @Override
-    public Page<RecommendationStrategy> getStrategiesPage(Page<RecommendationStrategy> page, String strategyName,
-                                                    String strategyType, String status) {
+    public Page<RecommendationStrategy> getStrategiesPage(Page<RecommendationStrategy> page, String strategyName, String strategyType, String status) {
         return new Page<>();
     }
 

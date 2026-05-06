@@ -13,8 +13,7 @@ public class InventoryWarningEnhancedServiceImpl implements InventoryWarningEnha
     }
 
     @Override
-    public ApiResponse<List<InventoryWarning>> getWarningList(Integer merchantId, String type, 
-                                                        String status, String level) {
+    public ApiResponse<List<InventoryWarning>> getWarningList(Integer merchantId, String type, String status, String level) {
         return List.of();
     }
 
@@ -24,20 +23,17 @@ public class InventoryWarningEnhancedServiceImpl implements InventoryWarningEnha
     }
 
     @Override
-    public ApiResponse<String> processWarning(Integer id, Integer handlerId, 
-                                        String handleMeasure, String handleResult) {
+    public ApiResponse<String> processWarning(Integer id, Integer handlerId, String handleMeasure, String handleResult) {
         return null;
     }
 
     @Override
-    public ApiResponse<String> batchProcessWarnings(List<Integer> ids, Integer handlerId, 
-                                              String handleStatus) {
+    public ApiResponse<String> batchProcessWarnings(List<Integer> ids, Integer handlerId, String handleStatus) {
         return null;
     }
 
     @Override
-    public ApiResponse<String> setWarningThreshold(Integer merchantId, Integer productId, 
-                                             Integer minStock, Integer maxStock) {
+    public ApiResponse<String> setWarningThreshold(Integer merchantId, Integer productId, Integer minStock, Integer maxStock) {
         return null;
     }
 

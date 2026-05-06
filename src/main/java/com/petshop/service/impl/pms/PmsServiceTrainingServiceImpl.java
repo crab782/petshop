@@ -2,8 +2,11 @@ package com.petshop.service.impl.pms;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class PmsServiceTrainingServiceImpl implements PmsServiceTrainingService {
@@ -34,7 +37,7 @@ public class PmsServiceTrainingServiceImpl implements PmsServiceTrainingService 
     }
 
     @Override
-    public void batchDelete(List<Integer> ids arg0) {
+    public void batchDelete(List<Integer> ids) {
         // TODO: implement
     }
 

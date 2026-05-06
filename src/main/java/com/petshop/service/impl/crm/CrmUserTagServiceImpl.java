@@ -37,7 +37,7 @@ public class CrmUserTagServiceImpl implements CrmUserTagService {
     }
 
     @Override
-    public void batchDeleteTags(List<Integer> tagIds arg0) {
+    public void batchDeleteTags(List<Integer> tagIds) {
         // TODO: implement
     }
 

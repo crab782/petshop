@@ -1,10 +1,7 @@
 package com.petshop.service.impl.crm;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.entity.CrmMemberLevel;
-import com.petshop.service.crm.CrmMemberLevelService;
 import org.springframework.stereotype.Service;
-
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import java.util.Map;
 
@@ -33,6 +30,7 @@ public class CrmMemberLevelServiceImpl implements CrmMemberLevelService {
 
     @Override
     public void deleteLevel(Integer id) {
+        // TODO: implement
     }
 
     @Override
@@ -47,6 +45,7 @@ public class CrmMemberLevelServiceImpl implements CrmMemberLevelService {
 
     @Override
     public void batchDeleteLevels(List<Integer> ids) {
+        // TODO: implement
     }
 
     @Override

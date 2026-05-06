@@ -8,9 +8,7 @@ import java.util.Map;
 public class SupplierServiceImpl implements SupplierService {
 
     @Override
-    public ApiResponse<Map<String, Object>> getSupplierPage(Integer merchantId, String keyword,
-                                                      String type, String status,
-                                                      Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getSupplierPage(Integer merchantId, String keyword, String type, String status, Integer pageNum, Integer pageSize) {
         return Map.of();
     }
 

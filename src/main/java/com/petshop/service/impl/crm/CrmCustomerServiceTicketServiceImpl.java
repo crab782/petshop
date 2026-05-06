@@ -1,10 +1,7 @@
 package com.petshop.service.impl.crm;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.entity.crm.CrmCustomerServiceTicket;
-import com.petshop.service.crm.CrmCustomerServiceTicketService;
 import org.springframework.stereotype.Service;
-
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import java.util.Map;
 
@@ -43,10 +40,12 @@ public class CrmCustomerServiceTicketServiceImpl implements CrmCustomerServiceTi
 
     @Override
     public void deleteTicket(Integer id) {
+        // TODO: implement
     }
 
     @Override
     public void batchDeleteTickets(List<Integer> ids) {
+        // TODO: implement
     }
 
     @Override

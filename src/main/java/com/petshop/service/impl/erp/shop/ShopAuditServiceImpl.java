@@ -8,8 +8,7 @@ import java.util.Map;
 public class ShopAuditServiceImpl implements ShopAuditService {
 
     @Override
-    public ApiResponse<Map<String, Object>> getShopAuditPage(String keyword, Integer auditType,
-                                                       Integer auditStatus, Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getShopAuditPage(String keyword, Integer auditType, Integer auditStatus, Integer pageNum, Integer pageSize) {
         return Map.of();
     }
 

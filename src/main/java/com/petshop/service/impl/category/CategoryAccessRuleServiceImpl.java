@@ -48,17 +48,17 @@ public class CategoryAccessRuleServiceImpl implements CategoryAccessRuleService 
     }
 
     @Override
-    public void batchDelete(List<Integer> ids arg0) {
+    public void batchDelete(List<Integer> ids) {
         // TODO: implement
     }
 
     @Override
-    public int batchEnable(List<Integer> ids arg0) {
+    public int batchEnable(List<Integer> ids) {
         return 0;
     }
 
     @Override
-    public int batchDisable(List<Integer> ids arg0) {
+    public int batchDisable(List<Integer> ids) {
         return 0;
     }
 

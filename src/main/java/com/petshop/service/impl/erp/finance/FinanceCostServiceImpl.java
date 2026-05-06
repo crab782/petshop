@@ -1,6 +1,8 @@
 package com.petshop.service.impl.erp.finance;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -13,16 +15,12 @@ public class FinanceCostServiceImpl implements FinanceCostService {
     }
 
     @Override
-    public ApiResponse<List<FinanceCost>> getCostList(Integer merchantId,
-                                                LocalDateTime startDate,
-                                                LocalDateTime endDate) {
+    public ApiResponse<List<FinanceCost>> getCostList(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return List.of();
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> analyzeCost(Integer merchantId,
-                                                  LocalDateTime startDate,
-                                                  LocalDateTime endDate) {
+    public ApiResponse<Map<String, Object>> analyzeCost(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return Map.of();
     }
 }

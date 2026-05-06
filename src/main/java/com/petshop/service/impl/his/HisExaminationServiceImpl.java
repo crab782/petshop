@@ -23,9 +23,7 @@ public class HisExaminationServiceImpl implements HisExaminationService {
     }
 
     @Override
-    public HisExaminationApplication createApplication(HisExaminationApplicationDTO applicationDTO,
-                                                 Long merchantId, Long doctorId, String doctorName,
-                                                 Long departmentId, String departmentName) {
+    public HisExaminationApplication createApplication(HisExaminationApplicationDTO applicationDTO, Long merchantId, Long doctorId, String doctorName, Long departmentId, String departmentName) {
         return null;
     }
 
@@ -55,8 +53,7 @@ public class HisExaminationServiceImpl implements HisExaminationService {
     }
 
     @Override
-    public Long submitResult(Long applicationId, HisExaminationResultDTO resultDTO,
-                      Long examinerId, String examinerName) {
+    public Long submitResult(Long applicationId, HisExaminationResultDTO resultDTO, Long examinerId, String examinerName) {
         return 0;
     }
 
@@ -66,8 +63,7 @@ public class HisExaminationServiceImpl implements HisExaminationService {
     }
 
     @Override
-    public boolean reviewResult(Long resultId, Long reviewerId, String reviewerName,
-                         boolean approved, String opinion) {
+    public boolean reviewResult(Long resultId, Long reviewerId, String reviewerName, boolean approved, String opinion) {
         return false;
     }
 

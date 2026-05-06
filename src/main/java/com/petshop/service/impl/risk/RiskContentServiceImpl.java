@@ -2,6 +2,8 @@ package com.petshop.service.impl.risk;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +36,7 @@ public class RiskContentServiceImpl implements RiskContentService {
     }
 
     @Override
-    public int batchAddSensitiveWords(List<String> words arg0) {
+    public int batchAddSensitiveWords(List<String> words) {
         return 0;
     }
 

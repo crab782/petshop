@@ -53,7 +53,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     }
 
     @Override
-    public ApiResponse<String> batchDeleteCategories(List<Long> ids arg0) {
+    public ApiResponse<String> batchDeleteCategories(List<Long> ids) {
         return null;
     }
 }

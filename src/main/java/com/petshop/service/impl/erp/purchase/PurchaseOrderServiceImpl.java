@@ -1,6 +1,8 @@
 package com.petshop.service.impl.erp.purchase;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -8,10 +10,7 @@ import java.util.Map;
 public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
     @Override
-    public ApiResponse<Map<String, Object>> getPurchaseOrderPage(Integer merchantId, String orderNo,
-                                                           Integer supplierId, String status,
-                                                           LocalDateTime startDate, LocalDateTime endDate,
-                                                           Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getPurchaseOrderPage(Integer merchantId, String orderNo, Integer supplierId, String status, LocalDateTime startDate, LocalDateTime endDate, Integer pageNum, Integer pageSize) {
         return Map.of();
     }
 
@@ -56,9 +55,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getPurchaseOrderStatistics(Integer merchantId,
-                                                                 LocalDateTime startDate,
-                                                                 LocalDateTime endDate) {
+    public ApiResponse<Map<String, Object>> getPurchaseOrderStatistics(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return Map.of();
     }
 }

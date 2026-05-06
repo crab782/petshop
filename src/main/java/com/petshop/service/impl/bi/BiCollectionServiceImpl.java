@@ -2,6 +2,8 @@ package com.petshop.service.impl.bi;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Service
 public class BiCollectionServiceImpl implements BiCollectionService {
@@ -12,13 +14,12 @@ public class BiCollectionServiceImpl implements BiCollectionService {
     }
 
     @Override
-    public IPage<BiCollectionLog> getCollectionLogs(Page<BiCollectionLog> page, String taskType, String status,
-                                              LocalDateTime startTime, LocalDateTime endTime) {
+    public IPage<BiCollectionLog> getCollectionLogs(Page<BiCollectionLog> page, String taskType, String status, LocalDateTime startTime, LocalDateTime endTime) {
         return new Page<>();
     }
 
     @Override
-    public IPage<BiCollectionTask> getCollectionTasks(Page<BiCollectionTask> page arg0) {
+    public IPage<BiCollectionTask> getCollectionTasks(Page<BiCollectionTask> page) {
         return new Page<>();
     }
 

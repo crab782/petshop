@@ -3,6 +3,7 @@ package com.petshop.service.impl.pms;
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class PmsServiceCategoryServiceImpl implements PmsServiceCategoryService {
@@ -38,7 +39,7 @@ public class PmsServiceCategoryServiceImpl implements PmsServiceCategoryService 
     }
 
     @Override
-    public void batchDelete(List<Integer> ids arg0) {
+    public void batchDelete(List<Integer> ids) {
         // TODO: implement
     }
 

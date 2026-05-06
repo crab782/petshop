@@ -1,6 +1,8 @@
 package com.petshop.service.impl.erp.purchase;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -18,8 +20,7 @@ public class SupplierEvaluationServiceImpl implements SupplierEvaluationService 
     }
 
     @Override
-    public ApiResponse<List<SupplierEvaluation>> getEvaluationList(Integer merchantId, Integer supplierId,
-                                                             LocalDateTime startDate, LocalDateTime endDate) {
+    public ApiResponse<List<SupplierEvaluation>> getEvaluationList(Integer merchantId, Integer supplierId, LocalDateTime startDate, LocalDateTime endDate) {
         return List.of();
     }
 
@@ -44,7 +45,7 @@ public class SupplierEvaluationServiceImpl implements SupplierEvaluationService 
     }
 
     @Override
-    public ApiResponse<String> batchEvaluate(List<SupplierEvaluation> evaluations arg0) {
+    public ApiResponse<String> batchEvaluate(List<SupplierEvaluation> evaluations) {
         return null;
     }
 }

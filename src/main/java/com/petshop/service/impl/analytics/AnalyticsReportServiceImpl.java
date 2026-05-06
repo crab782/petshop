@@ -58,17 +58,17 @@ public class AnalyticsReportServiceImpl implements AnalyticsReportService {
     }
 
     @Override
-    public byte[] exportDataToExcel(List<Map<String, Object>> data, List<String> headers, String fileName) {
+    public byte[] exportDataToExcel(List<Map<String, Object>> data arg0, List<String> headers, String fileName) {
         return null;
     }
 
     @Override
-    public byte[] exportDataToPdf(List<Map<String, Object>> data, List<String> headers, String title) {
+    public byte[] exportDataToPdf(List<Map<String, Object>> data arg0, List<String> headers, String title) {
         return null;
     }
 
     @Override
-    public byte[] exportDataToCsv(List<Map<String arg0, Object>> data arg1, List<String> headers arg2) {
+    public byte[] exportDataToCsv(List<Map<String, Object>> data arg0, List<String> headers) {
         return null;
     }
 

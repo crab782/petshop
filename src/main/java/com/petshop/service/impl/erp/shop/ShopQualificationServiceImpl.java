@@ -3,6 +3,7 @@ package com.petshop.service.impl.erp.shop;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ShopQualificationServiceImpl implements ShopQualificationService {
@@ -53,7 +54,7 @@ public class ShopQualificationServiceImpl implements ShopQualificationService {
     }
 
     @Override
-    public ApiResponse<String> batchDelete(List<Long> ids arg0) {
+    public ApiResponse<String> batchDelete(List<Long> ids) {
         return null;
     }
 

@@ -1,6 +1,8 @@
 package com.petshop.service.impl.erp.inventory;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -8,9 +10,7 @@ import java.util.Map;
 public class InventoryServiceImpl implements InventoryService {
 
     @Override
-    public ApiResponse<Map<String, Object>> getInventoryPage(Integer merchantId, String inventoryType, 
-                                                       String keyword, String status, 
-                                                       Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getInventoryPage(Integer merchantId, String inventoryType, String keyword, String status, Integer pageNum, Integer pageSize) {
         return Map.of();
     }
 
@@ -45,23 +45,17 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getInventoryLedger(Integer merchantId, LocalDateTime startDate,
-                                                         LocalDateTime endDate, String type,
-                                                         Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getInventoryLedger(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate, String type, Integer pageNum, Integer pageSize) {
         return Map.of();
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> generateInventoryReport(Integer merchantId, 
-                                                              LocalDateTime startDate, 
-                                                              LocalDateTime endDate) {
+    public ApiResponse<Map<String, Object>> generateInventoryReport(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return Map.of();
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getInventoryTurnoverRate(Integer merchantId,
-                                                               LocalDateTime startDate,
-                                                               LocalDateTime endDate) {
+    public ApiResponse<Map<String, Object>> getInventoryTurnoverRate(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return Map.of();
     }
 

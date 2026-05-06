@@ -13,7 +13,7 @@ public class AnalyticsChartServiceImpl implements AnalyticsChartService {
     }
 
     @Override
-    public List<ChartDataDTO> getChartDatas(List<String> chartCodes arg0, Map<String arg1, Object> params arg2) {
+    public List<ChartDataDTO> getChartDatas(List<String> chartCodes, Map<String, Object> params) {
         return List.of();
     }
 

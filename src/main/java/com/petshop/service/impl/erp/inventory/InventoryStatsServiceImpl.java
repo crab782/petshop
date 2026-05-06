@@ -1,15 +1,15 @@
 package com.petshop.service.impl.erp.inventory;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @Service
 public class InventoryStatsServiceImpl implements InventoryStatsService {
 
     @Override
-    public ApiResponse<Map<String, Object>> getTurnoverRate(Integer merchantId, 
-                                                      LocalDateTime startDate, 
-                                                      LocalDateTime endDate) {
+    public ApiResponse<Map<String, Object>> getTurnoverRate(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return Map.of();
     }
 
@@ -39,9 +39,7 @@ public class InventoryStatsServiceImpl implements InventoryStatsService {
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getSummaryReport(Integer merchantId, 
-                                                       LocalDateTime startDate, 
-                                                       LocalDateTime endDate) {
+    public ApiResponse<Map<String, Object>> getSummaryReport(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return Map.of();
     }
 }

@@ -28,7 +28,7 @@ public class BiMultiDimensionAnalysisServiceImpl implements BiMultiDimensionAnal
     }
 
     @Override
-    public Map<String, Object> customDimensionAnalysis(List<String> dimensions arg0, List<String> metrics arg1, Map<String arg2, Object> filters arg3) {
+    public Map<String, Object> customDimensionAnalysis(List<String> dimensions, List<String> metrics, Map<String, Object> filters) {
         return Map.of();
     }
 

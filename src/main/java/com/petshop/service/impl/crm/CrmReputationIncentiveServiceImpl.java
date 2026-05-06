@@ -1,10 +1,7 @@
 package com.petshop.service.impl.crm;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.entity.crm.CrmReputationIncentive;
-import com.petshop.service.crm.CrmReputationIncentiveService;
 import org.springframework.stereotype.Service;
-
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import java.util.Map;
 
@@ -38,10 +35,12 @@ public class CrmReputationIncentiveServiceImpl implements CrmReputationIncentive
 
     @Override
     public void deleteIncentive(Integer id) {
+        // TODO: implement
     }
 
     @Override
     public void batchDeleteIncentives(List<Integer> ids) {
+        // TODO: implement
     }
 
     @Override

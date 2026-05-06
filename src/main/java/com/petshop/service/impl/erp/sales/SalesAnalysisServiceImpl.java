@@ -1,6 +1,8 @@
 package com.petshop.service.impl.erp.sales;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -8,31 +10,22 @@ import java.util.Map;
 public class SalesAnalysisServiceImpl implements SalesAnalysisService {
 
     @Override
-    public ApiResponse<Map<String, Object>> getSalesTrendAnalysis(Integer merchantId,
-                                                            LocalDateTime startDate,
-                                                            LocalDateTime endDate,
-                                                            String dimension) {
+    public ApiResponse<Map<String, Object>> getSalesTrendAnalysis(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate, String dimension) {
         return Map.of();
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getCategorySalesAnalysis(Integer merchantId,
-                                                               LocalDateTime startDate,
-                                                               LocalDateTime endDate) {
+    public ApiResponse<Map<String, Object>> getCategorySalesAnalysis(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return Map.of();
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getChannelSalesAnalysis(Integer merchantId,
-                                                              LocalDateTime startDate,
-                                                              LocalDateTime endDate) {
+    public ApiResponse<Map<String, Object>> getChannelSalesAnalysis(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return Map.of();
     }
 
     @Override
-    public ApiResponse<List<Map<String, Object>>> detectSalesAnomalies(Integer merchantId,
-                                                                  LocalDateTime startDate,
-                                                                  LocalDateTime endDate) {
+    public ApiResponse<List<Map<String, Object>>> detectSalesAnomalies(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return List.of();
     }
 }

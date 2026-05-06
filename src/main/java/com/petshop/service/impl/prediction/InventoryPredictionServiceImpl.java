@@ -1,6 +1,8 @@
 package com.petshop.service.impl.prediction;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -8,9 +10,7 @@ import java.util.Map;
 public class InventoryPredictionServiceImpl implements InventoryPredictionService {
 
     @Override
-    public ApiResponse<Map<String, Object>> getReplenishmentPage(Long merchantId, String status,
-                                                           String urgencyLevel, Integer pageNum,
-                                                           Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getReplenishmentPage(Long merchantId, String status, String urgencyLevel, Integer pageNum, Integer pageSize) {
         return Map.of();
     }
 
@@ -30,8 +30,7 @@ public class InventoryPredictionServiceImpl implements InventoryPredictionServic
     }
 
     @Override
-    public ApiResponse<InventoryReplenishment> generateReplenishmentPrediction(Long merchantId, Long productId,
-                                                                         Integer days) {
+    public ApiResponse<InventoryReplenishment> generateReplenishmentPrediction(Long merchantId, Long productId, Integer days) {
         return null;
     }
 
@@ -46,14 +45,12 @@ public class InventoryPredictionServiceImpl implements InventoryPredictionServic
     }
 
     @Override
-    public ApiResponse<Integer> calculateSafetyStock(Long productId, BigDecimal avgDailySales,
-                                               Integer leadTimeDays, BigDecimal serviceLevel) {
+    public ApiResponse<Integer> calculateSafetyStock(Long productId, BigDecimal avgDailySales, Integer leadTimeDays, BigDecimal serviceLevel) {
         return null;
     }
 
     @Override
-    public ApiResponse<Integer> calculateReorderPoint(Long productId, BigDecimal avgDailySales,
-                                                Integer leadTimeDays, Integer safetyStock) {
+    public ApiResponse<Integer> calculateReorderPoint(Long productId, BigDecimal avgDailySales, Integer leadTimeDays, Integer safetyStock) {
         return null;
     }
 
@@ -63,8 +60,7 @@ public class InventoryPredictionServiceImpl implements InventoryPredictionServic
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> analyzePredictionAccuracy(Long merchantId, LocalDateTime startDate,
-                                                                LocalDateTime endDate) {
+    public ApiResponse<Map<String, Object>> analyzePredictionAccuracy(Long merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         return Map.of();
     }
 

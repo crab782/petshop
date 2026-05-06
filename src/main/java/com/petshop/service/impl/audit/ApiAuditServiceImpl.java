@@ -6,8 +6,7 @@ import org.springframework.stereotype.Service;
 public class ApiAuditServiceImpl implements ApiAuditService {
 
     @Override
-    public void logApiAccess(String accessKey, String apiPath, String method, 
-                      Integer statusCode, Long responseTime, String ipAddress) {
+    public void logApiAccess(String accessKey, String apiPath, String method, Integer statusCode, Long responseTime, String ipAddress) {
         // TODO: implement
     }
 }

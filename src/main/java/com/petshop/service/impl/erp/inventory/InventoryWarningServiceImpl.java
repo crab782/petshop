@@ -28,8 +28,7 @@ public class InventoryWarningServiceImpl implements InventoryWarningService {
     }
 
     @Override
-    public ApiResponse<String> setWarningThreshold(Integer merchantId, Integer itemId, 
-                                             Integer minStock, Integer maxStock) {
+    public ApiResponse<String> setWarningThreshold(Integer merchantId, Integer itemId, Integer minStock, Integer maxStock) {
         return null;
     }
 

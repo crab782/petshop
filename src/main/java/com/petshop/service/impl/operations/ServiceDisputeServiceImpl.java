@@ -38,10 +38,7 @@ public class ServiceDisputeServiceImpl implements ServiceDisputeService {
     }
 
     @Override
-    public ApiResponse<String> handleDispute(Long id, Long handlerId, Integer result,
-                                      BigDecimal refundAmount,
-                                      BigDecimal compensationAmount,
-                                      String description) {
+    public ApiResponse<String> handleDispute(Long id, Long handlerId, Integer result, BigDecimal refundAmount, BigDecimal compensationAmount, String description) {
         return null;
     }
 
@@ -81,15 +78,12 @@ public class ServiceDisputeServiceImpl implements ServiceDisputeService {
     }
 
     @Override
-    public ApiResponse<String> mediateDispute(Long id, Long handlerId, Integer mediationResult,
-                                       String mediationOpinion, BigDecimal refundAmount) {
+    public ApiResponse<String> mediateDispute(Long id, Long handlerId, Integer mediationResult, String mediationOpinion, BigDecimal refundAmount) {
         return null;
     }
 
     @Override
-    public ApiResponse<String> arbitrateDispute(Long id, Long arbitratorId, Integer arbitrationResult,
-                                         String arbitrationOpinion, BigDecimal refundAmount,
-                                         BigDecimal compensationAmount) {
+    public ApiResponse<String> arbitrateDispute(Long id, Long arbitratorId, Integer arbitrationResult, String arbitrationOpinion, BigDecimal refundAmount, BigDecimal compensationAmount) {
         return null;
     }
 

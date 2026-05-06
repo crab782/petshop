@@ -2,6 +2,8 @@ package com.petshop.service.impl.analytics;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -14,7 +16,7 @@ public class AnalyticsEventServiceImpl implements AnalyticsEventService {
     }
 
     @Override
-    public int batchTrackEvents(List<AnalyticsEvent> events arg0) {
+    public int batchTrackEvents(List<AnalyticsEvent> events) {
         return 0;
     }
 
@@ -24,7 +26,7 @@ public class AnalyticsEventServiceImpl implements AnalyticsEventService {
     }
 
     @Override
-    public boolean asyncWriteEvents(List<AnalyticsEvent> events arg0) {
+    public boolean asyncWriteEvents(List<AnalyticsEvent> events) {
         return false;
     }
 
@@ -39,8 +41,7 @@ public class AnalyticsEventServiceImpl implements AnalyticsEventService {
     }
 
     @Override
-    public Page<AnalyticsEvent> getEventsPage(Page<AnalyticsEvent> page, String eventType, Integer userId,
-                                       LocalDateTime startTime, LocalDateTime endTime) {
+    public Page<AnalyticsEvent> getEventsPage(Page<AnalyticsEvent> page, String eventType, Integer userId, LocalDateTime startTime, LocalDateTime endTime) {
         return new Page<>();
     }
 
@@ -60,8 +61,7 @@ public class AnalyticsEventServiceImpl implements AnalyticsEventService {
     }
 
     @Override
-    public List<Map<String, Object>> topEventsByType(String eventType, LocalDateTime startTime,
-                                               LocalDateTime endTime, Integer limit) {
+    public List<Map<String, Object>> topEventsByType(String eventType, LocalDateTime startTime, LocalDateTime endTime, Integer limit) {
         return List.of();
     }
 

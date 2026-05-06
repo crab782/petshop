@@ -1,11 +1,7 @@
 package com.petshop.service.impl.crm;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.dto.crm.ReputationOverviewDTO;
-import com.petshop.entity.crm.CrmReputationStatistics;
-import com.petshop.service.crm.CrmReputationStatisticsService;
 import org.springframework.stereotype.Service;
-
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +11,7 @@ public class CrmReputationStatisticsServiceImpl implements CrmReputationStatisti
 
     @Override
     public ReputationOverviewDTO getOverview() {
-        return new ReputationOverviewDTO();
+        return null;
     }
 
     @Override
@@ -34,8 +30,7 @@ public class CrmReputationStatisticsServiceImpl implements CrmReputationStatisti
     }
 
     @Override
-    public Page<CrmReputationStatistics> getStatisticsPage(Integer page, Integer size, Integer merchantId,
-                                                             LocalDate startDate, LocalDate endDate) {
+    public Page<CrmReputationStatistics> getStatisticsPage(Integer page, Integer size, Integer merchantId, LocalDate startDate, LocalDate endDate) {
         return new Page<>();
     }
 
@@ -51,10 +46,12 @@ public class CrmReputationStatisticsServiceImpl implements CrmReputationStatisti
 
     @Override
     public void calculateDailyStatistics(Integer merchantId, LocalDate date) {
+        // TODO: implement
     }
 
     @Override
     public void calculateAllStatistics() {
+        // TODO: implement
     }
 
     @Override

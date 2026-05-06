@@ -7,8 +7,7 @@ import java.util.List;
 public class SdkVersionServiceImpl implements SdkVersionService {
 
     @Override
-    public SdkVersionDTO publishVersion(String sdkName, String version, String language,
-                                  String downloadUrl, String docUrl, String changelog) {
+    public SdkVersionDTO publishVersion(String sdkName, String version, String language, String downloadUrl, String docUrl, String changelog) {
         return null;
     }
 

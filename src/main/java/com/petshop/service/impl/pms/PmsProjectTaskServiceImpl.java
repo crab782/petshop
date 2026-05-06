@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class PmsProjectTaskServiceImpl implements PmsProjectTaskService {
@@ -34,7 +35,7 @@ public class PmsProjectTaskServiceImpl implements PmsProjectTaskService {
     }
 
     @Override
-    public void batchDelete(List<Integer> ids arg0) {
+    public void batchDelete(List<Integer> ids) {
         // TODO: implement
     }
 

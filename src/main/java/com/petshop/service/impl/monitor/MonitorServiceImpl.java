@@ -2,6 +2,8 @@ package com.petshop.service.impl.monitor;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +36,7 @@ public class MonitorServiceImpl implements MonitorService {
     }
 
     @Override
-    public void batchDeleteMetrics(List<Integer> ids arg0) {
+    public void batchDeleteMetrics(List<Integer> ids) {
         // TODO: implement
     }
 
@@ -64,7 +66,7 @@ public class MonitorServiceImpl implements MonitorService {
     }
 
     @Override
-    public void batchCollectMetrics(List<Integer> metricIds arg0) {
+    public void batchCollectMetrics(List<Integer> metricIds) {
         // TODO: implement
     }
 

@@ -1,14 +1,6 @@
 package com.petshop.service.impl;
 
-import com.petshop.dto.category.CreateServiceCategoryDTO;
-import com.petshop.dto.category.ImportServiceCategoryDTO;
-import com.petshop.dto.category.ServiceCategoryDTO;
-import com.petshop.dto.category.UpdateServiceCategoryDTO;
-import com.petshop.entity.ServiceCategory;
-import com.petshop.service.ServiceCategoryService;
 import org.springframework.stereotype.Service;
-
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -17,12 +9,12 @@ public class ServiceCategoryServiceImpl implements ServiceCategoryService {
 
     @Override
     public ServiceCategory create(ServiceCategory serviceCategory) {
-        return serviceCategory;
+        return null;
     }
 
     @Override
     public ServiceCategory update(ServiceCategory serviceCategory) {
-        return serviceCategory;
+        return null;
     }
 
     @Override
@@ -32,31 +24,32 @@ public class ServiceCategoryServiceImpl implements ServiceCategoryService {
 
     @Override
     public List<ServiceCategory> findAll() {
-        return Collections.emptyList();
+        return List.of();
     }
 
     @Override
     public List<ServiceCategory> findRootCategories() {
-        return Collections.emptyList();
+        return List.of();
     }
 
     @Override
     public List<ServiceCategory> findByParentId(Integer parentId) {
-        return Collections.emptyList();
+        return List.of();
     }
 
     @Override
     public List<ServiceCategory> findTree() {
-        return Collections.emptyList();
+        return List.of();
     }
 
     @Override
     public List<ServiceCategory> findByDepartmentId(Integer departmentId) {
-        return Collections.emptyList();
+        return List.of();
     }
 
     @Override
     public void delete(Integer id) {
+        // TODO: implement
     }
 
     @Override
@@ -66,6 +59,7 @@ public class ServiceCategoryServiceImpl implements ServiceCategoryService {
 
     @Override
     public void batchDelete(List<Integer> ids) {
+        // TODO: implement
     }
 
     @Override
@@ -95,7 +89,7 @@ public class ServiceCategoryServiceImpl implements ServiceCategoryService {
 
     @Override
     public List<ServiceCategory> findByStatus(String status) {
-        return Collections.emptyList();
+        return List.of();
     }
 
     @Override
@@ -110,29 +104,32 @@ public class ServiceCategoryServiceImpl implements ServiceCategoryService {
 
     @Override
     public void deleteCategory(Integer id) {
+        // TODO: implement
     }
 
     @Override
     public List<ServiceCategoryDTO> getChildren(Integer parentId, boolean lazy) {
-        return Collections.emptyList();
+        return List.of();
     }
 
     @Override
     public List<ServiceCategoryDTO> getTree() {
-        return Collections.emptyList();
+        return List.of();
     }
 
     @Override
     public void updateSort(Integer id, Integer sortOrder) {
+        // TODO: implement
     }
 
     @Override
     public void moveCategory(Integer id, Integer parentId, Integer sortOrder) {
+        // TODO: implement
     }
 
     @Override
     public List<ServiceCategory> getServicesByCategory(Integer categoryId) {
-        return Collections.emptyList();
+        return List.of();
     }
 
     @Override
@@ -142,6 +139,6 @@ public class ServiceCategoryServiceImpl implements ServiceCategoryService {
 
     @Override
     public List<Map<String, Object>> exportCategories() {
-        return Collections.emptyList();
+        return List.of();
     }
 }

@@ -24,10 +24,7 @@ public class CategoryOperationLogServiceImpl implements CategoryOperationLogServ
     }
 
     @Override
-    public CategoryOperationLog logOperation(Integer operatorId, String operatorType, 
-                                       String operationType, String targetType, 
-                                       Integer targetId, Map<String, Object> detail, 
-                                       String ipAddress) {
+    public CategoryOperationLog logOperation(Integer operatorId, String operatorType, String operationType, String targetType, Integer targetId, Map<String, Object> detail, String ipAddress) {
         return null;
     }
 

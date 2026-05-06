@@ -23,7 +23,7 @@ public class BiMarketingAnalysisServiceImpl implements BiMarketingAnalysisServic
     }
 
     @Override
-    public Map<String, Object> compareCampaigns(List<Long> campaignIds arg0) {
+    public Map<String, Object> compareCampaigns(List<Long> campaignIds) {
         return Map.of();
     }
 

@@ -1,6 +1,8 @@
 package com.petshop.service.impl.prediction;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -73,7 +75,7 @@ public class MedicalResourceServiceImpl implements MedicalResourceService {
     }
 
     @Override
-    public ApiResponse<String> batchAdjustResources(Long merchantId, List<Map<String, Object>> adjustments) {
+    public ApiResponse<String> batchAdjustResources(Long merchantId, List<Map<String, Object>> adjustments arg1) {
         return null;
     }
 }

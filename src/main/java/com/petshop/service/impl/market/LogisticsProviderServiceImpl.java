@@ -78,7 +78,7 @@ public class LogisticsProviderServiceImpl implements LogisticsProviderService {
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> compareProviders(List<Long> providerIds arg0) {
+    public ApiResponse<Map<String, Object>> compareProviders(List<Long> providerIds) {
         return Map.of();
     }
 }

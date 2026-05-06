@@ -9,8 +9,7 @@ import java.util.Map;
 public class UserSegmentServiceImpl implements UserSegmentService {
 
     @Override
-    public UserSegment createSegment(String segmentName, String segmentCode, String segmentType,
-                              String description, Boolean isDynamic, Integer createdBy) {
+    public UserSegment createSegment(String segmentName, String segmentCode, String segmentType, String description, Boolean isDynamic, Integer createdBy) {
         return null;
     }
 
@@ -50,8 +49,7 @@ public class UserSegmentServiceImpl implements UserSegmentService {
     }
 
     @Override
-    public Page<UserSegment> getSegmentsPage(Page<UserSegment> page, String segmentName,
-                                      String segmentType, String status) {
+    public Page<UserSegment> getSegmentsPage(Page<UserSegment> page, String segmentName, String segmentType, String status) {
         return new Page<>();
     }
 

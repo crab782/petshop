@@ -2,8 +2,11 @@ package com.petshop.service.impl.pms;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class PmsTrainingRecordServiceImpl implements PmsTrainingRecordService {
@@ -24,7 +27,7 @@ public class PmsTrainingRecordServiceImpl implements PmsTrainingRecordService {
     }
 
     @Override
-    public void batchCreate(List<PmsTrainingRecord> records arg0) {
+    public void batchCreate(List<PmsTrainingRecord> records) {
         // TODO: implement
     }
 
@@ -59,7 +62,7 @@ public class PmsTrainingRecordServiceImpl implements PmsTrainingRecordService {
     }
 
     @Override
-    public void batchDelete(List<Integer> ids arg0) {
+    public void batchDelete(List<Integer> ids) {
         // TODO: implement
     }
 

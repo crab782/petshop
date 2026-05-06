@@ -2,8 +2,10 @@ package com.petshop.service.impl.pms;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class PmsServiceQualityMonitorServiceImpl implements PmsServiceQualityMonitorService {
@@ -24,7 +26,7 @@ public class PmsServiceQualityMonitorServiceImpl implements PmsServiceQualityMon
     }
 
     @Override
-    public void batchCreate(List<PmsServiceQualityMonitor> monitors arg0) {
+    public void batchCreate(List<PmsServiceQualityMonitor> monitors) {
         // TODO: implement
     }
 

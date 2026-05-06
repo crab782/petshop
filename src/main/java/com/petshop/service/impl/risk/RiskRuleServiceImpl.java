@@ -2,6 +2,8 @@ package com.petshop.service.impl.risk;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +36,7 @@ public class RiskRuleServiceImpl implements RiskRuleService {
     }
 
     @Override
-    public List<RiskRule> matchRules(Map<String arg0, Object> context arg1) {
+    public List<RiskRule> matchRules(Map<String, Object> context) {
         return List.of();
     }
 
@@ -74,7 +76,7 @@ public class RiskRuleServiceImpl implements RiskRuleService {
     }
 
     @Override
-    public com.petshop.dto.risk.RuleTestResult testRule(Integer ruleId, List<Map<String, Object>> testData) {
+    public com.petshop.dto.risk.RuleTestResult testRule(Integer ruleId, List<Map<String, Object>> testData arg1) {
         return null;
     }
 

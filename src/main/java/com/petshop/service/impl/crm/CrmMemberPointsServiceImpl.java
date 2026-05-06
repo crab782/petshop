@@ -1,11 +1,8 @@
 package com.petshop.service.impl.crm;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.entity.crm.CrmMemberPoints;
-import com.petshop.entity.crm.CrmMemberPointsLog;
-import com.petshop.service.crm.CrmMemberPointsService;
 import org.springframework.stereotype.Service;
-
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +52,7 @@ public class CrmMemberPointsServiceImpl implements CrmMemberPointsService {
 
     @Override
     public void batchAdjustPoints(List<Integer> memberIds, Integer points, String type, String reason, Integer operatorId) {
+        // TODO: implement
     }
 
     @Override

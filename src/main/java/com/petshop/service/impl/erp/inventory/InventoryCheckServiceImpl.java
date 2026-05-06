@@ -1,14 +1,15 @@
 package com.petshop.service.impl.erp.inventory;
 
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @Service
 public class InventoryCheckServiceImpl implements InventoryCheckService {
 
     @Override
-    public ApiResponse<Integer> createCheckTask(Integer merchantId, String checkType, 
-                                          String scope, String remark) {
+    public ApiResponse<Integer> createCheckTask(Integer merchantId, String checkType, String scope, String remark) {
         return null;
     }
 
@@ -28,9 +29,7 @@ public class InventoryCheckServiceImpl implements InventoryCheckService {
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getCheckPage(Integer merchantId, String status,
-                                                   LocalDateTime startDate, LocalDateTime endDate,
-                                                   Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getCheckPage(Integer merchantId, String status, LocalDateTime startDate, LocalDateTime endDate, Integer pageNum, Integer pageSize) {
         return Map.of();
     }
 

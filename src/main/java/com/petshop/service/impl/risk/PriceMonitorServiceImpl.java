@@ -54,11 +54,7 @@ public class PriceMonitorServiceImpl implements PriceMonitorService {
     }
 
     @Override
-    public Map<String, Object> detectPrice(Integer productId,
-            Integer merchantId,
-            String productName,
-            BigDecimal price,
-            String productType) {
+    public Map<String, Object> detectPrice(Integer productId, Integer merchantId, String productName, BigDecimal price, String productType) {
         return Map.of();
     }
 
@@ -83,14 +79,7 @@ public class PriceMonitorServiceImpl implements PriceMonitorService {
     }
 
     @Override
-    public RiskPriceMonitor createMonitorRecord(Integer productId,
-            Integer merchantId,
-            String productName,
-            BigDecimal currentPrice,
-            BigDecimal baselinePrice,
-            String abnormalType,
-            String abnormalLevel,
-            String triggerRule) {
+    public RiskPriceMonitor createMonitorRecord(Integer productId, Integer merchantId, String productName, BigDecimal currentPrice, BigDecimal baselinePrice, String abnormalType, String abnormalLevel, String triggerRule) {
         return null;
     }
 
