@@ -28,11 +28,11 @@
   - [x] SubTask 1.2.10: 迁移 search.ts - 搜索服务 ✅
 
 ### 路由配置完善
-- [ ] Task 1.3: 创建模块化路由配置
-  - [ ] SubTask 1.3.1: 创建 router/modules/user.tsx - 用户路由
-  - [ ] SubTask 1.3.2: 创建 router/modules/merchant.tsx - 商家路由
-  - [ ] SubTask 1.3.3: 创建 router/modules/admin.tsx - 平台路由
-  - [ ] SubTask 1.3.4: 完善路由权限守卫 permission.tsx
+- [x] Task 1.3: 创建模块化路由配置 ✅
+  - [x] SubTask 1.3.1: 创建 router/modules/user.tsx - 用户路由 ✅
+  - [x] SubTask 1.3.2: 创建 router/modules/merchant.tsx - 商家路由 ✅
+  - [x] SubTask 1.3.3: 创建 router/modules/admin.tsx - 平台路由 ✅
+  - [x] SubTask 1.3.4: 完善路由权限守卫 permission.tsx ✅
 
 ### Store 模块补充
 - [x] Task 1.4: 补充核心 Store 模块

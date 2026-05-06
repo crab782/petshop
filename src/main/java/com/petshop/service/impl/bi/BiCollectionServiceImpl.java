@@ -4,7 +4,7 @@ import com.petshop.entity.bi.BiCollectionLog;
 import com.petshop.entity.bi.BiCollectionTask;
 import com.petshop.dto.bi.BiCollectionTaskDTO;
 import com.petshop.service.bi.BiCollectionService;
-
+import com.baomidou.mybatisplus.core.metadata.IPage;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
