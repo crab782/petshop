@@ -2,7 +2,7 @@ package com.petshop.service.impl.erp.sales;
 
 import com.petshop.service.erp.sales.SalesStatisticsService;
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
