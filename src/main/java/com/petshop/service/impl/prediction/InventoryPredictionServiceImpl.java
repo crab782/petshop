@@ -1,7 +1,7 @@
 package com.petshop.service.impl.prediction;
 
 import com.petshop.entity.prediction.InventoryReplenishment;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 
 import com.petshop.service.prediction.InventoryPredictionService;
 
