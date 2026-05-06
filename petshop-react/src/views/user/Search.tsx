@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { message, Card, Input, Select, Tabs, Row, Col, Tag, Button, Pagination, Skeleton, Empty, Image } from 'antd'
-import { Search, History, Fire, Loader2, CloseCircle } from 'lucide-react'
+import { Search, History, Flame, Loader2, XCircle } from 'lucide-react'
 import { searchProducts, searchServices, searchArticles, getHotKeywords, getSearchHistory } from '../../api/user'
 
 const { Search: SearchInput } = Input
@@ -152,7 +152,7 @@ const SearchPage: React.FC = () => {
             <div style={{ marginBottom: 24 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Fire size={18} style={{ color: '#ef4444' }} />
+                  <Flame size={18} style={{ color: '#ef4444' }} />
                   <span style={{ fontWeight: 600 }}>热门搜索</span>
                 </div>
               </div>
