@@ -21,6 +21,13 @@ export default defineConfig({
             outDir: 'out/main',
             rollupOptions: {
               external: ['electron']
+            },
+            minify: 'terser',
+            terserOptions: {
+              compress: {
+                drop_console: true,
+                drop_debugger: true
+              }
             }
           }
         }
@@ -35,7 +42,8 @@ export default defineConfig({
             outDir: 'out/preload',
             rollupOptions: {
               external: ['electron']
-            }
+            },
+            minify: 'terser'
           }
         }
       }
@@ -71,8 +79,44 @@ export default defineConfig({
     }
   },
   build: {
-    cssMinify: false,
-    outDir: 'out/renderer'
+    cssMinify: true,
+    outDir: 'out/renderer',
+    chunkSizeWarningLimit: 500,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vue-vendor': ['vue', 'vue-router', 'pinia'],
+          'element-plus': ['element-plus', '@element-plus/icons-vue'],
+          'echarts': ['echarts', 'vue-echarts'],
+          'antd': ['antd', '@ant-design/icons-vue'],
+          'utils': ['axios', 'dayjs', 'lodash-es']
+        },
+        chunkFileNames: 'assets/js/[name]-[hash].js',
+        entryFileNames: 'assets/js/[name]-[hash].js',
+        assetFileNames: 'assets/[ext]/[name]-[hash].[ext]'
+      }
+    },
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true,
+        pure_funcs: ['console.log']
+      }
+    }
   },
-  base: './'
+  base: './',
+  optimizeDeps: {
+    include: [
+      'vue',
+      'vue-router',
+      'pinia',
+      'element-plus/es',
+      'element-plus/es/components/message/style/css',
+      'element-plus/es/components/notification/style/css',
+      'element-plus/es/components/message-box/style/css',
+      'axios'
+    ],
+    exclude: ['@iconify/json']
+  }
 })
