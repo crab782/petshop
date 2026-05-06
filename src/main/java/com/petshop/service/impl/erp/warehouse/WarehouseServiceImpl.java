@@ -1,6 +1,6 @@
 package com.petshop.service.impl.erp.warehouse;
 
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.erp.warehouse.Warehouse;
 import com.petshop.service.erp.warehouse.WarehouseService;
 import org.springframework.stereotype.Service;
