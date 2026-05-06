@@ -1,7 +1,7 @@
 package com.petshop.service.prediction;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.prediction.PetSupplyDemand;
 import java.time.LocalDateTime;
 import java.util.List;
