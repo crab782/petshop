@@ -1,9 +1,6 @@
 package com.petshop.service.impl;
 
-
-
 import com.petshop.service.ValidationResult;
-
 
 import org.springframework.stereotype.Service;
 import com.petshop.service.OrderValidationService;
