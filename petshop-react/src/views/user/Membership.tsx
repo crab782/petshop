@@ -68,8 +68,8 @@ const Membership: React.FC = () => {
         getMembershipInfo(),
         getMembershipLevels()
       ])
-      setInfo(infoRes)
-      setLevels(levelsRes.records || levelsRes.list || [])
+      setInfo(infoRes.data)
+      setLevels(levelsRes.data?.records || levelsRes.data?.list || [])
     } catch {
       message.error('加载会员信息失败')
     } finally {

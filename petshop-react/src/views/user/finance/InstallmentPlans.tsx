@@ -37,7 +37,7 @@ const InstallmentPlans: React.FC = () => {
     setLoading(true)
     try {
       const res = await getInstallmentPlans()
-      setPlans(res.records || res.list || [])
+      setPlans(res.data.records || res.data.list || [])
     } catch {
       message.error('加载分期方案失败')
     } finally {

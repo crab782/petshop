@@ -49,8 +49,8 @@ const CheckIn: React.FC = () => {
         getCheckInStatus(),
         getCheckInRecords({ page: 1, pageSize: 30 })
       ])
-      setStatus(statusRes)
-      setRecords(recordsRes.records || recordsRes.list || [])
+      setStatus(statusRes.data)
+      setRecords(recordsRes.data.records || recordsRes.data.list || [])
     } catch {
       message.error('加载数据失败')
     } finally {

@@ -64,7 +64,7 @@ const MedicalRecordList: React.FC = () => {
         type: activeTab === 'all' ? '' : activeTab,
         ...filters
       })
-      setRecords(res.records || res.list || [])
+      setRecords(res.data.records || res.data.list || [])
     } catch {
       message.error('加载病历记录失败')
     } finally {

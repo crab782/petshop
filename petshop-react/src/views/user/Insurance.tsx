@@ -66,7 +66,7 @@ const Insurance: React.FC = () => {
     setLoading(true)
     try {
       const res = await getInsuranceProducts()
-      setProducts(res.records || res.list || [])
+      setProducts(res.data.records || res.data.list || [])
     } catch {
       message.error('加载保险产品失败')
     } finally {
@@ -78,7 +78,7 @@ const Insurance: React.FC = () => {
     setLoading(true)
     try {
       const res = await getMyInsurances()
-      setMyInsurances(res.records || res.list || [])
+      setMyInsurances(res.data.records || res.data.list || [])
     } catch {
       message.error('加载我的保险失败')
     } finally {

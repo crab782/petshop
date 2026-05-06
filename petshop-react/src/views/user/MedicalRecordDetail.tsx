@@ -81,7 +81,7 @@ const MedicalRecordDetailPage: React.FC = () => {
     setLoading(true)
     try {
       const data = await getMedicalRecordDetail(parseInt(id!))
-      setRecord(data)
+      setRecord(data.data)
     } catch {
       message.error('加载病历详情失败')
     } finally {

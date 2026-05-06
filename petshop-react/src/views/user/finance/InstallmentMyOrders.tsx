@@ -55,7 +55,7 @@ const InstallmentMyOrders: React.FC = () => {
     setLoading(true)
     try {
       const res = await getInstallmentOrders({ status: activeTab === 'all' ? '' : activeTab })
-      setOrders(res.records || res.list || [])
+      setOrders(res.data.records || res.data.list || [])
     } catch {
       message.error('加载订单失败')
     } finally {

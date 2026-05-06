@@ -93,11 +93,11 @@ const Pay: React.FC = () => {
         orderId: order.id,
         paymentMethod
       })
-      if (res.qrCode) {
-        setQrCodeUrl(res.qrCode)
+      if (res.data.qrCode) {
+        setQrCodeUrl(res.data.qrCode)
         setShowQRCode(true)
-      } else if (res.redirectUrl) {
-        window.location.href = res.redirectUrl
+      } else if (res.data.redirectUrl) {
+        window.location.href = res.data.redirectUrl
       } else {
         navigate(`/user/pay-success?orderId=${order.id}`)
       }

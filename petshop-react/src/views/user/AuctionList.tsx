@@ -96,8 +96,8 @@ const AuctionList: React.FC = () => {
     setLoading(true)
     try {
       const res = await getAuctionList(filters)
-      setItems(res.records || res.list || [])
-      setTotal(res.total || 0)
+      setItems(res.data.records || res.data.list || [])
+      setTotal(res.data.total || 0)
     } catch {
       message.error('加载拍卖列表失败')
     } finally {

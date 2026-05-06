@@ -43,7 +43,7 @@ const HealthPackagePage: React.FC = () => {
     setLoading(true)
     try {
       const res = await getHealthPackages({ type: activeTab === 'all' ? '' : activeTab })
-      setPackages(res.records || res.list || [])
+      setPackages(res.data.records || res.data.list || [])
     } catch {
       message.error('加载健康套餐失败')
     } finally {

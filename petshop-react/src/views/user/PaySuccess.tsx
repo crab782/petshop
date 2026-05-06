@@ -53,7 +53,7 @@ const PaySuccess: React.FC = () => {
     setLoading(true)
     try {
       const data = await getOrderDetail(parseInt(orderId!))
-      setOrder(data)
+      setOrder(data.data)
     } catch {
       // ignore
     } finally {

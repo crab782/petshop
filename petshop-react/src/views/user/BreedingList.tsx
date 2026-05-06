@@ -84,8 +84,8 @@ const BreedingList: React.FC = () => {
     setLoading(true)
     try {
       const res = await getBreedingList(filters)
-      setPets(res.records || res.list || [])
-      setTotal(res.total || 0)
+      setPets(res.data.records || res.data.list || [])
+      setTotal(res.data.total || 0)
     } catch {
       message.error('加载配种列表失败')
     } finally {
