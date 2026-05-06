@@ -44,20 +44,20 @@
 
 ## 第三阶段：用户端功能完善（预计 5 天）
 
-- [ ] Task 6: 补充用户端缺失页面
-  - [ ] SubTask 6.1: 创建 medical-record/list.vue 医疗记录列表
-  - [ ] SubTask 6.2: 创建 medical-record/detail.vue 医疗记录详情
-  - [ ] SubTask 6.3: 创建 reminder/index.vue 提醒服务
-  - [ ] SubTask 6.4: 创建 membership/index.vue 会员中心
-  - [ ] SubTask 6.5: 创建 user-book/index.vue 预约记录
-  - [ ] SubTask 6.6: 创建 notifications/index.vue 通知列表
-  - [ ] SubTask 6.7: 更新 pages.json 添加路由配置
+- [x] Task 6: 补充用户端缺失页面
+  - [x] SubTask 6.1: 创建 medical-record/list.vue 医疗记录列表
+  - [x] SubTask 6.2: 创建 medical-record/detail.vue 医疗记录详情
+  - [x] SubTask 6.3: 创建 reminder/index.vue 提醒服务
+  - [x] SubTask 6.4: 创建 membership/index.vue 会员中心
+  - [x] SubTask 6.5: 创建 user-book/index.vue 预约记录
+  - [x] SubTask 6.6: 创建 notifications/index.vue 通知列表
+  - [x] SubTask 6.7: 更新 pages.json 添加路由配置
 
-- [ ] Task 7: 创建宠物领养功能
-  - [ ] SubTask 7.1: 创建 adoption/list.vue 领养列表
-  - [ ] SubTask 7.2: 创建 adoption/detail.vue 领养详情
-  - [ ] SubTask 7.3: 创建 adoption/apply.vue 领养申请
-  - [ ] SubTask 7.4: 创建 adoption API 模块
+- [x] Task 7: 创建宠物领养功能
+  - [x] SubTask 7.1: 创建 adoption/list.vue 领养列表
+  - [x] SubTask 7.2: 创建 adoption/detail.vue 领养详情
+  - [x] SubTask 7.3: 创建 adoption/apply.vue 领养申请
+  - [x] SubTask 7.4: 创建 adoption.ts API 模块
 
 ## 第四阶段：商家端功能补充（预计 8 天）
 
