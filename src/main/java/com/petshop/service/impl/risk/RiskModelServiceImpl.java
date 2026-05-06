@@ -3,7 +3,7 @@ package com.petshop.service.impl.risk;
 import com.petshop.entity.risk.RiskModel;
 import com.petshop.dto.request.RiskRuleRequest;
 import com.petshop.service.risk.RiskModelService;
-import com.petshop.dto.common.PageResult;
+import com.petshop.dto.response.PageResult;
 
 import org.springframework.stereotype.Service;
 import java.util.List;

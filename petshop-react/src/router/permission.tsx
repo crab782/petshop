@@ -18,7 +18,18 @@ const publicPaths = [
   '/register',
   '/user',
   '/user/services',
-  '/user/services/*'
+  '/user/services/*',
+  '/user/products/*',
+  '/user/shop/*',
+  '/user/merchant/*',
+  '/user/adoptions',
+  '/user/adoptions/*',
+  '/user/auctions',
+  '/user/auctions/*',
+  '/user/breeding',
+  '/user/breeding/*',
+  '/user/urgent-transfers',
+  '/user/urgent-transfers/*'
 ]
 
 const rolePaths: Record<UserRole, string> = {
@@ -44,17 +55,19 @@ export const getRoleFromPath = (pathname: string): UserRole | undefined => {
   return undefined
 }
 
-export const permissionGuard = ({ auth, navigate, location }: PermissionConfig): void => {
-  const { pathname } = location
-
-  const isPublicPath = publicPaths.some((path) => {
+export const isPublicPath = (pathname: string): boolean => {
+  return publicPaths.some((path) => {
     if (path.endsWith('*')) {
       return pathname.startsWith(path.slice(0, -1))
     }
     return pathname === path || pathname.startsWith(`${path}/`)
   })
+}
 
-  if (isPublicPath) {
+export const permissionGuard = ({ auth, navigate, location }: PermissionConfig): void => {
+  const { pathname } = location
+
+  if (isPublicPath(pathname)) {
     if (pathname === '/login' || pathname === '/register') {
       if (checkAuth(auth)) {
         const targetPath = rolePaths[auth.userRole!] || '/user'
@@ -101,4 +114,51 @@ export const hasPermission = (auth: AuthState, requiredRole?: UserRole): boolean
   }
 
   return auth.userRole === requiredRole
+}
+
+export const validateRouteMeta = (
+  pathname: string,
+  auth: AuthState,
+  routeMeta?: {
+    requiresAuth?: boolean
+    roles?: UserRole[]
+  }
+): boolean => {
+  if (!routeMeta) return true
+
+  if (routeMeta.requiresAuth && !checkAuth(auth)) {
+    return false
+  }
+
+  if (routeMeta.roles && routeMeta.roles.length > 0) {
+    if (!auth.userRole || !routeMeta.roles.includes(auth.userRole)) {
+      return false
+    }
+  }
+
+  return true
+}
+
+export const getUnauthorizedRedirect = (
+  auth: AuthState,
+  pathname: string
+): string => {
+  if (!auth.isAuthenticated || !auth.token) {
+    return '/login'
+  }
+
+  const userRole = auth.userRole
+  if (!userRole) {
+    return '/user'
+  }
+
+  if (pathname.startsWith('/admin') && userRole !== 'admin') {
+    return '/user'
+  }
+
+  if (pathname.startsWith('/merchant') && userRole !== 'merchant') {
+    return '/user'
+  }
+
+  return rolePaths[userRole] || '/user'
 }

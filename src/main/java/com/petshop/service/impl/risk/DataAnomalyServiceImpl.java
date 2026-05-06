@@ -4,7 +4,7 @@ import com.petshop.entity.risk.DataAnomaly;
 import com.petshop.dto.platform.DataExportRequest;
 import com.petshop.dto.risk.DataAnomalyRequest;
 import com.petshop.service.risk.DataAnomalyService;
-import com.petshop.dto.common.PageResult;
+import com.petshop.dto.response.PageResult;
 
 import org.springframework.stereotype.Service;
 import java.util.List;

@@ -5,7 +5,7 @@ import com.petshop.dto.QualificationAuditDTO;
 import com.petshop.dto.QualificationAuditRequest;
 import com.petshop.dto.risk.QualificationStatisticsDTO;
 import com.petshop.service.risk.MerchantQualificationService;
-import com.petshop.dto.common.PageResult;
+import com.petshop.dto.response.PageResult;
 
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;

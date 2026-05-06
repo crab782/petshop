@@ -5,7 +5,7 @@ import com.petshop.dto.request.RiskTransactionQueryRequest;
 import com.petshop.dto.risk.TransactionRiskDTO;
 import com.petshop.dto.risk.TransactionStatisticsDTO;
 import com.petshop.service.risk.RiskTransactionService;
-import com.petshop.dto.common.PageResult;
+import com.petshop.dto.response.PageResult;
 
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
