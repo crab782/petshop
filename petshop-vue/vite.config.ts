@@ -3,12 +3,43 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
+import electron from 'vite-plugin-electron'
+import path from 'node:path'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
     vueJsx(),
+    electron([
+      {
+        entry: 'electron/main/main.ts',
+        onstart(options) {
+          options.reload()
+        },
+        vite: {
+          build: {
+            outDir: 'out/main',
+            rollupOptions: {
+              external: ['electron']
+            }
+          }
+        }
+      },
+      {
+        entry: 'electron/preload/preload.ts',
+        onstart(options) {
+          options.reload()
+        },
+        vite: {
+          build: {
+            outDir: 'out/preload',
+            rollupOptions: {
+              external: ['electron']
+            }
+          }
+        }
+      }
+    ])
   ],
   resolve: {
     alias: {
@@ -18,7 +49,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:8081',
+        target: 'http://localhost:8080',
         changeOrigin: true,
         secure: false,
         ws: true
@@ -26,6 +57,8 @@ export default defineConfig({
     }
   },
   build: {
-    cssMinify: false
-  }
+    cssMinify: false,
+    outDir: 'out/renderer'
+  },
+  base: './'
 })
