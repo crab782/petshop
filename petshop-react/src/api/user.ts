@@ -1,4 +1,5 @@
 import { api } from './index'
+import { getOrderById, getPayStatus } from './order'
 
 export interface Pet {
   id: number
@@ -308,10 +309,6 @@ export const addToCart = (data: { productId: number; quantity: number }) => {
   return api.post('/api/user/cart', data)
 }
 
-export const createOrder = (data: { productId: number; addressId: number; quantity: number }) => {
-  return api.post('/api/user/orders', data)
-}
-
 export const purchaseProduct = (data: { productId: number; addressId: number; quantity: number }) => {
   return api.post('/api/user/orders', data)
 }
@@ -439,10 +436,6 @@ export const getProductOrders = (params?: {
   }>('/api/user/orders', { params })
 }
 
-export const payOrder = (orderId: number, payMethod: string) => {
-  return api.post('/api/user/orders/' + orderId + '/pay', { payMethod })
-}
-
 export interface OrderDetail {
   id: number
   orderNo: string
@@ -456,7 +449,7 @@ export interface OrderDetail {
   freight: number
   payMethod?: string
   remark?: string
-  items: OrderItem[]
+  items: UserOrderItem[]
   address: OrderAddress
   timeline?: OrderTimelineItem[]
   logisticsCompany?: string
@@ -488,7 +481,7 @@ export interface OrderDetail {
   adoptionInfo?: string
 }
 
-export interface OrderItem {
+export interface UserOrderItem {
   id: number
   productId: number
   productName: string
@@ -508,34 +501,6 @@ export interface OrderTimelineItem {
   status: string
   time: string
   description: string
-}
-
-export const getOrderById = (id: number) => {
-  return api.get<OrderDetail>(`/api/user/orders/${id}`)
-}
-
-export const cancelOrder = (id: number) => {
-  return api.put(`/api/user/orders/${id}/cancel`)
-}
-
-export const refundOrder = (id: number, reason: string) => {
-  return api.post(`/api/user/orders/${id}/refund`, { reason })
-}
-
-export const confirmReceiveOrder = (id: number) => {
-  return api.put(`/api/user/orders/${id}/confirm`)
-}
-
-export const deleteOrder = (id: number) => {
-  return api.delete(`/api/user/orders/${id}`)
-}
-
-export const batchCancelOrders = (ids: number[]) => {
-  return api.put('/api/user/orders/batch-cancel', { ids })
-}
-
-export const batchDeleteOrders = (ids: number[]) => {
-  return api.delete('/api/user/orders/batch-delete', { data: { ids } })
 }
 
 export interface MerchantListItem {
@@ -669,36 +634,6 @@ export const getUserPurchasedServices = (params?: {
 
 export const batchRemoveFromCart = (ids: number[]) => {
   return api.delete('/api/user/cart/batch', { data: { ids } })
-}
-
-export interface OrderPreview {
-  items: {
-    productId: number
-    productName: string
-    productImage: string
-    price: number
-    quantity: number
-    subtotal: number
-  }[]
-  productTotal: number
-  shippingFee: number
-  discount: number
-  totalAmount: number
-}
-
-export const previewOrder = (items: { productId: number; quantity: number }[]) => {
-  return api.post<OrderPreview>('/api/user/orders/preview', { items })
-}
-
-export interface PayStatusResponse {
-  orderId: number
-  payStatus: 'pending' | 'paying' | 'success' | 'failed'
-  payTime?: string
-  transactionId?: string
-}
-
-export const getPayStatus = (orderId: number) => {
-  return api.get<PayStatusResponse>(`/api/user/orders/${orderId}/pay/status`)
 }
 
 export const getMerchantProducts = (id: number) => {
