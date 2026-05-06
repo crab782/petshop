@@ -707,13 +707,263 @@
           "style": {
             "navigationBarTitleText": "预约统计",
             "navigationBarBackgroundColor": "#4CAF50",
-            "navigationBarTextStyle": "white"
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
           }
         },
         {
           "path": "stats/revenue",
           "style": {
             "navigationBarTitleText": "营收统计",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "customer/list",
+          "style": {
+            "navigationBarTitleText": "客户管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "customer/detail",
+          "style": {
+            "navigationBarTitleText": "客户详情",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "service-record/list",
+          "style": {
+            "navigationBarTitleText": "服务记录",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "technician/list",
+          "style": {
+            "navigationBarTitleText": "技师管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "staff/list",
+          "style": {
+            "navigationBarTitleText": "员工管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "staff/edit",
+          "style": {
+            "navigationBarTitleText": "员工编辑",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "technician/schedule",
+          "style": {
+            "navigationBarTitleText": "技师排班",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "technician/leave",
+          "style": {
+            "navigationBarTitleText": "请假管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "service-item/list",
+          "style": {
+            "navigationBarTitleText": "服务项目管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "service-item/edit",
+          "style": {
+            "navigationBarTitleText": "编辑服务项目",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "quality/monitor",
+          "style": {
+            "navigationBarTitleText": "服务质量监控",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "quality/complaint",
+          "style": {
+            "navigationBarTitleText": "投诉处理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "inventory/list",
+          "style": {
+            "navigationBarTitleText": "库存管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "inventory/in",
+          "style": {
+            "navigationBarTitleText": "入库管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "inventory/out",
+          "style": {
+            "navigationBarTitleText": "出库管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "inventory/check",
+          "style": {
+            "navigationBarTitleText": "库存盘点",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "purchase/order-list",
+          "style": {
+            "navigationBarTitleText": "采购订单",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "purchase/supplier-list",
+          "style": {
+            "navigationBarTitleText": "供应商管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "sales/order-list",
+          "style": {
+            "navigationBarTitleText": "销售订单",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "sales/analysis",
+          "style": {
+            "navigationBarTitleText": "销售分析",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "medical-record/list",
+          "style": {
+            "navigationBarTitleText": "病历管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "medical-record/detail",
+          "style": {
+            "navigationBarTitleText": "病历详情",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "medical-record/edit",
+          "style": {
+            "navigationBarTitleText": "病历编辑",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "prescription/list",
+          "style": {
+            "navigationBarTitleText": "处方管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "prescription/detail",
+          "style": {
+            "navigationBarTitleText": "处方详情",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "prescription/edit",
+          "style": {
+            "navigationBarTitleText": "处方编辑",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "medicine/list",
+          "style": {
+            "navigationBarTitleText": "药品管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "medicine/stock",
+          "style": {
+            "navigationBarTitleText": "库存管理",
+            "navigationBarBackgroundColor": "#4CAF50",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "medicine/edit",
+          "style": {
+            "navigationBarTitleText": "药品编辑",
             "navigationBarBackgroundColor": "#4CAF50",
             "navigationBarTextStyle": "white"
           }
