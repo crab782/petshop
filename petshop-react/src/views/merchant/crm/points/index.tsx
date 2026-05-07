@@ -39,7 +39,7 @@ const PointsList = () => {
     if (!memberId) return
     try {
       const res = await getMemberDetail(memberId)
-      setMember(res.data)
+      setMember(res)
     } catch (error) {
       console.error('获取会员信息失败:', error)
     }
@@ -50,7 +50,7 @@ const PointsList = () => {
     setLoading(true)
     try {
       const res = await getMemberPoints(memberId)
-      setPointLogs(res.data || [])
+      setPointLogs(res || [])
     } catch (error) {
       console.error('获取积分流水失败:', error)
       toast.error('获取积分流水失败')

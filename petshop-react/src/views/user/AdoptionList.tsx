@@ -1,24 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Row, Col, Tag, Button, Input, Select, Pagination, Skeleton, Empty } from 'antd'
-import { Search, MapPin, Heart, Loader2 } from 'lucide-react'
-import { getAdoptionList } from '../../api/user'
+import { Search, MapPin } from 'lucide-react'
+import { getAdoptionList, AdoptionApplication } from '../../api/user'
 
 const { Search: SearchInput } = Input
-
-interface AdoptionPet {
-  id: number
-  name: string
-  type: string
-  breed: string
-  age: string
-  gender: string
-  avatar: string
-  status: string
-  shelterName: string
-  city: string
-  createdAt: string
-}
 
 interface FilterParams {
   keyword: string
@@ -34,7 +20,7 @@ interface FilterParams {
 const AdoptionList: React.FC = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
-  const [pets, setPets] = useState<AdoptionPet[]>([])
+  const [pets, setPets] = useState<AdoptionApplication[]>([])
   const [total, setTotal] = useState(0)
   const [filters, setFilters] = useState<FilterParams>({
     keyword: '',
@@ -68,10 +54,10 @@ const AdoptionList: React.FC = () => {
   ]
 
   const statusMap: Record<string, { text: string; color: string }> = {
-    available: { text: '待领养', color: 'green' },
-    pending: { text: '审核中', color: 'orange' },
-    adopted: { text: '已领养', color: 'blue' },
-    unavailable: { text: '不可领养', color: 'red' }
+    pending: { text: '待审核', color: 'orange' },
+    approved: { text: '已通过', color: 'green' },
+    rejected: { text: '已拒绝', color: 'red' },
+    cancelled: { text: '已取消', color: 'default' }
   }
 
   useEffect(() => {
@@ -82,7 +68,7 @@ const AdoptionList: React.FC = () => {
     setLoading(true)
     try {
       const res = await getAdoptionList(filters)
-      setPets(res.data.records || res.data.list || [])
+      setPets(res.data.list || [])
       setTotal(res.data.total || 0)
     } catch {
       message.error('加载宠物列表失败')
@@ -193,77 +179,28 @@ const AdoptionList: React.FC = () => {
                 <Col key={pet.id} xs={12} sm={8} lg={6}>
                   <Card
                     hoverable
-                    cover={
-                      <div style={{ position: 'relative' }}>
-                        {pet.avatar ? (
-                          <img
-                            alt={pet.name}
-                            src={pet.avatar}
-                            style={{ width: '100%', height: 200, objectFit: 'cover' }}
-                          />
-                        ) : (
-                          <div
-                            style={{
-                              width: '100%',
-                              height: 200,
-                              background: '#f3f4f6',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 64
-                            }}
-                          >
-                            {pet.type === 'cat' ? '🐱' : pet.type === 'dog' ? '🐶' : '🐾'}
-                          </div>
-                        )}
-                        <Tag
-                          color={statusInfo.color}
-                          style={{ position: 'absolute', top: 8, left: 8 }}
-                        >
-                          {statusInfo.text}
-                        </Tag>
-                        <Button
-                          type="text"
-                          icon={<Heart size={20} />}
-                          style={{
-                            position: 'absolute',
-                            top: 8,
-                            right: 8,
-                            background: 'rgba(255,255,255,0.8)',
-                            borderRadius: '50%'
-                          }}
-                        />
-                      </div>
-                    }
                     onClick={() => handleViewDetail(pet.id)}
                   >
                     <div style={{ padding: '8px 0' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                        <h3 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{pet.name}</h3>
+                        <h3 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{pet.petName}</h3>
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>
-                        <Tag color="blue">{pet.breed}</Tag>
-                        <Tag>{pet.age}</Tag>
-                        <Tag color="purple">{pet.gender === 'male' ? '公' : pet.gender === 'female' ? '母' : '未知'}</Tag>
+                        <Tag color="blue">{pet.type || '宠物'}</Tag>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#6b7280', fontSize: 12 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#6b7280', fontSize: 12, marginBottom: 8 }}>
                         <MapPin size={14} />
-                        <span>{pet.city || pet.shelterName}</span>
+                        <span>{pet.applicantAddress}</span>
                       </div>
-                      {pet.status === 'available' && (
-                        <Button
-                          type="primary"
-                          size="small"
-                          block
-                          style={{ marginTop: 12 }}
-                          onClick={e => {
-                            e.stopPropagation()
-                            handleApply(pet.id)
-                          }}
-                        >
-                          申请领养
-                        </Button>
-                      )}
+                      <div style={{ color: '#6b7280', fontSize: 12 }}>
+                        申请人: {pet.applicantName}
+                      </div>
+                      <Tag
+                        color={statusInfo.color}
+                        style={{ marginTop: 8 }}
+                      >
+                        {statusInfo.text}
+                      </Tag>
                     </div>
                   </Card>
                 </Col>

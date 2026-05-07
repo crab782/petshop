@@ -1,4 +1,4 @@
-﻿﻿<script setup lang="ts">
+﻿﻿﻿﻿<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { toast } from 'sonner'
 import { Coins, TrendingUp, PieChart, FileText, ShoppingCart, Clock, ArrowUp, ArrowDown, Plus, RefreshCw } from 'lucide-vue-next'

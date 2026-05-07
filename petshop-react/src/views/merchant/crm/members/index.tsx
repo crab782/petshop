@@ -41,8 +41,9 @@ const MemberList = () => {
         levelId: searchForm.levelId ? Number(searchForm.levelId) : undefined,
         status: searchForm.status || undefined
       })
-      setMemberList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      const members = Array.isArray(res) ? res : []
+      setMemberList(members)
+      setTotal(members.length)
     } catch (error) {
       console.error('获取会员列表失败:', error)
       toast.error('获取会员列表失败')

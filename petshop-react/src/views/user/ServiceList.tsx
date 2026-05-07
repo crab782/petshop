@@ -43,8 +43,8 @@ const ServiceList: React.FC = () => {
     try {
       setLoading(true)
       const response = await getServices()
-      if (response.code === 200) {
-        setServices(response.data || [])
+      if (response) {
+        setServices(response || [])
       }
     } catch (error) {
       console.error('Failed to load services:', error)

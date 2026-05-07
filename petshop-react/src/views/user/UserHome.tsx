@@ -46,10 +46,10 @@ const UserHome: React.FC = () => {
         getTodayAppointment().catch(() => null)
       ])
 
-      if (statsRes.code === 200) setStats(statsRes.data)
-      if (activitiesRes.code === 200) setActivities(activitiesRes.data || [])
-      if (servicesRes.code === 200) setRecommendedServices(servicesRes.data || [])
-      if (appointmentRes && appointmentRes.code === 200) setTodayAppointment(appointmentRes.data)
+      if (statsRes) setStats(statsRes)
+      if (activitiesRes) setActivities(activitiesRes || [])
+      if (servicesRes) setRecommendedServices(servicesRes || [])
+      if (appointmentRes) setTodayAppointment(appointmentRes)
     } catch (error) {
       console.error('Failed to load home data:', error)
     } finally {

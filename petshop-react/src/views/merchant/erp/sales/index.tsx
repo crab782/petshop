@@ -16,7 +16,7 @@ const SalesIndex = () => {
   const fetchStats = async () => {
     try {
       const res = await getSalesStats()
-      setStats(res.data)
+      setStats(res)
     } catch (error) {
       console.error('获取销售统计失败:', error)
     }
@@ -26,7 +26,7 @@ const SalesIndex = () => {
     setLoading(true)
     try {
       const res = await getSalesRanking({ limit: 10 })
-      setRankingList(res.data || [])
+      setRankingList(res || [])
     } catch (error) {
       toast.error('获取销售排行失败')
     } finally {

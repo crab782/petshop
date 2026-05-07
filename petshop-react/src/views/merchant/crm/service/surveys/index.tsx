@@ -30,8 +30,8 @@ const SurveysList = () => {
     setLoading(true)
     try {
       const res = await getServiceSurveys({ page, pageSize: 10 })
-      setSurveyList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setSurveyList(res || [])
+      setTotal((res && 'total' in res ? res.total : 0) || 0)
     } catch (error) {
       console.error('获取调查列表失败:', error)
     } finally {

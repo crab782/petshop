@@ -1,33 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Button, Row, Col, Tag, Table, Skeleton, Empty } from 'antd'
-import { ArrowLeft, Calculator, FileText, Loader2 } from 'lucide-react'
-import { getInstallmentPlans } from '../../../api/user'
-
-interface InstallmentPlan {
-  id: number
-  name: string
-  minAmount: number
-  maxAmount: number
-  periods: number
-  interestRate: number
-  downPaymentRatio: number
-  description: string
-  status: string
-}
+import { ArrowLeft, Calculator, FileText } from 'lucide-react'
+import { getInstallmentPlans, InstallmentPlan } from '../../../api/user'
 
 const InstallmentPlans: React.FC = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [plans, setPlans] = useState<InstallmentPlan[]>([])
-
-  const formatMoney = (amount: number) => {
-    return new Intl.NumberFormat('zh-CN', {
-      style: 'currency',
-      currency: 'CNY',
-      minimumFractionDigits: 0
-    }).format(amount)
-  }
 
   useEffect(() => {
     loadPlans()
@@ -37,7 +17,7 @@ const InstallmentPlans: React.FC = () => {
     setLoading(true)
     try {
       const res = await getInstallmentPlans()
-      setPlans(res.data.records || res.data.list || [])
+      setPlans(res.data || [])
     } catch {
       message.error('加载分期方案失败')
     } finally {
@@ -53,11 +33,9 @@ const InstallmentPlans: React.FC = () => {
       render: (text: string) => <span style={{ fontWeight: 600 }}>{text}</span>
     },
     {
-      title: '适用金额',
-      key: 'amount',
-      render: (_: any, record: InstallmentPlan) => (
-        <span>{formatMoney(record.minAmount)} - {formatMoney(record.maxAmount)}</span>
-      )
+      title: '描述',
+      dataIndex: 'description',
+      key: 'description'
     },
     {
       title: '分期期数',
@@ -67,25 +45,9 @@ const InstallmentPlans: React.FC = () => {
     },
     {
       title: '月利率',
-      dataIndex: 'interestRate',
-      key: 'interestRate',
+      dataIndex: 'rate',
+      key: 'rate',
       render: (rate: number) => <span style={{ color: '#f59e0b' }}>{(rate * 100).toFixed(2)}%</span>
-    },
-    {
-      title: '首付比例',
-      dataIndex: 'downPaymentRatio',
-      key: 'downPaymentRatio',
-      render: (ratio: number) => <span>{ratio * 100}%起</span>
-    },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status: string) => (
-        <Tag color={status === 'active' ? 'green' : 'default'}>
-          {status === 'active' ? '可用' : '停用'}
-        </Tag>
-      )
     },
     {
       title: '操作',

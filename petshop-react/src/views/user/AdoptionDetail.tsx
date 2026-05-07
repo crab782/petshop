@@ -2,34 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Row, Col, Image, Divider, Skeleton, Empty } from 'antd'
 import { ArrowLeft, MapPin, Calendar, Heart, Phone, Mail, User, Loader2 } from 'lucide-react'
-import { getAdoptionDetail } from '../../api/user'
-
-interface AdoptionPet {
-  id: number
-  name: string
-  type: string
-  breed: string
-  age: string
-  gender: string
-  weight: number
-  color: string
-  avatar: string
-  images: string[]
-  description: string
-  healthStatus: string
-  vaccinated: boolean
-  neutered: boolean
-  status: string
-  createdAt: string
-  shelter: {
-    id: number
-    name: string
-    phone: string
-    email: string
-    address: string
-    description: string
-  }
-}
+import { getAdoptionDetail, type AdoptionPet } from '../../api/user'
 
 const AdoptionDetail: React.FC = () => {
   const navigate = useNavigate()
@@ -64,8 +37,8 @@ const AdoptionDetail: React.FC = () => {
   const loadPetDetail = async () => {
     setLoading(true)
     try {
-      const data = await getAdoptionDetail(parseInt(id!))
-      setPet(data)
+      const res = await getAdoptionDetail(parseInt(id!))
+      setPet(res.data)
     } catch {
       message.error('加载宠物详情失败')
     } finally {

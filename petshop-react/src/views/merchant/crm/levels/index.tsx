@@ -28,7 +28,7 @@ const LevelList = () => {
     setLoading(true)
     try {
       const res = await getMemberLevels()
-      setLevelList(res.data || [])
+      setLevelList(res || [])
     } catch (error) {
       console.error('获取会员等级失败:', error)
       toast.error('获取会员等级失败')

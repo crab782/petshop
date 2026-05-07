@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+﻿﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Plus, Eye, Trash2, Check, X } from 'lucide-vue-next'

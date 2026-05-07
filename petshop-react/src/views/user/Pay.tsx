@@ -3,23 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { message, Card, Button, Radio, Row, Col, Divider, Skeleton, Empty, Statistic, QRCode } from 'antd'
 import { ArrowLeft, CreditCard, Wallet, Clock, Shield, CheckCircle, Loader2 } from 'lucide-react'
 import { getOrderDetail, getPaymentStatus } from '../../api/user'
-import { payOrder } from '../../api/order'
-
-interface OrderInfo {
-  id: number
-  orderNo: string
-  totalAmount: number
-  status: string
-  createdAt: string
-  expireTime: string
-  items: {
-    id: number
-    productName: string
-    productImage: string
-    price: number
-    quantity: number
-  }[]
-}
+import { payOrder, type OrderDetail } from '../../api/order'
 
 const Pay: React.FC = () => {
   const navigate = useNavigate()
@@ -28,7 +12,7 @@ const Pay: React.FC = () => {
 
   const [loading, setLoading] = useState(true)
   const [paying, setPaying] = useState(false)
-  const [order, setOrder] = useState<OrderInfo | null>(null)
+  const [order, setOrder] = useState<OrderDetail | null>(null)
   const [paymentMethod, setPaymentMethod] = useState('alipay')
   const [showQRCode, setShowQRCode] = useState(false)
   const [qrCodeUrl, setQrCodeUrl] = useState('')
@@ -58,7 +42,7 @@ const Pay: React.FC = () => {
       timer = setInterval(async () => {
         try {
           const res = await getPaymentStatus(order.id)
-          if (res.status === 'paid') {
+          if (res.data.payStatus === 'success') {
             clearInterval(timer)
             navigate(`/user/pay-success?orderId=${order.id}`)
           }
@@ -75,8 +59,8 @@ const Pay: React.FC = () => {
   const loadOrder = async () => {
     setLoading(true)
     try {
-      const data = await getOrderDetail(parseInt(orderId!))
-      setOrder(data)
+      const res = await getOrderDetail(parseInt(orderId!))
+      setOrder(res.data)
     } catch {
       message.error('加载订单失败')
     } finally {
@@ -89,10 +73,7 @@ const Pay: React.FC = () => {
 
     setPaying(true)
     try {
-      const res = await payOrder({
-        orderId: order.id,
-        paymentMethod
-      })
+      const res = await payOrder(order.id, paymentMethod)
       if (res.data.qrCode) {
         setQrCodeUrl(res.data.qrCode)
         setShowQRCode(true)
@@ -147,18 +128,8 @@ const Pay: React.FC = () => {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <span style={{ color: '#6b7280' }}>创建时间</span>
-            <span>{new Date(order.createdAt).toLocaleString('zh-CN')}</span>
+            <span>{new Date(order.createTime).toLocaleString('zh-CN')}</span>
           </div>
-          {order.expireTime && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: '#6b7280' }}>支付剩余时间</span>
-              <Statistic.Countdown
-                value={new Date(order.expireTime).getTime()}
-                format="mm:ss"
-                valueStyle={{ color: '#ef4444', fontSize: 16 }}
-              />
-            </div>
-          )}
         </Card>
 
         <Card style={{ marginBottom: 16 }}>
@@ -184,7 +155,7 @@ const Pay: React.FC = () => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontWeight: 600 }}>应付金额</span>
             <span style={{ fontSize: 24, fontWeight: 700, color: '#ef4444' }}>
-              {formatMoney(order.totalAmount)}
+              {formatMoney(order.totalPrice)}
             </span>
           </div>
         </Card>

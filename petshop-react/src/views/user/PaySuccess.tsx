@@ -3,19 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card, Button, Result, Descriptions, Skeleton } from 'antd'
 import { CheckCircle, Home, FileText, ShoppingBag } from 'lucide-react'
 import { getOrderDetail } from '../../api/user'
-
-interface OrderInfo {
-  id: number
-  orderNo: string
-  totalAmount: number
-  paymentMethod: string
-  paidAt: string
-  items: {
-    id: number
-    productName: string
-    quantity: number
-  }[]
-}
+import { type OrderDetail } from '../../api/order'
 
 const PaySuccess: React.FC = () => {
   const navigate = useNavigate()
@@ -23,7 +11,7 @@ const PaySuccess: React.FC = () => {
   const orderId = searchParams.get('orderId')
 
   const [loading, setLoading] = useState(true)
-  const [order, setOrder] = useState<OrderInfo | null>(null)
+  const [order, setOrder] = useState<OrderDetail | null>(null)
 
   const formatMoney = (amount: number) => {
     return new Intl.NumberFormat('zh-CN', {
@@ -52,8 +40,8 @@ const PaySuccess: React.FC = () => {
   const loadOrder = async () => {
     setLoading(true)
     try {
-      const data = await getOrderDetail(parseInt(orderId!))
-      setOrder(data.data)
+      const res = await getOrderDetail(parseInt(orderId!))
+      setOrder(res.data)
     } catch {
       // ignore
     } finally {
@@ -112,12 +100,12 @@ const PaySuccess: React.FC = () => {
             <Descriptions title="订单信息" column={2} bordered>
               <Descriptions.Item label="订单编号">{order.orderNo}</Descriptions.Item>
               <Descriptions.Item label="支付方式">
-                {paymentMethodMap[order.paymentMethod] || order.paymentMethod}
+                {paymentMethodMap[order.payMethod || ''] || order.payMethod}
               </Descriptions.Item>
-              <Descriptions.Item label="支付时间">{formatDate(order.paidAt)}</Descriptions.Item>
+              <Descriptions.Item label="支付时间">{formatDate(order.payTime || '')}</Descriptions.Item>
               <Descriptions.Item label="支付金额">
                 <span style={{ color: '#ef4444', fontWeight: 600 }}>
-                  {formatMoney(order.totalAmount)}
+                  {formatMoney(order.totalPrice)}
                 </span>
               </Descriptions.Item>
               <Descriptions.Item label="商品信息" span={2}>

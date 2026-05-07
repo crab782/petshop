@@ -1,27 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { message, Card, Row, Col, Tag, Button, Input, Select, Pagination, Skeleton, Empty, Avatar, Rate } from 'antd'
-import { Search, MapPin, Heart, Star, Loader2 } from 'lucide-react'
-import { getBreedingList } from '../../api/user'
+import { message, Card, Row, Col, Tag, Button, Input, Select, Pagination, Skeleton, Empty } from 'antd'
+import { getBreedingList, Breeding } from '../../api/user'
 
 const { Search: SearchInput } = Input
-
-interface BreedingPet {
-  id: number
-  name: string
-  type: string
-  breed: string
-  age: string
-  gender: string
-  avatar: string
-  price: number
-  status: string
-  ownerName: string
-  ownerAvatar: string
-  ownerRating: number
-  city: string
-  createdAt: string
-}
 
 interface FilterParams {
   keyword: string
@@ -36,7 +18,7 @@ interface FilterParams {
 const BreedingList: React.FC = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
-  const [pets, setPets] = useState<BreedingPet[]>([])
+  const [pets, setPets] = useState<Breeding[]>([])
   const [total, setTotal] = useState(0)
   const [filters, setFilters] = useState<FilterParams>({
     keyword: '',
@@ -68,14 +50,6 @@ const BreedingList: React.FC = () => {
     unavailable: { text: '不可配种', color: 'red' }
   }
 
-  const formatMoney = (amount: number) => {
-    return new Intl.NumberFormat('zh-CN', {
-      style: 'currency',
-      currency: 'CNY',
-      minimumFractionDigits: 0
-    }).format(amount)
-  }
-
   useEffect(() => {
     loadPets()
   }, [filters.page, filters.pageSize])
@@ -84,7 +58,7 @@ const BreedingList: React.FC = () => {
     setLoading(true)
     try {
       const res = await getBreedingList(filters)
-      setPets(res.data.records || res.data.list || [])
+      setPets(res.data.list || [])
       setTotal(res.data.total || 0)
     } catch {
       message.error('加载配种列表失败')
@@ -186,78 +160,20 @@ const BreedingList: React.FC = () => {
                 <Col key={pet.id} xs={12} sm={8} lg={6}>
                   <Card
                     hoverable
-                    cover={
-                      <div style={{ position: 'relative' }}>
-                        {pet.avatar ? (
-                          <img
-                            alt={pet.name}
-                            src={pet.avatar}
-                            style={{ width: '100%', height: 200, objectFit: 'cover' }}
-                          />
-                        ) : (
-                          <div
-                            style={{
-                              width: '100%',
-                              height: 200,
-                              background: '#f3f4f6',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 64
-                            }}
-                          >
-                            {pet.type === 'cat' ? '🐱' : pet.type === 'dog' ? '🐶' : '🐾'}
-                          </div>
-                        )}
-                        <Tag
-                          color={statusInfo.color}
-                          style={{ position: 'absolute', top: 8, left: 8 }}
-                        >
-                          {statusInfo.text}
-                        </Tag>
-                        <Button
-                          type="text"
-                          icon={<Heart size={20} />}
-                          style={{
-                            position: 'absolute',
-                            top: 8,
-                            right: 8,
-                            background: 'rgba(255,255,255,0.8)',
-                            borderRadius: '50%'
-                          }}
-                        />
-                      </div>
-                    }
                     onClick={() => handleViewDetail(pet.id)}
                   >
                     <div style={{ padding: '8px 0' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                        <h3 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{pet.name}</h3>
+                        <h3 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{pet.petName}</h3>
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>
                         <Tag color="blue">{pet.breed}</Tag>
-                        <Tag>{pet.age}</Tag>
+                        <Tag>{pet.age}岁</Tag>
                         <Tag color="purple">{pet.gender === 'male' ? '公' : pet.gender === 'female' ? '母' : '未知'}</Tag>
                       </div>
-                      <div style={{ marginBottom: 8 }}>
-                        <span style={{ fontSize: 18, fontWeight: 700, color: '#16a34a' }}>
-                          {formatMoney(pet.price)}
-                        </span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                        <Avatar src={pet.ownerAvatar} size={24}>
-                          {pet.ownerName.charAt(0)}
-                        </Avatar>
-                        <span style={{ fontSize: 12, color: '#6b7280' }}>{pet.ownerName}</span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                          <Star size={12} style={{ color: '#fbbf24' }} />
-                          <span style={{ fontSize: 12, color: '#6b7280' }}>{pet.ownerRating}</span>
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#6b7280', fontSize: 12 }}>
-                        <MapPin size={14} />
-                        <span>{pet.city}</span>
-                      </div>
+                      <Tag color={statusInfo.color}>
+                        {statusInfo.text}
+                      </Tag>
                       {pet.status === 'available' && (
                         <Button
                           type="primary"

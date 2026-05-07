@@ -2,45 +2,14 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Table, Descriptions, Skeleton, Empty, Modal } from 'antd'
 import { ArrowLeft, Clock, CheckCircle, XCircle, AlertTriangle, Loader2 } from 'lucide-react'
-import { getInstallmentOrderDetail, repayInstallment } from '../../../api/user'
+import { getInstallmentOrderDetail, repayInstallment, type InstallmentOrderDetail } from '../../../api/user'
 
-interface RepaymentSchedule {
-  id: number
-  repaymentNo: number
-  dueDate: string
-  repaymentAmount: number
-  principal: number
-  interest: number
-  status: string
-  paidAt?: string
-}
-
-interface OrderDetail {
-  order: {
-    id: number
-    orderNo: string
-    totalAmount: number
-    downPayment: number
-    loanAmount: number
-    periods: number
-    interestRate: number
-    monthlyPayment: number
-    totalInterest: number
-    totalRepayment: number
-    status: string
-    createdAt: string
-  }
-  paidAmount: number
-  remainingAmount: number
-  repayments: RepaymentSchedule[]
-}
-
-const InstallmentOrderDetail: React.FC = () => {
+const InstallmentOrderDetailPage: React.FC = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const [loading, setLoading] = useState(true)
   const [repaying, setRepaying] = useState(false)
-  const [order, setOrder] = useState<OrderDetail | null>(null)
+  const [order, setOrder] = useState<InstallmentOrderDetail | null>(null)
 
   const formatMoney = (amount: number) => {
     return new Intl.NumberFormat('zh-CN', {
@@ -88,14 +57,14 @@ const InstallmentOrderDetail: React.FC = () => {
     }
   }
 
-  const handleRepay = (scheduleId: number) => {
+  const handleRepay = (amount: number) => {
     Modal.confirm({
       title: '确认还款',
       content: '确定要还款吗？',
       onOk: async () => {
         setRepaying(true)
         try {
-          await repayInstallment(parseInt(id!), scheduleId)
+          await repayInstallment(parseInt(id!), amount)
           message.success('还款成功')
           loadOrderDetail()
         } catch {
@@ -150,13 +119,13 @@ const InstallmentOrderDetail: React.FC = () => {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: RepaymentSchedule) => (
+      render: (_: any, record: InstallmentOrderDetail['repayments'][0]) => (
         record.status === 'pending' ? (
           <Button
             type="primary"
             size="small"
             loading={repaying}
-            onClick={() => handleRepay(record.repaymentNo)}
+            onClick={() => handleRepay(record.repaymentAmount)}
           >
             还款
           </Button>
@@ -245,4 +214,4 @@ const InstallmentOrderDetail: React.FC = () => {
   )
 }
 
-export default InstallmentOrderDetail
+export default InstallmentOrderDetailPage

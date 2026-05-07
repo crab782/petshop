@@ -34,8 +34,8 @@ const ServiceRequestsList = () => {
     setLoading(true)
     try {
       const res = await getServiceRequests({ page, pageSize: 10 })
-      setRequestList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setRequestList(res || [])
+      setTotal((res && 'total' in res ? res.total : 0) || 0)
     } catch (error) {
       console.error('获取服务请求失败:', error)
     } finally {

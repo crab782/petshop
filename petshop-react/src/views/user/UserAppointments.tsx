@@ -67,11 +67,11 @@ const UserAppointments: React.FC = () => {
       }
 
       const response = await getUserAppointments(params)
-      if (response.code === 200 && response.data) {
-        setAppointments(response.data.data || [])
+      if (response) {
+        setAppointments(response.data || [])
         setPagination(prev => ({
           ...prev,
-          total: response.data.total
+          total: response.total
         }))
       }
     } catch (error) {
@@ -102,11 +102,9 @@ const UserAppointments: React.FC = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          const response = await cancelAppointment(id)
-          if (response.code === 200) {
-            message.success('取消成功')
-            loadAppointments()
-          }
+          await cancelAppointment(id)
+          message.success('取消成功')
+          loadAppointments()
         } catch (error) {
           console.error('Failed to cancel appointment:', error)
           message.error('取消失败')
@@ -132,7 +130,7 @@ const UserAppointments: React.FC = () => {
           rating: values.rating * 20,
           comment: values.comment
         })
-        if (response.code === 200) {
+        if (response) {
           message.success('评价成功')
           setReviewModalVisible(false)
           loadAppointments()

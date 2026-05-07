@@ -1,22 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Row, Col, Tag, Button, Input, Select, Pagination, Skeleton, Empty } from 'antd'
-import { Search, Clock, Eye, Gavel, Loader2 } from 'lucide-react'
-import { getAuctionList } from '../../api/user'
+import { Clock } from 'lucide-react'
+import { getAuctionList, Auction } from '../../api/user'
 
 const { Search: SearchInput } = Input
-
-interface AuctionItem {
-  id: number
-  title: string
-  image: string
-  startPrice: number
-  currentPrice: number
-  bidCount: number
-  watcherCount: number
-  status: string
-  endTime: string
-}
 
 interface FilterParams {
   keyword: string
@@ -30,7 +18,7 @@ interface FilterParams {
 const AuctionList: React.FC = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
-  const [items, setItems] = useState<AuctionItem[]>([])
+  const [items, setItems] = useState<Auction[]>([])
   const [total, setTotal] = useState(0)
   const [filters, setFilters] = useState<FilterParams>({
     keyword: '',
@@ -96,7 +84,7 @@ const AuctionList: React.FC = () => {
     setLoading(true)
     try {
       const res = await getAuctionList(filters)
-      setItems(res.data.records || res.data.list || [])
+      setItems(res.data.list || [])
       setTotal(res.data.total || 0)
     } catch {
       message.error('加载拍卖列表失败')
@@ -189,10 +177,10 @@ const AuctionList: React.FC = () => {
                     hoverable
                     cover={
                       <div style={{ position: 'relative' }}>
-                        {item.image ? (
+                        {item.imageUrl ? (
                           <img
                             alt={item.title}
-                            src={item.image}
+                            src={item.imageUrl}
                             style={{ width: '100%', height: 200, objectFit: 'cover' }}
                           />
                         ) : (
@@ -234,17 +222,6 @@ const AuctionList: React.FC = () => {
 
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6b7280', marginBottom: 8 }}>
                         <span>起拍价：{formatMoney(item.startPrice)}</span>
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6b7280', marginBottom: 8 }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <Gavel size={14} />
-                          {item.bidCount}次出价
-                        </span>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <Eye size={14} />
-                          {item.watcherCount}人关注
-                        </span>
                       </div>
 
                       {item.status === 'active' && (

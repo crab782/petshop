@@ -158,17 +158,13 @@ const prevSlide = () => {
 }
 
 const handleTouchStart = (e: TouchEvent) => {
-  if (e.touches[0]) {
-    touchStartX.value = e.touches[0].clientX
-    isDragging.value = true
-  }
+  touchStartX.value = e.touches[0].clientX
+  isDragging.value = true
 }
 
 const handleTouchMove = (e: TouchEvent) => {
   if (!isDragging.value) return
-  if (e.touches[0]) {
-    touchEndX.value = e.touches[0].clientX
-  }
+  touchEndX.value = e.touches[0].clientX
 }
 
 const handleTouchEnd = () => {

@@ -34,7 +34,7 @@ const ServiceRequestDetail = () => {
     setLoading(true)
     try {
       const res = await getServiceRequestDetail(requestId)
-      setRequest(res.data)
+      setRequest(res)
     } catch (error) {
       console.error('获取服务请求详情失败:', error)
       toast.error('获取服务请求详情失败')

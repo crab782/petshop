@@ -6,7 +6,7 @@ import com.petshop.entity.erp.inventory.InventoryConsumable;
 import com.petshop.service.erp.inventory.InventoryConsumableService;
 
 
-import com.petshop.dto.ApiResponse;
+import com.petshop.dto.response.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.util.List;
 

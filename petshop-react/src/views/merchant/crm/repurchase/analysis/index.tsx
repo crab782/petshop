@@ -12,7 +12,7 @@ const RepurchaseAnalysis = () => {
     setLoading(true)
     try {
       const res = await getRepurchaseStats()
-      setStats(res.data)
+      setStats(res)
     } catch (error) {
       console.error('获取复购统计失败:', error)
     } finally {

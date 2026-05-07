@@ -2,40 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Row, Col, Image, Divider, Skeleton, Empty, InputNumber, Timeline, Avatar, List } from 'antd'
 import { ArrowLeft, Clock, User, Gavel, TrendingUp, Loader2 } from 'lucide-react'
-import { getAuctionDetail, placeBid } from '../../api/user'
-
-interface AuctionBid {
-  id: number
-  userId: number
-  userName: string
-  userAvatar: string
-  amount: number
-  createdAt: string
-}
-
-interface AuctionItem {
-  id: number
-  title: string
-  description: string
-  images: string[]
-  startPrice: number
-  currentPrice: number
-  reservePrice: number
-  bidIncrement: number
-  status: string
-  startTime: string
-  endTime: string
-  seller: {
-    id: number
-    name: string
-    avatar: string
-    rating: number
-  }
-  bids: AuctionBid[]
-  bidCount: number
-  watcherCount: number
-  isWatching: boolean
-}
+import { getAuctionDetail, placeBid, type AuctionItem } from '../../api/user'
 
 const AuctionDetail: React.FC = () => {
   const navigate = useNavigate()
@@ -97,9 +64,9 @@ const AuctionDetail: React.FC = () => {
   const loadAuctionDetail = async () => {
     setLoading(true)
     try {
-      const data = await getAuctionDetail(parseInt(id!))
-      setItem(data)
-      setBidAmount(data.currentPrice + data.bidIncrement)
+      const res = await getAuctionDetail(parseInt(id!))
+      setItem(res.data)
+      setBidAmount(res.data.currentPrice + res.data.bidIncrement)
     } catch {
       message.error('加载拍卖详情失败')
     } finally {
@@ -117,10 +84,7 @@ const AuctionDetail: React.FC = () => {
 
     setBidding(true)
     try {
-      await placeBid({
-        auctionId: item.id,
-        amount: bidAmount
-      })
+      await placeBid(item.id, bidAmount)
       message.success('出价成功！')
       loadAuctionDetail()
     } catch {

@@ -1,33 +1,21 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { message, Card, Button, Table, Tag, Tabs, Skeleton, Empty, Select, Input, Row, Col } from 'antd'
-import { FileText, Calendar, ArrowRight, Loader2 } from 'lucide-react'
-import { getMedicalRecords } from '../../api/user'
+import { message, Card, Button, Table, Skeleton, Empty, Select, Input, Row, Col, DatePicker } from 'antd'
+import { FileText } from 'lucide-react'
+import { getMedicalRecords, MedicalRecord } from '../../api/user'
 
 const { Search: SearchInput } = Input
 const { RangePicker } = DatePicker
 
-interface MedicalRecord {
-  id: number
-  petId: number
-  petName: string
-  hospitalName: string
-  doctorName: string
-  diagnosis: string
-  treatment: string
-  visitDate: string
-  nextVisitDate: string
-  status: string
-  type: string
+interface MedicalRecordsResponse {
+  list: MedicalRecord[]
+  total: number
 }
-
-import { DatePicker } from 'antd'
 
 const MedicalRecordList: React.FC = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [records, setRecords] = useState<MedicalRecord[]>([])
-  const [activeTab, setActiveTab] = useState('all')
   const [filters, setFilters] = useState({
     petId: '',
     keyword: '',
@@ -39,32 +27,17 @@ const MedicalRecordList: React.FC = () => {
     return new Date(dateStr).toLocaleDateString('zh-CN')
   }
 
-  const typeMap: Record<string, string> = {
-    checkup: '体检',
-    treatment: '诊疗',
-    surgery: '手术',
-    vaccination: '疫苗',
-    other: '其他'
-  }
-
-  const statusMap: Record<string, { text: string; color: string }> = {
-    pending: { text: '待就诊', color: 'orange' },
-    completed: { text: '已完成', color: 'green' },
-    cancelled: { text: '已取消', color: 'default' }
-  }
-
   useEffect(() => {
     loadRecords()
-  }, [activeTab])
+  }, [])
 
   const loadRecords = async () => {
     setLoading(true)
     try {
       const res = await getMedicalRecords({
-        type: activeTab === 'all' ? '' : activeTab,
-        ...filters
+        petId: filters.petId ? Number(filters.petId) : undefined
       })
-      setRecords(res.data.records || res.data.list || [])
+      setRecords((res.data as MedicalRecordsResponse).list || [])
     } catch {
       message.error('加载病历记录失败')
     } finally {
@@ -84,20 +57,14 @@ const MedicalRecordList: React.FC = () => {
       render: (text: string) => <span style={{ fontWeight: 500 }}>{text}</span>
     },
     {
-      title: '就诊类型',
-      dataIndex: 'type',
-      key: 'type',
-      render: (type: string) => <Tag color="blue">{typeMap[type] || type}</Tag>
-    },
-    {
       title: '医院',
-      dataIndex: 'hospitalName',
-      key: 'hospitalName'
+      dataIndex: 'hospital',
+      key: 'hospital'
     },
     {
       title: '医生',
-      dataIndex: 'doctorName',
-      key: 'doctorName'
+      dataIndex: 'doctor',
+      key: 'doctor'
     },
     {
       title: '诊断',
@@ -106,25 +73,16 @@ const MedicalRecordList: React.FC = () => {
       ellipsis: true
     },
     {
+      title: '治疗',
+      dataIndex: 'treatment',
+      key: 'treatment',
+      ellipsis: true
+    },
+    {
       title: '就诊日期',
-      dataIndex: 'visitDate',
-      key: 'visitDate',
+      dataIndex: 'date',
+      key: 'date',
       render: (date: string) => formatDate(date)
-    },
-    {
-      title: '下次就诊',
-      dataIndex: 'nextVisitDate',
-      key: 'nextVisitDate',
-      render: (date: string) => date ? formatDate(date) : '-'
-    },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status: string) => {
-        const info = statusMap[status] || { text: status, color: 'default' }
-        return <Tag color={info.color}>{info.text}</Tag>
-      }
     },
     {
       title: '操作',
@@ -138,14 +96,6 @@ const MedicalRecordList: React.FC = () => {
         </Button>
       )
     }
-  ]
-
-  const tabItems = [
-    { key: 'all', label: '全部' },
-    { key: 'checkup', label: '体检' },
-    { key: 'treatment', label: '诊疗' },
-    { key: 'surgery', label: '手术' },
-    { key: 'vaccination', label: '疫苗' }
   ]
 
   return (
@@ -197,15 +147,6 @@ const MedicalRecordList: React.FC = () => {
         </Card>
 
         <Card>
-          <Tabs
-            activeKey={activeTab}
-            onChange={setActiveTab}
-            items={tabItems.map(item => ({
-              key: item.key,
-              label: item.label
-            }))}
-          />
-
           {loading ? (
             <Skeleton active />
           ) : records.length === 0 ? (

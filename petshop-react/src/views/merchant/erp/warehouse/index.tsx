@@ -32,8 +32,13 @@ const WarehouseIndex = () => {
     setLoading(true)
     try {
       const res = await getWarehouses()
-      setWarehouseList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      if (Array.isArray(res)) {
+        setWarehouseList(res)
+        setTotal(res.length)
+      } else if (res && 'data' in res) {
+        setWarehouseList(res.data || [])
+        setTotal(res.total || 0)
+      }
     } catch (error) {
       toast.error('获取仓库列表失败')
     } finally {

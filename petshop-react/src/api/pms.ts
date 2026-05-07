@@ -13,9 +13,9 @@ export interface PmsServiceItem {
   categoryId?: number
   icon?: string
   images?: string
-  isPopular?: number
+  isPopular?: 0 | 1
   sortOrder?: number
-  status: number
+  status: 0 | 1
   createdAt?: string
   updatedAt?: string
 }
@@ -32,9 +32,9 @@ export interface ServiceItemCreateRequest {
   categoryId?: number
   icon?: string
   images?: string
-  isPopular?: number
+  isPopular?: 0 | 1
   sortOrder?: number
-  status?: number
+  status?: 0 | 1
 }
 
 export interface ServiceItemUpdateRequest extends ServiceItemCreateRequest {
@@ -50,7 +50,7 @@ export interface PmsServicePackage {
   serviceItemIds?: string
   sortOrder?: number
   icon?: string
-  status: number
+  status: 0 | 1
   createdAt?: string
   updatedAt?: string
 }
@@ -63,11 +63,12 @@ export interface ServicePackageCreateRequest {
   serviceItemIds: number[]
   sortOrder?: number
   icon?: string
-  status?: number
+  status?: 0 | 1
 }
 
-export interface ServicePackageUpdateRequest extends ServicePackageCreateRequest {
+export interface ServicePackageUpdateRequest extends Partial<ServicePackageCreateRequest> {
   id?: number
+  status?: 0 | 1
 }
 
 export interface PmsServiceProcess {
@@ -93,7 +94,7 @@ export interface PmsServiceStandard {
   standardName: string
   standardType: 'quality' | 'hygiene' | 'safety' | 'service' | 'technical' | 'other'
   standardContent: string
-  status: number
+  status: 0 | 1
   createdAt?: string
   updatedAt?: string
 }
@@ -102,7 +103,7 @@ export interface ServiceStandardUpdateRequest {
   standardName: string
   standardType: string
   standardContent: string
-  status?: number
+  status?: 0 | 1
 }
 
 export const getServiceItems = (status?: number) => {

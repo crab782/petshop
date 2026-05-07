@@ -32,7 +32,7 @@ const TagList = () => {
     setLoading(true)
     try {
       const res = await getCustomerTags()
-      setTagList(res.data || [])
+      setTagList(res || [])
     } catch (error) {
       console.error('获取标签列表失败:', error)
       toast.error('获取标签列表失败')

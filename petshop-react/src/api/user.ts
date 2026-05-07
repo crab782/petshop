@@ -30,6 +30,7 @@ export interface Appointment {
   totalPrice?: number
   petId?: number
   petName?: string
+  petType?: string
   createdAt?: string
   updatedAt?: string
 }
@@ -264,8 +265,11 @@ export const removeServiceFavorite = (serviceId: number) => {
   return api.delete(`/api/user/favorites/services/${serviceId}`)
 }
 
-export const searchProducts = (keyword: string) => {
-  return api.get<Product[]>('/api/products/search', { params: { keyword } })
+export const searchProducts = (keywordOrParams: string | { keyword: string; type?: string; page?: number; pageSize?: number }) => {
+  const params = typeof keywordOrParams === 'string' 
+    ? { keyword: keywordOrParams } 
+    : keywordOrParams
+  return api.get<Product[]>('/api/products/search', { params })
 }
 
 export const searchServices = (keyword: string) => {
@@ -287,6 +291,7 @@ export interface Review {
   serviceId: number
   rating: number
   comment: string
+  userName?: string
 }
 
 export const getProductReviews = (productId: number) => {
@@ -708,7 +713,36 @@ export interface AdoptionApplication {
   applicantAddress: string
   reason: string
   status: string
+  type?: string
+  content?: string
   createdAt: string
+}
+
+export interface AdoptionPet {
+  id: number
+  name: string
+  type: string
+  breed: string
+  age: string
+  gender: string
+  weight: number
+  color: string
+  avatar: string
+  images: string[]
+  description: string
+  healthStatus: string
+  vaccinated: boolean
+  neutered: boolean
+  status: string
+  createdAt: string
+  shelter: {
+    id: number
+    name: string
+    phone: string
+    email: string
+    address: string
+    description: string
+  }
 }
 
 export const submitApplication = (data: Partial<AdoptionApplication>) => {
@@ -716,7 +750,7 @@ export const submitApplication = (data: Partial<AdoptionApplication>) => {
 }
 
 export const getAdoptionDetail = (id: number) => {
-  return api.get<AdoptionApplication>(`/api/user/adoptions/${id}`)
+  return api.get<AdoptionPet>(`/api/user/adoptions/${id}`)
 }
 
 export const getAdoptionList = (params?: { page?: number; pageSize?: number; status?: string }) => {
@@ -734,8 +768,39 @@ export interface Auction {
   status: string
 }
 
+export interface AuctionItem {
+  id: number
+  title: string
+  description: string
+  images: string[]
+  startPrice: number
+  currentPrice: number
+  reservePrice: number
+  bidIncrement: number
+  status: string
+  startTime: string
+  endTime: string
+  seller: {
+    id: number
+    name: string
+    avatar: string
+    rating: number
+  }
+  bids: {
+    id: number
+    userId: number
+    userName: string
+    userAvatar: string
+    amount: number
+    createdAt: string
+  }[]
+  bidCount: number
+  watcherCount: number
+  isWatching: boolean
+}
+
 export const getAuctionDetail = (id: number) => {
-  return api.get<Auction>(`/api/user/auctions/${id}`)
+  return api.get<AuctionItem>(`/api/user/auctions/${id}`)
 }
 
 export const placeBid = (auctionId: number, amount: number) => {
@@ -757,8 +822,49 @@ export interface Breeding {
   createdAt: string
 }
 
+export interface BreedingPet {
+  id: number
+  name: string
+  type: string
+  breed: string
+  age: string
+  gender: string
+  weight: number
+  color: string
+  avatar: string
+  images: string[]
+  description: string
+  healthStatus: string
+  vaccinated: boolean
+  neutered: boolean
+  pedigree: string
+  price: number
+  status: string
+  createdAt: string
+  owner: {
+    id: number
+    name: string
+    avatar: string
+    phone: string
+    email: string
+    address: string
+    rating: number
+    breedingCount: number
+  }
+  reviews: {
+    id: number
+    userId: number
+    userName: string
+    userAvatar: string
+    rating: number
+    content: string
+    createdAt: string
+  }[]
+  reviewCount: number
+}
+
 export const getBreedingDetail = (id: number) => {
-  return api.get<Breeding>(`/api/user/breeding/${id}`)
+  return api.get<BreedingPet>(`/api/user/breeding/${id}`)
 }
 
 export const getBreedingList = (params?: { page?: number; pageSize?: number }) => {
@@ -780,8 +886,8 @@ export const getCheckInRecords = (params?: { page?: number; pageSize?: number })
   return api.get<{ list: CheckInRecord[]; total: number }>('/api/user/check-in/records', { params })
 }
 
-export const getCartList = () => {
-  return api.get<CartItem[]>('/api/user/cart')
+export const getCartList = (params?: { page?: number; pageSize?: number }) => {
+  return api.get<CartItem[]>('/api/user/cart', { params })
 }
 
 export interface InstallmentOrder {
@@ -795,12 +901,41 @@ export interface InstallmentOrder {
   status: string
 }
 
-export const getInstallmentOrders = (params?: { page?: number; pageSize?: number }) => {
+export interface InstallmentOrderDetail {
+  order: {
+    id: number
+    orderNo: string
+    totalAmount: number
+    downPayment: number
+    loanAmount: number
+    periods: number
+    interestRate: number
+    monthlyPayment: number
+    totalInterest: number
+    totalRepayment: number
+    status: string
+    createdAt: string
+  }
+  paidAmount: number
+  remainingAmount: number
+  repayments: {
+    id: number
+    repaymentNo: number
+    dueDate: string
+    repaymentAmount: number
+    principal: number
+    interest: number
+    status: string
+    paidAt?: string
+  }[]
+}
+
+export const getInstallmentOrders = (params?: { page?: number; pageSize?: number; status?: string }) => {
   return api.get<{ list: InstallmentOrder[]; total: number }>('/api/user/installment/orders', { params })
 }
 
 export const getInstallmentOrderDetail = (id: number) => {
-  return api.get<InstallmentOrder>(`/api/user/installment/orders/${id}`)
+  return api.get<InstallmentOrderDetail>(`/api/user/installment/orders/${id}`)
 }
 
 export const repayInstallment = (orderId: number, amount: number) => {
@@ -875,11 +1010,53 @@ export interface MedicalRecord {
   createdAt: string
 }
 
-export const getMedicalRecordDetail = (id: number) => {
-  return api.get<MedicalRecord>(`/api/user/medical-records/${id}`)
+export interface MedicalRecordDetail {
+  id: number
+  petId: number
+  petName: string
+  petType: string
+  petBreed: string
+  petAge: string
+  petWeight: number
+  hospitalId: number
+  hospitalName: string
+  hospitalAddress: string
+  doctorId: number
+  doctorName: string
+  doctorTitle: string
+  type: string
+  diagnosis: string
+  symptoms: string
+  treatment: string
+  prescription: {
+    name: string
+    dosage: string
+    frequency: string
+    duration: string
+  }[]
+  examinationResults: {
+    name: string
+    result: string
+    reference: string
+    status: string
+  }[]
+  images: string[]
+  attachments: {
+    name: string
+    url: string
+  }[]
+  visitDate: string
+  nextVisitDate: string
+  status: string
+  notes: string
+  createdAt: string
 }
 
-export const getMedicalRecords = (params?: { page?: number; pageSize?: number; petId?: number }) => {
+export const getMedicalRecordDetail = (id: number) => {
+  return api.get<MedicalRecordDetail>(`/api/user/medical-records/${id}`)
+}
+
+export const getMedicalRecords = (params?: { page?: number; pageSize?: number; petId?: number; type?: string }) => {
   return api.get<{ list: MedicalRecord[]; total: number }>('/api/user/medical-records', { params })
 }
 

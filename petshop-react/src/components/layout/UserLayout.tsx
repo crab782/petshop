@@ -95,7 +95,7 @@ export const UserLayout: React.FC<UserLayoutProps> = ({
           onCollapse={handleCollapse}
           mobileMenuVisible={mobileMenuVisible}
           onMobileMenuChange={setMobileMenuVisible}
-          userName={userInfo?.nickname || userInfo?.username || '用户'}
+          userName={userInfo?.username || '用户'}
           userAvatar={userInfo?.avatar}
           role="user"
           showNotification

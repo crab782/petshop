@@ -35,13 +35,13 @@ const MemberDetail = () => {
     setLoading(true)
     try {
       const res = await getMemberDetail(memberId)
-      setMember(res.data)
+      setMember(res)
       setStats({
-        totalPoints: res.data.totalPoints || 0,
-        availablePoints: res.data.points || 0,
-        consumedPoints: (res.data.totalPoints || 0) - (res.data.points || 0),
-        consumedAmount: res.data.consumedAmount || 0,
-        orderCount: res.data.orderCount || 0
+        totalPoints: res.totalPoints || 0,
+        availablePoints: res.points || 0,
+        consumedPoints: (res.totalPoints || 0) - (res.points || 0),
+        consumedAmount: res.consumedAmount || 0,
+        orderCount: res.orderCount || 0
       })
     } catch (error) {
       console.error('获取会员详情失败:', error)

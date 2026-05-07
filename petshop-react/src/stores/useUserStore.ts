@@ -1,11 +1,11 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { User } from '../types'
+import type { UserInfo } from '../api/auth'
 
 interface UserState {
-  userInfo: User | null
-  setUserInfo: (user: User | null) => void
-  updateUserInfo: (data: Partial<User>) => void
+  userInfo: UserInfo | null
+  setUserInfo: (user: UserInfo | null) => void
+  updateUserInfo: (data: Partial<UserInfo>) => void
   clearUserInfo: () => void
 }
 

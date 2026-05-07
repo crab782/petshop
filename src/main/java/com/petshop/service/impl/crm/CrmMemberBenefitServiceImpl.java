@@ -1,6 +1,7 @@
 package com.petshop.service.impl.crm;
 
 import com.petshop.entity.crm.CrmMemberBenefit;
+import com.petshop.service.impl.crm.CrmMemberBenefitServiceImpl;
 
 
 import com.petshop.service.crm.CrmMemberBenefitService;

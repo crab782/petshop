@@ -55,7 +55,7 @@ const CustomerList = () => {
   const loadCustomerStats = async () => {
     try {
       const stats = await getCustomerStats()
-      setCustomerStats(stats.data)
+      setCustomerStats(stats)
     } catch (err) {
       console.error('获取客户统计失败:', err)
     }
@@ -81,8 +81,9 @@ const CustomerList = () => {
       }
 
       const result = await getCustomers(params)
-      setCustomers(result.data.data || [])
-      setTotal(result.data.total || 0)
+      const customers = Array.isArray(result) ? result : []
+      setCustomers(customers)
+      setTotal(customers.length)
     } catch (err) {
       console.error('获取客户列表失败:', err)
       setError('获取客户列表失败')

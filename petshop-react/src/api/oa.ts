@@ -84,7 +84,7 @@ export interface MeetingListResponse {
   total: number
 }
 
-export interface Task {
+export interface OATask {
   id: number
   title: string
   description?: string
@@ -107,8 +107,8 @@ export interface TaskQuery {
   keyword?: string
 }
 
-export interface TaskListResponse {
-  list: Task[]
+export interface OATaskListResponse {
+  list: OATask[]
   total: number
 }
 
@@ -198,19 +198,19 @@ export const cancelMeeting = (id: number) => {
 }
 
 export const getMyTasks = (params: TaskQuery) => {
-  return api.get<TaskListResponse>('/api/merchant/oa/tasks/my', { params })
+  return api.get<OATaskListResponse>('/api/merchant/oa/tasks/my', { params })
 }
 
 export const getTaskDetail = (id: number) => {
-  return api.get<Task>(`/api/merchant/oa/tasks/${id}`)
+  return api.get<OATask>(`/api/merchant/oa/tasks/${id}`)
 }
 
-export const createTask = (data: Omit<Task, 'id' | 'createdAt' | 'progress'>) => {
-  return api.post<Task>('/api/merchant/oa/tasks', data)
+export const createTask = (data: Omit<OATask, 'id' | 'createdAt' | 'progress'>) => {
+  return api.post<OATask>('/api/merchant/oa/tasks', data)
 }
 
-export const updateTask = (id: number, data: Partial<Task>) => {
-  return api.put<Task>(`/api/merchant/oa/tasks/${id}`, data)
+export const updateOATask = (id: number, data: Partial<OATask>) => {
+  return api.put<OATask>(`/api/merchant/oa/tasks/${id}`, data)
 }
 
 export const cancelTask = (id: number) => {

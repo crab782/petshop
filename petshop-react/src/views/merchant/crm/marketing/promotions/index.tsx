@@ -29,7 +29,7 @@ const PromotionsList = () => {
     setLoading(true)
     try {
       const res = await getMarketingStats()
-      setStats(res.data)
+      setStats(res)
     } catch (error) {
       console.error('获取营销统计失败:', error)
     } finally {

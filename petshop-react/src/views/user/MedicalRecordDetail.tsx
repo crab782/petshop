@@ -2,49 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Descriptions, Image, Skeleton, Empty, Timeline, Divider, Row, Col } from 'antd'
 import { ArrowLeft, Calendar, User, Building, FileText, Stethoscope, Pill, Image as ImageIcon, Loader2 } from 'lucide-react'
-import { getMedicalRecordDetail } from '../../api/user'
-
-interface MedicalRecordDetail {
-  id: number
-  petId: number
-  petName: string
-  petType: string
-  petBreed: string
-  petAge: string
-  petWeight: number
-  hospitalId: number
-  hospitalName: string
-  hospitalAddress: string
-  doctorId: number
-  doctorName: string
-  doctorTitle: string
-  type: string
-  diagnosis: string
-  symptoms: string
-  treatment: string
-  prescription: {
-    name: string
-    dosage: string
-    frequency: string
-    duration: string
-  }[]
-  examinationResults: {
-    name: string
-    result: string
-    reference: string
-    status: string
-  }[]
-  images: string[]
-  attachments: {
-    name: string
-    url: string
-  }[]
-  visitDate: string
-  nextVisitDate: string
-  status: string
-  notes: string
-  createdAt: string
-}
+import { getMedicalRecordDetail, type MedicalRecordDetail } from '../../api/user'
 
 const MedicalRecordDetailPage: React.FC = () => {
   const navigate = useNavigate()
@@ -80,8 +38,8 @@ const MedicalRecordDetailPage: React.FC = () => {
   const loadRecordDetail = async () => {
     setLoading(true)
     try {
-      const data = await getMedicalRecordDetail(parseInt(id!))
-      setRecord(data.data)
+      const res = await getMedicalRecordDetail(parseInt(id!))
+      setRecord(res.data)
     } catch {
       message.error('加载病历详情失败')
     } finally {

@@ -51,8 +51,9 @@ const CampaignList = () => {
         type: searchForm.type || undefined,
         status: searchForm.status || undefined
       })
-      setCampaignList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      const campaigns = Array.isArray(res) ? res : []
+      setCampaignList(campaigns)
+      setTotal(campaigns.length)
     } catch (error) {
       console.error('获取活动列表失败:', error)
       toast.error('获取活动列表失败')

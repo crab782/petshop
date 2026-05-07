@@ -73,19 +73,19 @@
   - [x] SubTask 2.3.4: 迁移 erp/warehouse/* - 仓库扩展 (4 个文件) ✅
 
 ### 商家端 PMS/CRM/OA扩展
-- [ ] Task 2.4: 迁移 PMS/CRM/OA扩展功能 (25 个)
-  - [ ] SubTask 2.4.1: 迁移 pms/technicians/* - 技师扩展 (5 个文件)
-  - [ ] SubTask 2.4.2: 迁移 pms/service-*/* - 服务扩展 (4 个文件)
-  - [ ] SubTask 2.4.3: 迁移 pms/appointments/* - 预约扩展 (4 个文件)
-  - [ ] SubTask 2.4.4: 迁移 pms/analysis/* - 数据分析 (6 个文件)
-  - [ ] SubTask 2.4.5: 迁移 crm/dashboard/index.vue - CRM 仪表板
-  - [ ] SubTask 2.4.6: 迁移 oa/*/* - OA 扩展 (5 个文件)
+- [x] Task 2.4: 迁移 PMS/CRM/OA扩展功能 (25 个) ✅
+  - [x] SubTask 2.4.1: 迁移 pms/technicians/* - 技师扩展 (5 个文件) ✅
+  - [x] SubTask 2.4.2: 迁移 pms/service-*/* - 服务扩展 (4 个文件) ✅
+  - [x] SubTask 2.4.3: 迁移 pms/appointments/* - 预约扩展 (4 个文件) ✅
+  - [x] SubTask 2.4.4: 迁移 pms/analysis/* - 数据分析 (6 个文件) ✅
+  - [x] SubTask 2.4.5: 迁移 crm/dashboard/index.vue - CRM 仪表板 ✅
+  - [x] SubTask 2.4.6: 迁移 oa/*/* - OA 扩展 (5 个文件) ✅
 
 ### HIS API 补充
-- [ ] Task 2.5: 迁移 HIS 相关 API
-  - [ ] SubTask 2.5.1: 迁移 his.ts - HIS 系统 API
-  - [ ] SubTask 2.5.2: 迁移 medical.ts - 医疗服务 API
-  - [ ] SubTask 2.5.3: 迁移 medical-record.ts - 医疗记录 API
+- [x] Task 2.5: 迁移 HIS 相关 API
+  - [x] SubTask 2.5.1: 迁移 his.ts - HIS 系统 API ✅
+  - [x] SubTask 2.5.2: 迁移 medical.ts - 医疗服务 API ✅
+  - [x] SubTask 2.5.3: 迁移 medical-record.ts - 医疗记录 API ✅
 
 ## Phase 3: 平台端核心系统 (P1 - 第 4-5 周)
 

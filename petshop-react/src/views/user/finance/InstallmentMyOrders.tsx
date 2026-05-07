@@ -2,20 +2,16 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Button, Table, Tag, Tabs, Skeleton, Empty, Badge } from 'antd'
 import { ArrowLeft, Clock, CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
-import { getInstallmentOrders } from '../../../api/user'
+import { getInstallmentOrders, type InstallmentOrder as ApiInstallmentOrder } from '../../../api/user'
 
-interface InstallmentOrder {
-  id: number
-  orderNo: string
-  totalAmount: number
-  downPayment: number
-  loanAmount: number
-  periods: number
-  monthlyPayment: number
-  paidPeriods: number
-  status: string
-  createdAt: string
-  nextDueDate: string
+interface InstallmentOrder extends ApiInstallmentOrder {
+  orderNo?: string
+  loanAmount?: number
+  periods?: number
+  monthlyPayment?: number
+  paidPeriods?: number
+  createdAt?: string
+  nextDueDate?: string
 }
 
 const InstallmentMyOrders: React.FC = () => {
@@ -55,7 +51,7 @@ const InstallmentMyOrders: React.FC = () => {
     setLoading(true)
     try {
       const res = await getInstallmentOrders({ status: activeTab === 'all' ? '' : activeTab })
-      setOrders(res.data.records || res.data.list || [])
+      setOrders(res.data.list || [])
     } catch {
       message.error('加载订单失败')
     } finally {

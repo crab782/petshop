@@ -14,7 +14,7 @@ const RecommendationList = () => {
     setLoading(true)
     try {
       const res = await getRepurchaseCustomers({ limit: 20 })
-      setCustomerList(res.data || [])
+      setCustomerList(res || [])
     } catch (error) {
       console.error('获取推荐客户失败:', error)
     } finally {

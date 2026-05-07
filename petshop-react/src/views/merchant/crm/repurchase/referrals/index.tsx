@@ -31,8 +31,8 @@ const ReferralsList = () => {
     setLoading(true)
     try {
       const res = await getReferrals({ page, pageSize: 10 })
-      setReferralList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setReferralList(res || [])
+      setTotal((res && 'total' in res ? res.total : 0) || 0)
     } catch (error) {
       console.error('获取推荐记录失败:', error)
     } finally {

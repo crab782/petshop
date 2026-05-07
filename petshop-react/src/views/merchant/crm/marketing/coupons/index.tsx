@@ -64,8 +64,8 @@ const CouponList = () => {
         type: searchForm.type || undefined,
         status: searchForm.status || undefined
       })
-      setCouponList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setCouponList(res || [])
+      setTotal((res && 'total' in res ? res.total : 0) || 0)
     } catch (error) {
       console.error('获取优惠券列表失败:', error)
       toast.error('获取优惠券列表失败')

@@ -1,34 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { message, Card, Button, Row, Col, Tag, Table, Tabs, Skeleton, Empty, Modal, Form, Input, Select } from 'antd'
-import { Shield, FileText, Plus, Eye, Loader2 } from 'lucide-react'
-import { getInsuranceProducts, getMyInsurances, applyInsurance } from '../../api/user'
-
-const { TextArea } = Input
-
-interface InsuranceProduct {
-  id: number
-  name: string
-  type: string
-  description: string
-  price: number
-  coverage: number
-  validityDays: number
-  features: string[]
-  status: string
-}
-
-interface MyInsurance {
-  id: number
-  productName: string
-  petName: string
-  coverage: number
-  usedAmount: number
-  remainingAmount: number
-  startDate: string
-  endDate: string
-  status: string
-}
+import { message, Card, Button, Row, Col, Tag, Table, Tabs, Skeleton, Empty, Modal } from 'antd'
+import { Shield, FileText } from 'lucide-react'
+import { getInsuranceProducts, getMyInsurances, applyInsurance, InsuranceProduct, MyInsurance } from '../../api/user'
 
 const Insurance: React.FC = () => {
   const navigate = useNavigate()
@@ -39,7 +13,6 @@ const Insurance: React.FC = () => {
   const [applyModalVisible, setApplyModalVisible] = useState(false)
   const [selectedProduct, setSelectedProduct] = useState<InsuranceProduct | null>(null)
   const [applying, setApplying] = useState(false)
-  const [form] = Form.useForm()
 
   const formatMoney = (amount: number) => {
     return new Intl.NumberFormat('zh-CN', {
@@ -66,7 +39,7 @@ const Insurance: React.FC = () => {
     setLoading(true)
     try {
       const res = await getInsuranceProducts()
-      setProducts(res.data.records || res.data.list || [])
+      setProducts(res.data || [])
     } catch {
       message.error('加载保险产品失败')
     } finally {
@@ -78,7 +51,7 @@ const Insurance: React.FC = () => {
     setLoading(true)
     try {
       const res = await getMyInsurances()
-      setMyInsurances(res.data.records || res.data.list || [])
+      setMyInsurances(res.data || [])
     } catch {
       message.error('加载我的保险失败')
     } finally {
@@ -89,17 +62,12 @@ const Insurance: React.FC = () => {
   const handleApply = (product: InsuranceProduct) => {
     setSelectedProduct(product)
     setApplyModalVisible(true)
-    form.resetFields()
   }
 
   const handleSubmitApply = async () => {
     try {
-      const values = await form.validateFields()
       setApplying(true)
-      await applyInsurance({
-        productId: selectedProduct!.id,
-        ...values
-      })
+      await applyInsurance(selectedProduct!.id)
       message.success('申请成功')
       setApplyModalVisible(false)
       setActiveTab('my')
@@ -113,31 +81,8 @@ const Insurance: React.FC = () => {
   const myInsuranceColumns = [
     {
       title: '保险名称',
-      dataIndex: 'productName',
-      key: 'productName'
-    },
-    {
-      title: '宠物名称',
-      dataIndex: 'petName',
-      key: 'petName'
-    },
-    {
-      title: '保额',
-      dataIndex: 'coverage',
-      key: 'coverage',
-      render: (val: number) => formatMoney(val)
-    },
-    {
-      title: '已用额度',
-      dataIndex: 'usedAmount',
-      key: 'usedAmount',
-      render: (val: number) => <span style={{ color: '#ef4444' }}>{formatMoney(val)}</span>
-    },
-    {
-      title: '剩余额度',
-      dataIndex: 'remainingAmount',
-      key: 'remainingAmount',
-      render: (val: number) => <span style={{ color: '#22c55e' }}>{formatMoney(val)}</span>
+      dataIndex: 'insuranceName',
+      key: 'insuranceName'
     },
     {
       title: '有效期',
@@ -213,27 +158,20 @@ const Insurance: React.FC = () => {
                         </div>
                       }
                     >
-                      <div style={{ marginBottom: 16 }}>
-                        <Tag color="blue">{product.type}</Tag>
-                        <Tag>有效期 {product.validityDays} 天</Tag>
-                      </div>
-
                       <p style={{ color: '#6b7280', marginBottom: 16 }}>{product.description}</p>
 
                       <div style={{ marginBottom: 16 }}>
-                        <span style={{ fontSize: 12, color: '#6b7280' }}>保额</span>
-                        <div style={{ fontSize: 24, fontWeight: 700, color: '#3b82f6' }}>
-                          {formatMoney(product.coverage)}
+                        <span style={{ fontSize: 12, color: '#6b7280' }}>保障范围</span>
+                        <div style={{ fontSize: 18, fontWeight: 700, color: '#3b82f6' }}>
+                          {product.coverage}
                         </div>
                       </div>
 
                       <div style={{ marginBottom: 16 }}>
-                        {product.features.map((feature, index) => (
-                          <div key={index} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                            <span style={{ color: '#22c55e' }}>✓</span>
-                            <span style={{ fontSize: 14 }}>{feature}</span>
-                          </div>
-                        ))}
+                        <span style={{ fontSize: 12, color: '#6b7280' }}>保障期限</span>
+                        <div style={{ fontSize: 16, fontWeight: 600 }}>
+                          {product.duration} 天
+                        </div>
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
@@ -261,53 +199,17 @@ const Insurance: React.FC = () => {
         </Card>
 
         <Modal
-          title="投保申请"
+          title="投保确认"
           open={applyModalVisible}
           onCancel={() => setApplyModalVisible(false)}
           onOk={handleSubmitApply}
           confirmLoading={applying}
         >
-          <Form form={form} layout="vertical">
-            <Form.Item
-              name="petId"
-              label="选择宠物"
-              rules={[{ required: true, message: '请选择宠物' }]}
-            >
-              <Select placeholder="请选择要投保的宠物">
-                <Select.Option value={1}>小白</Select.Option>
-                <Select.Option value={2}>小黑</Select.Option>
-              </Select>
-            </Form.Item>
-            <Form.Item
-              name="ownerName"
-              label="投保人姓名"
-              rules={[{ required: true, message: '请输入投保人姓名' }]}
-            >
-              <Input placeholder="请输入投保人姓名" />
-            </Form.Item>
-            <Form.Item
-              name="ownerPhone"
-              label="联系电话"
-              rules={[{ required: true, message: '请输入联系电话' }]}
-            >
-              <Input placeholder="请输入联系电话" />
-            </Form.Item>
-            <Form.Item
-              name="ownerIdCard"
-              label="身份证号"
-              rules={[{ required: true, message: '请输入身份证号' }]}
-            >
-              <Input placeholder="请输入身份证号" />
-            </Form.Item>
-            <Form.Item name="remark" label="备注">
-              <TextArea placeholder="请输入备注信息" rows={3} />
-            </Form.Item>
-          </Form>
           {selectedProduct && (
-            <div style={{ background: '#f5f5f5', padding: 12, borderRadius: 4, marginTop: 16 }}>
+            <div style={{ background: '#f5f5f5', padding: 12, borderRadius: 4 }}>
               <p style={{ margin: 0, fontWeight: 600 }}>{selectedProduct.name}</p>
               <p style={{ margin: '4px 0 0', color: '#6b7280', fontSize: 12 }}>
-                保额：{formatMoney(selectedProduct.coverage)} | 价格：{formatMoney(selectedProduct.price)}
+                保障范围：{selectedProduct.coverage} | 价格：{formatMoney(selectedProduct.price)}
               </p>
             </div>
           )}

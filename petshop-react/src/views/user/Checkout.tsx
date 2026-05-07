@@ -2,33 +2,16 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Button, Radio, Input, Row, Col, Divider, List, Image, Skeleton, Empty, Tag, Steps } from 'antd'
 import { ArrowLeft, MapPin, CreditCard, Wallet, Truck, Loader2 } from 'lucide-react'
-import { getCartList, getAddresses } from '../../api/user'
+import { getCartList, getAddresses, type CartItem as ApiCartItem, type Address as ApiAddress } from '../../api/user'
 import { createOrder } from '../../api/order'
 
 const { TextArea } = Input
 
-interface CartItem {
-  id: number
-  productId: number
-  productName: string
-  productImage: string
-  price: number
-  quantity: number
-  skuName: string
-  merchantId: number
-  merchantName: string
+interface CartItem extends ApiCartItem {
+  skuName?: string
 }
 
-interface Address {
-  id: number
-  name: string
-  phone: string
-  province: string
-  city: string
-  district: string
-  address: string
-  isDefault: boolean
-}
+type Address = ApiAddress
 
 const Checkout: React.FC = () => {
   const navigate = useNavigate()
@@ -64,8 +47,8 @@ const Checkout: React.FC = () => {
         getCartList({ page: 1, pageSize: 100 }),
         getAddresses()
       ])
-      setCartItems(cartRes.data.records || cartRes.data.list || [])
-      const addressList = addressRes.data.records || addressRes.data.list || []
+      setCartItems(cartRes.data || [])
+      const addressList = addressRes.data || []
       setAddresses(addressList)
       const defaultAddress = addressList.find((a: Address) => a.isDefault)
       if (defaultAddress) {
@@ -122,7 +105,7 @@ const Checkout: React.FC = () => {
       }
       const res = await createOrder(orderData)
       message.success('订单创建成功')
-      navigate(`/user/pay?orderId=${res.orderId || res.id}`)
+      navigate(`/user/pay?orderId=${res.data.orderId || res.data.id}`)
     } catch {
       message.error('订单创建失败')
     } finally {
@@ -185,7 +168,7 @@ const Checkout: React.FC = () => {
                             <span></span>
                           </Radio>
                           <div style={{ marginBottom: 8 }}>
-                            <span style={{ fontWeight: 600, marginRight: 16 }}>{addr.name}</span>
+                            <span style={{ fontWeight: 600, marginRight: 16 }}>{addr.contactName}</span>
                             <span style={{ color: '#6b7280' }}>{addr.phone}</span>
                             {addr.isDefault && (
                               <Tag color="green" style={{ marginLeft: 8 }}>默认</Tag>
@@ -194,7 +177,7 @@ const Checkout: React.FC = () => {
                           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                             <MapPin size={16} style={{ color: '#6b7280', marginTop: 2 }} />
                             <span style={{ color: '#6b7280' }}>
-                              {addr.province}{addr.city}{addr.district}{addr.address}
+                              {addr.province}{addr.city}{addr.district}{addr.detailAddress}
                             </span>
                           </div>
                         </div>

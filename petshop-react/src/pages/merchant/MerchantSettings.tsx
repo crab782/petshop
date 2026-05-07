@@ -31,7 +31,7 @@ import {
   bindEmail,
   sendVerifyCode,
 } from '../../api/merchant'
-import type { MerchantSettings } from '../../api/merchant'
+import type { MerchantSettings as MerchantSettingsType } from '../../api/merchant'
 import { useMerchantStore } from '../../stores/useMerchantStore'
 
 const { Title } = Typography
@@ -44,7 +44,7 @@ const MerchantSettings: React.FC = () => {
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [settings, setSettings] = useState<MerchantSettings | null>(null)
+  const [settings, setSettings] = useState<MerchantSettingsType | null>(null)
   const { merchantInfo } = useMerchantStore()
 
   const [phoneVerifySent, setPhoneVerifySent] = useState(false)

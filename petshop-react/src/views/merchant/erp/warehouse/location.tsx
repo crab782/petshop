@@ -8,9 +8,9 @@ import { WarehouseLocation } from '@/api/erp'
 
 const LocationPage = () => {
   const [locationList] = useState<WarehouseLocation[]>([
-    { id: 1, warehouseName: '主仓库', zone: 'A区', shelf: '1号货架', layer: '第1层', position: '01', code: 'A-1-1-01', status: 'partial', productName: '宠物狗粮', quantity: 50 },
-    { id: 2, warehouseName: '主仓库', zone: 'A区', shelf: '1号货架', layer: '第2层', position: '01', code: 'A-1-2-01', status: 'full', productName: '猫砂', quantity: 100 },
-    { id: 3, warehouseName: '主仓库', zone: 'B区', shelf: '2号货架', layer: '第1层', position: '01', code: 'B-2-1-01', status: 'empty' },
+    { id: 1, warehouseId: 1, warehouseName: '主仓库', zone: 'A区', shelf: '1号货架', layer: '第1层', position: '01', code: 'A-1-1-01', status: 'partial', productName: '宠物狗粮', quantity: 50, createTime: '2024-01-01' },
+    { id: 2, warehouseId: 1, warehouseName: '主仓库', zone: 'A区', shelf: '1号货架', layer: '第2层', position: '01', code: 'A-1-2-01', status: 'full', productName: '猫砂', quantity: 100, createTime: '2024-01-01' },
+    { id: 3, warehouseId: 1, warehouseName: '主仓库', zone: 'B区', shelf: '2号货架', layer: '第1层', position: '01', code: 'B-2-1-01', status: 'empty', createTime: '2024-01-01' },
   ])
   const [loading] = useState(false)
   const [page, setPage] = useState(1)

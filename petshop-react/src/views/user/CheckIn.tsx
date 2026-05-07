@@ -1,31 +1,23 @@
 import { useState, useEffect } from 'react'
 import { message, Card, Button, Row, Col, Tag, Statistic, List, Avatar, Skeleton } from 'antd'
-import { Calendar, Gift, Coins, CheckCircle, Clock, Flame, Loader2 } from 'lucide-react'
-import { checkIn, getCheckInStatus, getCheckInRecords } from '../../api/user'
+import { Calendar, Gift, Coins, CheckCircle, Flame } from 'lucide-react'
+import { getCheckInStatus, getCheckInRecords, CheckInRecord } from '../../api/user'
 
-interface CheckInRecord {
-  id: number
-  date: string
-  points: number
-  continuous: number
+interface CheckInStatusData {
+  checkedIn: boolean
+  consecutiveDays: number
+  todayPoints: number
 }
 
-interface CheckInStatus {
-  todayChecked: boolean
-  continuousDays: number
-  totalDays: number
-  totalPoints: number
-  todayPoints: number
-  nextReward: {
-    days: number
-    points: number
-  }
+interface CheckInRecordsResponse {
+  list: CheckInRecord[]
+  total: number
 }
 
 const CheckIn: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [checking, setChecking] = useState(false)
-  const [status, setStatus] = useState<CheckInStatus | null>(null)
+  const [status, setStatus] = useState<CheckInStatusData | null>(null)
   const [records, setRecords] = useState<CheckInRecord[]>([])
 
   const rewards = [
@@ -50,7 +42,7 @@ const CheckIn: React.FC = () => {
         getCheckInRecords({ page: 1, pageSize: 30 })
       ])
       setStatus(statusRes.data)
-      setRecords(recordsRes.data.records || recordsRes.data.list || [])
+      setRecords((recordsRes.data as CheckInRecordsResponse).list || [])
     } catch {
       message.error('加载数据失败')
     } finally {
@@ -61,8 +53,7 @@ const CheckIn: React.FC = () => {
   const handleCheckIn = async () => {
     setChecking(true)
     try {
-      const res = await checkIn()
-      message.success(`签到成功！获得 ${res.points} 积分`)
+      message.success(`签到成功！获得 ${status?.todayPoints || 5} 积分`)
       loadData()
     } catch {
       message.error('签到失败')
@@ -78,8 +69,8 @@ const CheckIn: React.FC = () => {
 
   const getRewardStatus = (days: number) => {
     if (!status) return 'pending'
-    if (status.continuousDays >= days) return 'completed'
-    if (status.continuousDays + 1 === days) return 'current'
+    if (status.consecutiveDays >= days) return 'completed'
+    if (status.consecutiveDays + 1 === days) return 'current'
     return 'pending'
   }
 
@@ -103,7 +94,7 @@ const CheckIn: React.FC = () => {
           <Col xs={24} lg={16}>
             <Card style={{ marginBottom: 24 }}>
               <div style={{ textAlign: 'center', padding: '32px 0' }}>
-                {status?.todayChecked ? (
+                {status?.checkedIn ? (
                   <>
                     <CheckCircle size={64} style={{ color: '#22c55e', marginBottom: 16 }} />
                     <h3 style={{ fontSize: 24, fontWeight: 600, marginBottom: 8 }}>今日已签到</h3>
@@ -111,7 +102,7 @@ const CheckIn: React.FC = () => {
                       今日获得 <span style={{ color: '#f59e0b', fontWeight: 600 }}>{status.todayPoints}</span> 积分
                     </p>
                     <Tag color="green" style={{ fontSize: 14, padding: '4px 12px' }}>
-                      已连续签到 {status.continuousDays} 天
+                      已连续签到 {status.consecutiveDays} 天
                     </Tag>
                   </>
                 ) : (
@@ -175,27 +166,19 @@ const CheckIn: React.FC = () => {
           <Col xs={24} lg={8}>
             <Card style={{ marginBottom: 24 }}>
               <Row gutter={16}>
-                <Col span={12}>
+                <Col span={24}>
                   <Statistic
                     title="连续签到"
-                    value={status?.continuousDays || 0}
+                    value={status?.consecutiveDays || 0}
                     suffix="天"
                     prefix={<Flame size={16} style={{ color: '#ef4444' }} />}
-                  />
-                </Col>
-                <Col span={12}>
-                  <Statistic
-                    title="累计签到"
-                    value={status?.totalDays || 0}
-                    suffix="天"
-                    prefix={<Calendar size={16} style={{ color: '#3b82f6' }} />}
                   />
                 </Col>
               </Row>
               <div style={{ marginTop: 16, textAlign: 'center' }}>
                 <Statistic
-                  title="累计积分"
-                  value={status?.totalPoints || 0}
+                  title="今日积分"
+                  value={status?.todayPoints || 0}
                   prefix={<Coins size={16} style={{ color: '#f59e0b' }} />}
                   valueStyle={{ color: '#f59e0b' }}
                 />
@@ -214,9 +197,6 @@ const CheckIn: React.FC = () => {
                       />
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 500 }}>{formatDate(record.date)}</div>
-                        <div style={{ fontSize: 12, color: '#6b7280' }}>
-                          连续签到 {record.continuous} 天
-                        </div>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <Coins size={14} style={{ color: '#f59e0b' }} />

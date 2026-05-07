@@ -37,14 +37,14 @@ const MemberEdit = () => {
     setLoading(true)
     try {
       const res = await getMemberDetail(memberId)
-      setMember(res.data)
+      setMember(res)
       setFormData({
-        username: res.data.username || '',
-        phone: res.data.phone || '',
-        email: res.data.email || '',
-        levelId: res.data.levelId || 1,
-        birthday: res.data.birthday?.split('T')[0] || '',
-        remark: res.data.remark || ''
+        username: res.username || '',
+        phone: res.phone || '',
+        email: res.email || '',
+        levelId: res.levelId || 1,
+        birthday: res.birthday?.split('T')[0] || '',
+        remark: res.remark || ''
       })
     } catch (error) {
       console.error('获取会员信息失败:', error)

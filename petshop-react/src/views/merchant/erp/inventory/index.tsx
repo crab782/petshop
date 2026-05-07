@@ -23,7 +23,7 @@ const InventoryIndex = () => {
   const fetchStats = async () => {
     try {
       const res = await getInventoryStats()
-      setStats(res.data)
+      setStats(res)
     } catch (error) {
       console.error('获取库存统计失败:', error)
     }
@@ -33,8 +33,13 @@ const InventoryIndex = () => {
     setLoading(true)
     try {
       const res = await getInventoryProducts({ page, pageSize: 10 })
-      setProducts(res.data.data || [])
-      setTotal(res.data.total || 0)
+      if (Array.isArray(res)) {
+        setProducts(res)
+        setTotal(res.length)
+      } else if (res && 'data' in res) {
+        setProducts(res.data || [])
+        setTotal(res.total || 0)
+      }
     } catch (error) {
       toast.error('获取库存列表失败')
     } finally {

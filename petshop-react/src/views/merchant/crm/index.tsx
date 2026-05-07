@@ -70,14 +70,15 @@ const CRMDashboard = () => {
         keyword: searchForm.keyword || undefined,
         status: searchForm.status || undefined
       })
-      setMemberList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      const members = Array.isArray(res) ? res : []
+      setMemberList(members)
+      setTotal(members.length)
 
       setStats({
-        totalMembers: res.data.total || 0,
-        activeMembers: (res.data.data || []).filter(m => m.status === 'active').length,
+        totalMembers: members.length,
+        activeMembers: members.filter(m => m.status === 'active').length,
         newMembersThisMonth: 0,
-        totalRevenue: (res.data.data || []).reduce((sum, m) => sum + (m.consumedAmount || 0), 0)
+        totalRevenue: members.reduce((sum, m) => sum + (m.consumedAmount || 0), 0)
       })
     } catch (error) {
       console.error('获取会员列表失败:', error)
@@ -91,7 +92,7 @@ const CRMDashboard = () => {
   const fetchRecentFollowups = async () => {
     try {
       const res = await getFollowups({ page: 1, pageSize: 5 })
-      setFollowupList(res.data.data || [])
+      setFollowupList(Array.isArray(res) ? res : [])
     } catch (error) {
       console.error('获取回访记录失败:', error)
     }

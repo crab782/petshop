@@ -1,30 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { message, Card, Button, Row, Col, Tag, List, Skeleton, Empty, Tabs } from 'antd'
-import { Heart, Shield, CheckCircle, Star, Loader2 } from 'lucide-react'
-import { getHealthPackages } from '../../api/user'
-
-interface HealthPackage {
-  id: number
-  name: string
-  description: string
-  price: number
-  originalPrice: number
-  validityDays: number
-  features: string[]
-  services: {
-    id: number
-    name: string
-    count: number
-  }[]
-  status: string
-  isRecommended: boolean
-}
+import { message, Card, Button, Row, Col, Tag, Skeleton, Empty, Tabs } from 'antd'
+import { Heart, Shield, CheckCircle } from 'lucide-react'
+import { getHealthPackages, HealthPackage as HealthPackageType } from '../../api/user'
 
 const HealthPackagePage: React.FC = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
-  const [packages, setPackages] = useState<HealthPackage[]>([])
+  const [packages, setPackages] = useState<HealthPackageType[]>([])
   const [activeTab, setActiveTab] = useState('all')
 
   const formatMoney = (amount: number) => {
@@ -42,8 +25,8 @@ const HealthPackagePage: React.FC = () => {
   const loadPackages = async () => {
     setLoading(true)
     try {
-      const res = await getHealthPackages({ type: activeTab === 'all' ? '' : activeTab })
-      setPackages(res.data.records || res.data.list || [])
+      const res = await getHealthPackages()
+      setPackages(res.data || [])
     } catch {
       message.error('加载健康套餐失败')
     } finally {
@@ -51,7 +34,7 @@ const HealthPackagePage: React.FC = () => {
     }
   }
 
-  const handleBuy = (pkg: HealthPackage) => {
+  const handleBuy = (pkg: HealthPackageType) => {
     navigate(`/user/checkout?packageId=${pkg.id}`)
   }
 
@@ -99,44 +82,21 @@ const HealthPackagePage: React.FC = () => {
           <Row gutter={[24, 24]}>
             {packages.map(pkg => (
               <Col key={pkg.id} xs={24} md={8}>
-                <Card
-                  style={{
-                    border: pkg.isRecommended ? '2px solid #22c55e' : undefined,
-                    position: 'relative'
-                  }}
-                >
-                  {pkg.isRecommended && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: -1,
-                        right: -1,
-                        background: '#22c55e',
-                        color: 'white',
-                        padding: '4px 12px',
-                        borderRadius: '0 8px 0 8px',
-                        fontSize: 12,
-                        fontWeight: 600
-                      }}
-                    >
-                      推荐
-                    </div>
-                  )}
-
+                <Card>
                   <div style={{ textAlign: 'center', marginBottom: 16 }}>
                     <div
                       style={{
                         width: 64,
                         height: 64,
                         borderRadius: '50%',
-                        background: pkg.isRecommended ? '#f0fdf4' : '#eff6ff',
+                        background: '#eff6ff',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         margin: '0 auto 12px'
                       }}
                     >
-                      <Shield size={32} style={{ color: pkg.isRecommended ? '#22c55e' : '#3b82f6' }} />
+                      <Shield size={32} style={{ color: '#3b82f6' }} />
                     </div>
                     <h3 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>{pkg.name}</h3>
                     <p style={{ color: '#6b7280', fontSize: 12, margin: '8px 0 0' }}>
@@ -159,24 +119,12 @@ const HealthPackagePage: React.FC = () => {
                     <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 8 }}>{pkg.description}</p>
                   </div>
 
-                  <div style={{ marginBottom: 16 }}>
-                    <h4 style={{ fontWeight: 600, marginBottom: 8 }}>套餐内容</h4>
-                    {pkg.features.map((feature, index) => (
-                      <div key={index} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                        <CheckCircle size={14} style={{ color: '#22c55e' }} />
-                        <span style={{ fontSize: 14 }}>{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-
                   {pkg.services && pkg.services.length > 0 && (
                     <div style={{ marginBottom: 16 }}>
                       <h4 style={{ fontWeight: 600, marginBottom: 8 }}>包含服务</h4>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                        {pkg.services.map(service => (
-                          <Tag key={service.id}>
-                            {service.name} x{service.count}
-                          </Tag>
+                        {pkg.services.map((service, index) => (
+                          <Tag key={index}>{service}</Tag>
                         ))}
                       </div>
                     </div>

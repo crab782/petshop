@@ -35,3 +35,5 @@ export {
   StatsAnalysis, FinanceManage, FinanceDetail, MarketingManage, CouponManage,
   MessageList, Settings
 }
+
+export default ShopManage

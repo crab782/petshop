@@ -2,50 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Row, Col, Image, Divider, Skeleton, Empty, Avatar, Rate, List } from 'antd'
 import { ArrowLeft, MapPin, Calendar, Heart, Phone, Mail, User, Star, Loader2 } from 'lucide-react'
-import { getBreedingDetail } from '../../api/user'
-
-interface BreedingReview {
-  id: number
-  userId: number
-  userName: string
-  userAvatar: string
-  rating: number
-  content: string
-  createdAt: string
-}
-
-interface BreedingPet {
-  id: number
-  name: string
-  type: string
-  breed: string
-  age: string
-  gender: string
-  weight: number
-  color: string
-  avatar: string
-  images: string[]
-  description: string
-  healthStatus: string
-  vaccinated: boolean
-  neutered: boolean
-  pedigree: string
-  price: number
-  status: string
-  createdAt: string
-  owner: {
-    id: number
-    name: string
-    avatar: string
-    phone: string
-    email: string
-    address: string
-    rating: number
-    breedingCount: number
-  }
-  reviews: BreedingReview[]
-  reviewCount: number
-}
+import { getBreedingDetail, type BreedingPet } from '../../api/user'
 
 const BreedingDetail: React.FC = () => {
   const navigate = useNavigate()
@@ -87,8 +44,8 @@ const BreedingDetail: React.FC = () => {
   const loadPetDetail = async () => {
     setLoading(true)
     try {
-      const data = await getBreedingDetail(parseInt(id!))
-      setPet(data)
+      const res = await getBreedingDetail(parseInt(id!))
+      setPet(res.data)
     } catch {
       message.error('加载配种详情失败')
     } finally {

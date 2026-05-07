@@ -56,8 +56,9 @@ const FollowupList = () => {
         keyword: searchForm.keyword || undefined,
         status: searchForm.status || undefined
       })
-      setFollowupList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      const followups = Array.isArray(res) ? res : []
+      setFollowupList(followups)
+      setTotal(followups.length)
     } catch (error) {
       console.error('获取回访记录失败:', error)
       toast.error('获取回访记录失败')

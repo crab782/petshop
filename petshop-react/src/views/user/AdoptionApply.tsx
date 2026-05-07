@@ -140,9 +140,10 @@ const AdoptionApply: React.FC = () => {
     setLoading(true)
     try {
       await submitApplication({
-        type: form.type,
-        petId: form.petId,
-        content: JSON.stringify(form)
+        petId: form.petId!,
+        reason: form.reason,
+        contactName: '用户',
+        contactPhone: '13800138000'
       })
       message.success('申请提交成功！我们会尽快审核')
       navigate('/user/adoption/applications')

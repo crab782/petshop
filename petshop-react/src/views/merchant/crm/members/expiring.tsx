@@ -21,7 +21,7 @@ const ExpiringMembers = () => {
     setLoading(true)
     try {
       const res = await getMembers({ pageSize: 50 })
-      const expiringMembers = (res.data.data || []).filter(m => {
+      const expiringMembers = (res || []).filter(m => {
         if (!m.lastOrderTime) return true
         const lastOrder = dayjs(m.lastOrderTime)
         const daysSinceLastOrder = dayjs().diff(lastOrder, 'day')

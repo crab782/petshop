@@ -45,8 +45,8 @@ const UserCart: React.FC = () => {
     try {
       setLoading(true)
       const response = await getCart()
-      if (response.code === 200) {
-        setCartItems(response.data || [])
+      if (response) {
+        setCartItems(response || [])
       }
     } catch (error) {
       console.error('Failed to load cart:', error)
@@ -60,10 +60,8 @@ const UserCart: React.FC = () => {
     if (quantity < 1) return
     setUpdating(cartId)
     try {
-      const response = await updateCartItem(cartId, quantity)
-      if (response.code === 200) {
-        loadCart()
-      }
+      await updateCartItem(cartId, quantity)
+      loadCart()
     } catch (error) {
       console.error('Failed to update quantity:', error)
       message.error('更新数量失败')
@@ -81,11 +79,9 @@ const UserCart: React.FC = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          const response = await removeFromCart(id)
-          if (response.code === 200) {
-            message.success('删除成功')
-            loadCart()
-          }
+          await removeFromCart(id)
+          message.success('删除成功')
+          loadCart()
         } catch (error) {
           console.error('Failed to remove item:', error)
           message.error('删除失败')
@@ -104,12 +100,10 @@ const UserCart: React.FC = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          const response = await batchRemoveFromCart(selectedRowKeys as number[])
-          if (response.code === 200) {
-            message.success('删除成功')
-            setSelectedRowKeys([])
-            loadCart()
-          }
+          await batchRemoveFromCart(selectedRowKeys as number[])
+          message.success('删除成功')
+          setSelectedRowKeys([])
+          loadCart()
         } catch (error) {
           console.error('Failed to batch remove:', error)
           message.error('删除失败')

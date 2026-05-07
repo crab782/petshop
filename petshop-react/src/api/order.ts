@@ -1,5 +1,7 @@
 import { api } from './index'
-import type { OrderDetail, ProductOrder } from './user'
+import type { ProductOrder, OrderDetail } from './user'
+
+export type { OrderDetail } from './user'
 
 export interface OrderQuery {
   status?: string
@@ -84,8 +86,23 @@ export const previewOrder = (items: { productId: number; quantity: number }[]) =
   return api.post<OrderPreview>('/api/user/orders/preview', { items })
 }
 
-export const createOrder = (data: { productId: number; addressId: number; quantity: number }) => {
-  return api.post('/api/user/orders', data)
+export interface CreateOrderItem {
+  productId: number
+  quantity: number
+  price?: number
+}
+
+export interface CreateOrderRequest {
+  productId?: number
+  addressId: number
+  quantity?: number
+  paymentMethod?: string
+  remark?: string
+  items?: CreateOrderItem[]
+}
+
+export const createOrder = (data: CreateOrderRequest) => {
+  return api.post<{ orderId?: number; id?: number }>('/api/user/orders', data)
 }
 
 export interface MerchantOrderQuery {
