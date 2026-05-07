@@ -728,6 +728,26 @@ const router = createRouter({
             },
           ],
         },
+        {
+          path: 'exit',
+          name: 'merchant-exit',
+          redirect: '/merchant/exit/status',
+          meta: { title: '退出管理' },
+          children: [
+            {
+              path: 'apply',
+              name: 'merchant-exit-apply',
+              component: () => import('../views/merchant/exit/apply.vue'),
+              meta: { title: '申请退出' },
+            },
+            {
+              path: 'status',
+              name: 'merchant-exit-status',
+              component: () => import('../views/merchant/exit/status.vue'),
+              meta: { title: '退出进度' },
+            },
+          ],
+        },
       ],
     },
     {
@@ -1066,6 +1086,26 @@ const router = createRouter({
               name: 'data-statistics-warning',
               component: () => import('../views/admin/data-statistics/warning.vue'),
               meta: { title: '数据预警' },
+            },
+          ],
+        },
+        {
+          path: 'exit',
+          name: 'admin-exit',
+          redirect: '/admin/exit/list',
+          meta: { title: '退出管理' },
+          children: [
+            {
+              path: 'list',
+              name: 'admin-exit-list',
+              component: () => import('../views/admin/exit/list.vue'),
+              meta: { title: '退出管理列表' },
+            },
+            {
+              path: 'review',
+              name: 'admin-exit-review',
+              component: () => import('../views/admin/exit/review.vue'),
+              meta: { title: '退出审核' },
             },
           ],
         },
