@@ -5,7 +5,7 @@ package com.petshop.service.impl.erp.inventory;
 import com.petshop.service.erp.inventory.InventoryStatsService;
 
 
-import com.petshop.dto.ApiResponse;
+import com.petshop.dto.response.ApiResponse;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
