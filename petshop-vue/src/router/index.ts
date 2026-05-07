@@ -707,6 +707,27 @@ const router = createRouter({
             },
           ],
         },
+        // 商户分层路由
+        {
+          path: 'tier',
+          name: 'merchant-tier',
+          redirect: '/merchant/tier',
+          meta: { title: '商户分层' },
+          children: [
+            {
+              path: '',
+              name: 'merchant-tier-index',
+              component: () => import('../views/merchant/tier/index.vue'),
+              meta: { title: '分层查看' },
+            },
+            {
+              path: 'benefits',
+              name: 'merchant-tier-benefits',
+              component: () => import('../views/merchant/tier/benefits.vue'),
+              meta: { title: '分层权益' },
+            },
+          ],
+        },
       ],
     },
     {
@@ -1297,6 +1318,12 @@ const router = createRouter({
           name: 'admin-credit-adjust',
           component: () => import('../views/admin/credit/adjust.vue'),
           meta: { title: '信用调整' },
+        },
+        {
+          path: 'tier/statistics',
+          name: 'admin-tier-statistics',
+          component: () => import('../views/admin/tier/statistics.vue'),
+          meta: { title: '分层统计' },
         },
         ...FinanceAdminRoutes,
         ...WorkflowRoutes,
