@@ -87,13 +87,13 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { applyExit, checkExitEligibility } from '@/api/merchant/merchant-exit'
+import { applyExit, checkExitEligibility, type MerchantExitRequest } from '@/api/merchant/merchant-exit'
 
 const router = useRouter()
 const formRef = ref<FormInstance>()
 const loading = ref(false)
 
-const formData = reactive({
+const formData = ref<MerchantExitRequest>({
   merchantId: 1,
   exitType: 'voluntary',
   exitReason: '',
@@ -111,9 +111,9 @@ const eligibilityMessage = ref('')
 const checkEligibility = async () => {
   try {
     const res = await checkExitEligibility(formData.merchantId)
-    eligibilityCheck.value = res.data.data
-    if (!res.data.data.eligible) {
-      eligibilityMessage.value = res.data.data.message
+    eligibilityCheck.value = res
+    if (!res.eligible) {
+      eligibilityMessage.value = res.message
     } else {
       eligibilityMessage.value = '恭喜！您符合退出条件，可以提交退出申请'
     }
@@ -140,7 +140,7 @@ const handleSubmit = async () => {
       )
 
       loading.value = true
-      await applyExit(formData)
+      await applyExit(formData.value)
       ElMessage.success('退出申请提交成功')
       router.push('/merchant/exit/status')
     } catch (error: any) {

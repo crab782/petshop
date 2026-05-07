@@ -237,8 +237,8 @@ const loadExitList = async () => {
       ...queryParams
     }
     const res = await getExitList(params as any)
-    exitList.value = res.data.data.records || []
-    pagination.total = res.data.data.total || 0
+    exitList.value = res.records || []
+    pagination.total = res.total || 0
   } catch (error) {
     ElMessage.error('加载退出列表失败')
   } finally {
@@ -263,7 +263,7 @@ const handleReset = () => {
   loadExitList()
 }
 
-const handleDateChange = (val: string[]) => {
+const handleDateChange = (val: string[] | null) => {
   if (val && val.length === 2) {
     queryParams.startDate = val[0]
     queryParams.endDate = val[1]

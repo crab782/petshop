@@ -125,7 +125,7 @@ const loadExitInfo = async () => {
   try {
     const exitId = 1
     const res = await getExitById(exitId)
-    exitInfo.value = res.data.data
+    exitInfo.value = res
   } catch (error) {
     ElMessage.error('加载退出信息失败')
   } finally {
