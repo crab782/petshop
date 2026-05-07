@@ -686,6 +686,27 @@ const router = createRouter({
             },
           ],
         },
+        // 商户信用路由
+        {
+          path: 'credit',
+          name: 'merchant-credit',
+          redirect: '/merchant/credit',
+          meta: { title: '商户信用' },
+          children: [
+            {
+              path: '',
+              name: 'merchant-credit-index',
+              component: () => import('../views/merchant/credit/index.vue'),
+              meta: { title: '信用查看' },
+            },
+            {
+              path: 'detail/:id',
+              name: 'merchant-credit-detail',
+              component: () => import('../views/merchant/credit/detail.vue'),
+              meta: { title: '信用详情' },
+            },
+          ],
+        },
       ],
     },
     {
@@ -1263,6 +1284,19 @@ const router = createRouter({
           name: 'dataExport',
           component: () => import('../views/admin/data-export/index.vue'),
           meta: { title: '数据导出', icon: 'Download', permission: 'admin:operations:data-export' },
+        },
+        // 信用管理路由
+        {
+          path: 'credit/statistics',
+          name: 'admin-credit-statistics',
+          component: () => import('../views/admin/credit/statistics.vue'),
+          meta: { title: '信用统计' },
+        },
+        {
+          path: 'credit/adjust/:id',
+          name: 'admin-credit-adjust',
+          component: () => import('../views/admin/credit/adjust.vue'),
+          meta: { title: '信用调整' },
         },
         ...FinanceAdminRoutes,
         ...WorkflowRoutes,
