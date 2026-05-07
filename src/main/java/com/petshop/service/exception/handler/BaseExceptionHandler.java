@@ -1,7 +1,7 @@
 package com.petshop.service.exception.handler;
 
 import com.petshop.constants.ExceptionConstants;
-import com.petshop.dto.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.entity.exception.ExceptionLevel;
 import com.petshop.entity.exception.ExceptionRecord;
 import com.petshop.entity.exception.ExceptionType;
