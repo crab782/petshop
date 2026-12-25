@@ -263,7 +263,7 @@ public class Supplier implements Serializable {
     /**
      * 营业执照附件
      */
-    @TableField("business_license附件")
+    @TableField("business_license_attachment")
     private String businessLicenseAttachment;
 
     /**

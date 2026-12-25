@@ -41,4 +41,5 @@ spring:
             enabled: true
 
   flyway:
+    # 当前迁移脚本为 MySQL 语法，PostgreSQL 环境暂不自动执行
     enabled: false

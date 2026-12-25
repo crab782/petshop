@@ -26,11 +26,15 @@
 
 ```
 src/main/resources/db/migration/
-├── V1__Initial_schema.sql
-├── V2__Add_user_table.sql
-├── V3__Add_product_table.sql
-└── ...
+├── V1__init_core_schema.sql                  # 28 张核心业务表
+├── V2__init_core_data.sql                    # 核心表初始化数据
+├── V3__create_entity_tables.sql              # 实体类对应的业务表（557 张）
+├── V4__add_core_entity_columns.sql           # 为核心表补充实体字段
+├── V5__create_legacy_supplementary_tables.sql # 旧迁移中的补充业务表
+└── V6__create_activiti_tables.sql            # Activiti 工作流引擎表
 ```
+
+旧版迁移脚本已归档到 `src/main/resources/db/migration-legacy/`，不再由 Flyway 执行，仅作历史参考。
 
 ## 创建数据库
 
