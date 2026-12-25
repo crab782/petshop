@@ -5,7 +5,6 @@ import ERPRoutes from './modules/erp'
 import PMSRoutes from './modules/pms'
 import HISRoutes from './modules/his'
 import AdminOARoutes from './modules/admin-oa'
-import AdminCRMRoutes from './modules/admin-crm'
 import BIRoutes from './modules/bi'
 import RiskRoutes from './modules/risk'
 import ComplianceRoutes from './modules/compliance'
@@ -624,8 +623,6 @@ const router = createRouter({
         ...HISRoutes.children,
         // ERP 系统路由
         ...ERPRoutes.children,
-        // CRM 系统路由
-        ...CRMRoutes.children,
         {
           path: 'medical-record',
           name: 'merchant-medical-record',
@@ -650,9 +647,8 @@ const router = createRouter({
           component: () => import('../views/merchant/auction-manage/index.vue'),
           meta: { title: '拍卖管理' },
         },
-        ...CRMRoutes.children,
-        ...OARoutes.children,
-        ...PMSRoutes.children,
+        ...OARoutes,
+        ...PMSRoutes,
         // 商户贷款路由
         {
           path: 'finance/merchant-loan',
@@ -997,8 +993,6 @@ const router = createRouter({
           meta: { title: 'CRM 管理' },
           children: CRMRoutes[0].children,
         },
-        // PMS 系统路由
-        ...PMSRoutes.children,
         // 风控系统路由
         ...RiskRoutes.children,
         {
@@ -1026,9 +1020,7 @@ const router = createRouter({
           meta: { title: '交付方式配置' },
         },
         // 平台端 OA 系统路由
-        ...AdminOARoutes.children,
-        // CRM 用户管理路由
-        ...AdminCRMRoutes.children,
+        ...AdminOARoutes,
         // BI 商业智能路由
         BIRoutes,
         // 平台信息管理
@@ -1367,7 +1359,7 @@ const router = createRouter({
         },
         ...FinanceAdminRoutes,
         ...WorkflowRoutes,
-        ...OpenApiRoutes.children,
+        OpenApiRoutes,
       ],
     },
     {

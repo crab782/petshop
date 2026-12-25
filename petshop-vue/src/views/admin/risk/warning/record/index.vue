@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Bell, Clock, CircleCheck, TrendCharts, Check, Download, X, AlertTriangle } from 'lucide-vue-next'
+import { Bell, Clock, CircleCheck, TrendingUp, Check, Download, X, AlertTriangle } from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 import {
@@ -41,6 +41,12 @@ const queryForm = reactive({
 })
 
 const dateRange = ref<[string, string]>()
+
+const setDateRange = (index: 0 | 1, value: string) => {
+  const range: [string, string] = dateRange.value ? [...dateRange.value] : ['', '']
+  range[index] = value
+  dateRange.value = range
+}
 
 const pagination = reactive({
   page: 1,
@@ -545,7 +551,7 @@ onMounted(() => {
         <CardContent class="p-4">
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-lg bg-gray-500/20 flex items-center justify-center">
-              <TrendCharts class="w-6 h-6 text-gray-500" />
+              <TrendingUp class="w-6 h-6 text-gray-500" />
             </div>
             <div>
               <div class="text-2xl font-bold">{{ stats.resolveRate.toFixed(2) }}%</div>
@@ -619,15 +625,17 @@ onMounted(() => {
             <label class="text-sm font-medium">触发时间</label>
             <div class="flex items-center gap-2">
               <Input
-                v-model="dateRange?.[0]"
+                :model-value="dateRange?.[0] ?? ''"
                 type="date"
                 class="w-36"
+                @update:model-value="(v) => setDateRange(0, v)"
               />
               <span class="text-muted-foreground">至</span>
               <Input
-                v-model="dateRange?.[1]"
+                :model-value="dateRange?.[1] ?? ''"
                 type="date"
                 class="w-36"
+                @update:model-value="(v) => setDateRange(1, v)"
               />
             </div>
           </div>

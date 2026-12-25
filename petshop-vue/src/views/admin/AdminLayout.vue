@@ -260,16 +260,16 @@ const menuItems: MenuItem[] = [
     icon: Shield,
     label: '风控管理',
     children: [
-      { key: '/risk/dashboard', icon: LayoutDashboard, label: '风控首页' },
+      { key: '/admin/risk/dashboard', icon: LayoutDashboard, label: '风控首页' },
       {
         key: 'risk-transaction',
         icon: Wallet,
         label: '交易风控',
         children: [
-          { key: '/risk/transaction/false-trade', icon: AlertTriangle, label: '虚假交易检测' },
-          { key: '/risk/transaction/malicious-order', icon: AlertTriangle, label: '恶意下单识别' },
-          { key: '/risk/transaction/brush-order', icon: AlertTriangle, label: '刷单检测' },
-          { key: '/risk/transaction/abnormal-warning', icon: Bell, label: '交易异常预警' }
+          { key: '/admin/risk/transaction/false-trade', icon: AlertTriangle, label: '虚假交易检测' },
+          { key: '/admin/risk/transaction/malicious-order', icon: AlertTriangle, label: '恶意下单识别' },
+          { key: '/admin/risk/transaction/brush-order', icon: AlertTriangle, label: '刷单检测' },
+          { key: '/admin/risk/transaction/abnormal-warning', icon: Bell, label: '交易异常预警' }
         ]
       },
       {
@@ -277,9 +277,9 @@ const menuItems: MenuItem[] = [
         icon: FileText,
         label: '内容风控',
         children: [
-          { key: '/risk/content/user-content', icon: Notebook, label: '用户内容审核' },
-          { key: '/risk/content/shop-content', icon: Store, label: '店铺宣传审核' },
-          { key: '/risk/content/product-content', icon: Package, label: '商品描述审核' }
+          { key: '/admin/risk/content/user-content', icon: Notebook, label: '用户内容审核' },
+          { key: '/admin/risk/content/shop-content', icon: Store, label: '店铺宣传审核' },
+          { key: '/admin/risk/content/product-content', icon: Package, label: '商品描述审核' }
         ]
       },
       {
@@ -287,9 +287,9 @@ const menuItems: MenuItem[] = [
         icon: Files,
         label: '资质风控',
         children: [
-          { key: '/risk/qualification/shop', icon: Store, label: '店铺资质审核' },
-          { key: '/risk/qualification/expiry-reminder', icon: Clock, label: '资质到期提醒' },
-          { key: '/risk/qualification/fake-detection', icon: AlertTriangle, label: '虚假资质检测' }
+          { key: '/admin/risk/qualification/shop', icon: Store, label: '店铺资质审核' },
+          { key: '/admin/risk/qualification/expiry-reminder', icon: Clock, label: '资质到期提醒' },
+          { key: '/admin/risk/qualification/fake-detection', icon: AlertTriangle, label: '虚假资质检测' }
         ]
       },
       {
@@ -297,9 +297,9 @@ const menuItems: MenuItem[] = [
         icon: TrendingUp,
         label: '数据风控',
         children: [
-          { key: '/risk/data/access-monitor', icon: Monitor, label: '数据访问监控' },
-          { key: '/risk/data/anomaly-detection', icon: AlertTriangle, label: '数据异常检测' },
-          { key: '/risk/data/compliance', icon: CheckCircle, label: '数据合规管控' }
+          { key: '/admin/risk/data/access-monitor', icon: Monitor, label: '数据访问监控' },
+          { key: '/admin/risk/data/anomaly-detection', icon: AlertTriangle, label: '数据异常检测' },
+          { key: '/admin/risk/data/compliance', icon: CheckCircle, label: '数据合规管控' }
         ]
       },
       {
@@ -307,10 +307,10 @@ const menuItems: MenuItem[] = [
         icon: Lock,
         label: '安全风控',
         children: [
-          { key: '/risk/security/account-security', icon: User, label: '账号安全监控' },
-          { key: '/risk/security/payment-security', icon: Key, label: '支付安全监控' },
-          { key: '/risk/security/system-security', icon: Settings, label: '系统安全监控' },
-          { key: '/risk/security/attack-detection', icon: AlertTriangle, label: '攻击检测拦截' }
+          { key: '/admin/risk/security/account-security', icon: User, label: '账号安全监控' },
+          { key: '/admin/risk/security/payment-security', icon: Key, label: '支付安全监控' },
+          { key: '/admin/risk/security/system-security', icon: Settings, label: '系统安全监控' },
+          { key: '/admin/risk/security/attack-detection', icon: AlertTriangle, label: '攻击检测拦截' }
         ]
       },
       {
@@ -318,8 +318,8 @@ const menuItems: MenuItem[] = [
         icon: Settings,
         label: '规则管理',
         children: [
-          { key: '/risk/rule/rule-config', icon: FileText, label: '风控规则管理' },
-          { key: '/risk/rule/risk-model', icon: LayoutDashboard, label: '风控模型管理' }
+          { key: '/admin/risk/rule/rule-config', icon: FileText, label: '风控规则管理' },
+          { key: '/admin/risk/rule/risk-model', icon: LayoutDashboard, label: '风控模型管理' }
         ]
       },
       {
@@ -327,8 +327,8 @@ const menuItems: MenuItem[] = [
         icon: Bell,
         label: '预警管理',
         children: [
-          { key: '/risk/warning/config', icon: Settings, label: '预警配置管理' },
-          { key: '/risk/warning/record', icon: FileText, label: '预警记录管理' }
+          { key: '/admin/risk/warning/config', icon: Settings, label: '预警配置管理' },
+          { key: '/admin/risk/warning/record', icon: FileText, label: '预警记录管理' }
         ]
       }
     ]

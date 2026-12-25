@@ -1,13 +1,13 @@
 ﻿﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Bell, Plus, Edit, Trash2, Check, Close, Search, RefreshCw } from 'lucide-vue-next'
+import { Bell, Plus, Edit, Trash2, Check, X, Search, RefreshCw } from 'lucide-vue-next'
 import {
   getWarningConfigList,
   createWarningConfig,
   updateWarningConfig,
   deleteWarningConfig,
-  toggleWarningConfigStatus,
+  toggleWarningConfig,
   type WarningConfig
 } from '@/api/risk/warning-management'
 import Button from '@/components/ui/button/Button.vue'
@@ -261,7 +261,7 @@ const handleDelete = async (row: WarningConfig) => {
 const handleToggleStatus = async (row: WarningConfig) => {
   try {
     const newStatus = row.status === 'active' ? 'inactive' : 'active'
-    await toggleWarningConfigStatus(row.id, newStatus)
+    await toggleWarningConfig(row.id, newStatus)
     toast.success('状态更新成功')
     fetchData()
   } catch (error) {
