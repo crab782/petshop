@@ -6,9 +6,9 @@ import type { RouteRecordRaw } from 'vue-router'
 
 const complianceRoutes: RouteRecordRaw[] = [
   {
-    path: '/compliance',
+    path: '/admin/compliance',
     name: 'Compliance',
-    redirect: '/compliance/pet-identity',
+    redirect: '/admin/compliance/pet-identity',
     meta: {
       title: '合规管理',
       icon: 'Document'
@@ -30,7 +30,7 @@ const complianceRoutes: RouteRecordRaw[] = [
         meta: {
           title: '录入/编辑宠物身份',
           hidden: true,
-          activeMenu: '/compliance/pet-identity'
+          activeMenu: '/admin/compliance/pet-identity'
         }
       },
       {
@@ -40,7 +40,7 @@ const complianceRoutes: RouteRecordRaw[] = [
         meta: {
           title: '宠物身份详情',
           hidden: true,
-          activeMenu: '/compliance/pet-identity'
+          activeMenu: '/admin/compliance/pet-identity'
         }
       },
       {
@@ -50,7 +50,7 @@ const complianceRoutes: RouteRecordRaw[] = [
         meta: {
           title: '芯片信息录入',
           hidden: true,
-          activeMenu: '/compliance/pet-identity'
+          activeMenu: '/admin/compliance/pet-identity'
         }
       },
       {
@@ -60,7 +60,7 @@ const complianceRoutes: RouteRecordRaw[] = [
         meta: {
           title: '电子档案',
           hidden: true,
-          activeMenu: '/compliance/pet-identity'
+          activeMenu: '/admin/compliance/pet-identity'
         }
       }
     ]

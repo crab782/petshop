@@ -15,6 +15,8 @@ import InsuranceUserRoutes from './modules/insurance-user'
 import WorkflowRoutes from './modules/workflow'
 import OpenApiRoutes from './modules/open-api'
 import DeveloperRoutes from './modules/developer'
+import AdminERPRoutes from './modules/admin-erp'
+import AdminPMSRoutes from './modules/admin-pms'
 
 const DEFAULT_TITLE = '宠物服务平台'
 
@@ -649,6 +651,7 @@ const router = createRouter({
         },
         ...OARoutes,
         ...PMSRoutes,
+        CRMRoutes[1],
         // 商户贷款路由
         {
           path: 'finance/merchant-loan',
@@ -1023,6 +1026,9 @@ const router = createRouter({
         ...AdminOARoutes,
         // BI 商业智能路由
         BIRoutes,
+        // 平台端 ERP 与 PMS 路由
+        AdminERPRoutes,
+        AdminPMSRoutes,
         // 平台信息管理
         {
           path: 'platform/info',

@@ -161,3 +161,7 @@ export function exportCommissionSettlementData(params: CommissionSettlementListP
     responseType: 'blob'
   })
 }
+
+export function settleCommission(data: any) {
+  return confirmCommissionSettlement(data?.id)
+}

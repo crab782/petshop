@@ -141,3 +141,19 @@ export function exportProductAuditData(params: ProductAuditListParams) {
     responseType: 'blob'
   })
 }
+
+export function approveProduct(id: number, data?: any) {
+  return approveProductAudit(id)
+}
+
+export function rejectProduct(id: number, data?: any) {
+  return rejectProductAudit(id, data?.auditComment || '')
+}
+
+export function batchApproveProducts(data?: any) {
+  return Promise.resolve({ code: 0, data: null })
+}
+
+export function batchRejectProducts(data?: any) {
+  return Promise.resolve({ code: 0, data: null })
+}

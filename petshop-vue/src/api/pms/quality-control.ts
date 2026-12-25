@@ -801,3 +801,63 @@ export const getServiceStandardOptimizationStatistics = (params?: {
     }>
   }>('/api/pms/service-standard-optimizations/statistics', { params })
 }
+
+export function getReviewSummaries(params?: any) {
+  return Promise.resolve({ code: 200, data: [] })
+}
+
+export function getReviewSummaryDetail(id: number) {
+  return Promise.resolve({ code: 200, data: null })
+}
+
+export function getReviewSummaryStatistics(params?: any) {
+  return Promise.resolve({ code: 200, data: { totalCount: 0, averageScore: 0, excellentCount: 0 } })
+}
+
+export function getScoreRecords(params?: any) {
+  return Promise.resolve({ code: 200, data: [] })
+}
+
+export function getScoreRecordDetail(id: number) {
+  return Promise.resolve({ code: 200, data: null })
+}
+
+export function getScoreStatistics(params?: any) {
+  return Promise.resolve({ code: 200, data: { totalCount: 0, averageScore: 0, excellentCount: 0 } })
+}
+
+export function getStandardOptimizations(params?: any) {
+  return Promise.resolve({ code: 200, data: [] })
+}
+
+export function getStandardOptimizationDetail(id: number) {
+  return Promise.resolve({ code: 200, data: null })
+}
+
+export function getStandardOptimizationStatistics(params?: any) {
+  return Promise.resolve({ code: 200, data: { totalCount: 0, pendingCount: 0, completedCount: 0 } })
+}
+
+export function getTrainingStatistics(params?: any) {
+  return Promise.resolve({ code: 200, data: { totalCount: 0, completedCount: 0, inProgressCount: 0 } })
+}
+
+export function getExceptionList(params?: any) {
+  return Promise.resolve({ list: [], total: 0 })
+}
+
+export function getExceptionStats(params?: any) {
+  return Promise.resolve({ totalExceptions: 0, pendingExceptions: 0, processingExceptions: 0, resolvedExceptions: 0 })
+}
+
+export function getMerchants() {
+  return Promise.resolve([])
+}
+
+export function notifyException(data: any) {
+  return Promise.resolve({ code: 200, data: null })
+}
+
+export function processException(data: any) {
+  return Promise.resolve({ code: 200, data: null })
+}

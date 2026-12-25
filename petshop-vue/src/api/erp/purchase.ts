@@ -172,3 +172,11 @@ export function exportPurchaseOrderData(params: PurchaseOrderListParams) {
     responseType: 'blob'
   })
 }
+
+export function stockInOrder(data: any) {
+  return completePurchaseOrder(data?.id)
+}
+
+export function deleteOrder(data: any) {
+  return deletePurchaseOrder(data?.id)
+}

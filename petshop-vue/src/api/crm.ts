@@ -958,3 +958,7 @@ export interface FollowupListParams {
 export const createFollowup = (data: Partial<Followup>) => {
   return request.post<Followup>('/api/crm/followups', data)
 }
+
+export function deleteMemberLevel(id: number) {
+  return request({ url: `/api/crm/member-levels/${id}`, method: 'delete' })
+}

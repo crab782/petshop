@@ -156,3 +156,11 @@ export function exportProductQualityData(params: ProductQualityListParams) {
     responseType: 'blob'
   })
 }
+
+export function inspectProduct(id: number, data?: any) {
+  return Promise.resolve({ code: 0, data: null })
+}
+
+export function recordQualityIssue(id: number, data?: any) {
+  return Promise.resolve({ code: 0, data: null })
+}

@@ -107,9 +107,9 @@ const menuItems = [
         children: [
           { key: '/merchant/pms/service-records', label: '服务记录列表' },
           { key: '/merchant/pms/service-records/detail', label: '服务记录详情' },
-          { key: '/merchant/pms/service-feedback', label: '服务反馈' },
-          { key: '/merchant/pms/service-quality', label: '质量监控' },
-          { key: '/merchant/pms/service-exceptions', label: '服务异常' }
+          { key: '/merchant/pms/service-records/feedback', label: '服务反馈' },
+          { key: '/merchant/pms/service-records/quality', label: '质量监控' },
+          { key: '/merchant/pms/service-records/exceptions', label: '服务异常' }
         ]
       },
       { 
@@ -137,15 +137,15 @@ const menuItems = [
         label: '库存管理',
         icon: Goods,
         children: [
-          { key: '/merchant/erp/inventory/overview', label: '库存概览', icon: DataBoard },
-          { key: '/merchant/erp/inventory/products', label: '商品库存', icon: Goods },
+          { key: '/merchant/erp/inventory', label: '库存概览', icon: DataBoard },
+          { key: '/merchant/erp/inventory/product-list', label: '商品库存', icon: Goods },
           { key: '/merchant/erp/inventory/check', label: '库存盘点', icon: DocumentChecked },
           { key: '/merchant/erp/inventory/warning', label: '库存预警', icon: Warning },
           { key: '/merchant/erp/inventory/transfer', label: '库存调拨', icon: Switch },
-          { key: '/merchant/erp/inventory/inbound', label: '入库记录', icon: Download },
-          { key: '/merchant/erp/inventory/outbound', label: '出库记录', icon: Upload },
+          { key: '/merchant/erp/inventory/in-record', label: '入库记录', icon: Download },
+          { key: '/merchant/erp/inventory/out-record', label: '出库记录', icon: Upload },
           { key: '/merchant/erp/inventory/ledger', label: '库存台账', icon: Notebook },
-          { key: '/merchant/erp/inventory/reports', label: '库存报表', icon: TrendCharts }
+          { key: '/merchant/erp/inventory/report', label: '库存报表', icon: TrendCharts }
         ]
       },
       { 
@@ -153,12 +153,12 @@ const menuItems = [
         label: '采购管理',
         icon: Document,
         children: [
-          { key: '/merchant/erp/purchase/overview', label: '采购概览', icon: DataBoard },
-          { key: '/merchant/erp/purchase/suppliers', label: '供应商管理', icon: User },
-          { key: '/merchant/erp/purchase/orders', label: '采购订单', icon: Document },
+          { key: '/merchant/erp/purchase', label: '采购概览', icon: DataBoard },
+          { key: '/merchant/erp/purchase/supplier-list', label: '供应商管理', icon: User },
+          { key: '/merchant/erp/purchase/order-list', label: '采购订单', icon: Document },
           { key: '/merchant/erp/purchase/plan', label: '采购计划', icon: Calendar },
           { key: '/merchant/erp/purchase/check', label: '采购验收', icon: DocumentChecked },
-          { key: '/merchant/erp/purchase/reports', label: '采购报表', icon: TrendCharts }
+          { key: '/merchant/erp/purchase/report', label: '采购报表', icon: TrendCharts }
         ]
       },
       { 
@@ -166,13 +166,13 @@ const menuItems = [
         label: '销售管理',
         icon: DataAnalysis,
         children: [
-          { key: '/merchant/erp/sales/overview', label: '销售概览', icon: DataBoard },
+          { key: '/merchant/erp/sales', label: '销售概览', icon: DataBoard },
           { key: '/merchant/erp/sales/statistics', label: '销售统计', icon: DataAnalysis },
           { key: '/merchant/erp/sales/analysis', label: '销售分析', icon: TrendCharts },
-          { key: '/merchant/erp/sales/avg-price', label: '客单价分析', icon: Money },
+          { key: '/merchant/erp/sales/average-order', label: '客单价分析', icon: Money },
           { key: '/merchant/erp/sales/ranking', label: '销量排行', icon: Rank },
-          { key: '/merchant/erp/sales/promotion', label: '销售优惠', icon: Ticket },
-          { key: '/merchant/erp/sales/exceptions', label: '销售异常', icon: CircleClose }
+          { key: '/merchant/erp/sales/discount', label: '销售优惠', icon: Ticket },
+          { key: '/merchant/erp/sales/exception', label: '销售异常', icon: CircleClose }
         ]
       },
       { 
@@ -180,12 +180,12 @@ const menuItems = [
         label: '仓储管理',
         icon: OfficeBuilding,
         children: [
-          { key: '/merchant/erp/warehouse/overview', label: '仓储概览', icon: DataBoard },
-          { key: '/merchant/erp/warehouse/management', label: '仓库管理', icon: OfficeBuilding },
-          { key: '/merchant/erp/warehouse/shelves', label: '货架管理', icon: GridIcon },
+          { key: '/merchant/erp/warehouse', label: '仓储概览', icon: DataBoard },
+          { key: '/merchant/erp/warehouse/warehouse-list', label: '仓库管理', icon: OfficeBuilding },
+          { key: '/merchant/erp/warehouse/shelf-list', label: '货架管理', icon: GridIcon },
           { key: '/merchant/erp/warehouse/location', label: '库存定位', icon: Location },
           { key: '/merchant/erp/warehouse/staff', label: '仓储人员', icon: User },
-          { key: '/merchant/erp/warehouse/monitor', label: '冷链监控', icon: ColdDrink }
+          { key: '/merchant/erp/warehouse/cold-chain', label: '冷链监控', icon: ColdDrink }
         ]
       },
       { 
@@ -193,7 +193,7 @@ const menuItems = [
         label: '财务管理',
         icon: Wallet,
         children: [
-          { key: '/merchant/erp/finance/overview', label: '财务概览', icon: DataBoard },
+          { key: '/merchant/erp/finance', label: '财务概览', icon: DataBoard },
           { key: '/merchant/erp/finance/reconciliation', label: '营收对账', icon: DocumentCopy },
           { key: '/merchant/erp/finance/cost', label: '成本核算', icon: Coin },
           { key: '/merchant/erp/finance/profit', label: '利润分析', icon: TrendCharts },

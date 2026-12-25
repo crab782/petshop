@@ -140,3 +140,7 @@ export function getLogisticsStats() {
     method: 'get'
   })
 }
+
+export function updateLogisticsProvider(data: any) {
+  return updateProvider(data?.id, data)
+}

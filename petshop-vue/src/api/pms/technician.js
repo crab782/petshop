@@ -147,3 +147,11 @@ export function createCommission(data) {
     data
   })
 }
+
+export function createTechnicianLeave(data) {
+  return request({ url: '/merchant/pms/technician-leaves', method: 'post', data })
+}
+
+export function getTechnicianLeaveRecords() {
+  return request({ url: '/merchant/pms/technician-leaves', method: 'get' })
+}

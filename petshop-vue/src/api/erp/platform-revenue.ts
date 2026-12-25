@@ -167,3 +167,14 @@ export function exportPlatformRevenueData(params: PlatformRevenueListParams) {
     responseType: 'blob'
   })
 }
+
+export function getRevenueStatistics(params?: any) {
+  return getPlatformRevenueList(params).then((data: any) => ({
+    code: 0,
+    data: {
+      records: data?.records ?? data?.list ?? [],
+      total: data?.total ?? 0,
+      statistics: data?.statistics ?? {}
+    }
+  }))
+}

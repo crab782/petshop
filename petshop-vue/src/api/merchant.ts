@@ -2758,3 +2758,25 @@ export const updateServiceCategory = (id: number, data: Partial<ServiceCategory>
 export const deleteServiceCategory = (id: number) => {
   return request.delete(`/api/merchant/service-categories/${id}`)
 }
+
+export function getMarketingPromotionList(params?: any) {
+  return request({ url: '/api/merchant/crm/marketing/promotions', method: 'get', params })
+    .then((data: any) => ({ data: { records: data?.records ?? data?.list ?? [], total: data?.total ?? 0 } }))
+}
+
+export function getPromotionStats() {
+  return request({ url: '/api/merchant/crm/marketing/promotions/stats', method: 'get' })
+    .then((data: any) => ({ totalPromotions: data?.totalPromotions ?? 0, activePromotions: data?.activePromotions ?? 0, totalUsed: data?.totalUsed ?? 0, totalRevenue: data?.totalRevenue ?? 0 }))
+}
+
+export function createMarketingPromotion(data: any) {
+  return request({ url: '/api/merchant/crm/marketing/promotions', method: 'post', data })
+}
+
+export function updateMarketingPromotion(id: number, data: any) {
+  return request({ url: `/api/merchant/crm/marketing/promotions/${id}`, method: 'put', data })
+}
+
+export function deleteMarketingPromotion(id: number) {
+  return request({ url: `/api/merchant/crm/marketing/promotions/${id}`, method: 'delete' })
+}
