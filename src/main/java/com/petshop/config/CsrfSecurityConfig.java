@@ -2,10 +2,6 @@ package com.petshop.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.web.cors.CorsConfiguration;
@@ -19,33 +15,9 @@ import java.util.List;
  * CSRF 防护配置
  */
 @Configuration
-@EnableWebSecurity
 public class CsrfSecurityConfig {
 
-    /**
-     * CSRF 防护配置
-     * 注意：由于系统使用 JWT 进行认证，CSRF 防护主要针对 Session 攻击
-     */
-    @Bean
-    public SecurityFilterChain csrfFilterChain(HttpSecurity http) throws Exception {
-        http
-            // 禁用 CSRF（因为使用 JWT，不依赖 Session）
-            .csrf(csrf -> csrf.disable())
-            // 配置 CORS
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            // 配置会话管理
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            // 配置授权规则
-            .authorizeHttpRequests(auth -> auth
-                // 允许匿名访问的端点
-                .requestMatchers("/api/auth/**", "/api/public/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                // 其他所有请求需要认证
-                .anyRequest().authenticated()
-            );
-        
-        return http.build();
-    }
+    // 安全过滤链统一由 SecurityConfig 提供，避免多个 SecurityFilterChain 冲突
 
     /**
      * CORS 配置

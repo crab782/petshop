@@ -49,9 +49,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String jwt = parseJwt(request);
-        
+
+        // 没有 token 时不直接中断，交由 Spring Security 授权规则判断公开/受保护接口
         if (jwt == null) {
-            sendUnauthorizedResponse(response, "No JWT token provided");
+            filterChain.doFilter(request, response);
             return;
         }
 
@@ -65,13 +66,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                filterChain.doFilter(request, response);
-            } else {
-                sendUnauthorizedResponse(response, "Invalid JWT token");
             }
+            filterChain.doFilter(request, response);
         } catch (Exception e) {
             logger.error("Cannot set user authentication: " + e.getMessage(), e);
-            sendUnauthorizedResponse(response, "JWT authentication failed: " + e.getMessage());
+            SecurityContextHolder.clearContext();
+            filterChain.doFilter(request, response);
         }
     }
 

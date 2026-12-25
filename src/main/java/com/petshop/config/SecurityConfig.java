@@ -5,6 +5,7 @@ import com.petshop.security.MerchantPermissionFilter;
 import com.petshop.security.UserDetailsServiceImpl;
 import com.petshop.security.CustomAuthenticationEntryPoint;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -39,6 +40,9 @@ public class SecurityConfig {
 
     @Autowired
     private MerchantPermissionFilter merchantPermissionFilter;
+
+    @Value("${cors.allowed-origin-patterns:*}")
+    private String allowedOriginPatterns;
 
     @Bean
     public JwtAuthenticationFilter authenticationJwtTokenFilter() {
@@ -108,7 +112,13 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000", "http://localhost:5174", "http://localhost:5175", "http://127.0.0.1:5173", "http://127.0.0.1:3000", "http://127.0.0.1:5174", "http://127.0.0.1:5175"));
+        // 使用 origin patterns 支持 localhost、局域网 IP 及预览域名，可通过环境变量覆盖
+        configuration.setAllowedOriginPatterns(
+            Arrays.stream(allowedOriginPatterns.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList()
+        );
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With", "Accept", "Origin"));
         configuration.setExposedHeaders(List.of("Authorization"));
