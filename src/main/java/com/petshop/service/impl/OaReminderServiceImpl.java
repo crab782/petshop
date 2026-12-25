@@ -1,20 +1,21 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.OaReminder;
-
-
 import com.petshop.service.OaReminderService;
-
-
-import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.entity.OaReminder;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class OaReminderServiceImpl implements OaReminderService {
+public class OaReminderServiceImpl extends ServiceImpl<BaseMapper<OaReminder>, OaReminder> implements OaReminderService {
+
+    public OaReminderServiceImpl() { super(); }
 
     @Override
     public Long createReminder(Long userId, String reminderType, String title, String content, Long relatedId) {
-        return 0;
+        return 0L;
     }
 
     @Override
@@ -46,4 +47,5 @@ public class OaReminderServiceImpl implements OaReminderService {
     public boolean clearReadReminders(Long userId) {
         return false;
     }
+
 }

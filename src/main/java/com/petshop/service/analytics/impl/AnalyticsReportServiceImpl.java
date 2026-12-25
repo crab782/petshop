@@ -1,11 +1,12 @@
 package com.petshop.service.analytics.impl;
 
+import com.petshop.service.analytics.AnalyticsReportService;
+
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.analytics.ReportConfigDTO;
 import com.petshop.dto.analytics.ReportDataDTO;
 import com.petshop.entity.analytics.AnalyticsReportConfig;
 import com.petshop.mapper.analytics.AnalyticsReportConfigMapper;
-import com.petshop.service.analytics.AnalyticsReportService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,7 +19,7 @@ import java.util.Map;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class AnalyticsReportServiceImpl extends ServiceImpl<AnalyticsReportConfigMapper, AnalyticsReportConfig> implements AnalyticsReportService {
+public class AnalyticsReportServiceImpl implements AnalyticsReportService {
 
     @Override
     public List<ReportConfigDTO> getReportConfigs(String reportType, String businessDomain) {

@@ -1,12 +1,13 @@
 package com.petshop.finance.service.impl;
 
+import com.petshop.finance.service.InsurancePolicyService;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.finance.dto.InsurancePolicyDTO;
 import com.petshop.finance.dto.PurchaseInsuranceRequest;
 import com.petshop.finance.entity.InsurancePolicy;
 import com.petshop.finance.mapper.InsurancePolicyMapper;
-import com.petshop.finance.service.InsurancePolicyService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

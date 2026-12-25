@@ -31,19 +31,6 @@ public class ServiceCategoryController {
 
     private final ServiceCategoryService serviceCategoryService;
 
-    @Operation(summary = "获取服务类目树", description = "获取完整的服务类目树形结构")
-    @GetMapping("/tree")
-    @RequirePermission(value = {"category:service:view"})
-    public ResponseEntity<ApiResponse<List<ServiceCategoryDTO>>> getTree() {
-        log.info("获取服务类目树");
-        try {
-            List<ServiceCategoryDTO> tree = serviceCategoryService.getTree();
-            return ResponseEntity.ok(ApiResponse.success(tree));
-        } catch (Exception e) {
-            log.error("获取服务类目树失败", e);
-            return ResponseEntity.ok(ApiResponse.error("获取服务类目树失败：" + e.getMessage()));
-        }
-    }
 
     @Operation(summary = "获取子类目列表", description = "获取指定父类目的子类目列表，支持懒加载")
     @GetMapping("/{id}/children")
@@ -62,54 +49,8 @@ public class ServiceCategoryController {
         }
     }
 
-    @Operation(summary = "创建服务类目", description = "创建新的服务类目")
-    @PostMapping
-    @RequirePermission(value = {"category:service:create"})
-    public ResponseEntity<ApiResponse<ServiceCategoryDTO>> createCategory(
-            @Validated @RequestBody @Parameter(description = "创建服务类目请求") CreateServiceCategoryDTO request
-    ) {
-        log.info("创建服务类目，name: {}, parentId: {}", request.getName(), request.getParentId());
-        try {
-            ServiceCategoryDTO category = serviceCategoryService.createCategory(request);
-            return ResponseEntity.ok(ApiResponse.success("服务类目创建成功", category));
-        } catch (Exception e) {
-            log.error("创建服务类目失败", e);
-            return ResponseEntity.ok(ApiResponse.error("创建服务类目失败：" + e.getMessage()));
-        }
-    }
 
-    @Operation(summary = "更新服务类目", description = "更新指定服务类目信息")
-    @PutMapping("/{id}")
-    @RequirePermission(value = {"category:service:edit"})
-    public ResponseEntity<ApiResponse<ServiceCategoryDTO>> updateCategory(
-            @PathVariable @Parameter(description = "类目 ID") Integer id,
-            @Validated @RequestBody @Parameter(description = "更新服务类目请求") UpdateServiceCategoryDTO request
-    ) {
-        log.info("更新服务类目，id: {}, name: {}", id, request.getName());
-        try {
-            ServiceCategoryDTO category = serviceCategoryService.updateCategory(id, request);
-            return ResponseEntity.ok(ApiResponse.success("服务类目更新成功", category));
-        } catch (Exception e) {
-            log.error("更新服务类目失败，id: {}", id, e);
-            return ResponseEntity.ok(ApiResponse.error("更新服务类目失败：" + e.getMessage()));
-        }
-    }
 
-    @Operation(summary = "删除服务类目", description = "删除指定的服务类目（需校验关联服务和子类目）")
-    @DeleteMapping("/{id}")
-    @RequirePermission(value = {"category:service:delete"})
-    public ResponseEntity<ApiResponse<Boolean>> deleteCategory(
-            @PathVariable @Parameter(description = "类目 ID") Integer id
-    ) {
-        log.info("删除服务类目，id: {}", id);
-        try {
-            serviceCategoryService.deleteCategory(id);
-            return ResponseEntity.ok(ApiResponse.success("服务类目删除成功", true));
-        } catch (Exception e) {
-            log.error("删除服务类目失败，id: {}", id, e);
-            return ResponseEntity.ok(ApiResponse.error("删除服务类目失败：" + e.getMessage()));
-        }
-    }
 
     @Operation(summary = "调整类目排序", description = "调整服务类目的排序顺序")
     @PutMapping("/{id}/sort")

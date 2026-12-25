@@ -19,7 +19,7 @@ public class OperationUserRole implements Serializable {
     @TableId(value = "user_id", type = IdType.INPUT)
     private Integer userId;
 
-    @TableId(value = "role_id", type = IdType.INPUT)
+    @TableField(value = "role_id")
     private Integer roleId;
 
     @TableField(value = "created_at", fill = FieldFill.INSERT)

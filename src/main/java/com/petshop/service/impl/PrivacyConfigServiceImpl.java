@@ -1,17 +1,21 @@
 package com.petshop.service.impl;
 
-
-
-import com.petshop.dto.ConsentDTO;
-import com.petshop.dto.PrivacyConfigDTO;
 import com.petshop.service.PrivacyConfigService;
 
-
-import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.ConsentDTO;
+import com.petshop.dto.PrivacyConfigDTO;
+import com.petshop.entity.PrivacyConfig;
+import com.petshop.entity.PrivacyConsent;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class PrivacyConfigServiceImpl implements PrivacyConfigService {
+public class PrivacyConfigServiceImpl extends ServiceImpl<BaseMapper<PrivacyConfig>, PrivacyConfig> implements PrivacyConfigService {
+
+    public PrivacyConfigServiceImpl() { super(); }
 
     @Override
     public List<PrivacyConfigDTO> getAllConfigs() {
@@ -35,7 +39,7 @@ public class PrivacyConfigServiceImpl implements PrivacyConfigService {
 
     @Override
     public void deleteConfig(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -50,7 +54,7 @@ public class PrivacyConfigServiceImpl implements PrivacyConfigService {
 
     @Override
     public void saveConsent(ConsentDTO dto) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -65,11 +69,12 @@ public class PrivacyConfigServiceImpl implements PrivacyConfigService {
 
     @Override
     public void withdrawConsent(Integer consentId, String reason) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void batchDeleteConfigs(List<Integer> ids) {
-        // TODO: implement
+        // TODO
     }
+
 }

@@ -1,14 +1,10 @@
 package com.petshop.entity.exception;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 
 /**
  * 异常类型枚举
  * 定义系统中所有异常的分类
  */
-@Getter
-@AllArgsConstructor
 public enum ExceptionType {
     
     /**
@@ -89,6 +85,13 @@ public enum ExceptionType {
     /**
      * 类型码
      */
+    ExceptionType(Integer code, String name, String category, String description) {
+        this.code = code;
+        this.name = name;
+        this.category = category;
+        this.description = description;
+    }
+
     private final Integer code;
     
     /**
@@ -126,4 +129,9 @@ public enum ExceptionType {
                 .filter(t -> t.getCategory().equals(category))
                 .toArray(ExceptionType[]::new);
     }
+    public Integer getCode() { return code; }
+    public String getName() { return name; }
+    public String getCategory() { return category; }
+    public String getDescription() { return description; }
+
 }

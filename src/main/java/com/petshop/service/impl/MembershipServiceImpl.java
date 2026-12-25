@@ -1,17 +1,16 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.MembershipLevel;
-import com.petshop.entity.UserMembership;
-import com.petshop.dto.ApiResponse;
-
-import com.petshop.dto.MembershipLevelRequest;
-import com.petshop.dto.PointsUpdateRequest;
 import com.petshop.service.MembershipService;
 
-import org.springframework.stereotype.Service;
+import com.petshop.dto.ApiResponse;
+import com.petshop.dto.MembershipLevelRequest;
+import com.petshop.dto.PointsUpdateRequest;
+import com.petshop.entity.MembershipLevel;
+import com.petshop.entity.UserMembership;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.math.BigDecimal;
+import org.springframework.stereotype.Service;
 
 @Service
 public class MembershipServiceImpl implements MembershipService {
@@ -53,7 +52,7 @@ public class MembershipServiceImpl implements MembershipService {
 
     @Override
     public void deleteLevel(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -68,7 +67,7 @@ public class MembershipServiceImpl implements MembershipService {
 
     @Override
     public BigDecimal getDiscountRate(Integer userId) {
-        return 0;
+        return null;
     }
 
     @Override
@@ -83,21 +82,22 @@ public class MembershipServiceImpl implements MembershipService {
 
     @Override
     public void expireOldMemberships() {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public ApiResponse<MembershipLevel> calculateUserLevel(Long userId) {
-        return null;
+        return ApiResponse.success(null);
     }
 
     @Override
     public ApiResponse<Integer> updatePoints(Long userId, PointsUpdateRequest request) {
-        return null;
+        return ApiResponse.success(null);
     }
 
     @Override
     public ApiResponse<Map<String, Object>> getMembershipBenefits(Integer levelId) {
-        return Map.of();
+        return ApiResponse.success(null);
     }
+
 }

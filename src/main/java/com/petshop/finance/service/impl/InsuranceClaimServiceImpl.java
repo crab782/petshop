@@ -1,5 +1,7 @@
 package com.petshop.finance.service.impl;
 
+import com.petshop.finance.service.InsuranceClaimService;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.petshop.finance.dto.ClaimApplicationRequest;
 import com.petshop.finance.dto.InsuranceClaimDTO;
@@ -9,7 +11,6 @@ import com.petshop.finance.entity.InsuranceClaim;
 import com.petshop.finance.entity.InsurancePolicy;
 import com.petshop.finance.mapper.InsuranceClaimMapper;
 import com.petshop.finance.mapper.InsurancePolicyMapper;
-import com.petshop.finance.service.InsuranceClaimService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;

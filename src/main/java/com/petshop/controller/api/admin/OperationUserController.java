@@ -34,35 +34,6 @@ public class OperationUserController {
         this.operationUserService = operationUserService;
     }
 
-    @Operation(summary = "获取运营人员列表", description = "获取运营人员列表，支持关键字、部门、状态筛选和分页")
-    @GetMapping
-    @RequirePermission(value = {"operation:user:view"})
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getUsers(
-            @RequestParam(required = false) @Parameter(description = "关键字（用户名/姓名/员工编号/邮箱）") String keyword,
-            @RequestParam(required = false) @Parameter(description = "部门") String department,
-            @RequestParam(required = false) @Parameter(description = "状态") String status,
-            @RequestParam(defaultValue = "0") @Parameter(description = "页码") int page,
-            @RequestParam(defaultValue = "10") @Parameter(description = "每页大小") int pageSize) {
-        
-        var userPage = operationUserService.getUsers(keyword, department, status, page, pageSize);
-        
-        List<OperationUserDTO> dtoList = userPage.getRecords().stream().map(user -> {
-            OperationUserDTO dto = new OperationUserDTO();
-            BeanUtils.copyProperties(user, dto);
-            return dto;
-        }).collect(Collectors.toList());
-        
-        Map<String, Object> result = new HashMap<>();
-        result.put("content", dtoList);
-        result.put("totalElements", userPage.getTotal());
-        result.put("totalPages", userPage.getPages());
-        result.put("number", page);
-        result.put("size", pageSize);
-        result.put("hasNext", page < userPage.getPages() - 1);
-        result.put("hasPrevious", page > 0);
-        
-        return ResponseEntity.ok(ApiResponse.success(result));
-    }
 
     @Operation(summary = "获取运营人员详情", description = "根据 ID 获取运营人员详细信息")
     @GetMapping("/{id}")
@@ -80,53 +51,9 @@ public class OperationUserController {
         return ResponseEntity.ok(ApiResponse.success(dto));
     }
 
-    @Operation(summary = "创建运营人员", description = "创建新的运营人员")
-    @PostMapping
-    @RequirePermission(value = {"operation:user:create"})
-    public ResponseEntity<ApiResponse<Integer>> createUser(
-            @Valid @RequestBody @Parameter(description = "运营人员创建请求") OperationUserCreateRequest request) {
-        Integer currentAdminId = getCurrentAdminId();
-        OperationUser user = operationUserService.createUser(request, currentAdminId);
-        return ResponseEntity.ok(ApiResponse.success("运营人员创建成功", user.getId()));
-    }
 
-    @Operation(summary = "更新运营人员", description = "更新运营人员信息")
-    @PutMapping("/{id}")
-    @RequirePermission(value = {"operation:user:edit"})
-    public ResponseEntity<ApiResponse<OperationUserDTO>> updateUser(
-            @PathVariable @Parameter(description = "运营人员 ID") Integer id,
-            @Valid @RequestBody @Parameter(description = "运营人员更新请求") OperationUserUpdateRequest request) {
-        Integer currentAdminId = getCurrentAdminId();
-        OperationUser user = operationUserService.updateUser(id, request, currentAdminId);
-        
-        OperationUserDTO dto = new OperationUserDTO();
-        BeanUtils.copyProperties(user, dto);
-        
-        return ResponseEntity.ok(ApiResponse.success("运营人员更新成功", dto));
-    }
 
-    @Operation(summary = "删除运营人员", description = "删除运营人员")
-    @DeleteMapping("/{id}")
-    @RequirePermission(value = {"operation:user:delete"})
-    public ResponseEntity<ApiResponse<Boolean>> deleteUser(
-            @PathVariable @Parameter(description = "运营人员 ID") Integer id) {
-        operationUserService.deleteUser(id);
-        return ResponseEntity.ok(ApiResponse.success("运营人员删除成功", true));
-    }
 
-    @Operation(summary = "更新运营人员状态", description = "更新运营人员状态（active/inactive/resigned）")
-    @PutMapping("/{id}/status")
-    @RequirePermission(value = {"operation:user:edit"})
-    public ResponseEntity<ApiResponse<OperationUserDTO>> updateUserStatus(
-            @PathVariable @Parameter(description = "运营人员 ID") Integer id,
-            @Valid @RequestBody @Parameter(description = "状态更新请求") OperationUserStatusUpdateRequest request) {
-        OperationUser user = operationUserService.updateUserStatus(id, request.getStatus());
-        
-        OperationUserDTO dto = new OperationUserDTO();
-        BeanUtils.copyProperties(user, dto);
-        
-        return ResponseEntity.ok(ApiResponse.success("运营人员状态更新成功", dto));
-    }
 
     @Operation(summary = "获取当前登录用户信息", description = "获取当前登录的运营人员信息")
     @GetMapping("/me")

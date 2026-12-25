@@ -1,5 +1,7 @@
 package com.petshop.merchant.lifecycle.service.impl;
 
+import com.petshop.merchant.lifecycle.service.MerchantApplicationService;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.entity.Merchant;
@@ -8,7 +10,6 @@ import com.petshop.exception.BusinessException;
 import com.petshop.mapper.MerchantApplicationMapper;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.merchant.lifecycle.dto.MerchantApplicationRequest;
-import com.petshop.merchant.lifecycle.service.MerchantApplicationService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;

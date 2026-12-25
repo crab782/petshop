@@ -1,18 +1,21 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.Hospitalization;
 import com.petshop.service.HospitalizationService;
-
-import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.entity.Hospitalization;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class HospitalizationServiceImpl implements HospitalizationService {
+public class HospitalizationServiceImpl extends ServiceImpl<BaseMapper<Hospitalization>, Hospitalization> implements HospitalizationService {
+
+    public HospitalizationServiceImpl() { super(); }
 
     @Override
     public Hospitalization admitPet(Integer petId, Integer medicalRecordId, String bedNumber, BigDecimal dailyFee, String careNotes) {
@@ -46,17 +49,17 @@ public class HospitalizationServiceImpl implements HospitalizationService {
 
     @Override
     public IPage<Hospitalization> findByPetId(Integer petId, int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public IPage<Hospitalization> findByStatus(String status, int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public IPage<Hospitalization> findAll(int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -71,7 +74,7 @@ public class HospitalizationServiceImpl implements HospitalizationService {
 
     @Override
     public BigDecimal calculateTotalFees(Integer hospitalizationId) {
-        return 0;
+        return null;
     }
 
     @Override
@@ -101,11 +104,12 @@ public class HospitalizationServiceImpl implements HospitalizationService {
 
     @Override
     public void updateCareNotes(Integer hospitalizationId, String careNotes) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public IPage<Hospitalization> searchHospitalizations(String keyword, String status, LocalDate startDate, LocalDate endDate, int page, int size) {
-        return new Page<>();
+        return null;
     }
+
 }

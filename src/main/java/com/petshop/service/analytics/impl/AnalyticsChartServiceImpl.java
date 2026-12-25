@@ -1,5 +1,7 @@
 package com.petshop.service.analytics.impl;
 
+import com.petshop.service.analytics.AnalyticsChartService;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.analytics.ChartDataDTO;
@@ -8,7 +10,6 @@ import com.petshop.entity.analytics.AnalyticsChartConfig;
 import com.petshop.entity.analytics.AnalyticsDashboardConfig;
 import com.petshop.mapper.analytics.AnalyticsChartConfigMapper;
 import com.petshop.mapper.analytics.AnalyticsDashboardConfigMapper;
-import com.petshop.service.analytics.AnalyticsChartService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

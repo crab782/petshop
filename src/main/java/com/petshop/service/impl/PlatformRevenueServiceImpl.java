@@ -1,21 +1,17 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.PlatformRevenue;
-import com.petshop.entity.TaxFiling;
-
-
+import com.petshop.service.PlatformRevenueService;
 import com.petshop.dto.RevenueReportDTO;
 import com.petshop.dto.RevenueSummaryRequest;
-import com.petshop.service.PlatformRevenueService;
-
-
-import org.springframework.stereotype.Service;
-import java.time.LocalDate;
+import com.petshop.entity.PlatformRevenue;
+import com.petshop.entity.TaxFiling;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
-@Service
+@Service("platformRevenueServiceImpl_com_petshop_service_impl")
 public class PlatformRevenueServiceImpl implements PlatformRevenueService {
 
     @Override
@@ -49,7 +45,8 @@ public class PlatformRevenueServiceImpl implements PlatformRevenueService {
     }
 
     @Override
-    public Map<String, Object> getRevenuePage(LocalDateTime startTime, LocalDateTime endTime, Integer revenueType, Integer pageNum, Integer pageSize) {
+    public Map<String, Object> getRevenuePage(LocalDateTime startTime, LocalDateTime endTime,
+                                        Integer revenueType, Integer pageNum, Integer pageSize) {
         return Map.of();
     }
 
@@ -77,4 +74,5 @@ public class PlatformRevenueServiceImpl implements PlatformRevenueService {
     public TaxFiling updateTaxFilingStatus(Long id, Integer status, String remark) {
         return null;
     }
+
 }

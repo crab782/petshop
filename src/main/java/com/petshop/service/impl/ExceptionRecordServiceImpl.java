@@ -1,20 +1,18 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.exception.ExceptionRecord;
-import com.petshop.service.impl.ExceptionRecordServiceImpl;
-
-
 import com.petshop.service.ExceptionRecordService;
-
-
-import org.springframework.stereotype.Service;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.entity.exception.ExceptionRecord;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class ExceptionRecordServiceImpl implements ExceptionRecordService {
+public class ExceptionRecordServiceImpl extends ServiceImpl<BaseMapper<ExceptionRecord>, ExceptionRecord> implements ExceptionRecordService {
+
+    public ExceptionRecordServiceImpl() { super(); }
 
     @Override
     public ExceptionRecord createException(ExceptionRecord record) {
@@ -62,17 +60,22 @@ public class ExceptionRecordServiceImpl implements ExceptionRecordService {
     }
 
     @Override
-    public Map<String, Object> getExceptionStatistics(Integer exceptionType, String status, java.time.LocalDateTime startTime, java.time.LocalDateTime endTime) {
+    public Map<String, Object> getExceptionStatistics(Integer exceptionType,
+                                                String status,
+                                                java.time.LocalDateTime startTime,
+                                                java.time.LocalDateTime endTime) {
         return Map.of();
     }
 
     @Override
-    public List<Map<String, Object>> countByLevel(java.time.LocalDateTime startTime, java.time.LocalDateTime endTime) {
+    public List<Map<String, Object>> countByLevel(java.time.LocalDateTime startTime,
+                                            java.time.LocalDateTime endTime) {
         return List.of();
     }
 
     @Override
-    public List<Map<String, Object>> countByType(java.time.LocalDateTime startTime, java.time.LocalDateTime endTime) {
+    public List<Map<String, Object>> countByType(java.time.LocalDateTime startTime,
+                                           java.time.LocalDateTime endTime) {
         return List.of();
     }
 
@@ -90,4 +93,5 @@ public class ExceptionRecordServiceImpl implements ExceptionRecordService {
     public byte[] exportExceptions(List<Long> exceptionIds, String format) {
         return null;
     }
+
 }

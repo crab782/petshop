@@ -1,11 +1,12 @@
 package com.petshop.merchant.lifecycle.service.impl;
 
+import com.petshop.merchant.lifecycle.service.CreditScoreRuleService;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.merchant.lifecycle.dto.CreditScoreRuleDTO;
 import com.petshop.merchant.lifecycle.entity.CreditScoreRule;
 import com.petshop.merchant.lifecycle.mapper.CreditScoreRuleMapper;
-import com.petshop.merchant.lifecycle.service.CreditScoreRuleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

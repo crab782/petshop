@@ -1,12 +1,11 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.ShopSettingService;
+
 import com.petshop.entity.ShopAnnouncement;
 import com.petshop.entity.ShopAppointmentRule;
 import com.petshop.entity.ShopPromotion;
 import com.petshop.entity.ShopSetting;
-
-
-import com.petshop.service.ShopSettingService;
 
 
 import org.springframework.stereotype.Service;

@@ -1,0 +1,80 @@
+package com.petshop.service.pms.impl;
+
+import com.petshop.service.pms.PmsServiceProcessService;
+
+import com.petshop.dto.ServiceRecordDTO;
+import com.petshop.entity.pms.PmsServiceException;
+import com.petshop.entity.pms.PmsServiceFeedback;
+import com.petshop.entity.pms.PmsServiceImprovement;
+import com.petshop.entity.pms.PmsServiceProcess;
+import com.petshop.entity.pms.PmsServiceQualityCheck;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PmsServiceProcessServiceImpl implements PmsServiceProcessService {
+
+    @Override
+    public ServiceRecordDTO startService(Integer appointmentId, Integer technicianId, Integer merchantId) {
+        return null;
+    }
+
+    @Override
+    public ServiceRecordDTO completeService(Integer recordId, Integer merchantId) {
+        return null;
+    }
+
+    @Override
+    public PmsServiceFeedback addFeedback(Integer recordId, String feedbackType, String content, Integer userId, Integer merchantId) {
+        return null;
+    }
+
+    @Override
+    public PmsServiceQualityCheck performQualityCheck(Integer recordId, Integer inspectorId, Integer merchantId) {
+        return null;
+    }
+
+    @Override
+    public PmsServiceException reportException(Integer recordId, String exceptionType, String description, Integer reporterId, Integer merchantId) {
+        return null;
+    }
+
+    @Override
+    public PmsServiceImprovement createImprovement(String sourceType, Integer sourceId, String problemDescription, String improvementPlan, Integer merchantId) {
+        return null;
+    }
+
+    @Override
+    public Map<String, Object> getServiceProcessStats(Integer merchantId, Integer recordId) {
+        return Map.of();
+    }
+
+    @Override
+    public Page<ServiceRecordDTO> listServiceRecords(Integer merchantId, String status, Pageable pageable) {
+        return null;
+    }
+
+    @Override
+    public List<PmsServiceException> getActiveExceptions(Integer merchantId) {
+        return List.of();
+    }
+
+    @Override
+    public List<PmsServiceImprovement> getPendingImprovements(Integer merchantId) {
+        return List.of();
+    }
+
+    @Override
+    public List<PmsServiceProcess> listByServiceItemId(Integer serviceItemId) {
+        return List.of();
+    }
+
+    @Override
+    public List<PmsServiceProcess> listByMerchantId(Integer merchantId) {
+        return List.of();
+    }
+
+}

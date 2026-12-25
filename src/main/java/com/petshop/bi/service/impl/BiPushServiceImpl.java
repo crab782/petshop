@@ -1,8 +1,9 @@
 package com.petshop.bi.service.impl;
 
+import com.petshop.bi.service.BiPushService;
+
 import com.petshop.bi.broker.BiMessageBroker;
 import com.petshop.bi.entity.BiAlert;
-import com.petshop.bi.service.BiPushService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;

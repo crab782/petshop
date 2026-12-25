@@ -1,17 +1,19 @@
 package com.petshop.service.impl;
 
-
-
+import com.petshop.service.OaApprovalService;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.oa.ApprovalDTO;
 import com.petshop.dto.oa.CreateApprovalRequest;
-import com.petshop.service.OaApprovalService;
-
-
-import org.springframework.stereotype.Service;
+import com.petshop.entity.OaApproval;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class OaApprovalServiceImpl implements OaApprovalService {
+public class OaApprovalServiceImpl extends ServiceImpl<BaseMapper<OaApproval>, OaApproval> implements OaApprovalService {
+
+    public OaApprovalServiceImpl() { super(); }
 
     @Override
     public Integer createApproval(CreateApprovalRequest request, Integer merchantId, Integer userId) {
@@ -60,11 +62,12 @@ public class OaApprovalServiceImpl implements OaApprovalService {
 
     @Override
     public void generateReminders() {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public List<ApprovalDTO> getApprovals(String status, String type, Integer startTime, Integer endTime) {
         return List.of();
     }
+
 }

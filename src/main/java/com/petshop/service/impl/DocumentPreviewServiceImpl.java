@@ -1,5 +1,7 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.DocumentPreviewService;
+
 import com.petshop.entity.DocumentPreview;
 import com.petshop.entity.DocumentPreviewRecord;
 import com.petshop.entity.DocumentThumbnail;
@@ -10,9 +12,6 @@ import com.petshop.dto.DocumentPreviewRequest;
 import com.petshop.dto.DocumentPreviewResponse;
 import com.petshop.dto.DocumentSearchRequest;
 import com.petshop.dto.DocumentSearchResponse;
-import com.petshop.service.DocumentPreviewService;
-
-
 import org.springframework.stereotype.Service;
 import java.util.List;
 

@@ -1,9 +1,8 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.ShopStatistics;
-
-
 import com.petshop.service.ShopStatisticsService;
+
+import com.petshop.entity.ShopStatistics;
 
 
 import org.springframework.stereotype.Service;

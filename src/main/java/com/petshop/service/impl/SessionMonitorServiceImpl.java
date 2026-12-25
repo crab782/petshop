@@ -1,14 +1,10 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.UserSession;
-
-
-import com.petshop.dto.SessionInfoDTO;
 import com.petshop.service.SessionMonitorService;
-
-
-import org.springframework.stereotype.Service;
+import com.petshop.dto.SessionInfoDTO;
+import com.petshop.entity.UserSession;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
 @Service
 public class SessionMonitorServiceImpl implements SessionMonitorService {
@@ -25,7 +21,7 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
 
     @Override
     public Long getSessionDuration(String sessionId) {
-        return 0;
+        return 0L;
     }
 
     @Override
@@ -40,6 +36,7 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
 
     @Override
     public Long countActiveSessions() {
-        return 0;
+        return 0L;
     }
+
 }

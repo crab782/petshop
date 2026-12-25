@@ -1,15 +1,12 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.Product;
-
-
 import com.petshop.service.ProductService;
 
-
-import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import java.util.List;
+import com.petshop.entity.Product;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import java.util.List;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -46,7 +43,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Page<Product> findByMerchantId(Integer merchantId, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -56,7 +53,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Page<Product> findByMerchantIdAndStatus(Integer merchantId, String status, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -66,7 +63,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Page<Product> findByMerchantIdAndCategory(Integer merchantId, String category, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -76,7 +73,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Page<Product> findByStatus(String status, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -86,17 +83,17 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Page<Product> findAll(Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Page<Product> searchProducts(Integer merchantId, String name, String status, String category, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Page<Product> searchAllProducts(String name, String status, String category, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -106,12 +103,12 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public void delete(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void batchDelete(List<Integer> ids) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -141,17 +138,17 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public long countByMerchantId(Integer merchantId) {
-        return 0;
+        return 0L;
     }
 
     @Override
     public long countByMerchantIdAndStatus(Integer merchantId, String status) {
-        return 0;
+        return 0L;
     }
 
     @Override
     public long countLowStockProducts(Integer merchantId) {
-        return 0;
+        return 0L;
     }
 
     @Override
@@ -166,36 +163,45 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Page<Product> findAllByOrderByCreatedAtDesc(Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Page<Product> adminSearchProducts(String keyword, String status, Integer merchantId, String category, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Page<Product> adminSearchProducts(String keyword, String status, Integer merchantId, String category, String petType, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
-    public List<Product> searchProducts(String name, Double minPrice, Double maxPrice, Integer minStock, String status, Integer categoryId, int page, int pageSize) {
+    public List<Product> searchProducts(String name, Double minPrice, Double maxPrice, 
+            Integer minStock, String status, Integer categoryId, 
+            int page, int pageSize) {
         return List.of();
     }
 
     @Override
-    public List<Product> searchProducts(String keyword, Integer merchantId, String sortBy, String sortOrder, int page, int pageSize) {
+    public List<Product> searchProducts(String keyword, Integer merchantId, 
+            String sortBy, String sortOrder, 
+            int page, int pageSize) {
         return List.of();
     }
 
     @Override
     public Page<Product> findByMerchantIdAndPetType(Integer merchantId, String petType, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
-    public List<Product> searchProductsWithFilters(String name, Double minPrice, Double maxPrice, Integer minStock, String status, Integer categoryId, Integer subCategoryId, Integer petTypeId, String petType, String tradeMode, String deliveryMethod, int page, int pageSize) {
+    public List<Product> searchProductsWithFilters(String name, Double minPrice, Double maxPrice,
+            Integer minStock, String status, Integer categoryId,
+            Integer subCategoryId, Integer petTypeId, String petType,
+            String tradeMode, String deliveryMethod,
+            int page, int pageSize) {
         return List.of();
     }
+
 }

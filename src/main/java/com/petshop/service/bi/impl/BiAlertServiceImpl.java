@@ -1,12 +1,13 @@
 package com.petshop.service.bi.impl;
 
+import com.petshop.service.bi.BiAlertService;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.bi.BiAlertRuleDTO;
 import com.petshop.entity.bi.BiAlertLog;
 import com.petshop.entity.bi.BiAlertRule;
 import com.petshop.mapper.bi.BiAlertRuleMapper;
-import com.petshop.service.bi.BiAlertService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -1,11 +1,13 @@
 package com.petshop.service.impl;
 
-import java.util.function.Supplier;
-
 import com.petshop.service.LockService;
 
+import java.util.function.Supplier;
+
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
+@Primary
 @Service
 public class LockServiceImpl implements LockService {
 

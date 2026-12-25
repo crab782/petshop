@@ -1,17 +1,16 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.ShopEmployeeService;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.entity.ShopEmployee;
 import com.petshop.entity.ShopEmployeeAttendance;
 import com.petshop.entity.ShopEmployeePerformance;
-import com.petshop.service.ShopEmployeeService;
-
-import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ShopEmployeeServiceImpl implements ShopEmployeeService {
@@ -38,12 +37,12 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
 
     @Override
     public void deleteEmployee(Long employeeId) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public Page<ShopEmployee> getEmployeesPage(Long merchantId, int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -53,17 +52,17 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
 
     @Override
     public void updateEmployeePosition(Long employeeId, String position, String department) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void employeeEntry(Long employeeId) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void employeeLeave(Long employeeId, LocalDateTime leaveDate) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -93,7 +92,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
 
     @Override
     public void updateAttendanceStatus(Long attendanceId, String status, String remark) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -128,7 +127,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
 
     @Override
     public BigDecimal calculateEmployeeSalary(Long employeeId, LocalDateTime month) {
-        return 0;
+        return null;
     }
 
     @Override
@@ -143,6 +142,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
 
     @Override
     public void updateBaseSalary(Long employeeId, BigDecimal baseSalary) {
-        // TODO: implement
+        // TODO
     }
+
 }

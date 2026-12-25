@@ -1,16 +1,12 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.MerchantSettlement;
-
-
-import com.petshop.dto.SettlementConfirmRequest;
 import com.petshop.service.MerchantSettlementService;
-
-
-import org.springframework.stereotype.Service;
+import com.petshop.dto.SettlementConfirmRequest;
+import com.petshop.entity.MerchantSettlement;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
-@Service
+@Service("merchantSettlementServiceImpl_com_petshop_service_impl")
 public class MerchantSettlementServiceImpl implements MerchantSettlementService {
 
     @Override
@@ -45,6 +41,7 @@ public class MerchantSettlementServiceImpl implements MerchantSettlementService 
 
     @Override
     public void handleObjection(Long settlementId, String status, String result) {
-        // TODO: implement
+        // TODO
     }
+
 }

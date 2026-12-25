@@ -1,23 +1,24 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.MonitoringAlert;
-
-
+import com.petshop.service.MonitoringService;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.AlertCreateRequest;
 import com.petshop.dto.HealthCheckRequest;
-import com.petshop.service.MonitoringService;
-
-
-import org.springframework.stereotype.Service;
+import com.petshop.entity.MonitoringAlert;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class MonitoringServiceImpl implements MonitoringService {
+public class MonitoringServiceImpl extends ServiceImpl<BaseMapper<MonitoringAlert>, MonitoringAlert> implements MonitoringService {
+
+    public MonitoringServiceImpl() { super(); }
 
     @Override
     public Long createAlert(AlertCreateRequest request) {
-        return 0;
+        return 0L;
     }
 
     @Override
@@ -69,4 +70,5 @@ public class MonitoringServiceImpl implements MonitoringService {
     public List<MonitoringAlert> getAlertsByAlertLevel(String alertLevel) {
         return List.of();
     }
+
 }

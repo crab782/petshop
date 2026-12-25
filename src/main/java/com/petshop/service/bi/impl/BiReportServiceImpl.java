@@ -1,5 +1,7 @@
 package com.petshop.service.bi.impl;
 
+import com.petshop.service.bi.BiReportService;
+
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -8,7 +10,6 @@ import com.petshop.dto.ReportShareConfig;
 import com.petshop.entity.BiReport;
 import com.petshop.entity.BiReportTemplate;
 import com.petshop.mapper.BiReportMapper;
-import com.petshop.service.bi.BiReportService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

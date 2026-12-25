@@ -1,10 +1,9 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.ProductRecommendationService;
+
 import com.petshop.entity.Product;
 import com.petshop.entity.ProductRecommendation;
-
-
-import com.petshop.service.ProductRecommendationService;
 
 
 import org.springframework.stereotype.Service;

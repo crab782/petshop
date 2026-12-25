@@ -1,35 +1,36 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.RegionCompliance;
+import com.petshop.service.ComplianceService;
+
+import com.petshop.dto.ApiResponse;
 import com.petshop.dto.ComplianceCheckRequest;
 import com.petshop.dto.ComplianceReportRequest;
-import com.petshop.service.ComplianceService;
-import com.petshop.dto.response.ApiResponse;
-
-import org.springframework.stereotype.Service;
+import com.petshop.entity.RegionCompliance;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ComplianceServiceImpl implements ComplianceService {
 
     @Override
     public ApiResponse<Map<String, Object>> checkCompliance(ComplianceCheckRequest request) {
-        return Map.of();
+        return ApiResponse.success(null);
     }
 
     @Override
     public ApiResponse<Map<String, Object>> generateComplianceReport(ComplianceReportRequest request) {
-        return Map.of();
+        return ApiResponse.success(null);
     }
 
     @Override
     public ApiResponse<List<RegionCompliance>> getComplianceByRegion(String regionCode) {
-        return List.of();
+        return ApiResponse.success(null);
     }
 
     @Override
     public ApiResponse<RegionCompliance> updateComplianceConfig(Long configId, String rules) {
-        return null;
+        return ApiResponse.success(null);
     }
+
 }

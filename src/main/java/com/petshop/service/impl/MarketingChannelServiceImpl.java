@@ -1,18 +1,14 @@
 package com.petshop.service.impl;
 
-
-
+import com.petshop.service.MarketingChannelService;
 import com.petshop.dto.ChannelStatsDTO;
 import com.petshop.dto.MarketingChannelDTO;
 import com.petshop.dto.MarketingOverviewDTO;
-import com.petshop.service.MarketingChannelService;
-
-
-import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Map;
-import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
 @Service
 public class MarketingChannelServiceImpl implements MarketingChannelService {
@@ -29,12 +25,12 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
 
     @Override
     public Page<MarketingChannelDTO> getChannels(Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Page<MarketingChannelDTO> searchChannels(String keyword, String type, String status, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -49,12 +45,12 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
 
     @Override
     public void deleteChannel(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void batchDeleteChannels(List<Integer> ids) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -86,4 +82,5 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
     public Map<String, Object> analyzeChannelEffectiveness(Integer channelId) {
         return Map.of();
     }
+
 }

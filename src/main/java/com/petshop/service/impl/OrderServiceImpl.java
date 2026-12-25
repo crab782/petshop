@@ -1,25 +1,22 @@
 package com.petshop.service.impl;
 
-
+import com.petshop.service.OrderService;
 
 import com.petshop.dto.CreateOrderRequest;
 import com.petshop.dto.CreateOrderResponse;
 import com.petshop.dto.OrderDTO;
-import com.petshop.service.OrderService;
-
-
-import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Map;
-import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
 @Service
 public class OrderServiceImpl implements OrderService {
 
     @Override
     public Page<OrderDTO> getOrderList(Pageable pageable, Long userId, String status) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -49,17 +46,17 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public void cancelOrder(Long id, String reason) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void cancelOrder(String orderNo, String reason) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void updateOrderStatus(Long id, String status) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -79,16 +76,17 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public void refundOrder(String orderNo, String reason) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void confirmOrder(String orderNo) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void reviewOrder(String orderNo, Integer rating, String content) {
-        // TODO: implement
+        // TODO
     }
+
 }

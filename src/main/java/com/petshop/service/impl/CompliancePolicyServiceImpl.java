@@ -1,17 +1,20 @@
 package com.petshop.service.impl;
 
-
-
-import com.petshop.dto.CompliancePolicyDTO;
-import com.petshop.dto.PolicyConsentDTO;
 import com.petshop.service.CompliancePolicyService;
 
-
-import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.CompliancePolicyDTO;
+import com.petshop.dto.PolicyConsentDTO;
+import com.petshop.entity.CompliancePolicy;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class CompliancePolicyServiceImpl implements CompliancePolicyService {
+public class CompliancePolicyServiceImpl extends ServiceImpl<BaseMapper<CompliancePolicy>, CompliancePolicy> implements CompliancePolicyService {
+
+    public CompliancePolicyServiceImpl() { super(); }
 
     @Override
     public List<CompliancePolicyDTO> getAllPolicies() {
@@ -35,7 +38,7 @@ public class CompliancePolicyServiceImpl implements CompliancePolicyService {
 
     @Override
     public void deletePolicy(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -45,7 +48,7 @@ public class CompliancePolicyServiceImpl implements CompliancePolicyService {
 
     @Override
     public void publishPolicy(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -55,7 +58,7 @@ public class CompliancePolicyServiceImpl implements CompliancePolicyService {
 
     @Override
     public void savePolicyConsent(PolicyConsentDTO dto) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -70,6 +73,7 @@ public class CompliancePolicyServiceImpl implements CompliancePolicyService {
 
     @Override
     public void batchDeletePolicies(List<Integer> ids) {
-        // TODO: implement
+        // TODO
     }
+
 }

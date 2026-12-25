@@ -1,16 +1,12 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.UserBehaviorLog;
-
-
 import com.petshop.service.UserBehaviorService;
 
-
-import org.springframework.stereotype.Service;
-import java.time.LocalDate;
+import com.petshop.entity.UserBehaviorLog;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
 @Service
 public class UserBehaviorServiceImpl implements UserBehaviorService {
@@ -32,6 +28,7 @@ public class UserBehaviorServiceImpl implements UserBehaviorService {
 
     @Override
     public Long countBehaviors(Long userId, String behaviorType, LocalDateTime startTime, LocalDateTime endTime) {
-        return 0;
+        return 0L;
     }
+
 }

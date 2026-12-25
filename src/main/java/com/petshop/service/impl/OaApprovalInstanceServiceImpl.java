@@ -1,21 +1,23 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.OaApprovalInstanceService;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.oa.ApprovalInstanceDTO;
 import com.petshop.entity.OaApprovalInstance;
 import com.petshop.entity.OaApprovalProcess;
-
-
-import com.petshop.dto.oa.ApprovalInstanceDTO;
-import com.petshop.service.OaApprovalInstanceService;
-
-
-import org.springframework.stereotype.Service;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class OaApprovalInstanceServiceImpl implements OaApprovalInstanceService {
+public class OaApprovalInstanceServiceImpl extends ServiceImpl<BaseMapper<OaApprovalInstance>, OaApprovalInstance> implements OaApprovalInstanceService {
+
+    public OaApprovalInstanceServiceImpl() { super(); }
 
     @Override
-    public Integer createInstance(Integer approvalId, OaApprovalProcess process, Integer applicantId, String applicantName) {
+    public Integer createInstance(Integer approvalId, OaApprovalProcess process, 
+                          Integer applicantId, String applicantName) {
         return 0;
     }
 
@@ -83,4 +85,5 @@ public class OaApprovalInstanceServiceImpl implements OaApprovalInstanceService 
     public int[] getApprovalStats(Integer userId) {
         return null;
     }
+
 }

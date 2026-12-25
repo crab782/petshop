@@ -78,6 +78,9 @@ public class CrmCoupon implements Serializable {
     @TableField("created_by")
     private Integer createdBy;
 
+    public CrmCoupon setCreatedBy(Integer createdBy) { this.createdBy = createdBy; return this; }
+    public Integer getCreatedBy() { return createdBy; }
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 

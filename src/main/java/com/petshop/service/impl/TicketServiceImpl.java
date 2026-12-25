@@ -1,23 +1,24 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.Ticket;
-
-
+import com.petshop.service.TicketService;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.TicketAssignRequest;
 import com.petshop.dto.TicketCreateRequest;
 import com.petshop.dto.TicketUpdateRequest;
-import com.petshop.service.TicketService;
-
-
-import org.springframework.stereotype.Service;
+import com.petshop.entity.Ticket;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class TicketServiceImpl implements TicketService {
+public class TicketServiceImpl extends ServiceImpl<BaseMapper<Ticket>, Ticket> implements TicketService {
+
+    public TicketServiceImpl() { super(); }
 
     @Override
     public Long createTicket(TicketCreateRequest request, Long merchantId, Long creatorId, String creatorName) {
-        return 0;
+        return 0L;
     }
 
     @Override
@@ -69,4 +70,5 @@ public class TicketServiceImpl implements TicketService {
     public int getActiveTicketCount(Long assigneeId) {
         return 0;
     }
+
 }

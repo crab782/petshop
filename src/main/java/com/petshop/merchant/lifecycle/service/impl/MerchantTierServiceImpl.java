@@ -1,5 +1,7 @@
 package com.petshop.merchant.lifecycle.service.impl;
 
+import com.petshop.merchant.lifecycle.service.MerchantTierService;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -12,7 +14,6 @@ import com.petshop.merchant.lifecycle.enums.TierLevel;
 import com.petshop.merchant.lifecycle.mapper.MerchantTierMapper;
 import com.petshop.merchant.lifecycle.mapper.TierBenefitsMapper;
 import com.petshop.merchant.lifecycle.mapper.TierChangeLogMapper;
-import com.petshop.merchant.lifecycle.service.MerchantTierService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;

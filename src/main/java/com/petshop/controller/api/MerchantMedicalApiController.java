@@ -81,82 +81,9 @@ public class MerchantMedicalApiController {
         }
     }
 
-    @GetMapping("/medical-records/{id}")
-    @Operation(summary = "获取病历详情（含附件）")
-    public ResponseEntity<ApiResponse<MedicalRecord>> getMedicalRecordDetail(@PathVariable Integer id) {
-        try {
-            MedicalRecord record = medicalRecordService.getById(id);
-            if (record == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.error(404, "病历不存在"));
-            }
-            List<MedicalRecordAttachment> attachments = medicalRecordAttachmentService.getByRecordId(id);
-            record.setAttachments(attachments);
-            return ResponseEntity.ok(ApiResponse.success(record));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error(500, "获取病历详情失败：" + e.getMessage()));
-        }
-    }
 
-    @PostMapping("/medical-records")
-    @Operation(summary = "创建病历")
-    public ResponseEntity<ApiResponse<MedicalRecord>> createMedicalRecord(@RequestBody MedicalRecord record) {
-        try {
-            if (record.getPetId() == null) {
-                return ResponseEntity.badRequest()
-                        .body(ApiResponse.error(400, "宠物ID不能为空"));
-            }
-            if (record.getDoctorId() == null) {
-                return ResponseEntity.badRequest()
-                        .body(ApiResponse.error(400, "医生ID不能为空"));
-            }
-            MedicalRecord created = medicalRecordService.create(record);
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("病历创建成功", created));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error(500, "创建病历失败：" + e.getMessage()));
-        }
-    }
 
-    @PutMapping("/medical-records/{id}")
-    @Operation(summary = "更新病历")
-    public ResponseEntity<ApiResponse<MedicalRecord>> updateMedicalRecord(
-            @PathVariable Integer id,
-            @RequestBody MedicalRecord record) {
-        try {
-            MedicalRecord existing = medicalRecordService.getById(id);
-            if (existing == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.error(404, "病历不存在"));
-            }
-            record.setId(id);
-            record.setCreatedAt(existing.getCreatedAt());
-            MedicalRecord updated = medicalRecordService.update(record);
-            return ResponseEntity.ok(ApiResponse.success("病历更新成功", updated));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error(500, "更新病历失败：" + e.getMessage()));
-        }
-    }
 
-    @DeleteMapping("/medical-records/{id}")
-    @Operation(summary = "删除病历")
-    public ResponseEntity<ApiResponse<Void>> deleteMedicalRecord(@PathVariable Integer id) {
-        try {
-            MedicalRecord record = medicalRecordService.getById(id);
-            if (record == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.error(404, "病历不存在"));
-            }
-            medicalRecordService.delete(id);
-            return ResponseEntity.ok(ApiResponse.success("病历删除成功", null));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error(500, "删除病历失败：" + e.getMessage()));
-        }
-    }
 
     @PutMapping("/medical-records/{id}/soap-notes")
     @Operation(summary = "更新SOAP笔记")
@@ -253,33 +180,6 @@ public class MerchantMedicalApiController {
         }
     }
 
-    @PostMapping("/medical-records/{id}/attachments")
-    @Operation(summary = "上传病历附件")
-    public ResponseEntity<ApiResponse<MedicalRecordAttachment>> uploadAttachment(
-            @PathVariable Integer id,
-            @RequestBody Map<String, String> request) {
-        try {
-            MedicalRecord record = medicalRecordService.getById(id);
-            if (record == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.error(404, "病历不存在"));
-            }
-            String fileUrl = request.get("fileUrl");
-            String fileType = request.get("fileType");
-            String description = request.get("description");
-            if (fileUrl == null || fileUrl.trim().isEmpty()) {
-                return ResponseEntity.badRequest()
-                        .body(ApiResponse.error(400, "文件URL不能为空"));
-            }
-            MedicalRecordAttachment attachment = medicalRecordService.addAttachment(
-                    id, fileUrl, fileType, description);
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("附件上传成功", attachment));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error(500, "上传附件失败：" + e.getMessage()));
-        }
-    }
 
     @DeleteMapping("/medical-records/{id}/attachments/{attachmentId}")
     @Operation(summary = "删除病历附件")

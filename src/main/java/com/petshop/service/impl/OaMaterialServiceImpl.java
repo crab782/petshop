@@ -1,21 +1,23 @@
 package com.petshop.service.impl;
 
-
-
-import com.petshop.dto.OaMaterialDTO;
 import com.petshop.service.OaMaterialService;
-
-
-import org.springframework.stereotype.Service;
-import java.util.List;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.OaMaterialDTO;
+import com.petshop.entity.OaMaterial;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class OaMaterialServiceImpl implements OaMaterialService {
+public class OaMaterialServiceImpl extends ServiceImpl<BaseMapper<OaMaterial>, OaMaterial> implements OaMaterialService {
+
+    public OaMaterialServiceImpl() { super(); }
 
     @Override
     public Long uploadMaterial(MultipartFile file, String title, String description, String permission, Long merchantId, Long userId) {
-        return 0;
+        return 0L;
     }
 
     @Override
@@ -52,4 +54,5 @@ public class OaMaterialServiceImpl implements OaMaterialService {
     public int getMaterialCount(Long merchantId, Long userId) {
         return 0;
     }
+
 }

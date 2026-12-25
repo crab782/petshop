@@ -1,9 +1,8 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.Referral;
-
-
 import com.petshop.service.ReferralService;
+
+import com.petshop.entity.Referral;
 
 
 import org.springframework.stereotype.Service;

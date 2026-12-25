@@ -1,16 +1,17 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.PetChip;
-
-
 import com.petshop.service.PetChipService;
-
-
-import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.entity.PetChip;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class PetChipServiceImpl implements PetChipService {
+public class PetChipServiceImpl extends ServiceImpl<BaseMapper<PetChip>, PetChip> implements PetChipService {
+
+    public PetChipServiceImpl() { super(); }
 
     @Override
     public Map<String, Object> validateChipCode(String chipCode) {
@@ -49,6 +50,7 @@ public class PetChipServiceImpl implements PetChipService {
 
     @Override
     public void delete(Integer id) {
-        // TODO: implement
+        // TODO
     }
+
 }

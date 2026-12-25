@@ -1,18 +1,19 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.OaApprovalProcess;
-
-
+import com.petshop.service.OaApprovalProcessService;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.oa.ApprovalProcessDTO;
 import com.petshop.dto.oa.ApprovalProcessRequest;
-import com.petshop.service.OaApprovalProcessService;
-
-
-import org.springframework.stereotype.Service;
+import com.petshop.entity.OaApprovalProcess;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class OaApprovalProcessServiceImpl implements OaApprovalProcessService {
+public class OaApprovalProcessServiceImpl extends ServiceImpl<BaseMapper<OaApprovalProcess>, OaApprovalProcess> implements OaApprovalProcessService {
+
+    public OaApprovalProcessServiceImpl() { super(); }
 
     @Override
     public Integer createProcess(ApprovalProcessRequest request, Integer userId) {
@@ -63,4 +64,5 @@ public class OaApprovalProcessServiceImpl implements OaApprovalProcessService {
     public OaApprovalProcess getDefaultProcessByType(String type) {
         return null;
     }
+
 }

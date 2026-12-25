@@ -1,14 +1,10 @@
 package com.petshop.entity.exception;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 
 /**
  * 异常等级枚举
  * 用于划分异常的严重程度，便于优先级处理和告警
  */
-@Getter
-@AllArgsConstructor
 public enum ExceptionLevel {
     
     /**
@@ -38,6 +34,13 @@ public enum ExceptionLevel {
     /**
      * 等级数值
      */
+    ExceptionLevel(Integer code, String name, String key, String color) {
+        this.code = code;
+        this.name = name;
+        this.key = key;
+        this.color = color;
+    }
+
     private final Integer code;
     
     /**
@@ -78,4 +81,9 @@ public enum ExceptionLevel {
         }
         return INFO;
     }
+    public Integer getCode() { return code; }
+    public String getName() { return name; }
+    public String getKey() { return key; }
+    public String getColor() { return color; }
+
 }

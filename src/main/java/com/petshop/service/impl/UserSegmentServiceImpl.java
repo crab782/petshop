@@ -1,14 +1,13 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.UserSegmentService;
+import com.petshop.dto.UserSegmentResult;
 import com.petshop.dto.UserSegmentRule;
 import com.petshop.entity.UserSegment;
-import com.petshop.dto.UserSegmentResult;
-import com.petshop.service.UserSegmentService;
-
-import org.springframework.stereotype.Service;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
-@Service
+@Service("userSegmentServiceImpl_com_petshop_service_impl")
 public class UserSegmentServiceImpl implements UserSegmentService {
 
     @Override
@@ -103,6 +102,7 @@ public class UserSegmentServiceImpl implements UserSegmentService {
 
     @Override
     public void refreshAllSegments() {
-        // TODO: implement
+        // TODO
     }
+
 }

@@ -1,17 +1,14 @@
 package com.petshop.service.impl;
 
-
+import com.petshop.service.GroupBuyingService;
 
 import com.petshop.dto.GroupBuyingDTO;
 import com.petshop.dto.GroupOrderDTO;
-import com.petshop.service.GroupBuyingService;
-
-
-import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Map;
-import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
 @Service
 public class GroupBuyingServiceImpl implements GroupBuyingService {
@@ -28,12 +25,12 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
 
     @Override
     public Page<GroupBuyingDTO> getGroupBuyings(Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Page<GroupBuyingDTO> searchGroupBuyings(Integer merchantId, String keyword, String status, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -48,12 +45,12 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
 
     @Override
     public void deleteGroupBuying(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void batchDeleteGroupBuyings(List<Integer> ids) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -83,6 +80,7 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
 
     @Override
     public Page<GroupOrderDTO> getGroupOrderHistory(Integer userId, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
+
 }

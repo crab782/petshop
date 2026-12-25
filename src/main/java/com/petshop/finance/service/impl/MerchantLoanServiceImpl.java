@@ -1,5 +1,7 @@
 package com.petshop.finance.service.impl;
 
+import com.petshop.finance.service.MerchantLoanService;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -10,7 +12,6 @@ import com.petshop.finance.entity.MerchantLoanRepayment;
 import com.petshop.finance.mapper.MerchantLoanApplicationMapper;
 import com.petshop.finance.mapper.MerchantLoanMapper;
 import com.petshop.finance.mapper.MerchantLoanRepaymentMapper;
-import com.petshop.finance.service.MerchantLoanService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -1,17 +1,19 @@
 package com.petshop.service.impl;
 
-
-
+import com.petshop.service.QualificationAuditService;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.QualificationAuditDTO;
 import com.petshop.dto.QualificationAuditRequest;
-import com.petshop.service.QualificationAuditService;
-
-
-import org.springframework.stereotype.Service;
+import com.petshop.entity.QualificationAudit;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class QualificationAuditServiceImpl implements QualificationAuditService {
+public class QualificationAuditServiceImpl extends ServiceImpl<BaseMapper<QualificationAudit>, QualificationAudit> implements QualificationAuditService {
+
+    public QualificationAuditServiceImpl() { super(); }
 
     @Override
     public List<QualificationAuditDTO> getAllAudits() {
@@ -35,7 +37,7 @@ public class QualificationAuditServiceImpl implements QualificationAuditService 
 
     @Override
     public void deleteAudit(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -60,11 +62,12 @@ public class QualificationAuditServiceImpl implements QualificationAuditService 
 
     @Override
     public void sendExpirationReminder(Integer auditId) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void batchDeleteAudits(List<Integer> ids) {
-        // TODO: implement
+        // TODO
     }
+
 }

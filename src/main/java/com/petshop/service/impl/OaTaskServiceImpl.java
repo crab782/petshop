@@ -1,21 +1,23 @@
 package com.petshop.service.impl;
 
-
-
+import com.petshop.service.OaTaskService;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.OaTaskDTO;
 import com.petshop.dto.OaTaskRequest;
-import com.petshop.service.OaTaskService;
-
-
-import org.springframework.stereotype.Service;
+import com.petshop.entity.OaTask;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class OaTaskServiceImpl implements OaTaskService {
+public class OaTaskServiceImpl extends ServiceImpl<BaseMapper<OaTask>, OaTask> implements OaTaskService {
+
+    public OaTaskServiceImpl() { super(); }
 
     @Override
     public Long createTask(OaTaskRequest request, Long merchantId, Long userId) {
-        return 0;
+        return 0L;
     }
 
     @Override
@@ -60,6 +62,7 @@ public class OaTaskServiceImpl implements OaTaskService {
 
     @Override
     public void generateReminders() {
-        // TODO: implement
+        // TODO
     }
+
 }

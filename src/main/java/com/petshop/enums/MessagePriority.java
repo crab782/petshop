@@ -17,6 +17,9 @@ public enum MessagePriority {
         this.description = description;
     }
 
+    public int getLevel() { return level; }
+    public String getDescription() { return description; }
+
     public static MessagePriority fromLevel(int level) {
         for (MessagePriority priority : values()) {
             if (priority.getLevel() == level) {

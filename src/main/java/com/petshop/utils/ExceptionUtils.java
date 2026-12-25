@@ -4,7 +4,6 @@ import com.petshop.constants.ExceptionConstants;
 import com.petshop.entity.exception.ExceptionLevel;
 import com.petshop.entity.exception.ExceptionRecord;
 import com.petshop.entity.exception.ExceptionType;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -19,8 +18,8 @@ import java.util.UUID;
  * 异常处理工具类
  * 提供异常相关的通用工具方法
  */
-@Slf4j
 public class ExceptionUtils {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ExceptionUtils.class);
     
     private ExceptionUtils() {
         throw new IllegalStateException("Utility class");

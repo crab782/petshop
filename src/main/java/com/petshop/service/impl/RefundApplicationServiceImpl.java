@@ -1,24 +1,21 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.RefundApplicationService;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.*;
 import com.petshop.entity.RefundApplication;
 import com.petshop.entity.RefundTransaction;
-
-
-import com.petshop.dto.ArbitrateRefundRequest;
-import com.petshop.dto.RefundApplicationRequest;
-import com.petshop.dto.ReviewRefundRequest;
-import com.petshop.dto.SubmitEvidenceRequest;
-import com.petshop.service.RefundApplicationService;
-
-
-import org.springframework.stereotype.Service;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class RefundApplicationServiceImpl implements RefundApplicationService {
+public class RefundApplicationServiceImpl extends ServiceImpl<BaseMapper<RefundApplication>, RefundApplication> implements RefundApplicationService {
+
+    public RefundApplicationServiceImpl() { super(); }
 
     @Override
     public RefundApplication createRefundApplication(RefundApplicationRequest request, Integer userId) {
@@ -92,11 +89,12 @@ public class RefundApplicationServiceImpl implements RefundApplicationService {
 
     @Override
     public Long countRefundsByStatus(String status) {
-        return 0;
+        return 0L;
     }
 
     @Override
     public RefundApplication updateRefundStatus(Integer refundId, String status) {
         return null;
     }
+
 }

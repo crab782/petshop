@@ -1,13 +1,11 @@
 package com.petshop.enums;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
  * 审批类型枚举
  */
 @Getter
-@AllArgsConstructor
 public enum ApprovalType {
     /**
      * 请假审批
@@ -33,6 +31,10 @@ public enum ApprovalType {
      * 权限审批
      */
     PERMISSION("权限审批");
+
+    ApprovalType(String description) {
+        this.description = description;
+    }
 
     private final String description;
 }

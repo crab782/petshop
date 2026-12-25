@@ -1,11 +1,12 @@
 package com.petshop.merchant.lifecycle.service.impl;
 
+import com.petshop.merchant.lifecycle.service.MerchantKYCService;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.merchant.lifecycle.dto.*;
 import com.petshop.merchant.lifecycle.entity.MerchantKYC;
 import com.petshop.merchant.lifecycle.mapper.MerchantKYCMapper;
-import com.petshop.merchant.lifecycle.service.MerchantKYCService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;

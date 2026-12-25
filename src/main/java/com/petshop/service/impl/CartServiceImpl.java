@@ -1,11 +1,10 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.CartService;
+
 import com.petshop.entity.Cart;
 import com.petshop.entity.Product;
 import com.petshop.entity.User;
-
-
-import com.petshop.service.CartService;
 
 
 import org.springframework.stereotype.Service;

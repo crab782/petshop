@@ -1,7 +1,8 @@
 package com.petshop.service.analytics.impl;
 
-import com.petshop.dto.analytics.PredictionDTO;
 import com.petshop.service.analytics.AnalyticsPredictionService;
+
+import com.petshop.dto.analytics.PredictionDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

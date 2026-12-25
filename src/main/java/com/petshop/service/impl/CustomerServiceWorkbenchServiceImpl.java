@@ -1,20 +1,21 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.CustomerServiceSession;
-
-
+import com.petshop.service.CustomerServiceWorkbenchService;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.AgentLoginRequest;
 import com.petshop.dto.CustomerServiceQualityCheckRequest;
 import com.petshop.dto.SessionAssignRequest;
-import com.petshop.service.CustomerServiceWorkbenchService;
-
-
-import org.springframework.stereotype.Service;
+import com.petshop.entity.CustomerServiceSession;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class CustomerServiceWorkbenchServiceImpl implements CustomerServiceWorkbenchService {
+public class CustomerServiceWorkbenchServiceImpl extends ServiceImpl<BaseMapper<CustomerServiceSession>, CustomerServiceSession> implements CustomerServiceWorkbenchService {
+
+    public CustomerServiceWorkbenchServiceImpl() { super(); }
 
     @Override
     public Map<String, Object> agentLogin(AgentLoginRequest request) {
@@ -90,4 +91,5 @@ public class CustomerServiceWorkbenchServiceImpl implements CustomerServiceWorkb
     public boolean transferSession(Long sessionId, Long targetAgentId, String transferReason, Long operatorId) {
         return false;
     }
+
 }

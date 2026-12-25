@@ -1,13 +1,12 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.UgcContentService;
+
 import com.petshop.entity.UgcContent;
 
 
 import com.petshop.dto.UgcContentInteractionRequest;
 import com.petshop.dto.UgcContentRequest;
-import com.petshop.service.UgcContentService;
-
-
 import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;

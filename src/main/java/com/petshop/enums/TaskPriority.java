@@ -1,13 +1,11 @@
 package com.petshop.enums;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
  * 任务优先级枚举
  */
 @Getter
-@AllArgsConstructor
 public enum TaskPriority {
     /**
      * 低优先级
@@ -28,6 +26,10 @@ public enum TaskPriority {
      * 紧急
      */
     URGENT("紧急");
+
+    TaskPriority(String description) {
+        this.description = description;
+    }
 
     private final String description;
 }

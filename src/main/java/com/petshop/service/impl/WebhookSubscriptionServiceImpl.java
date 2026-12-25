@@ -1,18 +1,19 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.WebhookEvent;
-import com.petshop.entity.WebhookSubscription;
-
-
-import com.petshop.dto.WebhookSubscriptionRequest;
 import com.petshop.service.WebhookSubscriptionService;
-
-
-import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.WebhookSubscriptionRequest;
+import com.petshop.entity.WebhookSubscription;
+import com.petshop.entity.WebhookEvent;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
-@Service
-public class WebhookSubscriptionServiceImpl implements WebhookSubscriptionService {
+@Service("webhookSubscriptionServiceImpl_com_petshop_service_impl")
+public class WebhookSubscriptionServiceImpl extends ServiceImpl<BaseMapper<WebhookSubscription>, WebhookSubscription> implements WebhookSubscriptionService {
+
+    public WebhookSubscriptionServiceImpl() { super(); }
 
     @Override
     public WebhookSubscription createSubscription(WebhookSubscriptionRequest request) {
@@ -21,7 +22,7 @@ public class WebhookSubscriptionServiceImpl implements WebhookSubscriptionServic
 
     @Override
     public void triggerEvent(String eventType, Object eventData) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -31,7 +32,7 @@ public class WebhookSubscriptionServiceImpl implements WebhookSubscriptionServic
 
     @Override
     public void retryFailedWebhooks() {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -48,4 +49,5 @@ public class WebhookSubscriptionServiceImpl implements WebhookSubscriptionServic
     public boolean deleteSubscription(Integer subscriptionId) {
         return false;
     }
+
 }

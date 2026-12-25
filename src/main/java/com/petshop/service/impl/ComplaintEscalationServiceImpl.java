@@ -1,17 +1,18 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.ComplaintEscalationService;
+
 import com.petshop.entity.cs.ComplaintEscalation;
 
 
 import com.petshop.dto.ComplaintEscalationRequest;
-import com.petshop.service.ComplaintEscalationService;
-
-
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.petshop.mapper.cs.ComplaintEscalationMapper;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class ComplaintEscalationServiceImpl implements ComplaintEscalationService {
+public class ComplaintEscalationServiceImpl extends ServiceImpl<ComplaintEscalationMapper, ComplaintEscalation> implements ComplaintEscalationService {
 
     @Override
     public ComplaintEscalation checkAndEscalate(Long complaintId) {

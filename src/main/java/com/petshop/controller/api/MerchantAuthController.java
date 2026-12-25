@@ -26,34 +26,6 @@ public class MerchantAuthController {
     @Autowired
     private MerchantUserService merchantUserService;
 
-    @Operation(summary = "商家登录", description = "商家使用手机号/邮箱和密码登录，支持 merchant 表和 merchant_user 表")
-    @PostMapping("/login")
-    public ResponseEntity<ApiResponse<MerchantLoginResponse>> merchantLogin(@RequestBody MerchantLoginRequest request) {
-        try {
-            log.info("商家登录请求：loginIdentifier={}", request.getLoginIdentifier());
-            
-            String loginIdentifier = request.getLoginIdentifier();
-            if (loginIdentifier == null || loginIdentifier.isEmpty()) {
-                return ResponseEntity.badRequest()
-                        .body(ApiResponse.error(400, "手机号或邮箱不能为空"));
-            }
-            if (request.getPassword() == null || request.getPassword().isEmpty()) {
-                return ResponseEntity.badRequest()
-                        .body(ApiResponse.error(400, "密码不能为空"));
-            }
-
-            MerchantLoginResponse response = authService.merchantLoginWithEmployee(request);
-            return ResponseEntity.ok(ApiResponse.success("登录成功", response));
-        } catch (RuntimeException e) {
-            log.error("商家登录失败：{}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(401, e.getMessage()));
-        } catch (Exception e) {
-            log.error("商家登录异常：{}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error(500, "登录失败：" + e.getMessage()));
-        }
-    }
 
     @Operation(summary = "商家员工登录", description = "商家员工使用手机号和密码登录")
     @PostMapping("/staff/login")
@@ -84,34 +56,6 @@ public class MerchantAuthController {
         }
     }
 
-    @Operation(summary = "商家注册", description = "注册新商家账号，手机号必填且唯一")
-    @PostMapping("/register")
-    public ResponseEntity<ApiResponse<Map<String, String>>> merchantRegister(@RequestBody MerchantRegisterRequest request) {
-        try {
-            log.info("商家注册请求：phone={}", request.getPhone());
-            
-            if (request.getPhone() == null || request.getPhone().isEmpty()) {
-                return ResponseEntity.badRequest()
-                        .body(ApiResponse.error(400, "手机号不能为空"));
-            }
-            if (request.getPassword() == null || request.getPassword().length() < 6) {
-                return ResponseEntity.badRequest()
-                        .body(ApiResponse.error(400, "密码长度至少 6 位"));
-            }
-
-            Map<String, String> response = authService.merchantRegister(request);
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("注册成功，等待审核", response));
-        } catch (RuntimeException e) {
-            log.error("商家注册失败：{}", e.getMessage());
-            return ResponseEntity.badRequest()
-                    .body(ApiResponse.error(400, e.getMessage()));
-        } catch (Exception e) {
-            log.error("商家注册异常：{}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(ApiResponse.error(500, "注册失败：" + e.getMessage()));
-        }
-    }
 
     @Operation(summary = "商家注册员工账号", description = "商家店主为员工注册账号，只有店主可以操作")
     @PostMapping("/staff/register")

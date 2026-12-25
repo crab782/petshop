@@ -1,19 +1,20 @@
 package com.petshop.service.impl;
 
-
-
+import com.petshop.service.OaMeetingRoomService;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.oa.MeetingRoomDTO;
 import com.petshop.dto.oa.MeetingRoomRequest;
-import com.petshop.service.OaMeetingRoomService;
-
-
-import org.springframework.stereotype.Service;
-import java.time.LocalDate;
+import com.petshop.entity.OaMeetingRoom;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class OaMeetingRoomServiceImpl implements OaMeetingRoomService {
+public class OaMeetingRoomServiceImpl extends ServiceImpl<BaseMapper<OaMeetingRoom>, OaMeetingRoom> implements OaMeetingRoomService {
+
+    public OaMeetingRoomServiceImpl() { super(); }
 
     @Override
     public Integer createMeetingRoom(MeetingRoomRequest request, Long merchantId, Long userId) {
@@ -64,4 +65,5 @@ public class OaMeetingRoomServiceImpl implements OaMeetingRoomService {
     public int countMeetingRoomUsage(Integer roomId, java.time.LocalDate startDate, java.time.LocalDate endDate) {
         return 0;
     }
+
 }

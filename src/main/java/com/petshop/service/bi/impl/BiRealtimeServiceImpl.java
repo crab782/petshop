@@ -1,7 +1,8 @@
 package com.petshop.service.bi.impl;
 
-import com.petshop.dto.bi.RealtimeMetricsDTO;
 import com.petshop.service.bi.BiRealtimeService;
+
+import com.petshop.dto.bi.RealtimeMetricsDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

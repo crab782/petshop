@@ -1,10 +1,9 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.AuctionService;
+
 import com.petshop.entity.AuctionBid;
 import com.petshop.entity.Product;
-
-
-import com.petshop.service.AuctionService;
 
 
 import org.springframework.stereotype.Service;

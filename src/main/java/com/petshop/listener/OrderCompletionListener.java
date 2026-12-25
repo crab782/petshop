@@ -27,7 +27,6 @@ public class OrderCompletionListener {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Async
-    @Transactional
     public void handleOrderCompletion(OrderCompletionEvent event) {
         log.info("订单完成事件：orderId={}, userId={}, amount={}, orderType={}", 
                 event.getOrderId(), event.getUserId(), event.getAmount(), event.getOrderType());
@@ -45,7 +44,6 @@ public class OrderCompletionListener {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Async
-    @Transactional
     public void handlePaymentSuccess(PaymentSuccessEvent event) {
         log.info("支付成功事件：orderId={}, userId={}, amount={}, transactionId={}", 
                 event.getOrderId(), event.getUserId(), event.getAmount(), event.getTransactionId());

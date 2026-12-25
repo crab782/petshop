@@ -19,7 +19,7 @@ public class OperationRolePermission implements Serializable {
     @TableId(value = "role_id", type = IdType.INPUT)
     private Integer roleId;
 
-    @TableId(value = "permission_id", type = IdType.INPUT)
+    @TableField(value = "permission_id")
     private Integer permissionId;
 
     @TableField(value = "created_at", fill = FieldFill.INSERT)

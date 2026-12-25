@@ -1,8 +1,9 @@
 package com.petshop.finance.service.impl;
 
+import com.petshop.finance.service.InstallmentRepaymentService;
+
 import com.petshop.finance.entity.InstallmentRepayment;
 import com.petshop.finance.mapper.InstallmentRepaymentMapper;
-import com.petshop.finance.service.InstallmentRepaymentService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

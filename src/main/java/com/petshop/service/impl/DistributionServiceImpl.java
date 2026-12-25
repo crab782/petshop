@@ -1,20 +1,12 @@
 package com.petshop.service.impl;
 
-
-
-import com.petshop.dto.CommissionStatsDTO;
-import com.petshop.dto.DistributionDTO;
-import com.petshop.dto.DistributionOrderDTO;
-import com.petshop.dto.DistributionTreeDTO;
-import com.petshop.dto.WithdrawalDTO;
 import com.petshop.service.DistributionService;
-
-
-import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Map;
-import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
 @Service
 public class DistributionServiceImpl implements DistributionService {
@@ -31,7 +23,7 @@ public class DistributionServiceImpl implements DistributionService {
 
     @Override
     public Page<DistributionDTO> getDistributors(Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -46,7 +38,7 @@ public class DistributionServiceImpl implements DistributionService {
 
     @Override
     public void deleteDistributor(Integer userId) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -71,7 +63,7 @@ public class DistributionServiceImpl implements DistributionService {
 
     @Override
     public Page<DistributionOrderDTO> getDistributionOrderHistory(Integer distributorId, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -96,12 +88,12 @@ public class DistributionServiceImpl implements DistributionService {
 
     @Override
     public Page<WithdrawalDTO> getWithdrawals(Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Page<WithdrawalDTO> searchWithdrawals(String status, String keyword, Pageable pageable) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -123,4 +115,5 @@ public class DistributionServiceImpl implements DistributionService {
     public List<DistributionDTO> getSubDistributors(Integer userId) {
         return List.of();
     }
+
 }

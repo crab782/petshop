@@ -1,21 +1,25 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.OperatingRoomSchedule;
 import com.petshop.service.OperatingRoomScheduleService;
-
-import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.entity.OperatingRoomSchedule;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class OperatingRoomScheduleServiceImpl implements OperatingRoomScheduleService {
+public class OperatingRoomScheduleServiceImpl extends ServiceImpl<BaseMapper<OperatingRoomSchedule>, OperatingRoomSchedule> implements OperatingRoomScheduleService {
+
+    public OperatingRoomScheduleServiceImpl() { super(); }
 
     @Override
-    public OperatingRoomSchedule scheduleSurgery(Integer medicalRecordId, String roomNumber, LocalDate scheduledDate, LocalTime startTime, LocalTime endTime, Integer surgeonId, String notes) {
+    public OperatingRoomSchedule scheduleSurgery(Integer medicalRecordId, String roomNumber, LocalDate scheduledDate, 
+                                          LocalTime startTime, LocalTime endTime, Integer surgeonId, String notes) {
         return null;
     }
 
@@ -51,17 +55,17 @@ public class OperatingRoomScheduleServiceImpl implements OperatingRoomScheduleSe
 
     @Override
     public IPage<OperatingRoomSchedule> findByDate(LocalDate date, int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public IPage<OperatingRoomSchedule> findByStatus(String status, int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public IPage<OperatingRoomSchedule> findAll(int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -116,6 +120,7 @@ public class OperatingRoomScheduleServiceImpl implements OperatingRoomScheduleSe
 
     @Override
     public IPage<OperatingRoomSchedule> searchSchedules(String keyword, String status, LocalDate startDate, LocalDate endDate, int page, int size) {
-        return new Page<>();
+        return null;
     }
+
 }

@@ -1,14 +1,14 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.Prescription;
-import com.petshop.entity.PrescriptionItem;
 import com.petshop.service.PrescriptionService;
 
-import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.entity.Prescription;
+import com.petshop.entity.PrescriptionItem;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
 @Service
 public class PrescriptionServiceImpl implements PrescriptionService {
@@ -35,12 +35,12 @@ public class PrescriptionServiceImpl implements PrescriptionService {
 
     @Override
     public Page<Prescription> findAll(int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Page<Prescription> searchByStatus(String status, int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -50,7 +50,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
 
     @Override
     public void delete(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -80,7 +80,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
 
     @Override
     public BigDecimal calculateTotalAmount(Integer prescriptionId) {
-        return 0;
+        return null;
     }
 
     @Override
@@ -97,4 +97,5 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     public int batchUpdateStatus(List<Integer> ids, String status) {
         return 0;
     }
+
 }

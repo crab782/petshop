@@ -1,17 +1,20 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.TreatmentOrder;
 import com.petshop.service.TreatmentOrderService;
-
-import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.entity.TreatmentOrder;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class TreatmentOrderServiceImpl implements TreatmentOrderService {
+public class TreatmentOrderServiceImpl extends ServiceImpl<BaseMapper<TreatmentOrder>, TreatmentOrder> implements TreatmentOrderService {
+
+    public TreatmentOrderServiceImpl() { super(); }
 
     @Override
     public TreatmentOrder createTreatmentOrder(TreatmentOrder treatmentOrder) {
@@ -45,17 +48,17 @@ public class TreatmentOrderServiceImpl implements TreatmentOrderService {
 
     @Override
     public IPage<TreatmentOrder> findByMedicalRecordId(Integer medicalRecordId, int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public IPage<TreatmentOrder> findByPetId(Integer petId, int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public IPage<TreatmentOrder> findAll(int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -70,12 +73,12 @@ public class TreatmentOrderServiceImpl implements TreatmentOrderService {
 
     @Override
     public BigDecimal calculateEstimatedAmount(Integer serviceId) {
-        return 0;
+        return null;
     }
 
     @Override
     public void updateActualAmount(Integer id, BigDecimal actualAmount) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -90,11 +93,12 @@ public class TreatmentOrderServiceImpl implements TreatmentOrderService {
 
     @Override
     public IPage<TreatmentOrder> findByStatus(String status, int page, int size) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Map<String, Object> getOrderStats(Integer medicalRecordId) {
         return Map.of();
     }
+
 }

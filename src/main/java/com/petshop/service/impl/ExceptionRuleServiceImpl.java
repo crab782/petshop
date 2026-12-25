@@ -1,18 +1,19 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.exception.ExceptionRule;
-import com.petshop.service.impl.ExceptionRuleServiceImpl;
-
-
 import com.petshop.service.ExceptionRuleService;
 
-
-import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.entity.exception.ExceptionRule;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class ExceptionRuleServiceImpl implements ExceptionRuleService {
+public class ExceptionRuleServiceImpl extends ServiceImpl<BaseMapper<ExceptionRule>, ExceptionRule> implements ExceptionRuleService {
+
+    public ExceptionRuleServiceImpl() { super(); }
 
     @Override
     public ExceptionRule createRule(ExceptionRule rule) {
@@ -58,4 +59,5 @@ public class ExceptionRuleServiceImpl implements ExceptionRuleService {
     public List<Map<String, Object>> getRuleExecutionRanking(Integer limit) {
         return List.of();
     }
+
 }

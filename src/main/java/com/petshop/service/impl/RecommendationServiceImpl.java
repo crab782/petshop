@@ -1,13 +1,13 @@
 package com.petshop.service.impl;
 
+import com.petshop.service.RecommendationService;
 import com.petshop.dto.RecommendationRequest;
 import com.petshop.dto.RecommendationResult;
-import com.petshop.service.RecommendationService;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
-@Service
+@Service("recommendationServiceImpl_com_petshop_service_impl")
 public class RecommendationServiceImpl implements RecommendationService {
 
     @Override
@@ -64,4 +64,5 @@ public class RecommendationServiceImpl implements RecommendationService {
     public Map<String, Object> getAlgorithmPerformanceStats(String algorithmType) {
         return Map.of();
     }
+
 }

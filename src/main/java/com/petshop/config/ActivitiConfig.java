@@ -3,7 +3,6 @@ package com.petshop.config;
 import org.activiti.engine.*;
 import org.activiti.engine.impl.history.HistoryLevel;
 import org.activiti.spring.SpringProcessEngineConfiguration;
-import org.activiti.spring.boot.ActivitiProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,8 +25,7 @@ public class ActivitiConfig {
     @Bean
     public SpringProcessEngineConfiguration processEngineConfiguration(
             DataSource dataSource,
-            PlatformTransactionManager transactionManager,
-            ActivitiProperties activitiProperties) {
+            PlatformTransactionManager transactionManager) {
         SpringProcessEngineConfiguration configuration = new SpringProcessEngineConfiguration();
         configuration.setDataSource(dataSource);
         configuration.setTransactionManager(transactionManager);

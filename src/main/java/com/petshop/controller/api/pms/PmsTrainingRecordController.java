@@ -6,7 +6,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -17,12 +18,13 @@ import java.util.List;
  * 培训记录控制器
  * 用于管理服务培训记录
  */
-@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/admin/pms/training/records")
 @Tag(name = "培训记录管理", description = "培训记录管理相关接口")
 public class PmsTrainingRecordController {
+
+    private static final Logger log = LoggerFactory.getLogger(PmsTrainingRecordController.class);
 
     @GetMapping
     @PreAuthorize("hasAuthority('admin:pms:training:record:list')")

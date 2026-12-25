@@ -1,20 +1,21 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.PetImmunity;
-
-
 import com.petshop.service.PetImmunityService;
-
-
-import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import java.time.LocalDate;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.PetImmunityDTO;
+import com.petshop.entity.PetImmunity;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 @Service
-public class PetImmunityServiceImpl implements PetImmunityService {
+public class PetImmunityServiceImpl extends ServiceImpl<BaseMapper<PetImmunity>, PetImmunity> implements PetImmunityService {
+
+    public PetImmunityServiceImpl() { super(); }
 
     @Override
     public PetImmunity addImmunityRecord(PetImmunity petImmunity) {
@@ -53,11 +54,12 @@ public class PetImmunityServiceImpl implements PetImmunityService {
 
     @Override
     public Page<PetImmunity> pageList(int page, int size, Integer petId, Boolean isValid) {
-        return new Page<>();
+        return null;
     }
 
     @Override
     public Map<String, Object> generateImmunityReport(Integer petId) {
         return Map.of();
     }
+
 }

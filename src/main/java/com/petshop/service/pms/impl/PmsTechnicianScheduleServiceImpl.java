@@ -1,0 +1,43 @@
+package com.petshop.service.pms.impl;
+
+import com.petshop.service.pms.PmsTechnicianScheduleService;
+import com.petshop.dto.pms.*;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PmsTechnicianScheduleServiceImpl implements PmsTechnicianScheduleService {
+
+    @Override
+    public List<TechnicianScheduleDTO> findByMerchantId(Integer merchantId) {
+        return List.of();
+    }
+
+    @Override
+    public List<TechnicianScheduleDTO> findByTechnicianId(Integer technicianId, Integer merchantId) {
+        return List.of();
+    }
+
+    @Override
+    public List<TechnicianScheduleDTO> findByDateRange(Integer merchantId, LocalDate startDate, LocalDate endDate) {
+        return List.of();
+    }
+
+    @Override
+    public TechnicianScheduleDTO create(Integer merchantId, TechnicianScheduleCreateRequest request) {
+        return null;
+    }
+
+    @Override
+    public void delete(Integer id, Integer merchantId) {
+        // TODO
+    }
+
+    @Override
+    public boolean hasScheduleConflict(Integer technicianId, LocalDate workDate, LocalTime startTime, LocalTime endTime, Integer excludeId) {
+        return false;
+    }
+
+}

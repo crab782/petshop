@@ -1,21 +1,18 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.ScheduledTask;
-
-
 import com.petshop.service.ScheduledTaskManageService;
 
-
-import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.entity.ScheduledTask;
+import org.springframework.data.domain.Page;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ScheduledTaskManageServiceImpl implements ScheduledTaskManageService {
 
     @Override
     public Page<ScheduledTask> getTasks(String keyword, String type, String status, int page, int pageSize) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -35,11 +32,12 @@ public class ScheduledTaskManageServiceImpl implements ScheduledTaskManageServic
 
     @Override
     public void delete(Integer id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public Map<String, Object> executeTask(Integer id) {
         return Map.of();
     }
+
 }

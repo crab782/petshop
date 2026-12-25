@@ -1,23 +1,20 @@
 package com.petshop.service.impl;
 
-
+import com.petshop.service.ServiceService;
 
 import com.petshop.dto.CategoryDTO;
 import com.petshop.dto.PetServiceDTO;
-import com.petshop.service.ServiceService;
-
-
-import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import java.util.List;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import java.util.List;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ServiceServiceImpl implements ServiceService {
 
     @Override
     public Page<PetServiceDTO> getServiceList(Pageable pageable, Long categoryId, String keyword) {
-        return new Page<>();
+        return null;
     }
 
     @Override
@@ -47,12 +44,12 @@ public class ServiceServiceImpl implements ServiceService {
 
     @Override
     public void deleteService(Long id) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
     public void updateServiceStatus(Long id, String status) {
-        // TODO: implement
+        // TODO
     }
 
     @Override
@@ -64,4 +61,5 @@ public class ServiceServiceImpl implements ServiceService {
     public List<PetServiceDTO> getRecommendServices() {
         return List.of();
     }
+
 }

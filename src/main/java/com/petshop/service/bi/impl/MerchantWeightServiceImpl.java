@@ -1,9 +1,10 @@
 package com.petshop.service.bi.impl;
 
+import com.petshop.service.bi.MerchantWeightService;
+
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.entity.bi.MerchantWeight;
 import com.petshop.mapper.bi.MerchantWeightMapper;
-import com.petshop.service.bi.MerchantWeightService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

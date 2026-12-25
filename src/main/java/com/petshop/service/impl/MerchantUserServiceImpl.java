@@ -1,9 +1,8 @@
 package com.petshop.service.impl;
 
-import com.petshop.entity.MerchantUser;
-
-
 import com.petshop.service.MerchantUserService;
+
+import com.petshop.entity.MerchantUser;
 
 
 import org.springframework.stereotype.Service;

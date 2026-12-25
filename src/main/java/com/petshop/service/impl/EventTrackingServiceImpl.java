@@ -1,12 +1,10 @@
 package com.petshop.service.impl;
 
-
-
 import com.petshop.service.EventTrackingService;
 import com.petshop.entity.TrackingEvent;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
 @Service
 public class EventTrackingServiceImpl implements EventTrackingService {
@@ -38,6 +36,7 @@ public class EventTrackingServiceImpl implements EventTrackingService {
 
     @Override
     public Long countEventsByType(String eventType) {
-        return 0;
+        return 0L;
     }
+
 }
