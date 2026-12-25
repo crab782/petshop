@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, VipCard, DataAnalysis, Ticket, Service, Connection, Menu, Timer, Postcard, Operation, Monitor, Odometer, DataBoard, DocumentChecked, Warning, Switch, Download, Upload, Rank, Money, CircleClose, Grid as GridIcon, Location, Temperature, DocumentCopy, Coin, Shop } from '@element-plus/icons-vue'
+import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, DataAnalysis, Ticket, Service, Connection, Menu, Timer, Postcard, Operation, Monitor, Odometer, DataBoard, DocumentChecked, Warning, Switch, Download, Upload, Rank, Money, CircleClose, Grid as GridIcon, Location, ColdDrink, DocumentCopy, Coin, Shop } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getMerchantInfo, type MerchantInfo } from '@/api/merchant'
 import { useAsync } from '@/composables'
@@ -185,7 +185,7 @@ const menuItems = [
           { key: '/merchant/erp/warehouse/shelves', label: '货架管理', icon: GridIcon },
           { key: '/merchant/erp/warehouse/location', label: '库存定位', icon: Location },
           { key: '/merchant/erp/warehouse/staff', label: '仓储人员', icon: User },
-          { key: '/merchant/erp/warehouse/monitor', label: '冷链监控', icon: Temperature }
+          { key: '/merchant/erp/warehouse/monitor', label: '冷链监控', icon: ColdDrink }
         ]
       },
       { 

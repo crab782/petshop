@@ -22,13 +22,7 @@ export default defineConfig({
             rollupOptions: {
               external: ['electron']
             },
-            minify: 'terser',
-            terserOptions: {
-              compress: {
-                drop_console: true,
-                drop_debugger: true
-              }
-            }
+            minify: 'oxc'
           }
         }
       },
@@ -43,7 +37,7 @@ export default defineConfig({
             rollupOptions: {
               external: ['electron']
             },
-            minify: 'terser'
+            minify: 'oxc'
           }
         }
       }
@@ -84,26 +78,36 @@ export default defineConfig({
     chunkSizeWarningLimit: 500,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vue-vendor': ['vue', 'vue-router', 'pinia'],
-          'element-plus': ['element-plus', '@element-plus/icons-vue'],
-          'echarts': ['echarts', 'vue-echarts'],
-          'antd': ['antd', '@ant-design/icons-vue'],
-          'utils': ['axios', 'dayjs', 'lodash-es']
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vue-vendor',
+              test: /[\\/]node_modules[\\/](vue|vue-router|pinia)[\\/]/
+            },
+            {
+              name: 'element-plus',
+              test: /[\\/]node_modules[\\/](element-plus|@element-plus[\\/]icons-vue)[\\/]/
+            },
+            {
+              name: 'echarts',
+              test: /[\\/]node_modules[\\/](echarts|vue-echarts)[\\/]/
+            },
+            {
+              name: 'antd',
+              test: /[\\/]node_modules[\\/](antd|@ant-design[\\/]icons-vue)[\\/]/
+            },
+            {
+              name: 'utils',
+              test: /[\\/]node_modules[\\/](axios|dayjs|lodash-es)[\\/]/
+            }
+          ]
         },
         chunkFileNames: 'assets/js/[name]-[hash].js',
         entryFileNames: 'assets/js/[name]-[hash].js',
         assetFileNames: 'assets/[ext]/[name]-[hash].[ext]'
       }
     },
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true,
-        pure_funcs: ['console.log']
-      }
-    }
+    minify: 'oxc'
   },
   base: './',
   optimizeDeps: {

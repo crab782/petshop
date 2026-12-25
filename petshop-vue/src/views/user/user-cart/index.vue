@@ -796,7 +796,7 @@ onMounted(() => {
     flex-direction: column;
   }
   
-  :deep(.w-\\[280px\\]) {
+  :deep(.w-\[280px\]) {
     width: 100%;
   }
 }

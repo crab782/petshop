@@ -571,7 +571,7 @@ onUnmounted(() => {
 
 <style scoped>
 @media (max-width: 768px) {
-  .max-w-\\[700px\\] {
+  .max-w-\[700px\] {
     padding: 10px;
   }
 }

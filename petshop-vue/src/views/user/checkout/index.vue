@@ -680,7 +680,7 @@ onMounted(() => {
 
 <style scoped>
 @media (max-width: 768px) {
-  .max-w-\\[900px\\] {
+  .max-w-\[900px\] {
     padding: 10px;
   }
 }
