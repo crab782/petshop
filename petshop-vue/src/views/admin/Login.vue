@@ -21,9 +21,7 @@ const validateForm = (): boolean => {
   formErrors.value = {}
   
   if (!loginForm.value.phone) {
-    formErrors.value.phone = '请输入手机号'
-  } else if (!/^1[3-9]\d{9}$/.test(loginForm.value.phone)) {
-    formErrors.value.phone = '请输入正确的手机号格式'
+    formErrors.value.phone = '请输入用户名或手机号'
   }
   
   if (!loginForm.value.password) {
@@ -87,12 +85,12 @@ const goToUserLogin = () => {
       <CardContent>
         <form @submit.prevent="handleLogin" class="space-y-5">
           <div class="space-y-2">
-            <label class="text-sm font-medium text-foreground/80">手机号</label>
+            <label class="text-sm font-medium text-foreground/80">用户名 / 手机号</label>
             <div class="relative">
               <Phone class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 v-model="loginForm.phone"
-                placeholder="请输入手机号"
+                placeholder="请输入用户名或手机号"
                 class="pl-10"
                 :class="formErrors.phone ? 'border-red-500' : ''"
               />

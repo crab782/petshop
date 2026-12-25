@@ -1,5 +1,7 @@
 import type { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { useMerchantStore } from '@/stores/merchant'
+import { useAdminStore } from '@/stores/admin'
 import router from './index'
 
 /**
@@ -8,14 +10,20 @@ import router from './index'
  */
 router.beforeEach((to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext) => {
   const userStore = useUserStore()
+  const merchantStore = useMerchantStore()
+  const adminStore = useAdminStore()
   const requiresAuth = to.meta.requiresAuth as boolean
   const requiredRole = to.meta.role as string | undefined
 
+  // 根据目标角色选择对应的登录状态
+  const authStore =
+    requiredRole === 'admin' ? adminStore :
+    requiredRole === 'merchant' ? merchantStore :
+    userStore
+
   // 检查是否需要登录
   if (requiresAuth) {
-    // 检查用户是否已登录
-    if (!userStore.isLoggedIn) {
-      // 未登录，根据所需角色重定向到对应的登录页
+    if (!authStore.isLoggedIn) {
       if (requiredRole === 'admin') {
         next({ name: 'admin-login', query: { redirect: to.fullPath } })
       } else if (requiredRole === 'merchant') {
@@ -25,32 +33,20 @@ router.beforeEach((to: RouteLocationNormalized, from: RouteLocationNormalized, n
       }
       return
     }
-
-    // 检查用户角色权限
-    if (requiredRole) {
-      const userRole = userStore.userInfo?.role
-      if (userRole !== requiredRole && userRole !== 'admin') {
-        // 角色不匹配，重定向到 403 页面或首页
-        next({ name: 'user-home' })
-        return
-      }
-    }
   }
 
-  // 已登录用户访问登录页，重定向到对应首页
-  if (userStore.isLoggedIn) {
-    if (to.name === 'login') {
-      next({ name: 'user-home' })
-      return
-    }
-    if (to.name === 'merchant-login') {
-      next({ name: 'merchant-home' })
-      return
-    }
-    if (to.name === 'admin-login') {
-      next({ name: 'admin-dashboard' })
-      return
-    }
+  // 已登录用户访问对应登录页，重定向到对应首页
+  if (userStore.isLoggedIn && to.name === 'login') {
+    next({ name: 'user-home' })
+    return
+  }
+  if (merchantStore.isLoggedIn && to.name === 'merchant-login') {
+    next({ name: 'merchant-home' })
+    return
+  }
+  if (adminStore.isLoggedIn && to.name === 'admin-login') {
+    next({ name: 'admin-dashboard' })
+    return
   }
 
   next()

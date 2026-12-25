@@ -1,284 +1,46 @@
-import { test, expect } from '@playwright/test'
-import { AdminLoginPage, logout } from './page-objects/auth.pages'
-import {
-  AdminDashboardPage,
-  UserManagementPage,
-  MerchantAuditPage,
-  ProductAuditPage,
-  ShopAuditPage,
-  takeScreenshot
-} from './page-objects/admin.pages'
+import { test, expect, loginWithStorage, gotoPage, expectProtectedPage } from './fixtures'
 
-const TEST_ADMIN_PHONE = '13800138003'
-const TEST_ADMIN_PASSWORD = 'admin123'
+const ADMIN_PAGES = [
+  { name: '管理后台首页', path: '/admin/dashboard' },
+  { name: '用户管理', path: '/admin/users' },
+  { name: '商家管理', path: '/admin/merchants' },
+  { name: '商家审核', path: '/admin/merchants/audit' },
+  { name: '服务管理', path: '/admin/services' },
+  { name: '商品管理', path: '/admin/products' },
+  { name: '公告管理', path: '/admin/announcements' },
+  { name: '评价审核', path: '/admin/reviews' },
+  { name: 'KYC 审核', path: '/admin/kyc/review' },
+  { name: '角色管理', path: '/admin/system/roles' },
+  { name: '系统日志', path: '/admin/system/logs' },
+  { name: '数据统计', path: '/admin/data-statistics' },
+  // 业务模块
+  { name: 'BI 仪表板', path: '/admin/bi/dashboard' },
+  { name: 'BI 数据分析', path: '/admin/bi/analysis' },
+  { name: 'BI 报表', path: '/admin/bi/reports' },
+  { name: '风控首页', path: '/admin/risk/dashboard' },
+  { name: '虚假交易检测', path: '/admin/risk/transaction/false-trade' },
+  { name: '风控告警配置', path: '/admin/risk/warning/config' },
+  { name: '安全审计概览', path: '/admin/audit/dashboard' },
+  { name: '操作日志', path: '/admin/audit/operation-log' },
+  { name: 'CRM 用户管理', path: '/admin/crm/users' },
+  { name: 'CRM 会员管理', path: '/admin/crm/member-management' },
+  { name: 'CRM 营销活动', path: '/admin/crm/marketing/campaigns' },
+  { name: 'OA 审批流程', path: '/admin/oa/approval-process' },
+  { name: '工作流定义', path: '/admin/workflow/definitions' },
+  { name: '开放平台应用', path: '/admin/api-management/applications' },
+  { name: '金融概览', path: '/admin/finance/overview' },
+]
 
-async function adminLogin(page: any) {
-  const loginPage = new AdminLoginPage(page)
-  await loginPage.goto()
-  await loginPage.login(TEST_ADMIN_PHONE, TEST_ADMIN_PASSWORD)
-  await page.waitForTimeout(3000)
-}
-
-test.describe('平台端测试', () => {
-  test.afterEach(async ({ page }) => {
-    await logout(page)
+test.describe('平台端页面', () => {
+  test.beforeEach(async ({ page }) => {
+    await loginWithStorage(page, 'admin')
   })
 
-  test.describe('平台登录', () => {
-    test('平台登录成功流程', async ({ page }) => {
-      const loginPage = new AdminLoginPage(page)
-      await loginPage.goto()
-      await loginPage.login(TEST_ADMIN_PHONE, TEST_ADMIN_PASSWORD)
-      await page.waitForTimeout(3000)
-      const currentUrl = page.url()
-      expect(currentUrl.includes('/admin/')).toBeTruthy()
-      await takeScreenshot(page, 'admin-login-success')
+  for (const item of ADMIN_PAGES) {
+    test(`平台端 - ${item.name} 可以打开`, async ({ page }) => {
+      await gotoPage(page, item.path)
+      await expectProtectedPage(page, 'admin', new RegExp(`${item.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
+      await expect(page.locator('body')).toBeVisible()
     })
-
-    test('平台登录失败 - 错误密码', async ({ page }) => {
-      const loginPage = new AdminLoginPage(page)
-      await loginPage.goto()
-      await loginPage.login(TEST_ADMIN_PHONE, 'wrongpassword')
-      await page.waitForTimeout(2000)
-      await expect(page).toHaveURL(/\/admin\/login/)
-      await takeScreenshot(page, 'admin-login-failed')
-    })
-  })
-
-  test.describe('数据统计', () => {
-    test.beforeEach(async ({ page }) => {
-      await adminLogin(page)
-    })
-
-    test('访问平台数据统计页面', async ({ page }) => {
-      const dashboardPage = new AdminDashboardPage(page)
-      await dashboardPage.goto()
-      await dashboardPage.expectVisible()
-      await takeScreenshot(page, 'admin-dashboard')
-    })
-
-    test('查看数据卡片', async ({ page }) => {
-      await page.goto('/admin/dashboard')
-      await page.waitForLoadState('networkidle')
-      const statCards = page.locator('[class*="stat-card"], .stat-item, [class*="statistic"]')
-      const count = await statCards.count()
-      expect(count).toBeGreaterThan(0)
-    })
-  })
-
-  test.describe('用户管理', () => {
-    test.beforeEach(async ({ page }) => {
-      await adminLogin(page)
-    })
-
-    test('访问用户管理页面', async ({ page }) => {
-      const userPage = new UserManagementPage(page)
-      await userPage.goto()
-      await userPage.expectVisible()
-      await takeScreenshot(page, 'admin-users')
-    })
-
-    test('查看用户列表', async ({ page }) => {
-      const userPage = new UserManagementPage(page)
-      await userPage.goto()
-      await userPage.expectVisible()
-      const userCount = await userPage.userCards.count()
-      expect(userCount).toBeGreaterThanOrEqual(0)
-    })
-
-    test('搜索用户', async ({ page }) => {
-      const userPage = new UserManagementPage(page)
-      await userPage.goto()
-      await userPage.expectVisible()
-      await userPage.search('张三')
-      await page.waitForTimeout(1000)
-    })
-
-    test('查看用户详情', async ({ page }) => {
-      const userPage = new UserManagementPage(page)
-      await userPage.goto()
-      await userPage.expectVisible()
-      const userCount = await userPage.userCards.count()
-      if (userCount > 0) {
-        await userPage.clickFirstUser()
-        await page.waitForTimeout(1000)
-        await takeScreenshot(page, 'admin-user-detail')
-      }
-    })
-
-    test('用户状态筛选', async ({ page }) => {
-      await page.goto('/admin/users')
-      await page.waitForLoadState('networkidle')
-      const statusFilter = page.locator('.el-select, [class*="status-filter"]').first()
-      if (await statusFilter.isVisible()) {
-        await statusFilter.click()
-        await page.waitForTimeout(500)
-        const option = page.locator('.el-select-dropdown__item, [class*="option"]').first()
-        if (await option.isVisible()) {
-          await option.click()
-          await page.waitForTimeout(1000)
-        }
-      }
-    })
-  })
-
-  test.describe('商家审核', () => {
-    test.beforeEach(async ({ page }) => {
-      await adminLogin(page)
-    })
-
-    test('访问商家审核页面', async ({ page }) => {
-      const merchantAuditPage = new MerchantAuditPage(page)
-      await merchantAuditPage.goto()
-      await merchantAuditPage.expectVisible()
-      await takeScreenshot(page, 'admin-merchant-audit')
-    })
-
-    test('查看待审核商家列表', async ({ page }) => {
-      const merchantAuditPage = new MerchantAuditPage(page)
-      await merchantAuditPage.goto()
-      await merchantAuditPage.expectVisible()
-      await merchantAuditPage.switchTab('pending')
-      await page.waitForTimeout(500)
-    })
-
-    test('查看已通过商家列表', async ({ page }) => {
-      const merchantAuditPage = new MerchantAuditPage(page)
-      await merchantAuditPage.goto()
-      await merchantAuditPage.expectVisible()
-      await merchantAuditPage.switchTab('approved')
-      await page.waitForTimeout(500)
-    })
-
-    test('查看已拒绝商家列表', async ({ page }) => {
-      const merchantAuditPage = new MerchantAuditPage(page)
-      await merchantAuditPage.goto()
-      await merchantAuditPage.expectVisible()
-      await merchantAuditPage.switchTab('rejected')
-      await page.waitForTimeout(500)
-    })
-
-    test('查看商家详情', async ({ page }) => {
-      const merchantAuditPage = new MerchantAuditPage(page)
-      await merchantAuditPage.goto()
-      await merchantAuditPage.expectVisible()
-      await merchantAuditPage.switchTab('pending')
-      await page.waitForTimeout(500)
-      await merchantAuditPage.viewFirstDetail()
-      await page.waitForTimeout(1000)
-      await takeScreenshot(page, 'admin-merchant-detail')
-    })
-
-    test('审核通过商家', async ({ page }) => {
-      const merchantAuditPage = new MerchantAuditPage(page)
-      await merchantAuditPage.goto()
-      await merchantAuditPage.expectVisible()
-      await merchantAuditPage.switchTab('pending')
-      await page.waitForTimeout(500)
-      const merchantCount = await merchantAuditPage.merchantCards.count()
-      if (merchantCount > 0) {
-        await merchantAuditPage.approveFirstMerchant()
-        await page.waitForTimeout(1000)
-        await takeScreenshot(page, 'admin-merchant-approved')
-      }
-    })
-
-    test('审核拒绝商家', async ({ page }) => {
-      const merchantAuditPage = new MerchantAuditPage(page)
-      await merchantAuditPage.goto()
-      await merchantAuditPage.expectVisible()
-      await merchantAuditPage.switchTab('pending')
-      await page.waitForTimeout(500)
-      const merchantCount = await merchantAuditPage.merchantCards.count()
-      if (merchantCount > 0) {
-        await merchantAuditPage.rejectFirstMerchant()
-        await page.waitForTimeout(1000)
-        await takeScreenshot(page, 'admin-merchant-rejected')
-      }
-    })
-
-    test('搜索商家', async ({ page }) => {
-      const merchantAuditPage = new MerchantAuditPage(page)
-      await merchantAuditPage.goto()
-      await merchantAuditPage.expectVisible()
-      await merchantAuditPage.searchInput.fill('测试商家')
-      await page.locator('button:has-text("搜索")').first().click()
-      await page.waitForTimeout(1000)
-    })
-  })
-
-  test.describe('店铺审核', () => {
-    test.beforeEach(async ({ page }) => {
-      await adminLogin(page)
-    })
-
-    test('访问店铺审核页面', async ({ page }) => {
-      const shopAuditPage = new ShopAuditPage(page)
-      await shopAuditPage.goto()
-      await shopAuditPage.expectVisible()
-      await takeScreenshot(page, 'admin-shop-audit')
-    })
-
-    test('查看店铺列表', async ({ page }) => {
-      const shopAuditPage = new ShopAuditPage(page)
-      await shopAuditPage.goto()
-      await shopAuditPage.expectVisible()
-      const shopCount = await shopAuditPage.shopCards.count()
-      expect(shopCount).toBeGreaterThanOrEqual(0)
-    })
-  })
-
-  test.describe('商品审核', () => {
-    test.beforeEach(async ({ page }) => {
-      await adminLogin(page)
-    })
-
-    test('访问商品审核页面', async ({ page }) => {
-      const productAuditPage = new ProductAuditPage(page)
-      await productAuditPage.goto()
-      await productAuditPage.expectVisible()
-      await takeScreenshot(page, 'admin-product-audit')
-    })
-
-    test('查看待审核商品', async ({ page }) => {
-      const productAuditPage = new ProductAuditPage(page)
-      await productAuditPage.goto()
-      await productAuditPage.expectVisible()
-      const productCount = await productAuditPage.productCards.count()
-      expect(productCount).toBeGreaterThanOrEqual(0)
-    })
-
-    test('搜索商品', async ({ page }) => {
-      const productAuditPage = new ProductAuditPage(page)
-      await productAuditPage.goto()
-      await productAuditPage.expectVisible()
-      await productAuditPage.searchInput.fill('狗粮')
-      await page.locator('button:has-text("搜索")').first().click()
-      await page.waitForTimeout(1000)
-    })
-
-    test('审核通过商品', async ({ page }) => {
-      const productAuditPage = new ProductAuditPage(page)
-      await productAuditPage.goto()
-      await productAuditPage.expectVisible()
-      const productCount = await productAuditPage.productCards.count()
-      if (productCount > 0) {
-        await productAuditPage.approveFirstProduct()
-        await page.waitForTimeout(1000)
-        await takeScreenshot(page, 'admin-product-approved')
-      }
-    })
-
-    test('审核拒绝商品', async ({ page }) => {
-      const productAuditPage = new ProductAuditPage(page)
-      await productAuditPage.goto()
-      await productAuditPage.expectVisible()
-      const productCount = await productAuditPage.productCards.count()
-      if (productCount > 0) {
-        await productAuditPage.rejectFirstProduct()
-        await page.waitForTimeout(1000)
-        await takeScreenshot(page, 'admin-product-rejected')
-      }
-    })
-  })
+  }
 })

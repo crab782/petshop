@@ -994,7 +994,7 @@ const router = createRouter({
           children: CRMRoutes[0].children,
         },
         // 风控系统路由
-        ...RiskRoutes.children,
+        RiskRoutes,
         {
           path: 'category-config',
           name: 'admin-category-config',

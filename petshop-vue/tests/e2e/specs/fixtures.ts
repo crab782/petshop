@@ -1,124 +1,94 @@
-import { test as base, Page } from '@playwright/test'
+import { test as base, expect, Page } from '@playwright/test'
 
-export interface TestUser {
-  phone: string
+export type Role = 'user' | 'merchant' | 'admin'
+
+export interface AccountConfig {
+  endpoint: string
+  identifier: string
   password: string
-  role: 'user' | 'merchant' | 'admin'
+  tokenKey: string
+  infoKey: string
 }
 
-export const TEST_USERS: Record<string, TestUser> = {
+/** 与项目现有测试账号保持一致 */
+export const ACCOUNTS: Record<Role, AccountConfig> = {
   user: {
-    phone: '13800138001',
-    password: 'user123456',
-    role: 'user'
+    endpoint: '/api/auth/login',
+    identifier: '13412340001',
+    password: '123456',
+    tokenKey: 'user_token',
+    infoKey: 'userInfo',
   },
   merchant: {
-    phone: '13800138002',
-    password: 'merchant123',
-    role: 'merchant'
+    endpoint: '/api/auth/merchant/login',
+    identifier: '13912340001',
+    password: '123456',
+    tokenKey: 'merchant_token',
+    infoKey: 'merchantInfo',
   },
   admin: {
-    phone: '13800138003',
-    password: 'admin123',
-    role: 'admin'
-  }
+    endpoint: '/api/auth/admin/login',
+    identifier: 'admin',
+    password: '123456',
+    tokenKey: 'admin_token',
+    infoKey: 'adminInfo',
+  },
 }
 
-export interface ExtendedFixtures {
-  testUser: TestUser
-  testMerchant: TestUser
-  testAdmin: TestUser
-}
-
-export const test = base.extend<ExtendedFixtures>({
-  testUser: TEST_USERS.user,
-  testMerchant: TEST_USERS.merchant,
-  testAdmin: TEST_USERS.admin
-})
-
-export { expect } from '@playwright/test'
-
-export async function loginAs(page: Page, userType: 'user' | 'merchant' | 'admin') {
-  const user = TEST_USERS[userType]
-  await page.goto('/login')
-  await page.waitForLoadState('networkidle')
-
-  switch (userType) {
-    case 'user':
-      await page.locator('input[placeholder*="手机号"]').first().fill(user.phone)
-      await page.locator('input[type="password"]').first().fill(user.password)
-      await page.locator('button:has-text("登录")').first().click()
-      await page.waitForURL(/\/user\/home/, { timeout: 15000 })
-      break
-    case 'merchant':
-      await page.goto('/merchant/login')
-      await page.waitForLoadState('networkidle')
-      await page.locator('input[placeholder*="手机号"]').first().fill(user.phone)
-      await page.locator('input[type="password"]').first().fill(user.password)
-      await page.locator('button:has-text("登录")').first().click()
-      await page.waitForTimeout(3000)
-      break
-    case 'admin':
-      await page.goto('/admin/login')
-      await page.waitForLoadState('networkidle')
-      await page.locator('input[placeholder*="手机号"]').first().fill(user.phone)
-      await page.locator('input[type="password"]').first().fill(user.password)
-      await page.locator('button:has-text("登录")').first().click()
-      await page.waitForTimeout(3000)
-      break
-  }
-}
-
-export async function waitForPageLoad(page: Page, timeout: number = 10000) {
-  await page.waitForLoadState('networkidle', { timeout })
-}
-
-export async function clearAuthStorage(page: Page) {
-  await page.evaluate(() => {
-    localStorage.removeItem('user_token')
-    localStorage.removeItem('userInfo')
-    localStorage.removeItem('merchant_token')
-    localStorage.removeItem('merchantInfo')
-    localStorage.removeItem('admin_token')
-    localStorage.removeItem('adminInfo')
+/**
+ * 通过后端登录接口获取 token，并写入浏览器 localStorage。
+ * 用于跳过登录界面，直接验证受保护页面。
+ */
+export async function loginWithStorage(page: Page, role: Role) {
+  const account = ACCOUNTS[role]
+  const response = await page.request.post(account.endpoint, {
+    data: {
+      loginIdentifier: account.identifier,
+      password: account.password,
+    },
   })
-}
 
-export async function getElementText(page: Page, selector: string): Promise<string | null> {
-  const element = page.locator(selector).first()
-  if (await element.isVisible()) {
-    return element.textContent()
+  if (!response.ok()) {
+    throw new Error(`登录失败(${role}): HTTP ${response.status()} ${await response.text()}`)
   }
-  return null
+
+  const body = await response.json()
+  const data = body.data ?? body
+  const token: string | undefined = data?.token
+  const user = data?.user ?? {}
+
+  if (!token) {
+    throw new Error(`登录失败(${role}): 响应中没有 token`)
+  }
+
+  await page.addInitScript(
+    ({ tokenKey, infoKey, token, user }) => {
+      localStorage.setItem(tokenKey, token)
+      localStorage.setItem(infoKey, JSON.stringify(user))
+    },
+    { tokenKey: account.tokenKey, infoKey: account.infoKey, token, user }
+  )
+
+  return { token, user }
 }
 
-export async function clickElement(page: Page, selector: string, timeout: number = 5000) {
-  const element = page.locator(selector).first()
-  await element.waitFor({ state: 'visible', timeout })
-  await element.click()
+/** 打开受保护页面并等待基础渲染完成 */
+export async function gotoPage(page: Page, path: string) {
+  await page.goto(path, { waitUntil: 'domcontentloaded' })
+  await page.waitForLoadState('load')
+  await page.waitForTimeout(800)
 }
 
-export async function fillInput(page: Page, selector: string, value: string) {
-  const input = page.locator(selector).first()
-  await input.clear()
-  await input.fill(value)
+/** 校验受保护页面没有被踢回登录页，且页面有可见内容 */
+export async function expectProtectedPage(page: Page, role: Role, pathPattern: RegExp) {
+  await expect(page).toHaveURL(pathPattern)
+  await expect(page).not.toHaveURL(/\/(login|register)(\?|$)/)
+  await expect(page.locator('#app')).toBeVisible()
+  const text = (await page.locator('#app').innerText()).trim()
+  expect(text.length, '页面主体内容为空').toBeGreaterThan(0)
+  const expectedPrefix = role === 'user' ? '/user/' : role === 'merchant' ? '/merchant/' : '/admin/'
+  expect(new URL(page.url()).pathname).toContain(expectedPrefix)
 }
 
-export async function selectDropdownOption(page: Page, dropdownSelector: string, optionText: string) {
-  await clickElement(page, dropdownSelector)
-  await page.waitForTimeout(300)
-  await clickElement(page, `.el-select-dropdown__item:has-text("${optionText}")`)
-  await page.waitForTimeout(300)
-}
-
-export async function confirmDialog(page: Page) {
-  page.on('dialog', async dialog => {
-    await dialog.accept()
-  })
-}
-
-export async function dismissDialog(page: Page) {
-  page.on('dialog', async dialog => {
-    await dialog.dismiss()
-  })
-}
+export const test = base.extend({})
+export { expect }
