@@ -3,50 +3,13 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
-import electron from 'vite-plugin-electron'
-import path from 'node:path'
 
 export default defineConfig({
-  plugins: [
-    vue(),
-    vueJsx(),
-    electron([
-      {
-        entry: 'electron/main/main.ts',
-        onstart(options) {
-          options.reload()
-        },
-        vite: {
-          build: {
-            outDir: 'out/main',
-            rollupOptions: {
-              external: ['electron']
-            },
-            minify: 'oxc'
-          }
-        }
-      },
-      {
-        entry: 'electron/preload/preload.ts',
-        onstart(options) {
-          options.reload()
-        },
-        vite: {
-          build: {
-            outDir: 'out/preload',
-            rollupOptions: {
-              external: ['electron']
-            },
-            minify: 'oxc'
-          }
-        }
-      }
-    ])
-  ],
+  plugins: [vue(), vueJsx()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
-    },
+    }
   },
   server: {
     port: 5173,
@@ -74,7 +37,7 @@ export default defineConfig({
   },
   build: {
     cssMinify: true,
-    outDir: 'out/renderer',
+    outDir: 'dist',
     chunkSizeWarningLimit: 500,
     rollupOptions: {
       output: {
@@ -109,7 +72,7 @@ export default defineConfig({
     },
     minify: 'oxc'
   },
-  base: './',
+  base: '/',
   optimizeDeps: {
     include: [
       'vue',
