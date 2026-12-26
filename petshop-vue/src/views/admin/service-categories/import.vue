@@ -53,7 +53,7 @@ const handleFileChange = async (event: Event) => {
   if (!input.files || input.files.length === 0) return
 
   const file = input.files[0]
-  if (!beforeUpload(file)) return
+  if (!file || !beforeUpload(file)) return
 
   fileList.value = [file]
 
@@ -87,7 +87,13 @@ const readExcelFile = async (file: File): Promise<ImportRecord[]> => {
         const data = e.target?.result
         const workbook = read(data, { type: 'array' })
         const firstSheetName = workbook.SheetNames[0]
+        if (!firstSheetName) {
+          throw new Error('Excel 文件没有工作表')
+        }
         const worksheet = workbook.Sheets[firstSheetName]
+        if (!worksheet) {
+          throw new Error('Excel 工作表为空')
+        }
         const jsonData = utils.sheet_to_json<any>(worksheet)
 
         const records: ImportRecord[] = jsonData.map((row: any, index: number) => ({
@@ -145,7 +151,7 @@ const handleUpload = async () => {
 
 const handleDownloadTemplate = async () => {
   try {
-    const { utils, write, book_new, book_append_sheet } = await import('xlsx')
+    const { utils, write } = await import('xlsx')
     
     const templateData = [
       {
@@ -175,8 +181,8 @@ const handleDownloadTemplate = async () => {
     ]
 
     const ws = utils.json_to_sheet(templateData)
-    const wb = book_new()
-    book_append_sheet(wb, ws, '服务类目模板')
+    const wb = utils.book_new()
+    utils.book_append_sheet(wb, ws, '服务类目模板')
 
     const wbout = write(wb, { bookType: 'xlsx', type: 'array' })
     const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
@@ -283,7 +289,7 @@ const getStatusText = (status: string) => {
         </div>
 
         <div class="mt-4 text-center" v-if="fileList.length > 0">
-          <p class="text-sm mb-2">已选择: {{ fileList[0].name }}</p>
+          <p class="text-sm mb-2">已选择: {{ fileList[0]?.name }}</p>
           <Button :loading="uploading" @click="handleUpload">
             开始导入
           </Button>

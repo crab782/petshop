@@ -44,4 +44,79 @@ test.describe('平台端页面', () => {
       await expect(page.locator('body')).toBeVisible()
     })
   }
+
+  test('平台端 - 领养宠物管理支持新增、编辑、上下架和删除', async ({ page }) => {
+    const { token } = await loginWithStorage(page, 'admin')
+    const headers = { Authorization: `Bearer ${token}` }
+    const stamp = Date.now()
+    const petName = `E2E管理宠物${stamp}`
+    const updatedName = `${petName}-已编辑`
+    let petId: number | null = null
+
+    try {
+      await gotoPage(page, '/admin/adoption-pets')
+
+      await page.getByRole('button', { name: '新增领养宠物' }).click()
+      const createDialog = page.locator('.el-dialog').filter({ hasText: '新增领养宠物' })
+      await expect(createDialog).toBeVisible()
+      await createDialog.getByPlaceholder('请输入宠物名称').fill(petName)
+      await createDialog.getByPlaceholder('请输入品种').fill('英短')
+      await createDialog.getByPlaceholder('所在城市或区域').fill('上海')
+      await createDialog.getByPlaceholder('每行或逗号分隔一个图片 URL').fill(
+        '/uploads/adoption/e2e-admin-1.png\n/uploads/adoption/e2e-admin-2.png'
+      )
+      await createDialog.getByRole('button', { name: '保存' }).click()
+      await expect(page.locator('body')).toContainText('领养宠物创建成功')
+
+      const createdList = await page.request.get(
+        `/api/admin/adoption-pets?keyword=${encodeURIComponent(petName)}&pageSize=100`,
+        { headers }
+      )
+      expect(createdList.ok()).toBeTruthy()
+      const createdPet = (await createdList.json()).data?.data?.[0]
+      expect(createdPet).toBeTruthy()
+      petId = createdPet.id
+      expect(createdPet.images).toHaveLength(2)
+
+      const row = page.locator('.el-table__body tr', { hasText: petName }).first()
+      await expect(row).toBeVisible()
+      await row.getByRole('button', { name: '编辑' }).click()
+
+      const editDialog = page.locator('.el-dialog').filter({ hasText: '编辑领养宠物' })
+      await expect(editDialog).toBeVisible()
+      await editDialog.getByPlaceholder('请输入宠物名称').fill(updatedName)
+      await editDialog.getByPlaceholder('每行或逗号分隔一个图片 URL').fill(
+        '/uploads/adoption/e2e-admin-1.png\n/uploads/adoption/e2e-admin-2.png\n/uploads/adoption/e2e-admin-3.png'
+      )
+      await editDialog.getByRole('button', { name: '保存' }).click()
+      await expect(page.locator('body')).toContainText('领养宠物更新成功')
+
+      const updatedRow = page.locator('.el-table__body tr', { hasText: updatedName }).first()
+      await expect(updatedRow).toBeVisible()
+      const updatedDetail = await page.request.get(`/api/admin/adoption-pets/${petId}`, { headers })
+      expect(updatedDetail.ok()).toBeTruthy()
+      const updatedPet = (await updatedDetail.json()).data
+      expect(updatedPet.name).toBe(updatedName)
+      expect(updatedPet.images).toHaveLength(3)
+
+      await updatedRow.getByRole('button', { name: '下架' }).click()
+      await page.getByRole('button', { name: '确认' }).click()
+      await expect(page.locator('body')).toContainText('下架成功')
+      await expect(updatedRow).toContainText('已下架')
+
+      await updatedRow.getByRole('button', { name: '上架' }).click()
+      await page.getByRole('button', { name: '确认' }).click()
+      await expect(page.locator('body')).toContainText('上架成功')
+      await expect(updatedRow).toContainText('可领养')
+
+      await updatedRow.getByRole('button', { name: '删除' }).click()
+      await page.getByRole('button', { name: '删除' }).last().click()
+      await expect(page.locator('body')).toContainText('删除成功')
+      await expect(page.locator('.el-table__body tr', { hasText: updatedName })).toHaveCount(0)
+    } finally {
+      if (petId) {
+        await page.request.delete(`/api/admin/adoption-pets/${petId}`, { headers })
+      }
+    }
+  })
 })

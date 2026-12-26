@@ -180,33 +180,50 @@ const metrics = reactive({
   orderTrend: 0
 })
 
-const alerts = reactive([])
-const regionData = ref({})
-const ranking = ref([])
-const regionChartRef = ref(null)
-let regionChart = null
+interface BiAlert {
+  id: number
+  alertLevel: string
+  title: string
+  message: string
+}
 
-const subscriptions = {
+interface BiRankingItem {
+  merchantName: string
+  orderCount: number
+  revenue: number
+}
+
+interface RegionDataPayload {
+  regionDistribution?: Record<string, number>
+}
+
+const alerts = reactive<BiAlert[]>([])
+const regionData = ref<RegionDataPayload>({})
+const ranking = ref<BiRankingItem[]>([])
+const regionChartRef = ref<HTMLDivElement | null>(null)
+let regionChart: echarts.ECharts | null = null
+
+const subscriptions: Record<string, (() => void) | null> = {
   metrics: null,
   alerts: null,
   regionData: null,
   ranking: null
 }
 
-const formatNumber = (num) => {
+const formatNumber = (num: number) => {
   return new Intl.NumberFormat('zh-CN').format(num)
 }
 
-const getTrendClass = (trend) => {
+const getTrendClass = (trend: number) => {
   if (trend > 0) return 'text-red-500'
   if (trend < 0) return 'text-green-500'
   return 'text-gray-400'
 }
 
-const getAlertVariant = (level) => {
+const getAlertVariant = (level: string): 'default' | 'destructive' => {
   switch (level) {
     case 'CRITICAL': return 'destructive'
-    case 'WARNING': return 'warning'
+    case 'WARNING': return 'default'
     case 'INFO': return 'default'
     default: return 'default'
   }
@@ -246,7 +263,7 @@ const initRegionChart = () => {
   regionChart.setOption(option)
 }
 
-const updateRegionChart = (data) => {
+const updateRegionChart = (data: RegionDataPayload) => {
   if (!regionChart) return
   
   const chartData = Object.entries(data.regionDistribution || {}).map(([name, value]) => ({
@@ -288,7 +305,7 @@ const subscribeMessages = () => {
   })
 
   subscriptions.alerts = biWebSocketClient.subscribeAlerts((data) => {
-    alerts.unshift(data.data)
+    alerts.unshift(data.data as BiAlert)
     if (alerts.length > 5) {
       alerts.pop()
     }
