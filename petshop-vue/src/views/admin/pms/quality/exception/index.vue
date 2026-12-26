@@ -69,37 +69,37 @@
       <div class="filter-form flex flex-wrap items-center gap-4">
         <div class="form-item flex items-center gap-2">
           <label class="text-sm text-gray-600">异常类型</label>
-          <Select v-model="filterForm.exceptionType" placeholder="全部类型" clearable class="w-38">
-            <SelectOption value="service_quality">服务质量</SelectOption>
-            <SelectOption value="complaint">客户投诉</SelectOption>
-            <SelectOption value="safety">安全问题</SelectOption>
-            <SelectOption value="hygiene">卫生问题</SelectOption>
-            <SelectOption value="price">价格纠纷</SelectOption>
-            <SelectOption value="other">其他</SelectOption>
-          </Select>
+          <el-select v-model="filterForm.exceptionType" placeholder="全部类型" clearable class="w-38">
+            <el-option label="服务质量" value="service_quality" />
+            <el-option label="客户投诉" value="complaint" />
+            <el-option label="安全问题" value="safety" />
+            <el-option label="卫生问题" value="hygiene" />
+            <el-option label="价格纠纷" value="price" />
+            <el-option label="其他" value="other" />
+          </el-select>
         </div>
         <div class="form-item flex items-center gap-2">
           <label class="text-sm text-gray-600">商家</label>
-          <Select v-model="filterForm.merchantId" placeholder="选择商家" clearable filterable class="w-50">
-            <SelectOption
+          <el-select v-model="filterForm.merchantId" placeholder="选择商家" clearable filterable class="w-50">
+            <el-option
               v-for="merchant in merchants"
               :key="merchant.id"
               :label="merchant.name"
               :value="merchant.id"
             />
-          </Select>
+          </el-select>
         </div>
         <div class="form-item flex items-center gap-2">
           <label class="text-sm text-gray-600">状态</label>
-          <Select v-model="filterForm.status" placeholder="全部状态" clearable class="w-30">
-            <SelectOption value="pending">待处理</SelectOption>
-            <SelectOption value="processing">处理中</SelectOption>
-            <SelectOption value="resolved">已解决</SelectOption>
-          </Select>
+          <el-select v-model="filterForm.status" placeholder="全部状态" clearable class="w-30">
+            <el-option label="待处理" value="pending" />
+            <el-option label="处理中" value="processing" />
+            <el-option label="已解决" value="resolved" />
+          </el-select>
         </div>
         <div class="form-item flex items-center gap-2">
           <label class="text-sm text-gray-600">时间范围</label>
-          <DatePicker v-model="filterForm.dateRange" type="daterange" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" class="w-60" />
+          <el-date-picker v-model="filterForm.dateRange" type="daterange" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" class="w-60" />
         </div>
         <div class="form-item flex gap-2">
           <Button variant="primary" @click="handleSearch">
@@ -221,23 +221,19 @@
         >
           下一页
         </Button>
-        <Select v-model="pagination.pageSize" @change="handleSizeChange" class="w-20">
-          <SelectOption :value="10">10 条</SelectOption>
-          <SelectOption :value="20">20 条</SelectOption>
-          <SelectOption :value="50">50 条</SelectOption>
-          <SelectOption :value="100">100 条</SelectOption>
-        </Select>
+        <el-select v-model="pagination.pageSize" @change="handleSizeChange" class="w-20">
+          <el-option label="10 条" :value="10" />
+          <el-option label="20 条" :value="20" />
+          <el-option label="50 条" :value="50" />
+          <el-option label="100 条" :value="100" />
+        </el-select>
       </div>
     </div>
 
     <!-- 异常详情弹窗 -->
-    <Dialog v-model:open="detailDialogVisible" title="异常详情" class="max-w-3xl">
-      <Tabs v-if="currentException" :default-value="'basic'">
-        <TabsList>
-          <TabsTrigger value="basic">基本信息</TabsTrigger>
-          <TabsTrigger value="records">处理记录</TabsTrigger>
-        </TabsList>
-        <TabsContent value="basic" class="p-4">
+    <el-dialog v-model="detailDialogVisible" title="异常详情" width="800px">
+      <el-tabs v-if="currentException" v-model="activeTab">
+        <el-tab-pane label="基本信息" name="basic">
           <div class="grid grid-cols-2 gap-4">
             <div class="flex flex-col gap-1 p-3 border rounded">
               <span class="text-sm text-gray-500">异常 ID</span>
@@ -294,8 +290,8 @@
               </div>
             </div>
           </div>
-        </TabsContent>
-        <TabsContent value="records" class="p-4">
+        </el-tab-pane>
+        <el-tab-pane label="处理记录" name="records">
           <div class="space-y-3">
             <div
               v-for="(record, index) in currentException.processRecords"
@@ -308,27 +304,28 @@
               <div class="text-xs text-gray-400 mt-1">{{ formatDate(record.createdAt) }}</div>
             </div>
           </div>
-        </TabsContent>
-      </Tabs>
-      <DialogFooter>
+        </el-tab-pane>
+      </el-tabs>
+      <template #footer>
         <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
-      </DialogFooter>
-    </Dialog>
+      </template>
+    </el-dialog>
 
     <!-- 处理弹窗 -->
-    <Dialog v-model:open="processDialogVisible" title="处理异常" class="max-w-xl">
-      <div class="space-y-4 p-4">
+    <el-dialog v-model="processDialogVisible" title="处理异常" width="600px">
+      <div class="space-y-4">
         <div class="flex flex-col gap-2">
           <label class="text-sm font-medium">处理状态</label>
-          <Select v-model="processForm.status" class="w-full">
-            <SelectOption value="processing">处理中</SelectOption>
-            <SelectOption value="resolved">已解决</SelectOption>
-          </Select>
+          <el-select v-model="processForm.status" class="w-full">
+            <el-option label="处理中" value="processing" />
+            <el-option label="已解决" value="resolved" />
+          </el-select>
         </div>
         <div class="flex flex-col gap-2">
           <label class="text-sm font-medium">处理说明</label>
-          <Textarea
+          <el-input
             v-model="processForm.description"
+            type="textarea"
             placeholder="请输入处理说明"
             :rows="4"
             class="w-full"
@@ -336,21 +333,22 @@
         </div>
         <div class="flex flex-col gap-2">
           <label class="text-sm font-medium">处理结果</label>
-          <Textarea
+          <el-input
             v-model="processForm.result"
+            type="textarea"
             placeholder="请输入处理结果"
             :rows="3"
             class="w-full"
           />
         </div>
       </div>
-      <DialogFooter>
+      <template #footer>
         <Button variant="outline" @click="processDialogVisible = false">取消</Button>
         <Button variant="primary" @click="handleSubmitProcess" :disabled="submitting">
           {{ submitting ? '提交中...' : '提交' }}
         </Button>
-      </DialogFooter>
-    </Dialog>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -376,13 +374,8 @@ import {
   processException,
   notifyException
 } from '@/api/pms/quality-control'
-import Button from '@/components/ui/button'
-import Badge from '@/components/ui/badge'
-import Dialog from '@/components/ui/dialog'
-import Tabs from '@/components/ui/tabs'
-import Select from '@/components/ui/select'
-import Textarea from '@/components/ui/textarea'
-import DatePicker from '@/components/ui/date-picker'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 
 // 类型定义
 interface ExceptionStats {
@@ -443,6 +436,7 @@ const exceptionList = ref<ExceptionItem[]>([])
 const merchants = ref<Merchant[]>([])
 const detailDialogVisible = ref(false)
 const processDialogVisible = ref(false)
+const activeTab = ref('basic')
 const currentException = ref<ExceptionItem | null>(null)
 const selectedExceptions = ref<number[]>([])
 

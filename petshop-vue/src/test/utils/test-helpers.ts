@@ -579,7 +579,7 @@ export function createFormTester(
   }
 }
 
-export async function waitFor(ms: number = 0) {
+export async function sleep(ms: number = 0) {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
 

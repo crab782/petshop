@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { ShoppingBag, Box, Wallet, Timer, Promotion, Info } from 'lucide-vue-next'
+import { ShoppingBag, Box, Wallet, Timer, BadgePercent, Info } from 'lucide-vue-next'
 import { getSlowMovingProductList } from '@/api/erp/inventory-slow-moving'
 import Button from '@/components/ui/button/Button.vue'
 import Card from '@/components/ui/card/Card.vue'
@@ -81,7 +81,7 @@ onMounted(() => { fetchData() })
         <div class="card-header flex justify-between items-center">
           <CardTitle>滞销品管理</CardTitle>
           <Button @click="handlePromotion">
-            <Promotion class="w-4 h-4 mr-2" />
+            <BadgePercent class="w-4 h-4 mr-2" />
             批量促销
           </Button>
         </div>
