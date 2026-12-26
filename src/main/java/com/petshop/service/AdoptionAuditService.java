@@ -72,4 +72,12 @@ public interface AdoptionAuditService {
      * @return 是否成功
      */
     boolean cancelApplication(Long applicationId, Integer userId);
+
+    /**
+     * 获取当前用户对指定宠物的最近一条申请
+     * @param userId 用户 ID
+     * @param petId 宠物 ID
+     * @return 最近申请，无申请时返回 null
+     */
+    AdoptionApplication getLatestApplication(Integer userId, Integer petId);
 }

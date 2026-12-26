@@ -2,10 +2,13 @@ package com.petshop.controller.api;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.petshop.dto.ApiResponse;
+import com.petshop.dto.PageResponse;
 import com.petshop.entity.AdoptionApplication;
+import com.petshop.entity.AdoptionPet;
 import com.petshop.entity.User;
 import com.petshop.mapper.UserMapper;
 import com.petshop.service.AdoptionAuditService;
+import com.petshop.service.AdoptionPetService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -22,6 +25,9 @@ public class AdoptionController {
 
     @Autowired
     private AdoptionAuditService adoptionAuditService;
+
+    @Autowired
+    private AdoptionPetService adoptionPetService;
 
     @Autowired
     private UserMapper userMapper;
@@ -48,6 +54,43 @@ public class AdoptionController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(ApiResponse.badRequest(e.getMessage()));
         }
+    }
+
+    @GetMapping("/pets")
+    public ResponseEntity<ApiResponse<PageResponse<AdoptionPet>>> getPets(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String gender,
+            @RequestParam(required = false) Integer minAge,
+            @RequestParam(required = false) Integer maxAge,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        PageResponse<AdoptionPet> pets = adoptionPetService.getPets(
+                keyword, type, gender, minAge, maxAge, status, page, pageSize);
+        return ResponseEntity.ok(ApiResponse.success(pets));
+    }
+
+    @GetMapping("/pets/{petId}")
+    public ResponseEntity<ApiResponse<AdoptionPet>> getPetDetail(@PathVariable Integer petId) {
+        AdoptionPet pet = adoptionPetService.getPetById(petId);
+        if (pet == null) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.notFound("领养宠物不存在"));
+        }
+        return ResponseEntity.ok(ApiResponse.success(pet));
+    }
+
+    @GetMapping("/applications/pet/{petId}")
+    public ResponseEntity<ApiResponse<AdoptionApplication>> getMyApplicationForPet(
+            @PathVariable Integer petId) {
+        User user = resolveCurrentUser();
+        if (user == null) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.unauthorized("请先登录"));
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+                adoptionAuditService.getLatestApplication(user.getId(), petId)));
     }
 
     private User resolveCurrentUser() {

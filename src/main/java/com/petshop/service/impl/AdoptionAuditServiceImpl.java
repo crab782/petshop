@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AdoptionAuditServiceImpl implements AdoptionAuditService {
@@ -140,6 +142,16 @@ public class AdoptionAuditServiceImpl implements AdoptionAuditService {
         }
         application.setUpdatedAt(LocalDateTime.now());
         return adoptionApplicationMapper.updateById(application) > 0;
+    }
+
+    @Override
+    public AdoptionApplication getLatestApplication(Integer userId, Integer petId) {
+        List<AdoptionApplication> applications = getPetApplications(petId);
+        Optional<AdoptionApplication> latest = applications.stream()
+                .filter(application -> userId == null || userId.equals(application.getUserId()))
+                .max(Comparator.comparing(AdoptionApplication::getCreatedAt,
+                        Comparator.nullsLast(Comparator.naturalOrder())));
+        return latest.orElse(null);
     }
 
     @Override

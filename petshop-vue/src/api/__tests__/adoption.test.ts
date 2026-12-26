@@ -16,11 +16,46 @@ describe('adoption API', () => {
     vi.clearAllMocks()
   })
 
+  it('获取领养宠物列表时传递分页参数', async () => {
+    const page = { data: [{ id: 1, name: '旺财' }], total: 1, page: 1, pageSize: 10, totalPages: 1 }
+    mockRequest.get.mockResolvedValue(page)
+
+    const { getAdoptionPets } = await import('../adoption')
+    const response = await getAdoptionPets({ page: 1, pageSize: 10, status: 'available' })
+
+    expect(response).toEqual(page)
+    expect(mockRequest.get).toHaveBeenCalledWith('/api/adoptions/pets', {
+      params: { page: 1, pageSize: 10, status: 'available' },
+    })
+  })
+
+  it('获取领养宠物详情时调用详情接口', async () => {
+    const pet = { id: 2, name: '小白' }
+    mockRequest.get.mockResolvedValue(pet)
+
+    const { getAdoptionPetDetail } = await import('../adoption')
+    const response = await getAdoptionPetDetail(2)
+
+    expect(response).toEqual(pet)
+    expect(mockRequest.get).toHaveBeenCalledWith('/api/adoptions/pets/2')
+  })
+
+  it('查询当前用户对宠物的申请时调用申请接口', async () => {
+    const application = { id: 3, status: 'pending' }
+    mockRequest.get.mockResolvedValue(application)
+
+    const { getMyAdoptionApplication } = await import('../adoption')
+    const response = await getMyAdoptionApplication(4)
+
+    expect(response).toEqual(application)
+    expect(mockRequest.get).toHaveBeenCalledWith('/api/adoptions/applications/pet/4')
+  })
+
   it('提交领养申请时调用后端申请接口', async () => {
     const payload = {
       petId: 4003,
       petName: '旺财',
-      petType: '狗',
+      petType: 'dog' as const,
       petBreed: '金毛',
       petAge: '3',
       adoptionReason: '喜欢小动物',

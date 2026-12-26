@@ -91,6 +91,21 @@ class AdoptionAuditServiceImplTest {
     }
 
     @Test
+    void getLatestApplicationReturnsLatestForUserAndPet() {
+        AdoptionApplication older = new AdoptionApplication()
+                .setId(5L).setUserId(7).setPetId(10).setCreatedAt(LocalDateTime.now().minusDays(2));
+        AdoptionApplication newer = new AdoptionApplication()
+                .setId(6L).setUserId(7).setPetId(10).setCreatedAt(LocalDateTime.now());
+        AdoptionApplication otherUser = new AdoptionApplication()
+                .setId(7L).setUserId(8).setPetId(10).setCreatedAt(LocalDateTime.now().plusDays(1));
+        when(mapper.selectList(any())).thenReturn(List.of(older, newer, otherUser));
+
+        AdoptionApplication result = service.getLatestApplication(7, 10);
+
+        assertSame(newer, result);
+    }
+
+    @Test
     void processFollowUpRemindersMarksDueReminder() {
         AdoptionApplication application = new AdoptionApplication()
                 .setId(4L)

@@ -21,6 +21,8 @@ const USER_PAGES = [
   { name: '提醒设置', path: '/user/reminder' },
   { name: '分期方案', path: '/user/finance/installment/plans' },
   { name: '领养申请', path: '/user/adoption-apply' },
+  { name: '领养列表', path: '/user/adoptions' },
+  { name: '领养详情', path: '/user/adoption/1' },
   { name: '拍卖列表', path: '/user/auctions' },
 ]
 

@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search, Filter } from 'lucide-vue-next'
-import { toast } from 'sonner'
+import { Search } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
+import { getAdoptionPets } from '@/api/adoption'
+
+defineOptions({ name: 'UserAdoptionList' })
 
 interface AdoptionPet {
   id: number
@@ -28,7 +31,7 @@ const petList = ref<AdoptionPet[]>([])
 const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(8)
-const total = ref(0)
+const total = computed(() => filteredAndSortedList.value.length)
 
 const searchKeyword = ref('')
 const petTypeFilter = ref<'all' | 'cat' | 'dog' | 'other'>('all')
@@ -72,16 +75,14 @@ const filteredAndSortedList = computed(() => {
 const paginatedList = computed(() => {
   const start = (currentPage.value - 1) * pageSize.value
   const end = start + pageSize.value
-  total.value = filteredAndSortedList.value.length
   return filteredAndSortedList.value.slice(start, end)
 })
 
 const fetchPets = async () => {
   loading.value = true
   try {
-    const res = await fetch('/api/adoptions/pets')
-    const data = await res.json()
-    petList.value = data.data || data || []
+    const data = await getAdoptionPets({ page: 1, pageSize: 100 })
+    petList.value = data?.data || []
   } catch {
     ElMessage.error('获取领养列表失败')
     petList.value = []
@@ -109,15 +110,6 @@ const resetFilters = () => {
 
 const handleViewDetail = (id: number) => {
   router.push(`/user/adoption/${id}`)
-}
-
-const getPetTypeLabel = (type: string) => {
-  const labels: Record<string, string> = {
-    cat: '🐱 猫',
-    dog: '🐶 狗',
-    other: '🐹 其他'
-  }
-  return labels[type] || type
 }
 
 const getGenderLabel = (gender: string) => {

@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { toast } from 'sonner'
-import { User, Phone, MapPin, Clock, FileCheck, Star } from 'lucide-vue-next'
+import { useRoute } from 'vue-router'
+import { Phone, FileCheck } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
+import { getAdoptionPetDetail, getMyAdoptionApplication, submitAdoptionApplication } from '@/api/adoption'
+
+defineOptions({ name: 'UserAdoptionDetail' })
 
 interface AdoptionPet {
   id: number
@@ -42,7 +45,6 @@ interface AdoptionApplication {
 }
 
 const route = useRoute()
-const router = useRouter()
 
 const loading = ref(false)
 const pet = ref<AdoptionPet | null>(null)
@@ -70,9 +72,8 @@ const fetchPet = async () => {
 
   loading.value = true
   try {
-    const res = await fetch(`/api/adoptions/pets/${id}`)
-    const data = await res.json()
-    pet.value = data.data || data
+    const data = await getAdoptionPetDetail(id)
+    pet.value = data || null
     checkApplicationStatus(id)
   } catch {
     ElMessage.error('获取宠物详情失败')
@@ -83,11 +84,8 @@ const fetchPet = async () => {
 
 const checkApplicationStatus = async (petId: number) => {
   try {
-    const res = await fetch(`/api/adoptions/applications/pet/${petId}`)
-    const data = await res.json()
-    if (data.data) {
-      application.value = data.data
-    }
+    const data = await getMyAdoptionApplication(petId)
+    application.value = data || null
   } catch {
     application.value = null
   }
@@ -108,10 +106,19 @@ const handleSubmitApplication = async () => {
 
   applicationLoading.value = true
   try {
-    await fetch(`/api/adoptions/pets/${pet.value.id}/apply`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(applicationForm.value)
+    await submitAdoptionApplication({
+      petId: pet.value.id,
+      petName: pet.value.name,
+      petType: pet.value.type,
+      petBreed: pet.value.breed,
+      petAge: String(pet.value.age),
+      adoptionReason: applicationForm.value.reason,
+      petExperience: applicationForm.value.experience,
+      housingType: 'apartment',
+      hasChildren: applicationForm.value.familySupport,
+      userAddress: applicationForm.value.address,
+      userPhone: applicationForm.value.phone,
+      carePlan: applicationForm.value.address
     })
     ElMessage.success('申请提交成功，请等待审核')
     applicationDialogVisible.value = false
@@ -224,7 +231,7 @@ onMounted(() => {
                   {{ pet.sterilized ? '已绝育' : '未绝育' }}
                 </el-tag>
                 <el-tag type="success" size="large">
-                  <el-icon><FileChecked /></el-icon>
+                  <el-icon><FileCheck /></el-icon>
                   已疫苗
                 </el-tag>
                 <el-tag type="primary" size="large">
