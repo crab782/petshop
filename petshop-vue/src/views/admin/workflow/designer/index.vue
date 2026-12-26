@@ -173,7 +173,7 @@ const nodeForm = ref({
   documentation: ''
 })
 
-let bpmnModeler: any = null
+const bpmnModeler: any = null
 
 const loadProcess = async () => {
   if (!processId) return

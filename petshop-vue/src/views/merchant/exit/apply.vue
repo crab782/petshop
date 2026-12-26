@@ -110,7 +110,7 @@ const eligibilityMessage = ref('')
 
 const checkEligibility = async () => {
   try {
-    const res = await checkExitEligibility(formData.merchantId)
+    const res = await checkExitEligibility(formData.value.merchantId)
     eligibilityCheck.value = res
     if (!res.eligible) {
       eligibilityMessage.value = res.message

@@ -330,7 +330,6 @@ describe('ShopQualificationAudit Component', () => {
   })
 
   it('should display expiry warning for near expiry', () => {
-    expect(wrapper.find('.expiring-warning').exists()).toBe(true) || 
-    expect(wrapper.text()).toContain('天')
+    expect(wrapper.find('.expiring-warning').exists() || wrapper.text().includes('天')).toBe(true)
   })
 })

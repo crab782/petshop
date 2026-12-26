@@ -72,7 +72,7 @@ const chartRefs = {
   structure: ref<HTMLElement | null>(null)
 }
 
-let charts: { [key: string]: echarts.ECharts | null } = {
+const charts: { [key: string]: echarts.ECharts | null } = {
   turnover: null,
   abc: null,
   age: null,

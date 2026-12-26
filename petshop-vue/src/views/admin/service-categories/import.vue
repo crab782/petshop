@@ -70,44 +70,47 @@ const handleFileChange = async (event: Event) => {
   }
 }
 
-const readExcelFile = (file: File): Promise<ImportRecord[]> => {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const { utils, read } = await import('xlsx')
-      const reader = new FileReader()
+const readExcelFile = async (file: File): Promise<ImportRecord[]> => {
+  let xlsx: typeof import('xlsx')
+  try {
+    xlsx = await import('xlsx')
+  } catch (error: any) {
+    throw new Error('加载 Excel 解析库失败：' + (error?.message || '未知错误'))
+  }
+  const { utils, read } = xlsx
 
-      reader.onload = (e) => {
-        try {
-          const data = e.target?.result
-          const workbook = read(data, { type: 'array' })
-          const firstSheetName = workbook.SheetNames[0]
-          const worksheet = workbook.Sheets[firstSheetName]
-          const jsonData = utils.sheet_to_json<any>(worksheet)
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
 
-          const records: ImportRecord[] = jsonData.map((row: any, index: number) => ({
-            name: row['类目名称'] || row['name'] || `第${index + 1}行`,
-            code: row['类目编码'] || row['code'] || `CODE_${index + 1}`,
-            icon: row['类目图标'] || row['icon'] || '',
-            parentId: row['父级类目 ID'] || row['parentId'] || undefined,
-            level: row['层级'] || row['level'] || 1,
-            sort: row['排序'] || row['sort'] || 0,
-            status: 'pending'
-          }))
+    reader.onload = (e) => {
+      try {
+        const data = e.target?.result
+        const workbook = read(data, { type: 'array' })
+        const firstSheetName = workbook.SheetNames[0]
+        const worksheet = workbook.Sheets[firstSheetName]
+        const jsonData = utils.sheet_to_json<any>(worksheet)
 
-          resolve(records)
-        } catch (error: any) {
-          reject(error)
-        }
+        const records: ImportRecord[] = jsonData.map((row: any, index: number) => ({
+          name: row['类目名称'] || row['name'] || `第${index + 1}行`,
+          code: row['类目编码'] || row['code'] || `CODE_${index + 1}`,
+          icon: row['类目图标'] || row['icon'] || '',
+          parentId: row['父级类目 ID'] || row['parentId'] || undefined,
+          level: row['层级'] || row['level'] || 1,
+          sort: row['排序'] || row['sort'] || 0,
+          status: 'pending'
+        }))
+
+        resolve(records)
+      } catch (error: any) {
+        reject(error)
       }
-
-      reader.onerror = () => {
-        reject(new Error('文件读取失败'))
-      }
-
-      reader.readAsArrayBuffer(file)
-    } catch (error: any) {
-      reject(new Error('加载 Excel 解析库失败：' + error.message))
     }
+
+    reader.onerror = () => {
+      reject(new Error('文件读取失败'))
+    }
+
+    reader.readAsArrayBuffer(file)
   })
 }
 

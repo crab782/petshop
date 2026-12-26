@@ -108,7 +108,7 @@ const metricCards = computed(() => [
   },
   {
     title: '客户满意度',
-    value: `${(keyMetrics.value?.customerSatisfaction || 0) * 100}%` || '-',
+    value: keyMetrics.value?.customerSatisfaction != null ? `${keyMetrics.value.customerSatisfaction * 100}%` : '-',
     growth: 0,
     icon: TrendingUp,
     color: '#14b8a6'

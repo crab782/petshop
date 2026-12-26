@@ -240,7 +240,7 @@ describe('WarningConfig Component', () => {
   })
 
   it('should display warning levels', () => {
-    expect(wrapper.text()).toContain('高') || expect(wrapper.text()).toContain('中')
+    expect(wrapper.text()).toMatch(/高|中/)
   })
 
   it('should display thresholds', () => {
@@ -345,7 +345,7 @@ describe('WarningConfig Component', () => {
       await testButton.trigger('click')
       await flushPromises()
       
-      expect(wrapper.text()).toContain('测试配置') || expect(wrapper.text()).toContain('测试数据')
+      expect(wrapper.text()).toMatch(/测试配置|测试数据/)
     }
   })
 

@@ -236,7 +236,7 @@ describe('RiskModel Component', () => {
   })
 
   it('should display model status', () => {
-    expect(wrapper.text()).toContain('已上线') || expect(wrapper.text()).toContain('测试中')
+    expect(wrapper.text()).toMatch(/已上线|测试中/)
   })
 
   it('should display accuracy progress bars', () => {
@@ -329,7 +329,7 @@ describe('RiskModel Component', () => {
       await trainButton.trigger('click')
       await flushPromises()
       
-      expect(wrapper.text()).toContain('数据源') || expect(wrapper.text()).toContain('特征选择')
+      expect(wrapper.text()).toMatch(/数据源|特征选择/)
     }
   })
 
@@ -339,7 +339,7 @@ describe('RiskModel Component', () => {
       await evaluateButton.trigger('click')
       await flushPromises()
       
-      expect(wrapper.text()).toContain('核心指标') || expect(wrapper.text()).toContain('混淆矩阵')
+      expect(wrapper.text()).toMatch(/核心指标|混淆矩阵/)
     }
   })
 })

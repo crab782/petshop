@@ -58,9 +58,8 @@ const drawerClasses = computed(() =>
     'fixed bg-background shadow-xl transition-transform duration-300 ease-in-out',
     'dark:bg-background',
     {
-      'left-0 top-0': props.position === 'left',
+      'left-0 top-0': props.position === 'left' || props.position === 'top',
       'right-0 top-0': props.position === 'right',
-      'left-0 top-0': props.position === 'top',
       'left-0 bottom-0': props.position === 'bottom',
       'translate-x-0': props.visible && (props.position === 'left' || props.position === 'right'),
       '-translate-x-full': !props.visible && props.position === 'left',

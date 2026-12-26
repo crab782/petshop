@@ -7,6 +7,7 @@ const ADMIN_PAGES = [
   { name: '商家审核', path: '/admin/merchants/audit' },
   { name: '服务管理', path: '/admin/services' },
   { name: '商品管理', path: '/admin/products' },
+  { name: '领养宠物管理', path: '/admin/adoption-pets' },
   { name: '公告管理', path: '/admin/announcements' },
   { name: '评价审核', path: '/admin/reviews' },
   { name: 'KYC 审核', path: '/admin/kyc/review' },

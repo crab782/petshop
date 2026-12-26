@@ -5,13 +5,12 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
   let timeoutId: ReturnType<typeof setTimeout> | null = null
 
   return function (this: unknown, ...args: Parameters<T>) {
-    const context = this
     if (timeoutId !== null) {
       clearTimeout(timeoutId)
     }
 
     timeoutId = setTimeout(() => {
-      func.apply(context, args)
+      func.apply(this, args)
       timeoutId = null
     }, wait)
   }
@@ -22,24 +21,21 @@ export function throttle<T extends (...args: unknown[]) => unknown>(
   limit: number
 ): (...args: Parameters<T>) => void {
   let inThrottle = false
-  let lastArgs: Parameters<T> | null = null
-  let lastContext: unknown = null
+  let pendingCall: (() => void) | null = null
 
   return function (this: unknown, ...args: Parameters<T>) {
-    const context = this
     if (!inThrottle) {
-      func.apply(context, args)
+      func.apply(this, args)
       inThrottle = true
       setTimeout(() => {
         inThrottle = false
-        if (lastArgs !== null) {
-          func.apply(lastContext, lastArgs)
-          lastArgs = null
+        if (pendingCall) {
+          pendingCall()
+          pendingCall = null
         }
       }, limit)
     } else {
-      lastArgs = args
-      lastContext = context
+      pendingCall = () => func.apply(this, args)
     }
   }
 }

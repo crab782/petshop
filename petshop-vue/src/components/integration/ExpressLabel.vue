@@ -119,7 +119,7 @@ const printLabel = () => {
               window.print();
               window.close();
             };
-          </script>
+          <${'/script'}>
         </body>
       </html>
     `)

@@ -106,14 +106,14 @@ const metricCards = computed(() => [
   },
   {
     title: '平均订单价值',
-    value: `¥${keyMetrics.value?.avgOrderValue.toFixed(2)}` || '-',
+    value: keyMetrics.value?.avgOrderValue != null ? `¥${keyMetrics.value.avgOrderValue.toFixed(2)}` : '-',
     growth: 0,
     icon: BarChart3,
     color: '#6b7280'
   },
   {
     title: '客户满意度',
-    value: `${(keyMetrics.value?.customerSatisfaction || 0) * 100}%` || '-',
+    value: keyMetrics.value?.customerSatisfaction != null ? `${keyMetrics.value.customerSatisfaction * 100}%` : '-',
     growth: 0,
     icon: TrendingUp,
     color: '#14b8a6'

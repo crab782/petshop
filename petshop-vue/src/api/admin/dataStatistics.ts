@@ -102,7 +102,7 @@ export interface ShopStatusDistribution {
 export interface ShopRegionDistribution {
   region: string
   count: number
-}[]
+}
 
 /**
  * 商品统计数据类型
@@ -371,7 +371,7 @@ export function getShopStatusDistribution() {
  * 获取店铺地区分布
  */
 export function getShopRegionDistribution() {
-  return request<ShopRegionDistribution>({
+  return request<ShopRegionDistribution[]>({
     url: '/api/admin/statistics/shops/region-distribution',
     method: 'get'
   })

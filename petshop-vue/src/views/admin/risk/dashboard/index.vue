@@ -333,16 +333,18 @@ const startAutoRefresh = () => {
   }, 60000)
 }
 
+const handleWindowResize = () => {
+  trendChart?.resize()
+  pieChart?.resize()
+}
+
 onMounted(async () => {
   await fetchDashboardData()
   await fetchPendingRisksData()
   startAutoRefresh()
   
   nextTick(() => {
-    window.addEventListener('resize', () => {
-      trendChart?.resize()
-      pieChart?.resize()
-    })
+    window.addEventListener('resize', handleWindowResize)
   })
 })
 
@@ -352,10 +354,7 @@ onUnmounted(() => {
   }
   trendChart?.dispose()
   pieChart?.dispose()
-  window.removeEventListener('resize', () => {
-    trendChart?.resize()
-    pieChart?.resize()
-  })
+  window.removeEventListener('resize', handleWindowResize)
 })
 </script>
 

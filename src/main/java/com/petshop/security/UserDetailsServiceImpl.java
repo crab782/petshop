@@ -15,7 +15,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
+import java.util.List;
 
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
@@ -37,7 +37,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             return new org.springframework.security.core.userdetails.User(
                     user.getPhone(),
                     user.getPassword(),
-                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_user")));
+                    List.of(new SimpleGrantedAuthority("ROLE_user"),
+                            new SimpleGrantedAuthority("ROLE_USER")));
         }
 
         Merchant merchant = merchantMapper.selectByPhone(username);
@@ -48,7 +49,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             return new org.springframework.security.core.userdetails.User(
                     merchant.getPhone(),
                     merchant.getPassword(),
-                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_merchant")));
+                    List.of(new SimpleGrantedAuthority("ROLE_merchant"),
+                            new SimpleGrantedAuthority("ROLE_MERCHANT")));
         }
 
         Admin admin = adminMapper.selectByUsername(username);
@@ -56,7 +58,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             return new org.springframework.security.core.userdetails.User(
                     admin.getUsername(),
                     admin.getPassword(),
-                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_admin")));
+                    List.of(new SimpleGrantedAuthority("ROLE_admin"),
+                            new SimpleGrantedAuthority("ROLE_ADMIN")));
         }
 
         throw new UsernameNotFoundException("User not found with username: " + username);

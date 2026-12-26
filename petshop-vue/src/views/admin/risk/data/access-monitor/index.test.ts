@@ -251,6 +251,6 @@ describe('AccessMonitor Component', () => {
   })
 
   it('should display abnormal warning tags', () => {
-    expect(wrapper.text()).toContain('异常') || expect(wrapper.text()).toContain('未检测到异常')
+    expect(wrapper.text()).toMatch(/异常|未检测到异常/)
   })
 })

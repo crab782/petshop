@@ -351,9 +351,15 @@ onMounted(() => {
   handleSearch()
   
   window.addEventListener('resize', () => {
-    trendChartRef.value && echarts.getInstanceByDom(trendChartRef.value)?.resize()
-    statusCodeChartRef.value && echarts.getInstanceByDom(statusCodeChartRef.value)?.resize()
-    endpointChartRef.value && echarts.getInstanceByDom(endpointChartRef.value)?.resize()
+    if (trendChartRef.value) {
+      echarts.getInstanceByDom(trendChartRef.value)?.resize()
+    }
+    if (statusCodeChartRef.value) {
+      echarts.getInstanceByDom(statusCodeChartRef.value)?.resize()
+    }
+    if (endpointChartRef.value) {
+      echarts.getInstanceByDom(endpointChartRef.value)?.resize()
+    }
   })
 })
 </script>

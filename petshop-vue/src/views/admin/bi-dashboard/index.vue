@@ -143,7 +143,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { toast } from 'sonner'
 import { ArrowUp, ArrowDown, Wifi, WifiOff } from 'lucide-vue-next'

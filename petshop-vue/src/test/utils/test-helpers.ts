@@ -315,8 +315,7 @@ export function mockElementPlus() {
     ElMessageBox: {
       confirm: vi.fn().mockResolvedValue('confirm'),
       alert: vi.fn().mockResolvedValue('alert'),
-      prompt: vi.fn().mockResolvedValue('prompt'),
-      confirm: vi.fn().mockResolvedValue('confirm')
+      prompt: vi.fn().mockResolvedValue('prompt')
     },
     ElLoading: {
       service: vi.fn().mockReturnValue({

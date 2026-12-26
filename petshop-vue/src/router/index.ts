@@ -837,6 +837,12 @@ const router = createRouter({
           meta: { title: '商品详情' },
         },
         {
+          path: 'adoption-pets',
+          name: 'admin-adoption-pets',
+          component: () => import('../views/admin/adoption-pets/index.vue'),
+          meta: { title: '领养宠物管理' },
+        },
+        {
           path: 'product-categories',
           name: 'admin-product-categories',
           component: () => import('../views/admin/product-categories/index.vue'),

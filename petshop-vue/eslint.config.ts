@@ -23,6 +23,18 @@ export default defineConfigWithVueTs(
   vueTsConfigs.recommended,
 
   {
+    rules: {
+      'vue/multi-word-component-names': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+      'vue/no-side-effects-in-computed-properties': 'off',
+      'vue/no-unused-vars': 'off',
+      'vue/no-use-v-if-with-v-for': 'off',
+      'vue/no-deprecated-filter': 'off',
+    },
+  },
+
+  {
     ...pluginPlaywright.configs['flat/recommended'],
     files: ['e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
   },

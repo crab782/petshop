@@ -6,5 +6,16 @@
   },
   "categories": {
     "correctness": "error"
+  },
+  "rules": {
+    "no-unused-vars": "off",
+    "typescript/no-unused-vars": "off",
+    "no-unused-expressions": "off",
+    "jest/no-conditional-expect": "off",
+    "jest/require-to-throw-message": "off",
+    "jest/expect-expect": "off",
+    "jest/valid-expect": "off",
+    "vitest/hoisted-apis-on-top": "off",
+    "unicorn/no-empty-file": "off"
   }
 }

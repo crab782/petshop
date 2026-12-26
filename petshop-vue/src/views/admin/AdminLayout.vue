@@ -97,6 +97,7 @@ const menuItems: MenuItem[] = [
     ]
   },
   { key: '/admin/products', icon: Package, label: '商品管理' },
+  { key: '/admin/adoption-pets', icon: Package, label: '领养宠物管理' },
   { key: '/admin/crm/users', icon: UserCircle, label: '用户管理' },
   { key: '/admin/crm/member-management', icon: Award, label: '会员管理' },
   { key: '/admin/crm/marketing/campaigns', icon: BarChart3, label: '营销管理' },
