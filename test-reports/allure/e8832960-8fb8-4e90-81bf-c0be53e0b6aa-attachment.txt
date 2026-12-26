@@ -1,5 +1,0 @@
-tests\fixtures\test_example.py:87: in test_manual_service_creation
-    assert service.get("id") is not None
-E   AssertionError: assert None is not None
-E    +  where None = <built-in method get of dict object at 0x000001D93C3D2240>('id')
-E    +    where <built-in method get of dict object at 0x000001D93C3D2240> = {}.get

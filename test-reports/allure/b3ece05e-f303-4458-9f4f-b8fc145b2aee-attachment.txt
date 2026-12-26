@@ -1,7 +1,0 @@
-tests\testdata\test_example.py:122: in test_prepare_test_data
-    assert manager.get_test_data(user.get("id", "default")) is not None
-E   AssertionError: assert None is not None
-E    +  where None = get_test_data('default')
-E    +    where get_test_data = <tests.testdata.data_manager.TestDataManager object at 0x000001D93D7EA660>.get_test_data
-E    +    and   'default' = <built-in method get of dict object at 0x000001D93E300280>('id', 'default')
-E    +      where <built-in method get of dict object at 0x000001D93E300280> = {'username': 'test_user', 'email': 'test_user@test.com', 'password': 'password123', 'phone': '15950153695', 'avatar': 'https://example.com/avatar/default.jpg', 'status': 'active', 'created_at': datetime.datetime(2026, 4, 26, 13, 49, 22, 415436), 'updated_at': datetime.datetime(2026, 4, 26, 13, 49, 22, 415437)}.get

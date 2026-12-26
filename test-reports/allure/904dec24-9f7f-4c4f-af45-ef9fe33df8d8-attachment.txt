@@ -1,3 +1,0 @@
-INFO     tests.utils:utils.py:180 ============================================================
-INFO     tests.utils:utils.py:181 Test Case: test_should_not_retry_after_max
-INFO     tests.utils:utils.py:184 ============================================================

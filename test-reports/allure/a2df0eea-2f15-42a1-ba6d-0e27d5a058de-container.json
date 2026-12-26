@@ -1,1 +1,0 @@
-{"uuid": "69d94c13-34bd-4f7c-a240-0fd6dea55573", "children": ["34f71ad0-fcfc-4793-b8a6-21bfc4fef62b"], "befores": [{"name": "setup_test_case", "status": "passed", "start": 1778067705061, "stop": 1778067705062}], "afters": [{"name": "setup_test_case::0", "status": "passed", "start": 1778067708472, "stop": 1778067708472}], "start": 1778067705061, "stop": 1778067708472}

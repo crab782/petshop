@@ -1,3 +1,0 @@
-E   AssertionError: XSS测试失败，状态码: 502
-    assert 502 in [400, 401]
-     +  where 502 = <Response [502]>.status_code

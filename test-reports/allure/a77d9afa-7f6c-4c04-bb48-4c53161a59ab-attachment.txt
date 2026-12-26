@@ -1,3 +1,0 @@
-E   AssertionError: 预期状态码400或401，实际为502
-    assert 502 in [400, 401]
-     +  where 502 = <Response [502]>.status_code

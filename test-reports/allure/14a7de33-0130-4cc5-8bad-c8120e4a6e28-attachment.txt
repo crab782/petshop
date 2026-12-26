@@ -1,5 +1,0 @@
-2026-04-26 13:48:13,169 - tests.utils - INFO - ============================================================
-2026-04-26 13:48:13,170 - tests.utils - INFO - Test Case: test_invalid_status_transition_completed
-2026-04-26 13:48:13,170 - tests.utils - INFO - ============================================================
-2026-04-26 13:48:13,171 - tests.fixtures.test_data - INFO - Creating test order...
-2026-04-26 13:48:13,172 - tests.fixtures.test_data - ERROR - Product ID or Address ID not available

@@ -1,4 +1,0 @@
-tests\fixtures\test_example.py:35: in test_merchant_created
-    assert test_data.merchant_id is not None
-E   assert None is not None
-E    +  where None = TestData(user_id=None, user_token=None, merchant_id=None, merchant_token=None, service_ids=[], product_ids=[], pet_ids=[], address_ids=[], appointment_ids=[], order_ids=[], review_ids=[]).merchant_id

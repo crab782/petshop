@@ -1,5 +1,0 @@
-INFO     tests.utils:utils.py:180 ============================================================
-INFO     tests.utils:utils.py:181 Test Case: test_merchant_cancel_paid_order
-INFO     tests.utils:utils.py:184 ============================================================
-INFO     tests.fixtures.test_data:test_data.py:402 Creating test order...
-ERROR    tests.fixtures.test_data:test_data.py:408 Product ID or Address ID not available

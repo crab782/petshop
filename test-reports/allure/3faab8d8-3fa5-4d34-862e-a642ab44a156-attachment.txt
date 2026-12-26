@@ -1,4 +1,0 @@
-tests\test_data_isolation.py:735: in test_merchant_cannot_modify_other_merchant_data
-    assert merchant_a, "创建商家A失败"
-E   AssertionError: 创建商家A失败
-E   assert {}

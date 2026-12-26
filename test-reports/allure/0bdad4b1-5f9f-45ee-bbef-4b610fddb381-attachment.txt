@@ -1,5 +1,0 @@
-2026-04-26 13:35:16,399 - tests.utils - INFO - ============================================================
-2026-04-26 13:35:16,399 - tests.utils - INFO - Test Case: test_invalid_status_transition_cancelled
-2026-04-26 13:35:16,399 - tests.utils - INFO - ============================================================
-2026-04-26 13:35:16,401 - tests.fixtures.test_data - INFO - Creating test appointment...
-2026-04-26 13:35:16,401 - tests.fixtures.test_data - ERROR - Service ID or Pet ID not available

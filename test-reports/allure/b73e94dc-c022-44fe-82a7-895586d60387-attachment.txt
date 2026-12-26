@@ -1,5 +1,0 @@
-tests\fixtures\test_example.py:64: in test_manual_user_creation
-    assert user.get("id") is not None
-E   AssertionError: assert None is not None
-E    +  where None = <built-in method get of dict object at 0x000001D93C3B8A00>('id')
-E    +    where <built-in method get of dict object at 0x000001D93C3B8A00> = {}.get

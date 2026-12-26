@@ -1,1 +1,0 @@
-INFO     tests.utils:utils.py:145 HTTP Client session closed

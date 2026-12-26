@@ -1,4 +1,0 @@
-tests\test_data_isolation.py:433: in test_merchant_cannot_access_other_merchant_products
-    assert merchant_a, "创建商家A失败"
-E   AssertionError: 创建商家A失败
-E   assert {}

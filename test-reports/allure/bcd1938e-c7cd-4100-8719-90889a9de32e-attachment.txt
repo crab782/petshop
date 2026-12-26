@@ -1,5 +1,0 @@
-2026-04-26 13:35:16,376 - tests.utils - INFO - ============================================================
-2026-04-26 13:35:16,377 - tests.utils - INFO - Test Case: test_merchant_cancel_confirmed_appointment
-2026-04-26 13:35:16,377 - tests.utils - INFO - ============================================================
-2026-04-26 13:35:16,378 - tests.fixtures.test_data - INFO - Creating test appointment...
-2026-04-26 13:35:16,379 - tests.fixtures.test_data - ERROR - Service ID or Pet ID not available

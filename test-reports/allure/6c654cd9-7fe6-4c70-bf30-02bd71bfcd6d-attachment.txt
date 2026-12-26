@@ -1,5 +1,0 @@
-tests\fixtures\test_example.py:52: in test_addresses_created
-    assert len(test_data.address_ids) > 0
-E   assert 0 > 0
-E    +  where 0 = len([])
-E    +    where [] = TestData(user_id=None, user_token=None, merchant_id=None, merchant_token=None, service_ids=[], product_ids=[], pet_ids=[], address_ids=[], appointment_ids=[], order_ids=[], review_ids=[]).address_ids

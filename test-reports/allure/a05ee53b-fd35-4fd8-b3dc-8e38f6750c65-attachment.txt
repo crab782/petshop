@@ -1,5 +1,0 @@
-tests\unit\test_example.py:30: in test_user_registration
-    self.assert_response_success(response)
-tests\unit\base_test.py:70: in assert_response_success
-    assert response.status_code in [
-E   AssertionError: Expected success status code, but got 502. Response:

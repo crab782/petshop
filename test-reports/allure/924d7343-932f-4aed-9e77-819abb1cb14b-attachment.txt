@@ -1,3 +1,0 @@
-INFO     tests.utils:utils.py:180 ============================================================
-INFO     tests.utils:utils.py:181 Test Case: test_test_review_with_reply
-INFO     tests.utils:utils.py:184 ============================================================
