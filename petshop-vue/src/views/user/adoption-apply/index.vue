@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
 import { Upload } from 'lucide-vue-next'
-import { submitApplication } from '@/api/medical'
+import { submitAdoptionApplication } from '@/api/adoption'
 import { getUserPets } from '@/api/user'
 import { uploadFile } from '@/api/upload'
 import { Button } from '@/components/ui/button'
@@ -193,13 +193,23 @@ const handleSubmit = async () => {
 
   loading.value = true
   try {
-    await submitApplication({
-      type: form.value.type,
+    await submitAdoptionApplication({
       petId: form.value.petId,
-      content: JSON.stringify(form.value)
+      petName: form.value.petName,
+      petType: form.value.petType,
+      petBreed: form.value.petBreed,
+      petAge: form.value.petAge,
+      adoptionReason: form.value.reason,
+      petExperience: form.value.experience,
+      housingType: form.value.homeType,
+      hasOtherPets: form.value.hasOtherPets,
+      hasChildren: form.value.hasChildren,
+      hasYard: form.value.hasYard,
+      carePlan: form.value.health,
+      images: form.value.images
     })
     toast.success('申请提交成功！我们会尽快审核')
-    router.push('/user/adoption/applications')
+    router.push('/user/adoptions')
   } catch {
     toast.error('申请提交失败')
   } finally {

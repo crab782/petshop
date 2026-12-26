@@ -1,11 +1,15 @@
 package com.petshop.controller.api;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.petshop.dto.ApiResponse;
 import com.petshop.entity.AdoptionApplication;
-import com.petshop.entity.Product;
+import com.petshop.entity.User;
+import com.petshop.mapper.UserMapper;
 import com.petshop.service.AdoptionAuditService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -19,11 +23,47 @@ public class AdoptionController {
     @Autowired
     private AdoptionAuditService adoptionAuditService;
 
-    @PostMapping("/apply")
+    @Autowired
+    private UserMapper userMapper;
+
+    @PostMapping({"/apply", "/applications"})
     public ResponseEntity<ApiResponse<AdoptionApplication>> submitApplication(
             @RequestBody AdoptionApplication application) {
-        AdoptionApplication result = adoptionAuditService.submitApplication(application);
-        return ResponseEntity.ok(ApiResponse.success(result));
+        try {
+            User user = resolveCurrentUser();
+            if (user != null) {
+                application.setUserId(user.getId());
+                if (application.getUserName() == null) {
+                    application.setUserName(user.getUsername());
+                }
+                if (application.getUserPhone() == null) {
+                    application.setUserPhone(user.getPhone());
+                }
+                if (application.getUserEmail() == null) {
+                    application.setUserEmail(user.getEmail());
+                }
+            }
+            AdoptionApplication result = adoptionAuditService.submitApplication(application);
+            return ResponseEntity.ok(ApiResponse.success(result));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(ApiResponse.badRequest(e.getMessage()));
+        }
+    }
+
+    private User resolveCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getName())) {
+            return null;
+        }
+        String identifier = authentication.getName();
+        return userMapper.selectOne(new LambdaQueryWrapper<User>()
+                .eq(User::getPhone, identifier)
+                .or()
+                .eq(User::getEmail, identifier)
+                .or()
+                .eq(User::getUsername, identifier)
+                .last("LIMIT 1"));
     }
 
     @GetMapping("/user/{userId}")
@@ -61,7 +101,7 @@ public class AdoptionController {
             @RequestParam Integer auditorId) {
         boolean success = adoptionAuditService.auditApplication(applicationId, approved, notes, auditorId);
         if (success) {
-            return ResponseEntity.ok(ApiResponse.success("审核失败", "审核成功"));
+            return ResponseEntity.ok(ApiResponse.success("审核成功"));
         } else {
             return ResponseEntity.badRequest().body(ApiResponse.error(400));
         }
@@ -73,7 +113,7 @@ public class AdoptionController {
             @RequestParam Integer userId) {
         boolean success = adoptionAuditService.cancelApplication(applicationId, userId);
         if (success) {
-            return ResponseEntity.ok(ApiResponse.success("取消失败", "申请已取消"));
+            return ResponseEntity.ok(ApiResponse.success("申请已取消"));
         } else {
             return ResponseEntity.badRequest().body(ApiResponse.error(400));
         }
@@ -86,7 +126,7 @@ public class AdoptionController {
             @RequestParam String status) {
         boolean success = adoptionAuditService.updateFollowUpStatus(applicationId, followUpType, status);
         if (success) {
-            return ResponseEntity.ok(ApiResponse.success("更新失败", "回访状态已更新"));
+            return ResponseEntity.ok(ApiResponse.success("回访状态已更新"));
         } else {
             return ResponseEntity.badRequest().body(ApiResponse.error(400));
         }
