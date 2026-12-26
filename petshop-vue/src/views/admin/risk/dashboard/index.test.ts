@@ -9,6 +9,14 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 
+vi.mock('echarts', () => ({
+  init: vi.fn(() => ({
+    setOption: vi.fn(),
+    resize: vi.fn(),
+    dispose: vi.fn()
+  }))
+}))
+
 import RiskDashboard from '@/views/admin/risk/dashboard/index.vue'
 
 vi.mock('@/api/risk/dashboard', () => ({
@@ -91,13 +99,13 @@ describe('RiskDashboard Component', () => {
   })
 
   it('should display time range selector', () => {
-    const timeSelect = wrapper.find('.el-select')
+    const timeSelect = wrapper.find('.header-actions button[role="combobox"]')
     expect(timeSelect.exists()).toBe(true)
   })
 
   it('should display refresh button', () => {
-    const refreshButton = wrapper.find('button:has-text("刷新数据")')
-    expect(refreshButton.exists()).toBe(true)
+    const refreshButton = wrapper.findAll('button').find(button => button.text().includes('刷新数据'))
+    expect(refreshButton?.exists()).toBe(true)
   })
 
   it('should display stats section', () => {
@@ -183,24 +191,25 @@ describe('RiskDashboard Component', () => {
   })
 
   it('should handle time range change', async () => {
-    const timeSelect = wrapper.find('.el-select')
-    await timeSelect.trigger('change')
+    expect(wrapper.vm.timeRange).toBe('week')
+    wrapper.vm.handleTimeRangeChange('month')
     await flushPromises()
-    
-    expect(wrapper.vm.timeRange).toBeDefined()
+    expect(wrapper.vm.timeRange).toBe('month')
   })
 
   it('should handle refresh button click', async () => {
-    const refreshButton = wrapper.find('button:has-text("刷新数据")')
-    await refreshButton.trigger('click')
+    const refreshButton = wrapper.findAll('button').find(button => button.text().includes('刷新数据'))
+    expect(refreshButton).toBeDefined()
+    await refreshButton!.trigger('click')
     await flushPromises()
     
     expect(wrapper.vm.loading).toBeDefined()
   })
 
   it('should display risk level tags', () => {
-    const tags = wrapper.findAll('.el-tag')
-    expect(tags.length).toBeGreaterThanOrEqual(1)
+    const tableText = wrapper.find('.pending-risks-section').text()
+    expect(tableText).toContain('高风险')
+    expect(tableText).toContain('中风险')
   })
 
   it('should display trend information', () => {
