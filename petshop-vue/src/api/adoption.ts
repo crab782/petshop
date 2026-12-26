@@ -16,7 +16,7 @@ export interface AdoptionPet {
   sterilized: boolean
   location: string
   contactPhone: string
-  status: 'available' | 'adopted' | 'pending'
+  status: 'available' | 'adopted' | 'pending' | 'offline'
   createdAt: string
   personality?: string
   specialNeeds?: string
@@ -92,4 +92,35 @@ export const getMyAdoptionApplication = (petId: number) => {
 
 export const submitAdoptionApplication = (data: AdoptionApplicationPayload) => {
   return request.post<AdoptionApplication>('/api/adoptions/apply', data)
+}
+
+export const adminGetAdoptionPets = (params?: {
+  keyword?: string
+  type?: string
+  gender?: string
+  minAge?: number
+  maxAge?: number
+  status?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<AdoptionPetPage>('/api/admin/adoption-pets', { params })
+}
+
+export const adminCreateAdoptionPet = (data: Partial<AdoptionPet>) => {
+  return request.post<AdoptionPet>('/api/admin/adoption-pets', data)
+}
+
+export const adminUpdateAdoptionPet = (id: number, data: Partial<AdoptionPet>) => {
+  return request.put<AdoptionPet>(`/api/admin/adoption-pets/${id}`, data)
+}
+
+export const adminDeleteAdoptionPet = (id: number) => {
+  return request.delete<void>(`/api/admin/adoption-pets/${id}`)
+}
+
+export const adminUpdateAdoptionPetStatus = (id: number, status: AdoptionPet['status']) => {
+  return request.put<AdoptionPet>(`/api/admin/adoption-pets/${id}/status`, undefined, {
+    params: { status },
+  })
 }

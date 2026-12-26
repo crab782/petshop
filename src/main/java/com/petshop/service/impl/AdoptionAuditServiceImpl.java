@@ -149,6 +149,7 @@ public class AdoptionAuditServiceImpl implements AdoptionAuditService {
         List<AdoptionApplication> applications = getPetApplications(petId);
         Optional<AdoptionApplication> latest = applications.stream()
                 .filter(application -> userId == null || userId.equals(application.getUserId()))
+                .filter(application -> !"cancelled".equals(application.getStatus()))
                 .max(Comparator.comparing(AdoptionApplication::getCreatedAt,
                         Comparator.nullsLast(Comparator.naturalOrder())));
         return latest.orElse(null);

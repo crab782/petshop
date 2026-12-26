@@ -10,4 +10,12 @@ public interface AdoptionPetService {
                                      int page, int pageSize);
 
     AdoptionPet getPetById(Integer id);
+
+    AdoptionPet createPet(AdoptionPet pet);
+
+    AdoptionPet updatePet(Integer id, AdoptionPet pet);
+
+    boolean deletePet(Integer id);
+
+    AdoptionPet updatePetStatus(Integer id, String status);
 }

@@ -89,4 +89,30 @@ describe('adoption API', () => {
       })
     ).rejects.toThrow('apply failed')
   })
+
+  it('管理员新增领养宠物时调用管理接口', async () => {
+    const payload = { name: '花花', type: 'cat' as const, images: ['/uploads/a.png', '/uploads/b.png'] }
+    mockRequest.post.mockResolvedValue({ id: 10, ...payload })
+
+    const { adminCreateAdoptionPet } = await import('../adoption')
+    const response = await adminCreateAdoptionPet(payload)
+
+    expect(response).toEqual({ id: 10, ...payload })
+    expect(mockRequest.post).toHaveBeenCalledWith('/api/admin/adoption-pets', payload)
+  })
+
+  it('管理员更新上下架状态并删除宠物', async () => {
+    mockRequest.put.mockResolvedValue({ id: 10, status: 'offline' })
+    mockRequest.delete.mockResolvedValue(undefined)
+
+    const { adminUpdateAdoptionPetStatus, adminDeleteAdoptionPet } = await import('../adoption')
+    const updated = await adminUpdateAdoptionPetStatus(10, 'offline')
+    await adminDeleteAdoptionPet(10)
+
+    expect(updated).toEqual({ id: 10, status: 'offline' })
+    expect(mockRequest.put).toHaveBeenCalledWith('/api/admin/adoption-pets/10/status', undefined, {
+      params: { status: 'offline' },
+    })
+    expect(mockRequest.delete).toHaveBeenCalledWith('/api/admin/adoption-pets/10')
+  })
 })

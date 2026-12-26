@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { Phone, FileCheck } from 'lucide-vue-next'
 import { ElMessage } from 'element-plus'
 import { getAdoptionPetDetail, getMyAdoptionApplication, submitAdoptionApplication } from '@/api/adoption'
+import type { AdoptionApplication } from '@/api/adoption'
 
 defineOptions({ name: 'UserAdoptionDetail' })
 
@@ -23,25 +24,11 @@ interface AdoptionPet {
   sterilized: boolean
   location: string
   contactPhone: string
-  status: 'available' | 'adopted' | 'pending'
+  status: 'available' | 'adopted' | 'pending' | 'offline'
   createdAt: string
   personality?: string
   specialNeeds?: string
   story?: string
-}
-
-interface AdoptionApplication {
-  id: number
-  petId: number
-  userId: number
-  userName: string
-  userPhone: string
-  userAddress: string
-  reason: string
-  experience: string
-  familySupport: boolean
-  status: 'pending' | 'approved' | 'rejected'
-  appliedAt: string
 }
 
 const route = useRoute()
@@ -158,7 +145,8 @@ const getStatusType = () => {
   const types: Record<string, string> = {
     available: 'success',
     pending: 'warning',
-    adopted: 'info'
+    adopted: 'info',
+    offline: 'info'
   }
   return types[pet.value.status] || 'info'
 }
@@ -168,7 +156,8 @@ const getStatusLabel = () => {
   const labels: Record<string, string> = {
     available: '可领养',
     pending: '审核中',
-    adopted: '已领养'
+    adopted: '已领养',
+    offline: '已下架'
   }
   return labels[pet.value.status] || pet.value.status
 }
@@ -355,7 +344,7 @@ onMounted(() => {
               <template #extra>
                 <el-descriptions title="申请信息" :column="2" border>
                   <el-descriptions-item label="申请时间">
-                    {{ new Date(application.appliedAt).toLocaleString() }}
+                    {{ application.createdAt ? new Date(application.createdAt).toLocaleString() : '-' }}
                   </el-descriptions-item>
                   <el-descriptions-item label="审核状态">
                     <el-tag :type="application.status === 'approved' ? 'success' : application.status === 'rejected' ? 'danger' : 'warning'">
@@ -363,10 +352,10 @@ onMounted(() => {
                     </el-tag>
                   </el-descriptions-item>
                   <el-descriptions-item label="领养原因" :span="2">
-                    {{ application.reason }}
+                    {{ application.adoptionReason }}
                   </el-descriptions-item>
                   <el-descriptions-item label="养宠经验" :span="2">
-                    {{ application.experience || '无' }}
+                    {{ application.petExperience || '无' }}
                   </el-descriptions-item>
                 </el-descriptions>
               </template>

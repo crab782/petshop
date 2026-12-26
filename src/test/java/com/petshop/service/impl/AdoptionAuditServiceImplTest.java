@@ -98,7 +98,10 @@ class AdoptionAuditServiceImplTest {
                 .setId(6L).setUserId(7).setPetId(10).setCreatedAt(LocalDateTime.now());
         AdoptionApplication otherUser = new AdoptionApplication()
                 .setId(7L).setUserId(8).setPetId(10).setCreatedAt(LocalDateTime.now().plusDays(1));
-        when(mapper.selectList(any())).thenReturn(List.of(older, newer, otherUser));
+        AdoptionApplication cancelledLatest = new AdoptionApplication()
+                .setId(8L).setUserId(7).setPetId(10).setStatus("cancelled")
+                .setCreatedAt(LocalDateTime.now().plusDays(2));
+        when(mapper.selectList(any())).thenReturn(List.of(older, newer, otherUser, cancelledLatest));
 
         AdoptionApplication result = service.getLatestApplication(7, 10);
 

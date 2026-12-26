@@ -63,4 +63,71 @@ class AdoptionPetServiceImplTest {
         assertSame(pet, service.getPetById(2));
         assertNull(service.getPetById(3));
     }
+
+    @Test
+    void createPetDefaultsFieldsAndPreservesImages() {
+        AdoptionPet pet = new AdoptionPet()
+                .setName("花花")
+                .setType("")
+                .setImages(List.of("/uploads/a.png", "/uploads/b.png"));
+        when(mapper.insert(any(AdoptionPet.class))).thenReturn(1);
+
+        AdoptionPet created = service.createPet(pet);
+
+        assertEquals("other", created.getType());
+        assertEquals("available", created.getStatus());
+        assertEquals(0, created.getAge());
+        assertFalse(created.getSterilized());
+        assertEquals(List.of("/uploads/a.png", "/uploads/b.png"), created.getImages());
+        assertNotNull(created.getCreatedAt());
+        verify(mapper).insert(pet);
+    }
+
+    @Test
+    void createPetRejectsMissingNameAndInvalidType() {
+        assertThrows(IllegalArgumentException.class, () -> service.createPet(new AdoptionPet().setName(" ")));
+        assertThrows(IllegalArgumentException.class, () -> service.createPet(
+                new AdoptionPet().setName("测试").setType("bird")));
+        verify(mapper, never()).insert(any(AdoptionPet.class));
+    }
+
+    @Test
+    void updatePetUpdatesExistingPet() {
+        AdoptionPet existing = new AdoptionPet().setId(5).setName("旧名字");
+        AdoptionPet updated = new AdoptionPet().setId(5).setName("新名字");
+        when(mapper.selectById(5)).thenReturn(existing, updated);
+        when(mapper.updateById(any(AdoptionPet.class))).thenReturn(1);
+
+        AdoptionPet result = service.updatePet(5, new AdoptionPet().setName("新名字"));
+
+        assertNotNull(result);
+        assertEquals("新名字", result.getName());
+        verify(mapper).updateById(argThat(p -> p.getId() == 5 && "新名字".equals(p.getName())));
+    }
+
+    @Test
+    void updatePetReturnsNullWhenMissing() {
+        when(mapper.selectById(99)).thenReturn(null);
+
+        assertNull(service.updatePet(99, new AdoptionPet().setName("不存在")));
+        verify(mapper, never()).updateById(any(AdoptionPet.class));
+    }
+
+    @Test
+    void updatePetStatusAndDeleteCheckState() {
+        AdoptionPet existing = new AdoptionPet().setId(6).setStatus("available");
+        AdoptionPet updated = new AdoptionPet().setId(6).setStatus("offline");
+        when(mapper.selectById(6)).thenReturn(existing, updated);
+        when(mapper.updateById(existing)).thenReturn(1);
+        when(mapper.selectById(7)).thenReturn(null);
+        when(mapper.selectById(8)).thenReturn(new AdoptionPet().setId(8));
+        when(mapper.deleteById(8)).thenReturn(1);
+
+        AdoptionPet result = service.updatePetStatus(6, "offline");
+
+        assertEquals("offline", result.getStatus());
+        assertFalse(service.deletePet(7));
+        assertTrue(service.deletePet(8));
+        assertThrows(IllegalArgumentException.class, () -> service.updatePetStatus(6, "bad"));
+    }
 }

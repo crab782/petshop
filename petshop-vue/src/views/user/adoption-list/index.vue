@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search } from 'lucide-vue-next'
 import { ElMessage } from 'element-plus'
@@ -22,7 +22,7 @@ interface AdoptionPet {
   sterilized: boolean
   location: string
   contactPhone: string
-  status: 'available' | 'adopted' | 'pending'
+  status: 'available' | 'adopted' | 'pending' | 'offline'
   createdAt: string
 }
 
@@ -31,7 +31,7 @@ const petList = ref<AdoptionPet[]>([])
 const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(8)
-const total = computed(() => filteredAndSortedList.value.length)
+const total = ref(0)
 
 const searchKeyword = ref('')
 const petTypeFilter = ref<'all' | 'cat' | 'dog' | 'other'>('all')
@@ -41,51 +41,25 @@ const statusFilter = ref<'all' | 'available' | 'adopted'>('available')
 
 const showFilterPanel = ref(false)
 
-const filteredAndSortedList = computed(() => {
-  let list = [...petList.value]
-
-  if (searchKeyword.value) {
-    const keyword = searchKeyword.value.toLowerCase()
-    list = list.filter(pet =>
-      pet.name.toLowerCase().includes(keyword) ||
-      pet.breed.toLowerCase().includes(keyword) ||
-      pet.description.toLowerCase().includes(keyword)
-    )
-  }
-
-  if (petTypeFilter.value !== 'all') {
-    list = list.filter(pet => pet.type === petTypeFilter.value)
-  }
-
-  if (genderFilter.value !== 'all') {
-    list = list.filter(pet => pet.gender === genderFilter.value)
-  }
-
-  list = list.filter(pet => {
-    return pet.age >= ageRange.value[0] && pet.age <= ageRange.value[1]
-  })
-
-  if (statusFilter.value !== 'all') {
-    list = list.filter(pet => pet.status === statusFilter.value)
-  }
-
-  return list
-})
-
-const paginatedList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value
-  const end = start + pageSize.value
-  return filteredAndSortedList.value.slice(start, end)
-})
-
 const fetchPets = async () => {
   loading.value = true
   try {
-    const data = await getAdoptionPets({ page: 1, pageSize: 100 })
+    const data = await getAdoptionPets({
+      keyword: searchKeyword.value.trim() || undefined,
+      type: petTypeFilter.value === 'all' ? undefined : petTypeFilter.value,
+      gender: genderFilter.value === 'all' ? undefined : genderFilter.value,
+      minAge: ageRange.value[0],
+      maxAge: ageRange.value[1],
+      status: statusFilter.value === 'all' ? undefined : statusFilter.value,
+      page: currentPage.value,
+      pageSize: pageSize.value
+    })
     petList.value = data?.data || []
+    total.value = data?.total || 0
   } catch {
     ElMessage.error('获取领养列表失败')
     petList.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
@@ -93,10 +67,22 @@ const fetchPets = async () => {
 
 const handleSearch = () => {
   currentPage.value = 1
+  fetchPets()
+}
+
+const handleFilterChange = () => {
+  currentPage.value = 1
+  fetchPets()
 }
 
 const handlePageChange = (page: number) => {
   currentPage.value = page
+  fetchPets()
+}
+
+const handleSizeChange = () => {
+  currentPage.value = 1
+  fetchPets()
 }
 
 const resetFilters = () => {
@@ -106,6 +92,7 @@ const resetFilters = () => {
   ageRange.value = [0, 15]
   statusFilter.value = 'available'
   currentPage.value = 1
+  fetchPets()
 }
 
 const handleViewDetail = (id: number) => {
@@ -165,7 +152,7 @@ onMounted(() => {
 
           <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="宠物类型">
-              <el-select v-model="petTypeFilter" placeholder="请选择类型" style="width: 100%">
+              <el-select v-model="petTypeFilter" placeholder="请选择类型" style="width: 100%" @change="handleFilterChange">
                 <el-option label="全部" value="all" />
                 <el-option label="猫" value="cat" />
                 <el-option label="狗" value="dog" />
@@ -176,7 +163,7 @@ onMounted(() => {
 
           <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="性别">
-              <el-select v-model="genderFilter" placeholder="请选择性别" style="width: 100%">
+              <el-select v-model="genderFilter" placeholder="请选择性别" style="width: 100%" @change="handleFilterChange">
                 <el-option label="全部" value="all" />
                 <el-option label="公" value="male" />
                 <el-option label="母" value="female" />
@@ -193,13 +180,14 @@ onMounted(() => {
                 :max="15"
                 :step="1"
                 :format-tooltip="(val: number) => `${val}岁`"
+                @change="handleFilterChange"
               />
             </el-form-item>
           </el-col>
 
           <el-col :xs="24" :sm="12" :md="8">
             <el-form-item label="状态">
-              <el-select v-model="statusFilter" placeholder="请选择状态" style="width: 100%">
+              <el-select v-model="statusFilter" placeholder="请选择状态" style="width: 100%" @change="handleFilterChange">
                 <el-option label="可领养" value="available" />
                 <el-option label="已领养" value="adopted" />
                 <el-option label="全部" value="all" />
@@ -221,12 +209,12 @@ onMounted(() => {
     </div>
 
     <div v-loading="loading" class="pets-content">
-      <el-empty v-if="paginatedList.length === 0 && !loading" description="暂无领养宠物" />
+      <el-empty v-if="petList.length === 0 && !loading" description="暂无领养宠物" />
 
       <template v-else>
         <el-row :gutter="20">
           <el-col
-            v-for="pet in paginatedList"
+            v-for="pet in petList"
             :key="pet.id"
             :xs="24"
             :sm="12"
@@ -317,7 +305,7 @@ onMounted(() => {
             :total="total"
             layout="total, sizes, prev, pager, next, jumper"
             @current-change="handlePageChange"
-            @size-change="currentPage = 1"
+            @size-change="handleSizeChange"
           />
         </div>
       </template>
