@@ -43,3 +43,7 @@ playwright-report/
 uploads/
 
 .freebuff/
+
+coverage-reports/
+reports/
+node_modules/
