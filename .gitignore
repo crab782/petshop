@@ -38,3 +38,6 @@ build/
 logs/
 test-results/
 playwright-report/
+
+# Local uploaded files
+uploads/

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
 import { Upload } from 'lucide-vue-next'
 import { submitApplication } from '@/api/medical'
+import { getUserPets } from '@/api/user'
+import { uploadFile } from '@/api/upload'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -43,6 +45,7 @@ interface ApplicationForm {
 
 const router = useRouter()
 const loading = ref(false)
+const uploading = ref(false)
 const showGuide = ref(true)
 const activeTab = ref('form')
 
@@ -108,9 +111,59 @@ const handleSelectPet = (pet: Pet) => {
   form.value.petBreed = pet.breed
 }
 
-const handleImageUpload = () => {
-  toast.info('图片上传功能待实现')
+const loadPets = async () => {
+  try {
+    const list = await getUserPets()
+    if (Array.isArray(list)) {
+      pets.value = list.map((pet: any) => ({
+        id: pet.id,
+        userId: pet.userId,
+        name: pet.name,
+        type: pet.type || pet.petType || '',
+        breed: pet.breed || '',
+        age: pet.age ?? 0,
+        weight: pet.weight ?? 0,
+        avatar: pet.avatar || ''
+      }))
+    }
+  } catch {
+    toast.error('获取宠物列表失败')
+  }
 }
+
+const handleImageUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    toast.warning('请选择图片文件')
+    input.value = ''
+    return
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    toast.warning('单张图片不能超过 5MB')
+    input.value = ''
+    return
+  }
+
+  uploading.value = true
+  try {
+    const result = await uploadFile(file, 'adoption')
+    if (result?.url) {
+      form.value.images.push(result.url)
+      toast.success('图片上传成功')
+    } else {
+      toast.error('图片上传失败')
+    }
+  } catch {
+    toast.error('图片上传失败')
+  } finally {
+    uploading.value = false
+    input.value = ''
+  }
+}
+
+onMounted(loadPets)
 
 const handleSubmit = async () => {
   if (!form.value.petId) {
@@ -345,10 +398,10 @@ const homeTypes = [
                   <label class="flex flex-col items-center justify-center w-full h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
                     <div class="flex flex-col items-center justify-center pt-5 pb-6">
                       <Upload class="w-10 h-10 mb-3 text-gray-400" />
-                      <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">点击上传</span> 或拖拽文件到此处</p>
+                      <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">{{ uploading ? '上传中...' : '点击上传' }}</span> 或拖拽文件到此处</p>
                       <p class="text-xs text-gray-500">支持 JPG、PNG 格式，单张不超过 5MB</p>
                     </div>
-                    <input type="file" class="hidden" @change="handleImageUpload" accept="image/*" />
+                    <input type="file" class="hidden" :disabled="uploading" @change="handleImageUpload" accept="image/*" />
                   </label>
                 </div>
                 <div v-if="form.images.length > 0" class="grid grid-cols-4 gap-4">
