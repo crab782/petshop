@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
-import Dashboard from '../../src/views/admin/bi/dashboard/index.vue'
+import Dashboard from '../dashboard/index.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { useBiStore } from '@/stores/bi'
 

@@ -73,35 +73,35 @@ let refreshTimer: number | null = null
 const metricCards = computed(() => [
   {
     title: '总用户数',
-    value: keyMetrics.value?.totalUsers.toLocaleString() || '-',
+    value: keyMetrics.value?.totalUsers?.toLocaleString() ?? '-',
     growth: keyMetrics.value?.userGrowthRate || 0,
     icon: Users,
     color: '#3b82f6'
   },
   {
     title: '总营收',
-    value: keyMetrics.value?.totalRevenue.toLocaleString() || '-',
+    value: keyMetrics.value?.totalRevenue?.toLocaleString() ?? '-',
     growth: keyMetrics.value?.revenueGrowthRate || 0,
     icon: DollarSign,
     color: '#22c55e'
   },
   {
     title: '总订单数',
-    value: keyMetrics.value?.totalOrders.toLocaleString() || '-',
+    value: keyMetrics.value?.totalOrders?.toLocaleString() ?? '-',
     growth: keyMetrics.value?.orderGrowthRate || 0,
     icon: ShoppingCart,
     color: '#f59e0b'
   },
   {
     title: '商家总数',
-    value: keyMetrics.value?.totalMerchants.toLocaleString() || '-',
+    value: keyMetrics.value?.totalMerchants?.toLocaleString() ?? '-',
     growth: keyMetrics.value?.merchantGrowthRate || 0,
     icon: Store,
     color: '#ef4444'
   },
   {
     title: '平均订单价值',
-    value: `¥${keyMetrics.value?.avgOrderValue.toFixed(2)}` || '-',
+    value: keyMetrics.value?.avgOrderValue != null ? `¥${keyMetrics.value.avgOrderValue.toFixed(2)}` : '-',
     growth: 0,
     icon: BarChart3,
     color: '#6b7280'
@@ -606,7 +606,7 @@ onUnmounted(() => {
             <TrendingUp class="w-5 h-5 text-blue-500" />
             <CardTitle class="text-lg">实时数据</CardTitle>
           </div>
-          <Badge v-if="realtimeData" variant="outline" class="bg-green-50 text-green-700 border-green-200">
+          <Badge v-if="realtimeData?.lastUpdated" variant="outline" class="bg-green-50 text-green-700 border-green-200">
             更新于 {{ new Date(realtimeData.lastUpdated).toLocaleTimeString() }}
           </Badge>
         </div>
@@ -623,7 +623,7 @@ onUnmounted(() => {
           </div>
           <div class="text-center p-4">
             <div class="text-sm text-gray-500 mb-2">当前营收</div>
-            <div class="text-2xl font-bold text-blue-500">¥{{ realtimeData?.currentRevenue.toLocaleString() || '-' }}</div>
+            <div class="text-2xl font-bold text-blue-500">{{ realtimeData?.currentRevenue != null ? `¥${realtimeData.currentRevenue.toLocaleString()}` : '-' }}</div>
           </div>
           <div class="text-center p-4">
             <div class="text-sm text-gray-500 mb-2">待处理预约</div>

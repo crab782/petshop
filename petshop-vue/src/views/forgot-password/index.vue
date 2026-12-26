@@ -15,11 +15,10 @@ import {
   DialogDescription,
   DialogFooter
 } from '@/components/ui/dialog'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { sendVerifyCode, resetPassword } from '@/api/auth'
 
 interface ResetForm {
   email: string
-  phone: string
   code: string
   newPassword: string
   confirmPassword: string
@@ -29,11 +28,9 @@ const router = useRouter()
 const loading = ref(false)
 const sending = ref(false)
 const countdown = ref(0)
-const resetType = ref<'email' | 'phone'>('email')
 const dialogVisible = ref(false)
 const resetForm = ref<ResetForm>({
   email: '',
-  phone: '',
   code: '',
   newPassword: '',
   confirmPassword: ''
@@ -43,10 +40,6 @@ let timer: number | null = null
 
 const isEmailValid = computed(() => {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetForm.value.email)
-})
-
-const isPhoneValid = computed(() => {
-  return /^1[3-9]\d{9}$/.test(resetForm.value.phone)
 })
 
 const isCodeValid = computed(() => {
@@ -59,11 +52,7 @@ const isPasswordValid = computed(() => {
 })
 
 const canSendCode = computed(() => {
-  if (countdown.value > 0) return false
-  if (resetType.value === 'email') {
-    return isEmailValid.value
-  }
-  return isPhoneValid.value
+  return countdown.value <= 0 && isEmailValid.value
 })
 
 const canReset = computed(() => {
@@ -75,7 +64,7 @@ const handleSendCode = async () => {
 
   sending.value = true
   try {
-    await fetch(`/api/auth/reset-code?type=${resetType.value}&target=${resetType.value === 'email' ? resetForm.value.email : resetForm.value.phone}`)
+    await sendVerifyCode(resetForm.value.email)
     toast.success('验证码已发送')
     countdown.value = 60
     timer = window.setInterval(() => {
@@ -84,8 +73,8 @@ const handleSendCode = async () => {
         clearInterval(timer)
       }
     }, 1000)
-  } catch {
-    toast.error('验证码发送失败')
+  } catch (error: any) {
+    toast.error(error?.response?.data?.message || '验证码发送失败')
   } finally {
     sending.value = false
   }
@@ -99,23 +88,15 @@ const handleReset = async () => {
 
   loading.value = true
   try {
-    await fetch('/api/auth/reset-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: resetType.value,
-        target: resetType.value === 'email' ? resetForm.value.email : resetForm.value.phone,
-        code: resetForm.value.code,
-        newPassword: resetForm.value.newPassword
-      })
+    await resetPassword({
+      email: resetForm.value.email,
+      verifyCode: resetForm.value.code,
+      password: resetForm.value.newPassword
     })
     toast.success('密码重置成功')
-    dialogVisible.value = false
-    setTimeout(() => {
-      router.push('/login')
-    }, 1000)
-  } catch {
-    toast.error('密码重置失败')
+    dialogVisible.value = true
+  } catch (error: any) {
+    toast.error(error?.response?.data?.message || '密码重置失败')
   } finally {
     loading.value = false
   }
@@ -140,40 +121,19 @@ onUnmounted(() => {
           <KeyRound class="w-8 h-8 text-primary" />
         </div>
         <CardTitle class="text-2xl">忘记密码</CardTitle>
-        <CardDescription>通过邮箱或手机号重置密码</CardDescription>
+        <CardDescription>通过邮箱验证码重置密码</CardDescription>
       </CardHeader>
 
       <CardContent class="space-y-6">
-        <Tabs v-model="resetType">
-          <TabsList class="grid w-full grid-cols-2">
-            <TabsTrigger value="email">邮箱验证</TabsTrigger>
-            <TabsTrigger value="phone">手机验证</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="email" class="space-y-4 pt-4">
-            <div class="space-y-2">
-              <Label for="email">邮箱地址</Label>
-              <Input
-                id="email"
-                v-model="resetForm.email"
-                type="email"
-                placeholder="请输入邮箱地址"
-              />
-            </div>
-          </TabsContent>
-
-          <TabsContent value="phone" class="space-y-4 pt-4">
-            <div class="space-y-2">
-              <Label for="phone">手机号码</Label>
-              <Input
-                id="phone"
-                v-model="resetForm.phone"
-                type="tel"
-                placeholder="请输入手机号码"
-              />
-            </div>
-          </TabsContent>
-        </Tabs>
+        <div class="space-y-2">
+          <Label for="email">邮箱地址</Label>
+          <Input
+            id="email"
+            v-model="resetForm.email"
+            type="email"
+            placeholder="请输入注册邮箱"
+          />
+        </div>
 
         <Button
           block

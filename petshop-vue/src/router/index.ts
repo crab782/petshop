@@ -46,6 +46,12 @@ const router = createRouter({
       meta: { title: '用户注册' },
     },
     {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: () => import('../views/forgot-password/index.vue'),
+      meta: { title: '忘记密码' },
+    },
+    {
       path: '/merchant/register',
       name: 'merchant-register',
       component: () => import('../views/merchant/Register.vue'),

@@ -22,6 +22,20 @@ test.describe('认证与登录', () => {
     await expect(page.locator('body')).toContainText('注册')
   })
 
+  test('用户端登录页可以进入忘记密码页', async ({ page }) => {
+    await page.goto('/login')
+    await page.getByRole('button', { name: '忘记密码？' }).click()
+    await expect(page).toHaveURL(/\/forgot-password/)
+    await expect(page.locator('body')).toContainText('通过邮箱验证码重置密码')
+  })
+
+  test('忘记密码页可以打开并展示邮箱表单', async ({ page }) => {
+    await page.goto('/forgot-password')
+    await expect(page).toHaveURL(/\/forgot-password/)
+    await expect(page.getByPlaceholder('请输入注册邮箱')).toBeVisible()
+    await expect(page.getByRole('button', { name: /重置密码/ })).toBeVisible()
+  })
+
   test('用户端登录成功进入首页', async ({ page }) => {
     await page.goto('/login')
     await page.getByPlaceholder(/手机号/).first().fill('13412340001')

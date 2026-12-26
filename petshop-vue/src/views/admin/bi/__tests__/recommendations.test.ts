@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
-import Recommendations from '../../src/views/admin/bi/recommendations/index.vue'
+import Recommendations from '../recommendations/index.vue'
 import { createTestingPinia } from '@pinia/testing'
 
 // Mock API calls

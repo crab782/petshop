@@ -83,6 +83,10 @@ const goToRegister = () => {
   router.push('/register')
 }
 
+const goToForgotPassword = () => {
+  router.push('/forgot-password')
+}
+
 const goToMerchantLogin = () => {
   router.push('/merchant/login')
 }
@@ -149,6 +153,15 @@ const togglePasswordVisibility = () => {
             </button>
           </div>
           <p v-if="errors.password" class="text-sm text-red-500">{{ errors.password }}</p>
+          <div class="flex justify-end">
+            <button
+              type="button"
+              class="text-sm font-medium text-green-600 hover:text-green-700 hover:underline"
+              @click="goToForgotPassword"
+            >
+              忘记密码？
+            </button>
+          </div>
         </div>
 
         <Button
