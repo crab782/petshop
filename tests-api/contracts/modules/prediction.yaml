@@ -1,0 +1,284 @@
+# API contracts for module: prediction
+# Source: docs/迁移分析/接口清单/prediction-接口清单.md
+module: prediction
+endpoints:
+  - api_id: API-PRED-0001
+    module: prediction
+    http_method: POST
+    path: /api/v1/predictions/inventory
+    summary: 库存补货预测：根据历史销售数据预测商品库存补货需求
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: InventoryPredictionRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: InventoryPredictionRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PredictionResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PredictionController.java:28`（类行 `23`；方法头行 `30`）"
+  - api_id: API-PRED-0002
+    module: prediction
+    http_method: POST
+    path: /api/v1/predictions/medical-resource
+    summary: 医疗资源需求预测：预测医疗资源需求，优化资源调度
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: MedicalResourcePredictionRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: MedicalResourcePredictionRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PredictionResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PredictionController.java:41`（类行 `23`；方法头行 `43`）"
+  - api_id: API-PRED-0003
+    module: prediction
+    http_method: POST
+    path: /api/v1/predictions/supply-demand
+    summary: 供需匹配分析：分析特定宠物品种和区域的供需匹配情况
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: SupplyDemandAnalysisRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: SupplyDemandAnalysisRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PredictionResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PredictionController.java:54`（类行 `23`；方法头行 `56`）"
+  - api_id: API-PRED-0004
+    module: prediction
+    http_method: GET
+    path: "/api/v1/predictions/replenishment-suggestions/{merchantId}"
+    summary: 获取补货建议列表：获取指定商家的所有商品补货建议
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: "merchantId: @NotNull(message = \"商家ID不能为空\")；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<ReplenishmentSuggestion>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PredictionController.java:67`（类行 `23`；方法头行 `69`）"
+  - api_id: API-PRED-0005
+    module: prediction
+    http_method: GET
+    path: "/api/v1/predictions/inventory-predictions/{merchantId}"
+    summary: 获取库存预测列表：获取指定商家的库存预测数据
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "days: Integer [否（默认值：7）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；days=否
+      param_types_raw: "merchantId: Long<br>days: Integer"
+      defaults_raw: merchantId=无；days=7
+      validation_raw: "merchantId: @NotNull(message = \"商家ID不能为空\")；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<PredictionResult>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PredictionController.java:78`（类行 `23`；方法头行 `80`）"
+  - api_id: API-PRED-0006
+    module: prediction
+    http_method: POST
+    path: "/api/v1/predictions/refresh/{merchantId}"
+    summary: 刷新预测数据：刷新指定商家的所有预测数据
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: "merchantId: @NotNull(message = \"商家ID不能为空\")；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PredictionController.java:95`（类行 `23`；方法头行 `97`）"
+  - api_id: API-PRED-0007
+    module: prediction
+    http_method: GET
+    path: "/api/v1/predictions/prediction/{id}"
+    summary: 获取预测详情：根据ID获取预测详情
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "predictionType: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；predictionType=是
+      param_types_raw: "id: Long<br>predictionType: String"
+      defaults_raw: id=无；predictionType=无
+      validation_raw: "id: @NotNull(message = \"预测ID不能为空\")；predictionType: @NotNull(message = \"预测类型不能为空\")；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PredictionResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PredictionController.java:106`（类行 `23`；方法头行 `108`）"
+  - api_id: API-PRED-0008
+    module: prediction
+    http_method: PUT
+    path: "/api/v1/predictions/prediction/{id}/accuracy"
+    summary: 更新预测准确率：根据实际值更新预测准确率
+    classification: 修改
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "predictionType: String [是；未显式命名，使用源码参数名]<br>actualValue: Integer [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；predictionType=是；actualValue=是
+      param_types_raw: "id: Long<br>predictionType: String<br>actualValue: Integer"
+      defaults_raw: id=无；predictionType=无；actualValue=无
+      validation_raw: "id: @NotNull(message = \"预测ID不能为空\")；predictionType: @NotNull(message = \"预测类型不能为空\")；actualValue: @NotNull(message = \"实际值不能为空\")；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PredictionController.java:123`（类行 `23`；方法头行 `125`）"

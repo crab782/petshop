@@ -1,0 +1,389 @@
+# API contracts for module: monitor
+# Source: docs/迁移分析/接口清单/monitor-接口清单.md
+module: monitor
+endpoints:
+  - api_id: API-MON-0001
+    module: monitor
+    http_method: POST
+    path: /api/v1/monitoring/alerts
+    summary: 创建告警：创建新的监控告警
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: AlertCreateRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: AlertCreateRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Long>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:28`（类行 `22`；方法头行 `29`）"
+  - api_id: API-MON-0002
+    module: monitor
+    http_method: POST
+    path: /api/v1/monitoring/health
+    summary: 检查服务健康：检查指定服务的健康状态
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: HealthCheckRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: HealthCheckRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:36`（类行 `22`；方法头行 `37`）"
+  - api_id: API-MON-0003
+    module: monitor
+    http_method: POST
+    path: /api/v1/monitoring/anomaly
+    summary: 检测异常：检测业务指标是否异常
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "metricType: String [是；未显式命名，使用源码参数名]<br>threshold: Double [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: metricType=是；threshold=是
+      param_types_raw: "metricType: String<br>threshold: Double"
+      defaults_raw: metricType=无；threshold=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:44`（类行 `22`；方法头行 `45`）"
+  - api_id: API-MON-0004
+    module: monitor
+    http_method: GET
+    path: "/api/v1/monitoring/alerts/status/{status}"
+    summary: 按状态查询告警：根据状态查询告警列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "status: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: status=是
+      param_types_raw: "status: String"
+      defaults_raw: status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<MonitoringAlert>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:53`（类行 `22`；方法头行 `54`）"
+  - api_id: API-MON-0005
+    module: monitor
+    http_method: GET
+    path: "/api/v1/monitoring/alerts/{alertId}"
+    summary: 获取告警详情：根据ID获取告警详情
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "alertId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: alertId=是
+      param_types_raw: "alertId: Long"
+      defaults_raw: alertId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<MonitoringAlert>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:61`（类行 `22`；方法头行 `62`）"
+  - api_id: API-MON-0006
+    module: monitor
+    http_method: POST
+    path: "/api/v1/monitoring/alerts/{alertId}/notify"
+    summary: 发送告警通知：发送告警通知
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "alertId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: alertId=是
+      param_types_raw: "alertId: Long"
+      defaults_raw: alertId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Boolean>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:69`（类行 `22`；方法头行 `70`）"
+  - api_id: API-MON-0007
+    module: monitor
+    http_method: POST
+    path: "/api/v1/monitoring/alerts/{alertId}/handle"
+    summary: 处理告警：处理告警并标记为已解决
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "alertId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "handlerId: Long [是；未显式命名，使用源码参数名]<br>handlerName: String [否；未显式命名，使用源码参数名]<br>handleRemark: String [否；未显式命名，使用源码参数名]<br>solution: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: alertId=是；handlerId=是；handlerName=否；handleRemark=否；solution=否
+      param_types_raw: "alertId: Long<br>handlerId: Long<br>handlerName: String<br>handleRemark: String<br>solution: String"
+      defaults_raw: alertId=无；handlerId=无；handlerName=无；handleRemark=无；solution=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Boolean>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:77`（类行 `22`；方法头行 `78`）"
+  - api_id: API-MON-0008
+    module: monitor
+    http_method: POST
+    path: "/api/v1/monitoring/alerts/{alertId}/ignore"
+    summary: 忽略告警：忽略告警
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "alertId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "handlerId: Long [是；未显式命名，使用源码参数名]<br>handlerName: String [否；未显式命名，使用源码参数名]<br>handleRemark: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: alertId=是；handlerId=是；handlerName=否；handleRemark=否
+      param_types_raw: "alertId: Long<br>handlerId: Long<br>handlerName: String<br>handleRemark: String"
+      defaults_raw: alertId=无；handlerId=无；handlerName=无；handleRemark=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Boolean>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:89`（类行 `22`；方法头行 `90`）"
+  - api_id: API-MON-0009
+    module: monitor
+    http_method: GET
+    path: /api/v1/monitoring/alerts/statistics
+    summary: 获取告警统计：获取告警统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:100`（类行 `22`；方法头行 `101`）"
+  - api_id: API-MON-0010
+    module: monitor
+    http_method: GET
+    path: "/api/v1/monitoring/alerts/service/{serviceName}"
+    summary: 按服务名称查询告警：根据服务名称查询告警列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "serviceName: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: serviceName=是
+      param_types_raw: "serviceName: String"
+      defaults_raw: serviceName=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<MonitoringAlert>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:107`（类行 `22`；方法头行 `108`）"
+  - api_id: API-MON-0011
+    module: monitor
+    http_method: GET
+    path: "/api/v1/monitoring/alerts/level/{alertLevel}"
+    summary: 按告警级别查询告警：根据告警级别查询告警列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "alertLevel: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: alertLevel=是
+      param_types_raw: "alertLevel: String"
+      defaults_raw: alertLevel=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<MonitoringAlert>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MonitoringController.java:115`（类行 `22`；方法头行 `116`）"

@@ -1,0 +1,1264 @@
+# API contracts for module: integration
+# Source: docs/迁移分析/接口清单/integration-接口清单.md
+module: integration
+endpoints:
+  - api_id: API-INT-0001
+    module: integration
+    http_method: GET
+    path: /api/map/geocoding
+    summary: 地理编码：将地址转换为经纬度坐标
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "address: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: address=是
+      param_types_raw: "address: String"
+      defaults_raw: address=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<MapResult.GeocodingResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MapController.java:23`（类行 `18`；方法头行 `25`）"
+  - api_id: API-INT-0002
+    module: integration
+    http_method: GET
+    path: /api/map/reverse-geocoding
+    summary: 逆地理编码：将经纬度坐标转换为地址
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "longitude: Double [是；未显式命名，使用源码参数名]<br>latitude: Double [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: longitude=是；latitude=是
+      param_types_raw: "longitude: Double<br>latitude: Double"
+      defaults_raw: longitude=无；latitude=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<MapResult.ReverseGeocodingResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MapController.java:30`（类行 `18`；方法头行 `32`）"
+  - api_id: API-INT-0003
+    module: integration
+    http_method: POST
+    path: /api/map/route
+    summary: 路线规划：规划两点之间的路线
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: MapRequest.RouteRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: MapRequest.RouteRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<MapResult.RouteResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MapController.java:39`（类行 `18`；方法头行 `41`）"
+  - api_id: API-INT-0004
+    module: integration
+    http_method: GET
+    path: /api/map/places
+    summary: 地点搜索：搜索附近的地点
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "keywords: String [是；未显式命名，使用源码参数名]<br>types: String [否；未显式命名，使用源码参数名]<br>longitude: Double [否；未显式命名，使用源码参数名]<br>latitude: Double [否；未显式命名，使用源码参数名]<br>radius: Integer [否；未显式命名，使用源码参数名]<br>pageSize: Integer [否（默认值：20）；未显式命名，使用源码参数名]<br>pageNum: Integer [否（默认值：1）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: keywords=是；types=否；longitude=否；latitude=否；radius=否；pageSize=否；pageNum=否
+      param_types_raw: "keywords: String<br>types: String<br>longitude: Double<br>latitude: Double<br>radius: Integer<br>pageSize: Integer<br>pageNum: Integer"
+      defaults_raw: keywords=无；types=无；longitude=无；latitude=无；radius=无；pageSize=20；pageNum=1
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<MapResult.PlaceResult>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MapController.java:46`（类行 `18`；方法头行 `48`）"
+  - api_id: API-INT-0005
+    module: integration
+    http_method: GET
+    path: /api/map/navigation-url
+    summary: 获取导航URL：生成导航链接
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "originLng: Double [是；未显式命名，使用源码参数名]<br>originLat: Double [是；未显式命名，使用源码参数名]<br>destLng: Double [是；未显式命名，使用源码参数名]<br>destLat: Double [是；未显式命名，使用源码参数名]<br>mode: String [否（默认值：driving）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: originLng=是；originLat=是；destLng=是；destLat=是；mode=否
+      param_types_raw: "originLng: Double<br>originLat: Double<br>destLng: Double<br>destLat: Double<br>mode: String"
+      defaults_raw: originLng=无；originLat=无；destLng=无；destLat=无；mode=driving
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MapController.java:70`（类行 `18`；方法头行 `72`）"
+  - api_id: API-INT-0006
+    module: integration
+    http_method: GET
+    path: /api/map/provider-status
+    summary: 获取地图服务商状态：查看各地图服务商的可用状态
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MapController.java:83`（类行 `18`；方法头行 `85`）"
+  - api_id: API-INT-0007
+    module: integration
+    http_method: DELETE
+    path: /api/map/cache
+    summary: 清除地图缓存：清除地图相关的缓存数据
+    classification: 删除
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/MapController.java:90`（类行 `18`；方法头行 `92`）"
+  - api_id: API-INT-0008
+    module: integration
+    http_method: POST
+    path: /api/v1/integration/logistics/order
+    summary: 创建物流订单：向第三方物流服务商创建物流订单
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: LogisticsOrderRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: LogisticsOrderRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ThirdPartyIntegrationController.java:27`（类行 `23`；方法头行 `29`）"
+  - api_id: API-INT-0009
+    module: integration
+    http_method: GET
+    path: "/api/v1/integration/logistics/tracking/{orderNo}"
+    summary: 获取物流追踪：根据订单号获取物流追踪信息
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "orderNo: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: orderNo=是
+      param_types_raw: "orderNo: String"
+      defaults_raw: orderNo=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<LogisticsTrackingResponse>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ThirdPartyIntegrationController.java:40`（类行 `23`；方法头行 `42`）"
+  - api_id: API-INT-0010
+    module: integration
+    http_method: POST
+    path: "/api/v1/integration/saas/sync/{integrationId}"
+    summary: 同步SaaS数据：触发SaaS服务数据同步
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "integrationId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: integrationId=是
+      param_types_raw: "integrationId: Long"
+      defaults_raw: integrationId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ThirdPartyIntegrationController.java:53`（类行 `23`；方法头行 `55`）"
+  - api_id: API-INT-0011
+    module: integration
+    http_method: POST
+    path: /api/v1/integration/device/data
+    summary: 接收设备数据：接收硬件设备上报的数据
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: DeviceDataRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: DeviceDataRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ThirdPartyIntegrationController.java:66`（类行 `23`；方法头行 `68`）"
+  - api_id: API-INT-0012
+    module: integration
+    http_method: GET
+    path: "/api/v1/integration/device/{deviceId}/status"
+    summary: 获取设备状态：获取硬件设备的当前状态
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "deviceId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: deviceId=是
+      param_types_raw: "deviceId: Long"
+      defaults_raw: deviceId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ThirdPartyIntegrationController.java:79`（类行 `23`；方法头行 `81`）"
+  - api_id: API-INT-0013
+    module: integration
+    http_method: POST
+    path: /api/integration/tool/execute
+    summary: 执行工具操作：执行指定工具的操作
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: ToolRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "authentication: Authentication [框架注入]"
+      required_raw: request=是
+      param_types_raw: "request: ToolRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<ToolResult>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ToolIntegrationController.java:28`（类行 `24`；方法头行 `30`）"
+  - api_id: API-INT-0014
+    module: integration
+    http_method: GET
+    path: /api/integration/tool/available
+    summary: 获取可用工具列表：获取所有可用工具的列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<String>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ToolIntegrationController.java:55`（类行 `24`；方法头行 `57`）"
+  - api_id: API-INT-0015
+    module: integration
+    http_method: GET
+    path: "/api/integration/tool/status/{toolType}"
+    summary: 检查工具状态：检查指定工具是否可用
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "toolType: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: toolType=是
+      param_types_raw: "toolType: String"
+      defaults_raw: toolType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Boolean>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ToolIntegrationController.java:67`（类行 `24`；方法头行 `69`）"
+  - api_id: API-INT-0016
+    module: integration
+    http_method: POST
+    path: /api/integration/tool/batch
+    summary: 批量执行工具操作：批量执行多个工具操作
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "requests: List<ToolRequest> [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "authentication: Authentication [框架注入]"
+      required_raw: requests=是
+      param_types_raw: "requests: List<ToolRequest>"
+      defaults_raw: requests=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<ToolResult>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ToolIntegrationController.java:80`（类行 `24`；方法头行 `82`）"
+  - api_id: API-INT-0017
+    module: integration
+    http_method: GET
+    path: "/api/integration/tool/config/{toolType}"
+    summary: 获取工具配置：获取指定工具的配置信息
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "toolType: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: toolType=是
+      param_types_raw: "toolType: String"
+      defaults_raw: toolType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ToolIntegrationController.java:114`（类行 `24`；方法头行 `116`）"
+  - api_id: API-INT-0018
+    module: integration
+    http_method: GET
+    path: /api/logistics/providers
+    summary: 获取可用物流服务商列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/LogisticsController.java:22`（类行 `18`；方法头行 `24`）"
+  - api_id: API-INT-0019
+    module: integration
+    http_method: POST
+    path: "/api/logistics/{providerCode}/order"
+    summary: 创建物流订单
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "providerCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: LogisticsRequest.CreateOrder [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: providerCode=是；request=是
+      param_types_raw: "providerCode: String<br>request: LogisticsRequest.CreateOrder"
+      defaults_raw: providerCode=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<LogisticsResult.CreateOrderResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/LogisticsController.java:38`（类行 `18`；方法头行 `40`）"
+  - api_id: API-INT-0020
+    module: integration
+    http_method: GET
+    path: "/api/logistics/{providerCode}/order/{trackingNumber}"
+    summary: 查询物流订单
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "providerCode: String [是；未显式命名，使用源码参数名]<br>trackingNumber: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: providerCode=是；trackingNumber=是
+      param_types_raw: "providerCode: String<br>trackingNumber: String"
+      defaults_raw: providerCode=无；trackingNumber=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<LogisticsResult.QueryResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/LogisticsController.java:47`（类行 `18`；方法头行 `49`）"
+  - api_id: API-INT-0021
+    module: integration
+    http_method: POST
+    path: "/api/logistics/{providerCode}/tracking/subscribe"
+    summary: 订阅物流跟踪
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "providerCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: LogisticsRequest.Subscribe [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: providerCode=是；request=是
+      param_types_raw: "providerCode: String<br>request: LogisticsRequest.Subscribe"
+      defaults_raw: providerCode=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<LogisticsResult.SubscribeResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/LogisticsController.java:56`（类行 `18`；方法头行 `58`）"
+  - api_id: API-INT-0022
+    module: integration
+    http_method: POST
+    path: "/api/logistics/{providerCode}/label"
+    summary: 生成电子面单
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "providerCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: LogisticsRequest.Label [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: providerCode=是；request=是
+      param_types_raw: "providerCode: String<br>request: LogisticsRequest.Label"
+      defaults_raw: providerCode=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<LogisticsResult.LabelResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/LogisticsController.java:65`（类行 `18`；方法头行 `67`）"
+  - api_id: API-INT-0023
+    module: integration
+    http_method: DELETE
+    path: "/api/logistics/{providerCode}/order/{trackingNumber}"
+    summary: 取消物流订单
+    classification: 删除
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "providerCode: String [是；未显式命名，使用源码参数名]<br>trackingNumber: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: providerCode=是；trackingNumber=是
+      param_types_raw: "providerCode: String<br>trackingNumber: String"
+      defaults_raw: providerCode=无；trackingNumber=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<LogisticsResult.CancelResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/LogisticsController.java:74`（类行 `18`；方法头行 `76`）"
+  - api_id: API-INT-0024
+    module: integration
+    http_method: GET
+    path: "/api/logistics/{providerCode}/tracking/{trackingNumber}"
+    summary: 获取物流轨迹
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "providerCode: String [是；未显式命名，使用源码参数名]<br>trackingNumber: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: providerCode=是；trackingNumber=是
+      param_types_raw: "providerCode: String<br>trackingNumber: String"
+      defaults_raw: providerCode=无；trackingNumber=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<LogisticsResult.TrackInfo>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/LogisticsController.java:83`（类行 `18`；方法头行 `85`）"
+  - api_id: API-INT-0025
+    module: integration
+    http_method: GET
+    path: /api/logistics/health
+    summary: 物流服务健康检查
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<LogisticsResult.HealthCheckResult>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/LogisticsController.java:92`（类行 `18`；方法头行 `94`）"
+  - api_id: API-INT-0026
+    module: integration
+    http_method: POST
+    path: "/api/logistics/callback/{providerCode}"
+    summary: 物流跟踪回调接口
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "providerCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "callbackData: Map<String, Object> [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: providerCode=是；callbackData=是
+      param_types_raw: "providerCode: String<br>callbackData: Map<String, Object>"
+      defaults_raw: providerCode=无；callbackData=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/LogisticsController.java:99`（类行 `18`；方法头行 `101`）"
+  - api_id: API-INT-0027
+    module: integration
+    http_method: POST
+    path: /api/payment/callback/wechat
+    summary: 微信支付回调：处理微信支付异步通知
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "request: HttpServletRequest [框架注入]"
+      required_raw: null
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentCallbackController.java:27`（类行 `22`；方法头行 `29`）"
+  - api_id: API-INT-0028
+    module: integration
+    http_method: POST
+    path: /api/payment/callback/alipay
+    summary: 支付宝回调：处理支付宝异步通知
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "request: HttpServletRequest [框架注入]"
+      required_raw: null
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentCallbackController.java:51`（类行 `22`；方法头行 `53`）"
+  - api_id: API-INT-0029
+    module: integration
+    http_method: POST
+    path: /api/payment/callback/unionpay
+    summary: 银联支付回调：处理银联支付异步通知
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "request: HttpServletRequest [框架注入]"
+      required_raw: null
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentCallbackController.java:75`（类行 `22`；方法头行 `77`）"
+  - api_id: API-INT-0030
+    module: integration
+    http_method: POST
+    path: /api/payment/callback/applepay
+    summary: Apple Pay回调：处理Apple Pay支付通知
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: "Signature: String [否]"
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "callbackData: String [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: callbackData=是；signature=否
+      param_types_raw: "callbackData: String<br>signature: String"
+      defaults_raw: callbackData=无；signature=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<PaymentCallback>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentCallbackController.java:99`（类行 `22`；方法头行 `101`）"
+  - api_id: API-INT-0031
+    module: integration
+    http_method: POST
+    path: /api/payment/callback/googlepay
+    summary: Google Pay回调：处理Google Pay支付通知
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: "Signature: String [否]"
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "callbackData: String [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: callbackData=是；signature=否
+      param_types_raw: "callbackData: String<br>signature: String"
+      defaults_raw: callbackData=无；signature=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<PaymentCallback>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentCallbackController.java:119`（类行 `22`；方法头行 `121`）"
+  - api_id: API-INT-0032
+    module: integration
+    http_method: POST
+    path: /api/payment/create
+    summary: 创建支付订单：创建支付订单并返回支付信息
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: PaymentRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: PaymentRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PaymentResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentController.java:24`（类行 `20`；方法头行 `26`）"
+  - api_id: API-INT-0033
+    module: integration
+    http_method: GET
+    path: /api/payment/query
+    summary: 查询支付订单：查询支付订单状态
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "orderId: String [是；未显式命名，使用源码参数名]<br>outTradeNo: String [否；未显式命名，使用源码参数名]<br>method: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: orderId=是；outTradeNo=否；method=否
+      param_types_raw: "orderId: String<br>outTradeNo: String<br>method: String"
+      defaults_raw: orderId=无；outTradeNo=无；method=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PaymentResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentController.java:39`（类行 `20`；方法头行 `41`）"
+  - api_id: API-INT-0034
+    module: integration
+    http_method: POST
+    path: /api/payment/refund
+    summary: 申请退款：申请订单退款
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "method: String [否；未显式命名，使用源码参数名]"
+      body_raw: "request: RefundRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是；method=否
+      param_types_raw: "request: RefundRequest<br>method: String"
+      defaults_raw: request=无；method=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<RefundResult>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentController.java:60`（类行 `20`；方法头行 `62`）"
+  - api_id: API-INT-0035
+    module: integration
+    http_method: POST
+    path: /api/payment/close
+    summary: 关闭支付订单：关闭未支付的订单
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "orderId: String [是；未显式命名，使用源码参数名]<br>outTradeNo: String [否；未显式命名，使用源码参数名]<br>method: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: orderId=是；outTradeNo=否；method=否
+      param_types_raw: "orderId: String<br>outTradeNo: String<br>method: String"
+      defaults_raw: orderId=无；outTradeNo=无；method=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Boolean>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentController.java:80`（类行 `20`；方法头行 `82`）"
+  - api_id: API-INT-0036
+    module: integration
+    http_method: GET
+    path: /api/payment/methods
+    summary: 获取启用的支付方式：获取系统启用的所有支付方式
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<PaymentMethodInfo>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PaymentController.java:101`（类行 `20`；方法头行 `103`）"

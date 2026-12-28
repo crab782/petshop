@@ -94,6 +94,19 @@ public class AdminCategoryService {
             }
         }
         
+        // 平台端创建的分类没有商家归属，使用 0 表示平台级分类；数据库列为 NOT NULL 且无默认值
+        if (category.getMerchantId() == null) {
+            category.setMerchantId(0);
+        }
+        if (category.getSort() == null) {
+            category.setSort(0);
+        }
+        if (category.getProductCount() == null) {
+            category.setProductCount(0);
+        }
+        if (category.getStatus() == null) {
+            category.setStatus("enabled");
+        }
         if (category.getCreatedAt() == null) {
             category.setCreatedAt(LocalDateTime.now());
         }

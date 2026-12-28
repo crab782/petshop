@@ -120,14 +120,6 @@ const handleDeleteClick = (data: ServiceCategory) => {
   emit('delete', data)
 }
 
-watch(() => props.expandAll, (newVal) => {
-  if (newVal) {
-    expandAllNodes(props.data)
-  } else {
-    expandedKeys.value = []
-  }
-}, { immediate: true })
-
 const expandAllNodes = (nodes: ServiceCategory[]) => {
   nodes.forEach(node => {
     if (node.hasChildren) {
@@ -138,6 +130,14 @@ const expandAllNodes = (nodes: ServiceCategory[]) => {
     }
   })
 }
+
+watch(() => props.expandAll, (newVal) => {
+  if (newVal) {
+    expandAllNodes(props.data)
+  } else {
+    expandedKeys.value = []
+  }
+}, { immediate: true })
 
 const localData = ref<ServiceCategory[]>([])
 

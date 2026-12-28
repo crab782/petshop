@@ -96,6 +96,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/**").authenticated()
                 .requestMatchers("/api/merchant-api/**").authenticated()
                 .requestMatchers("/api/admin-api/**").authenticated()
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                 .anyRequest().authenticated()
             )
             .authenticationProvider(authenticationProvider())

@@ -1,0 +1,1264 @@
+# API contracts for module: merchant
+# Source: docs/迁移分析/接口清单/merchant-接口清单.md
+module: merchant
+endpoints:
+  - api_id: API-MCH-0001
+    module: merchant
+    http_method: POST
+    path: /api/merchant/application
+    summary: 提交入驻申请：商户提交入驻申请，等待平台管理员审核
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}）"
+      permission_rule_raw: "是 — 方法级：RequirePermission(value = {\"merchant:application:submit\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: MerchantApplicationRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: MerchantApplicationRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<MerchantApplicationDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:52`（类行 `40`；方法头行 `54`）"
+  - api_id: API-MCH-0002
+    module: merchant
+    http_method: GET
+    path: "/api/merchant/application/{id}"
+    summary: 查询申请详情：根据申请 ID 查询入驻申请详情
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "是 — 方法级：RequirePermission(value = {\"merchant:application:view\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<MerchantApplicationDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:71`（类行 `40`；方法头行 `73`）"
+  - api_id: API-MCH-0003
+    module: merchant
+    http_method: GET
+    path: "/api/merchant/application/no/{applicationNo}"
+    summary: 根据编号查询申请：根据申请编号查询入驻申请详情
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "是 — 方法级：RequirePermission(value = {\"merchant:application:view\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "applicationNo: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: applicationNo=是
+      param_types_raw: "applicationNo: String"
+      defaults_raw: applicationNo=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<MerchantApplicationDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:93`（类行 `40`；方法头行 `95`）"
+  - api_id: API-MCH-0004
+    module: merchant
+    http_method: PUT
+    path: "/api/merchant/application/{id}"
+    summary: 更新申请信息：更新入驻申请信息，仅限待审核状态的申请
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "是 — 方法级：RequirePermission(value = {\"merchant:application:update\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: MerchantApplicationRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: MerchantApplicationRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<MerchantApplicationDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:116`（类行 `40`；方法头行 `118`）"
+  - api_id: API-MCH-0005
+    module: merchant
+    http_method: DELETE
+    path: "/api/merchant/application/{id}"
+    summary: 撤回申请：撤回入驻申请，仅限待审核状态的申请
+    classification: 删除
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "是 — 方法级：RequirePermission(value = {\"merchant:application:withdraw\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "reason: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；reason=是
+      param_types_raw: "id: Long<br>reason: String"
+      defaults_raw: id=无；reason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Void>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:146`（类行 `40`；方法头行 `148`）"
+  - api_id: API-MCH-0006
+    module: merchant
+    http_method: GET
+    path: /api/merchant/application/list
+    summary: 申请列表：多条件搜索入驻申请列表（分页）
+    classification: 分页查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "是 — 方法级：RequirePermission(value = {\"merchant:application:view\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "params: Map<String, Object> [是；未显式命名，使用源码参数名]<br>page: int [否（默认值：1）；未显式命名，使用源码参数名]<br>size: int [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: params=是；page=否；size=否
+      param_types_raw: "params: Map<String, Object><br>page: int<br>size: int"
+      defaults_raw: params=无；page=1；size=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:170`（类行 `40`；方法头行 `172`）"
+  - api_id: API-MCH-0007
+    module: merchant
+    http_method: GET
+    path: /api/merchant/application/my
+    summary: 我的申请列表：查询当前用户提交的入驻申请列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "是 — 方法级：RequirePermission(value = {\"merchant:application:view\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: int [否（默认值：1）；未显式命名，使用源码参数名]<br>size: int [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: page=否；size=否
+      param_types_raw: "page: int<br>size: int"
+      defaults_raw: page=1；size=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:202`（类行 `40`；方法头行 `204`）"
+  - api_id: API-MCH-0008
+    module: merchant
+    http_method: POST
+    path: "/api/merchant/application/{id}/review"
+    summary: 审核申请：平台管理员审核入驻申请（需要 ADMIN 权限）
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "是 — 方法级：PreAuthorize(\"hasRole('ADMIN')\")；RequirePermission(value = {\"merchant:application:review\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: MerchantApplicationReviewRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: MerchantApplicationReviewRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Void>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:237`（类行 `40`；方法头行 `240`）"
+  - api_id: API-MCH-0009
+    module: merchant
+    http_method: POST
+    path: /api/merchant/application/batch-review
+    summary: 批量审核申请：批量审核入驻申请（需要 ADMIN 权限）
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "是 — 方法级：PreAuthorize(\"hasRole('ADMIN')\")；RequirePermission(value = {\"merchant:application:review\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "params: Map<String, Object> [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: params=是
+      param_types_raw: "params: Map<String, Object>"
+      defaults_raw: params=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Void>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:262`（类行 `40`；方法头行 `265`）"
+  - api_id: API-MCH-0010
+    module: merchant
+    http_method: GET
+    path: /api/merchant/application/statistics
+    summary: 申请统计：统计各状态申请数量（需要 ADMIN 权限）
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "是 — 方法级：PreAuthorize(\"hasRole('ADMIN')\")；RequirePermission(value = {\"merchant:application:statistics\"})"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantApplicationController.java:302`（类行 `40`；方法头行 `305`）"
+  - api_id: API-MCH-0011
+    module: merchant
+    http_method: GET
+    path: "/api/merchant/credit/{merchantId}"
+    summary: 查询商户信用：根据商户 ID 查询商户信用信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantCreditController.java:34`（类行 `29`；方法头行 `35`）"
+  - api_id: API-MCH-0012
+    module: merchant
+    http_method: GET
+    path: /api/merchant/credit/score
+    summary: 获取信用分数详情：获取商户信用分数详细信息，包括各项指标得分
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantCreditController.java:46`（类行 `29`；方法头行 `47`）"
+  - api_id: API-MCH-0013
+    module: merchant
+    http_method: PUT
+    path: "/api/merchant/credit/{id}/adjust"
+    summary: 手动调整信用：管理端手动调整商户信用分数（需审批）
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: CreditAdjustRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: CreditAdjustRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantCreditController.java:58`（类行 `29`；方法头行 `59`）"
+  - api_id: API-MCH-0014
+    module: merchant
+    http_method: GET
+    path: /api/merchant/credit/list
+    summary: 信用列表：管理端查询商户信用列表
+    classification: 分页查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantName: String [否；未显式命名，使用源码参数名]<br>creditLevel: String [否；未显式命名，使用源码参数名]<br>pageNum: int [否（默认值：1）；未显式命名，使用源码参数名]<br>pageSize: int [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantName=否；creditLevel=否；pageNum=否；pageSize=否
+      param_types_raw: "merchantName: String<br>creditLevel: String<br>pageNum: int<br>pageSize: int"
+      defaults_raw: merchantName=无；creditLevel=无；pageNum=1；pageSize=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantCreditController.java:72`（类行 `29`；方法头行 `73`）"
+  - api_id: API-MCH-0015
+    module: merchant
+    http_method: GET
+    path: /api/merchant/credit/statistics
+    summary: 信用统计：管理端获取商户信用统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantCreditController.java:87`（类行 `29`；方法头行 `88`）"
+  - api_id: API-MCH-0016
+    module: merchant
+    http_method: GET
+    path: "/api/merchant/credit/{merchantId}/logs"
+    summary: 获取信用日志：获取商户信用变更日志
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantCreditController.java:98`（类行 `29`；方法头行 `99`）"
+  - api_id: API-MCH-0017
+    module: merchant
+    http_method: POST
+    path: /api/merchant/kyc/idcard-ocr
+    summary: 身份证 OCR 识别：上传身份证图片并识别提取信息
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: IDCardOCRRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: IDCardOCRRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, String>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantKYCController.java:39`（类行 `31`；方法头行 `41`）"
+  - api_id: API-MCH-0018
+    module: merchant
+    http_method: POST
+    path: /api/merchant/kyc/face-recognition
+    summary: 人脸识别比对：进行人脸照片与身份证照片比对
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: FaceRecognitionRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: FaceRecognitionRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantKYCController.java:54`（类行 `31`；方法头行 `56`）"
+  - api_id: API-MCH-0019
+    module: merchant
+    http_method: POST
+    path: /api/merchant/kyc
+    summary: 提交 KYC 认证：提交商户实名认证申请
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: MerchantKYCRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: MerchantKYCRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<MerchantKYC>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantKYCController.java:69`（类行 `31`；方法头行 `71`）"
+  - api_id: API-MCH-0020
+    module: merchant
+    http_method: GET
+    path: "/api/merchant/kyc/{id}"
+    summary: 查询认证状态：根据认证 ID 查询认证详情
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Integer"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<MerchantKYCDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantKYCController.java:84`（类行 `31`；方法头行 `86`）"
+  - api_id: API-MCH-0021
+    module: merchant
+    http_method: GET
+    path: "/api/merchant/kyc/merchant/{merchantId}"
+    summary: 根据商户 ID 查询认证：查询指定商户的所有认证记录
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Integer"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<MerchantKYCDTO>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantKYCController.java:99`（类行 `31`；方法头行 `101`）"
+  - api_id: API-MCH-0022
+    module: merchant
+    http_method: PUT
+    path: "/api/merchant/kyc/{id}/review"
+    summary: 审核认证：管理端审核 KYC 认证申请
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: KYCReviewRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；request=是
+      param_types_raw: "id: Integer<br>request: KYCReviewRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<MerchantKYCDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantKYCController.java:114`（类行 `31`；方法头行 `116`）"
+  - api_id: API-MCH-0023
+    module: merchant
+    http_method: GET
+    path: /api/merchant/kyc/list
+    summary: 认证列表：分页查询 KYC 认证列表
+    classification: 分页查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "pageNum: int [否（默认值：1）；未显式命名，使用源码参数名]<br>pageSize: int [否（默认值：10）；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]<br>kycType: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: pageNum=否；pageSize=否；status=否；kycType=否
+      param_types_raw: "pageNum: int<br>pageSize: int<br>status: String<br>kycType: String"
+      defaults_raw: pageNum=1；pageSize=10；status=无；kycType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Page<MerchantKYCDTO>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P0
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantKYCController.java:131`（类行 `31`；方法头行 `133`）"
+  - api_id: API-MCH-0024
+    module: merchant
+    http_method: POST
+    path: /api/merchant/qualification/upload
+    summary: 上传资质文件：商户上传资质文件，返回资质ID
+    classification: 文件上传下载
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]<br>fileUrl: String [是；未显式命名，使用源码参数名]<br>qualificationType: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；fileUrl=是；qualificationType=是
+      param_types_raw: "merchantId: Long<br>fileUrl: String<br>qualificationType: String"
+      defaults_raw: merchantId=无；fileUrl=无；qualificationType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<MerchantQualificationDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantQualificationController.java:37`（类行 `29`；方法头行 `39`）"
+  - api_id: API-MCH-0025
+    module: merchant
+    http_method: POST
+    path: /api/merchant/qualification/ocr
+    summary: OCR识别：对资质文件进行OCR识别，自动提取信息
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "qualificationId: Long [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: qualificationId=是
+      param_types_raw: "qualificationId: Long"
+      defaults_raw: qualificationId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantQualificationController.java:52`（类行 `29`；方法头行 `54`）"
+  - api_id: API-MCH-0026
+    module: merchant
+    http_method: POST
+    path: /api/merchant/qualification
+    summary: 提交资质：商户提交资质信息进行审核
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: MerchantQualificationRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: MerchantQualificationRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<MerchantQualificationDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantQualificationController.java:65`（类行 `29`；方法头行 `67`）"
+  - api_id: API-MCH-0027
+    module: merchant
+    http_method: GET
+    path: "/api/merchant/qualification/{id}"
+    summary: 查询资质：根据ID查询资质详情
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<MerchantQualificationDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantQualificationController.java:78`（类行 `29`；方法头行 `80`）"
+  - api_id: API-MCH-0028
+    module: merchant
+    http_method: PUT
+    path: "/api/merchant/qualification/{id}/review"
+    summary: 审核资质：管理员审核商户资质
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: QualificationReviewRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: QualificationReviewRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: "request: @Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<MerchantQualificationDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantQualificationController.java:91`（类行 `29`；方法头行 `93`）"
+  - api_id: API-MCH-0029
+    module: merchant
+    http_method: GET
+    path: /api/merchant/qualification/list
+    summary: 资质列表：获取商户资质列表
+    classification: 分页查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；status=否
+      param_types_raw: "merchantId: Long<br>status: String"
+      defaults_raw: merchantId=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<MerchantQualificationDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantQualificationController.java:106`（类行 `29`；方法头行 `108`）"
+  - api_id: API-MCH-0030
+    module: merchant
+    http_method: GET
+    path: /api/merchant/qualification/expiring
+    summary: 即将到期资质：获取即将到期的资质列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "days: Integer [否（默认值：30）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: days=否
+      param_types_raw: "days: Integer"
+      defaults_raw: days=30
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<MerchantQualificationDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantQualificationController.java:120`（类行 `29`；方法头行 `122`）"
+  - api_id: API-MCH-0031
+    module: merchant
+    http_method: GET
+    path: "/api/merchant/tier/{merchantId}"
+    summary: 查询商户分层：根据商户 ID 查询商户的分层等级和权益信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantTierController.java:38`（类行 `32`；方法头行 `39`）"
+  - api_id: API-MCH-0032
+    module: merchant
+    http_method: GET
+    path: /api/merchant/tier/benefits
+    summary: 获取分层权益：根据分层等级获取对应的权益列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "tierLevel: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: tierLevel=是
+      param_types_raw: "tierLevel: String"
+      defaults_raw: tierLevel=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantTierController.java:50`（类行 `32`；方法头行 `51`）"
+  - api_id: API-MCH-0033
+    module: merchant
+    http_method: PUT
+    path: "/api/merchant/tier/{id}/adjust"
+    summary: 调整分层：管理端手动调整商户分层等级
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: TierAdjustRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: TierAdjustRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantTierController.java:62`（类行 `32`；方法头行 `63`）"
+  - api_id: API-MCH-0034
+    module: merchant
+    http_method: GET
+    path: /api/merchant/tier/list
+    summary: 分层列表：管理端查询商户分层列表
+    classification: 分页查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "tierLevel: String [否；未显式命名，使用源码参数名]<br>pageNum: int [否（默认值：1）；未显式命名，使用源码参数名]<br>pageSize: int [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: tierLevel=否；pageNum=否；pageSize=否
+      param_types_raw: "tierLevel: String<br>pageNum: int<br>pageSize: int"
+      defaults_raw: tierLevel=无；pageNum=1；pageSize=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantTierController.java:76`（类行 `32`；方法头行 `77`）"
+  - api_id: API-MCH-0035
+    module: merchant
+    http_method: GET
+    path: /api/merchant/tier/statistics
+    summary: 分层统计：管理端获取商户分层统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantTierController.java:90`（类行 `32`；方法头行 `91`）"
+  - api_id: API-MCH-0036
+    module: merchant
+    http_method: GET
+    path: "/api/merchant/tier/{merchantId}/logs"
+    summary: 获取分层变更日志：获取商户分层变更历史记录
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`Map<String, Object>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/merchant/lifecycle/controller/MerchantTierController.java:101`（类行 `32`；方法头行 `102`）"
