@@ -1,0 +1,3644 @@
+# API contracts for module: bi
+# Source: docs/迁移分析/接口清单/bi-接口清单.md
+module: bi
+endpoints:
+  - api_id: API-BI-0001
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/alert-actions
+    summary: 获取处置记录列表：分页获取预警处置记录列表
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "current: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>actionType: String [否；未显式命名，使用源码参数名]<br>targetType: String [否；未显式命名，使用源码参数名]<br>isConfirmed: Boolean [否；未显式命名，使用源码参数名]<br>isUndone: Boolean [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: current=否；size=否；actionType=否；targetType=否；isConfirmed=否；isUndone=否
+      param_types_raw: "current: Integer<br>size: Integer<br>actionType: String<br>targetType: String<br>isConfirmed: Boolean<br>isUndone: Boolean"
+      defaults_raw: current=1；size=10；actionType=无；targetType=无；isConfirmed=无；isUndone=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Page<BiAlertActionDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertActionController.java:34`（类行 `29`；方法头行 `36`）"
+  - api_id: API-BI-0002
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/alert-actions/{id}"
+    summary: 获取处置记录详情：根据 ID 获取处置记录详情
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiAlertActionDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertActionController.java:59`（类行 `29`；方法头行 `61`）"
+  - api_id: API-BI-0003
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/alert-actions/{id}/confirm"
+    summary: 确认处置：确认预警处置操作
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "remark: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；remark=否
+      param_types_raw: "id: Long<br>remark: String"
+      defaults_raw: id=无；remark=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertActionController.java:71`（类行 `29`；方法头行 `73`）"
+  - api_id: API-BI-0004
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/alert-actions/{id}/undo"
+    summary: 撤销处置：撤销已执行的预警处置操作
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "reason: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；reason=是
+      param_types_raw: "id: Long<br>reason: String"
+      defaults_raw: id=无；reason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertActionController.java:82`（类行 `29`；方法头行 `84`）"
+  - api_id: API-BI-0005
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/alert-actions
+    summary: 执行处置行动：执行预警处置行动
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "alertId: Long [是；未显式命名，使用源码参数名]<br>actionType: String [是；未显式命名，使用源码参数名]<br>targetType: String [是；未显式命名，使用源码参数名]<br>targetId: Long [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: alertId=是；actionType=是；targetType=是；targetId=是
+      param_types_raw: "alertId: Long<br>actionType: String<br>targetType: String<br>targetId: Long"
+      defaults_raw: alertId=无；actionType=无；targetType=无；targetId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiAlertActionDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertActionController.java:92`（类行 `29`；方法头行 `94`）"
+  - api_id: API-BI-0006
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/alert-actions/demote
+    summary: 降权处置：对商家进行降权处置
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]<br>demoteRate: BigDecimal [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；demoteRate=是
+      param_types_raw: "merchantId: Long<br>demoteRate: BigDecimal"
+      defaults_raw: merchantId=无；demoteRate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertActionController.java:107`（类行 `29`；方法头行 `109`）"
+  - api_id: API-BI-0007
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/alert-actions/freeze
+    summary: 冻结商家：冻结商家账号
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]<br>reason: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；reason=是
+      param_types_raw: "merchantId: Long<br>reason: String"
+      defaults_raw: merchantId=无；reason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertActionController.java:117`（类行 `29`；方法头行 `119`）"
+  - api_id: API-BI-0008
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/alert-actions/remove-product
+    summary: 下架商品：下架违规商品
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "productId: Long [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: productId=是
+      param_types_raw: "productId: Long"
+      defaults_raw: productId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertActionController.java:127`（类行 `29`；方法头行 `129`）"
+  - api_id: API-BI-0009
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/alert-actions/stats
+    summary: 获取处置统计：获取处置记录统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertActionController.java:136`（类行 `29`；方法头行 `138`）"
+  - api_id: API-BI-0010
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/alerts/rules
+    summary: 获取告警规则列表：分页获取告警规则列表，支持筛选
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "current: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>alertLevel: String [否；未显式命名，使用源码参数名]<br>isEnabled: Boolean [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: current=否；size=否；alertLevel=否；isEnabled=否
+      param_types_raw: "current: Integer<br>size: Integer<br>alertLevel: String<br>isEnabled: Boolean"
+      defaults_raw: current=1；size=10；alertLevel=无；isEnabled=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Page<BiAlertRule>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:30`（类行 `25`；方法头行 `32`）"
+  - api_id: API-BI-0011
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/alerts/rules
+    summary: 创建告警规则：创建新的告警规则
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "ruleDTO: BiAlertRuleDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: ruleDTO=是
+      param_types_raw: "ruleDTO: BiAlertRuleDTO"
+      defaults_raw: ruleDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiAlertRule>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:43`（类行 `25`；方法头行 `45`）"
+  - api_id: API-BI-0012
+    module: bi
+    http_method: PUT
+    path: "/api/admin/bi/alerts/rules/{id}"
+    summary: 更新告警规则：更新现有告警规则
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "ruleDTO: BiAlertRuleDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；ruleDTO=是
+      param_types_raw: "id: Long<br>ruleDTO: BiAlertRuleDTO"
+      defaults_raw: id=无；ruleDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiAlertRule>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:52`（类行 `25`；方法头行 `54`）"
+  - api_id: API-BI-0013
+    module: bi
+    http_method: DELETE
+    path: "/api/admin/bi/alerts/rules/{id}"
+    summary: 删除告警规则：删除指定的告警规则
+    classification: 删除
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:62`（类行 `25`；方法头行 `64`）"
+  - api_id: API-BI-0014
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/alerts/test/{id}"
+    summary: 测试告警规则：测试告警规则是否能正常触发
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:71`（类行 `25`；方法头行 `73`）"
+  - api_id: API-BI-0015
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/alerts/logs
+    summary: 获取告警日志列表：获取告警日志列表，支持筛选
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]<br>alertLevel: String [否；未显式命名，使用源码参数名]<br>isHandled: Boolean [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否；alertLevel=否；isHandled=否
+      param_types_raw: "startDate: String<br>endDate: String<br>alertLevel: String<br>isHandled: Boolean"
+      defaults_raw: startDate=无；endDate=无；alertLevel=无；isHandled=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<BiAlertLog>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:80`（类行 `25`；方法头行 `82`）"
+  - api_id: API-BI-0016
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/alerts/logs/page
+    summary: 分页获取告警日志：分页获取告警日志列表
+    classification: 分页查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "current: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]<br>alertLevel: String [否；未显式命名，使用源码参数名]<br>isHandled: Boolean [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: current=否；size=否；startDate=否；endDate=否；alertLevel=否；isHandled=否
+      param_types_raw: "current: Integer<br>size: Integer<br>startDate: String<br>endDate: String<br>alertLevel: String<br>isHandled: Boolean"
+      defaults_raw: current=1；size=10；startDate=无；endDate=无；alertLevel=无；isHandled=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Page<BiAlertLog>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:92`（类行 `25`；方法头行 `94`）"
+  - api_id: API-BI-0017
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/alerts/logs/{id}/handle"
+    summary: 处理告警：标记告警为已处理
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "remark: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；remark=是
+      param_types_raw: "id: Long<br>remark: String"
+      defaults_raw: id=无；remark=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:107`（类行 `25`；方法头行 `109`）"
+  - api_id: API-BI-0018
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/alerts/trigger/{ruleId}"
+    summary: 手动触发告警：手动触发指定规则的告警
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "ruleId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "alertContent: String [是；未显式命名，使用源码参数名]<br>alertData: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: ruleId=是；alertContent=是；alertData=否
+      param_types_raw: "ruleId: Long<br>alertContent: String<br>alertData: String"
+      defaults_raw: ruleId=无；alertContent=无；alertData=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:119`（类行 `25`；方法头行 `121`）"
+  - api_id: API-BI-0019
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/alerts/stats
+    summary: 获取告警统计：获取告警统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiAlertController.java:130`（类行 `25`；方法头行 `132`）"
+  - api_id: API-BI-0020
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/predictions/sales
+    summary: 销售趋势预测：基于历史数据预测销售趋势
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]<br>period: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是；period=是
+      param_types_raw: "startDate: String<br>endDate: String<br>period: String"
+      defaults_raw: startDate=无；endDate=无；period=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiPredictionController.java:23`（类行 `18`；方法头行 `25`）"
+  - api_id: API-BI-0021
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/predictions/demand
+    summary: 用户需求预测：预测特定类别的用户需求
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "category: String [是；未显式命名，使用源码参数名]<br>months: Integer [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: category=是；months=是
+      param_types_raw: "category: String<br>months: Integer"
+      defaults_raw: category=无；months=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiPredictionController.java:37`（类行 `18`；方法头行 `39`）"
+  - api_id: API-BI-0022
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/predictions/trend
+    summary: 市场趋势预测：预测行业市场趋势
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "industry: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: industry=是
+      param_types_raw: "industry: String"
+      defaults_raw: industry=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiPredictionController.java:49`（类行 `18`；方法头行 `51`）"
+  - api_id: API-BI-0023
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/predictions/seasonal
+    summary: 季节性波动预测：预测产品的季节性波动
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "productType: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: productType=是
+      param_types_raw: "productType: String"
+      defaults_raw: productType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiPredictionController.java:59`（类行 `18`；方法头行 `61`）"
+  - api_id: API-BI-0024
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/predictions/train
+    summary: 训练机器学习模型：手动触发机器学习模型训练
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiPredictionController.java:69`（类行 `18`；方法头行 `71`）"
+  - api_id: API-BI-0025
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/predictions/model/status
+    summary: 获取模型状态：获取当前机器学习模型的状态
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiPredictionController.java:77`（类行 `18`；方法头行 `79`）"
+  - api_id: API-BI-0026
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/realtime/metrics
+    summary: 获取实时指标：获取所有实时指标数据，包括 GMV、订单数、活跃商家数等
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<RealtimeMetricsDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRealtimeController.java:28`（类行 `23`；方法头行 `30`）"
+  - api_id: API-BI-0027
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/realtime/gmv
+    summary: 获取实时 GMV：获取指定时间段内的实时 GMV 数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRealtimeController.java:36`（类行 `23`；方法头行 `38`）"
+  - api_id: API-BI-0028
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/realtime/orders
+    summary: 获取实时订单：获取指定时间段内的实时订单数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRealtimeController.java:48`（类行 `23`；方法头行 `50`）"
+  - api_id: API-BI-0029
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/realtime/merchants
+    summary: 获取活跃商户：获取指定日期的活跃商户数
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "date: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: date=否
+      param_types_raw: "date: String"
+      defaults_raw: date=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRealtimeController.java:60`（类行 `23`；方法头行 `62`）"
+  - api_id: API-BI-0030
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/realtime/users
+    summary: 获取用户留存：获取指定时间段内的用户留存率数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRealtimeController.java:70`（类行 `23`；方法头行 `72`）"
+  - api_id: API-BI-0031
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/realtime/cache/refresh
+    summary: 刷新缓存：刷新实时数据缓存
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRealtimeController.java:82`（类行 `23`；方法头行 `84`）"
+  - api_id: API-BI-0032
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/recommendations/operational
+    summary: 获取运营建议：获取所有运营相关的建议
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<BiRecommendation>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRecommendationController.java:27`（类行 `22`；方法头行 `29`）"
+  - api_id: API-BI-0033
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/recommendations/marketing
+    summary: 获取营销建议：获取所有营销相关的建议
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<BiRecommendation>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRecommendationController.java:35`（类行 `22`；方法头行 `37`）"
+  - api_id: API-BI-0034
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/recommendations/product-optimization
+    summary: 获取产品优化建议：获取所有产品优化相关的建议
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<BiRecommendation>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRecommendationController.java:43`（类行 `22`；方法头行 `45`）"
+  - api_id: API-BI-0035
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/recommendations/shop-management
+    summary: 获取店铺管理建议：获取所有店铺管理相关的建议
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<BiRecommendation>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRecommendationController.java:51`（类行 `22`；方法头行 `53`）"
+  - api_id: API-BI-0036
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/recommendations
+    summary: 获取建议列表：分页获取所有建议，支持筛选
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "current: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>type: String [否；未显式命名，使用源码参数名]<br>businessDomain: String [否；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: current=否；size=否；type=否；businessDomain=否；status=否
+      param_types_raw: "current: Integer<br>size: Integer<br>type: String<br>businessDomain: String<br>status: String"
+      defaults_raw: current=1；size=10；type=无；businessDomain=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Page<BiRecommendation>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRecommendationController.java:59`（类行 `22`；方法头行 `61`）"
+  - api_id: API-BI-0037
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/recommendations/{id}"
+    summary: 获取建议详情：根据 ID 获取建议详情
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiRecommendation>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRecommendationController.java:73`（类行 `22`；方法头行 `75`）"
+  - api_id: API-BI-0038
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/recommendations/feedback
+    summary: 提交反馈：对建议提交反馈意见
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "recommendationId: Long [是；未显式命名，使用源码参数名]<br>feedback: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: recommendationId=是；feedback=是
+      param_types_raw: "recommendationId: Long<br>feedback: String"
+      defaults_raw: recommendationId=无；feedback=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRecommendationController.java:82`（类行 `22`；方法头行 `84`）"
+  - api_id: API-BI-0039
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/recommendations/{id}/adopt"
+    summary: 采纳建议：标记建议为已采纳
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "adoptedBy: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；adoptedBy=是
+      param_types_raw: "id: Long<br>adoptedBy: String"
+      defaults_raw: id=无；adoptedBy=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRecommendationController.java:92`（类行 `22`；方法头行 `94`）"
+  - api_id: API-BI-0040
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/recommendations/generate
+    summary: 生成建议：手动触发 BI 建议生成
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRecommendationController.java:102`（类行 `22`；方法头行 `104`）"
+  - api_id: API-BI-0041
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/regions/stats
+    summary: 获取地域统计数据：获取指定时间段和区域层级的统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]<br>regionLevel: String [否（默认值：province）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否；regionLevel=否
+      param_types_raw: "startDate: String<br>endDate: String<br>regionLevel: String"
+      defaults_raw: startDate=无；endDate=无；regionLevel=province
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<RegionStatsDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRegionController.java:31`（类行 `26`；方法头行 `33`）"
+  - api_id: API-BI-0042
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/regions/anomalies
+    summary: 获取地域异常：获取地域异常数据，支持筛选
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]<br>regionCode: String [否；未显式命名，使用源码参数名]<br>isHandled: Boolean [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否；regionCode=否；isHandled=否
+      param_types_raw: "startDate: String<br>endDate: String<br>regionCode: String<br>isHandled: Boolean"
+      defaults_raw: startDate=无；endDate=无；regionCode=无；isHandled=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<RegionAnomalyDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRegionController.java:43`（类行 `26`；方法头行 `45`）"
+  - api_id: API-BI-0043
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/regions/drill-down
+    summary: 地域下钻查询：根据指定区域进行下钻查询，获取下级区域数据
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "drillDownDTO: RegionDrillDownDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: drillDownDTO=是
+      param_types_raw: "drillDownDTO: RegionDrillDownDTO"
+      defaults_raw: drillDownDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRegionController.java:55`（类行 `26`；方法头行 `57`）"
+  - api_id: API-BI-0044
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/regions/heatmap
+    summary: 获取热力图数据：获取指定指标的热力图数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "date: String [否；未显式命名，使用源码参数名]<br>metricType: String [否（默认值：gmv）；未显式命名，使用源码参数名]<br>regionLevel: String [否（默认值：province）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: date=否；metricType=否；regionLevel=否
+      param_types_raw: "date: String<br>metricType: String<br>regionLevel: String"
+      defaults_raw: date=无；metricType=gmv；regionLevel=province
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<RegionHeatmapDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRegionController.java:65`（类行 `26`；方法头行 `67`）"
+  - api_id: API-BI-0045
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/regions/detect-anomalies
+    summary: 检测区域异常：检测指定日期的区域异常情况
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "date: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: date=是
+      param_types_raw: "date: String"
+      defaults_raw: date=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRegionController.java:78`（类行 `26`；方法头行 `80`）"
+  - api_id: API-BI-0046
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/regions/cache/refresh
+    summary: 刷新区域缓存：刷新区域数据缓存
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/BiRegionController.java:88`（类行 `26`；方法头行 `90`）"
+  - api_id: API-BI-0047
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/merchants/{id}/weight"
+    summary: 获取店铺权重：获取指定商家的权重信息
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<MerchantWeightDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantWeightController.java:33`（类行 `28`；方法头行 `35`）"
+  - api_id: API-BI-0048
+    module: bi
+    http_method: PUT
+    path: "/api/admin/bi/merchants/{id}/weight"
+    summary: 调整店铺权重：调整商家的权重分数
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "weightScore: BigDecimal [是；未显式命名，使用源码参数名]<br>reason: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；weightScore=是；reason=否
+      param_types_raw: "id: Long<br>weightScore: BigDecimal<br>reason: String"
+      defaults_raw: id=无；weightScore=无；reason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<MerchantWeightDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantWeightController.java:46`（类行 `28`；方法头行 `48`）"
+  - api_id: API-BI-0049
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/merchants/weights
+    summary: 获取店铺权重列表：获取所有店铺的权重信息列表
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "isActive: Boolean [否；未显式命名，使用源码参数名]<br>weightLevel: String [否；未显式命名，使用源码参数名]<br>isDemoted: Boolean [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: isActive=否；weightLevel=否；isDemoted=否
+      param_types_raw: "isActive: Boolean<br>weightLevel: String<br>isDemoted: Boolean"
+      defaults_raw: isActive=无；weightLevel=无；isDemoted=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<MerchantWeightDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantWeightController.java:62`（类行 `28`；方法头行 `64`）"
+  - api_id: API-BI-0050
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/merchants/{id}/demote"
+    summary: 店铺降权：对店铺进行降权处罚
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "rate: BigDecimal [是；未显式命名，使用源码参数名]<br>reason: String [是；未显式命名，使用源码参数名]<br>days: Integer [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；rate=是；reason=是；days=否
+      param_types_raw: "id: Long<br>rate: BigDecimal<br>reason: String<br>days: Integer"
+      defaults_raw: id=无；rate=无；reason=无；days=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantWeightController.java:78`（类行 `28`；方法头行 `80`）"
+  - api_id: API-BI-0051
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/merchants/{id}/restore"
+    summary: 恢复店铺权重：恢复被降权的店铺权重
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantWeightController.java:93`（类行 `28`；方法头行 `95`）"
+  - api_id: API-BI-0052
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/merchants/stats
+    summary: 获取权重统计：获取店铺权重统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantWeightController.java:102`（类行 `28`；方法头行 `104`）"
+  - api_id: API-BI-0053
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/merchants/weights/batch-update
+    summary: 批量调整权重：批量调整多个店铺的权重
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantIds: List<Long> [是；未显式命名，使用源码参数名]<br>adjustment: BigDecimal [是；未显式命名，使用源码参数名]<br>reason: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantIds=是；adjustment=是；reason=是
+      param_types_raw: "merchantIds: List<Long><br>adjustment: BigDecimal<br>reason: String"
+      defaults_raw: merchantIds=无；adjustment=无；reason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantWeightController.java:131`（类行 `28`；方法头行 `133`）"
+  - api_id: API-BI-0054
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/users
+    summary: 用户行为分析：分析用户行为数据，包括登录统计、活跃度等
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]<br>dimension: String [否（默认值：daily）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是；dimension=否
+      param_types_raw: "startDate: String<br>endDate: String<br>dimension: String"
+      defaults_raw: startDate=无；endDate=无；dimension=daily
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:43`（类行 `22`；方法头行 `44`）"
+  - api_id: API-BI-0055
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/users/path/{userId}"
+    summary: 用户路径分析：分析用户在平台上的行为路径
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "userId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是
+      param_types_raw: "userId: Long"
+      defaults_raw: userId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:56`（类行 `22`；方法头行 `57`）"
+  - api_id: API-BI-0056
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/users/retention
+    summary: 用户留存分析：分析用户留存率，包括日留存、周留存、月留存
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:65`（类行 `22`；方法头行 `66`）"
+  - api_id: API-BI-0057
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/users/conversion-funnel
+    summary: 用户转化漏斗分析：分析用户转化漏斗，从访问到下单的转化率
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:76`（类行 `22`；方法头行 `77`）"
+  - api_id: API-BI-0058
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/users/profile/{userId}"
+    summary: 用户画像分析：分析单个用户的画像信息
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "userId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是
+      param_types_raw: "userId: Long"
+      defaults_raw: userId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:87`（类行 `22`；方法头行 `88`）"
+  - api_id: API-BI-0059
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/shops/activity
+    summary: 商家活跃度分析：分析商家活跃度和运营情况
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:96`（类行 `22`；方法头行 `97`）"
+  - api_id: API-BI-0060
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/shops/ranking
+    summary: 商家销售排行：获取商家销售排行榜
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]<br>limit: Integer [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是；limit=否
+      param_types_raw: "startDate: String<br>endDate: String<br>limit: Integer"
+      defaults_raw: startDate=无；endDate=无；limit=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:107`（类行 `22`；方法头行 `108`）"
+  - api_id: API-BI-0061
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/shops/quality/{merchantId}"
+    summary: 商家服务质量分析：分析商家的服务质量，包括评分、评价分布等
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:120`（类行 `22`；方法头行 `121`）"
+  - api_id: API-BI-0062
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/shops/health/{merchantId}"
+    summary: 商家健康度评分：评估商家的整体健康度
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:129`（类行 `22`；方法头行 `130`）"
+  - api_id: API-BI-0063
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/shops/compare
+    summary: 商家对比分析：对比多个商家的经营数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantIds: List<Long> [是；未显式命名，使用源码参数名]<br>metric: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantIds=是；metric=是
+      param_types_raw: "merchantIds: List<Long><br>metric: String"
+      defaults_raw: merchantIds=无；metric=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:138`（类行 `22`；方法头行 `139`）"
+  - api_id: API-BI-0064
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/products/sales-trend/{productId}"
+    summary: 产品销售趋势分析：分析产品的销售趋势
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "productId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]<br>period: String [否（默认值：day）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: productId=是；startDate=是；endDate=是；period=否
+      param_types_raw: "productId: Long<br>startDate: String<br>endDate: String<br>period: String"
+      defaults_raw: productId=无；startDate=无；endDate=无；period=day
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:149`（类行 `22`；方法头行 `150`）"
+  - api_id: API-BI-0065
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/products/inventory-turnover
+    summary: 库存周转分析：分析库存周转率和周转天数
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:164`（类行 `22`；方法头行 `165`）"
+  - api_id: API-BI-0066
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/products/profit/{productId}"
+    summary: 产品利润分析：分析产品的利润情况
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "productId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: productId=是；startDate=是；endDate=是
+      param_types_raw: "productId: Long<br>startDate: String<br>endDate: String"
+      defaults_raw: productId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:175`（类行 `22`；方法头行 `176`）"
+  - api_id: API-BI-0067
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/products/abc-classification
+    summary: ABC 分类分析：对产品进行 ABC 分类分析
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "category: String [否（默认值：all）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: category=否
+      param_types_raw: "category: String"
+      defaults_raw: category=all
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:188`（类行 `22`；方法头行 `189`）"
+  - api_id: API-BI-0068
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/products/hot-selling
+    summary: 热销商品分析：获取热销商品排行榜
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "limit: Integer [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: limit=否
+      param_types_raw: "limit: Integer"
+      defaults_raw: limit=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:197`（类行 `22`；方法头行 `198`）"
+  - api_id: API-BI-0069
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/products/slow-moving
+    summary: 滞销商品分析：获取滞销商品列表
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "limit: Integer [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: limit=否
+      param_types_raw: "limit: Integer"
+      defaults_raw: limit=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:206`（类行 `22`；方法头行 `207`）"
+  - api_id: API-BI-0070
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/marketing/campaign/{campaignId}"
+    summary: 营销活动参与度分析：分析营销活动的用户参与情况
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "campaignId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: campaignId=是；startDate=是；endDate=是
+      param_types_raw: "campaignId: Long<br>startDate: String<br>endDate: String"
+      defaults_raw: campaignId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:215`（类行 `22`；方法头行 `216`）"
+  - api_id: API-BI-0071
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/marketing/conversion/{campaignId}"
+    summary: 营销活动转化率分析：分析营销活动的转化率
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "campaignId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: campaignId=是；startDate=是；endDate=是
+      param_types_raw: "campaignId: Long<br>startDate: String<br>endDate: String"
+      defaults_raw: campaignId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:228`（类行 `22`；方法头行 `229`）"
+  - api_id: API-BI-0072
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/marketing/roi/{campaignId}"
+    summary: 营销活动 ROI 分析：分析营销活动的投资回报率
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "campaignId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: campaignId=是；startDate=是；endDate=是
+      param_types_raw: "campaignId: Long<br>startDate: String<br>endDate: String"
+      defaults_raw: campaignId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:241`（类行 `22`；方法头行 `242`）"
+  - api_id: API-BI-0073
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/marketing/campaigns/compare
+    summary: 营销活动对比分析：对比多个营销活动的效果
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "campaignIds: List<Long> [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: campaignIds=是
+      param_types_raw: "campaignIds: List<Long>"
+      defaults_raw: campaignIds=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:254`（类行 `22`；方法头行 `255`）"
+  - api_id: API-BI-0074
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/analysis/marketing/channel/{channel}"
+    summary: 渠道效果分析：分析不同营销渠道的效果
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "channel: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: channel=是
+      param_types_raw: "channel: String"
+      defaults_raw: channel=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:263`（类行 `22`；方法头行 `264`）"
+  - api_id: API-BI-0075
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/multi-dimension/time
+    summary: 多维度分析 - 时间维度：按时间维度进行多维度分析
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "dimension: String [否（默认值：day）；未显式命名，使用源码参数名]<br>startDate: String [是；未显式命名，使用源码参数名]<br>endDate: String [是；未显式命名，使用源码参数名]<br>metrics: List<String> [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: dimension=否；startDate=是；endDate=是；metrics=是
+      param_types_raw: "dimension: String<br>startDate: String<br>endDate: String<br>metrics: List<String>"
+      defaults_raw: dimension=day；startDate=无；endDate=无；metrics=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:272`（类行 `22`；方法头行 `273`）"
+  - api_id: API-BI-0076
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/multi-dimension/region
+    summary: 多维度分析 - 地区维度：按地区维度进行多维度分析
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "regionLevel: String [否（默认值：province）；未显式命名，使用源码参数名]<br>metrics: List<String> [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: regionLevel=否；metrics=是
+      param_types_raw: "regionLevel: String<br>metrics: List<String>"
+      defaults_raw: regionLevel=province；metrics=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:287`（类行 `22`；方法头行 `288`）"
+  - api_id: API-BI-0077
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/multi-dimension/category
+    summary: 多维度分析 - 分类维度：按分类维度进行多维度分析
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "categoryType: String [否（默认值：product）；未显式命名，使用源码参数名]<br>metrics: List<String> [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: categoryType=否；metrics=是
+      param_types_raw: "categoryType: String<br>metrics: List<String>"
+      defaults_raw: categoryType=product；metrics=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:298`（类行 `22`；方法头行 `299`）"
+  - api_id: API-BI-0078
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/multi-dimension/user
+    summary: 多维度分析 - 用户维度：按用户维度进行多维度分析
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "userType: String [否（默认值：all）；未显式命名，使用源码参数名]<br>metrics: List<String> [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userType=否；metrics=是
+      param_types_raw: "userType: String<br>metrics: List<String>"
+      defaults_raw: userType=all；metrics=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:309`（类行 `22`；方法头行 `310`）"
+  - api_id: API-BI-0079
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/analysis/multi-dimension/custom
+    summary: 自定义多维度分析：自定义维度和指标进行分析
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "dimensions: List<String> [是；未显式命名，使用源码参数名]<br>metrics: List<String> [是；未显式命名，使用源码参数名]<br>filters: Map<String, Object> [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: dimensions=是；metrics=是；filters=是
+      param_types_raw: "dimensions: List<String><br>metrics: List<String><br>filters: Map<String, Object>"
+      defaults_raw: dimensions=无；metrics=无；filters=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:320`（类行 `22`；方法头行 `321`）"
+  - api_id: API-BI-0080
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/analysis/multi-dimension/drill-down
+    summary: 数据下钻分析：对指定维度进行数据下钻分析
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "dimension: String [是；未显式命名，使用源码参数名]<br>value: String [是；未显式命名，使用源码参数名]<br>metrics: List<String> [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: dimension=是；value=是；metrics=是
+      param_types_raw: "dimension: String<br>value: String<br>metrics: List<String>"
+      defaults_raw: dimension=无；value=无；metrics=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiAnalysisController.java:333`（类行 `22`；方法头行 `334`）"
+  - api_id: API-BI-0081
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/collection/manual
+    summary: 手动触发数据采集：根据指定的采集类型手动触发数据采集任务
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "collectionType: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: collectionType=是
+      param_types_raw: "collectionType: String"
+      defaults_raw: collectionType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiCollectionController.java:44`（类行 `30`；方法头行 `46`）"
+  - api_id: API-BI-0082
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/collection/logs
+    summary: 查询采集日志：分页查询数据采集日志，支持多种筛选条件
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "current: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>taskType: String [否；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]<br>startTime: LocalDateTime [否；未显式命名，使用源码参数名]<br>endTime: LocalDateTime [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: current=否；size=否；taskType=否；status=否；startTime=否；endTime=否
+      param_types_raw: "current: Integer<br>size: Integer<br>taskType: String<br>status: String<br>startTime: LocalDateTime<br>endTime: LocalDateTime"
+      defaults_raw: current=1；size=10；taskType=无；status=无；startTime=无；endTime=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<IPage<BiCollectionLog>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiCollectionController.java:74`（类行 `30`；方法头行 `76`）"
+  - api_id: API-BI-0083
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/collection/tasks
+    summary: 查询采集任务：分页查询数据采集任务列表
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "current: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: current=否；size=否
+      param_types_raw: "current: Integer<br>size: Integer"
+      defaults_raw: current=1；size=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<IPage<BiCollectionTask>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiCollectionController.java:107`（类行 `30`；方法头行 `109`）"
+  - api_id: API-BI-0084
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/collection/tasks
+    summary: 创建采集任务：创建新的数据采集任务
+    classification: 异步任务
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "taskDTO: BiCollectionTaskDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: taskDTO=是
+      param_types_raw: "taskDTO: BiCollectionTaskDTO"
+      defaults_raw: taskDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiCollectionTask>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiCollectionController.java:131`（类行 `30`；方法头行 `133`）"
+  - api_id: API-BI-0085
+    module: bi
+    http_method: PUT
+    path: "/api/admin/bi/collection/tasks/{id}"
+    summary: 更新采集任务：更新指定的数据采集任务
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "taskDTO: BiCollectionTaskDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；taskDTO=是
+      param_types_raw: "id: Long<br>taskDTO: BiCollectionTaskDTO"
+      defaults_raw: id=无；taskDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiCollectionTask>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiCollectionController.java:158`（类行 `30`；方法头行 `160`）"
+  - api_id: API-BI-0086
+    module: bi
+    http_method: DELETE
+    path: "/api/admin/bi/collection/tasks/{id}"
+    summary: 删除采集任务：删除指定的数据采集任务
+    classification: 删除
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiCollectionController.java:185`（类行 `30`；方法头行 `187`）"
+  - api_id: API-BI-0087
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/collection/tasks/{id}/execute"
+    summary: 执行采集任务：立即执行指定的数据采集任务
+    classification: 异步任务
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiCollectionController.java:210`（类行 `30`；方法头行 `212`）"
+  - api_id: API-BI-0088
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/dashboard/overview
+    summary: 获取概览数据：获取 BI 仪表板的概览数据，包括总用户数、总收入、总订单数等关键指标
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "refresh: boolean [否（默认值：false）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: refresh=否
+      param_types_raw: "refresh: boolean"
+      defaults_raw: refresh=false
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiDashboardController.java:28`（类行 `23`；方法头行 `30`）"
+  - api_id: API-BI-0089
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/dashboard/trends
+    summary: 获取趋势数据：获取 BI 仪表板的趋势数据，支持按日期范围和指标类型查询
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]<br>metricType: String [否（默认值：revenue）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否；metricType=否
+      param_types_raw: "startDate: String<br>endDate: String<br>metricType: String"
+      defaults_raw: startDate=无；endDate=无；metricType=revenue
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiDashboardController.java:45`（类行 `23`；方法头行 `47`）"
+  - api_id: API-BI-0090
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/dashboard/rankings
+    summary: 获取排行榜数据：获取 BI 仪表板的排行榜数据，支持多种排行类型
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "rankingType: String [否（默认值：shops）；未显式命名，使用源码参数名]<br>limit: Integer [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: rankingType=否；limit=否
+      param_types_raw: "rankingType: String<br>limit: Integer"
+      defaults_raw: rankingType=shops；limit=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiDashboardController.java:69`（类行 `23`；方法头行 `71`）"
+  - api_id: API-BI-0091
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/dashboard/alerts
+    summary: 获取告警数据：获取 BI 仪表板的告警信息，包括库存不足、待处理订单、差评等
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "limit: Integer [否（默认值：20）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: limit=否
+      param_types_raw: "limit: Integer"
+      defaults_raw: limit=20
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiDashboardController.java:90`（类行 `23`；方法头行 `92`）"
+  - api_id: API-BI-0092
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/dashboard/realtime
+    summary: 获取实时数据：获取 BI 仪表板的实时数据，包括在线用户、活跃订单等
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiDashboardController.java:107`（类行 `23`；方法头行 `109`）"
+  - api_id: API-BI-0093
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/reports
+    summary: 获取报表列表：分页获取报表列表，支持筛选
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "current: int [否（默认值：1）；未显式命名，使用源码参数名]<br>size: int [否（默认值：10）；未显式命名，使用源码参数名]<br>reportType: String [否；未显式命名，使用源码参数名]<br>businessDomain: String [否；未显式命名，使用源码参数名]<br>keyword: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: current=否；size=否；reportType=否；businessDomain=否；keyword=否
+      param_types_raw: "current: int<br>size: int<br>reportType: String<br>businessDomain: String<br>keyword: String"
+      defaults_raw: current=1；size=10；reportType=无；businessDomain=无；keyword=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<com.baomidou.mybatisplus.core.metadata.IPage<BiReport>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:42`（类行 `33`；方法头行 `44`）"
+  - api_id: API-BI-0094
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/reports/{id}"
+    summary: 获取报表详情：根据 ID 获取报表详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiReport>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:57`（类行 `33`；方法头行 `59`）"
+  - api_id: API-BI-0095
+    module: bi
+    http_method: POST
+    path: /api/admin/bi/reports
+    summary: 创建报表：创建新的 BI 报表
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "reportDTO: BiReportDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: reportDTO=是
+      param_types_raw: "reportDTO: BiReportDTO"
+      defaults_raw: reportDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiReport>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:66`（类行 `33`；方法头行 `68`）"
+  - api_id: API-BI-0096
+    module: bi
+    http_method: PUT
+    path: "/api/admin/bi/reports/{id}"
+    summary: 更新报表：更新现有报表信息
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "reportDTO: BiReportDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；reportDTO=是
+      param_types_raw: "id: Long<br>reportDTO: BiReportDTO"
+      defaults_raw: id=无；reportDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BiReport>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:75`（类行 `33`；方法头行 `77`）"
+  - api_id: API-BI-0097
+    module: bi
+    http_method: DELETE
+    path: "/api/admin/bi/reports/{id}"
+    summary: 删除报表：根据 ID 删除报表
+    classification: 删除
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:85`（类行 `33`；方法头行 `87`）"
+  - api_id: API-BI-0098
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/reports/templates
+    summary: 获取报表模板：获取可用的报表模板列表
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "templateType: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: templateType=否
+      param_types_raw: "templateType: String"
+      defaults_raw: templateType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<BiReportTemplate>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:94`（类行 `33`；方法头行 `96`）"
+  - api_id: API-BI-0099
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/reports/{id}/export/excel"
+    summary: 导出报表为 Excel：将报表数据导出为 Excel 文件
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ByteArrayResource>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:103`（类行 `33`；方法头行 `105`）"
+  - api_id: API-BI-0100
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/reports/{id}/export/pdf"
+    summary: 导出报表为 PDF：将报表数据导出为 PDF 文件
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ByteArrayResource>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:114`（类行 `33`；方法头行 `116`）"
+  - api_id: API-BI-0101
+    module: bi
+    http_method: GET
+    path: "/api/admin/bi/reports/{id}/export/csv"
+    summary: 导出报表为 CSV：将报表数据导出为 CSV 文件
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ByteArrayResource>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:125`（类行 `33`；方法头行 `127`）"
+  - api_id: API-BI-0102
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/reports/{id}/share"
+    summary: 分享报表：生成报表分享链接
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "shareConfig: ReportShareConfig [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；shareConfig=是
+      param_types_raw: "id: Long<br>shareConfig: ReportShareConfig"
+      defaults_raw: id=无；shareConfig=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, String>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:136`（类行 `33`；方法头行 `138`）"
+  - api_id: API-BI-0103
+    module: bi
+    http_method: GET
+    path: /api/admin/bi/reports/scheduled
+    summary: 获取定时报表任务：获取所有定时生成的报表任务
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:151`（类行 `33`；方法头行 `153`）"
+  - api_id: API-BI-0104
+    module: bi
+    http_method: POST
+    path: "/api/admin/bi/reports/{id}/schedule"
+    summary: 设置定时生成报表：为报表设置定时生成任务
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 方法级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "cronExpression: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；cronExpression=是
+      param_types_raw: "id: Long<br>cronExpression: String"
+      defaults_raw: id=无；cronExpression=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/bi/BiReportController.java:159`（类行 `33`；方法头行 `161`）"

@@ -1,0 +1,2734 @@
+# API contracts for module: analytics
+# Source: docs/迁移分析/接口清单/analytics-接口清单.md
+module: analytics
+endpoints:
+  - api_id: API-AN-0001
+    module: analytics
+    http_method: POST
+    path: /api/tracking/funnels
+    summary: 待确认（无摘要）
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "funnel: ConversionFunnel [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: funnel=是
+      param_types_raw: "funnel: ConversionFunnel"
+      defaults_raw: funnel=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<ConversionFunnel>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ConversionFunnelController.java:23`（类行 `18`；方法头行 `24`）"
+  - api_id: API-AN-0002
+    module: analytics
+    http_method: POST
+    path: "/api/tracking/funnels/{funnelId}/steps"
+    summary: 待确认（无摘要）
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "funnelId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "userId: Long [是；未显式命名，使用源码参数名]<br>stepNumber: Integer [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: funnelId=是；userId=是；stepNumber=是
+      param_types_raw: "funnelId: Long<br>userId: Long<br>stepNumber: Integer"
+      defaults_raw: funnelId=无；userId=无；stepNumber=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<FunnelStep>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ConversionFunnelController.java:35`（类行 `18`；方法头行 `36`）"
+  - api_id: API-AN-0003
+    module: analytics
+    http_method: GET
+    path: "/api/tracking/funnels/{funnelId}/statistics"
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "funnelId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "startTime: LocalDateTime [否；未显式命名，使用源码参数名]<br>endTime: LocalDateTime [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: funnelId=是；startTime=否；endTime=否
+      param_types_raw: "funnelId: Long<br>startTime: LocalDateTime<br>endTime: LocalDateTime"
+      defaults_raw: funnelId=无；startTime=无；endTime=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<FunnelStatisticsDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ConversionFunnelController.java:52`（类行 `18`；方法头行 `53`）"
+  - api_id: API-AN-0004
+    module: analytics
+    http_method: GET
+    path: "/api/tracking/funnels/{funnelId}"
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "funnelId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: funnelId=是
+      param_types_raw: "funnelId: Long"
+      defaults_raw: funnelId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<ConversionFunnel>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ConversionFunnelController.java:69`（类行 `18`；方法头行 `70`）"
+  - api_id: API-AN-0005
+    module: analytics
+    http_method: GET
+    path: /api/tracking/funnels
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<ConversionFunnel>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ConversionFunnelController.java:84`（类行 `18`；方法头行 `85`）"
+  - api_id: API-AN-0006
+    module: analytics
+    http_method: DELETE
+    path: "/api/tracking/funnels/{funnelId}"
+    summary: 待确认（无摘要）
+    classification: 删除
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "funnelId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: funnelId=是
+      param_types_raw: "funnelId: Long"
+      defaults_raw: funnelId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Boolean>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ConversionFunnelController.java:95`（类行 `18`；方法头行 `96`）"
+  - api_id: API-AN-0007
+    module: analytics
+    http_method: GET
+    path: "/api/tracking/funnels/{funnelId}/users/{userId}/progress"
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "funnelId: Long [是；未显式命名，使用源码参数名]<br>userId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: funnelId=是；userId=是
+      param_types_raw: "funnelId: Long<br>userId: Long"
+      defaults_raw: funnelId=无；userId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<FunnelStep>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/ConversionFunnelController.java:109`（类行 `18`；方法头行 `110`）"
+  - api_id: API-AN-0008
+    module: analytics
+    http_method: POST
+    path: /api/tracking/events/click
+    summary: 待确认（无摘要）
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "userId: Long [是；未显式命名，使用源码参数名]<br>elementId: String [是；未显式命名，使用源码参数名]<br>pageUrl: String [是；未显式命名，使用源码参数名]"
+      body_raw: "properties: Map<String, Object> [否]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是；elementId=是；pageUrl=是；properties=否
+      param_types_raw: "userId: Long<br>elementId: String<br>pageUrl: String<br>properties: Map<String, Object>"
+      defaults_raw: userId=无；elementId=无；pageUrl=无；properties=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<TrackingEvent>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/EventTrackingController.java:20`（类行 `15`；方法头行 `21`）"
+  - api_id: API-AN-0009
+    module: analytics
+    http_method: POST
+    path: /api/tracking/events/page-view
+    summary: 待确认（无摘要）
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "userId: Long [是；未显式命名，使用源码参数名]<br>pageUrl: String [是；未显式命名，使用源码参数名]<br>duration: Long [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是；pageUrl=是；duration=否
+      param_types_raw: "userId: Long<br>pageUrl: String<br>duration: Long"
+      defaults_raw: userId=无；pageUrl=无；duration=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<TrackingEvent>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/EventTrackingController.java:35`（类行 `15`；方法头行 `36`）"
+  - api_id: API-AN-0010
+    module: analytics
+    http_method: POST
+    path: /api/tracking/events/search
+    summary: 待确认（无摘要）
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "userId: Long [是；未显式命名，使用源码参数名]<br>keyword: String [是；未显式命名，使用源码参数名]"
+      body_raw: "results: List<String> [否]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是；keyword=是；results=否
+      param_types_raw: "userId: Long<br>keyword: String<br>results: List<String>"
+      defaults_raw: userId=无；keyword=无；results=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<TrackingEvent>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/EventTrackingController.java:49`（类行 `15`；方法头行 `50`）"
+  - api_id: API-AN-0011
+    module: analytics
+    http_method: GET
+    path: "/api/tracking/events/user/{userId}"
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "userId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是
+      param_types_raw: "userId: Long"
+      defaults_raw: userId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<TrackingEvent>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/EventTrackingController.java:63`（类行 `15`；方法头行 `64`）"
+  - api_id: API-AN-0012
+    module: analytics
+    http_method: GET
+    path: "/api/tracking/events/type/{eventType}"
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "eventType: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: eventType=是
+      param_types_raw: "eventType: String"
+      defaults_raw: eventType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<TrackingEvent>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/EventTrackingController.java:74`（类行 `15`；方法头行 `75`）"
+  - api_id: API-AN-0013
+    module: analytics
+    http_method: GET
+    path: "/api/tracking/events/count/{eventType}"
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "eventType: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: eventType=是
+      param_types_raw: "eventType: String"
+      defaults_raw: eventType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Long>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/EventTrackingController.java:85`（类行 `15`；方法头行 `86`）"
+  - api_id: API-AN-0014
+    module: analytics
+    http_method: POST
+    path: /api/tracking/events
+    summary: Track a single event：Receive and store a single tracking event
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "dto: EventTrackingDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: dto=是
+      param_types_raw: "dto: EventTrackingDTO"
+      defaults_raw: dto=无
+      validation_raw: "dto: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/TrackingController.java:30`（类行 `25`；方法头行 `32`）"
+  - api_id: API-AN-0015
+    module: analytics
+    http_method: POST
+    path: /api/tracking/events/batch
+    summary: Track multiple events：Receive and store multiple tracking events in batch
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "dto: BatchEventTrackingDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: dto=是
+      param_types_raw: "dto: BatchEventTrackingDTO"
+      defaults_raw: dto=无
+      validation_raw: "dto: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/TrackingController.java:37`（类行 `25`；方法头行 `39`）"
+  - api_id: API-AN-0016
+    module: analytics
+    http_method: GET
+    path: /api/tracking/events
+    summary: Query events：Query tracking events with filters and pagination
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "queryDTO: EventQueryDTO [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: queryDTO=待确认
+      param_types_raw: "queryDTO: EventQueryDTO"
+      defaults_raw: queryDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<TrackingEvent>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/TrackingController.java:44`（类行 `25`；方法头行 `46`）"
+  - api_id: API-AN-0017
+    module: analytics
+    http_method: GET
+    path: /api/tracking/events/stats
+    summary: Get event statistics：Get aggregated event statistics
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "queryDTO: EventStatsQueryDTO [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: queryDTO=待确认
+      param_types_raw: "queryDTO: EventStatsQueryDTO"
+      defaults_raw: queryDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<EventStatsDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/TrackingController.java:51`（类行 `25`；方法头行 `53`）"
+  - api_id: API-AN-0018
+    module: analytics
+    http_method: GET
+    path: /api/tracking/dashboard/stats
+    summary: Get dashboard statistics：Get aggregated statistics for the dashboard
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startTime: LocalDateTime [否；未显式命名，使用源码参数名]<br>endTime: LocalDateTime [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startTime=否；endTime=否
+      param_types_raw: "startTime: LocalDateTime<br>endTime: LocalDateTime"
+      defaults_raw: startTime=无；endTime=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/TrackingController.java:58`（类行 `25`；方法头行 `60`）"
+  - api_id: API-AN-0019
+    module: analytics
+    http_method: GET
+    path: /api/tracking/dashboard/trends
+    summary: Get event trends：Get event trends over time
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startTime: LocalDateTime [否；未显式命名，使用源码参数名]<br>endTime: LocalDateTime [否；未显式命名，使用源码参数名]<br>groupBy: String [否（默认值：day）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startTime=否；endTime=否；groupBy=否
+      param_types_raw: "startTime: LocalDateTime<br>endTime: LocalDateTime<br>groupBy: String"
+      defaults_raw: startTime=无；endTime=无；groupBy=day
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/TrackingController.java:74`（类行 `25`；方法头行 `76`）"
+  - api_id: API-AN-0020
+    module: analytics
+    http_method: GET
+    path: /api/tracking/dashboard/events
+    summary: Get event distribution：Get event distribution by name and device type
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startTime: LocalDateTime [否；未显式命名，使用源码参数名]<br>endTime: LocalDateTime [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startTime=否；endTime=否
+      param_types_raw: "startTime: LocalDateTime<br>endTime: LocalDateTime"
+      defaults_raw: startTime=无；endTime=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/TrackingController.java:91`（类行 `25`；方法头行 `93`）"
+  - api_id: API-AN-0021
+    module: analytics
+    http_method: GET
+    path: /api/tracking/dashboard/users
+    summary: Get user activity：Get user activity statistics
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startTime: LocalDateTime [否；未显式命名，使用源码参数名]<br>endTime: LocalDateTime [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startTime=否；endTime=否
+      param_types_raw: "startTime: LocalDateTime<br>endTime: LocalDateTime"
+      defaults_raw: startTime=无；endTime=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/TrackingController.java:107`（类行 `25`；方法头行 `109`）"
+  - api_id: API-AN-0022
+    module: analytics
+    http_method: GET
+    path: "/api/analytics/charts/{chartCode}"
+    summary: 获取图表数据：根据图表编码获取图表数据
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "chartCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: "params: Map<String, Object> [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: chartCode=是；params=否
+      param_types_raw: "chartCode: String<br>params: Map<String, Object>"
+      defaults_raw: chartCode=无；params=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<ChartDataDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:26`（类行 `18`；方法头行 `28`）"
+  - api_id: API-AN-0023
+    module: analytics
+    http_method: POST
+    path: /api/analytics/charts/batch
+    summary: 批量获取图表数据：批量获取多个图表的数据
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "params: Map<String, Object> [否；未显式命名，使用源码参数名]"
+      body_raw: "chartCodes: List<String> [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: chartCodes=是；params=否
+      param_types_raw: "chartCodes: List<String><br>params: Map<String, Object>"
+      defaults_raw: chartCodes=无；params=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<ChartDataDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:36`（类行 `18`；方法头行 `38`）"
+  - api_id: API-AN-0024
+    module: analytics
+    http_method: GET
+    path: /api/analytics/charts/dashboards
+    summary: 获取仪表盘列表：获取所有仪表盘配置列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "dashboardType: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: dashboardType=否
+      param_types_raw: "dashboardType: String"
+      defaults_raw: dashboardType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<DashboardDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:46`（类行 `18`；方法头行 `48`）"
+  - api_id: API-AN-0025
+    module: analytics
+    http_method: GET
+    path: "/api/analytics/charts/dashboards/{dashboardCode}"
+    summary: 获取仪表盘配置：根据编码获取仪表盘详细配置
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "dashboardCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: dashboardCode=是
+      param_types_raw: "dashboardCode: String"
+      defaults_raw: dashboardCode=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<DashboardDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:55`（类行 `18`；方法头行 `57`）"
+  - api_id: API-AN-0026
+    module: analytics
+    http_method: GET
+    path: "/api/analytics/charts/dashboards/{id}/detail"
+    summary: 获取仪表盘详情：根据ID获取仪表盘详细配置
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<DashboardDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:64`（类行 `18`；方法头行 `66`）"
+  - api_id: API-AN-0027
+    module: analytics
+    http_method: POST
+    path: /api/analytics/charts/dashboards
+    summary: 创建仪表盘：创建新的仪表盘配置
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "dashboardDTO: DashboardDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: dashboardDTO=是
+      param_types_raw: "dashboardDTO: DashboardDTO"
+      defaults_raw: dashboardDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<DashboardDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:73`（类行 `18`；方法头行 `75`）"
+  - api_id: API-AN-0028
+    module: analytics
+    http_method: PUT
+    path: "/api/analytics/charts/dashboards/{id}"
+    summary: 更新仪表盘：更新仪表盘配置
+    classification: 修改
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "dashboardDTO: DashboardDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；dashboardDTO=是
+      param_types_raw: "id: Long<br>dashboardDTO: DashboardDTO"
+      defaults_raw: id=无；dashboardDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<DashboardDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:80`（类行 `18`；方法头行 `82`）"
+  - api_id: API-AN-0029
+    module: analytics
+    http_method: DELETE
+    path: "/api/analytics/charts/dashboards/{id}"
+    summary: 删除仪表盘：删除仪表盘配置
+    classification: 删除
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:90`（类行 `18`；方法头行 `92`）"
+  - api_id: API-AN-0030
+    module: analytics
+    http_method: GET
+    path: "/api/analytics/charts/dashboards/{dashboardCode}/data"
+    summary: 获取仪表盘图表数据：获取仪表盘中所有图表的数据
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "dashboardCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: "params: Map<String, Object> [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: dashboardCode=是；params=否
+      param_types_raw: "dashboardCode: String<br>params: Map<String, Object>"
+      defaults_raw: dashboardCode=无；params=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<ChartDataDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:99`（类行 `18`；方法头行 `101`）"
+  - api_id: API-AN-0031
+    module: analytics
+    http_method: POST
+    path: "/api/analytics/charts/cache/{chartCode}/refresh"
+    summary: 刷新图表缓存：手动刷新图表缓存
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "chartCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: chartCode=是
+      param_types_raw: "chartCode: String"
+      defaults_raw: chartCode=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:109`（类行 `18`；方法头行 `111`）"
+  - api_id: API-AN-0032
+    module: analytics
+    http_method: DELETE
+    path: "/api/analytics/charts/cache/{chartCode}"
+    summary: 清除图表缓存：清除图表缓存数据
+    classification: 删除
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "chartCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: chartCode=是
+      param_types_raw: "chartCode: String"
+      defaults_raw: chartCode=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsChartController.java:118`（类行 `18`；方法头行 `120`）"
+  - api_id: API-AN-0033
+    module: analytics
+    http_method: GET
+    path: /api/analytics/predictions/revenue
+    summary: 收入预测：预测未来收入趋势
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]<br>algorithm: String [否（默认值：exponential_smoothing）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是；algorithm=否
+      param_types_raw: "startDate: LocalDate<br>endDate: LocalDate<br>algorithm: String"
+      defaults_raw: startDate=无；endDate=无；algorithm=exponential_smoothing
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PredictionDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsPredictionController.java:27`（类行 `19`；方法头行 `29`）"
+  - api_id: API-AN-0034
+    module: analytics
+    http_method: GET
+    path: /api/analytics/predictions/orders
+    summary: 订单预测：预测未来订单数量趋势
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]<br>algorithm: String [否（默认值：moving_avg）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是；algorithm=否
+      param_types_raw: "startDate: LocalDate<br>endDate: LocalDate<br>algorithm: String"
+      defaults_raw: startDate=无；endDate=无；algorithm=moving_avg
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PredictionDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsPredictionController.java:38`（类行 `19`；方法头行 `40`）"
+  - api_id: API-AN-0035
+    module: analytics
+    http_method: GET
+    path: /api/analytics/predictions/users
+    summary: 用户增长预测：预测用户增长趋势
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]<br>algorithm: String [否（默认值：linear_regression）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是；algorithm=否
+      param_types_raw: "startDate: LocalDate<br>endDate: LocalDate<br>algorithm: String"
+      defaults_raw: startDate=无；endDate=无；algorithm=linear_regression
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PredictionDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsPredictionController.java:49`（类行 `19`；方法头行 `51`）"
+  - api_id: API-AN-0036
+    module: analytics
+    http_method: GET
+    path: /api/analytics/predictions/inventory
+    summary: 库存预测：预测库存需求
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]<br>productId: Long [否；未显式命名，使用源码参数名]<br>algorithm: String [否（默认值：moving_avg）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是；productId=否；algorithm=否
+      param_types_raw: "startDate: LocalDate<br>endDate: LocalDate<br>productId: Long<br>algorithm: String"
+      defaults_raw: startDate=无；endDate=无；productId=无；algorithm=moving_avg
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PredictionDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsPredictionController.java:60`（类行 `19`；方法头行 `62`）"
+  - api_id: API-AN-0037
+    module: analytics
+    http_method: GET
+    path: /api/analytics/predictions/algorithms
+    summary: 获取可用算法列表：获取所有可用的预测算法
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<String>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsPredictionController.java:72`（类行 `19`；方法头行 `74`）"
+  - api_id: API-AN-0038
+    module: analytics
+    http_method: GET
+    path: /api/analytics/predictions/history
+    summary: 获取预测历史：获取历史预测结果
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "predictionType: String [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: predictionType=是；startDate=是；endDate=是
+      param_types_raw: "predictionType: String<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: predictionType=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PredictionDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsPredictionController.java:79`（类行 `19`；方法头行 `81`）"
+  - api_id: API-AN-0039
+    module: analytics
+    http_method: POST
+    path: /api/analytics/predictions/train
+    summary: 训练预测模型：使用历史数据训练预测模型
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "predictionType: String [是；未显式命名，使用源码参数名]<br>algorithm: String [是；未显式命名，使用源码参数名]<br>trainingStartDate: LocalDate [是；未显式命名，使用源码参数名]<br>trainingEndDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: predictionType=是；algorithm=是；trainingStartDate=是；trainingEndDate=是
+      param_types_raw: "predictionType: String<br>algorithm: String<br>trainingStartDate: LocalDate<br>trainingEndDate: LocalDate"
+      defaults_raw: predictionType=无；algorithm=无；trainingStartDate=无；trainingEndDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsPredictionController.java:90`（类行 `19`；方法头行 `92`）"
+  - api_id: API-AN-0040
+    module: analytics
+    http_method: GET
+    path: /api/analytics/predictions/accuracy
+    summary: 计算预测准确度：计算预测模型的准确度
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "predictionType: String [是；未显式命名，使用源码参数名]<br>algorithm: String [是；未显式命名，使用源码参数名]<br>testStartDate: LocalDate [是；未显式命名，使用源码参数名]<br>testEndDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: predictionType=是；algorithm=是；testStartDate=是；testEndDate=是
+      param_types_raw: "predictionType: String<br>algorithm: String<br>testStartDate: LocalDate<br>testEndDate: LocalDate"
+      defaults_raw: predictionType=无；algorithm=无；testStartDate=无；testEndDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BigDecimal>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsPredictionController.java:102`（类行 `19`；方法头行 `104`）"
+  - api_id: API-AN-0041
+    module: analytics
+    http_method: GET
+    path: /api/analytics/reports
+    summary: 获取报表配置列表：获取所有报表配置列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "reportType: String [否；未显式命名，使用源码参数名]<br>businessDomain: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: reportType=否；businessDomain=否
+      param_types_raw: "reportType: String<br>businessDomain: String"
+      defaults_raw: reportType=无；businessDomain=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<ReportConfigDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:34`（类行 `26`；方法头行 `36`）"
+  - api_id: API-AN-0042
+    module: analytics
+    http_method: GET
+    path: "/api/analytics/reports/{id}"
+    summary: 获取报表配置详情：根据ID获取报表配置详情
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<ReportConfigDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:44`（类行 `26`；方法头行 `46`）"
+  - api_id: API-AN-0043
+    module: analytics
+    http_method: POST
+    path: /api/analytics/reports
+    summary: 创建报表配置：创建新的报表配置
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "configDTO: ReportConfigDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: configDTO=是
+      param_types_raw: "configDTO: ReportConfigDTO"
+      defaults_raw: configDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<ReportConfigDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:53`（类行 `26`；方法头行 `55`）"
+  - api_id: API-AN-0044
+    module: analytics
+    http_method: PUT
+    path: "/api/analytics/reports/{id}"
+    summary: 更新报表配置：更新报表配置
+    classification: 修改
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "configDTO: ReportConfigDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；configDTO=是
+      param_types_raw: "id: Long<br>configDTO: ReportConfigDTO"
+      defaults_raw: id=无；configDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<ReportConfigDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:60`（类行 `26`；方法头行 `62`）"
+  - api_id: API-AN-0045
+    module: analytics
+    http_method: DELETE
+    path: "/api/analytics/reports/{id}"
+    summary: 删除报表配置：删除报表配置
+    classification: 删除
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:70`（类行 `26`；方法头行 `72`）"
+  - api_id: API-AN-0046
+    module: analytics
+    http_method: POST
+    path: "/api/analytics/reports/{id}/generate"
+    summary: 生成报表数据：根据报表配置生成报表数据
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "params: Map<String, Object> [否]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；params=否
+      param_types_raw: "id: Long<br>params: Map<String, Object>"
+      defaults_raw: id=无；params=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<ReportDataDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:79`（类行 `26`；方法头行 `81`）"
+  - api_id: API-AN-0047
+    module: analytics
+    http_method: POST
+    path: /api/analytics/reports/custom/generate
+    summary: 生成自定义报表：根据自定义配置生成报表数据
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "params: Map<String, Object> [否；未显式命名，使用源码参数名]"
+      body_raw: "configDTO: ReportConfigDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: configDTO=是；params=否
+      param_types_raw: "configDTO: ReportConfigDTO<br>params: Map<String, Object>"
+      defaults_raw: configDTO=无；params=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<ReportDataDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:93`（类行 `26`；方法头行 `95`）"
+  - api_id: API-AN-0048
+    module: analytics
+    http_method: GET
+    path: "/api/analytics/reports/{id}/export/excel"
+    summary: 导出报表为Excel：将报表数据导出为Excel文件
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "params: Map<String, Object> [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；params=否
+      param_types_raw: "id: Long<br>params: Map<String, Object>"
+      defaults_raw: id=无；params=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<byte[]>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:107`（类行 `26`；方法头行 `109`）"
+  - api_id: API-AN-0049
+    module: analytics
+    http_method: GET
+    path: "/api/analytics/reports/{id}/export/pdf"
+    summary: 导出报表为PDF：将报表数据导出为PDF文件
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "params: Map<String, Object> [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；params=否
+      param_types_raw: "id: Long<br>params: Map<String, Object>"
+      defaults_raw: id=无；params=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<byte[]>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:127`（类行 `26`；方法头行 `129`）"
+  - api_id: API-AN-0050
+    module: analytics
+    http_method: GET
+    path: "/api/analytics/reports/{id}/export/csv"
+    summary: 导出报表为CSV：将报表数据导出为CSV文件
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "params: Map<String, Object> [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；params=否
+      param_types_raw: "id: Long<br>params: Map<String, Object>"
+      defaults_raw: id=无；params=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<byte[]>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:147`（类行 `26`；方法头行 `149`）"
+  - api_id: API-AN-0051
+    module: analytics
+    http_method: POST
+    path: /api/analytics/reports/export/excel
+    summary: 导出自定义数据为Excel：将自定义数据导出为Excel文件
+    classification: 文件上传下载
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: ExportRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: ExportRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<byte[]>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:167`（类行 `26`；方法头行 `169`）"
+  - api_id: API-AN-0052
+    module: analytics
+    http_method: POST
+    path: /api/analytics/reports/export/pdf
+    summary: 导出自定义数据为PDF：将自定义数据导出为PDF文件
+    classification: 文件上传下载
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: ExportPdfRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: ExportPdfRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<byte[]>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:182`（类行 `26`；方法头行 `184`）"
+  - api_id: API-AN-0053
+    module: analytics
+    http_method: POST
+    path: /api/analytics/reports/export/csv
+    summary: 导出自定义数据为CSV：将自定义数据导出为CSV文件
+    classification: 文件上传下载
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: ExportRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: ExportRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<byte[]>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:197`（类行 `26`；方法头行 `199`）"
+  - api_id: API-AN-0054
+    module: analytics
+    http_method: POST
+    path: "/api/analytics/reports/{id}/schedule"
+    summary: 设置报表定时任务：为报表设置定时生成任务
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "cronExpression: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；cronExpression=是
+      param_types_raw: "id: Long<br>cronExpression: String"
+      defaults_raw: id=无；cronExpression=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:212`（类行 `26`；方法头行 `214`）"
+  - api_id: API-AN-0055
+    module: analytics
+    http_method: DELETE
+    path: "/api/analytics/reports/{id}/schedule"
+    summary: 取消报表定时任务：取消报表的定时生成任务
+    classification: 删除
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsReportController.java:222`（类行 `26`；方法头行 `224`）"
+  - api_id: API-AN-0056
+    module: analytics
+    http_method: GET
+    path: /api/analytics/dashboard
+    summary: 获取仪表盘统计数据：获取数据大屏核心统计指标
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: LocalDate [否；未显式命名，使用源码参数名]<br>endDate: LocalDate [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否
+      param_types_raw: "startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<DashboardStatsDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsStatisticsController.java:25`（类行 `17`；方法头行 `27`）"
+  - api_id: API-AN-0057
+    module: analytics
+    http_method: GET
+    path: /api/analytics/realtime
+    summary: 获取实时指标：获取实时更新的业务指标
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<DashboardStatsDTO.RealtimeMetrics>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsStatisticsController.java:42`（类行 `17`；方法头行 `44`）"
+  - api_id: API-AN-0058
+    module: analytics
+    http_method: GET
+    path: /api/analytics/business
+    summary: 获取业务统计数据：获取业务运营数据统计
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]<br>metricType: String [否；未显式命名，使用源码参数名]<br>shopId: Long [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是；metricType=否；shopId=否
+      param_types_raw: "startDate: LocalDate<br>endDate: LocalDate<br>metricType: String<br>shopId: Long"
+      defaults_raw: startDate=无；endDate=无；metricType=无；shopId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<BusinessStatsDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsStatisticsController.java:49`（类行 `17`；方法头行 `51`）"
+  - api_id: API-AN-0059
+    module: analytics
+    http_method: GET
+    path: /api/analytics/user
+    summary: 获取用户分析数据：获取用户行为分析数据
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是
+      param_types_raw: "startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<UserAnalysisDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsStatisticsController.java:61`（类行 `17`；方法头行 `63`）"
+  - api_id: API-AN-0060
+    module: analytics
+    http_method: GET
+    path: /api/analytics/service
+    summary: 获取服务分析数据：获取服务数据分析
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]<br>shopId: Long [否；未显式命名，使用源码参数名]<br>categoryId: Long [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=是；endDate=是；shopId=否；categoryId=否
+      param_types_raw: "startDate: LocalDate<br>endDate: LocalDate<br>shopId: Long<br>categoryId: Long"
+      defaults_raw: startDate=无；endDate=无；shopId=无；categoryId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<ServiceAnalysisDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsStatisticsController.java:71`（类行 `17`；方法头行 `73`）"
+  - api_id: API-AN-0061
+    module: analytics
+    http_method: POST
+    path: /api/analytics/refresh/daily
+    summary: 刷新每日统计：手动触发每日统计数据聚合
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "date: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: date=是
+      param_types_raw: "date: LocalDate"
+      defaults_raw: date=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsStatisticsController.java:83`（类行 `17`；方法头行 `85`）"
+  - api_id: API-AN-0062
+    module: analytics
+    http_method: POST
+    path: /api/analytics/refresh/hourly
+    summary: 刷新每小时统计：手动触发每小时统计数据聚合
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AnalyticsStatisticsController.java:91`（类行 `17`；方法头行 `93`）"
+  - api_id: API-AN-0063
+    module: analytics
+    http_method: POST
+    path: /api/v1/segments
+    summary: 创建用户分群：创建新的用户分群
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "segment: UserSegment [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: segment=是
+      param_types_raw: "segment: UserSegment"
+      defaults_raw: segment=无
+      validation_raw: "segment: @Valid；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<UserSegment>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:32`（类行 `26`；方法头行 `33`）"
+  - api_id: API-AN-0064
+    module: analytics
+    http_method: GET
+    path: /api/v1/segments
+    summary: 获取分群列表：获取所有用户分群列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<UserSegment>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:46`（类行 `26`；方法头行 `47`）"
+  - api_id: API-AN-0065
+    module: analytics
+    http_method: GET
+    path: /api/v1/segments/active
+    summary: 获取活跃分群列表：获取所有活跃状态的用户分群
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<UserSegment>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:58`（类行 `26`；方法头行 `59`）"
+  - api_id: API-AN-0066
+    module: analytics
+    http_method: GET
+    path: "/api/v1/segments/{segmentId}"
+    summary: 获取分群详情：根据ID获取用户分群详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "segmentId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: segmentId=是
+      param_types_raw: "segmentId: Long"
+      defaults_raw: segmentId=无
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<UserSegment>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:70`（类行 `26`；方法头行 `71`）"
+  - api_id: API-AN-0067
+    module: analytics
+    http_method: GET
+    path: "/api/v1/segments/{segmentId}/users"
+    summary: 获取分群用户列表：获取指定分群的用户列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "segmentId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "page: int [否（默认值：0）；未显式命名，使用源码参数名]<br>size: int [否（默认值：20）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: segmentId=是；page=否；size=否
+      param_types_raw: "segmentId: Long<br>page: int<br>size: int"
+      defaults_raw: segmentId=无；page=0；size=20
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<UserSegmentResult>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:87`（类行 `26`；方法头行 `88`）"
+  - api_id: API-AN-0068
+    module: analytics
+    http_method: POST
+    path: /api/v1/segments/high-value
+    summary: 识别高价值用户：基于消费金额、消费频次、宠物数量、互动活跃度识别高价值用户
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "rule: UserSegmentRule [否]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: rule=否
+      param_types_raw: "rule: UserSegmentRule"
+      defaults_raw: rule=无
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<UserSegmentResult>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:102`（类行 `26`；方法头行 `103`）"
+  - api_id: API-AN-0069
+    module: analytics
+    http_method: POST
+    path: /api/v1/segments/churn-risk
+    summary: 识别流失风险用户：基于连续未登录天数、消费间隔增长识别流失风险用户
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "rule: UserSegmentRule [否]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: rule=否
+      param_types_raw: "rule: UserSegmentRule"
+      defaults_raw: rule=无
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<UserSegmentResult>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:120`（类行 `26`；方法头行 `121`）"
+  - api_id: API-AN-0070
+    module: analytics
+    http_method: PUT
+    path: "/api/v1/segments/{segmentId}"
+    summary: 更新分群：更新用户分群信息
+    classification: 修改
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "segmentId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "segment: UserSegment [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: segmentId=是；segment=是
+      param_types_raw: "segmentId: Long<br>segment: UserSegment"
+      defaults_raw: segmentId=无；segment=无
+      validation_raw: "segment: @Valid；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<UserSegment>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:138`（类行 `26`；方法头行 `139`）"
+  - api_id: API-AN-0071
+    module: analytics
+    http_method: DELETE
+    path: "/api/v1/segments/{segmentId}"
+    summary: 删除分群：删除指定的用户分群
+    classification: 删除
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "segmentId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: segmentId=是
+      param_types_raw: "segmentId: Long"
+      defaults_raw: segmentId=无
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Void>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:153`（类行 `26`；方法头行 `154`）"
+  - api_id: API-AN-0072
+    module: analytics
+    http_method: POST
+    path: "/api/v1/segments/{segmentId}/refresh"
+    summary: 更新分群用户数量：重新计算并更新分群中的用户数量
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "segmentId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: segmentId=是
+      param_types_raw: "segmentId: Long"
+      defaults_raw: segmentId=无
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Void>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:170`（类行 `26`；方法头行 `171`）"
+  - api_id: API-AN-0073
+    module: analytics
+    http_method: POST
+    path: "/api/v1/segments/{segmentId}/users"
+    summary: 添加用户到分群：将指定用户添加到分群中
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "segmentId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "userIds: List<Integer> [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: segmentId=是；userIds=是
+      param_types_raw: "segmentId: Long<br>userIds: List<Integer>"
+      defaults_raw: segmentId=无；userIds=无
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Void>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:187`（类行 `26`；方法头行 `188`）"
+  - api_id: API-AN-0074
+    module: analytics
+    http_method: DELETE
+    path: "/api/v1/segments/{segmentId}/users"
+    summary: 从分群移除用户：从分群中移除指定用户
+    classification: 删除
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "segmentId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "userIds: List<Integer> [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: segmentId=是；userIds=是
+      param_types_raw: "segmentId: Long<br>userIds: List<Integer>"
+      defaults_raw: segmentId=无；userIds=无
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Void>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:205`（类行 `26`；方法头行 `206`）"
+  - api_id: API-AN-0075
+    module: analytics
+    http_method: POST
+    path: /api/v1/segments/identify
+    summary: 根据规则识别用户：根据自定义规则识别符合条件的用户
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "rule: UserSegmentRule [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: rule=是
+      param_types_raw: "rule: UserSegmentRule"
+      defaults_raw: rule=无
+      validation_raw: "rule: @Valid；方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<UserSegmentResult>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:223`（类行 `26`；方法头行 `224`）"
+  - api_id: API-AN-0076
+    module: analytics
+    http_method: GET
+    path: "/api/v1/segments/users/{userId}/value-score"
+    summary: 计算用户价值评分：计算指定用户的价值评分（0-100分）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "userId: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是
+      param_types_raw: "userId: Integer"
+      defaults_raw: userId=无
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:236`（类行 `26`；方法头行 `237`）"
+  - api_id: API-AN-0077
+    module: analytics
+    http_method: GET
+    path: "/api/v1/segments/users/{userId}/churn-risk-score"
+    summary: 计算用户流失风险评分：计算指定用户的流失风险评分（0-100分，分数越高风险越大）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "userId: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是
+      param_types_raw: "userId: Integer"
+      defaults_raw: userId=无
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:253`（类行 `26`；方法头行 `254`）"
+  - api_id: API-AN-0078
+    module: analytics
+    http_method: POST
+    path: /api/v1/segments/refresh-all
+    summary: 刷新所有分群：重新计算所有活跃分群的用户数量
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: "方法/类级校验：@Validated"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Void>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/UserSegmentController.java:270`（类行 `26`；方法头行 `271`）"

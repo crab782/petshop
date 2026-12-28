@@ -1,0 +1,5 @@
+# API contracts for module: scheduled-tasks
+# Source: docs/迁移分析/接口清单/scheduled-tasks-接口清单.md
+module: scheduled-tasks
+endpoints: []
+note: 该模块无 HTTP 接口，不分配 API ID。

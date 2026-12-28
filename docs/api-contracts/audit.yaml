@@ -1,0 +1,1089 @@
+# API contracts for module: audit
+# Source: docs/迁移分析/接口清单/audit-接口清单.md
+module: audit
+endpoints:
+  - api_id: API-AU-0001
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/api-log/page
+    summary: 分页查询 API 日志
+    classification: 分页查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditApiLogQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditApiLogQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PageResult<AuditApiLogDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditApiLogController.java:27`（类行 `22`；方法头行 `29`）"
+  - api_id: API-AU-0002
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/api-log/stats
+    summary: 获取统计信息
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditApiLogQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditApiLogQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<AuditApiStatsDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditApiLogController.java:45`（类行 `22`；方法头行 `47`）"
+  - api_id: API-AU-0003
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/api-log/export
+    summary: 导出 API 日志
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditApiLogQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditApiLogQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<AuditApiLogDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditApiLogController.java:52`（类行 `22`；方法头行 `54`）"
+  - api_id: API-AU-0004
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/dashboard/overview
+    summary: 获取审计概览数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditDashboardController.java:37`（类行 `23`；方法头行 `39`）"
+  - api_id: API-AU-0005
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/dashboard/stats
+    summary: 获取详细统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "type: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: type=否
+      param_types_raw: "type: String"
+      defaults_raw: type=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditDashboardController.java:71`（类行 `23`；方法头行 `73`）"
+  - api_id: API-AU-0006
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/ip-blacklist/page
+    summary: 分页查询 IP 黑名单
+    classification: 分页查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditIpBlacklistQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditIpBlacklistQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PageResult<AuditIpBlacklistDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditIpBlacklistController.java:31`（类行 `26`；方法头行 `33`）"
+  - api_id: API-AU-0007
+    module: audit
+    http_method: GET
+    path: "/api/admin/audit/ip-blacklist/{id}"
+    summary: 获取黑名单详情
+    classification: 分页查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<AuditIpBlacklistDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditIpBlacklistController.java:43`（类行 `26`；方法头行 `45`）"
+  - api_id: API-AU-0008
+    module: audit
+    http_method: POST
+    path: /api/admin/audit/ip-blacklist
+    summary: 添加到黑名单
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "blacklist: AuditIpBlacklist [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: blacklist=是
+      param_types_raw: "blacklist: AuditIpBlacklist"
+      defaults_raw: blacklist=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditIpBlacklistController.java:55`（类行 `26`；方法头行 `57`）"
+  - api_id: API-AU-0009
+    module: audit
+    http_method: PUT
+    path: "/api/admin/audit/ip-blacklist/{id}"
+    summary: 更新黑名单
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "blacklist: AuditIpBlacklist [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；blacklist=是
+      param_types_raw: "id: Long<br>blacklist: AuditIpBlacklist"
+      defaults_raw: id=无；blacklist=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditIpBlacklistController.java:67`（类行 `26`；方法头行 `69`）"
+  - api_id: API-AU-0010
+    module: audit
+    http_method: DELETE
+    path: "/api/admin/audit/ip-blacklist/{id}"
+    summary: 从黑名单移除
+    classification: 删除
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditIpBlacklistController.java:76`（类行 `26`；方法头行 `78`）"
+  - api_id: API-AU-0011
+    module: audit
+    http_method: PUT
+    path: "/api/admin/audit/ip-blacklist/{id}/toggle"
+    summary: 启用/禁用黑名单
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "enabled: Boolean [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；enabled=是
+      param_types_raw: "id: Long<br>enabled: Boolean"
+      defaults_raw: id=无；enabled=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditIpBlacklistController.java:83`（类行 `26`；方法头行 `85`）"
+  - api_id: API-AU-0012
+    module: audit
+    http_method: GET
+    path: "/api/admin/audit/ip-blacklist/check/{ip}"
+    summary: 检查 IP 是否在黑名单中
+    classification: 分页查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "ip: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: ip=是
+      param_types_raw: "ip: String"
+      defaults_raw: ip=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Boolean>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditIpBlacklistController.java:91`（类行 `26`；方法头行 `93`）"
+  - api_id: API-AU-0013
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/login-log/page
+    summary: 分页查询登录日志
+    classification: 登录认证
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditLoginLogQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditLoginLogQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PageResult<AuditLoginLogDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditLoginLogController.java:27`（类行 `22`；方法头行 `29`）"
+  - api_id: API-AU-0014
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/login-log/stats
+    summary: 获取统计信息
+    classification: 登录认证
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditLoginLogQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditLoginLogQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<AuditLoginStatsDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditLoginLogController.java:44`（类行 `22`；方法头行 `46`）"
+  - api_id: API-AU-0015
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/login-log/export
+    summary: 导出登录日志
+    classification: 登录认证
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditLoginLogQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditLoginLogQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<AuditLoginLogDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditLoginLogController.java:51`（类行 `22`；方法头行 `53`）"
+  - api_id: API-AU-0016
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/operation-log/page
+    summary: 分页查询操作日志
+    classification: 分页查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditOperationLogQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditOperationLogQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PageResult<AuditOperationLogDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditOperationLogController.java:27`（类行 `22`；方法头行 `29`）"
+  - api_id: API-AU-0017
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/operation-log/stats
+    summary: 获取统计信息
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditOperationLogQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditOperationLogQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<AuditOperationLogStatsDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditOperationLogController.java:39`（类行 `22`；方法头行 `41`）"
+  - api_id: API-AU-0018
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/operation-log/export
+    summary: 导出操作日志
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditOperationLogQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditOperationLogQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<AuditOperationLogDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditOperationLogController.java:46`（类行 `22`；方法头行 `48`）"
+  - api_id: API-AU-0019
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/rate-limit-config/page
+    summary: 分页查询限流配置
+    classification: 分页查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditRateLimitConfigQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditRateLimitConfigQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PageResult<AuditRateLimitConfigDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditRateLimitConfigController.java:29`（类行 `24`；方法头行 `31`）"
+  - api_id: API-AU-0020
+    module: audit
+    http_method: GET
+    path: "/api/admin/audit/rate-limit-config/{id}"
+    summary: 获取限流配置详情
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<AuditRateLimitConfigDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditRateLimitConfigController.java:43`（类行 `24`；方法头行 `45`）"
+  - api_id: API-AU-0021
+    module: audit
+    http_method: POST
+    path: /api/admin/audit/rate-limit-config
+    summary: 创建限流配置
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "config: AuditRateLimitConfig [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: config=是
+      param_types_raw: "config: AuditRateLimitConfig"
+      defaults_raw: config=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditRateLimitConfigController.java:55`（类行 `24`；方法头行 `57`）"
+  - api_id: API-AU-0022
+    module: audit
+    http_method: PUT
+    path: "/api/admin/audit/rate-limit-config/{id}"
+    summary: 更新限流配置
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "config: AuditRateLimitConfig [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；config=是
+      param_types_raw: "id: Long<br>config: AuditRateLimitConfig"
+      defaults_raw: id=无；config=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditRateLimitConfigController.java:63`（类行 `24`；方法头行 `65`）"
+  - api_id: API-AU-0023
+    module: audit
+    http_method: DELETE
+    path: "/api/admin/audit/rate-limit-config/{id}"
+    summary: 删除限流配置
+    classification: 删除
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditRateLimitConfigController.java:72`（类行 `24`；方法头行 `74`）"
+  - api_id: API-AU-0024
+    module: audit
+    http_method: PUT
+    path: "/api/admin/audit/rate-limit-config/{id}/toggle"
+    summary: 启用/禁用限流配置
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "enabled: Boolean [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；enabled=是
+      param_types_raw: "id: Long<br>enabled: Boolean"
+      defaults_raw: id=无；enabled=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditRateLimitConfigController.java:79`（类行 `24`；方法头行 `81`）"
+  - api_id: API-AU-0025
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/rate-limit-config/enabled
+    summary: 获取所有启用的限流配置
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<AuditRateLimitConfig>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditRateLimitConfigController.java:87`（类行 `24`；方法头行 `89`）"
+  - api_id: API-AU-0026
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/security-alert/page
+    summary: 分页查询安全告警
+    classification: 分页查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditAlertQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditAlertQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<PageResult<AuditSecurityAlertDTO>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditSecurityAlertController.java:31`（类行 `26`；方法头行 `33`）"
+  - api_id: API-AU-0027
+    module: audit
+    http_method: GET
+    path: /api/admin/audit/security-alert/stats
+    summary: 获取统计信息
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "query: AuditAlertQuery [待确认；未标注参数绑定注解，Spring 绑定规则待确认]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: query=待确认
+      param_types_raw: "query: AuditAlertQuery"
+      defaults_raw: query=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<AuditAlertStatsDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditSecurityAlertController.java:43`（类行 `26`；方法头行 `45`）"
+  - api_id: API-AU-0028
+    module: audit
+    http_method: GET
+    path: "/api/admin/audit/security-alert/{id}"
+    summary: 获取告警详情
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<AuditSecurityAlertDTO>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditSecurityAlertController.java:50`（类行 `26`；方法头行 `52`）"
+  - api_id: API-AU-0029
+    module: audit
+    http_method: POST
+    path: "/api/admin/audit/security-alert/handle/{id}"
+    summary: 处理安全告警
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "handleResult: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；handleResult=是
+      param_types_raw: "id: Long<br>handleResult: String"
+      defaults_raw: id=无；handleResult=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditSecurityAlertController.java:62`（类行 `26`；方法头行 `64`）"
+  - api_id: API-AU-0030
+    module: audit
+    http_method: POST
+    path: "/api/admin/audit/security-alert/ignore/{id}"
+    summary: 忽略安全告警
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditSecurityAlertController.java:73`（类行 `26`；方法头行 `75`）"
+  - api_id: API-AU-0031
+    module: audit
+    http_method: POST
+    path: /api/admin/audit/security-alert
+    summary: 创建安全告警
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "alert: AuditSecurityAlert [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: alert=是
+      param_types_raw: "alert: AuditSecurityAlert"
+      defaults_raw: alert=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Void>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/AuditSecurityAlertController.java:80`（类行 `26`；方法头行 `82`）"

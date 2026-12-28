@@ -1,0 +1,1999 @@
+# API contracts for module: currency-i18n-region-operations
+# Source: docs/迁移分析/接口清单/currency-i18n-region-operations-接口清单.md
+module: currency-i18n-region-operations
+endpoints:
+  - api_id: API-CIR-0001
+    module: currency-i18n-region-operations
+    http_method: POST
+    path: /api/v1/currency/rate
+    summary: 更新汇率：更新指定货币对的汇率信息
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: ExchangeRateUpdateRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: ExchangeRateUpdateRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Boolean>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/CurrencyController.java:32`（类行 `28`；方法头行 `34`）"
+  - api_id: API-CIR-0002
+    module: currency-i18n-region-operations
+    http_method: POST
+    path: /api/v1/currency/convert
+    summary: 货币转换：将金额从一种货币转换为另一种货币
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: CurrencyConvertRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: CurrencyConvertRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/CurrencyController.java:58`（类行 `28`；方法头行 `60`）"
+  - api_id: API-CIR-0003
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/v1/currency/list
+    summary: 获取支持的货币列表：获取系统支持的所有货币列表
+    classification: 分页查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<CurrencyConfig>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/CurrencyController.java:96`（类行 `28`；方法头行 `98`）"
+  - api_id: API-CIR-0004
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/v1/currency/rate/{from}/{to}"
+    summary: 获取最新汇率：获取指定货币对的最新汇率
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "from: String [是；未显式命名，使用源码参数名]<br>to: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: from=是；to=是
+      param_types_raw: "from: String<br>to: String"
+      defaults_raw: from=无；to=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/CurrencyController.java:110`（类行 `28`；方法头行 `112`）"
+  - api_id: API-CIR-0005
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/v1/currency/base
+    summary: 获取基础货币：获取系统设置的基础货币
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<CurrencyConfig>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/CurrencyController.java:143`（类行 `28`；方法头行 `145`）"
+  - api_id: API-CIR-0006
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/v1/currency/history/{from}/{to}"
+    summary: 获取汇率历史：获取指定货币对的汇率历史记录
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "from: String [是；未显式命名，使用源码参数名]<br>to: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: "days: int [否（默认值：7）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: from=是；to=是；days=否
+      param_types_raw: "from: String<br>to: String<br>days: int"
+      defaults_raw: from=无；to=无；days=7
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<CurrencyRate>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/CurrencyController.java:160`（类行 `28`；方法头行 `162`）"
+  - api_id: API-CIR-0007
+    module: currency-i18n-region-operations
+    http_method: POST
+    path: /api/v1/currency/auto-update
+    summary: 自动更新汇率：触发系统自动更新所有汇率
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Boolean>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/CurrencyController.java:177`（类行 `28`；方法头行 `179`）"
+  - api_id: API-CIR-0008
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/v1/currency/config/{currencyCode}"
+    summary: 获取货币配置：获取指定货币的详细配置信息
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "currencyCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: currencyCode=是
+      param_types_raw: "currencyCode: String"
+      defaults_raw: currencyCode=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<CurrencyConfig>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/CurrencyController.java:195`（类行 `28`；方法头行 `197`）"
+  - api_id: API-CIR-0009
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/v1/currency/region/{regionCode}"
+    summary: 获取地区默认货币：根据地区代码获取默认货币
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "regionCode: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: regionCode=是
+      param_types_raw: "regionCode: String"
+      defaults_raw: regionCode=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<CurrencyConfig>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/CurrencyController.java:213`（类行 `28`；方法头行 `215`）"
+  - api_id: API-CIR-0010
+    module: currency-i18n-region-operations
+    http_method: POST
+    path: /api/v1/i18n/language/switch
+    summary: 切换语言：切换当前用户的语言设置
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: LanguageSwitchRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: LanguageSwitchRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<LanguageConfig>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/LanguageController.java:28`（类行 `22`；方法头行 `29`）"
+  - api_id: API-CIR-0011
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/v1/i18n/languages
+    summary: 获取支持的语言列表：获取系统支持的所有语言列表
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<LanguageConfig>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/LanguageController.java:41`（类行 `22`；方法头行 `42`）"
+  - api_id: API-CIR-0012
+    module: currency-i18n-region-operations
+    http_method: POST
+    path: /api/v1/i18n/translate
+    summary: 翻译内容：将内容从源语言翻译到目标语言
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: TranslationRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: TranslationRequest"
+      defaults_raw: request=无
+      validation_raw: "request: @Valid"
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/LanguageController.java:48`（类行 `22`；方法头行 `49`）"
+  - api_id: API-CIR-0013
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/v1/i18n/config/{code}"
+    summary: 获取语言配置：根据语言代码获取详细配置信息
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "code: String [是]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: languageCode=是
+      param_types_raw: "languageCode: String"
+      defaults_raw: languageCode=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<LanguageConfig>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/LanguageController.java:56`（类行 `22`；方法头行 `57`）"
+  - api_id: API-CIR-0014
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/v1/i18n/language/default
+    summary: 获取默认语言：获取系统默认语言配置
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<LanguageConfig>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/LanguageController.java:67`（类行 `22`；方法头行 `68`）"
+  - api_id: API-CIR-0015
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/v1/i18n/language/check/{code}"
+    summary: 检查语言支持：检查指定语言是否被系统支持
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "code: String [是]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: languageCode=是
+      param_types_raw: "languageCode: String"
+      defaults_raw: languageCode=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Boolean>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/LanguageController.java:74`（类行 `22`；方法头行 `75`）"
+  - api_id: API-CIR-0016
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/v1/i18n/resources/{code}"
+    summary: 获取语言资源：获取指定模块的语言资源文件
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "code: String [是]"
+      query_params_raw: "module: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: languageCode=是；module=否
+      param_types_raw: "languageCode: String<br>module: String"
+      defaults_raw: languageCode=无；module=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, String>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/LanguageController.java:82`（类行 `22`；方法头行 `83`）"
+  - api_id: API-CIR-0017
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/dashboard
+    summary: 获取商家首页统计概览：获取商家的核心经营数据概览
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Integer"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:35`（类行 `27`；方法头行 `37`）"
+  - api_id: API-CIR-0018
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/revenue
+    summary: 获取营收统计：获取指定时间范围内的营收统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:45`（类行 `27`；方法头行 `47`）"
+  - api_id: API-CIR-0019
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/appointments
+    summary: 获取预约统计：获取指定时间范围内的预约统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:57`（类行 `27`；方法头行 `59`）"
+  - api_id: API-CIR-0020
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/revenue/export
+    summary: 获取营收统计（导出用）：获取营收统计数据用于导出 Excel
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:69`（类行 `27`；方法头行 `71`）"
+  - api_id: API-CIR-0021
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/appointments/export
+    summary: 获取预约统计（导出用）：获取预约统计数据用于导出 Excel
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:81`（类行 `27`；方法头行 `83`）"
+  - api_id: API-CIR-0022
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/reviews/recent
+    summary: 获取最近评价：获取商家最近的评价记录
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>limit: int [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；limit=否
+      param_types_raw: "merchantId: Integer<br>limit: int"
+      defaults_raw: merchantId=无；limit=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Review>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:93`（类行 `27`；方法头行 `95`）"
+  - api_id: API-CIR-0023
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/appointments/recent
+    summary: 获取最近预约：获取商家最近的预约记录
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>limit: int [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；limit=否
+      param_types_raw: "merchantId: Integer<br>limit: int"
+      defaults_raw: merchantId=无；limit=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Appointment>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:104`（类行 `27`；方法头行 `106`）"
+  - api_id: API-CIR-0024
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/orders/recent
+    summary: 获取最近订单：获取商家最近的商品订单记录
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>limit: int [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；limit=否
+      param_types_raw: "merchantId: Integer<br>limit: int"
+      defaults_raw: merchantId=无；limit=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<ProductOrder>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:115`（类行 `27`；方法头行 `117`）"
+  - api_id: API-CIR-0025
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/products
+    summary: 获取商品统计：获取指定时间范围内的商品统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:126`（类行 `27`；方法头行 `128`）"
+  - api_id: API-CIR-0026
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/services
+    summary: 获取服务统计：获取指定时间范围内的服务统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:138`（类行 `27`；方法头行 `140`）"
+  - api_id: API-CIR-0027
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/reviews
+    summary: 获取评价统计：获取指定时间范围内的评价统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:150`（类行 `27`；方法头行 `152`）"
+  - api_id: API-CIR-0028
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/products/export
+    summary: 获取商品统计（导出用）：获取商品统计数据用于导出 Excel
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,22,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:162`（类行 `27`；方法头行 `164`）"
+  - api_id: API-CIR-0029
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/monthly
+    summary: 获取月度统计：获取商家指定月份的统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>month: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；month=是
+      param_types_raw: "merchantId: Integer<br>month: String"
+      defaults_raw: merchantId=无；month=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:174`（类行 `27`；方法头行 `176`）"
+  - api_id: API-CIR-0030
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/yearly
+    summary: 获取年度统计：获取商家指定年度的统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>year: Integer [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；year=是
+      param_types_raw: "merchantId: Integer<br>year: Integer"
+      defaults_raw: merchantId=无；year=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:185`（类行 `27`；方法头行 `187`）"
+  - api_id: API-CIR-0031
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/products/ranking
+    summary: 获取商品销售排行：获取指定时间范围内的商品销售排行榜
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>limit: int [否（默认值：10）；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；limit=否；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>limit: int<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；limit=10；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:196`（类行 `27`；方法头行 `198`）"
+  - api_id: API-CIR-0032
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/services/ranking
+    summary: 获取服务预约排行：获取指定时间范围内的服务预约排行榜
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>limit: int [否（默认值：10）；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；limit=否；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>limit: int<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；limit=10；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:209`（类行 `27`；方法头行 `211`）"
+  - api_id: API-CIR-0033
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/customers
+    summary: 获取客户统计：获取指定时间范围内的客户统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate"
+      defaults_raw: merchantId=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:222`（类行 `27`；方法头行 `224`）"
+  - api_id: API-CIR-0034
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/orders/trend
+    summary: 获取订单趋势：获取订单数量趋势数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]<br>groupBy: String [否（默认值：day）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是；groupBy=否
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate<br>groupBy: String"
+      defaults_raw: merchantId=无；startDate=无；endDate=无；groupBy=day
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,17,19,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:234`（类行 `27`；方法头行 `236`）"
+  - api_id: API-CIR-0035
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/merchant-stats/revenue/trend
+    summary: 获取收入趋势：获取收入趋势数据
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Integer [是；未显式命名，使用源码参数名]<br>startDate: LocalDate [是；未显式命名，使用源码参数名]<br>endDate: LocalDate [是；未显式命名，使用源码参数名]<br>groupBy: String [否（默认值：day）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；startDate=是；endDate=是；groupBy=否
+      param_types_raw: "merchantId: Integer<br>startDate: LocalDate<br>endDate: LocalDate<br>groupBy: String"
+      defaults_raw: merchantId=无；startDate=无；endDate=无；groupBy=day
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/MerchantStatsController.java:247`（类行 `27`；方法头行 `249`）"
+  - api_id: API-CIR-0036
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/service-dispute/list
+    summary: 分页查询服务纠纷列表：支持按商家、用户、状态、类型筛选
+    classification: 分页查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [否；未显式命名，使用源码参数名]<br>userId: Long [否；未显式命名，使用源码参数名]<br>status: Integer [否；未显式命名，使用源码参数名]<br>disputeType: Integer [否；未显式命名，使用源码参数名]<br>pageNum: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>pageSize: Integer [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=否；userId=否；status=否；disputeType=否；pageNum=否；pageSize=否
+      param_types_raw: "merchantId: Long<br>userId: Long<br>status: Integer<br>disputeType: Integer<br>pageNum: Integer<br>pageSize: Integer"
+      defaults_raw: merchantId=无；userId=无；status=无；disputeType=无；pageNum=1；pageSize=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:34`（类行 `27`；方法头行 `36`）"
+  - api_id: API-CIR-0037
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/admin/operations/service-dispute/{id}"
+    summary: 查询服务纠纷详情：根据纠纷 ID 查询详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<ServiceDispute>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:49`（类行 `27`；方法头行 `51`）"
+  - api_id: API-CIR-0038
+    module: currency-i18n-region-operations
+    http_method: POST
+    path: /api/admin/operations/service-dispute/create
+    summary: 创建服务纠纷记录：新增服务纠纷
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "serviceDispute: ServiceDispute [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: serviceDispute=是
+      param_types_raw: "serviceDispute: ServiceDispute"
+      defaults_raw: serviceDispute=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<ServiceDispute>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:59`（类行 `27`；方法头行 `61`）"
+  - api_id: API-CIR-0039
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: /api/admin/operations/service-dispute/update
+    summary: 更新服务纠纷：修改服务纠纷信息
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "serviceDispute: ServiceDispute [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: serviceDispute=是
+      param_types_raw: "serviceDispute: ServiceDispute"
+      defaults_raw: serviceDispute=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:69`（类行 `27`；方法头行 `71`）"
+  - api_id: API-CIR-0040
+    module: currency-i18n-region-operations
+    http_method: DELETE
+    path: "/api/admin/operations/service-dispute/{id}"
+    summary: 删除服务纠纷：删除已完成的纠纷记录
+    classification: 删除
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:79`（类行 `27`；方法头行 `81`）"
+  - api_id: API-CIR-0041
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/accept"
+    summary: 受理纠纷：平台客服受理纠纷
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "handlerId: Long [是；未显式命名，使用源码参数名]<br>opinion: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；handlerId=是；opinion=否
+      param_types_raw: "id: Long<br>handlerId: Long<br>opinion: String"
+      defaults_raw: id=无；handlerId=无；opinion=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:89`（类行 `27`；方法头行 `91`）"
+  - api_id: API-CIR-0042
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/handle"
+    summary: 处理纠纷：平台仲裁员处理纠纷
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "handlerId: Long [是；未显式命名，使用源码参数名]<br>result: Integer [是；未显式命名，使用源码参数名]<br>refundAmount: java.math.BigDecimal [否；未显式命名，使用源码参数名]<br>compensationAmount: java.math.BigDecimal [否；未显式命名，使用源码参数名]<br>description: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；handlerId=是；result=是；refundAmount=否；compensationAmount=否；description=是
+      param_types_raw: "id: Long<br>handlerId: Long<br>result: Integer<br>refundAmount: java.math.BigDecimal<br>compensationAmount: java.math.BigDecimal<br>description: String"
+      defaults_raw: id=无；handlerId=无；result=无；refundAmount=无；compensationAmount=无；description=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:101`（类行 `27`；方法头行 `103`）"
+  - api_id: API-CIR-0043
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/cancel"
+    summary: 取消纠纷：用户撤回纠纷申请
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "userId: Long [是；未显式命名，使用源码参数名]<br>reason: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；userId=是；reason=是
+      param_types_raw: "id: Long<br>userId: Long<br>reason: String"
+      defaults_raw: id=无；userId=无；reason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:116`（类行 `27`；方法头行 `118`）"
+  - api_id: API-CIR-0044
+    module: currency-i18n-region-operations
+    http_method: POST
+    path: /api/admin/operations/service-dispute/process
+    summary: 添加处理流程记录：记录纠纷处理过程
+    classification: 新增
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "disputeProcess: DisputeProcess [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: disputeProcess=是
+      param_types_raw: "disputeProcess: DisputeProcess"
+      defaults_raw: disputeProcess=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:128`（类行 `27`；方法头行 `130`）"
+  - api_id: API-CIR-0045
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/admin/operations/service-dispute/{id}/process"
+    summary: 查询纠纷处理流程：获取纠纷的完整处理流程
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<DisputeProcess>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:138`（类行 `27`；方法头行 `140`）"
+  - api_id: API-CIR-0046
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/service-dispute/pending
+    summary: 查询待处理纠纷：获取所有待处理的纠纷
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<ServiceDispute>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:148`（类行 `27`；方法头行 `150`）"
+  - api_id: API-CIR-0047
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: /api/admin/operations/service-dispute/statistics
+    summary: 统计纠纷数据：统计纠纷处理情况
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=否
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:157`（类行 `27`；方法头行 `159`）"
+  - api_id: API-CIR-0048
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/assign"
+    summary: 分配处理人：为纠纷分配客服或仲裁员处理
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "handlerId: Long [是；未显式命名，使用源码参数名]<br>handlerName: String [是；未显式命名，使用源码参数名]<br>handlerType: Integer [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；handlerId=是；handlerName=是；handlerType=是
+      param_types_raw: "id: Long<br>handlerId: Long<br>handlerName: String<br>handlerType: Integer"
+      defaults_raw: id=无；handlerId=无；handlerName=无；handlerType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:167`（类行 `27`；方法头行 `169`）"
+  - api_id: API-CIR-0049
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/audit"
+    summary: 审核纠纷：平台管理员审核纠纷申请
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "auditorId: Long [是；未显式命名，使用源码参数名]<br>auditResult: Integer [是；未显式命名，使用源码参数名]<br>auditOpinion: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；auditorId=是；auditResult=是；auditOpinion=是
+      param_types_raw: "id: Long<br>auditorId: Long<br>auditResult: Integer<br>auditOpinion: String"
+      defaults_raw: id=无；auditorId=无；auditResult=无；auditOpinion=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:180`（类行 `27`；方法头行 `182`）"
+  - api_id: API-CIR-0050
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/mediate"
+    summary: 协调纠纷：平台客服协调双方的纠纷
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "handlerId: Long [是；未显式命名，使用源码参数名]<br>mediationResult: Integer [是；未显式命名，使用源码参数名]<br>mediationOpinion: String [是；未显式命名，使用源码参数名]<br>refundAmount: BigDecimal [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；handlerId=是；mediationResult=是；mediationOpinion=是；refundAmount=否
+      param_types_raw: "id: Long<br>handlerId: Long<br>mediationResult: Integer<br>mediationOpinion: String<br>refundAmount: BigDecimal"
+      defaults_raw: id=无；handlerId=无；mediationResult=无；mediationOpinion=无；refundAmount=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:193`（类行 `27`；方法头行 `195`）"
+  - api_id: API-CIR-0051
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/arbitrate"
+    summary: 仲裁纠纷：平台仲裁员对纠纷进行最终仲裁
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "arbitratorId: Long [是；未显式命名，使用源码参数名]<br>arbitrationResult: Integer [是；未显式命名，使用源码参数名]<br>arbitrationOpinion: String [是；未显式命名，使用源码参数名]<br>refundAmount: BigDecimal [否；未显式命名，使用源码参数名]<br>compensationAmount: BigDecimal [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；arbitratorId=是；arbitrationResult=是；arbitrationOpinion=是；refundAmount=否；compensationAmount=否
+      param_types_raw: "id: Long<br>arbitratorId: Long<br>arbitrationResult: Integer<br>arbitrationOpinion: String<br>refundAmount: BigDecimal<br>compensationAmount: BigDecimal"
+      defaults_raw: id=无；arbitratorId=无；arbitrationResult=无；arbitrationOpinion=无；refundAmount=无；compensationAmount=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:207`（类行 `27`；方法头行 `209`）"
+  - api_id: API-CIR-0052
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/merchant-response"
+    summary: 商家回应纠纷：商家对用户的纠纷申请进行回应
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]<br>response: String [是；未显式命名，使用源码参数名]<br>responseAttachments: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；merchantId=是；response=是；responseAttachments=否
+      param_types_raw: "id: Long<br>merchantId: Long<br>response: String<br>responseAttachments: String"
+      defaults_raw: id=无；merchantId=无；response=无；responseAttachments=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:222`（类行 `27`；方法头行 `224`）"
+  - api_id: API-CIR-0053
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/confirm"
+    summary: 用户确认处理结果：用户对纠纷处理结果进行确认和评分
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "userId: Long [是；未显式命名，使用源码参数名]<br>satisfaction: Integer [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；userId=是；satisfaction=是
+      param_types_raw: "id: Long<br>userId: Long<br>satisfaction: Integer"
+      defaults_raw: id=无；userId=无；satisfaction=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:235`（类行 `27`；方法头行 `237`）"
+  - api_id: API-CIR-0054
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: "/api/admin/operations/service-dispute/{id}/close"
+    summary: 关闭纠纷：关闭已处理的纠纷记录
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "operatorId: Long [是；未显式命名，使用源码参数名]<br>closeReason: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；operatorId=是；closeReason=是
+      param_types_raw: "id: Long<br>operatorId: Long<br>closeReason: String"
+      defaults_raw: id=无；operatorId=无；closeReason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:247`（类行 `27`；方法头行 `249`）"
+  - api_id: API-CIR-0055
+    module: currency-i18n-region-operations
+    http_method: PUT
+    path: /api/admin/operations/service-dispute/batch-assign
+    summary: 批量分配处理人：批量为多个纠纷分配同一个处理人
+    classification: 修改
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "handlerId: Long [是；未显式命名，使用源码参数名]<br>handlerName: String [是；未显式命名，使用源码参数名]"
+      body_raw: "ids: List<Long> [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: ids=是；handlerId=是；handlerName=是
+      param_types_raw: "ids: List<Long><br>handlerId: Long<br>handlerName: String"
+      defaults_raw: ids=无；handlerId=无；handlerName=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<String>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:259`（类行 `27`；方法头行 `261`）"
+  - api_id: API-CIR-0056
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/admin/operations/service-dispute/merchant/{merchantId}"
+    summary: 查询商家纠纷列表：获取指定商家的所有纠纷
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "status: Integer [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；status=否
+      param_types_raw: "merchantId: Long<br>status: Integer"
+      defaults_raw: merchantId=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<ServiceDispute>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:271`（类行 `27`；方法头行 `273`）"
+  - api_id: API-CIR-0057
+    module: currency-i18n-region-operations
+    http_method: GET
+    path: "/api/admin/operations/service-dispute/user/{userId}"
+    summary: 查询用户纠纷列表：获取指定用户的所有纠纷
+    classification: 普通查询
+    authentication:
+      requires_login: "是（authenticated：/api/admin/**）"
+      permission_rule_raw: 是 — 类级：PreAuthorize("hasRole('ADMIN')")
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "userId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "status: Integer [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是；status=否
+      param_types_raw: "userId: Long<br>status: Integer"
+      defaults_raw: userId=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<List<ServiceDispute>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/operations/ServiceDisputeController.java:282`（类行 `27`；方法头行 `284`）"

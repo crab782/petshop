@@ -38,3 +38,52 @@ test.describe('商家端页面', () => {
     })
   }
 })
+
+/**
+ * merchant 生命周期模块页面：入驻申请、KYC 实名认证、商户信用。
+ * 说明：这些页面以占位/展示为主，部分页面调用的前端路径与后端单数/相对路径不一致（已知缺陷，未修复）。
+ * E2E 只验证页面可访问与静态结构，不把接口失败当作前端崩溃。
+ */
+test.describe('商家生命周期页面', () => {
+  test.beforeEach(async ({ page }) => {
+    await loginWithStorage(page, 'merchant')
+  })
+
+  test('商家入驻申请页显示三种商户类型与入驻流程', async ({ page }) => {
+    await gotoPage(page, '/merchant/application')
+    await expectProtectedPage(page, 'merchant', /\/merchant\/application$/)
+    await expect(page.locator('h1')).toHaveText('商家入驻申请')
+    await expect(page.locator('.card-title')).toHaveText(['个体工商户', '企业商户', '连锁品牌'])
+    await expect(page.getByRole('heading', { name: '入驻流程' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '常见问题' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '立即申请' })).toHaveCount(3)
+  })
+
+  test('KYC 实名认证首页显示三类认证入口与认证记录', async ({ page }) => {
+    await gotoPage(page, '/merchant/kyc/index')
+    await expectProtectedPage(page, 'merchant', /\/merchant\/kyc\/index$/)
+    await expect(page.getByText('KYC 实名认证').first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: '法人认证' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '运营管理员认证' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '兽医认证' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '认证记录' })).toBeVisible()
+    await expect(page.getByRole('columnheader', { name: '认证类型' })).toBeVisible()
+  })
+
+  test('法人认证页显示 OCR 与人脸比对控件', async ({ page }) => {
+    await gotoPage(page, '/merchant/kyc/legal')
+    await expectProtectedPage(page, 'merchant', /\/merchant\/kyc\/legal$/)
+    await expect(page.getByText('法人认证').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'OCR 识别' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '人脸比对' })).toBeVisible()
+    await expect(page.getByPlaceholder('请输入法人姓名')).toBeVisible()
+    await expect(page.getByPlaceholder('请输入身份证号码')).toBeVisible()
+    await expect(page.getByRole('button', { name: '提交认证' })).toBeVisible()
+  })
+
+  test('商户信用页显示标题且未被重定向', async ({ page }) => {
+    await gotoPage(page, '/merchant/credit')
+    await expectProtectedPage(page, 'merchant', /\/merchant\/credit$/)
+    await expect(page.getByRole('heading', { name: '商户信用查看' })).toBeVisible()
+  })
+})

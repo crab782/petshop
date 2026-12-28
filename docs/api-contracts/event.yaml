@@ -1,0 +1,5 @@
+# API contracts for module: event
+# Source: docs/迁移分析/接口清单/event-接口清单.md
+module: event
+endpoints: []
+note: 该模块无 HTTP 接口，不分配 API ID。

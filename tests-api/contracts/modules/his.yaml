@@ -1,0 +1,4379 @@
+# API contracts for module: his
+# Source: docs/迁移分析/接口清单/his-接口清单.md
+module: his
+endpoints:
+  - api_id: API-HIS-0001
+    module: his
+    http_method: GET
+    path: /api/merchant/his/drug-categories
+    summary: 获取药品分类列表：获取药品分类列表，支持父级分类筛选
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "parentId: Long [否；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: parentId=否；status=否
+      param_types_raw: "parentId: Long<br>status: String"
+      defaults_raw: parentId=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:27`（类行 `22`；方法头行 `28`）"
+  - api_id: API-HIS-0002
+    module: his
+    http_method: POST
+    path: /api/merchant/his/drug-categories
+    summary: 创建药品分类：新增药品分类
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "category: HisDrugCategory [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: category=是
+      param_types_raw: "category: HisDrugCategory"
+      defaults_raw: category=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:38`（类行 `22`；方法头行 `39`）"
+  - api_id: API-HIS-0003
+    module: his
+    http_method: PUT
+    path: "/api/merchant/his/drug-categories/{id}"
+    summary: 更新药品分类：更新药品分类信息
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "category: HisDrugCategory [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；category=是
+      param_types_raw: "id: Long<br>category: HisDrugCategory"
+      defaults_raw: id=无；category=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:49`（类行 `22`；方法头行 `50`）"
+  - api_id: API-HIS-0004
+    module: his
+    http_method: DELETE
+    path: "/api/merchant/his/drug-categories/{id}"
+    summary: 删除药品分类：删除药品分类
+    classification: 删除
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:58`（类行 `22`；方法头行 `59`）"
+  - api_id: API-HIS-0005
+    module: his
+    http_method: POST
+    path: /api/merchant/his/drugs
+    summary: 创建药品：新增药品信息
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "drug: HisDrug [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: drug=是
+      param_types_raw: "drug: HisDrug"
+      defaults_raw: drug=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:65`（类行 `22`；方法头行 `66`）"
+  - api_id: API-HIS-0006
+    module: his
+    http_method: PUT
+    path: "/api/merchant/his/drugs/{id}"
+    summary: 更新药品：更新药品信息
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "drug: HisDrug [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；drug=是
+      param_types_raw: "id: Long<br>drug: HisDrug"
+      defaults_raw: id=无；drug=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:76`（类行 `22`；方法头行 `77`）"
+  - api_id: API-HIS-0007
+    module: his
+    http_method: GET
+    path: /api/merchant/his/drugs
+    summary: 获取药品列表：获取药品列表，支持分类、关键字筛选
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>categoryId: Long [否；未显式命名，使用源码参数名]<br>keyword: String [否；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；categoryId=否；keyword=否；status=否
+      param_types_raw: "page: Integer<br>size: Integer<br>categoryId: Long<br>keyword: String<br>status: String"
+      defaults_raw: page=1；size=10；categoryId=无；keyword=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:85`（类行 `22`；方法头行 `86`）"
+  - api_id: API-HIS-0008
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/drugs/{id}"
+    summary: 获取药品详情：根据 ID 获取药品详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:99`（类行 `22`；方法头行 `100`）"
+  - api_id: API-HIS-0009
+    module: his
+    http_method: DELETE
+    path: "/api/merchant/his/drugs/{id}"
+    summary: 删除药品：删除药品
+    classification: 删除
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:106`（类行 `22`；方法头行 `107`）"
+  - api_id: API-HIS-0010
+    module: his
+    http_method: GET
+    path: /api/merchant/his/drug-inventory
+    summary: 获取药品库存列表：获取药品库存列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>drugId: Long [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；drugId=否
+      param_types_raw: "page: Integer<br>size: Integer<br>drugId: Long"
+      defaults_raw: page=1；size=10；drugId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:113`（类行 `22`；方法头行 `114`）"
+  - api_id: API-HIS-0011
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/drug-inventory/{id}"
+    summary: 获取药品库存详情：根据 ID 获取药品库存详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:125`（类行 `22`；方法头行 `126`）"
+  - api_id: API-HIS-0012
+    module: his
+    http_method: POST
+    path: /api/merchant/his/drug-inbound
+    summary: 创建药品入库：创建药品入库单
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "inbound: HisDrugInbound [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: inbound=是
+      param_types_raw: "inbound: HisDrugInbound"
+      defaults_raw: inbound=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:132`（类行 `22`；方法头行 `133`）"
+  - api_id: API-HIS-0013
+    module: his
+    http_method: GET
+    path: /api/merchant/his/drug-inbound
+    summary: 获取药品入库列表：获取药品入库记录列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>drugId: Long [否；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；drugId=否；status=否
+      param_types_raw: "page: Integer<br>size: Integer<br>drugId: Long<br>status: String"
+      defaults_raw: page=1；size=10；drugId=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:143`（类行 `22`；方法头行 `144`）"
+  - api_id: API-HIS-0014
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/drug-inbound/{id}/confirm"
+    summary: 确认药品入库：确认药品入库
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:156`（类行 `22`；方法头行 `157`）"
+  - api_id: API-HIS-0015
+    module: his
+    http_method: POST
+    path: /api/merchant/his/drug-outbound
+    summary: 创建药品出库：创建药品出库单
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "outbound: HisDrugOutbound [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: outbound=是
+      param_types_raw: "outbound: HisDrugOutbound"
+      defaults_raw: outbound=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:166`（类行 `22`；方法头行 `167`）"
+  - api_id: API-HIS-0016
+    module: his
+    http_method: GET
+    path: /api/merchant/his/drug-outbound
+    summary: 获取药品出库列表：获取药品出库记录列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>drugId: Long [否；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；drugId=否；status=否
+      param_types_raw: "page: Integer<br>size: Integer<br>drugId: Long<br>status: String"
+      defaults_raw: page=1；size=10；drugId=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:177`（类行 `22`；方法头行 `178`）"
+  - api_id: API-HIS-0017
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/drug-outbound/{id}/confirm"
+    summary: 确认药品出库：确认药品出库
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:190`（类行 `22`；方法头行 `191`）"
+  - api_id: API-HIS-0018
+    module: his
+    http_method: GET
+    path: /api/merchant/his/drug-stock-warnings
+    summary: 获取库存预警列表：获取药品库存预警列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>warningType: String [否；未显式命名，使用源码参数名]<br>handleStatus: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；warningType=否；handleStatus=否
+      param_types_raw: "page: Integer<br>size: Integer<br>warningType: String<br>handleStatus: String"
+      defaults_raw: page=1；size=10；warningType=无；handleStatus=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,17,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:200`（类行 `22`；方法头行 `201`）"
+  - api_id: API-HIS-0019
+    module: his
+    http_method: GET
+    path: /api/merchant/his/drug-expiry-warnings
+    summary: 获取有效期预警列表：获取药品有效期预警列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>days: Integer [否（默认值：30）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；days=否
+      param_types_raw: "page: Integer<br>size: Integer<br>days: Integer"
+      defaults_raw: page=1；size=10；days=30
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:213`（类行 `22`；方法头行 `214`）"
+  - api_id: API-HIS-0020
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/drug-stock-warnings/{id}/handle"
+    summary: 处理库存预警：处理药品库存预警
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "handleStatus: String [是；未显式命名，使用源码参数名]<br>description: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；handleStatus=是；description=否
+      param_types_raw: "id: Long<br>handleStatus: String<br>description: String"
+      defaults_raw: id=无；handleStatus=无；description=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,17,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:225`（类行 `22`；方法头行 `226`）"
+  - api_id: API-HIS-0021
+    module: his
+    http_method: POST
+    path: /api/merchant/his/prescription-audit
+    summary: 处方审核：审核处方
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "prescriptionId: Long [是；未显式命名，使用源码参数名]<br>status: String [是；未显式命名，使用源码参数名]<br>reason: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: prescriptionId=是；status=是；reason=否
+      param_types_raw: "prescriptionId: Long<br>status: String<br>reason: String"
+      defaults_raw: prescriptionId=无；status=无；reason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:237`（类行 `22`；方法头行 `238`）"
+  - api_id: API-HIS-0022
+    module: his
+    http_method: GET
+    path: /api/merchant/his/drug-stats
+    summary: 获取药品统计信息：获取药品统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: startDate=否；endDate=否
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisDrugController.java:249`（类行 `22`；方法头行 `250`）"
+  - api_id: API-HIS-0023
+    module: his
+    http_method: POST
+    path: /api/merchant/medical-records
+    summary: 创建病历：创建新的电子病历
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: HisMedicalRecordCreateRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: request=是
+      param_types_raw: "request: HisMedicalRecordCreateRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:36`（类行 `32`；方法头行 `38`）"
+  - api_id: API-HIS-0024
+    module: his
+    http_method: PUT
+    path: "/api/merchant/medical-records/{id}"
+    summary: 更新病历：更新病历信息
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: HisMedicalRecordUpdateRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: HisMedicalRecordUpdateRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:53`（类行 `32`；方法头行 `55`）"
+  - api_id: API-HIS-0025
+    module: his
+    http_method: GET
+    path: "/api/merchant/medical-records/{id}"
+    summary: 查询病历详情：根据 ID 查询病历详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:70`（类行 `32`；方法头行 `72`）"
+  - api_id: API-HIS-0026
+    module: his
+    http_method: GET
+    path: "/api/merchant/medical-records/number/{recordNumber}"
+    summary: 根据病历编号查询：根据病历编号查询病历详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "recordNumber: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: recordNumber=是
+      param_types_raw: "recordNumber: String"
+      defaults_raw: recordNumber=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:86`（类行 `32`；方法头行 `88`）"
+  - api_id: API-HIS-0027
+    module: his
+    http_method: GET
+    path: /api/merchant/medical-records/search
+    summary: 搜索病历：多条件搜索病历列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "request: HisMedicalRecordSearchRequest [是；未显式命名，使用源码参数名]（ModelAttribute）"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: request=是
+      param_types_raw: "request: HisMedicalRecordSearchRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:102`（类行 `32`；方法头行 `104`）"
+  - api_id: API-HIS-0028
+    module: his
+    http_method: GET
+    path: "/api/merchant/medical-records/pet/{petId}"
+    summary: 根据宠物 ID 查询病历：查询特定宠物的所有病历
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "petId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: petId=是
+      param_types_raw: "petId: Long"
+      defaults_raw: petId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:122`（类行 `32`；方法头行 `124`）"
+  - api_id: API-HIS-0029
+    module: his
+    http_method: DELETE
+    path: "/api/merchant/medical-records/{id}"
+    summary: 删除病历：删除指定病历（只能删除未归档的病历）
+    classification: 删除
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:138`（类行 `32`；方法头行 `140`）"
+  - api_id: API-HIS-0030
+    module: his
+    http_method: POST
+    path: "/api/merchant/medical-records/{id}/archive"
+    summary: 归档病历：将已完成的病历归档
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:153`（类行 `32`；方法头行 `155`）"
+  - api_id: API-HIS-0031
+    module: his
+    http_method: POST
+    path: /api/merchant/medical-records/batch-archive
+    summary: 批量归档病历：批量归档多个病历
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "ids: List<Long> [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: ids=是
+      param_types_raw: "ids: List<Long>"
+      defaults_raw: ids=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:168`（类行 `32`；方法头行 `170`）"
+  - api_id: API-HIS-0032
+    module: his
+    http_method: POST
+    path: "/api/merchant/medical-records/{id}/unarchive"
+    summary: 取消归档病历：取消病历的归档状态
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:183`（类行 `32`；方法头行 `185`）"
+  - api_id: API-HIS-0033
+    module: his
+    http_method: POST
+    path: "/api/merchant/medical-records/{id}/complete"
+    summary: 完成病历：将病历状态标记为已完成
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,15,16,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:198`（类行 `32`；方法头行 `200`）"
+  - api_id: API-HIS-0034
+    module: his
+    http_method: GET
+    path: /api/merchant/medical-records/pending-archive
+    summary: 获取待归档病历：获取超过指定天数的已完成病历列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "daysThreshold: Integer [否（默认值：30）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: daysThreshold=否
+      param_types_raw: "daysThreshold: Integer"
+      defaults_raw: daysThreshold=30
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:213`（类行 `32`；方法头行 `215`）"
+  - api_id: API-HIS-0035
+    module: his
+    http_method: POST
+    path: "/api/merchant/medical-records/{id}/attachments"
+    summary: 上传病历附件：上传病历相关的图片、文档等附件
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "attachmentType: String [是]<br>description: String [否]<br>file: MultipartFile [否]（文件上传）<br>fileUrl: String [否]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: "file: MultipartFile [否]"
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；attachmentType=是；description=否；file=否；fileUrl=否
+      param_types_raw: "id: Long<br>attachmentType: String<br>description: String<br>file: MultipartFile<br>fileUrl: String"
+      defaults_raw: id=无；attachmentType=无；description=无；file=无；fileUrl=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029', 'SC-GEN-0030']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29,30"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:230`（类行 `32`；方法头行 `232`）"
+  - api_id: API-HIS-0036
+    module: his
+    http_method: GET
+    path: "/api/merchant/medical-records/{id}/attachments"
+    summary: 获取病历附件列表：获取病历的所有附件
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:257`（类行 `32`；方法头行 `259`）"
+  - api_id: API-HIS-0037
+    module: his
+    http_method: DELETE
+    path: "/api/merchant/medical-records/attachments/{attachmentId}"
+    summary: 删除病历附件：删除指定的病历附件
+    classification: 删除
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "attachmentId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: attachmentId=是
+      param_types_raw: "attachmentId: Long"
+      defaults_raw: attachmentId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:274`（类行 `32`；方法头行 `276`）"
+  - api_id: API-HIS-0038
+    module: his
+    http_method: POST
+    path: "/api/merchant/medical-records/{id}/permissions"
+    summary: 授予病历访问权限：授予其他用户访问病历的权限
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: HisMedicalRecordPermissionRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: HisMedicalRecordPermissionRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:289`（类行 `32`；方法头行 `291`）"
+  - api_id: API-HIS-0039
+    module: his
+    http_method: DELETE
+    path: "/api/merchant/medical-records/{id}/permissions/{userId}"
+    summary: 撤销病历访问权限：撤销用户的病历访问权限
+    classification: 删除
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]<br>userId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；userId=是
+      param_types_raw: "id: Long<br>userId: Long"
+      defaults_raw: id=无；userId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:307`（类行 `32`；方法头行 `309`）"
+  - api_id: API-HIS-0040
+    module: his
+    http_method: GET
+    path: "/api/merchant/medical-records/{id}/permissions"
+    summary: 获取病历权限列表：获取病历的所有访问权限
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:323`（类行 `32`；方法头行 `325`）"
+  - api_id: API-HIS-0041
+    module: his
+    http_method: POST
+    path: "/api/merchant/medical-records/{id}/sync"
+    summary: 同步病历：将病历同步到其他机构
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "targetMerchantId: Long [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；targetMerchantId=是
+      param_types_raw: "id: Long<br>targetMerchantId: Long"
+      defaults_raw: id=无；targetMerchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:340`（类行 `32`；方法头行 `342`）"
+  - api_id: API-HIS-0042
+    module: his
+    http_method: POST
+    path: "/api/merchant/medical-records/{id}/print"
+    summary: 打印病历：生成病历打印数据
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: HisMedicalRecordPrintRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: HisMedicalRecordPrintRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:357`（类行 `32`；方法头行 `359`）"
+  - api_id: API-HIS-0043
+    module: his
+    http_method: POST
+    path: "/api/merchant/medical-records/{id}/sync-to-user"
+    summary: 同步病历至用户端：将病历同步到用户端供用户查看
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: HisMedicalRecordSyncRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: HisMedicalRecordSyncRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisMedicalRecordController.java:375`（类行 `32`；方法头行 `377`）"
+  - api_id: API-HIS-0044
+    module: his
+    http_method: GET
+    path: /api/merchant/his/surgery-rooms
+    summary: 获取手术室列表：获取商家下的手术室列表，支持状态和类型筛选
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]<br>roomType: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；status=否；roomType=否
+      param_types_raw: "page: Integer<br>size: Integer<br>status: String<br>roomType: String"
+      defaults_raw: page=1；size=10；status=无；roomType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:27`（类行 `22`；方法头行 `28`）"
+  - api_id: API-HIS-0045
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/surgery-rooms/{id}"
+    summary: 获取手术室详情：根据 ID 获取手术室详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:40`（类行 `22`；方法头行 `41`）"
+  - api_id: API-HIS-0046
+    module: his
+    http_method: POST
+    path: /api/merchant/his/surgery-rooms
+    summary: 创建手术室：新增手术室信息
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "surgeryRoom: HisSurgeryRoom [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: surgeryRoom=是
+      param_types_raw: "surgeryRoom: HisSurgeryRoom"
+      defaults_raw: surgeryRoom=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:47`（类行 `22`；方法头行 `48`）"
+  - api_id: API-HIS-0047
+    module: his
+    http_method: PUT
+    path: "/api/merchant/his/surgery-rooms/{id}"
+    summary: 更新手术室：更新手术室信息
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "surgeryRoom: HisSurgeryRoom [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；surgeryRoom=是
+      param_types_raw: "id: Long<br>surgeryRoom: HisSurgeryRoom"
+      defaults_raw: id=无；surgeryRoom=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:58`（类行 `22`；方法头行 `59`）"
+  - api_id: API-HIS-0048
+    module: his
+    http_method: DELETE
+    path: "/api/merchant/his/surgery-rooms/{id}"
+    summary: 删除手术室：删除指定的手术室
+    classification: 删除
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:67`（类行 `22`；方法头行 `68`）"
+  - api_id: API-HIS-0049
+    module: his
+    http_method: POST
+    path: /api/merchant/his/surgery-appointments
+    summary: 创建手术预约：创建新的手术预约申请
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "appointment: HisSurgeryAppointment [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: appointment=是
+      param_types_raw: "appointment: HisSurgeryAppointment"
+      defaults_raw: appointment=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,17,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:74`（类行 `22`；方法头行 `75`）"
+  - api_id: API-HIS-0050
+    module: his
+    http_method: PUT
+    path: "/api/merchant/his/surgery-appointments/{id}"
+    summary: 更新手术预约：更新手术预约信息
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "appointment: HisSurgeryAppointment [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；appointment=是
+      param_types_raw: "id: Long<br>appointment: HisSurgeryAppointment"
+      defaults_raw: id=无；appointment=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,17,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:85`（类行 `22`；方法头行 `86`）"
+  - api_id: API-HIS-0051
+    module: his
+    http_method: GET
+    path: /api/merchant/his/surgery-appointments
+    summary: 获取手术预约列表：获取商家的手术预约列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；status=否
+      param_types_raw: "page: Integer<br>size: Integer<br>status: String"
+      defaults_raw: page=1；size=10；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,17,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:94`（类行 `22`；方法头行 `95`）"
+  - api_id: API-HIS-0052
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/surgery-appointments/{id}"
+    summary: 获取手术预约详情：根据 ID 获取手术预约详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,17,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:106`（类行 `22`；方法头行 `107`）"
+  - api_id: API-HIS-0053
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/surgery-appointments/{id}/confirm"
+    summary: 确认手术预约：确认手术预约
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0017', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,17,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:113`（类行 `22`；方法头行 `114`）"
+  - api_id: API-HIS-0054
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/surgery-appointments/{id}/cancel"
+    summary: 取消手术预约：取消手术预约
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "reason: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；reason=是
+      param_types_raw: "id: Long<br>reason: String"
+      defaults_raw: id=无；reason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,15,16,17,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:123`（类行 `22`；方法头行 `124`）"
+  - api_id: API-HIS-0055
+    module: his
+    http_method: POST
+    path: /api/merchant/his/surgery-records
+    summary: 创建手术记录：创建手术记录
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "record: HisSurgeryRecord [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: record=是
+      param_types_raw: "record: HisSurgeryRecord"
+      defaults_raw: record=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:134`（类行 `22`；方法头行 `135`）"
+  - api_id: API-HIS-0056
+    module: his
+    http_method: PUT
+    path: "/api/merchant/his/surgery-records/{id}"
+    summary: 更新手术记录：更新手术记录信息
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "record: HisSurgeryRecord [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；record=是
+      param_types_raw: "id: Long<br>record: HisSurgeryRecord"
+      defaults_raw: id=无；record=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:145`（类行 `22`；方法头行 `146`）"
+  - api_id: API-HIS-0057
+    module: his
+    http_method: GET
+    path: /api/merchant/his/surgery-records
+    summary: 获取手术记录列表：获取商家的手术记录列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否
+      param_types_raw: "page: Integer<br>size: Integer"
+      defaults_raw: page=1；size=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:154`（类行 `22`；方法头行 `155`）"
+  - api_id: API-HIS-0058
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/surgery-records/{id}"
+    summary: 获取手术记录详情：根据 ID 获取手术记录详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:165`（类行 `22`；方法头行 `166`）"
+  - api_id: API-HIS-0059
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/surgery-records/{id}/review"
+    summary: 审核手术记录：审核手术记录
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "status: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；status=是
+      param_types_raw: "id: Long<br>status: String"
+      defaults_raw: id=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:172`（类行 `22`；方法头行 `173`）"
+  - api_id: API-HIS-0060
+    module: his
+    http_method: GET
+    path: /api/merchant/his/surgery-instruments
+    summary: 获取手术器械列表：获取商家的手术器械列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>category: String [否；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；category=否；status=否
+      param_types_raw: "page: Integer<br>size: Integer<br>category: String<br>status: String"
+      defaults_raw: page=1；size=10；category=无；status=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:183`（类行 `22`；方法头行 `184`）"
+  - api_id: API-HIS-0061
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/surgery-instruments/{id}"
+    summary: 获取手术器械详情：根据 ID 获取手术器械详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:196`（类行 `22`；方法头行 `197`）"
+  - api_id: API-HIS-0062
+    module: his
+    http_method: POST
+    path: /api/merchant/his/surgery-instruments
+    summary: 创建手术器械：新增手术器械
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "instrument: HisSurgeryInstrument [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: instrument=是
+      param_types_raw: "instrument: HisSurgeryInstrument"
+      defaults_raw: instrument=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:203`（类行 `22`；方法头行 `204`）"
+  - api_id: API-HIS-0063
+    module: his
+    http_method: PUT
+    path: "/api/merchant/his/surgery-instruments/{id}"
+    summary: 更新手术器械：更新手术器械信息
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "instrument: HisSurgeryInstrument [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；instrument=是
+      param_types_raw: "id: Long<br>instrument: HisSurgeryInstrument"
+      defaults_raw: id=无；instrument=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:214`（类行 `22`；方法头行 `215`）"
+  - api_id: API-HIS-0064
+    module: his
+    http_method: DELETE
+    path: "/api/merchant/his/surgery-instruments/{id}"
+    summary: 删除手术器械：删除手术器械
+    classification: 删除
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:223`（类行 `22`；方法头行 `224`）"
+  - api_id: API-HIS-0065
+    module: his
+    http_method: POST
+    path: /api/merchant/his/disinfection-records
+    summary: 创建消毒记录：创建手术室或器械的消毒记录
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "record: HisDisinfectionRecord [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: record=是
+      param_types_raw: "record: HisDisinfectionRecord"
+      defaults_raw: record=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:230`（类行 `22`；方法头行 `231`）"
+  - api_id: API-HIS-0066
+    module: his
+    http_method: GET
+    path: /api/merchant/his/disinfection-records
+    summary: 获取消毒记录列表：获取消毒记录列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "page: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>size: Integer [否（默认值：10）；未显式命名，使用源码参数名]<br>objectType: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: page=否；size=否；objectType=否
+      param_types_raw: "page: Integer<br>size: Integer<br>objectType: String"
+      defaults_raw: page=1；size=10；objectType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:241`（类行 `22`；方法头行 `242`）"
+  - api_id: API-HIS-0067
+    module: his
+    http_method: GET
+    path: /api/merchant/his/surgery-stats
+    summary: 获取手术室统计信息：获取手术室统计数据
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: startDate=否；endDate=否
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ApiResponse<?>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisSurgeryController.java:253`（类行 `22`；方法头行 `254`）"
+  - api_id: API-HIS-0068
+    module: his
+    http_method: POST
+    path: /api/merchant/treatments/consultations
+    summary: 创建接诊记录：创建新的接诊记录
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "record: HisConsultationRecord [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: record=是
+      param_types_raw: "record: HisConsultationRecord"
+      defaults_raw: record=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:35`（类行 `31`；方法头行 `37`）"
+  - api_id: API-HIS-0069
+    module: his
+    http_method: GET
+    path: "/api/merchant/treatments/consultations/medical-record/{medicalRecordId}"
+    summary: 获取接诊记录列表：根据病历 ID 获取接诊记录列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "medicalRecordId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: medicalRecordId=是
+      param_types_raw: "medicalRecordId: Long"
+      defaults_raw: medicalRecordId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:51`（类行 `31`；方法头行 `53`）"
+  - api_id: API-HIS-0070
+    module: his
+    http_method: POST
+    path: "/api/merchant/treatments/consultations/{id}/complete"
+    summary: 完成接诊：将接诊记录标记为已完成
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,15,16,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:66`（类行 `31`；方法头行 `68`）"
+  - api_id: API-HIS-0071
+    module: his
+    http_method: POST
+    path: /api/merchant/treatments/diagnoses
+    summary: 创建诊断结果：创建诊断结果
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "result: HisDiagnosisResult [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: result=是
+      param_types_raw: "result: HisDiagnosisResult"
+      defaults_raw: result=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:81`（类行 `31`；方法头行 `83`）"
+  - api_id: API-HIS-0072
+    module: his
+    http_method: GET
+    path: "/api/merchant/treatments/diagnoses/medical-record/{medicalRecordId}"
+    summary: 获取诊断结果列表：根据病历 ID 获取诊断结果列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "medicalRecordId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: medicalRecordId=是
+      param_types_raw: "medicalRecordId: Long"
+      defaults_raw: medicalRecordId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:97`（类行 `31`；方法头行 `99`）"
+  - api_id: API-HIS-0073
+    module: his
+    http_method: POST
+    path: "/api/merchant/treatments/diagnoses/{id}/review"
+    summary: 审核诊断结果：审核诊断结果（通过/拒绝）
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "status: String [是；未显式命名，使用源码参数名]<br>comment: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；status=是；comment=否
+      param_types_raw: "id: Long<br>status: String<br>comment: String"
+      defaults_raw: id=无；status=无；comment=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:112`（类行 `31`；方法头行 `114`）"
+  - api_id: API-HIS-0074
+    module: his
+    http_method: POST
+    path: /api/merchant/treatments/treatment-plans
+    summary: 创建治疗方案：创建治疗方案
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "plan: HisTreatmentPlan [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: plan=是
+      param_types_raw: "plan: HisTreatmentPlan"
+      defaults_raw: plan=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:129`（类行 `31`；方法头行 `131`）"
+  - api_id: API-HIS-0075
+    module: his
+    http_method: GET
+    path: "/api/merchant/treatments/treatment-plans/medical-record/{medicalRecordId}"
+    summary: 获取治疗方案列表：根据病历 ID 获取治疗方案列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "medicalRecordId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: medicalRecordId=是
+      param_types_raw: "medicalRecordId: Long"
+      defaults_raw: medicalRecordId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:145`（类行 `31`；方法头行 `147`）"
+  - api_id: API-HIS-0076
+    module: his
+    http_method: POST
+    path: "/api/merchant/treatments/treatment-plans/{id}/execute"
+    summary: 执行治疗方案：开始执行治疗方案
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:160`（类行 `31`；方法头行 `162`）"
+  - api_id: API-HIS-0077
+    module: his
+    http_method: POST
+    path: "/api/merchant/treatments/treatment-plans/{id}/complete"
+    summary: 完成治疗方案：完成治疗方案
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,15,16,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:175`（类行 `31`；方法头行 `177`）"
+  - api_id: API-HIS-0078
+    module: his
+    http_method: POST
+    path: /api/merchant/treatments/prescriptions
+    summary: 创建处方：创建新处方
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "prescription: HisPrescription [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: prescription=是
+      param_types_raw: "prescription: HisPrescription"
+      defaults_raw: prescription=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:190`（类行 `31`；方法头行 `192`）"
+  - api_id: API-HIS-0079
+    module: his
+    http_method: GET
+    path: "/api/merchant/treatments/prescriptions/medical-record/{medicalRecordId}"
+    summary: 获取处方列表：根据病历 ID 获取处方列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "medicalRecordId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: medicalRecordId=是
+      param_types_raw: "medicalRecordId: Long"
+      defaults_raw: medicalRecordId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:206`（类行 `31`；方法头行 `208`）"
+  - api_id: API-HIS-0080
+    module: his
+    http_method: GET
+    path: "/api/merchant/treatments/prescriptions/{id}/items"
+    summary: 获取处方明细：获取处方明细列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:221`（类行 `31`；方法头行 `223`）"
+  - api_id: API-HIS-0081
+    module: his
+    http_method: POST
+    path: "/api/merchant/treatments/prescriptions/{id}/review"
+    summary: 审核处方：药师审核处方
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "status: String [是；未显式命名，使用源码参数名]<br>comment: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；status=是；comment=否
+      param_types_raw: "id: Long<br>status: String<br>comment: String"
+      defaults_raw: id=无；status=无；comment=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:236`（类行 `31`；方法头行 `238`）"
+  - api_id: API-HIS-0082
+    module: his
+    http_method: POST
+    path: "/api/merchant/treatments/prescriptions/{id}/dispense"
+    summary: 发药：药房发药
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:253`（类行 `31`；方法头行 `255`）"
+  - api_id: API-HIS-0083
+    module: his
+    http_method: GET
+    path: /api/merchant/treatments/prescriptions/pending-review
+    summary: 获取待审核处方：获取待审核的处方列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: null
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:268`（类行 `31`；方法头行 `270`）"
+  - api_id: API-HIS-0084
+    module: his
+    http_method: POST
+    path: /api/merchant/treatments/fees
+    summary: 添加费用明细：添加诊疗费用明细
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "fee: HisTreatmentFee [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: fee=是
+      param_types_raw: "fee: HisTreatmentFee"
+      defaults_raw: fee=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:283`（类行 `31`；方法头行 `285`）"
+  - api_id: API-HIS-0085
+    module: his
+    http_method: GET
+    path: "/api/merchant/treatments/fees/medical-record/{medicalRecordId}"
+    summary: 获取费用列表：根据病历 ID 获取费用列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "medicalRecordId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: medicalRecordId=是
+      param_types_raw: "medicalRecordId: Long"
+      defaults_raw: medicalRecordId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:299`（类行 `31`；方法头行 `301`）"
+  - api_id: API-HIS-0086
+    module: his
+    http_method: POST
+    path: "/api/merchant/treatments/fees/{id}/pay"
+    summary: 支付费用：支付诊疗费用
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "paymentMethod: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；paymentMethod=是
+      param_types_raw: "id: Long<br>paymentMethod: String"
+      defaults_raw: id=无；paymentMethod=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0017', 'SC-GEN-0020', 'SC-GEN-0022', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,15,16,17,20,22,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:314`（类行 `31`；方法头行 `316`）"
+  - api_id: API-HIS-0087
+    module: his
+    http_method: GET
+    path: /api/merchant/treatments/fees/statistics/total
+    summary: 统计总收入：统计指定时间段内的总收入
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startTime: LocalDateTime [是；未显式命名，使用源码参数名]<br>endTime: LocalDateTime [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: startTime=是；endTime=是
+      param_types_raw: "startTime: LocalDateTime<br>endTime: LocalDateTime"
+      defaults_raw: startTime=无；endTime=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:330`（类行 `31`；方法头行 `332`）"
+  - api_id: API-HIS-0088
+    module: his
+    http_method: GET
+    path: /api/merchant/treatments/fees/statistics/by-type
+    summary: 按费用类型统计：按费用类型统计收入
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: null
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:347`（类行 `31`；方法头行 `349`）"
+  - api_id: API-HIS-0089
+    module: his
+    http_method: POST
+    path: /api/merchant/treatments/his/treatment-plans
+    summary: 创建治疗方案（包含治疗记录）：创建治疗方案并同时创建治疗记录和费用明细
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: HisTreatmentPlanRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: request=是
+      param_types_raw: "request: HisTreatmentPlanRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:364`（类行 `31`；方法头行 `366`）"
+  - api_id: API-HIS-0090
+    module: his
+    http_method: PUT
+    path: "/api/merchant/treatments/his/treatment-plans/{id}"
+    summary: 更新治疗方案（包含治疗记录）：更新治疗方案并同时更新治疗记录
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: HisTreatmentPlanRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: HisTreatmentPlanRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:383`（类行 `31`；方法头行 `385`）"
+  - api_id: API-HIS-0091
+    module: his
+    http_method: GET
+    path: "/api/merchant/treatments/his/treatment-plans/{id}"
+    summary: 获取治疗方案详情：获取治疗方案的详细信息，包括治疗记录和费用汇总
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:404`（类行 `31`；方法头行 `406`）"
+  - api_id: API-HIS-0092
+    module: his
+    http_method: GET
+    path: /api/merchant/treatments/his/treatment-plans
+    summary: 检索治疗方案列表：根据条件检索治疗方案列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "medicalRecordId: Long [否；未显式命名，使用源码参数名]<br>executionStatus: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: medicalRecordId=否；executionStatus=否
+      param_types_raw: "medicalRecordId: Long<br>executionStatus: String"
+      defaults_raw: medicalRecordId=无；executionStatus=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:419`（类行 `31`；方法头行 `421`）"
+  - api_id: API-HIS-0093
+    module: his
+    http_method: POST
+    path: /api/merchant/treatments/his/medical-fees/calculate
+    summary: 计算诊疗费用：根据费用项目计算诊疗费用，支持折扣和医保报销计算
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "request: HisTreatmentFeeCalculateRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: request=是
+      param_types_raw: "request: HisTreatmentFeeCalculateRequest"
+      defaults_raw: request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:440`（类行 `31`；方法头行 `442`）"
+  - api_id: API-HIS-0094
+    module: his
+    http_method: PUT
+    path: "/api/merchant/treatments/his/treatment-records/{id}/status"
+    summary: 更新治疗记录状态：更新治疗记录的执行状态，支持状态流转验证
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "request: HisTreatmentRecordStatusUpdateRequest [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: MerchantUserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；request=是
+      param_types_raw: "id: Long<br>request: HisTreatmentRecordStatusUpdateRequest"
+      defaults_raw: id=无；request=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,15,16,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:455`（类行 `31`；方法头行 `457`）"
+  - api_id: API-HIS-0095
+    module: his
+    http_method: GET
+    path: "/api/merchant/treatments/his/treatment-records/plan/{planId}"
+    summary: 获取治疗记录列表：根据治疗方案 ID 获取治疗记录列表
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "planId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: planId=是
+      param_types_raw: "planId: Long"
+      defaults_raw: planId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:476`（类行 `31`；方法头行 `478`）"
+  - api_id: API-HIS-0096
+    module: his
+    http_method: GET
+    path: "/api/merchant/treatments/his/fee-summary/{medicalRecordId}"
+    summary: 获取费用汇总信息：获取病历的费用汇总信息，包括总金额、已支付、未支付等
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "medicalRecordId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: medicalRecordId=是
+      param_types_raw: "medicalRecordId: Long"
+      defaults_raw: medicalRecordId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/HisTreatmentController.java:491`（类行 `31`；方法头行 `493`）"
+  - api_id: API-HIS-0097
+    module: his
+    http_method: GET
+    path: /api/merchant/his/examination-items
+    summary: 获取检查项目列表：支持按类型、分类、关键字搜索检查项目
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "itemType: String [否；未显式命名，使用源码参数名]<br>category: String [否；未显式命名，使用源码参数名]<br>keyword: String [否；未显式命名，使用源码参数名]<br>pageNum: Integer [否（默认值：1）；未显式命名，使用源码参数名]<br>pageSize: Integer [否（默认值：10）；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: itemType=否；category=否；keyword=否；pageNum=否；pageSize=否
+      param_types_raw: "itemType: String<br>category: String<br>keyword: String<br>pageNum: Integer<br>pageSize: Integer"
+      defaults_raw: itemType=无；category=无；keyword=无；pageNum=1；pageSize=10
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:56`（类行 `40`；方法头行 `58`）"
+  - api_id: API-HIS-0098
+    module: his
+    http_method: GET
+    path: /api/merchant/his/examination-items/by-type
+    summary: 根据类型获取检查项目：获取指定类型的所有启用检查项目
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "itemType: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: itemType=是
+      param_types_raw: "itemType: String"
+      defaults_raw: itemType=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<List<HisExaminationItem>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:84`（类行 `40`；方法头行 `86`）"
+  - api_id: API-HIS-0099
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/examination-items/{id}"
+    summary: 获取检查项目详情：获取指定检查项目的详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<HisExaminationItem>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:98`（类行 `40`；方法头行 `100`）"
+  - api_id: API-HIS-0100
+    module: his
+    http_method: POST
+    path: /api/merchant/his/examination-applications
+    summary: 创建检查申请：为患者创建检查检验申请单
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: "applicationDTO: HisExaminationApplicationDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: applicationDTO=是
+      param_types_raw: "applicationDTO: HisExaminationApplicationDTO"
+      defaults_raw: applicationDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<HisExaminationApplication>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:115`（类行 `40`；方法头行 `117`）"
+  - api_id: API-HIS-0101
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/examination-applications/{id}"
+    summary: 获取检查申请详情：获取指定检查申请的详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<HisExaminationApplication>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:141`（类行 `40`；方法头行 `143`）"
+  - api_id: API-HIS-0102
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/examination-applications/by-no/{applicationNo}"
+    summary: 根据单号获取申请：根据申请单号获取检查申请详情
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "applicationNo: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: applicationNo=是
+      param_types_raw: "applicationNo: String"
+      defaults_raw: applicationNo=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<HisExaminationApplication>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:155`（类行 `40`；方法头行 `157`）"
+  - api_id: API-HIS-0103
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/examination-applications/{id}/items"
+    summary: 获取申请项目列表：获取检查申请的所有项目明细
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<List<HisExaminationApplicationItem>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:172`（类行 `40`；方法头行 `174`）"
+  - api_id: API-HIS-0104
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/examination-applications/{id}/cancel"
+    summary: 取消检查申请：取消未完成的检查申请
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "reason: String [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是；reason=是
+      param_types_raw: "id: Long<br>reason: String"
+      defaults_raw: id=无；reason=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,15,16,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:187`（类行 `40`；方法头行 `189`）"
+  - api_id: API-HIS-0105
+    module: his
+    http_method: GET
+    path: /api/merchant/his/examination-applications/pending
+    summary: 获取待检查申请：获取所有待处理的检查申请，按优先级排序
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<List<HisExaminationApplication>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:207`（类行 `40`；方法头行 `209`）"
+  - api_id: API-HIS-0106
+    module: his
+    http_method: PUT
+    path: "/api/merchant/his/examination-results/{applicationId}"
+    summary: 录入检查结果：为检查申请录入检查结果
+    classification: 修改
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "applicationId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "resultDTO: HisExaminationResultDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: applicationId=是；resultDTO=是
+      param_types_raw: "applicationId: Long<br>resultDTO: HisExaminationResultDTO"
+      defaults_raw: applicationId=无；resultDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:225`（类行 `40`；方法头行 `227`）"
+  - api_id: API-HIS-0107
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/examination-results/{applicationId}"
+    summary: 获取检查结果：获取检查申请的所有结果
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "applicationId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: applicationId=是
+      param_types_raw: "applicationId: Long"
+      defaults_raw: applicationId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<List<HisExaminationResult>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:252`（类行 `40`；方法头行 `254`）"
+  - api_id: API-HIS-0108
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/examination-results/{id}/review"
+    summary: 审核检查结果：审核医生审核检查结果
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: "approved: Boolean [是；未显式命名，使用源码参数名]<br>opinion: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: "userDetails: UserDetails [是；未显式命名，使用源码参数名]（认证主体）"
+      required_raw: id=是；approved=是；opinion=否
+      param_types_raw: "id: Long<br>approved: Boolean<br>opinion: String"
+      defaults_raw: id=无；approved=无；opinion=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:268`（类行 `40`；方法头行 `270`）"
+  - api_id: API-HIS-0109
+    module: his
+    http_method: GET
+    path: /api/merchant/his/examination-results/pending-review
+    summary: 获取待审核结果：获取所有待审核的检查结果
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是
+      param_types_raw: "merchantId: Long"
+      defaults_raw: merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<List<HisExaminationResult>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:295`（类行 `40`；方法头行 `297`）"
+  - api_id: API-HIS-0110
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/examination-reports/{applicationId}/generate"
+    summary: 生成检查报告：根据检查结果生成标准化报告
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "applicationId: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: "generateDTO: HisExaminationReportGenerateDTO [是]"
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: applicationId=是；generateDTO=是
+      param_types_raw: "applicationId: Long<br>generateDTO: HisExaminationReportGenerateDTO"
+      defaults_raw: applicationId=无；generateDTO=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:312`（类行 `40`；方法头行 `314`）"
+  - api_id: API-HIS-0111
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/examination-reports/{id}"
+    summary: 获取检查报告：获取指定检查报告的详细信息
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<HisExaminationReport>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:334`（类行 `40`；方法头行 `336`）"
+  - api_id: API-HIS-0112
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/examination-reports/by-no/{reportNo}"
+    summary: 根据编号获取报告：根据报告编号获取检查报告详情
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "reportNo: String [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: reportNo=是
+      param_types_raw: "reportNo: String"
+      defaults_raw: reportNo=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<HisExaminationReport>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:348`（类行 `40`；方法头行 `350`）"
+  - api_id: API-HIS-0113
+    module: his
+    http_method: GET
+    path: "/api/merchant/his/examination-applications/{id}/report"
+    summary: 获取申请对应的报告：获取检查申请生成的报告
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<HisExaminationReport>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:365`（类行 `40`；方法头行 `367`）"
+  - api_id: API-HIS-0114
+    module: his
+    http_method: GET
+    path: /api/merchant/his/examination-reports/by-pet
+    summary: 获取患者报告列表：获取指定宠物的所有检查报告
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "petId: Long [是；未显式命名，使用源码参数名]<br>merchantId: Long [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: petId=是；merchantId=是
+      param_types_raw: "petId: Long<br>merchantId: Long"
+      defaults_raw: petId=无；merchantId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<List<HisExaminationReport>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:383`（类行 `40`；方法头行 `385`）"
+  - api_id: API-HIS-0115
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/examination-reports/{id}/print"
+    summary: 标记报告已打印：标记检查报告已打印
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:398`（类行 `40`；方法头行 `400`）"
+  - api_id: API-HIS-0116
+    module: his
+    http_method: POST
+    path: "/api/merchant/his/examination-reports/{id}/send"
+    summary: 标记报告已发送：标记检查报告已发送给客户
+    classification: 新增
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "id: Long [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: id=是
+      param_types_raw: "id: Long"
+      defaults_raw: id=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Map<String, Object>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:417`（类行 `40`；方法头行 `419`）"
+  - api_id: API-HIS-0117
+    module: his
+    http_method: GET
+    path: /api/merchant/his/statistics/applications
+    summary: 统计申请数量：按条件统计检查申请数量
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "merchantId: Long [是；未显式命名，使用源码参数名]<br>status: String [否；未显式命名，使用源码参数名]<br>startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: merchantId=是；status=否；startDate=否；endDate=否
+      param_types_raw: "merchantId: Long<br>status: String<br>startDate: String<br>endDate: String"
+      defaults_raw: merchantId=无；status=无；startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Integer>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P1
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:441`（类行 `40`；方法头行 `443`）"
+  - api_id: API-HIS-0118
+    module: his
+    http_method: GET
+    path: /api/merchant/his/statistics/critical-values
+    summary: 统计危急值数量：统计指定日期范围内的危急值数量
+    classification: 普通查询
+    authentication:
+      requires_login: "否（permitAll：/api/merchant/{id}/**）"
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: "startDate: String [否；未显式命名，使用源码参数名]<br>endDate: String [否；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: startDate=否；endDate=否
+      param_types_raw: "startDate: String<br>endDate: String"
+      defaults_raw: startDate=无；endDate=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<Integer>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,6,7,8,9,11,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/MerchantHisExaminationController.java:459`（类行 `40`；方法头行 `461`）"
+  - api_id: API-HIS-0119
+    module: his
+    http_method: POST
+    path: "/api/prescriptions/{prescriptionId}/upload"
+    summary: 待确认（无摘要）
+    classification: 文件上传下载
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "prescriptionId: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: "images: MultipartFile[] [是]（文件上传）<br>userId: Integer [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: "images: MultipartFile[] [是]"
+      other_params_raw: null
+      required_raw: prescriptionId=是；images=；userId=是
+      param_types_raw: "prescriptionId: Integer<br>images: MultipartFile[]<br>userId: Integer"
+      defaults_raw: prescriptionId=无；images=无；userId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029', 'SC-GEN-0030']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29,30"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PrescriptionController.java:22`（类行 `17`；方法头行 `23`）"
+  - api_id: API-HIS-0120
+    module: his
+    http_method: POST
+    path: "/api/prescriptions/{prescriptionId}/submit"
+    summary: 待确认（无摘要）
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "prescriptionId: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: prescriptionId=是
+      param_types_raw: "prescriptionId: Integer"
+      defaults_raw: prescriptionId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<String>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PrescriptionController.java:34`（类行 `17`；方法头行 `35`）"
+  - api_id: API-HIS-0121
+    module: his
+    http_method: POST
+    path: "/api/prescriptions/{prescriptionId}/audit"
+    summary: 待确认（无摘要）
+    classification: 新增
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "prescriptionId: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: "approved: boolean [是；未显式命名，使用源码参数名]<br>reason: String [否；未显式命名，使用源码参数名]<br>auditorId: Integer [是；未显式命名，使用源码参数名]"
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: prescriptionId=是；approved=是；reason=否；auditorId=是
+      param_types_raw: "prescriptionId: Integer<br>approved: boolean<br>reason: String<br>auditorId: Integer"
+      defaults_raw: prescriptionId=无；approved=无；reason=无；auditorId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<String>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PrescriptionController.java:45`（类行 `17`；方法头行 `46`）"
+  - api_id: API-HIS-0122
+    module: his
+    http_method: GET
+    path: "/api/prescriptions/{prescriptionId}/status"
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "prescriptionId: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: prescriptionId=是
+      param_types_raw: "prescriptionId: Integer"
+      defaults_raw: prescriptionId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0015', 'SC-GEN-0016', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,15,16,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PrescriptionController.java:59`（类行 `17`；方法头行 `60`）"
+  - api_id: API-HIS-0123
+    module: his
+    http_method: GET
+    path: "/api/prescriptions/user/{userId}"
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "userId: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: userId=是
+      param_types_raw: "userId: Integer"
+      defaults_raw: userId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<Prescription>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PrescriptionController.java:69`（类行 `17`；方法头行 `70`）"
+  - api_id: API-HIS-0124
+    module: his
+    http_method: GET
+    path: /api/prescriptions/pending
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: null
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: 无参数
+      param_types_raw: null
+      defaults_raw: null
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<List<Prescription>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PrescriptionController.java:76`（类行 `17`；方法头行 `77`）"
+  - api_id: API-HIS-0125
+    module: his
+    http_method: GET
+    path: "/api/prescriptions/{prescriptionId}/validate"
+    summary: 待确认（无摘要）
+    classification: 普通查询
+    authentication:
+      requires_login: 是（anyRequest().authenticated()）
+      permission_rule_raw: "否（未发现 @PreAuthorize/@RequirePermission/@Secured/@RolesAllowed；过滤器/切面运行时规则待确认）"
+      condition_raw: "无（类/方法级 @Profile/@ConditionalOnProperty）；运行配置开关影响待确认"
+    request:
+      headers_raw: null
+      path_params_raw: "prescriptionId: Integer [是；未显式命名，使用源码参数名]"
+      query_params_raw: null
+      body_raw: null
+      cookie_raw: null
+      upload_raw: null
+      other_params_raw: null
+      required_raw: prescriptionId=是
+      param_types_raw: "prescriptionId: Integer"
+      defaults_raw: prescriptionId=无
+      validation_raw: 无
+    response:
+      success_http_status: 待确认
+      failure_http_statuses: 待确认
+      raw_return_type: "`ResponseEntity<ApiResponse<Map<String, Object>>>`"
+      schema_status: 待确认（字段级结构未提取）
+    pagination_rule: 待确认
+    sorting_rule: 待确认
+    business_constraints: 待确认（见 04/08 文档）
+    scenario_ids: ['SC-GEN-0001', 'SC-GEN-0002', 'SC-GEN-0003', 'SC-GEN-0004', 'SC-GEN-0006', 'SC-GEN-0007', 'SC-GEN-0008', 'SC-GEN-0009', 'SC-GEN-0011', 'SC-GEN-0019', 'SC-GEN-0020', 'SC-GEN-0029']
+    scenario_numbers_raw: "1,2,3,4,6,7,8,9,11,19,20,29"
+    priority: P2
+    contract_status: partial
+    evidence_source: "`src/main/java/com/petshop/controller/api/PrescriptionController.java:82`（类行 `17`；方法头行 `83`）"
