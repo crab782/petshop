@@ -34,7 +34,6 @@
     "axios": "^1.15.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "dev": "^0.1.5",
     "echarts": "^6.0.0",
     "element-plus": "^2.13.7",
     "lucide-vue-next": "^1.0.0",

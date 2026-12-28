@@ -1,4 +1,86 @@
-version: '3.8'
+# 完整部署：MySQL + Redis + 后端 + 前端（Nginx）
+# 用法：docker compose up -d --build
+# 数据层（MySQL/Redis）定义在 docker-compose.data.yml，不对外暴露端口
+# 仅需本地开发用的数据库/Redis 时，请改用 docker-compose.infra.yml
+name: petshop
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mysql:
+    extends:
+      file: docker-compose.data.yml
+      service: mysql
+
+  redis:
+    extends:
+      file: docker-compose.data.yml
+      service: redis
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: petshop-app:${APP_VERSION:-latest}
+    container_name: petshop-app
+    restart: unless-stopped
+    environment:
+      # 默认 profile 已启用 Flyway，数据源通过下方变量覆盖为容器内 MySQL
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-cg}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-petshop-default-secret-key-for-jwt-token-generation-and-validation-must-be-at-least-256-bits}
+      TZ: Asia/Shanghai
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - app-uploads:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - petshop-network
+    healthcheck:
+      # 应用默认关闭了 actuator（management.server.port: -1），这里只检查 8080 端口是否已监听
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8080 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    logging: *default-logging
+
+  web:
+    build:
+      context: ./petshop-vue
+      dockerfile: Dockerfile
+      args:
+        # 留空表示前端用相对路径 /api 请求，经 Nginx 转发到后端
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    image: petshop-web:${APP_VERSION:-latest}
+    container_name: petshop-nginx
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - petshop-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging: *default-logging
 
 networks:
   petshop-network:
@@ -7,80 +89,4 @@ networks:
 volumes:
   mysql-data:
   redis-data:
-
-services:
-  mysql:
-    image: mysql:8.0
-    container_name: petshop-mysql
-    ports:
-      - "3307:3306"
-    environment:
-      MYSQL_ROOT_PASSWORD: 123456
-      MYSQL_DATABASE: cg
-    volumes:
-      - mysql-data:/var/lib/mysql
-      - ./petshop_423.sql:/docker-entrypoint-initdb.d/init.sql
-    networks:
-      - petshop-network
-    restart: always
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  redis:
-    image: redis:7.0-alpine
-    container_name: petshop-redis
-    ports:
-      - "6380:6379"
-    volumes:
-      - redis-data:/data
-    networks:
-      - petshop-network
-    restart: always
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: petshop-app
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cg?useSSL=false&serverTimezone=UTC&characterEncoding=utf8&allowPublicKeyRetrieval=true
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: 123456
-      SPRING_REDIS_HOST: redis
-      SPRING_REDIS_PORT: 6379
-      JWT_SECRET: petshop-default-secret-key-for-jwt-token-generation-and-validation-must-be-at-least-256-bits
-    networks:
-      - petshop-network
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    restart: always
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
-
-  nginx:
-    build:
-      context: ./petshop-vue
-      dockerfile: Dockerfile
-    container_name: petshop-nginx
-    ports:
-      - "80:80"
-    networks:
-      - petshop-network
-    depends_on:
-      - app
-    restart: always
+  app-uploads:

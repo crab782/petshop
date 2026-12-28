@@ -69,24 +69,76 @@ npm run test:e2e       # playwright e2e
 `petshop-react/`：`npm run dev` / `npm run build` / `npm run lint`。
 `petshop-uniapp/`：`npm run dev:h5` / `npm run build:h5` / `npm run test:run`（uni-app，Vue 3）。
 
-## Python 测试（tests/）
+## Python 测试（tests-api/）
+
+接口测试位于 `tests-api/`，默认访问运行中的后端 `http://localhost:8080`，依赖 MySQL 测试库 `cg_test`（见 `pytest.ini` 与 `.env.test`）。
+
+### 1. 准备环境
 
 ```bash
-pip install -r requirements.txt
-pytest tests/ -v
-pytest tests/ -v -m auth        # 按标记筛选（auth、order、appointment 等，见 pytest.ini）
-python run_tests.py --all       # 项目自带运行器（会检查/启动后端并初始化测试数据）
+pip install -r tests-api/requirements.txt
 ```
 
-- `tests/` 默认访问运行中的后端 `http://localhost:8080`，依赖 MySQL 测试库 `cg_test`（见 `pytest.ini` 与 `.env.test`）。
+### 2. 启动后端（必须先启动）
+
+```bash
+./mvnw spring-boot:run
+```
+
+等待日志出现 `Started PetManagementSystemApplication`，后端地址为 `http://localhost:8080`。
+
+### 3. 初始化测试数据（可选）
+
+```bash
+cd tests-api
+python scripts/setup_test_data.py
+```
+
+### 4. 运行单个模块测试
+
+```bash
+cd tests-api
+python scripts/run_module.py analytics
+python scripts/run_module.py bi
+python scripts/run_module.py <模块名>
+```
+
+报告输出到 `tests-api/reports/modules/<模块名>.{json,xml}`。
+
+### 5. 运行全部 32 个模块测试
+
+```bash
+cd tests-api
+python - <<'PY'
+import subprocess, sys, os
+mods=["analytics","audit","bi","category","compliance","content","core","crm","cs","currency-i18n-region-operations","erp","event","exception","finance","his","integration","market","marketing","merchant","monitor","oa","open-api","orderhub","platform","pms","prediction","promotion","risk","scheduled-tasks","security","shared","workflow"]
+for m in mods:
+    subprocess.run([sys.executable,"scripts/run_module.py",m], cwd=os.getcwd())
+PY
+```
+
+### 6. 直接用 pytest 运行
+
+```bash
+cd tests-api
+pytest tests/ -v
+pytest tests/<模块名> -v
+pytest tests/ -v -m auth        # 按标记筛选（见 pytest.ini）
+```
+
+### 7. 无接口模块
+
+`event`、`market`、`scheduled-tasks`、`shared` 无 HTTP 接口，测试为占位跳过，属于正常结果。
+
 - 运行前需保证后端与数据库可用；否则大量测试会失败或跳过。
+- 32 个模块的详细用例见 `docs/迁移测试/用例/*.md`。
 
 ## 数据库与迁移
 
 - Flyway 脚本位于 `src/main/resources/db/migration/`，按 `V<version>__<description>.sql` 命名；旧脚本归档在 `db/migration-legacy/`，不再执行。
 - 命名与初始化说明见 `docs/deployment/database-initialization.md`。
 - 注意：当前 Flyway 脚本以 MySQL 语法编写；`application.yml` 默认 PostgreSQL 数据源但在 `application-postgresql.yml` 中关闭了 Flyway，切换数据库时需确认脚本兼容性。
-- `docker-compose.yml` 启动 MySQL（宿主机 3307 映射容器 3306，库名 `cg`，导入 `petshop_423.sql`）、Redis、后端 app、nginx 前端。
+- `docker-compose.data.yml` 定义 MySQL（库名 `cg`，导入 `docker/mysql/init/petshop-dev-dump.sql`）和 Redis；`docker-compose.infra.yml` 复用数据层并把端口映射到宿主机 3307/6380；`docker-compose.yml` 复用数据层并加上后端 app、nginx 前端（MySQL/Redis 不对外暴露端口）。
 - 本地测试账号见 `测试账号.txt`（用户 / 商家 / 平台端各若干，默认密码 `123456`）。
 
 ## 代码约定

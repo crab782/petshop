@@ -13,7 +13,9 @@ RUN npm install
 # 复制源代码
 COPY . .
 
-# 构建应用
+# 构建应用；VITE_API_BASE_URL 留空时前端使用相对路径 /api（由 Nginx 转发到后端）
+ARG VITE_API_BASE_URL=
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 RUN npm run build
 
 # 运行阶段
