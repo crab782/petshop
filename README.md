@@ -13,14 +13,10 @@
 
 ### 环境要求
 
-<<<<<<< HEAD
 - JDK 17
 - Node.js 26
 - Docker 与 Docker Compose
 - Python 3.11+（运行接口测试时需要）
-=======
-只需要 Docker 和 Docker Compose。本机不需要安装 Java、Node.js、MySQL 或 Redis。
->>>>>>> origin
 
 Python 3.11+ 仅运行 `tests-api/` 接口测试时需要。
 
@@ -170,11 +166,107 @@ npx playwright test
 ## Java 单元测试
 
 ```bash
-<<<<<<< HEAD
 ./mvnw test                                    # 全部单元测试
 ./mvnw -Dtest=AnalyticsControllersTest test    # 指定测试类
-=======
+```
+
+## 后端：构建、运行与测试
+
+```bash
+# 编译
+./mvnw compile
+
+# 打包（跳过测试）
+./mvnw package -DskipTests
+
+# 本地运行（默认 8080 端口）
+./mvnw spring-boot:run
+
+# 单元测试（Surefire：*Test.java / *Tests.java，排除各类 IntegrationTest / ApiTest / PerformanceTest）
 ./mvnw test
-./mvnw -Dtest=AnalyticsControllersTest test
->>>>>>> origin
+
+# 集成测试（Failsafe：*IntegrationTest.java / *ApiTest.java）
+./mvnw verify
+```
+
+- 主类：`com.petshop.PetManagementSystemApplication`，包根 `com.petshop`。
+- 后端安全配置在 `src/main/java/com/petshop/config/SecurityConfig.java`，JWT 过滤器在 `com.petshop.security`。
+- 统一使用 MyBatis-Plus；Mapper 接口在 `com.petshop.mapper`，XML 在 `src/main/resources/mapper/`。新增 Mapper 包时需在 `@MapperScan` 中登记。
+- 配置入口：`src/main/resources/application.yml`（默认数据源为 PostgreSQL `localhost:5432/petshop`），另有 `application-mysql.yml`、`application-postgresql.yml`、`application-prod.yml`。敏感配置用环境变量（如 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME`、`SPRING_DATASOURCE_PASSWORD`、`JWT_SECRET`）。
+
+## 前端：petshop-vue
+
+```bash
+cd petshop-vue
+npm install
+npm run dev            # 本地开发（Vite，默认 5173）
+npm run build          # 生产构建
+npm run type-check     # vue-tsc 类型检查（内存限制 8G）
+npm run lint           # oxlint + eslint
+npm run test           # vitest 单元测试（单次运行用 npx vitest run）
+npm run test:coverage
+npm run test:e2e       # playwright e2e
+```
+
+- 三端页面在 `src/views/`（`admin`、`merchant`、`home` 等），API 封装在 `src/api/`，状态管理用 Pinia（`src/stores/`）。
+- 后端 CORS 白名单默认允许 `http://localhost:5173` 与 `http://localhost:3000`。
+
+`petshop-react/`：`npm run dev` / `npm run build` / `npm run lint`。
+`petshop-uniapp/`：`npm run dev:h5` / `npm run build:h5` / `npm run test:run`（uni-app，Vue 3）。
+
+## Python 测试（tests-api/）
+
+接口测试位于 `tests-api/`，默认访问运行中的后端 `http://localhost:8080`，依赖 MySQL 测试库 `cg_test`（见 `pytest.ini` 与 `.env.test`）。
+
+### 1. 准备环境
+
+```bash
+pip install -r tests-api/requirements.txt
+```
+
+### 2. 启动后端（必须先启动）
+
+```bash
+./mvnw spring-boot:run
+```
+
+等待日志出现 `Started PetManagementSystemApplication`，后端地址为 `http://localhost:8080`。
+
+### 3. 初始化测试数据（可选）
+
+```bash
+cd tests-api
+python scripts/setup_test_data.py
+```
+
+### 4. 运行单个模块测试
+
+```bash
+cd tests-api
+python scripts/run_module.py analytics
+python scripts/run_module.py bi
+python scripts/run_module.py <模块名>
+```
+
+报告输出到 `tests-api/reports/modules/<模块名>.{json,xml}`。
+
+### 5. 运行全部 32 个模块测试
+
+```bash
+cd tests-api
+python - <<'PY'
+import subprocess, sys, os
+mods=["analytics","audit","bi","category","compliance","content","core","crm","cs","currency-i18n-region-operations","erp","event","exception","finance","his","integration","market","marketing","merchant","monitor","oa","open-api","orderhub","platform","pms","prediction","promotion","risk","scheduled-tasks","security","shared","workflow"]
+for m in mods:
+    subprocess.run([sys.executable,"scripts/run_module.py",m], cwd=os.getcwd())
+PY
+```
+
+### 6. 直接用 pytest 运行
+
+```bash
+cd tests-api
+pytest tests/ -v
+pytest tests/<模块名> -v
+pytest tests/ -v -m auth        # 按标记筛选（见 pytest.ini）
 ```
