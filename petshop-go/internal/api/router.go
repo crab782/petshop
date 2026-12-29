@@ -39,6 +39,7 @@ func SetupRouter(
 	analyticsHandler *handler.AnalyticsHandler,
 	riskHandler *handler.RiskHandler,
 	openAPIHandler *handler.OpenAPIHandler,
+	currencyHandler *handler.CurrencyHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -2481,6 +2482,69 @@ func SetupRouter(
 		openapi.POST("/api/v1/webhooks/events/:id/retry", openAPIHandler.Handle)
 		openapi.POST("/api/v1/webhooks/retry-failed", openAPIHandler.Handle)
 		openapi.POST("/api/v1/webhooks/trigger", openAPIHandler.Handle)
+	}
+
+	// ---- Currency/I18n/Region/Operations module ----
+	currency := router.Group("/api")
+	currency.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		currency.POST("/api/v1/currency/rate", currencyHandler.Handle)
+		currency.POST("/api/v1/currency/convert", currencyHandler.Handle)
+		currency.GET("/api/v1/currency/list", currencyHandler.Handle)
+		currency.GET("/api/v1/currency/rate/:id/:id", currencyHandler.Handle)
+		currency.GET("/api/v1/currency/base", currencyHandler.Handle)
+		currency.GET("/api/v1/currency/history/:id/:id", currencyHandler.Handle)
+		currency.POST("/api/v1/currency/auto-update", currencyHandler.Handle)
+		currency.GET("/api/v1/currency/config/:id", currencyHandler.Handle)
+		currency.GET("/api/v1/currency/region/CN", currencyHandler.Handle)
+		currency.POST("/api/v1/i18n/language/switch", currencyHandler.Handle)
+		currency.GET("/api/v1/i18n/languages", currencyHandler.Handle)
+		currency.POST("/api/v1/i18n/translate", currencyHandler.Handle)
+		currency.GET("/api/v1/i18n/config/C1", currencyHandler.Handle)
+		currency.GET("/api/v1/i18n/language/default", currencyHandler.Handle)
+		currency.GET("/api/v1/i18n/language/check/C1", currencyHandler.Handle)
+		currency.GET("/api/v1/i18n/resources/C1", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/dashboard", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/revenue", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/appointments", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/revenue/export", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/appointments/export", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/reviews/recent", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/appointments/recent", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/orders/recent", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/products", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/services", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/reviews", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/products/export", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/monthly", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/yearly", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/products/ranking", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/services/ranking", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/customers", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/orders/trend", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/merchant-stats/revenue/trend", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/service-dispute/list", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/service-dispute/:id", currencyHandler.Handle)
+		currency.POST("/api/admin/operations/service-dispute/create", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/update", currencyHandler.Handle)
+		currency.DELETE("/api/admin/operations/service-dispute/:id", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/accept", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/handle", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/cancel", currencyHandler.Handle)
+		currency.POST("/api/admin/operations/service-dispute/process", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/service-dispute/:id/process", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/service-dispute/pending", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/service-dispute/statistics", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/assign", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/audit", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/mediate", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/arbitrate", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/merchant-response", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/confirm", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/:id/close", currencyHandler.Handle)
+		currency.PUT("/api/admin/operations/service-dispute/batch-assign", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/service-dispute/merchant/:id", currencyHandler.Handle)
+		currency.GET("/api/admin/operations/service-dispute/user/:id", currencyHandler.Handle)
 	}
 
 	return router
