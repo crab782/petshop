@@ -23,6 +23,7 @@ func SetupRouter(
 	marketingHandler *handler.MarketingHandler,
 	complianceHandler *handler.ComplianceHandler,
 	orderHubHandler *handler.OrderHubHandler,
+	predictionHandler *handler.PredictionHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -578,6 +579,20 @@ func SetupRouter(
 		escrow.POST("/orders/:id/confirm-completion", orderHubHandler.ConfirmCompletion)
 		escrow.POST("/orders/:id/confirm-delivery", orderHubHandler.ConfirmDelivery)
 		escrow.GET("/account/stats", orderHubHandler.AccountStats)
+	}
+
+	// ---- Prediction module ----
+	pred := router.Group("/api/v1/predictions")
+	pred.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		pred.POST("/inventory", predictionHandler.Inventory)
+		pred.POST("/medical-resource", predictionHandler.MedicalResource)
+		pred.POST("/supply-demand", predictionHandler.SupplyDemand)
+		pred.GET("/replenishment-suggestions/:merchantId", predictionHandler.ReplenishmentSuggestions)
+		pred.GET("/inventory-predictions/:merchantId", predictionHandler.InventoryPredictions)
+		pred.POST("/refresh/:merchantId", predictionHandler.Refresh)
+		pred.GET("/prediction/:id", predictionHandler.GetPrediction)
+		pred.PUT("/prediction/:id/accuracy", predictionHandler.UpdateAccuracy)
 	}
 
 	return router
