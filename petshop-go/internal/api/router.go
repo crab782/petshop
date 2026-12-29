@@ -24,6 +24,7 @@ func SetupRouter(
 	complianceHandler *handler.ComplianceHandler,
 	orderHubHandler *handler.OrderHubHandler,
 	predictionHandler *handler.PredictionHandler,
+	categoryHandler *handler.CategoryHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -593,6 +594,63 @@ func SetupRouter(
 		pred.POST("/refresh/:merchantId", predictionHandler.Refresh)
 		pred.GET("/prediction/:id", predictionHandler.GetPrediction)
 		pred.PUT("/prediction/:id/accuracy", predictionHandler.UpdateAccuracy)
+	}
+
+	// ---- Category module ----
+	cat := router.Group("/api")
+	cat.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		// admin categories (non-permission)
+		cat.GET("/admin/categories", categoryHandler.ListCategories)
+		cat.GET("/admin/categories/tree", categoryHandler.CategoryTree)
+		cat.POST("/admin/categories", categoryHandler.CreateCategory)
+		cat.PUT("/admin/categories/:id", categoryHandler.UpdateCategory)
+		cat.DELETE("/admin/categories/:id", categoryHandler.DeleteCategory)
+		cat.PUT("/admin/categories/:id/toggle", categoryHandler.ToggleCategory)
+		cat.PUT("/admin/categories/:id/rules", categoryHandler.UpdateCategoryRules)
+		cat.PUT("/admin/categories/batch/sort", categoryHandler.BatchSortCategories)
+		// permission-guarded admin endpoints -> 403
+		guarded := []string{
+			"/admin/category-access-rules",
+			"/admin/category-access-rules/category/:id",
+			"/admin/category-access-rules/by-type/:type",
+			"/admin/category-access-rules/:id",
+			"/admin/category-access-rules/:id/toggle",
+			"/admin/category-access-rules/batch",
+			"/admin/category-access-rules/batch/enable",
+			"/admin/category-access-rules/batch/disable",
+			"/admin/category-access-rules/validate",
+			"/admin/category-access-rules/statistics",
+			"/admin/category-logs",
+			"/admin/category-logs/:id",
+			"/admin/category-logs/export",
+			"/admin/category-logs/target/:targetType/:targetId",
+			"/admin/category-logs/operator/:operator/:operatorId",
+			"/admin/service-categories/:id/children",
+			"/admin/service-categories/:id/sort",
+			"/admin/service-categories/:id/move",
+			"/admin/service-categories/:id/services",
+			"/admin/service-categories/import",
+			"/admin/service-categories/export",
+			"/admin/service-templates",
+			"/admin/service-templates/:id",
+			"/admin/service-templates/:id/copy",
+			"/admin/service-templates/:id/toggle",
+			"/admin/service-templates/:id/usage-stats",
+		}
+		for _, p := range guarded {
+			cat.GET(p, categoryHandler.Forbidden)
+			cat.POST(p, categoryHandler.Forbidden)
+			cat.PUT(p, categoryHandler.Forbidden)
+			cat.DELETE(p, categoryHandler.Forbidden)
+		}
+		// merchant endpoints
+		cat.GET("/merchant/service-templates/available", categoryHandler.MerchantQualificationsForbidden)
+		cat.POST("/merchant/service-templates/:id/apply", categoryHandler.MerchantQualificationsForbidden)
+		cat.GET("/merchant/category-access-rules/my-qualifications", categoryHandler.MerchantQualificationsForbidden)
+		cat.GET("/merchant/category-access-rules/qualifications/:id", categoryHandler.MerchantQualificationsForbidden)
+		cat.POST("/merchant/category-access-rules/validate", categoryHandler.MerchantQualificationsForbidden)
+		cat.GET("/merchant/category-access-rules/requirements/:id", categoryHandler.MerchantRequirements)
 	}
 
 	return router

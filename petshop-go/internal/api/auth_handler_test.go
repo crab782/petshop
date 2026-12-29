@@ -51,8 +51,9 @@ func setup(t *testing.T) (*gin.Engine, *memrepo.Repo) {
 	complianceH := handler.NewComplianceHandler()
 	orderHubH := handler.NewOrderHubHandler()
 	predictionH := handler.NewPredictionHandler()
+	categoryH := handler.NewCategoryHandler()
 	cfg := &config.Config{Server: config.ServerConfig{Mode: "test"}}
-	return api.SetupRouter(h, monitorH, exceptionH, auditH, contentH, platformH, csH, marketingH, complianceH, orderHubH, predictionH, jwtMgr, repo, cfg), repo
+	return api.SetupRouter(h, monitorH, exceptionH, auditH, contentH, platformH, csH, marketingH, complianceH, orderHubH, predictionH, categoryH, jwtMgr, repo, cfg), repo
 }
 
 func doJSON(t *testing.T, router *gin.Engine, method, path, token string, body any) (int, envelope) {
