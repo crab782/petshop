@@ -22,9 +22,19 @@ type MySQLConfig struct {
 	Charset  string `yaml:"charset"`
 }
 
+type PostgresConfig struct {
+	Host     string `yaml:"host"`
+	Port     int    `yaml:"port"`
+	Username string `yaml:"username"`
+	Password string `yaml:"password"`
+	DBName   string `yaml:"dbname"`
+	SSLMode  string `yaml:"sslmode"`
+}
+
 type DatabaseConfig struct {
-	Dialect string      `yaml:"dialect"`
-	MySQL   MySQLConfig `yaml:"mysql"`
+	Dialect  string         `yaml:"dialect"`
+	MySQL    MySQLConfig    `yaml:"mysql"`
+	Postgres PostgresConfig `yaml:"postgres"`
 }
 
 type JWTConfig struct {
@@ -57,19 +67,40 @@ func Load(path string) (*Config, error) {
 			Dialect: "mysql",
 			MySQL: MySQLConfig{
 				Host: "localhost", Port: 3307, Username: "petshop",
-				Password: "petshop_dev_pw", DBName: "cg", Charset: "utf8mb4",
+				Password: "", DBName: "cg", Charset: "utf8mb4",
+			},
+			Postgres: PostgresConfig{
+				Host: "localhost", Port: 5432, Username: "petshop",
+				Password: "", DBName: "cg", SSLMode: "disable",
 			},
 		},
 		JWT: JWTConfig{
-			Secret:     "petshop-default-secret-key-for-jwt-token-generation-and-validation-must-be-at-least-256-bits",
+			Secret:     "",
 			Expiration: 86400,
 		},
 		Redis: RedisConfig{
-			Host: "localhost", Port: 6380, Password: "petshop_redis_dev_pw", DB: 0,
+			Host: "localhost", Port: 6380, Password: "", DB: 0,
 		},
 	}
 	if err := yaml.Unmarshal(data, cfg); err != nil {
 		return nil, fmt.Errorf("parse config: %w", err)
+	}
+	// Environment overrides for secrets and runtime mode.
+	if v := os.Getenv("PETSHOP_JWT_SECRET"); v != "" {
+		cfg.JWT.Secret = v
+	}
+	if v := os.Getenv("PETSHOP_DB_PASSWORD"); v != "" {
+		cfg.Database.MySQL.Password = v
+		cfg.Database.Postgres.Password = v
+	}
+	if v := os.Getenv("PETSHOP_REDIS_PASSWORD"); v != "" {
+		cfg.Redis.Password = v
+	}
+	if v := os.Getenv("PETSHOP_SERVER_MODE"); v != "" {
+		cfg.Server.Mode = v
+	}
+	if cfg.JWT.Secret == "" {
+		return nil, fmt.Errorf("jwt secret is required (set PETSHOP_JWT_SECRET or config jwt.secret)")
 	}
 	return cfg, nil
 }
