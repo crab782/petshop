@@ -59,8 +59,9 @@ func setup(t *testing.T) (*gin.Engine, *memrepo.Repo) {
 	pmsH := handler.NewPMSHandler()
 	crmH := handler.NewCRMHandler()
 	erpH := handler.NewERPHandler()
+	oaH := handler.NewOAHandler()
 	cfg := &config.Config{Server: config.ServerConfig{Mode: "test"}}
-	return api.SetupRouter(h, monitorH, exceptionH, auditH, contentH, platformH, csH, marketingH, complianceH, orderHubH, predictionH, categoryH, promotionH, workflowH, financeH, merchantH, pmsH, crmH, erpH, jwtMgr, repo, cfg), repo
+	return api.SetupRouter(h, monitorH, exceptionH, auditH, contentH, platformH, csH, marketingH, complianceH, orderHubH, predictionH, categoryH, promotionH, workflowH, financeH, merchantH, pmsH, crmH, erpH, oaH, jwtMgr, repo, cfg), repo
 }
 
 func doJSON(t *testing.T, router *gin.Engine, method, path, token string, body any) (int, envelope) {
