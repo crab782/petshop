@@ -67,3 +67,5 @@ tests/testdata/__pycache__/
 tests/tests/
 tests/test-reports/
 cloc-2.12.exe
+petshop-vue/node_modules/
+petshop-react/node_modules/
