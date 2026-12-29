@@ -7,11 +7,17 @@ database:
   dialect: mysql
   mysql:
     host: localhost
-    port: 3306
-    username: root
-    password: "123456"
+    port: 3307
+    username: petshop
+    password: "petshop_dev_pw"
     dbname: cg
     charset: utf8mb4
+
+redis:
+  host: localhost
+  port: 6380
+  password: "petshop_redis_dev_pw"
+  db: 0
 
 jwt:
   secret: petshop-default-secret-key-for-jwt-token-generation-and-validation-must-be-at-least-256-bits

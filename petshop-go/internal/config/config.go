@@ -56,8 +56,8 @@ func Load(path string) (*Config, error) {
 		Database: DatabaseConfig{
 			Dialect: "mysql",
 			MySQL: MySQLConfig{
-				Host: "localhost", Port: 3306, Username: "root",
-				Password: "123456", DBName: "cg", Charset: "utf8mb4",
+				Host: "localhost", Port: 3307, Username: "petshop",
+				Password: "petshop_dev_pw", DBName: "cg", Charset: "utf8mb4",
 			},
 		},
 		JWT: JWTConfig{
@@ -65,7 +65,7 @@ func Load(path string) (*Config, error) {
 			Expiration: 86400,
 		},
 		Redis: RedisConfig{
-			Host: "localhost", Port: 6379, Password: "", DB: 0,
+			Host: "localhost", Port: 6380, Password: "petshop_redis_dev_pw", DB: 0,
 		},
 	}
 	if err := yaml.Unmarshal(data, cfg); err != nil {
