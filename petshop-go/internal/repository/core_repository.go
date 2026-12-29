@@ -27,6 +27,7 @@ type CoreRepository interface {
 	ListOrders(ctx context.Context, userID, merchantID uint) ([]model.Order, error)
 	GetOrder(ctx context.Context, id uint) (*model.Order, error)
 	UpdateOrder(ctx context.Context, o *model.Order) error
+	DeleteOrder(ctx context.Context, id uint) error
 	// Appointment
 	CreateAppointment(ctx context.Context, a *model.Appointment) error
 	ListAppointments(ctx context.Context, userID, merchantID uint) ([]model.Appointment, error)
@@ -121,6 +122,9 @@ func (r *gormCoreRepository) GetOrder(ctx context.Context, id uint) (*model.Orde
 }
 func (r *gormCoreRepository) UpdateOrder(ctx context.Context, o *model.Order) error {
 	return r.db.WithContext(ctx).Save(o).Error
+}
+func (r *gormCoreRepository) DeleteOrder(ctx context.Context, id uint) error {
+	return r.db.WithContext(ctx).Delete(&model.Order{}, id).Error
 }
 
 func (r *gormCoreRepository) CreateAppointment(ctx context.Context, a *model.Appointment) error {

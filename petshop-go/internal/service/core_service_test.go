@@ -40,7 +40,7 @@ func (f *fakeCoreRepo) GetPet(ctx context.Context, id uint) (*model.Pet, error) 
 	return nil, nil
 }
 func (f *fakeCoreRepo) UpdatePet(ctx context.Context, p *model.Pet) error { return nil }
-func (f *fakeCoreRepo) DeletePet(ctx context.Context, id uint) error     { return nil }
+func (f *fakeCoreRepo) DeletePet(ctx context.Context, id uint) error      { return nil }
 
 func (f *fakeCoreRepo) CreateProduct(ctx context.Context, p *model.Product) error { return nil }
 func (f *fakeCoreRepo) ListProducts(ctx context.Context, merchantID uint) ([]model.Product, error) {
@@ -50,7 +50,7 @@ func (f *fakeCoreRepo) GetProduct(ctx context.Context, id uint) (*model.Product,
 	return nil, nil
 }
 func (f *fakeCoreRepo) UpdateProduct(ctx context.Context, p *model.Product) error { return nil }
-func (f *fakeCoreRepo) DeleteProduct(ctx context.Context, id uint) error         { return nil }
+func (f *fakeCoreRepo) DeleteProduct(ctx context.Context, id uint) error          { return nil }
 
 func (f *fakeCoreRepo) CreateOrder(ctx context.Context, o *model.Order) error { return nil }
 func (f *fakeCoreRepo) ListOrders(ctx context.Context, userID, merchantID uint) ([]model.Order, error) {
@@ -58,6 +58,7 @@ func (f *fakeCoreRepo) ListOrders(ctx context.Context, userID, merchantID uint) 
 }
 func (f *fakeCoreRepo) GetOrder(ctx context.Context, id uint) (*model.Order, error) { return nil, nil }
 func (f *fakeCoreRepo) UpdateOrder(ctx context.Context, o *model.Order) error       { return nil }
+func (f *fakeCoreRepo) DeleteOrder(ctx context.Context, id uint) error              { return nil }
 
 func (f *fakeCoreRepo) CreateAppointment(ctx context.Context, a *model.Appointment) error { return nil }
 func (f *fakeCoreRepo) ListAppointments(ctx context.Context, userID, merchantID uint) ([]model.Appointment, error) {
