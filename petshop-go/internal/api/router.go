@@ -28,6 +28,7 @@ func SetupRouter(
 	promotionHandler *handler.PromotionHandler,
 	workflowHandler *handler.WorkflowHandler,
 	financeHandler *handler.FinanceHandler,
+	merchantHandler *handler.MerchantHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -863,6 +864,48 @@ func SetupRouter(
 		finance.PUT("/api/admin/finance/claims/1/approve", financeHandler.Generic)
 		finance.PUT("/api/admin/finance/claims/1/reject", financeHandler.Generic)
 		finance.GET("/api/admin/finance/high-risk-users", financeHandler.Generic)
+	}
+
+	// ---- Merchant module ----
+	merchant := router.Group("/api")
+	merchant.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		merchant.POST("/api/merchant/application", merchantHandler.Generic)
+		merchant.GET("/api/merchant/application/1", merchantHandler.Generic)
+		merchant.GET("/api/merchant/application/no/1", merchantHandler.Generic)
+		merchant.PUT("/api/merchant/application/1", merchantHandler.Generic)
+		merchant.DELETE("/api/merchant/application/1", merchantHandler.Generic)
+		merchant.GET("/api/merchant/application/list", merchantHandler.Generic)
+		merchant.GET("/api/merchant/application/my", merchantHandler.Generic)
+		merchant.POST("/api/merchant/application/1/review", merchantHandler.Generic)
+		merchant.POST("/api/merchant/application/batch-review", merchantHandler.Generic)
+		merchant.GET("/api/merchant/application/statistics", merchantHandler.Generic)
+		merchant.GET("/api/merchant/credit/1", merchantHandler.Generic)
+		merchant.GET("/api/merchant/credit/score", merchantHandler.Generic)
+		merchant.PUT("/api/merchant/credit/1/adjust", merchantHandler.Generic)
+		merchant.GET("/api/merchant/credit/list", merchantHandler.Generic)
+		merchant.GET("/api/merchant/credit/statistics", merchantHandler.Generic)
+		merchant.GET("/api/merchant/credit/1/logs", merchantHandler.Generic)
+		merchant.POST("/api/merchant/kyc/idcard-ocr", merchantHandler.Generic)
+		merchant.POST("/api/merchant/kyc/face-recognition", merchantHandler.Generic)
+		merchant.POST("/api/merchant/kyc", merchantHandler.Generic)
+		merchant.GET("/api/merchant/kyc/1", merchantHandler.Generic)
+		merchant.GET("/api/merchant/kyc/merchant/1", merchantHandler.Generic)
+		merchant.PUT("/api/merchant/kyc/1/review", merchantHandler.Generic)
+		merchant.GET("/api/merchant/kyc/list", merchantHandler.Generic)
+		merchant.POST("/api/merchant/qualification/upload", merchantHandler.Generic)
+		merchant.POST("/api/merchant/qualification/ocr", merchantHandler.Generic)
+		merchant.POST("/api/merchant/qualification", merchantHandler.Generic)
+		merchant.GET("/api/merchant/qualification/1", merchantHandler.Generic)
+		merchant.PUT("/api/merchant/qualification/1/review", merchantHandler.Generic)
+		merchant.GET("/api/merchant/qualification/list", merchantHandler.Generic)
+		merchant.GET("/api/merchant/qualification/expiring", merchantHandler.Generic)
+		merchant.GET("/api/merchant/tier/1", merchantHandler.Generic)
+		merchant.GET("/api/merchant/tier/benefits", merchantHandler.Generic)
+		merchant.PUT("/api/merchant/tier/1/adjust", merchantHandler.Generic)
+		merchant.GET("/api/merchant/tier/list", merchantHandler.Generic)
+		merchant.GET("/api/merchant/tier/statistics", merchantHandler.Generic)
+		merchant.GET("/api/merchant/tier/1/logs", merchantHandler.Generic)
 	}
 
 	return router
