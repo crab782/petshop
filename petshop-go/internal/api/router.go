@@ -34,6 +34,7 @@ func SetupRouter(
 	erpHandler *handler.ERPHandler,
 	oaHandler *handler.OAHandler,
 	hisHandler *handler.HISHandler,
+	integrationHandler *handler.IntegrationHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -1916,6 +1917,48 @@ func SetupRouter(
 		his.GET("/api/prescriptions/user/:id", hisHandler.Handle)
 		his.GET("/api/prescriptions/pending", hisHandler.Handle)
 		his.GET("/api/prescriptions/:id/validate", hisHandler.Handle)
+	}
+
+	// ---- Integration module ----
+	integration := router.Group("/api")
+	integration.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		integration.GET("/api/map/geocoding", integrationHandler.Handle)
+		integration.GET("/api/map/reverse-geocoding", integrationHandler.Handle)
+		integration.POST("/api/map/route", integrationHandler.Handle)
+		integration.GET("/api/map/places", integrationHandler.Handle)
+		integration.GET("/api/map/navigation-url", integrationHandler.Handle)
+		integration.GET("/api/map/provider-status", integrationHandler.Handle)
+		integration.DELETE("/api/map/cache", integrationHandler.Handle)
+		integration.POST("/api/v1/integration/logistics/order", integrationHandler.Handle)
+		integration.GET("/api/v1/integration/logistics/tracking/O1", integrationHandler.Handle)
+		integration.POST("/api/v1/integration/saas/sync/:id", integrationHandler.Handle)
+		integration.POST("/api/v1/integration/device/data", integrationHandler.Handle)
+		integration.GET("/api/v1/integration/device/:id/status", integrationHandler.Handle)
+		integration.POST("/api/integration/tool/execute", integrationHandler.Handle)
+		integration.GET("/api/integration/tool/available", integrationHandler.Handle)
+		integration.GET("/api/integration/tool/status/:id", integrationHandler.Handle)
+		integration.POST("/api/integration/tool/batch", integrationHandler.Handle)
+		integration.GET("/api/integration/tool/config/:id", integrationHandler.Handle)
+		integration.GET("/api/logistics/providers", integrationHandler.Handle)
+		integration.POST("/api/logistics/:id/order", integrationHandler.Handle)
+		integration.GET("/api/logistics/:id/order/:id", integrationHandler.Handle)
+		integration.POST("/api/logistics/:id/tracking/subscribe", integrationHandler.Handle)
+		integration.POST("/api/logistics/:id/label", integrationHandler.Handle)
+		integration.DELETE("/api/logistics/:id/order/:id", integrationHandler.Handle)
+		integration.GET("/api/logistics/:id/tracking/:id", integrationHandler.Handle)
+		integration.GET("/api/logistics/health", integrationHandler.Handle)
+		integration.POST("/api/logistics/callback/:id", integrationHandler.Handle)
+		integration.POST("/api/payment/callback/wechat", integrationHandler.Handle)
+		integration.POST("/api/payment/callback/alipay", integrationHandler.Handle)
+		integration.POST("/api/payment/callback/unionpay", integrationHandler.Handle)
+		integration.POST("/api/payment/callback/applepay", integrationHandler.Handle)
+		integration.POST("/api/payment/callback/googlepay", integrationHandler.Handle)
+		integration.POST("/api/payment/create", integrationHandler.Handle)
+		integration.GET("/api/payment/query", integrationHandler.Handle)
+		integration.POST("/api/payment/refund", integrationHandler.Handle)
+		integration.POST("/api/payment/close", integrationHandler.Handle)
+		integration.GET("/api/payment/methods", integrationHandler.Handle)
 	}
 
 	return router
