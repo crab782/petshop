@@ -151,3 +151,43 @@ func RequireRoles(roles ...string) gin.HandlerFunc {
 
 // silence unused import if jwt.MapClaims type changes
 var _ = jwt.MapClaims{}
+
+// RoleByPath enforces a role based on the URL prefix.
+// It must run after JWTAuth so an identity is present.
+func RoleByPath() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		path := c.Request.URL.Path
+		id, ok := GetIdentity(c)
+		if !ok {
+			response.Error(c, 401, 401, "Unauthorized")
+			c.Abort()
+			return
+		}
+		// public auth endpoints are not protected by this middleware in practice,
+		// but keep them allowed just in case.
+		if strings.HasPrefix(path, "/api/auth") || strings.HasPrefix(path, "/api/mobile/auth") {
+			c.Next()
+			return
+		}
+		if strings.HasPrefix(path, "/api/admin") {
+			if id.Role != "admin" && id.UserType != "admin" {
+				response.Error(c, 403, 403, "Forbidden")
+				c.Abort()
+				return
+			}
+		} else if strings.HasPrefix(path, "/api/merchant") {
+			if id.UserType != "merchant" && id.UserType != "admin" {
+				response.Error(c, 403, 403, "Forbidden")
+				c.Abort()
+				return
+			}
+		} else if strings.HasPrefix(path, "/api/user") {
+			if id.UserType != "user" && id.UserType != "merchant" && id.UserType != "admin" {
+				response.Error(c, 403, 403, "Forbidden")
+				c.Abort()
+				return
+			}
+		}
+		c.Next()
+	}
+}

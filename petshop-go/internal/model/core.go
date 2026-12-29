@@ -1,0 +1,65 @@
+package model
+
+import "time"
+
+type Pet struct {
+	ID        uint      `gorm:"primaryKey" json:"id"`
+	UserID    uint      `json:"userId"`
+	Name      string    `json:"name"`
+	Type      string    `json:"type"`
+	Breed     string    `json:"breed"`
+	Gender    string    `json:"gender"`
+	Age       int       `json:"age"`
+	Weight    float64   `json:"weight"`
+	Remark    string    `json:"remark"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+func (Pet) TableName() string { return "pets" }
+
+type Product struct {
+	ID          uint      `gorm:"primaryKey" json:"id"`
+	MerchantID  uint      `json:"merchantId"`
+	Name        string    `json:"name"`
+	Category    string    `json:"category"`
+	Price       float64   `json:"price"`
+	Stock       int       `json:"stock"`
+	Status      string    `json:"status"`
+	Description string    `json:"description"`
+	CreatedAt   time.Time `json:"createdAt"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+}
+
+func (Product) TableName() string { return "products" }
+
+type Order struct {
+	ID         uint      `gorm:"primaryKey" json:"id"`
+	OrderNo    string    `json:"orderNo"`
+	UserID     uint      `json:"userId"`
+	MerchantID uint      `json:"merchantId"`
+	ProductID  uint      `json:"productId"`
+	Quantity   int       `json:"quantity"`
+	TotalPrice float64   `json:"totalPrice"`
+	Status     string    `json:"status"`
+	Remark     string    `json:"remark"`
+	CreatedAt  time.Time `json:"createdAt"`
+	UpdatedAt  time.Time `json:"updatedAt"`
+}
+
+func (Order) TableName() string { return "orders" }
+
+type Appointment struct {
+	ID          uint      `gorm:"primaryKey" json:"id"`
+	UserID      uint      `json:"userId"`
+	MerchantID  uint      `json:"merchantId"`
+	PetID       uint      `json:"petId"`
+	ServiceType string    `json:"serviceType"`
+	AppointmentTime string `json:"appointmentTime"`
+	Status      string    `json:"status"`
+	Remark      string    `json:"remark"`
+	CreatedAt   time.Time `json:"createdAt"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+}
+
+func (Appointment) TableName() string { return "appointments" }

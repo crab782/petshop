@@ -16,14 +16,13 @@ import (
 	"petshop-go/internal/api"
 	"petshop-go/internal/api/handler"
 	"petshop-go/internal/config"
+	dbpkg "petshop-go/internal/db"
 	"petshop-go/internal/event"
 	"petshop-go/internal/repository"
 	"petshop-go/internal/scheduler"
 	"petshop-go/internal/security"
 	"petshop-go/internal/service"
 
-	"gorm.io/driver/mysql"
-	"gorm.io/gorm"
 )
 
 func main() {
@@ -39,17 +38,24 @@ func main() {
 		os.Exit(1)
 	}
 
-	db, err := gorm.Open(mysql.Open(cfg.DSN()), &gorm.Config{})
+	db, err := dbpkg.Open(cfg)
 	if err != nil {
 		logger.Error("failed to connect database", "error", err)
 		os.Exit(1)
+	}
+	if dir := os.Getenv("MIGRATION_DIR"); dir != "" {
+		if err := dbpkg.RunSQLDir(db, dir); err != nil {
+			logger.Error("migration failed", "error", err)
+			os.Exit(1)
+		}
 	}
 
 	jwtManager := security.NewManager(cfg.JWT.Secret, time.Duration(cfg.JWT.Expiration)*time.Second)
 	authRepo := repository.NewAuthRepository(db)
 	authService := service.NewAuthService(authRepo, jwtManager, logger)
 	authHandler := handler.NewAuthHandler(authService)
-	monitorService := service.NewMonitoringService()
+	monitorRepo := repository.NewMonitorRepository(db)
+	monitorService := service.NewMonitoringService(monitorRepo)
 	monitorHandler := handler.NewMonitorHandler(monitorService)
 	exceptionService := service.NewExceptionService()
 	exceptionHandler := handler.NewExceptionHandler(exceptionService)
@@ -80,7 +86,9 @@ func main() {
 	riskHandler := handler.NewRiskHandler()
 	openAPIHandler := handler.NewOpenAPIHandler()
 	currencyHandler := handler.NewCurrencyHandler()
-	coreHandler := handler.NewCoreHandler()
+	coreRepo := repository.NewCoreRepository(db)
+	coreSvc := service.NewCoreService(coreRepo)
+	coreHandler := handler.NewCoreHandler(coreSvc)
 	uploadHandler := handler.NewUploadHandler()
 	wsHandler := handler.NewWSHandler()
 	router := api.SetupRouter(authHandler, monitorHandler, exceptionHandler, auditHandler, contentHandler, platformHandler, csHandler, marketingHandler, complianceHandler, orderHubHandler, predictionHandler, categoryHandler, promotionHandler, workflowHandler, financeHandler, merchantHandler, pmsHandler, crmHandler, erpHandler, oaHandler, hisHandler, integrationHandler, biHandler, analyticsHandler, riskHandler, openAPIHandler, currencyHandler, coreHandler, uploadHandler, wsHandler, jwtManager, authRepo, cfg)

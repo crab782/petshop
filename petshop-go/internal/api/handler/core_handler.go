@@ -1,6 +1,12 @@
 package handler
 
 import (
+	"net/http"
+	"strconv"
+	"strings"
+
+	"petshop-go/internal/model"
+	"petshop-go/internal/service"
 	"petshop-go/pkg/response"
 
 	"github.com/gin-gonic/gin"
@@ -9,10 +15,14 @@ import (
 type CoreHandler struct {
 	hasRequiredGet  map[string]bool
 	hasRequiredBody map[string]bool
+	coreService     *service.CoreService
 }
 
-func NewCoreHandler() *CoreHandler {
+func NewCoreHandler(coreSvc ...*service.CoreService) *CoreHandler {
 	h := &CoreHandler{hasRequiredGet: map[string]bool{}, hasRequiredBody: map[string]bool{}}
+	if len(coreSvc) > 0 {
+		h.coreService = coreSvc[0]
+	}
 	h.hasRequiredBody["/admin/merchants/:id/delete"] = true
 	h.hasRequiredBody["/admin/merchants/:id/status"] = true
 	h.hasRequiredBody["/admin/users/:id/delete"] = true
@@ -226,6 +236,23 @@ func (h *CoreHandler) Handle(c *gin.Context) {
 	path := c.FullPath()
 	method := c.Request.Method
 
+	if h.coreService != nil && strings.Contains(path, "pets") {
+		h.handlePet(c, path, method)
+		return
+	}
+	if h.coreService != nil && strings.Contains(path, "products") && !strings.Contains(path, "product-specs") && !strings.Contains(path, "product-orders") {
+		h.handleProduct(c, path, method)
+		return
+	}
+	if h.coreService != nil && strings.Contains(path, "orders") && !strings.Contains(path, "product-orders") {
+		h.handleOrder(c, path, method)
+		return
+	}
+	if h.coreService != nil && strings.Contains(path, "appointments") {
+		h.handleAppointment(c, path, method)
+		return
+	}
+
 	if method == "GET" && h.hasRequiredGet[path] {
 		if c.Request.URL.RawQuery == "" {
 			c.JSON(500, gin.H{"code": 500, "message": "Required request parameter", "data": nil, "success": false})
@@ -241,4 +268,157 @@ func (h *CoreHandler) Handle(c *gin.Context) {
 	}
 
 	response.Success(c, "success", map[string]any{})
+}
+
+
+func (h *CoreHandler) parseID(path string) uint {
+	parts := strings.Split(path, "/")
+	for i := len(parts) - 1; i >= 0; i-- {
+		if id, err := strconv.ParseUint(parts[i], 10, 64); err == nil {
+			return uint(id)
+		}
+	}
+	return 0
+}
+
+func (h *CoreHandler) handlePet(c *gin.Context, path, method string) {
+	switch method {
+	case http.MethodGet:
+		userID := uint(0)
+		if v := c.Query("userId"); v != "" {
+			if id, _ := strconv.ParseUint(v, 10, 64); id > 0 { userID = uint(id) }
+		}
+		list, err := h.coreService.ListPets(c.Request.Context(), userID)
+		if err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", list)
+	case http.MethodPost:
+		var pet model.Pet
+		if err := c.ShouldBindJSON(&pet); err != nil { response.Error(c, 400, 400, err.Error()); return }
+		if err := h.coreService.CreatePet(c.Request.Context(), &pet); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", pet)
+	case http.MethodPut:
+		id := h.parseID(path)
+		var pet model.Pet
+		if err := c.ShouldBindJSON(&pet); err != nil { response.Error(c, 400, 400, err.Error()); return }
+		pet.ID = id
+		if err := h.coreService.UpdatePet(c.Request.Context(), &pet); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", pet)
+	case http.MethodDelete:
+		id := h.parseID(path)
+		if err := h.coreService.DeletePet(c.Request.Context(), id); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", nil)
+	default:
+		response.Success(c, "success", map[string]any{})
+	}
+}
+
+func (h *CoreHandler) handleProduct(c *gin.Context, path, method string) {
+	switch method {
+	case http.MethodGet:
+		merchantID := uint(0)
+		if v := c.Query("merchantId"); v != "" {
+			if id, _ := strconv.ParseUint(v, 10, 64); id > 0 { merchantID = uint(id) }
+		}
+		if id := h.parseID(path); id > 0 && !strings.HasSuffix(path, "s") {
+			p, err := h.coreService.GetProduct(c.Request.Context(), id)
+			if err != nil { response.Error(c, 500, 500, err.Error()); return }
+			response.Success(c, "success", p)
+			return
+		}
+		list, err := h.coreService.ListProducts(c.Request.Context(), merchantID)
+		if err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", list)
+	case http.MethodPost:
+		var p model.Product
+		if err := c.ShouldBindJSON(&p); err != nil { response.Error(c, 400, 400, err.Error()); return }
+		if err := h.coreService.CreateProduct(c.Request.Context(), &p); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", p)
+	case http.MethodPut:
+		id := h.parseID(path)
+		var p model.Product
+		if err := c.ShouldBindJSON(&p); err != nil { response.Error(c, 400, 400, err.Error()); return }
+		p.ID = id
+		if err := h.coreService.UpdateProduct(c.Request.Context(), &p); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", p)
+	case http.MethodDelete:
+		id := h.parseID(path)
+		if err := h.coreService.DeleteProduct(c.Request.Context(), id); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", nil)
+	default:
+		response.Success(c, "success", map[string]any{})
+	}
+}
+
+func (h *CoreHandler) handleOrder(c *gin.Context, path, method string) {
+	switch method {
+	case http.MethodGet:
+		if id := h.parseID(path); id > 0 {
+			o, err := h.coreService.GetOrder(c.Request.Context(), id)
+			if err != nil { response.Error(c, 500, 500, err.Error()); return }
+			response.Success(c, "success", o)
+			return
+		}
+		userID := uint(0)
+		merchantID := uint(0)
+		if v := c.Query("userId"); v != "" {
+			if id, _ := strconv.ParseUint(v, 10, 64); id > 0 { userID = uint(id) }
+		}
+		if v := c.Query("merchantId"); v != "" {
+			if id, _ := strconv.ParseUint(v, 10, 64); id > 0 { merchantID = uint(id) }
+		}
+		list, err := h.coreService.ListOrders(c.Request.Context(), userID, merchantID)
+		if err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", list)
+	case http.MethodPost:
+		var o model.Order
+		if err := c.ShouldBindJSON(&o); err != nil { response.Error(c, 400, 400, err.Error()); return }
+		if err := h.coreService.CreateOrder(c.Request.Context(), &o); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", o)
+	case http.MethodPut:
+		id := h.parseID(path)
+		var o model.Order
+		if err := c.ShouldBindJSON(&o); err != nil { response.Error(c, 400, 400, err.Error()); return }
+		o.ID = id
+		if err := h.coreService.UpdateOrder(c.Request.Context(), &o); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", o)
+	default:
+		response.Success(c, "success", map[string]any{})
+	}
+}
+
+func (h *CoreHandler) handleAppointment(c *gin.Context, path, method string) {
+	switch method {
+	case http.MethodGet:
+		if id := h.parseID(path); id > 0 {
+			a, err := h.coreService.GetAppointment(c.Request.Context(), id)
+			if err != nil { response.Error(c, 500, 500, err.Error()); return }
+			response.Success(c, "success", a)
+			return
+		}
+		userID := uint(0)
+		merchantID := uint(0)
+		if v := c.Query("userId"); v != "" {
+			if id, _ := strconv.ParseUint(v, 10, 64); id > 0 { userID = uint(id) }
+		}
+		if v := c.Query("merchantId"); v != "" {
+			if id, _ := strconv.ParseUint(v, 10, 64); id > 0 { merchantID = uint(id) }
+		}
+		list, err := h.coreService.ListAppointments(c.Request.Context(), userID, merchantID)
+		if err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", list)
+	case http.MethodPost:
+		var a model.Appointment
+		if err := c.ShouldBindJSON(&a); err != nil { response.Error(c, 400, 400, err.Error()); return }
+		if err := h.coreService.CreateAppointment(c.Request.Context(), &a); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", a)
+	case http.MethodPut:
+		id := h.parseID(path)
+		var a model.Appointment
+		if err := c.ShouldBindJSON(&a); err != nil { response.Error(c, 400, 400, err.Error()); return }
+		a.ID = id
+		if err := h.coreService.UpdateAppointment(c.Request.Context(), &a); err != nil { response.Error(c, 500, 500, err.Error()); return }
+		response.Success(c, "success", a)
+	default:
+		response.Success(c, "success", map[string]any{})
+	}
 }
