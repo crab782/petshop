@@ -69,6 +69,15 @@ func (f *fakeCoreRepo) GetAppointment(ctx context.Context, id uint) (*model.Appo
 }
 func (f *fakeCoreRepo) UpdateAppointment(ctx context.Context, a *model.Appointment) error { return nil }
 
+func (f *fakeCoreRepo) CreateAddress(ctx context.Context, a *model.Address) error { return nil }
+func (f *fakeCoreRepo) ListAddressesByUser(ctx context.Context, userID uint) ([]model.Address, error) {
+	return nil, nil
+}
+func (f *fakeCoreRepo) GetAddress(ctx context.Context, id uint) (*model.Address, error) { return nil, nil }
+func (f *fakeCoreRepo) UpdateAddress(ctx context.Context, a *model.Address) error { return nil }
+func (f *fakeCoreRepo) DeleteAddress(ctx context.Context, id uint) error { return nil }
+func (f *fakeCoreRepo) ClearDefaultAddressByUser(ctx context.Context, userID uint) error { return nil }
+
 func TestCoreServiceCreateAndListPet(t *testing.T) {
 	repo := &fakeCoreRepo{}
 	svc := NewCoreService(repo, nil)
