@@ -33,6 +33,13 @@ type CoreRepository interface {
 	ListAppointments(ctx context.Context, userID, merchantID uint) ([]model.Appointment, error)
 	GetAppointment(ctx context.Context, id uint) (*model.Appointment, error)
 	UpdateAppointment(ctx context.Context, a *model.Appointment) error
+	// Address
+	CreateAddress(ctx context.Context, a *model.Address) error
+	ListAddressesByUser(ctx context.Context, userID uint) ([]model.Address, error)
+	GetAddress(ctx context.Context, id uint) (*model.Address, error)
+	UpdateAddress(ctx context.Context, a *model.Address) error
+	DeleteAddress(ctx context.Context, id uint) error
+	ClearDefaultAddressByUser(ctx context.Context, userID uint) error
 }
 
 type gormCoreRepository struct{ db *gorm.DB }
@@ -152,4 +159,35 @@ func (r *gormCoreRepository) GetAppointment(ctx context.Context, id uint) (*mode
 }
 func (r *gormCoreRepository) UpdateAppointment(ctx context.Context, a *model.Appointment) error {
 	return r.db.WithContext(ctx).Save(a).Error
+}
+
+
+func (r *gormCoreRepository) CreateAddress(ctx context.Context, a *model.Address) error {
+	return r.db.WithContext(ctx).Create(a).Error
+}
+func (r *gormCoreRepository) ListAddressesByUser(ctx context.Context, userID uint) ([]model.Address, error) {
+	var out []model.Address
+	q := r.db.WithContext(ctx)
+	if userID > 0 {
+		q = q.Where("user_id = ?", userID)
+	}
+	err := q.Order("id desc").Find(&out).Error
+	return out, err
+}
+func (r *gormCoreRepository) GetAddress(ctx context.Context, id uint) (*model.Address, error) {
+	var out model.Address
+	err := r.db.WithContext(ctx).First(&out, id).Error
+	if err == gorm.ErrRecordNotFound {
+		return nil, nil
+	}
+	return &out, err
+}
+func (r *gormCoreRepository) UpdateAddress(ctx context.Context, a *model.Address) error {
+	return r.db.WithContext(ctx).Save(a).Error
+}
+func (r *gormCoreRepository) DeleteAddress(ctx context.Context, id uint) error {
+	return r.db.WithContext(ctx).Delete(&model.Address{}, id).Error
+}
+func (r *gormCoreRepository) ClearDefaultAddressByUser(ctx context.Context, userID uint) error {
+	return r.db.WithContext(ctx).Model(&model.Address{}).Where("user_id = ?", userID).Update("is_default", false).Error
 }

@@ -119,6 +119,13 @@ func (r *coreTestRepo) ListAppointments(_ context.Context, _, _ uint) ([]model.A
 	return nil, nil
 }
 
+func (r *coreTestRepo) CreateAddress(_ context.Context, _ *model.Address) error { return nil }
+func (r *coreTestRepo) ListAddressesByUser(_ context.Context, _ uint) ([]model.Address, error) { return nil, nil }
+func (r *coreTestRepo) GetAddress(_ context.Context, _ uint) (*model.Address, error) { return nil, nil }
+func (r *coreTestRepo) UpdateAddress(_ context.Context, _ *model.Address) error { return nil }
+func (r *coreTestRepo) DeleteAddress(_ context.Context, _ uint) error { return nil }
+func (r *coreTestRepo) ClearDefaultAddressByUser(_ context.Context, _ uint) error { return nil }
+
 type testEnvelope struct {
 	Code    int             `json:"code"`
 	Message string          `json:"message"`

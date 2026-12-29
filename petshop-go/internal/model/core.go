@@ -63,3 +63,19 @@ type Appointment struct {
 }
 
 func (Appointment) TableName() string { return "appointments" }
+
+type Address struct {
+	ID            uint      `gorm:"primaryKey" json:"id"`
+	UserID        uint      `json:"userId" gorm:"column:user_id"`
+	ContactName   string    `json:"contactName" gorm:"column:contact_name"`
+	Phone         string    `json:"phone"`
+	Province      string    `json:"province"`
+	City          string    `json:"city"`
+	District      string    `json:"district"`
+	DetailAddress string    `json:"detailAddress" gorm:"column:detail_address"`
+	IsDefault     bool      `json:"isDefault" gorm:"column:is_default"`
+	CreatedAt     time.Time `json:"createdAt" gorm:"column:created_at"`
+	UpdatedAt     time.Time `json:"updatedAt" gorm:"column:updated_at"`
+}
+
+func (Address) TableName() string { return "address" }
