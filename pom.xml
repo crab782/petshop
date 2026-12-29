@@ -94,6 +94,14 @@
             <artifactId>spring-retry</artifactId>
         </dependency>
 
+        <!-- Spring Boot DevTools：仅开发环境热重启，生产打包自动排除 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
