@@ -1,5 +1,6 @@
 package com.petshop.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -14,6 +15,7 @@ public class PromotionRuleRequest {
     /**
      * 规则名称
      */
+    @NotBlank(message = "规则名称不能为空")
     private String ruleName;
     
     /**

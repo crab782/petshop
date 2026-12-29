@@ -36,9 +36,14 @@ def _assert_success(resp, path):
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
 def test_platform_data_overview(admin_client):
+    """数据概览返回真实统计 DTO，字段为数据库聚合值。"""
     r = admin_client.get("/api/admin/data/overview")
-    # overview endpoint returns empty body with 200 in current environment
     assert r.status_code == 200
+    b = _json(r)
+    assert isinstance(b, dict)
+    for key in ("totalUsers", "totalMerchants", "totalOrders", "totalReviews"):
+        assert key in b, key
+        assert isinstance(b[key], (int, float)) and b[key] >= 0, key
 
 
 @pytest.mark.module(MODULE)
@@ -64,99 +69,29 @@ def test_platform_config_validation(admin_client):
 
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
-def test_platform_admin_only_endpoints_return_403(admin_client):
-    """50 个带 @RequirePermission 的运营/平台端点对管理员返回 403 用户类型不正确（已知缺陷）。"""
-    blocked = [
-        ("GET", "/api/admin/operation/users"),
-        ("PUT", "/api/admin/operation/users/1"),
-        ("DELETE", "/api/admin/operation/users/1"),
-        ("GET", "/api/admin/operation/roles"),
-        ("POST", "/api/admin/operation/roles"),
-        ("PUT", "/api/admin/operation/roles/1"),
-        ("DELETE", "/api/admin/operation/roles/1"),
-        ("PUT", "/api/admin/operation/roles/1/permissions"),
-        ("GET", "/api/admin/operation/permissions"),
-        ("GET", "/api/admin/operation/attendance"),
-        ("GET", "/api/admin/operation/attendance/stats"),
-        ("GET", "/api/admin/operation/salary"),
-        ("PUT", "/api/admin/operation/salary/1/pay"),
-        ("GET", "/api/admin/operation/salary/stats"),
-        ("GET", "/api/admin/operation/performance"),
-        ("PUT", "/api/admin/operation/performance/1/approve"),
-        ("GET", "/api/admin/operation/performance/kpi"),
-        ("PUT", "/api/admin/operation/performance/kpi"),
-        ("GET", "/api/admin/operation/performance/stats"),
-        ("GET", "/api/admin/operation/users/1"),
-        ("GET", "/api/admin/platform/info"),
-        ("PUT", "/api/admin/platform/info"),
-        ("GET", "/api/admin/platform/announcements"),
-        ("POST", "/api/admin/platform/announcements"),
-        ("PUT", "/api/admin/platform/announcements/1"),
-        ("DELETE", "/api/admin/platform/announcements/1"),
-        ("PUT", "/api/admin/platform/announcements/1/pin"),
-        ("PUT", "/api/admin/platform/announcements/1/publish"),
-        ("GET", "/api/admin/platform/rules"),
-        ("PUT", "/api/admin/platform/rules/user"),
-        ("PUT", "/api/admin/platform/rules/user/publish"),
-        ("GET", "/api/admin/platform/settings"),
-        ("GET", "/api/admin/platform/settings/1"),
-        ("POST", "/api/admin/platform/settings"),
-        ("PUT", "/api/admin/platform/settings"),
-        ("DELETE", "/api/admin/platform/settings/1"),
-        ("GET", "/api/admin/platform/pricing-rules"),
-        ("POST", "/api/admin/platform/pricing-rules"),
-        ("PUT", "/api/admin/platform/pricing-rules/1"),
-        ("DELETE", "/api/admin/platform/pricing-rules/1"),
-        ("PUT", "/api/admin/platform/pricing-rules/batch/status"),
-        ("GET", "/api/admin/platform/promotion-rules"),
-        ("POST", "/api/admin/platform/promotion-rules"),
-        ("PUT", "/api/admin/platform/promotion-rules/1"),
-        ("DELETE", "/api/admin/platform/promotion-rules/1"),
-        ("GET", "/api/admin/platform/appointment-rules"),
-        ("PUT", "/api/admin/platform/appointment-rules"),
-        ("GET", "/api/admin/platform/transaction-rules"),
-        ("PUT", "/api/admin/platform/transaction-rules"),
-    ]
-    payloads = {
-        "/api/admin/operation/users/1": {"realName": "运营2"},
-        "/api/admin/operation/roles": {"roleName": "r1", "roleCode": "R1", "description": "d"},
-        "/api/admin/operation/roles/1": {"roleName": "r2"},
-        "/api/admin/operation/roles/1/permissions": {"permissionIds": [1, 2]},
-        "/api/admin/operation/attendance/clock": {"type": "in"},
-        "/api/admin/operation/performance/1/approve": {"comment": "ok"},
-        "/api/admin/operation/performance/kpi": {"userId": 1, "kpis": [{"kpiName": "k", "weight": 100}]},
-        "/api/admin/platform/info": {"platformName": "PetShop"},
-        "/api/admin/platform/announcements": {"title": "公告", "content": "内容"},
-        "/api/admin/platform/announcements/1": {"title": "公告2", "content": "内容2"},
-        "/api/admin/platform/rules/user": {"content": "规则内容"},
-        "/api/admin/platform/settings": {"settingKey": "k", "settingValue": "v"},
-        "/api/admin/platform/pricing-rules": {"ruleName": "r", "ruleType": "t"},
-        "/api/admin/platform/pricing-rules/1": {"ruleName": "r2"},
-        "/api/admin/platform/pricing-rules/batch/status": {"ids": [1, 2], "status": 1},
-        "/api/admin/platform/promotion-rules": {"ruleName": "r", "ruleType": "t"},
-        "/api/admin/platform/promotion-rules/1": {"ruleName": "r2"},
-        "/api/admin/platform/appointment-rules": {},
-        "/api/admin/platform/transaction-rules": {},
-    }
-    params_map = {
-        "/api/admin/operation/attendance/stats": {"startDate": "2026-01-01", "endDate": "2026-12-31"},
-        "/api/admin/operation/salary/stats": {"month": "2026-12"},
-        "/api/admin/operation/performance/stats": {"month": "2026-12"},
-    }
-    for method, path in blocked:
-        body = payloads.get(path)
-        if method == "GET":
-            r = admin_client.get(path, params=params_map.get(path))
-        elif method == "DELETE":
-            r = admin_client.delete(path)
-        elif method == "POST":
-            r = admin_client.post(path, json=body) if body is not None else admin_client.post(path)
-        else:
-            r = admin_client.put(path, json=body) if body is not None else admin_client.put(path)
-        b = _json(r)
-        assert r.status_code == 403, f"{method} {path}"
-        assert b.get("code") == 403, f"{method} {path}"
-        assert b.get("message") == "用户类型不正确", f"{method} {path}"
+def test_platform_admin_only_endpoints_accessible(admin_client):
+    """带 @RequirePermission 的运营/平台查询端点对管理员 JWT 返回 200 成功信封。"""
+    for path in (
+        "/api/admin/operation/users",
+        "/api/admin/operation/roles",
+        "/api/admin/operation/permissions",
+        "/api/admin/operation/attendance",
+        "/api/admin/operation/salary",
+        "/api/admin/operation/performance",
+        "/api/admin/operation/performance/kpi",
+        "/api/admin/platform/info",
+        "/api/admin/platform/announcements",
+        "/api/admin/platform/rules",
+        "/api/admin/platform/settings",
+        "/api/admin/platform/pricing-rules",
+        "/api/admin/platform/promotion-rules",
+        "/api/admin/platform/appointment-rules",
+        "/api/admin/platform/transaction-rules",
+    ):
+        r = admin_client.get(path)
+        assert r.status_code == 200, path
+        b = _assert_success(r, path)
+        assert b.get("data") is not None, path
 
 
 @pytest.mark.module(MODULE)
@@ -187,82 +122,111 @@ def test_data_export_endpoints_success(admin_client):
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
 def test_config_center_endpoints_success(admin_client):
-    """/api/v1/configs 9 个端点：CRUD 桩返回成功信封；按 key/详情/删除因 stub 返回 404。"""
-    payload = {"configKey": "k1", "configValue": "v", "module": "order", "configName": "n"}
+    """/api/v1/configs 9 个端点：真实 CRUD、历史记录、按模块查询与分页查询。"""
+    import time
+    key = f"platform_cfg_{int(time.time() * 1000)}"
+    payload = {
+        "configKey": key, "configValue": "v1", "configType": "STRING",
+        "module": "platform_test", "description": "platform test config",
+    }
     b = _assert_success(admin_client.post("/api/v1/configs", json=payload), "create")
     assert b.get("message") == "创建配置项成功"
-    assert b.get("data") is None
+    created = b.get("data")
+    assert isinstance(created, dict) and created.get("id")
+    cid = created["id"]
+    assert created.get("configKey") == key
+    assert created.get("configValue") == "v1"
 
-    b = _assert_success(admin_client.put("/api/v1/configs/1", json=payload), "update")
+    payload.update({"configValue": "v2"})
+    b = _assert_success(admin_client.put(f"/api/v1/configs/{cid}", json=payload), "update")
     assert b.get("message") == "更新配置项成功"
+    assert b["data"].get("configValue") == "v2"
 
-    r = admin_client.get("/api/v1/configs/k1")
+    r = admin_client.get(f"/api/v1/configs/{key}")
+    assert r.status_code == 200
     b = _json(r)
+    assert b.get("code") == 200
+    assert b["data"].get("configKey") == key
+    assert b["data"].get("configValue") == "v2"
+
+    b = _assert_success(admin_client.get(f"/api/v1/configs/{key}/value"), "value")
+    assert b.get("data") == "v2"
+
+    b = _assert_success(admin_client.get(f"/api/v1/configs/{cid}/history"), "history")
+    history = b.get("data")
+    assert isinstance(history, list) and len(history) >= 2
+    assert {h.get("changeType") for h in history} >= {"CREATE", "UPDATE"}
+
+    b = _assert_success(admin_client.get("/api/v1/configs/module/platform_test"), "by module")
+    assert any(c.get("configKey") == key for c in (b.get("data") or []))
+
+    b = _assert_success(admin_client.post("/api/v1/configs/query", json={"module": "platform_test"}), "query")
+    records = (b.get("data") or {}).get("records") or []
+    assert any(c.get("configKey") == key for c in records)
+
+    b = _assert_success(admin_client.get(f"/api/v1/configs/detail/{cid}"), "detail")
+    assert b["data"].get("id") == cid
+
+    b = _assert_success(admin_client.delete(f"/api/v1/configs/{cid}"), "delete")
+    assert b.get("data") is True
+
+    r = admin_client.get(f"/api/v1/configs/{key}")
     assert r.status_code == 404
-    assert b.get("message") == "配置项不存在"
-
-    b = _assert_success(admin_client.get("/api/v1/configs/k1/value"), "value")
-    assert b.get("message") == ""
-    assert b.get("data") is None
-
-    b = _assert_success(admin_client.get("/api/v1/configs/1/history"), "history")
-    assert b.get("data") == []
-
-    r = admin_client.delete("/api/v1/configs/1")
-    b = _json(r)
-    assert r.status_code == 404
-    assert b.get("message") == "配置项不存在"
-
-    b = _assert_success(admin_client.get("/api/v1/configs/module/order"), "by module")
-    assert b.get("message") == "配置项不存在"
-    assert b.get("data") == []
-
-    b = _assert_success(admin_client.post("/api/v1/configs/query", json={}), "query")
-    assert b["data"].get("records") == []
-
-    r = admin_client.get("/api/v1/configs/detail/1")
-    b = _json(r)
-    assert r.status_code == 404
-    assert b.get("message") == "error"
+    assert _json(r).get("message") == "配置项不存在"
 
 
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
 def test_data_statistics_endpoints_success(admin_client):
-    """/api/admin/data 16 个端点：统计/导出/检查返回 200；预警与规则接口返回当前桩数据。"""
-    for path in (
+    """/api/admin/data 统计/导出/预警/规则/检查端点返回真实业务结果。"""
+    stats_paths = (
         "/api/admin/data/overview",
         "/api/admin/data/revenue",
         "/api/admin/data/orders",
         "/api/admin/data/users",
         "/api/admin/data/shops",
         "/api/admin/data/products",
-    ):
+    )
+    for path in stats_paths:
         r = admin_client.get(path, params={"startDate": "2026-01-01", "endDate": "2026-12-31"}) if path != "/api/admin/data/overview" else admin_client.get(path)
         assert r.status_code == 200, path
-        assert r.text == "", path
+        b = _json(r)
+        assert isinstance(b, dict) and b, path
 
     r = admin_client.post("/api/admin/data/export", json={
-        "dataType": "orders", "startDate": "2026-01-01", "endDate": "2026-12-31",
+        "exportType": "orders", "startDate": "2026-01-01", "endDate": "2026-12-31", "format": "excel",
     })
     assert r.status_code == 200
-    assert r.text == ""
+    exported = _json(r)
+    assert exported.get("status") == "SUCCESS"
+    assert exported.get("fileName", "").endswith(".xlsx")
+    assert exported.get("fileSize", 0) > 0
+    assert exported.get("fileUrl", "").endswith(exported["fileName"])
 
     r = admin_client.get("/api/admin/data/warnings")
     assert r.status_code == 200
-    assert _json(r) == []
+    assert isinstance(_json(r), list)
 
-    r = admin_client.put("/api/admin/data/warnings/1/handle", params={"handler": "admin", "remark": "ok"})
+    r = admin_client.put("/api/admin/data/warnings/999999/handle", params={"handler": "1", "remark": "ok"})
     assert r.status_code == 200
     assert _json(r) is False
 
     r = admin_client.get("/api/admin/data/warnings/rules")
     assert r.status_code == 200
-    assert _json(r) == []
+    rules = _json(r)
+    assert isinstance(rules, list) and len(rules) >= 5
+    assert {"revenue", "order", "user", "shop", "product"} <= {x.get("ruleType") for x in rules}
 
-    r = admin_client.put("/api/admin/data/warnings/rules", json={"ruleType": "revenue", "threshold": 100})
+    r = admin_client.put("/api/admin/data/warnings/rules", json={
+        "ruleType": "revenue", "threshold": "120", "operator": "gt", "level": "critical",
+    })
     assert r.status_code == 200
-    assert _json(r) is False
+    assert _json(r) is True
+    rules = _json(admin_client.get("/api/admin/data/warnings/rules"))
+    revenue = next(x for x in rules if x.get("ruleType") == "revenue")
+    assert revenue.get("threshold") == "120"
+    assert revenue.get("operator") == "gt"
+    assert revenue.get("level") == "critical"
 
     for path in (
         "/api/admin/data/check/revenue",
@@ -273,7 +237,6 @@ def test_data_statistics_endpoints_success(admin_client):
     ):
         r = admin_client.post(path)
         assert r.status_code == 200, path
-        assert r.text == "", path
 
 
 @pytest.mark.module(MODULE)

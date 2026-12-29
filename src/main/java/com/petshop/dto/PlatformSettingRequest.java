@@ -1,5 +1,6 @@
 package com.petshop.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
@@ -11,11 +12,13 @@ public class PlatformSettingRequest {
     /**
      * 设置键
      */
+    @NotBlank(message = "设置键不能为空")
     private String settingKey;
     
     /**
      * 设置值
      */
+    @NotBlank(message = "设置值不能为空")
     private String settingValue;
     
     /**

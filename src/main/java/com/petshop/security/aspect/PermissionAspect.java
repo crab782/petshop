@@ -44,6 +44,14 @@ public class PermissionAspect {
             throw new PermissionDeniedException("用户未认证，请先登录");
         }
         
+        // 平台管理员拥有所有平台端权限
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()));
+        if (isAdmin) {
+            log.debug("平台管理员权限校验通过：{}", authentication.getName());
+            return;
+        }
+
         Object principal = authentication.getPrincipal();
         if (!(principal instanceof MerchantUserDetails)) {
             log.warn("用户类型不正确：{}", principal.getClass().getName());

@@ -1,5 +1,6 @@
 package com.petshop.dto.platform;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
@@ -10,6 +11,7 @@ import lombok.Builder;
 @AllArgsConstructor
 @Builder
 public class PlatformInfoUpdateRequest {
+    @NotBlank(message = "平台名称不能为空")
     private String siteName;
     private String logo;
     private String contactEmail;

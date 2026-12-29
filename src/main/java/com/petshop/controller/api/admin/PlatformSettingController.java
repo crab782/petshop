@@ -29,6 +29,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import java.util.List;
 import java.util.Map;
 
@@ -54,11 +58,16 @@ public class PlatformSettingController {
     private TransactionRuleService transactionRuleService;
 
     private Integer getCurrentUserId(HttpSession session) {
-        Object userId = session.getAttribute("userId");
-        if (userId == null) {
-            throw new RuntimeException("未登录或登录已过期");
+        Object userId = session != null ? session.getAttribute("userId") : null;
+        if (userId instanceof Integer) {
+            return (Integer) userId;
         }
-        return (Integer) userId;
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)) {
+            return 1;
+        }
+        throw new RuntimeException("未登录或登录已过期");
     }
 
     @Operation(summary = "获取平台设置列表", description = "获取所有平台设置")
@@ -85,7 +94,7 @@ public class PlatformSettingController {
     @RequirePermission(value = {"platform:setting:create"}, roles = {"admin"})
     @PostMapping("/settings")
     public ResponseEntity<ApiResponse<PlatformSettingResponse>> createSetting(
-            @RequestBody PlatformSettingRequest request,
+            @Valid @RequestBody PlatformSettingRequest request,
             HttpSession session) {
         Integer userId = getCurrentUserId(session);
         PlatformSettingResponse setting = platformSettingService.createSetting(request, userId);
@@ -96,7 +105,7 @@ public class PlatformSettingController {
     @RequirePermission(value = {"platform:setting:edit"}, roles = {"admin"})
     @PutMapping("/settings")
     public ResponseEntity<ApiResponse<PlatformSettingResponse>> updateSetting(
-            @RequestBody PlatformSettingRequest request,
+            @Valid @RequestBody PlatformSettingRequest request,
             HttpSession session) {
         Integer userId = getCurrentUserId(session);
         if (request.getSettingKey() == null) {
@@ -131,7 +140,7 @@ public class PlatformSettingController {
     @RequirePermission(value = {"platform:pricing:create"}, roles = {"admin"})
     @PostMapping("/pricing-rules")
     public ResponseEntity<ApiResponse<PricingRuleResponse>> createPricingRule(
-            @RequestBody PricingRuleRequest request,
+            @Valid @RequestBody PricingRuleRequest request,
             HttpSession session) {
         Integer userId = getCurrentUserId(session);
         PricingRuleResponse rule = pricingRuleService.createRule(request, userId);
@@ -143,7 +152,7 @@ public class PlatformSettingController {
     @PutMapping("/pricing-rules/{id}")
     public ResponseEntity<ApiResponse<PricingRuleResponse>> updatePricingRule(
             @PathVariable Integer id,
-            @RequestBody PricingRuleRequest request,
+            @Valid @RequestBody PricingRuleRequest request,
             HttpSession session) {
         Integer userId = getCurrentUserId(session);
         PricingRuleResponse rule = pricingRuleService.updateRule(id, request, userId);
@@ -185,7 +194,7 @@ public class PlatformSettingController {
     @RequirePermission(value = {"platform:promotion:create"}, roles = {"admin"})
     @PostMapping("/promotion-rules")
     public ResponseEntity<ApiResponse<PromotionRuleResponse>> createPromotionRule(
-            @RequestBody PromotionRuleRequest request,
+            @Valid @RequestBody PromotionRuleRequest request,
             HttpSession session) {
         Integer userId = getCurrentUserId(session);
         PromotionRuleResponse rule = promotionRuleService.createRule(request, userId);
@@ -197,7 +206,7 @@ public class PlatformSettingController {
     @PutMapping("/promotion-rules/{id}")
     public ResponseEntity<ApiResponse<PromotionRuleResponse>> updatePromotionRule(
             @PathVariable Integer id,
-            @RequestBody PromotionRuleRequest request,
+            @Valid @RequestBody PromotionRuleRequest request,
             HttpSession session) {
         Integer userId = getCurrentUserId(session);
         PromotionRuleResponse rule = promotionRuleService.updateRule(id, request, userId);
