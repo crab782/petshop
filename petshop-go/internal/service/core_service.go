@@ -116,3 +116,52 @@ func (s *CoreService) UpdateAppointment(ctx context.Context, a *model.Appointmen
 	}
 	return db.WithTransaction(ctx, s.db, func(tx *gorm.DB) error { return s.repo.WithTx(tx).UpdateAppointment(ctx, a) })
 }
+
+// Address
+func (s *CoreService) ListAddresses(ctx context.Context, userID uint) ([]model.Address, error) {
+	return s.repo.ListAddressesByUser(ctx, userID)
+}
+func (s *CoreService) CreateAddress(ctx context.Context, a *model.Address) error {
+	if s.db == nil {
+		return s.repo.CreateAddress(ctx, a)
+	}
+	return db.WithTransaction(ctx, s.db, func(tx *gorm.DB) error { return s.repo.WithTx(tx).CreateAddress(ctx, a) })
+}
+func (s *CoreService) GetAddress(ctx context.Context, id uint) (*model.Address, error) {
+	return s.repo.GetAddress(ctx, id)
+}
+func (s *CoreService) UpdateAddress(ctx context.Context, a *model.Address) error {
+	if s.db == nil {
+		return s.repo.UpdateAddress(ctx, a)
+	}
+	return db.WithTransaction(ctx, s.db, func(tx *gorm.DB) error { return s.repo.WithTx(tx).UpdateAddress(ctx, a) })
+}
+func (s *CoreService) DeleteAddress(ctx context.Context, id uint) error {
+	if s.db == nil {
+		return s.repo.DeleteAddress(ctx, id)
+	}
+	return db.WithTransaction(ctx, s.db, func(tx *gorm.DB) error { return s.repo.WithTx(tx).DeleteAddress(ctx, id) })
+}
+func (s *CoreService) ClearDefaultAddresses(ctx context.Context, userID uint) error {
+	if s.db == nil {
+		return s.repo.ClearDefaultAddressByUser(ctx, userID)
+	}
+	return db.WithTransaction(ctx, s.db, func(tx *gorm.DB) error { return s.repo.WithTx(tx).ClearDefaultAddressByUser(ctx, userID) })
+}
+func (s *CoreService) SetDefaultAddress(ctx context.Context, userID, addressID uint) (*model.Address, error) {
+	addr, err := s.repo.GetAddress(ctx, addressID)
+	if err != nil {
+		return nil, err
+	}
+	if addr == nil || addr.UserID != userID {
+		return nil, nil
+	}
+	if err := s.ClearDefaultAddresses(ctx, userID); err != nil {
+		return nil, err
+	}
+	addr.IsDefault = true
+	if err := s.UpdateAddress(ctx, addr); err != nil {
+		return nil, err
+	}
+	return addr, nil
+}

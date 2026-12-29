@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"petshop-go/internal/api/middleware"
 	"petshop-go/internal/model"
 	"petshop-go/internal/service"
 	"petshop-go/pkg/response"
@@ -701,4 +702,179 @@ func (h *CoreHandler) handleAppointment(c *gin.Context, path, method string) {
 	default:
 		response.Success(c, "success", map[string]any{})
 	}
+}
+
+// ---- Address handlers (real implementation) ----
+
+func (h *CoreHandler) ListAddresses(c *gin.Context) {
+	id, ok := middleware.GetIdentity(c)
+	if !ok || id.UserType != "user" {
+		response.Error(c, 401, 401, "Unauthorized")
+		return
+	}
+	if h.coreService == nil {
+		h.Handle(c)
+		return
+	}
+	list, err := h.coreService.ListAddresses(c.Request.Context(), id.UserID)
+	if err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	response.Success(c, "success", list)
+}
+
+func (h *CoreHandler) CreateAddress(c *gin.Context) {
+	id, ok := middleware.GetIdentity(c)
+	if !ok || id.UserType != "user" {
+		response.Error(c, 401, 401, "Unauthorized")
+		return
+	}
+	if h.coreService == nil {
+		h.Handle(c)
+		return
+	}
+	var a model.Address
+	if err := c.ShouldBindJSON(&a); err != nil {
+		response.Error(c, 400, 400, err.Error())
+		return
+	}
+	a.UserID = id.UserID
+	existing, _ := h.coreService.ListAddresses(c.Request.Context(), id.UserID)
+	if len(existing) == 0 {
+		a.IsDefault = true
+	}
+	if err := h.coreService.CreateAddress(c.Request.Context(), &a); err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	response.Success(c, "success", a)
+}
+
+func (h *CoreHandler) UpdateAddress(c *gin.Context) {
+	id, ok := middleware.GetIdentity(c)
+	if !ok || id.UserType != "user" {
+		response.Error(c, 401, 401, "Unauthorized")
+		return
+	}
+	if h.coreService == nil {
+		h.Handle(c)
+		return
+	}
+	addrID := h.parseID(c)
+	if addrID == 0 {
+		response.Error(c, 400, 400, "invalid id")
+		return
+	}
+	existing, err := h.coreService.GetAddress(c.Request.Context(), addrID)
+	if err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	if existing == nil || existing.UserID != id.UserID {
+		response.Error(c, 404, 404, "地址不存在")
+		return
+	}
+	var a model.Address
+	if err := c.ShouldBindJSON(&a); err != nil {
+		response.Error(c, 400, 400, err.Error())
+		return
+	}
+	a.ID = addrID
+	a.UserID = id.UserID
+	a.IsDefault = existing.IsDefault
+	a.CreatedAt = existing.CreatedAt
+	if err := h.coreService.UpdateAddress(c.Request.Context(), &a); err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	response.Success(c, "地址更新成功", a)
+}
+
+func (h *CoreHandler) DeleteAddress(c *gin.Context) {
+	id, ok := middleware.GetIdentity(c)
+	if !ok || id.UserType != "user" {
+		response.Error(c, 401, 401, "Unauthorized")
+		return
+	}
+	if h.coreService == nil {
+		h.Handle(c)
+		return
+	}
+	addrID := h.parseID(c)
+	if addrID == 0 {
+		response.Error(c, 400, 400, "invalid id")
+		return
+	}
+	existing, err := h.coreService.GetAddress(c.Request.Context(), addrID)
+	if err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	if existing == nil || existing.UserID != id.UserID {
+		response.Error(c, 404, 404, "地址不存在")
+		return
+	}
+	if err := h.coreService.DeleteAddress(c.Request.Context(), addrID); err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	response.Success(c, "地址删除成功", nil)
+}
+
+func (h *CoreHandler) SetDefaultAddress(c *gin.Context) {
+	id, ok := middleware.GetIdentity(c)
+	if !ok || id.UserType != "user" {
+		response.Error(c, 401, 401, "Unauthorized")
+		return
+	}
+	if h.coreService == nil {
+		h.Handle(c)
+		return
+	}
+	addrID := h.parseID(c)
+	if addrID == 0 {
+		response.Error(c, 400, 400, "invalid id")
+		return
+	}
+	addr, err := h.coreService.SetDefaultAddress(c.Request.Context(), id.UserID, addrID)
+	if err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	if addr == nil {
+		response.Error(c, 404, 404, "地址不存在")
+		return
+	}
+	response.Success(c, "设置默认地址成功", addr)
+}
+
+
+func (h *CoreHandler) MobileSetDefaultAddress(c *gin.Context) {
+	id, ok := middleware.GetIdentity(c)
+	if !ok || id.UserType != "user" {
+		response.Error(c, 401, 401, "Unauthorized")
+		return
+	}
+	if h.coreService == nil {
+		h.Handle(c)
+		return
+	}
+	var req struct {
+		AddressID uint `json:"addressId"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil || req.AddressID == 0 {
+		response.Error(c, 400, 400, "invalid addressId")
+		return
+	}
+	addr, err := h.coreService.SetDefaultAddress(c.Request.Context(), id.UserID, req.AddressID)
+	if err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	if addr == nil {
+		response.Error(c, 404, 404, "地址不存在")
+		return
+	}
+	response.Success(c, "设置默认地址成功", addr)
 }
