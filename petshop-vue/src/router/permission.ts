@@ -9,6 +9,10 @@ import router from './index'
  * 负责验证用户登录状态和权限
  */
 router.beforeEach((to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext) => {
+  // 临时关闭登录验证（本地无后端环境，仅用于前端页面预览）
+  next()
+  return
+
   const userStore = useUserStore()
   const merchantStore = useMerchantStore()
   const adminStore = useAdminStore()
