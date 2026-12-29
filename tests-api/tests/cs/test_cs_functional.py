@@ -53,7 +53,7 @@ def test_chatbot_validation_chat_and_intent(user_client):
     empty_chat = user_client.post("/api/v1/chatbot/chat", json={})
     assert empty_chat.status_code == 400
     empty_body = _envelope(empty_chat, 400)
-    assert empty_body["message"] == "Validation failed"
+    assert empty_body["message"] == "参数验证失败"
 
     chat = user_client.post("/api/v1/chatbot/chat", json={"question": "怎么退款"})
     assert chat.status_code == 200
@@ -127,7 +127,7 @@ def test_tickets_queries_validation_and_stub_mutations(user_client):
 
     empty_create = user_client.post("/api/v1/tickets", json={})
     assert empty_create.status_code == 400
-    assert _envelope(empty_create, 400)["message"] == "Validation failed"
+    assert _envelope(empty_create, 400)["message"] == "参数验证失败"
 
     created = user_client.post("/api/v1/tickets", json={"title": "测试工单"})
     assert created.status_code == 200
@@ -137,7 +137,7 @@ def test_tickets_queries_validation_and_stub_mutations(user_client):
 
     assign_empty = user_client.put("/api/v1/tickets/1/assign", json={})
     assert assign_empty.status_code == 400
-    assert _envelope(assign_empty, 400)["message"] == "Validation failed"
+    assert _envelope(assign_empty, 400)["message"] == "参数验证失败"
 
     assigned = user_client.put("/api/v1/tickets/1/assign", json={"assigneeId": 2})
     assert _envelope(assigned)["message"] == "分配工单成功"
@@ -167,11 +167,11 @@ def test_complaint_escalation_flow_and_path_mismatch(user_client):
     """投诉升级：校验、查询、审批/通知/超时消息；契约路径 escalation-count 返回 500。"""
     empty = user_client.post("/api/v1/complaints/escalate", json={})
     assert empty.status_code == 400
-    assert _envelope(empty, 400)["message"] == "Validation failed"
+    assert _envelope(empty, 400)["message"] == "参数验证失败"
 
     partial = user_client.post("/api/v1/complaints/escalate", json={"complaintId": 1, "reason": "r"})
     assert partial.status_code == 400
-    assert _envelope(partial, 400)["message"] == "Validation failed"
+    assert _envelope(partial, 400)["message"] == "参数验证失败"
 
     created = user_client.post("/api/v1/complaints/escalate", json={"complaintId": 1, "escalationReason": "r"})
     assert created.status_code == 200
@@ -244,7 +244,7 @@ def test_workbench_writes_and_missing_query_params(user_client):
     for payload in ({}, {"agentNo": "a1"}):
         resp = user_client.post("/api/v1/workbench/login", json=payload)
         assert resp.status_code == 400
-        assert _envelope(resp, 400)["message"] == "Validation failed"
+        assert _envelope(resp, 400)["message"] == "参数验证失败"
 
     login = user_client.post("/api/v1/workbench/login", json={"agentNo": "a1", "password": "p"})
     assert login.status_code == 200

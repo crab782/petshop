@@ -84,7 +84,7 @@ def test_marketing_membership_endpoints(user_client):
         b = _json(r)
         assert r.status_code == 400
         assert b.get("code") == 400
-        assert b.get("message") == "Validation failed"
+        assert b.get("message") == "参数验证失败"
 
 
 @pytest.mark.module(MODULE)

@@ -51,7 +51,7 @@ def test_platform_config_validation(admin_client):
     b = _json(r)
     assert r.status_code == 400
     assert b.get("code") == 400
-    assert b.get("message") == "Validation failed"
+    assert b.get("message") == "参数验证失败"
 
 
 @pytest.mark.module(MODULE)

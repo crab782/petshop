@@ -1,6 +1,5 @@
 package com.petshop.controller.bi;
 
-import com.petshop.exception.GlobalExceptionHandler;
 import com.petshop.service.bi.BiDashboardService;
 import com.petshop.dto.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;

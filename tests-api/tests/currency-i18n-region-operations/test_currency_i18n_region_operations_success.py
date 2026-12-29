@@ -94,13 +94,13 @@ def test_currency_post_validation_and_auto_update(admin_client):
     b_rate = _json(r_rate)
     assert r_rate.status_code == 400
     assert b_rate.get("code") == 400
-    assert b_rate.get("message") == "Validation failed"
+    assert b_rate.get("message") == "参数验证失败"
 
     r_convert = admin_client.post("/api/v1/currency/convert", json={})
     b_convert = _json(r_convert)
     assert r_convert.status_code == 400
     assert b_convert.get("code") == 400
-    assert b_convert.get("message") == "Validation failed"
+    assert b_convert.get("message") == "参数验证失败"
 
     r_auto = admin_client.post("/api/v1/currency/auto-update")
     b_auto = _json(r_auto)
@@ -153,13 +153,13 @@ def test_i18n_post_validation(admin_client):
     b_switch = _json(r_switch)
     assert r_switch.status_code == 400
     assert b_switch.get("code") == 400
-    assert b_switch.get("message") == "Validation failed"
+    assert b_switch.get("message") == "参数验证失败"
 
     r_trans = admin_client.post("/api/v1/i18n/translate", json={})
     b_trans = _json(r_trans)
     assert r_trans.status_code == 400
     assert b_trans.get("code") == 400
-    assert b_trans.get("message") == "Validation failed"
+    assert b_trans.get("message") == "参数验证失败"
 
 
 # ---------- MerchantStatsController ----------

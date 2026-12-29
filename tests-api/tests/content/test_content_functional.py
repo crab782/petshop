@@ -91,7 +91,7 @@ def test_article_role_matrix_and_validation(merchant_client, admin_client, user_
 
     missing = merchant_client.post("/api/v1/knowledge/articles", json={})
     assert missing.status_code == 400
-    assert _envelope(missing, 400)["message"] == "Validation failed"
+    assert _envelope(missing, 400)["message"] == "参数验证失败"
 
     admin_post = admin_client.post("/api/v1/knowledge/articles", json=ARTICLE_BODY)
     assert admin_post.status_code == 400
@@ -191,7 +191,7 @@ def test_kol_collaboration_flow(merchant_client):
     for path in ("/api/v1/kol/collaborations", "/api/v1/kol/collaborations/1/settle"):
         resp = merchant_client.post(path, json={})
         assert resp.status_code == 400
-        assert _envelope(resp, 400)["message"] == "Validation failed"
+        assert _envelope(resp, 400)["message"] == "参数验证失败"
 
 
 @pytest.mark.module(MODULE)
@@ -229,7 +229,7 @@ def test_ugc_content_user_flow_and_audit_guards(user_client, merchant_client, ad
 
     missing_body = user_client.post("/api/v1/ugc/contents", json={})
     assert missing_body.status_code == 400
-    assert _envelope(missing_body, 400)["message"] == "Validation failed"
+    assert _envelope(missing_body, 400)["message"] == "参数验证失败"
 
     missing_status = admin_client.post("/api/v1/ugc/contents/1/audit")
     assert missing_status.status_code == 500

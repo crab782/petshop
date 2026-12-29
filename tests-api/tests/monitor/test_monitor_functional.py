@@ -76,7 +76,7 @@ def user_client(http_client):
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
 def test_alert_create_validation_and_success_envelope(admin_client):
-    """创建告警：合法请求返回 200/告警创建成功/data=0；缺必填或超长返回 400 Validation failed。"""
+    """创建告警：合法请求返回 200/告警创建成功/data=0；缺必填或超长返回 400 参数验证失败。"""
     created = admin_client.post("/api/v1/monitoring/alerts", json={
         "alertType": "business_metric",
         "alertLevel": "critical",
@@ -104,9 +104,9 @@ def test_alert_create_validation_and_success_envelope(admin_client):
         resp = admin_client.post("/api/v1/monitoring/alerts", json=payload)
         assert resp.status_code == 400, f"payload 应被校验拒绝: {payload}"
         err = _envelope(resp, 400)
-        assert err["message"] == "Validation failed"
+        assert err["message"] == "参数验证失败"
         assert err["success"] is False
-        assert err["data"] is None
+        assert isinstance(err["data"], dict) and err["data"]
 
 
 @pytest.mark.module(MODULE)
@@ -131,7 +131,7 @@ def test_health_check_validation_and_success(admin_client):
         resp = admin_client.post("/api/v1/monitoring/health", json=payload)
         assert resp.status_code == 400, f"payload 应被校验拒绝: {payload}"
         err = _envelope(resp, 400)
-        assert err["message"] == "Validation failed"
+        assert err["message"] == "参数验证失败"
         assert err["success"] is False
 
 

@@ -127,7 +127,7 @@ def test_all_authenticated_roles_fail_username_integer_parse(admin_client, merch
             body = _envelope(resp, 500)
             assert body["success"] is False
             assert body["data"] is None
-            assert body["message"] == f'An unexpected error occurred: For input string: "{username}"'
+            assert body["message"] == f'系统内部错误: For input string: "{username}"'
 
 
 @pytest.mark.module(MODULE)

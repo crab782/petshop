@@ -104,7 +104,7 @@ def test_knowledge_article_publish_missing_body_validation(merchant_client):
     b = _json(r)
     assert r.status_code == 400
     assert b.get("code") == 400
-    assert b.get("message") == "Validation failed"
+    assert b.get("message") == "参数验证失败"
 
 
 @pytest.mark.module(MODULE)
@@ -312,13 +312,13 @@ def test_kol_collaboration_missing_required_body_validation(merchant_client):
     b_create = _json(r_create)
     assert r_create.status_code == 400
     assert b_create.get("code") == 400
-    assert b_create.get("message") == "Validation failed"
+    assert b_create.get("message") == "参数验证失败"
 
     r_settle = merchant_client.post("/api/v1/kol/collaborations/1/settle", json={})
     b_settle = _json(r_settle)
     assert r_settle.status_code == 400
     assert b_settle.get("code") == 400
-    assert b_settle.get("message") == "Validation failed"
+    assert b_settle.get("message") == "参数验证失败"
 
 
 # ---------- UgcContentController ----------
@@ -355,13 +355,13 @@ def test_ugc_content_publish_missing_body_validation(user_client):
     b = _json(r)
     assert r.status_code == 400
     assert b.get("code") == 400
-    assert b.get("message") == "Validation failed"
+    assert b.get("message") == "参数验证失败"
 
     r2 = user_client.post("/api/v1/ugc/contents/1/interact", json={})
     b2 = _json(r2)
     assert r2.status_code == 400
     assert b2.get("code") == 400
-    assert b2.get("message") == "Validation failed"
+    assert b2.get("message") == "参数验证失败"
 
 
 @pytest.mark.module(MODULE)
