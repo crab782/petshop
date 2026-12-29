@@ -74,7 +74,8 @@ func main() {
 	biHandler := handler.NewBIHandler()
 	analyticsHandler := handler.NewAnalyticsHandler()
 	riskHandler := handler.NewRiskHandler()
-	router := api.SetupRouter(authHandler, monitorHandler, exceptionHandler, auditHandler, contentHandler, platformHandler, csHandler, marketingHandler, complianceHandler, orderHubHandler, predictionHandler, categoryHandler, promotionHandler, workflowHandler, financeHandler, merchantHandler, pmsHandler, crmHandler, erpHandler, oaHandler, hisHandler, integrationHandler, biHandler, analyticsHandler, riskHandler, jwtManager, authRepo, cfg)
+	openAPIHandler := handler.NewOpenAPIHandler()
+	router := api.SetupRouter(authHandler, monitorHandler, exceptionHandler, auditHandler, contentHandler, platformHandler, csHandler, marketingHandler, complianceHandler, orderHubHandler, predictionHandler, categoryHandler, promotionHandler, workflowHandler, financeHandler, merchantHandler, pmsHandler, crmHandler, erpHandler, oaHandler, hisHandler, integrationHandler, biHandler, analyticsHandler, riskHandler, openAPIHandler, jwtManager, authRepo, cfg)
 
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	server := &http.Server{Addr: addr, Handler: router}
