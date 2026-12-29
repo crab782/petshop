@@ -11,7 +11,8 @@ import (
 // If the env is empty, all origins are allowed (dev default).
 func CORS() gin.HandlerFunc {
 	allowed := AllowedOrigins(os.Getenv("CORS_ALLOWED_ORIGINS"))
-	allowAll := len(allowed) == 0 || (len(allowed) == 1 && allowed[0] == "*")
+	release := os.Getenv("PETSHOP_SERVER_MODE") == "release" || os.Getenv("GIN_MODE") == "release"
+	allowAll := !release && (len(allowed) == 0 || (len(allowed) == 1 && allowed[0] == "*"))
 	allowedSet := map[string]bool{}
 	for _, o := range allowed {
 		if o != "" && o != "*" {
@@ -21,19 +22,16 @@ func CORS() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		origin := c.GetHeader("Origin")
 		if allowAll {
-			if origin != "" {
-				c.Header("Access-Control-Allow-Origin", origin)
-				c.Header("Vary", "Origin")
-			} else {
-				c.Header("Access-Control-Allow-Origin", "*")
-			}
+			c.Header("Access-Control-Allow-Origin", "*")
 		} else if origin != "" && allowedSet[origin] {
 			c.Header("Access-Control-Allow-Origin", origin)
 			c.Header("Vary", "Origin")
 		}
 		c.Header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,PATCH,OPTIONS")
 		c.Header("Access-Control-Allow-Headers", "Authorization,Content-Type,X-Requested-With")
-		c.Header("Access-Control-Allow-Credentials", "true")
+		if !allowAll {
+			c.Header("Access-Control-Allow-Credentials", "true")
+		}
 		if c.Request.Method == "OPTIONS" {
 			c.AbortWithStatus(204)
 			return

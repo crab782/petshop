@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"fmt"
+	"time"
 	"os"
 	"path/filepath"
 	"sort"
@@ -19,14 +20,34 @@ func Open(cfg *config.Config) (*gorm.DB, error) {
 	dialect := strings.ToLower(cfg.Database.Dialect)
 	switch dialect {
 	case "mysql", "":
-		return gorm.Open(mysql.Open(cfg.DSN()), &gorm.Config{})
+		db, err := gorm.Open(mysql.Open(cfg.DSN()), &gorm.Config{})
+		if err != nil {
+			return nil, err
+		}
+		sqlDB, err := db.DB()
+		if err == nil {
+			sqlDB.SetMaxOpenConns(25)
+			sqlDB.SetMaxIdleConns(5)
+			sqlDB.SetConnMaxLifetime(5 * time.Minute)
+		}
+		return db, nil
 	case "postgres", "postgresql":
 		dsn := os.Getenv("PETSHOP_DB_DSN")
 		if dsn == "" {
 			p := cfg.Database.Postgres
 			dsn = fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%d sslmode=%s TimeZone=Local", p.Host, p.Username, p.Password, p.DBName, p.Port, p.SSLMode)
 		}
-		return gorm.Open(postgres.Open(dsn), &gorm.Config{})
+		db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+		if err != nil {
+			return nil, err
+		}
+		sqlDB, err := db.DB()
+		if err == nil {
+			sqlDB.SetMaxOpenConns(25)
+			sqlDB.SetMaxIdleConns(5)
+			sqlDB.SetConnMaxLifetime(5 * time.Minute)
+		}
+		return db, nil
 	default:
 		return nil, fmt.Errorf("unsupported dialect: %s", cfg.Database.Dialect)
 	}

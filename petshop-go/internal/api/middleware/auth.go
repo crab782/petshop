@@ -37,11 +37,31 @@ func GetIdentity(c *gin.Context) (*Identity, bool) {
 	return id, ok
 }
 
+
+func isPublicPath(path string) bool {
+	switch path {
+	case "/ping", "/healthz", "/readyz", "/register/user", "/register/merchant", "/login", "/logout",
+		"/api/auth/login", "/api/auth/register", "/api/auth/logout", "/api/auth/sendVerifyCode", "/api/auth/resetPassword",
+		"/api/auth/merchant/login", "/api/auth/merchant/register", "/api/auth/admin/login", "/api/auth/admin/register",
+		"/api/auth/merchant/staff/login",
+		"/api/mobile/auth/refresh":
+		return true
+	}
+	if strings.HasPrefix(path, "/uploads") {
+		return true
+	}
+	return false
+}
+
 // JWTAuth parses `Authorization: Bearer <token>` and resolves the caller.
 // Resolution order follows Java: claims-based merchant token, then DB lookup
 // user by phone, merchant by phone/email, admin by username.
 func JWTAuth(manager *security.Manager, repo repository.AuthRepository) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if isPublicPath(c.Request.URL.Path) {
+			c.Next()
+			return
+		}
 		header := c.GetHeader("Authorization")
 		if !strings.HasPrefix(header, "Bearer ") {
 			response.Error(c, 401, 401, "Unauthorized")
@@ -157,6 +177,10 @@ var _ = jwt.MapClaims{}
 func RoleByPath() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		path := c.Request.URL.Path
+		if isPublicPath(path) {
+			c.Next()
+			return
+		}
 		id, ok := GetIdentity(c)
 		if !ok {
 			response.Error(c, 401, 401, "Unauthorized")
