@@ -21,6 +21,7 @@ func SetupRouter(
 	platformHandler *handler.PlatformHandler,
 	csHandler *handler.CSHandler,
 	marketingHandler *handler.MarketingHandler,
+	complianceHandler *handler.ComplianceHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -482,6 +483,88 @@ func SetupRouter(
 		mkt.GET("/admin/marketing-channels/overview", marketingHandler.MarketingChannelOverview)
 		mkt.GET("/admin/marketing-channels/stats/date-range", marketingHandler.MarketingChannelStatsDateRange)
 		mkt.GET("/admin/marketing-channels/:id/analyze", marketingHandler.AnalyzeMarketingChannel)
+	}
+
+	// ---- Compliance module ----
+	// compliance base (JWT)
+	comp := router.Group("/api/v1/compliance")
+	comp.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		compAdmin := comp.Group("")
+		compAdmin.Use(middleware.RequireRoles("admin"))
+		{
+			compAdmin.POST("/check", complianceHandler.CheckCompliance)
+			compAdmin.POST("/report", complianceHandler.ComplianceReport)
+			compAdmin.PUT("/:id", complianceHandler.UpdateCompliance)
+		}
+		comp.GET("/region/:region", complianceHandler.ComplianceRegion)
+	}
+	// compliance policies (admin)
+	cp := router.Group("/api/admin/operations/compliance-policies")
+	cp.Use(middleware.JWTAuth(jwtManager, repo))
+	cp.Use(middleware.RequireRoles("admin"))
+	{
+		cp.GET("", complianceHandler.ListCompliancePolicies)
+		cp.GET("/:id", complianceHandler.GetCompliancePolicy)
+		cp.POST("", complianceHandler.CreateCompliancePolicy)
+		cp.PUT("/:id", complianceHandler.UpdateCompliancePolicy)
+		cp.DELETE("/:id", complianceHandler.DeleteCompliancePolicy)
+		cp.GET("/type/:type", complianceHandler.CompliancePoliciesByType)
+		cp.POST("/:id/publish", complianceHandler.PublishCompliancePolicy)
+		cp.GET("/latest/:type", complianceHandler.LatestCompliancePolicy)
+		cp.DELETE("/batch", complianceHandler.BatchDeleteCompliancePolicies)
+		cp.GET("/consents/user/:userId", complianceHandler.UserComplianceConsents)
+		cp.GET("/consents", complianceHandler.AllComplianceConsents)
+	}
+	// save consent (any authenticated user)
+	cp2 := router.Group("/api/admin/operations/compliance-policies")
+	cp2.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		cp2.POST("/consents", complianceHandler.SaveComplianceConsent)
+	}
+	// privacy configs (admin)
+	pp := router.Group("/api/admin/operations/privacy-configs")
+	pp.Use(middleware.JWTAuth(jwtManager, repo))
+	pp.Use(middleware.RequireRoles("admin"))
+	{
+		pp.GET("", complianceHandler.ListPrivacyConfigs)
+		pp.GET("/:id", complianceHandler.GetPrivacyConfig)
+		pp.GET("/type/:type", complianceHandler.PrivacyConfigsByType)
+		pp.GET("/key/:key", complianceHandler.PrivacyConfigByKey)
+		pp.POST("", complianceHandler.CreatePrivacyConfig)
+		pp.PUT("/:id", complianceHandler.UpdatePrivacyConfig)
+		pp.DELETE("/:id", complianceHandler.DeletePrivacyConfig)
+		pp.DELETE("/batch", complianceHandler.BatchDeletePrivacyConfigs)
+		pp.GET("/consents/user/:userId", complianceHandler.UserPrivacyConsents)
+		pp.GET("/consents", complianceHandler.AllPrivacyConsents)
+	}
+	pp2 := router.Group("/api/admin/operations/privacy-configs")
+	pp2.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		pp2.POST("/consents", complianceHandler.SavePrivacyConsent)
+		pp2.POST("/consents/:id/withdraw", complianceHandler.WithdrawPrivacyConsent)
+	}
+	// pet compliance (JWT, returns 401)
+	pet := router.Group("/api/compliance")
+	pet.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		pet.POST("/pet-chip", complianceHandler.PetChip)
+		pet.GET("/pet-chip/:id", complianceHandler.GetPetChip)
+		pet.GET("/pet-chip/code/:code", complianceHandler.GetPetChipByCode)
+		pet.PUT("/pet-chip/:id", complianceHandler.UpdatePetChip)
+		pet.DELETE("/pet-chip/:id", complianceHandler.DeletePetChip)
+		pet.POST("/pet-identity", complianceHandler.CreatePetIdentity)
+		pet.GET("/pet-identity/:id", complianceHandler.GetPetIdentity)
+		pet.PUT("/pet-identity/:id", complianceHandler.UpdatePetIdentity)
+		pet.DELETE("/pet-identity/:id", complianceHandler.DeletePetIdentity)
+		pet.GET("/pet-identity/search", complianceHandler.SearchPetIdentity)
+		pet.GET("/pet-identity/:id/archive", complianceHandler.PetIdentityArchive)
+		pet.PUT("/pet-identity/:id/lost", complianceHandler.PetIdentityLost)
+		pet.POST("/pet-immunity", complianceHandler.CreatePetImmunity)
+		pet.GET("/pet-immunity/pet/:id", complianceHandler.PetImmunityByPet)
+		pet.GET("/pet-immunity/due", complianceHandler.PetImmunityDue)
+		pet.PUT("/pet-immunity/:id", complianceHandler.UpdatePetImmunity)
+		pet.DELETE("/pet-immunity/:id", complianceHandler.DeletePetImmunity)
 	}
 
 	return router
