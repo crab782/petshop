@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/redis/go-redis/v9"
 	"petshop-go/internal/api"
 	"petshop-go/internal/api/handler"
 	"petshop-go/internal/config"
@@ -83,6 +84,12 @@ func main() {
 	uploadHandler := handler.NewUploadHandler()
 	wsHandler := handler.NewWSHandler()
 	router := api.SetupRouter(authHandler, monitorHandler, exceptionHandler, auditHandler, contentHandler, platformHandler, csHandler, marketingHandler, complianceHandler, orderHubHandler, predictionHandler, categoryHandler, promotionHandler, workflowHandler, financeHandler, merchantHandler, pmsHandler, crmHandler, erpHandler, oaHandler, hisHandler, integrationHandler, biHandler, analyticsHandler, riskHandler, openAPIHandler, currencyHandler, coreHandler, uploadHandler, wsHandler, jwtManager, authRepo, cfg)
+
+	// redis
+	rdb := redis.NewClient(&redis.Options{Addr: fmt.Sprintf("%s:%d", cfg.Redis.Host, cfg.Redis.Port), Password: cfg.Redis.Password, DB: cfg.Redis.DB})
+	if err := rdb.Ping(context.Background()).Err(); err != nil {
+		logger.Warn("redis not available", "err", err)
+	}
 
 	// non-HTTP infra
 	sched := scheduler.NewScheduler()

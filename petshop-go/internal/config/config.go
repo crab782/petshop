@@ -32,10 +32,18 @@ type JWTConfig struct {
 	Expiration int64  `yaml:"expiration"` // seconds
 }
 
+type RedisConfig struct {
+	Host     string `yaml:"host"`
+	Port     int    `yaml:"port"`
+	Password string `yaml:"password"`
+	DB       int    `yaml:"db"`
+}
+
 type Config struct {
 	Server   ServerConfig   `yaml:"server"`
 	Database DatabaseConfig `yaml:"database"`
 	JWT      JWTConfig      `yaml:"jwt"`
+	Redis    RedisConfig    `yaml:"redis"`
 }
 
 func Load(path string) (*Config, error) {
@@ -55,6 +63,9 @@ func Load(path string) (*Config, error) {
 		JWT: JWTConfig{
 			Secret:     "petshop-default-secret-key-for-jwt-token-generation-and-validation-must-be-at-least-256-bits",
 			Expiration: 86400,
+		},
+		Redis: RedisConfig{
+			Host: "localhost", Port: 6379, Password: "", DB: 0,
 		},
 	}
 	if err := yaml.Unmarshal(data, cfg); err != nil {
