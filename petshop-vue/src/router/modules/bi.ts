@@ -2,7 +2,6 @@ import type { RouteRecordRaw } from 'vue-router'
 
 const BIRoutes: RouteRecordRaw = {
   path: '/admin/bi',
-  name: 'AdminBI',
   component: () => import('@/views/admin/bi/layout/BILayout.vue'),
   meta: {
     title: '商业智能',
@@ -12,6 +11,7 @@ const BIRoutes: RouteRecordRaw = {
   children: [
     {
       path: '',
+      name: 'AdminBI',
       redirect: '/admin/bi/dashboard'
     },
     {

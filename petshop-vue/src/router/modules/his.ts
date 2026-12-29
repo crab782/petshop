@@ -2,8 +2,7 @@
 const HISRoutes = {
   path: '/merchant/his',
   name: 'merchant-his',
-  redirect: '/merchant/his',
-  meta: { title: 'HIS 系统' },
+  meta: { title: 'HIS 系统', requiresAuth: true, role: 'merchant' },
   children: [
     {
       path: '',
@@ -14,7 +13,6 @@ const HISRoutes = {
     {
       path: 'medical-record',
       name: 'his-medical-record',
-      redirect: '/merchant/his/medical-record',
       meta: { title: '病历管理' },
       children: [
         {
@@ -40,7 +38,6 @@ const HISRoutes = {
     {
       path: 'treatment',
       name: 'his-treatment',
-      redirect: '/merchant/his/treatment',
       meta: { title: '诊疗管理' },
       children: [
         {
@@ -66,7 +63,6 @@ const HISRoutes = {
     {
       path: 'examination',
       name: 'his-examination',
-      redirect: '/merchant/his/examination',
       meta: { title: '检查检验' },
       children: [
         {
@@ -92,7 +88,6 @@ const HISRoutes = {
     {
       path: 'operating-room',
       name: 'his-operating-room',
-      redirect: '/merchant/his/operating-room',
       meta: { title: '手术室管理' },
       children: [
         {
@@ -118,7 +113,6 @@ const HISRoutes = {
     {
       path: 'medicine',
       name: 'his-medicine',
-      redirect: '/merchant/his/medicine',
       meta: { title: '药品管理' },
       children: [
         {
@@ -150,7 +144,6 @@ const HISRoutes = {
     {
       path: 'hospitalization',
       name: 'his-hospitalization',
-      redirect: '/merchant/his/hospitalization',
       meta: { title: '住院管理' },
       children: [
         {

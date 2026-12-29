@@ -10,7 +10,8 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      sonner: fileURLToPath(new URL('./src/utils/sonner-vue.ts', import.meta.url))
     },
   },
   test: {

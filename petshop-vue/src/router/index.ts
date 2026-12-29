@@ -57,6 +57,8 @@ const router = createRouter({
       component: () => import('../views/merchant/Register.vue'),
       meta: { title: '商家入驻' },
     },
+    HISRoutes,
+    ERPRoutes,
     {
       path: '/merchant/login',
       name: 'merchant-login',
@@ -627,10 +629,7 @@ const router = createRouter({
           component: () => import('../views/merchant/schedule/edit.vue'),
           meta: { title: '编辑排班' },
         },
-        // HIS 系统路由
-        ...HISRoutes.children,
-        // ERP 系统路由
-        ...ERPRoutes.children,
+        // 商家端病历管理（HIS 模块已挂载于 /merchant/his）
         {
           path: 'medical-record',
           name: 'merchant-medical-record',
@@ -648,6 +647,15 @@ const router = createRouter({
           name: 'merchant-medical-record-detail',
           component: () => import('../views/merchant/medical-record/detail.vue'),
           meta: { title: '病历详情' },
+        },
+        // 旧版快捷入口兼容，跳转至 HIS 对应页面
+        {
+          path: 'examination/new',
+          redirect: '/merchant/his/examination/edit',
+        },
+        {
+          path: 'hospitalization/admit',
+          redirect: '/merchant/his/hospitalization/admit',
         },
         {
           path: 'auctions',
@@ -1052,7 +1060,6 @@ const router = createRouter({
         {
           path: 'data-statistics',
           name: 'data-statistics',
-          redirect: '/admin/data-statistics',
           meta: { title: '数据统计' },
           children: [
             {
@@ -1221,51 +1228,14 @@ const router = createRouter({
         ...ComplianceRoutes,
         // 安全审计路由
         ...AuditRoutes,
-        // 店铺运营管理
+        // 旧版运营路径兼容，统一跳转到下方带权限配置的路由
         {
           path: 'operations/qualifications',
-          name: 'shop-qualification',
-          component: () => import('../views/admin/operations/shop-qualification/index.vue'),
-          meta: { title: '店铺资质管理' },
+          redirect: '/admin/operations/shop-qualification',
         },
         {
           path: 'operations/closures',
-          name: 'shop-closure',
-          component: () => import('../views/admin/operations/shop-closure/index.vue'),
-          meta: { title: '店铺关闭管理' },
-        },
-        // 技师/兽医资质审核
-        {
-          path: 'operations/technician-qualification',
-          name: 'technician-qualification',
-          component: () => import('../views/admin/technician-qualification/index.vue'),
-          meta: { title: '技师/兽医资质审核' },
-        },
-        // 服务纠纷处理
-        {
-          path: 'operations/service-dispute',
-          name: 'service-dispute',
-          component: () => import('../views/admin/service-dispute/index.vue'),
-          meta: { title: '服务纠纷处理' },
-        },
-        // 营销运营
-        {
-          path: 'operations/marketing-activity',
-          name: 'marketing-activity',
-          component: () => import('../views/admin/marketing-activity/index.vue'),
-          meta: { title: '营销活动管理' },
-        },
-        {
-          path: 'operations/satisfaction-survey',
-          name: 'satisfaction-survey',
-          component: () => import('../views/admin/satisfaction-survey/index.vue'),
-          meta: { title: '满意度调查管理' },
-        },
-        {
-          path: 'operations/data-export',
-          name: 'data-export',
-          component: () => import('../views/admin/data-export/index.vue'),
-          meta: { title: '数据导出' },
+          redirect: '/admin/operations/shop-closure',
         },
         // 营销运营
         {
