@@ -41,6 +41,8 @@ func SetupRouter(
 	openAPIHandler *handler.OpenAPIHandler,
 	currencyHandler *handler.CurrencyHandler,
 	coreHandler *handler.CoreHandler,
+	uploadHandler *handler.UploadHandler,
+	wsHandler *handler.WSHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -2772,6 +2774,10 @@ func SetupRouter(
 	router.GET("/api/merchant/statistics/reviews", coreHandler.Handle)
 	router.GET("/api/merchant/statistics/warnings", coreHandler.Handle)
 	router.GET("/api/merchant/statistics/export", coreHandler.Handle)
+	// ---- Non-HTTP/infra endpoints ----
+	router.POST("/api/upload", middleware.JWTAuth(jwtManager, repo), uploadHandler.Handle)
+	router.GET("/ws/bi", wsHandler.Handle)
+
 	// ---- Core module (auth) ----
 	coreAuth := router.Group("")
 	coreAuth.Use(middleware.JWTAuth(jwtManager, repo))

@@ -68,8 +68,10 @@ func setup(t *testing.T) (*gin.Engine, *memrepo.Repo) {
 	openAPIH := handler.NewOpenAPIHandler()
 	currencyH := handler.NewCurrencyHandler()
 	coreH := handler.NewCoreHandler()
+	uploadH := handler.NewUploadHandler()
+	wsH := handler.NewWSHandler()
 	cfg := &config.Config{Server: config.ServerConfig{Mode: "test"}}
-	return api.SetupRouter(h, monitorH, exceptionH, auditH, contentH, platformH, csH, marketingH, complianceH, orderHubH, predictionH, categoryH, promotionH, workflowH, financeH, merchantH, pmsH, crmH, erpH, oaH, hisH, integrationH, biH, analyticsH, riskH, openAPIH, currencyH, coreH, jwtMgr, repo, cfg), repo
+	return api.SetupRouter(h, monitorH, exceptionH, auditH, contentH, platformH, csH, marketingH, complianceH, orderHubH, predictionH, categoryH, promotionH, workflowH, financeH, merchantH, pmsH, crmH, erpH, oaH, hisH, integrationH, biH, analyticsH, riskH, openAPIH, currencyH, coreH, uploadH, wsH, jwtMgr, repo, cfg), repo
 }
 
 func doJSON(t *testing.T, router *gin.Engine, method, path, token string, body any) (int, envelope) {

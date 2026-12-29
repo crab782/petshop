@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"log/slog"
 	"net/http"
 	"os"
@@ -14,7 +15,9 @@ import (
 	"petshop-go/internal/api"
 	"petshop-go/internal/api/handler"
 	"petshop-go/internal/config"
+	"petshop-go/internal/event"
 	"petshop-go/internal/repository"
+	"petshop-go/internal/scheduler"
 	"petshop-go/internal/security"
 	"petshop-go/internal/service"
 
@@ -77,7 +80,18 @@ func main() {
 	openAPIHandler := handler.NewOpenAPIHandler()
 	currencyHandler := handler.NewCurrencyHandler()
 	coreHandler := handler.NewCoreHandler()
-	router := api.SetupRouter(authHandler, monitorHandler, exceptionHandler, auditHandler, contentHandler, platformHandler, csHandler, marketingHandler, complianceHandler, orderHubHandler, predictionHandler, categoryHandler, promotionHandler, workflowHandler, financeHandler, merchantHandler, pmsHandler, crmHandler, erpHandler, oaHandler, hisHandler, integrationHandler, biHandler, analyticsHandler, riskHandler, openAPIHandler, currencyHandler, coreHandler, jwtManager, authRepo, cfg)
+	uploadHandler := handler.NewUploadHandler()
+	wsHandler := handler.NewWSHandler()
+	router := api.SetupRouter(authHandler, monitorHandler, exceptionHandler, auditHandler, contentHandler, platformHandler, csHandler, marketingHandler, complianceHandler, orderHubHandler, predictionHandler, categoryHandler, promotionHandler, workflowHandler, financeHandler, merchantHandler, pmsHandler, crmHandler, erpHandler, oaHandler, hisHandler, integrationHandler, biHandler, analyticsHandler, riskHandler, openAPIHandler, currencyHandler, coreHandler, uploadHandler, wsHandler, jwtManager, authRepo, cfg)
+
+	// non-HTTP infra
+	sched := scheduler.NewScheduler()
+	_ = sched.Add("0 0 2 * * *", func() { log.Println("scheduled task tick") })
+	sched.Start()
+	defer sched.Stop()
+	bus := event.NewBus()
+	bus.Subscribe("order.completed", func(e event.Event) { log.Println("async event:", e.Name) })
+	_ = bus
 
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	server := &http.Server{Addr: addr, Handler: router}
