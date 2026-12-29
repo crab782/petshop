@@ -19,6 +19,7 @@ func SetupRouter(
 	auditHandler *handler.AuditHandler,
 	contentHandler *handler.ContentHandler,
 	platformHandler *handler.PlatformHandler,
+	csHandler *handler.CSHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -392,6 +393,58 @@ func SetupRouter(
 		plat.PUT("/appointment-rules", platformHandler.UpdateAppointmentRules)
 		plat.GET("/transaction-rules", platformHandler.GetTransactionRules)
 		plat.PUT("/transaction-rules", platformHandler.UpdateTransactionRules)
+	}
+
+	// ---- CS module (Java chatbot/complaint/ticket/workbench) ----
+	cs := router.Group("/api/v1")
+	cs.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		// chatbot
+		cs.POST("/chatbot/chat", csHandler.Chat)
+		cs.POST("/chatbot/escalate", csHandler.Escalate)
+		cs.GET("/chatbot/history", csHandler.History)
+		cs.POST("/chatbot/feedback", csHandler.Feedback)
+		cs.GET("/chatbot/suggestions", csHandler.Suggestions)
+		cs.POST("/chatbot/detect-intent", csHandler.DetectIntent)
+		cs.GET("/chatbot/stats", csHandler.Stats)
+		// complaints
+		cs.POST("/complaints/check/:id", csHandler.CheckEscalation)
+		cs.POST("/complaints/escalate", csHandler.EscalateComplaint)
+		cs.GET("/complaints/status/:status", csHandler.EscalationsByStatus)
+		cs.GET("/complaints/:id/escalations", csHandler.ComplaintEscalations)
+		cs.GET("/complaints/escalations/:id", csHandler.EscalationDetail)
+		cs.POST("/complaints/escalations/:id/approve", csHandler.ApproveEscalation)
+		cs.POST("/complaints/escalations/:id/notify", csHandler.NotifyEscalation)
+		cs.POST("/complaints/escalations/check-timeout", csHandler.CheckTimeout)
+		cs.GET("/complaints/:id/escalation-count", csHandler.EscalationCount)
+		// workbench
+		cs.POST("/workbench/login", csHandler.AgentLogin)
+		cs.GET("/workbench/pending-sessions/:agentId", csHandler.PendingSessions)
+		cs.POST("/workbench/assign", csHandler.AssignSession)
+		cs.POST("/workbench/take-over/:sessionId", csHandler.TakeOverSession)
+		cs.POST("/workbench/record-call", csHandler.RecordCall)
+		cs.POST("/workbench/quality-check", csHandler.QualityCheck)
+		cs.GET("/workbench/sessions/:sessionId", csHandler.SessionDetail)
+		cs.GET("/workbench/sessions/agent/:agentId", csHandler.SessionsByAgent)
+		cs.GET("/workbench/sessions/user/:userId", csHandler.SessionsByUser)
+		cs.GET("/workbench/sessions/merchant/:merchantId", csHandler.SessionsByMerchant)
+		cs.GET("/workbench/waiting-sessions", csHandler.WaitingSessions)
+		cs.GET("/workbench/active-count/:agentId", csHandler.ActiveCount)
+		cs.GET("/workbench/statistics/:agentId", csHandler.AgentStatistics)
+		cs.POST("/workbench/close/:sessionId", csHandler.CloseSession)
+		cs.POST("/workbench/transfer/:sessionId", csHandler.TransferSession)
+		// tickets
+		cs.POST("/tickets", csHandler.CreateTicket)
+		cs.PUT("/tickets/:id/assign", csHandler.AssignTicket)
+		cs.PUT("/tickets/:id/status", csHandler.UpdateTicketStatus)
+		cs.GET("/tickets/:id", csHandler.GetTicket)
+		cs.GET("/tickets/assignee/:assigneeId", csHandler.TicketsByAssignee)
+		cs.GET("/tickets/status/:status", csHandler.TicketsByStatus)
+		cs.GET("/tickets/merchant", csHandler.TicketsByMerchant)
+		cs.GET("/tickets/my", csHandler.MyTickets)
+		cs.GET("/tickets/stats", csHandler.TicketStats)
+		cs.PUT("/tickets/:id", csHandler.UpdateTicket)
+		cs.DELETE("/tickets/:id", csHandler.DeleteTicket)
 	}
 
 	return router
