@@ -1,3 +1,0 @@
-
-[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/HisTreatmentController.java:[370,34] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
-
