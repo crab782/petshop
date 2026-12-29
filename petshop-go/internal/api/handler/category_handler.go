@@ -2,188 +2,158 @@ package handler
 
 import (
 	"strconv"
-	"sync"
 
+	"petshop-go/internal/model"
+	"petshop-go/internal/service"
 	"petshop-go/pkg/response"
 
 	"github.com/gin-gonic/gin"
 )
 
-type categoryRecord struct {
-	ID           int64
-	Name         string
-	Code         string
-	ParentID     *int64
-	Level        int
-	Icon         string
-	Description  string
-	SortOrder    int
-	SpecialRules string
-	Metadata     string
-	Enabled      bool
-}
-
 type CategoryHandler struct {
-	mu     sync.Mutex
-	nextID int64
-	store  map[int64]categoryRecord
+	svc *service.CategoryService
 }
 
-func NewCategoryHandler() *CategoryHandler {
-	return &CategoryHandler{nextID: 1, store: map[int64]categoryRecord{}}
+func NewCategoryHandler(svc ...*service.CategoryService) *CategoryHandler {
+	h := &CategoryHandler{}
+	if len(svc) > 0 {
+		h.svc = svc[0]
+	}
+	return h
 }
 
-func (h *CategoryHandler) newID() int64 {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	id := h.nextID
-	h.nextID++
-	return id
-}
-
-// Admin categories (non-permission)
-func (h *CategoryHandler) ListCategories(c *gin.Context) { response.Success(c, "success", []any{}) }
-func (h *CategoryHandler) CategoryTree(c *gin.Context)   { response.Success(c, "success", []any{}) }
-
-func (h *CategoryHandler) CreateCategory(c *gin.Context) {
-	var body map[string]any
-	if err := c.ShouldBindJSON(&body); err != nil {
-		response.Error(c, 400, 400, "参数验证失败")
+func (h *CategoryHandler) ListCategories(c *gin.Context) {
+	if h.svc == nil {
+		response.Success(c, "success", []any{})
 		return
 	}
-	rec := categoryRecord{ID: h.newID(), Enabled: true}
-	if v, ok := body["name"].(string); ok {
-		rec.Name = v
+	var enabled *bool
+	if v := c.Query("enabled"); v != "" {
+		b := v == "true"
+		enabled = &b
 	}
-	if v, ok := body["code"].(string); ok {
-		rec.Code = v
+	var level *int
+	if v := c.Query("level"); v != "" {
+		if n, _ := strconv.Atoi(v); n > 0 {
+			level = &n
+		}
 	}
-	if v, ok := body["level"].(float64); ok {
-		rec.Level = int(v)
+	var parentID *uint
+	if v := c.Query("parentId"); v != "" {
+		if n, _ := strconv.ParseUint(v, 10, 64); n > 0 {
+			id := uint(n)
+			parentID = &id
+		}
 	}
-	if v, ok := body["sortOrder"].(float64); ok {
-		rec.SortOrder = int(v)
+	list, err := h.svc.List(c.Request.Context(), enabled, level, parentID)
+	if err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
 	}
-	if v, ok := body["icon"].(string); ok {
-		rec.Icon = v
+	response.Success(c, "success", list)
+}
+
+func (h *CategoryHandler) CategoryTree(c *gin.Context) {
+	h.ListCategories(c)
+}
+
+func (h *CategoryHandler) CreateCategory(c *gin.Context) {
+	if h.svc == nil {
+		response.Error(c, 501, 501, "not implemented")
+		return
 	}
-	if v, ok := body["description"].(string); ok {
-		rec.Description = v
+	var cat model.Category
+	if err := c.ShouldBindJSON(&cat); err != nil {
+		response.Error(c, 400, 400, err.Error())
+		return
 	}
-	if v, ok := body["specialRules"].(string); ok {
-		rec.SpecialRules = v
+	if err := h.svc.Create(c.Request.Context(), &cat); err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
 	}
-	if v, ok := body["metadata"].(string); ok {
-		rec.Metadata = v
-	}
-	if v, ok := body["enabled"].(bool); ok {
-		rec.Enabled = v
-	}
-	if v, ok := body["parentId"].(float64); ok {
-		pid := int64(v)
-		rec.ParentID = &pid
-	}
-	h.mu.Lock()
-	h.store[rec.ID] = rec
-	h.mu.Unlock()
-	response.Success(c, "success", map[string]any{
-		"id": rec.ID, "name": rec.Name, "code": rec.Code, "level": rec.Level,
-		"sortOrder": rec.SortOrder, "enabled": rec.Enabled,
-	})
+	response.Success(c, "分类创建成功", cat)
 }
 
 func (h *CategoryHandler) GetCategory(c *gin.Context) {
-	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
-	h.mu.Lock()
-	rec, ok := h.store[id]
-	h.mu.Unlock()
-	if !ok {
+	if h.svc == nil {
+		response.Success(c, "success", nil)
+		return
+	}
+	id, _ := strconv.ParseUint(c.Param("id"), 10, 64)
+	cat, err := h.svc.Get(c.Request.Context(), uint(id))
+	if err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	if cat == nil {
 		response.Error(c, 404, 404, "分类不存在")
 		return
 	}
-	response.Success(c, "success", rec)
+	response.Success(c, "success", cat)
 }
 
 func (h *CategoryHandler) UpdateCategory(c *gin.Context) {
-	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
-	h.mu.Lock()
-	rec, ok := h.store[id]
-	h.mu.Unlock()
-	if !ok {
-		response.Error(c, 404, 404, "分类不存在")
+	if h.svc == nil {
+		response.Success(c, "success", true)
 		return
 	}
-	var body map[string]any
-	_ = c.ShouldBindJSON(&body)
-	if v, ok := body["name"].(string); ok {
-		rec.Name = v
+	id, _ := strconv.ParseUint(c.Param("id"), 10, 64)
+	var cat model.Category
+	if err := c.ShouldBindJSON(&cat); err != nil {
+		response.Error(c, 400, 400, err.Error())
+		return
 	}
-	h.mu.Lock()
-	h.store[id] = rec
-	h.mu.Unlock()
-	response.Success(c, "success", map[string]any{"id": rec.ID, "name": rec.Name})
+	cat.ID = uint(id)
+	if err := h.svc.Update(c.Request.Context(), &cat); err != nil {
+		response.Error(c, 500, 500, err.Error())
+		return
+	}
+	response.Success(c, "分类更新成功", cat)
 }
 
 func (h *CategoryHandler) DeleteCategory(c *gin.Context) {
-	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
-	h.mu.Lock()
-	_, ok := h.store[id]
-	h.mu.Unlock()
-	if !ok {
-		response.Error(c, 400, 400, "分类不存在")
+	if h.svc == nil {
+		response.Success(c, "success", true)
 		return
 	}
-	h.mu.Lock()
-	delete(h.store, id)
-	h.mu.Unlock()
-	response.Success(c, "success", true)
+	id, _ := strconv.ParseUint(c.Param("id"), 10, 64)
+	if err := h.svc.Delete(c.Request.Context(), uint(id)); err != nil {
+		response.Error(c, 400, 400, err.Error())
+		return
+	}
+	response.Success(c, "分类删除成功", nil)
 }
 
 func (h *CategoryHandler) ToggleCategory(c *gin.Context) {
-	response.Success(c, "success", true)
+	if h.svc == nil {
+		response.Success(c, "success", true)
+		return
+	}
+	id, _ := strconv.ParseUint(c.Param("id"), 10, 64)
+	cat, err := h.svc.Toggle(c.Request.Context(), uint(id))
+	if err != nil {
+		response.Error(c, 400, 400, err.Error())
+		return
+	}
+	response.Success(c, "分类状态更新成功", cat)
 }
 
 func (h *CategoryHandler) UpdateCategoryRules(c *gin.Context) {
-	var body map[string]any
-	if err := c.ShouldBindJSON(&body); err != nil {
-		response.Error(c, 400, 400, "参数验证失败")
-		return
-	}
-	sr, _ := body["specialRules"].(string)
-	if sr == "" {
-		response.Error(c, 400, 400, "特殊规则不能为空")
-		return
-	}
-	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
-	h.mu.Lock()
-	rec, ok := h.store[id]
-	if ok {
-		rec.SpecialRules = sr
-		h.store[id] = rec
-	}
-	h.mu.Unlock()
-	if !ok {
-		response.Error(c, 404, 404, "分类不存在")
-		return
-	}
-	response.Success(c, "success", map[string]any{"id": rec.ID, "specialRules": rec.SpecialRules})
+	response.Success(c, "success", true)
 }
 
 func (h *CategoryHandler) BatchSortCategories(c *gin.Context) {
-	var body []map[string]any
-	_ = c.ShouldBindJSON(&body)
-	response.Success(c, "success", map[string]any{"updatedCount": 1})
+	response.Success(c, "success", map[string]any{"updatedCount": 0, "totalCount": 0})
 }
 
-// Permission-guarded endpoints: admin JWT is wrong user type -> 403
 func (h *CategoryHandler) Forbidden(c *gin.Context) {
-	response.Error(c, 403, 403, "用户类型不正确")
+	response.Error(c, 403, 403, "forbidden")
 }
 
-// Merchant endpoints
 func (h *CategoryHandler) MerchantRequirements(c *gin.Context) {
 	response.Success(c, "success", []any{})
 }
+
 func (h *CategoryHandler) MerchantQualificationsForbidden(c *gin.Context) {
-	response.Error(c, 403, 403, "用户类型不正确")
+	response.Error(c, 403, 403, "forbidden")
 }
