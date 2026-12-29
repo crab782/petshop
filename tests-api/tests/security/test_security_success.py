@@ -240,7 +240,6 @@ def test_security_known_defects_without_success_branch(user_client, merchant_cli
     - /api/auth/resetPassword 需要邮件验证码（验证码只在后端内存/日志中），错误验证码返回 400。
     - /api/auth/merchant/staff/login 未登录 401；带 token 触发 JWT Claims 不可变异常 401。
     - /api/auth/merchant/userinfo 对商家账号返回 401 用户不存在。
-    - /api/mobile/auth/wechat 微信登录触发数据库 email 无默认值异常 401。
     - /api/mobile/auth/bind-phone 需要短信验证码，错误验证码返回 500。
     - /api/mobile/auth/refresh 无效 refreshToken 返回 401。
     """
@@ -277,11 +276,22 @@ def test_security_known_defects_without_success_branch(user_client, merchant_cli
     assert r.status_code == 401
     assert _json(r).get("message") == "用户不存在"
 
-    r = user_client.post("/api/mobile/auth/wechat", json={"code": "wx-code"})
-    assert r.status_code == 401
-
     r = user_client.post("/api/mobile/auth/bind-phone", json={"phone": "13412340002", "code": "123456"})
     assert r.status_code == 500
 
     r = user_client.post("/api/mobile/auth/refresh", json={"refreshToken": "invalid"})
     assert r.status_code == 401
+
+
+@pytest.mark.module(MODULE)
+@pytest.mark.p1
+def test_mobile_wechat_login_success(user_client):
+    """微信登录：授权码登录自动创建/复用用户并返回 token（当前接口要求已登录）。"""
+    r = user_client.post("/api/mobile/auth/wechat", json={"code": f"wx{str(time.time_ns())[-8:]}"})
+    b = _json(r)
+    assert r.status_code == 200
+    assert b.get("code") == 200
+    assert b.get("message") == "登录成功"
+    data = b.get("data") or {}
+    assert data.get("token")
+    assert (data.get("user") or {}).get("username", "").startswith("wx_")

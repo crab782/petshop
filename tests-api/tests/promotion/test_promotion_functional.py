@@ -1,6 +1,8 @@
 """promotion 模块功能测试。"""
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from config.settings import ADMIN_CREDENTIALS
@@ -35,29 +37,36 @@ def admin_client(http_client):
 
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
-def test_flash_sales_list_empty(admin_client):
+def test_flash_sales_real_data(admin_client):
+    resp = admin_client.post("/api/admin/flash-sales", json={
+        "activityName": f"功能秒杀_{str(time.time_ns())[-6:]}", "merchantId": 1, "productId": 1,
+        "flashPrice": 9.9, "originalPrice": 19.9, "totalQuantity": 10,
+    })
+    assert resp.status_code == 201
+    created = _json(resp)["data"]
+    sale_id = created["id"]
+
     resp = admin_client.get("/api/admin/flash-sales")
     assert resp.status_code == 200
     body = _json(resp)
     assert body.get("code") == 200
-    data = body.get("data") or {}
-    assert data.get("total") == 0
+    assert any(x.get("id") == sale_id for x in body.get("data", {}).get("data", []))
 
 
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
-def test_flash_sales_active_empty(admin_client):
+def test_flash_sales_active(admin_client):
     resp = admin_client.get("/api/admin/flash-sales/active")
     assert resp.status_code == 200
     body = _json(resp)
     assert body.get("code") == 200
-    assert body.get("data") == []
+    assert isinstance(body.get("data"), list)
 
 
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
 def test_flash_sale_not_found(admin_client):
-    resp = admin_client.get("/api/admin/flash-sales/999")
+    resp = admin_client.get("/api/admin/flash-sales/999999")
     assert resp.status_code == 404
     body = _json(resp)
     assert body.get("code") == 404
@@ -71,12 +80,13 @@ def test_full_reduction_list(admin_client):
     assert resp.status_code == 200
     body = _json(resp)
     assert body.get("code") == 200
+    assert isinstance(body.get("data", {}).get("content"), list)
 
 
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
 def test_full_reduction_not_found_returns_500(admin_client):
-    resp = admin_client.get("/api/promotion/full-reduction/1")
+    resp = admin_client.get("/api/promotion/full-reduction/999999")
     assert resp.status_code == 200
     body = _json(resp)
     assert body.get("code") == 500

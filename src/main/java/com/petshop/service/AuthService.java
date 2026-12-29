@@ -764,8 +764,12 @@ public class AuthService {
         User user = userRepository.selectOne(wrapper);
         
         if (user == null) {
+            long ts = System.currentTimeMillis();
+            String username = "wx_" + ts;
             user = new User();
-            user.setUsername("wx_" + System.currentTimeMillis());
+            user.setUsername(username);
+            user.setEmail(username + "@wechat.local");
+            user.setPhone("wx" + ts);
             user.setWechatOpenId(openId);
             user.setPassword("");
             user.setCreatedAt(LocalDateTime.now());

@@ -47,27 +47,24 @@ public class JwtUtils {
     }
     
     public String generateTokenFromMerchantUser(String username, Integer merchantId, String role, List<String> permissions) {
-        Claims claims = Jwts.claims().subject(username).build();
-        claims.put("merchantId", merchantId);
-        claims.put("role", role);
-        claims.put("userType", "merchant");
-        if (permissions != null && !permissions.isEmpty()) {
-            claims.put("permissions", permissions);
-        }
-        return Jwts.builder()
-                .claims(claims)
+        var builder = Jwts.builder()
+                .subject(username)
+                .claim("merchantId", merchantId)
+                .claim("role", role)
+                .claim("userType", "merchant")
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
-                .signWith(getSigningKey())
-                .compact();
+                .expiration(new Date(System.currentTimeMillis() + jwtExpiration));
+        if (permissions != null && !permissions.isEmpty()) {
+            builder.claim("permissions", permissions);
+        }
+        return builder.signWith(getSigningKey()).compact();
     }
     
     public String generateTokenFromUser(Integer userId, String username, String userType) {
-        Claims claims = Jwts.claims().subject(username).build();
-        claims.put("userId", userId);
-        claims.put("userType", userType);
         return Jwts.builder()
-                .claims(claims)
+                .subject(username)
+                .claim("userId", userId)
+                .claim("userType", userType)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(getSigningKey())
@@ -139,12 +136,11 @@ public class JwtUtils {
     }
     
     public String generateJwtTokenFromUser(com.petshop.entity.User user) {
-        Claims claims = Jwts.claims().subject(user.getPhone()).build();
-        claims.put("userId", user.getId());
-        claims.put("userType", "user");
-        claims.put("role", "user");
         return Jwts.builder()
-                .claims(claims)
+                .subject(user.getPhone())
+                .claim("userId", user.getId())
+                .claim("userType", "user")
+                .claim("role", "user")
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(getSigningKey())

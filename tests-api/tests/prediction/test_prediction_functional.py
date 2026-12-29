@@ -35,22 +35,37 @@ def admin_client(http_client):
 
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
-def test_replenishment_suggestions_empty(admin_client):
+def test_replenishment_suggestions_real_data(admin_client):
     resp = admin_client.get("/api/v1/predictions/replenishment-suggestions/1")
     assert resp.status_code == 200
     body = _json(resp)
     assert body.get("code") == 200
-    assert body.get("data") == []
+    data = body.get("data")
+    assert isinstance(data, list) and len(data) > 0
+    for item in data:
+        assert item.get("merchantId") == 1
+        assert item.get("productId") is not None
+        assert item.get("productName")
+        assert item.get("currentStock") >= 0
+        assert item.get("predictedDemand") >= 0
+        assert item.get("replenishmentQuantity") >= 0
+        assert item.get("priority") in (1, 2, 3)
+        assert item.get("recommendation")
 
 
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
-def test_inventory_predictions_empty(admin_client):
-    resp = admin_client.get("/api/v1/predictions/inventory-predictions/1")
+def test_inventory_predictions_real_data(admin_client):
+    resp = admin_client.get("/api/v1/predictions/inventory-predictions/1", params={"days": 14})
     assert resp.status_code == 200
     body = _json(resp)
     assert body.get("code") == 200
-    assert body.get("data") == []
+    data = body.get("data")
+    assert isinstance(data, list) and len(data) > 0
+    for item in data:
+        assert item.get("predictionType") == "INVENTORY_REPLENISHMENT"
+        assert item.get("merchantId") == 1
+        assert item.get("predictedValue") is not None
 
 
 @pytest.mark.module(MODULE)
@@ -61,6 +76,11 @@ def test_refresh_predictions_success(admin_client):
     body = _json(resp)
     assert body.get("code") == 200
     assert body.get("message") == "预测数据刷新成功"
+    # 刷新后预测表可查到商家 1 的预测记录
+    resp = admin_client.get("/api/v1/predictions/replenishment-suggestions/1")
+    data = _json(resp).get("data")
+    assert isinstance(data, list) and len(data) > 0
+    assert data[0].get("id") is not None
 
 
 @pytest.mark.module(MODULE)
