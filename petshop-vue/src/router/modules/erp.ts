@@ -3,13 +3,12 @@ const ERPRoutes = {
   path: '/merchant/erp',
   name: 'merchant-erp',
   redirect: '/merchant/erp/inventory',
-  meta: { title: 'ERP 系统' },
+  meta: { title: 'ERP 系统', requiresAuth: true, role: 'merchant' },
   children: [
     // 库存管理路由
     {
       path: 'inventory',
       name: 'erp-inventory',
-      redirect: '/merchant/erp/inventory',
       meta: { title: '库存管理' },
       children: [
         {
@@ -72,7 +71,6 @@ const ERPRoutes = {
     {
       path: 'purchase',
       name: 'erp-purchase',
-      redirect: '/merchant/erp/purchase',
       meta: { title: '采购管理', requiresAuth: true },
       children: [
         {
@@ -117,7 +115,6 @@ const ERPRoutes = {
     {
       path: 'sales',
       name: 'erp-sales',
-      redirect: '/merchant/erp/sales',
       meta: { title: '销售管理', requiresAuth: true },
       children: [
         {
@@ -168,7 +165,6 @@ const ERPRoutes = {
     {
       path: 'warehouse',
       name: 'erp-warehouse',
-      redirect: '/merchant/erp/warehouse',
       meta: { title: '仓储管理', requiresAuth: true },
       children: [
         {
@@ -213,7 +209,6 @@ const ERPRoutes = {
     {
       path: 'finance',
       name: 'erp-finance',
-      redirect: '/merchant/erp/finance',
       meta: { title: '财务管理', requiresAuth: true },
       children: [
         {
