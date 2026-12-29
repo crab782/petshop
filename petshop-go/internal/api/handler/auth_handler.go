@@ -337,3 +337,162 @@ func (h *AuthHandler) MerchantUserInfo(c *gin.Context) {
 func (h *AuthHandler) MerchantLogout(c *gin.Context) {
 	response.Success(c, "退出登录成功", h.svc.MerchantLogout())
 }
+
+// ---- Mobile auth (security module) ----
+
+func (h *AuthHandler) MobileLogin(c *gin.Context) {
+	var body map[string]string
+	if !bindJSON(c, &body) {
+		return
+	}
+	if body == nil {
+		body = map[string]string{}
+	}
+	resp, err := h.svc.MobileLogin(c.Request.Context(), body["loginType"], body["phone"], body["code"], body["username"], body["password"])
+	if err != nil {
+		msg := err.Error()
+		if msg == "" {
+			msg = "登录失败"
+		}
+		// Java returns 401 for login failure
+		response.Error(c, 401, 401, msg)
+		return
+	}
+	response.Success(c, "登录成功", resp)
+}
+
+func (h *AuthHandler) MobileWechatLogin(c *gin.Context) {
+	var body map[string]string
+	if !bindJSON(c, &body) {
+		return
+	}
+	if body == nil {
+		body = map[string]string{}
+	}
+	code := body["code"]
+	resp, err := h.svc.MobileWechatLogin(c.Request.Context(), code)
+	if err != nil {
+		response.Error(c, 400, 400, err.Error())
+		return
+	}
+	response.Success(c, "登录成功", resp)
+}
+
+func (h *AuthHandler) MobileSendCode(c *gin.Context) {
+	var body map[string]string
+	if !bindJSON(c, &body) {
+		return
+	}
+	if body == nil {
+		body = map[string]string{}
+	}
+	phone := body["phone"]
+	if phone == "" {
+		response.Error(c, 400, 400, "手机号不能为空")
+		return
+	}
+	if err := h.svc.SendSMSCode(phone); err != nil {
+		response.Error(c, 500, 500, "发送验证码失败: "+err.Error())
+		return
+	}
+	response.Success(c, "验证码已发送", nil)
+}
+
+func (h *AuthHandler) MobileBindPhone(c *gin.Context) {
+	subject, ok := currentSubject(c)
+	if !ok {
+		return
+	}
+	var body map[string]string
+	if !bindJSON(c, &body) {
+		return
+	}
+	if body == nil {
+		body = map[string]string{}
+	}
+	phone := body["phone"]
+	code := body["code"]
+	if phone == "" {
+		response.Error(c, 400, 400, "手机号不能为空")
+		return
+	}
+	if code == "" {
+		response.Error(c, 400, 400, "验证码不能为空")
+		return
+	}
+	if err := h.svc.BindPhone(c.Request.Context(), subject, phone, code); err != nil {
+		// Java returns 500 for bind-phone failures
+		response.Error(c, 500, 500, "绑定手机号失败: "+err.Error())
+		return
+	}
+	response.Success(c, "绑定成功", nil)
+}
+
+func (h *AuthHandler) MobileRefresh(c *gin.Context) {
+	var body map[string]string
+	if !bindJSON(c, &body) {
+		return
+	}
+	if body == nil {
+		body = map[string]string{}
+	}
+	rt := body["refreshToken"]
+	result, err := h.svc.RefreshTokenString(rt)
+	if err != nil {
+		response.Error(c, 401, 401, "刷新令牌失败: "+err.Error())
+		return
+	}
+	response.Success(c, "刷新成功", result)
+}
+
+func (h *AuthHandler) MobileLogout(c *gin.Context) {
+	response.Success(c, "退出成功", h.svc.MobileLogout())
+}
+
+func (h *AuthHandler) MobileGetUserInfo(c *gin.Context) {
+	subject, ok := currentSubject(c)
+	if !ok {
+		return
+	}
+	user, err := h.svc.GetCurrentUser(c.Request.Context(), subject)
+	if err != nil {
+		response.Error(c, 500, 500, "获取用户信息失败: "+err.Error())
+		return
+	}
+	response.Success(c, "获取成功", user)
+}
+
+func (h *AuthHandler) MobileUpdateUserInfo(c *gin.Context) {
+	subject, ok := currentSubject(c)
+	if !ok {
+		return
+	}
+	var req dto.UpdateUserInfoRequest
+	if !bindJSON(c, &req) {
+		return
+	}
+	user, err := h.svc.UpdateUserInfo(c.Request.Context(), subject, req)
+	if err != nil {
+		response.Error(c, 500, 500, "更新用户信息失败: "+err.Error())
+		return
+	}
+	response.Success(c, "更新成功", user)
+}
+
+// ---- Legacy view endpoints (security module) returning 500 ----
+
+func (h *AuthHandler) LegacyRegisterUser(c *gin.Context) {
+	response.Error(c, 500, 500, "Internal Server Error")
+}
+
+func (h *AuthHandler) LegacyRegisterMerchant(c *gin.Context) {
+	response.Error(c, 500, 500, "Internal Server Error")
+}
+
+func (h *AuthHandler) LegacyLogin(c *gin.Context) {
+	response.Error(c, 500, 500, "Internal Server Error")
+}
+
+func (h *AuthHandler) LegacyLogout(c *gin.Context) {
+	response.Error(c, 500, 500, "Internal Server Error")
+}

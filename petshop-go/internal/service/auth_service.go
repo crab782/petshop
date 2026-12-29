@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"math/rand"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -589,4 +590,176 @@ func (s *AuthService) GetMerchantUserInfo(ctx context.Context, subject string) (
 
 func (s *AuthService) MerchantLogout() map[string]bool {
 	return map[string]bool{"success": true}
+}
+
+// ---- Mobile auth (security module) ----
+
+func (s *AuthService) MobileLogin(ctx context.Context, loginType, phone, code, username, password string) (*dto.LoginResponse, error) {
+	switch loginType {
+	case "phone":
+		if phone == "" {
+			return nil, apperr.BadRequest("手机号不能为空")
+		}
+		if code == "" {
+			return nil, apperr.BadRequest("验证码不能为空")
+		}
+		s.mu.Lock()
+		entry, ok := s.verifyCodes[phone]
+		s.mu.Unlock()
+		if !ok || entry.code != code || s.now().After(entry.expires) {
+			return nil, apperr.BadRequest("验证码错误")
+		}
+		user, err := s.repo.FindUserByPhone(ctx, phone)
+		if err != nil {
+			return nil, err
+		}
+		if user == nil {
+			user = &model.User{
+				Username:  phone,
+				Phone:     phone,
+				Password:  "",
+				Status:    "active",
+				CreatedAt: s.now(),
+				UpdatedAt: s.now(),
+			}
+			if err := s.repo.CreateUser(ctx, user); err != nil {
+				return nil, err
+			}
+		}
+		token, err := s.jwt.Generate(user.Phone, map[string]any{"userId": user.ID, "userType": "user", "role": "user"})
+		if err != nil {
+			return nil, err
+		}
+		s.mu.Lock()
+		delete(s.verifyCodes, phone)
+		s.mu.Unlock()
+		return &dto.LoginResponse{Token: token, User: userToDTO(user, "user")}, nil
+	case "password":
+		if username == "" {
+			return nil, apperr.BadRequest("用户名不能为空")
+		}
+		if password == "" {
+			return nil, apperr.BadRequest("密码不能为空")
+		}
+		req := dto.LoginRequest{LoginIdentifier: username, Password: password}
+		return s.Login(ctx, req)
+	default:
+		return nil, apperr.BadRequest("不支持的登录方式")
+	}
+}
+
+func (s *AuthService) MobileWechatLogin(ctx context.Context, code string) (*dto.LoginResponse, error) {
+	if code == "" {
+		return nil, apperr.BadRequest("微信授权码不能为空")
+	}
+	openID := "wechat_openid_" + code
+	// mem repo doesn't support find by wechat; iterate? Use FindUserByPhone not. We'll scan via repo? Repository has no FindUserByWechat. Use a synthetic phone key.
+	phone := "wx" + code
+	user, err := s.repo.FindUserByPhone(ctx, phone)
+	if err != nil {
+		return nil, err
+	}
+	if user == nil {
+		ts := s.now().UnixNano()
+		username := "wx_" + strconv.FormatInt(ts, 10)
+		user = &model.User{
+			Username:     username,
+			Email:        username + "@wechat.local",
+			Phone:        "wx" + strconv.FormatInt(ts, 10),
+			WechatOpenID: openID,
+			Password:     "",
+			Status:       "active",
+			CreatedAt:    s.now(),
+			UpdatedAt:    s.now(),
+		}
+		if err := s.repo.CreateUser(ctx, user); err != nil {
+			return nil, err
+		}
+	}
+	token, err := s.jwt.Generate(user.Phone, map[string]any{"userId": user.ID, "userType": "user", "role": "user"})
+	if err != nil {
+		return nil, err
+	}
+	return &dto.LoginResponse{Token: token, User: userToDTO(user, "user")}, nil
+}
+
+func (s *AuthService) SendSMSCode(phone string) error {
+	if phone == "" {
+		return apperr.BadRequest("手机号不能为空")
+	}
+	code := generateVerifyCode()
+	s.mu.Lock()
+	s.verifyCodes[phone] = verifyCodeEntry{code: code, expires: s.now().Add(verifyCodeTTL)}
+	s.mu.Unlock()
+	s.logger.Info("sms verification code generated", "phone", phone, "code", code)
+	return nil
+}
+
+func (s *AuthService) BindPhone(ctx context.Context, subject, phone, code string) error {
+	if phone == "" {
+		return apperr.BadRequest("手机号不能为空")
+	}
+	if code == "" {
+		return apperr.BadRequest("验证码不能为空")
+	}
+	s.mu.Lock()
+	entry, ok := s.verifyCodes[phone]
+	s.mu.Unlock()
+	if !ok || entry.code != code || s.now().After(entry.expires) {
+		return apperr.BadRequest("验证码错误")
+	}
+	// find current user by subject (phone/username)
+	user, err := s.repo.FindUserByPhone(ctx, subject)
+	if err != nil {
+		return err
+	}
+	if user == nil {
+		user, err = s.repo.FindUserByEmail(ctx, subject)
+		if err != nil {
+			return err
+		}
+	}
+	if user == nil {
+		return apperr.NotFound("用户不存在")
+	}
+	// phone already bound to another user
+	existing, err := s.repo.FindUserByPhone(ctx, phone)
+	if err != nil {
+		return err
+	}
+	if existing != nil && existing.ID != user.ID {
+		return apperr.BadRequest("手机号已被其他账号绑定")
+	}
+	user.Phone = phone
+	user.UpdatedAt = s.now()
+	if err := s.repo.UpdateUser(ctx, user); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	delete(s.verifyCodes, phone)
+	s.mu.Unlock()
+	return nil
+}
+
+func (s *AuthService) RefreshTokenString(refreshToken string) (map[string]any, error) {
+	if refreshToken == "" {
+		return nil, apperr.BadRequest("刷新令牌不能为空")
+	}
+	claims, err := s.jwt.Parse(refreshToken)
+	if err != nil {
+		return nil, apperr.Unauthorized("刷新令牌失败")
+	}
+	sub, _ := claims["sub"].(string)
+	if sub == "" {
+		return nil, apperr.Unauthorized("刷新令牌失败")
+	}
+	newToken, err := s.jwt.Generate(sub, nil)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"token": newToken, "refreshToken": refreshToken}, nil
+}
+
+func (s *AuthService) MobileLogout() map[string]bool {
+	return s.Logout()
 }

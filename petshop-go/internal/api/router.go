@@ -65,6 +65,29 @@ func SetupRouter(
 		}
 	}
 
+	// ---- Legacy view auth endpoints (security module) ----
+	router.POST("/register/user", authHandler.LegacyRegisterUser)
+	router.POST("/register/merchant", authHandler.LegacyRegisterMerchant)
+	router.POST("/login", authHandler.LegacyLogin)
+	router.GET("/logout", authHandler.LegacyLogout)
+
+	// ---- Mobile auth (security module) ----
+	mobileAuth := router.Group("/api/mobile/auth")
+	{
+		mobileAuth.POST("/refresh", authHandler.MobileRefresh)
+		protectedMobile := mobileAuth.Group("")
+		protectedMobile.Use(middleware.JWTAuth(jwtManager, repo))
+		{
+			protectedMobile.POST("/login", authHandler.MobileLogin)
+			protectedMobile.POST("/wechat", authHandler.MobileWechatLogin)
+			protectedMobile.POST("/send-code", authHandler.MobileSendCode)
+			protectedMobile.POST("/bind-phone", authHandler.MobileBindPhone)
+			protectedMobile.POST("/logout", authHandler.MobileLogout)
+			protectedMobile.GET("/user-info", authHandler.MobileGetUserInfo)
+			protectedMobile.PUT("/user-info", authHandler.MobileUpdateUserInfo)
+		}
+	}
+
 	// ---- Monitor module (Java MonitoringController) ----
 	monitor := router.Group("/api/v1/monitoring")
 	monitor.Use(middleware.JWTAuth(jwtManager, repo))
