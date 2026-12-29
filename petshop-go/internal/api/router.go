@@ -20,6 +20,7 @@ func SetupRouter(
 	contentHandler *handler.ContentHandler,
 	platformHandler *handler.PlatformHandler,
 	csHandler *handler.CSHandler,
+	marketingHandler *handler.MarketingHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -445,6 +446,42 @@ func SetupRouter(
 		cs.GET("/tickets/stats", csHandler.TicketStats)
 		cs.PUT("/tickets/:id", csHandler.UpdateTicket)
 		cs.DELETE("/tickets/:id", csHandler.DeleteTicket)
+	}
+
+	// ---- Marketing module ----
+	mkt := router.Group("/api")
+	mkt.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		mkt.POST("/v1/coupons", marketingHandler.CreateCoupon)
+		mkt.POST("/v1/coupons/:id/claim", marketingHandler.ClaimCoupon)
+		mkt.POST("/v1/coupons/:id/use", marketingHandler.UseCoupon)
+		mkt.GET("/v1/coupons/:id/statistics", marketingHandler.CouponStats)
+		mkt.GET("/v1/coupons/available", marketingHandler.AvailableCoupons)
+		mkt.GET("/v1/coupons/user/:userId", marketingHandler.UserCoupons)
+		mkt.GET("/v1/coupons/:id", marketingHandler.GetCoupon)
+		mkt.DELETE("/v1/coupons/:id", marketingHandler.DeleteCoupon)
+		mkt.PUT("/v1/coupons/:id/status", marketingHandler.UpdateCouponStatus)
+		mkt.POST("/v1/membership/levels", marketingHandler.CreateMembershipLevel)
+		mkt.GET("/v1/membership/level/:id", marketingHandler.GetMembershipLevel)
+		mkt.POST("/v1/membership/points", marketingHandler.AddPoints)
+		mkt.GET("/v1/membership/benefits/:id", marketingHandler.MembershipBenefits)
+		mkt.GET("/v1/membership/levels", marketingHandler.MembershipLevels)
+		mkt.GET("/v1/membership/levels/active", marketingHandler.ActiveMembershipLevels)
+		mkt.PUT("/v1/membership/levels/:id", marketingHandler.UpdateMembershipLevel)
+		mkt.DELETE("/v1/membership/levels/:id", marketingHandler.DeleteMembershipLevel)
+		mkt.GET("/admin/marketing-channels", marketingHandler.ListMarketingChannels)
+		mkt.GET("/admin/marketing-channels/search", marketingHandler.SearchMarketingChannels)
+		mkt.GET("/admin/marketing-channels/:id", marketingHandler.GetMarketingChannel)
+		mkt.POST("/admin/marketing-channels", marketingHandler.CreateMarketingChannel)
+		mkt.PUT("/admin/marketing-channels/:id", marketingHandler.UpdateMarketingChannel)
+		mkt.DELETE("/admin/marketing-channels/:id", marketingHandler.DeleteMarketingChannel)
+		mkt.DELETE("/admin/marketing-channels/batch", marketingHandler.DeleteMarketingChannelsBatch)
+		mkt.PUT("/admin/marketing-channels/:id/activate", marketingHandler.ActivateMarketingChannel)
+		mkt.PUT("/admin/marketing-channels/:id/deactivate", marketingHandler.DeactivateMarketingChannel)
+		mkt.GET("/admin/marketing-channels/:id/stats", marketingHandler.MarketingChannelStats)
+		mkt.GET("/admin/marketing-channels/overview", marketingHandler.MarketingChannelOverview)
+		mkt.GET("/admin/marketing-channels/stats/date-range", marketingHandler.MarketingChannelStatsDateRange)
+		mkt.GET("/admin/marketing-channels/:id/analyze", marketingHandler.AnalyzeMarketingChannel)
 	}
 
 	return router
