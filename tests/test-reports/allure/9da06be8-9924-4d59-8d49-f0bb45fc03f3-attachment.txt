@@ -1,5 +1,0 @@
-unit\test_example.py:208: in test_register_with_invalid_phone
-    self.assert_response_error(response, 400)
-unit\base_test.py:102: in assert_response_error
-    response.status_code == expected_code
-E   AssertionError: Expected error code 400, but got 502. Response:

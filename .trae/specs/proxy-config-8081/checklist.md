@@ -1,7 +1,0 @@
-- [x] Checkpoint 1: 后端服务器端口修改完成
-- [x] Checkpoint 2: 前端Vite代理配置修改完成
-- [x] Checkpoint 3: 前端环境变量配置修改完成
-- [x] Checkpoint 4: CORS配置确认完成
-- [x] Checkpoint 5: 后端服务启动验证
-- [x] Checkpoint 6: 前端服务启动验证
-- [x] Checkpoint 7: API调用测试通过

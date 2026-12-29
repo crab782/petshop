@@ -1,5 +1,0 @@
-unit\test_example.py:240: in test_create_read_update_delete_user
-    self.assert_response_success(create_response)
-unit\base_test.py:70: in assert_response_success
-    assert response.status_code in [
-E   AssertionError: Expected success status code, but got 502. Response:
