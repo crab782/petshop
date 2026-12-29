@@ -16,6 +16,7 @@ func SetupRouter(
 	authHandler *handler.AuthHandler,
 	monitorHandler *handler.MonitorHandler,
 	exceptionHandler *handler.ExceptionHandler,
+	auditHandler *handler.AuditHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -127,6 +128,72 @@ func SetupRouter(
 			audit.GET("/high-risk", exceptionHandler.AuditLogHighRisk)
 			audit.GET("/statistics", exceptionHandler.AuditLogStatistics)
 			audit.POST("/export", exceptionHandler.AuditLogExport)
+		}
+	}
+
+	// ---- Audit module (Java Audit*Controller) ----
+	auditg := router.Group("/api/admin/audit")
+	auditg.Use(middleware.JWTAuth(jwtManager, repo))
+	auditg.Use(middleware.RequireRoles("admin"))
+	{
+		// api-log
+		apiLog := auditg.Group("/api-log")
+		{
+			apiLog.GET("/page", auditHandler.ApiLogPage)
+			apiLog.GET("/stats", auditHandler.ApiLogStats)
+			apiLog.GET("/export", auditHandler.ApiLogExport)
+		}
+		// dashboard
+		dash := auditg.Group("/dashboard")
+		{
+			dash.GET("/overview", auditHandler.DashboardOverview)
+			dash.GET("/stats", auditHandler.DashboardStats)
+		}
+		// ip-blacklist
+		ipb := auditg.Group("/ip-blacklist")
+		{
+			ipb.GET("/page", auditHandler.IpBlacklistPage)
+			ipb.GET("/:id", auditHandler.IpBlacklistDetail)
+			ipb.POST("", auditHandler.IpBlacklistAdd)
+			ipb.PUT("/:id", auditHandler.IpBlacklistUpdate)
+			ipb.DELETE("/:id", auditHandler.IpBlacklistRemove)
+			ipb.PUT("/:id/toggle", auditHandler.IpBlacklistToggle)
+			ipb.GET("/check/:ip", auditHandler.IpBlacklistCheck)
+		}
+		// login-log
+		loginLog := auditg.Group("/login-log")
+		{
+			loginLog.GET("/page", auditHandler.LoginLogPage)
+			loginLog.GET("/stats", auditHandler.LoginLogStats)
+			loginLog.GET("/export", auditHandler.LoginLogExport)
+		}
+		// operation-log
+		opLog := auditg.Group("/operation-log")
+		{
+			opLog.GET("/page", auditHandler.OperationLogPage)
+			opLog.GET("/stats", auditHandler.OperationLogStats)
+			opLog.GET("/export", auditHandler.OperationLogExport)
+		}
+		// rate-limit-config
+		rl := auditg.Group("/rate-limit-config")
+		{
+			rl.GET("/page", auditHandler.RateLimitPage)
+			rl.GET("/:id", auditHandler.RateLimitDetail)
+			rl.POST("", auditHandler.RateLimitCreate)
+			rl.PUT("/:id", auditHandler.RateLimitUpdate)
+			rl.DELETE("/:id", auditHandler.RateLimitDelete)
+			rl.PUT("/:id/toggle", auditHandler.RateLimitToggle)
+			rl.GET("/enabled", auditHandler.RateLimitEnabled)
+		}
+		// security-alert
+		sa := auditg.Group("/security-alert")
+		{
+			sa.GET("/page", auditHandler.SecurityAlertPage)
+			sa.GET("/stats", auditHandler.SecurityAlertStats)
+			sa.GET("/:id", auditHandler.SecurityAlertDetail)
+			sa.POST("/handle/:id", auditHandler.SecurityAlertHandle)
+			sa.POST("/ignore/:id", auditHandler.SecurityAlertIgnore)
+			sa.POST("", auditHandler.SecurityAlertCreate)
 		}
 	}
 
