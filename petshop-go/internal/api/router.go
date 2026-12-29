@@ -17,6 +17,7 @@ func SetupRouter(
 	monitorHandler *handler.MonitorHandler,
 	exceptionHandler *handler.ExceptionHandler,
 	auditHandler *handler.AuditHandler,
+	contentHandler *handler.ContentHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -195,6 +196,50 @@ func SetupRouter(
 			sa.POST("/ignore/:id", auditHandler.SecurityAlertIgnore)
 			sa.POST("", auditHandler.SecurityAlertCreate)
 		}
+	}
+
+	// ---- Content module (Java Knowledge* / Kol / Ugc controllers) ----
+	ka := router.Group("/api/v1/knowledge/articles")
+	{
+		ka.GET("/search", contentHandler.SearchArticles)
+		ka.GET("/recommend/:petId", contentHandler.RecommendArticles)
+		ka.GET("/:id", contentHandler.GetArticle)
+		ka.POST("/:id/like", contentHandler.LikeArticle)
+		ka.POST("", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin", "merchant"), contentHandler.PublishArticle)
+		ka.PUT("/:id", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin", "merchant"), contentHandler.UpdateArticle)
+		ka.DELETE("/:id", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin", "merchant"), contentHandler.DeleteArticle)
+	}
+	kb := router.Group("/api/v1/knowledge-base")
+	{
+		kb.POST("", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin", "merchant"), contentHandler.KBCreate)
+		kb.PUT("/:id", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin", "merchant"), contentHandler.KBUpdate)
+		kb.GET("/search", contentHandler.KBSearch)
+		kb.GET("/:id", contentHandler.KBGet)
+		kb.POST("/:id/submit", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin", "merchant"), contentHandler.KBSubmit)
+		kb.POST("/:id/approve", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin"), contentHandler.KBApprove)
+		kb.POST("/:id/reject", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin"), contentHandler.KBReject)
+		kb.DELETE("/:id", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin", "merchant"), contentHandler.KBDelete)
+		kb.POST("/:id/like", contentHandler.KBLike)
+	}
+	kol := router.Group("/api/v1/kol")
+	{
+		kol.POST("/collaborations", contentHandler.KolCreate)
+		kol.GET("/collaborations/:id/effect", contentHandler.KolEffect)
+		kol.POST("/collaborations/:id/settle", contentHandler.KolSettle)
+		kol.GET("/collaborations/kol/:kolName", contentHandler.KolByKol)
+		kol.GET("/collaborations/merchant/:merchantId", contentHandler.KolByMerchant)
+		kol.GET("/collaborations/:id", contentHandler.KolDetail)
+		kol.PUT("/collaborations/:id/status", contentHandler.KolStatus)
+	}
+	ugc := router.Group("/api/v1/ugc/contents")
+	{
+		ugc.POST("", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("user"), contentHandler.UgcPublish)
+		ugc.POST("/:id/interact", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("user"), contentHandler.UgcInteract)
+		ugc.POST("/:id/audit", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("admin"), contentHandler.UgcAudit)
+		ugc.GET("/user/:userId", contentHandler.UgcByUser)
+		ugc.GET("", contentHandler.UgcList)
+		ugc.GET("/:id", contentHandler.UgcDetail)
+		ugc.DELETE("/:id", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("user"), contentHandler.UgcDelete)
 	}
 
 	return router
