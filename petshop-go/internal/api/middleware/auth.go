@@ -3,146 +3,151 @@ package middleware
 import (
 	"strings"
 
+	"petshop-go/internal/repository"
 	"petshop-go/internal/security"
-	"petshop-go/pkg/errors"
 	"petshop-go/pkg/response"
 
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
 )
 
-const (
-	AuthorizationHeader = "Authorization"
-	BearerPrefix        = "Bearer "
-	UserContextKey      = "user"
-)
+const identityKey = "authIdentity"
 
-type UserContext struct {
-	UserID     uint
-	Username   string
-	Role       security.Role
-	MerchantID *uint
+// Identity is the authenticated caller resolved from a JWT.
+type Identity struct {
+	UserID      uint
+	Subject     string
+	UserType    string // user / merchant / admin
+	Role        string
+	MerchantID  uint
+	Permissions []string
 }
 
-func JWTAuth(jwtManager *security.JWTManager) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		authHeader := c.GetHeader(AuthorizationHeader)
-		if authHeader == "" {
-			response.Unauthorized(c, errors.ErrUnauthorized, "missing authorization header")
-			c.Abort()
-			return
-		}
-
-		if !strings.HasPrefix(authHeader, BearerPrefix) {
-			response.Unauthorized(c, errors.ErrUnauthorized, "invalid authorization format")
-			c.Abort()
-			return
-		}
-
-		tokenString := strings.TrimPrefix(authHeader, BearerPrefix)
-		if tokenString == "" {
-			response.Unauthorized(c, errors.ErrUnauthorized, "missing token")
-			c.Abort()
-			return
-		}
-
-		claims, err := jwtManager.ValidateToken(tokenString)
-		if err != nil {
-			if err == security.ErrExpiredToken {
-				response.Unauthorized(c, errors.ErrUnauthorized, "token has expired")
-			} else {
-				response.Unauthorized(c, errors.ErrUnauthorized, "invalid token")
-			}
-			c.Abort()
-			return
-		}
-
-		userCtx := UserContext{
-			UserID:     claims.UserID,
-			Username:   claims.Username,
-			Role:       claims.Role,
-			MerchantID: claims.MerchantID,
-		}
-		c.Set(UserContextKey, userCtx)
-		c.Next()
-	}
+func setIdentity(c *gin.Context, id *Identity) {
+	c.Set(identityKey, id)
 }
 
-func GetUserContext(c *gin.Context) (*UserContext, bool) {
-	val, exists := c.Get(UserContextKey)
-	if !exists {
-		return nil, false
-	}
-	userCtx, ok := val.(UserContext)
+// GetIdentity returns the identity set by JWTAuth.
+func GetIdentity(c *gin.Context) (*Identity, bool) {
+	v, ok := c.Get(identityKey)
 	if !ok {
 		return nil, false
 	}
-	return &userCtx, true
+	id, ok := v.(*Identity)
+	return id, ok
 }
 
-func GetUserID(c *gin.Context) (uint, bool) {
-	userCtx, exists := GetUserContext(c)
-	if !exists {
-		return 0, false
-	}
-	return userCtx.UserID, true
-}
-
-func GetUsername(c *gin.Context) (string, bool) {
-	userCtx, exists := GetUserContext(c)
-	if !exists {
-		return "", false
-	}
-	return userCtx.Username, true
-}
-
-func GetUserRole(c *gin.Context) (security.Role, bool) {
-	userCtx, exists := GetUserContext(c)
-	if !exists {
-		return "", false
-	}
-	return userCtx.Role, true
-}
-
-func GetMerchantID(c *gin.Context) (*uint, bool) {
-	userCtx, exists := GetUserContext(c)
-	if !exists {
-		return nil, false
-	}
-	return userCtx.MerchantID, true
-}
-
-func OptionalJWTAuth(jwtManager *security.JWTManager) gin.HandlerFunc {
+// JWTAuth parses `Authorization: Bearer <token>` and resolves the caller.
+// Resolution order follows Java: claims-based merchant token, then DB lookup
+// user by phone, merchant by phone/email, admin by username.
+func JWTAuth(manager *security.Manager, repo repository.AuthRepository) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		authHeader := c.GetHeader(AuthorizationHeader)
-		if authHeader == "" {
-			c.Next()
+		header := c.GetHeader("Authorization")
+		if !strings.HasPrefix(header, "Bearer ") {
+			response.Error(c, 401, 401, "Unauthorized")
+			c.Abort()
 			return
 		}
-
-		if !strings.HasPrefix(authHeader, BearerPrefix) {
-			c.Next()
-			return
-		}
-
-		tokenString := strings.TrimPrefix(authHeader, BearerPrefix)
-		if tokenString == "" {
-			c.Next()
-			return
-		}
-
-		claims, err := jwtManager.ValidateToken(tokenString)
+		token := strings.TrimSpace(strings.TrimPrefix(header, "Bearer "))
+		claims, err := manager.Parse(token)
 		if err != nil {
+			response.Error(c, 401, 401, "Unauthorized")
+			c.Abort()
+			return
+		}
+
+		subject, _ := claims["sub"].(string)
+		if subject == "" {
+			response.Error(c, 401, 401, "Unauthorized")
+			c.Abort()
+			return
+		}
+
+		if userType, _ := claims["userType"].(string); userType == "merchant" {
+			identity := &Identity{
+				Subject:  subject,
+				UserType: "merchant",
+			}
+			if role, ok := claims["role"].(string); ok {
+				identity.Role = role
+			}
+			if merchantID, ok := numberClaim(claims["merchantId"]); ok {
+				identity.MerchantID = merchantID
+			}
+			if perms, ok := claims["permissions"].([]any); ok {
+				for _, p := range perms {
+					if s, ok := p.(string); ok {
+						identity.Permissions = append(identity.Permissions, s)
+					}
+				}
+			}
+			setIdentity(c, identity)
 			c.Next()
 			return
 		}
 
-		userCtx := UserContext{
-			UserID:     claims.UserID,
-			Username:   claims.Username,
-			Role:       claims.Role,
-			MerchantID: claims.MerchantID,
+		ctx := c.Request.Context()
+		if user, err := repo.FindUserByPhone(ctx, subject); err == nil && user != nil {
+			setIdentity(c, &Identity{UserID: user.ID, Subject: user.Phone, UserType: "user", Role: "user"})
+			c.Next()
+			return
 		}
-		c.Set(UserContextKey, userCtx)
+		if merchant, err := repo.FindMerchantByPhone(ctx, subject); err == nil && merchant != nil {
+			setIdentity(c, &Identity{Subject: merchant.Phone, UserType: "merchant", Role: "merchant", MerchantID: merchant.ID})
+			c.Next()
+			return
+		}
+		if strings.Contains(subject, "@") {
+			if merchant, err := repo.FindMerchantByEmail(ctx, subject); err == nil && merchant != nil {
+				setIdentity(c, &Identity{Subject: merchant.Phone, UserType: "merchant", Role: "merchant", MerchantID: merchant.ID})
+				c.Next()
+				return
+			}
+		}
+		if admin, err := repo.FindAdminByUsername(ctx, subject); err == nil && admin != nil {
+			setIdentity(c, &Identity{Subject: admin.Username, UserType: "admin", Role: "admin"})
+			c.Next()
+			return
+		}
+
+		response.Error(c, 401, 401, "Unauthorized")
+		c.Abort()
+	}
+}
+
+func numberClaim(v any) (uint, bool) {
+	switch n := v.(type) {
+	case float64:
+		return uint(n), true
+	case uint:
+		return n, true
+	case int:
+		return uint(n), true
+	}
+	return 0, false
+}
+
+// RequireRoles allows only the given role names (identity.Role).
+func RequireRoles(roles ...string) gin.HandlerFunc {
+	allowed := make(map[string]bool, len(roles))
+	for _, r := range roles {
+		allowed[r] = true
+	}
+	return func(c *gin.Context) {
+		id, ok := GetIdentity(c)
+		if !ok {
+			response.Error(c, 401, 401, "Unauthorized")
+			c.Abort()
+			return
+		}
+		if !allowed[id.Role] && !allowed[id.UserType] {
+			response.Error(c, 403, 403, "Forbidden")
+			c.Abort()
+			return
+		}
 		c.Next()
 	}
 }
+
+// silence unused import if jwt.MapClaims type changes
+var _ = jwt.MapClaims{}

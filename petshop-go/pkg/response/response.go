@@ -1,73 +1,42 @@
 package response
 
 import (
+	"errors"
 	"net/http"
+
+	"petshop-go/pkg/apperr"
 
 	"github.com/gin-gonic/gin"
 )
 
-type Response struct {
-	Code    int         `json:"code"`
-	Message string      `json:"message"`
-	Data    interface{} `json:"data,omitempty"`
+// Envelope matches Java ApiResponse: {code, message, data, success}.
+// `success` comes from Java's isSuccess() getter (code == 200).
+type Envelope struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+	Data    any    `json:"data"`
+	Success bool   `json:"success"`
 }
 
-func Success(c *gin.Context, data interface{}) {
-	c.JSON(http.StatusOK, Response{
-		Code:    0,
-		Message: "success",
-		Data:    data,
-	})
+func Success(c *gin.Context, message string, data any) {
+	c.JSON(http.StatusOK, Envelope{Code: 200, Message: message, Data: data, Success: true})
 }
 
-func Created(c *gin.Context, data interface{}) {
-	c.JSON(http.StatusCreated, Response{
-		Code:    0,
-		Message: "created",
-		Data:    data,
-	})
+// Created returns HTTP 201 with envelope code 200, as Java controllers do.
+func Created(c *gin.Context, message string, data any) {
+	c.JSON(http.StatusCreated, Envelope{Code: 200, Message: message, Data: data, Success: true})
 }
 
-func BadRequest(c *gin.Context, err error, message string) {
-	c.JSON(http.StatusBadRequest, Response{
-		Code:    400,
-		Message: message,
-		Data:    err.Error(),
-	})
+func Error(c *gin.Context, status int, code int, message string) {
+	c.JSON(status, Envelope{Code: code, Message: message, Data: nil, Success: code == 200})
 }
 
-func Unauthorized(c *gin.Context, err error, message string) {
-	c.JSON(http.StatusUnauthorized, Response{
-		Code:    401,
-		Message: message,
-		Data:    err.Error(),
-	})
-}
-
-func Forbidden(c *gin.Context, message string) {
-	c.JSON(http.StatusForbidden, Response{
-		Code:    403,
-		Message: message,
-	})
-}
-
-func NotFound(c *gin.Context, message string) {
-	c.JSON(http.StatusNotFound, Response{
-		Code:    404,
-		Message: message,
-	})
-}
-
-func InternalError(c *gin.Context, message string) {
-	c.JSON(http.StatusInternalServerError, Response{
-		Code:    500,
-		Message: message,
-	})
-}
-
-func TooManyRequests(c *gin.Context, message string) {
-	c.JSON(http.StatusTooManyRequests, Response{
-		Code:    429,
-		Message: message,
-	})
+// FromError writes an apperr.Error with its status/code, other errors as 500.
+func FromError(c *gin.Context, err error) {
+	var appErr *apperr.Error
+	if errors.As(err, &appErr) {
+		Error(c, appErr.HTTPStatus, appErr.Code, appErr.Message)
+		return
+	}
+	Error(c, http.StatusInternalServerError, 500, err.Error())
 }

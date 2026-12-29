@@ -1,66 +1,18 @@
+server:
+  host: 0.0.0.0
+  port: 8080
+  mode: debug
+
 database:
+  dialect: mysql
   mysql:
     host: localhost
     port: 3306
     username: root
     password: "123456"
-    dbname: petshop
+    dbname: cg
     charset: utf8mb4
-    max_idle_conns: 10
-    max_open_conns: 100
-    conn_max_lifetime: 3600
-
-  postgres:
-    host: localhost
-    port: 5432
-    username: postgres
-    password: "123456"
-    dbname: petshop
-    sslmode: disable
-    max_idle_conns: 10
-    max_open_conns: 100
-    conn_max_lifetime: 3600
-
-  h2:
-    path: ./data/petshop.db
-    max_idle_conns: 10
-    max_open_conns: 100
-    conn_max_lifetime: 3600
-
-redis:
-  host: localhost
-  port: 6379
-  password: ""
-  db: 0
-  pool_size: 100
-  min_idle_conns: 10
 
 jwt:
-  secret: your-secret-key-change-in-production
+  secret: petshop-default-secret-key-for-jwt-token-generation-and-validation-must-be-at-least-256-bits
   expiration: 86400
-  refresh_expiration: 604800
-
-app:
-  host: 0.0.0.0
-  port: 8080
-  mode: debug
-  name: petshop-go
-
-cors:
-  allowed_origins:
-    - http://localhost:5173
-    - http://localhost:3000
-  allowed_methods:
-    - GET
-    - POST
-    - PUT
-    - DELETE
-    - PATCH
-    - OPTIONS
-  allowed_headers:
-    - "*"
-  expose_headers:
-    - Content-Length
-    - Content-Type
-  allow_credentials: true
-  max_age: 86400

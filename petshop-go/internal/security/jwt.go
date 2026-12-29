@@ -2,111 +2,52 @@ package security
 
 import (
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 )
 
-var (
-	ErrInvalidToken = errors.New("invalid token")
-	ErrExpiredToken = errors.New("token has expired")
-)
-
-type Role string
-
-const (
-	RoleUser     Role = "user"
-	RoleMerchant Role = "merchant"
-	RoleAdmin    Role = "admin"
-)
-
-type Claims struct {
-	UserID      uint      `json:"user_id"`
-	Username    string    `json:"username"`
-	Role        Role      `json:"role"`
-	MerchantID  *uint     `json:"merchant_id,omitempty"`
-	jwt.RegisteredClaims
+type Manager struct {
+	secret []byte
+	ttl    time.Duration
 }
 
-type JWTManager struct {
-	secretKey     []byte
-	tokenDuration time.Duration
+func NewManager(secret string, ttl time.Duration) *Manager {
+	return &Manager{secret: []byte(secret), ttl: ttl}
 }
 
-func NewJWTManager(secretKey string, tokenDuration time.Duration) *JWTManager {
-	return &JWTManager{
-		secretKey:     []byte(secretKey),
-		tokenDuration: tokenDuration,
-	}
-}
-
-func (m *JWTManager) GenerateToken(userID uint, username string, role Role, merchantID *uint) (string, error) {
+// Generate creates an HS256 token. The subject is stored in `sub`; extra claims are added as-is.
+func (m *Manager) Generate(subject string, claims map[string]any) (string, error) {
 	now := time.Now()
-	claims := Claims{
-		UserID:     userID,
-		Username:   username,
-		Role:       role,
-		MerchantID: merchantID,
-		RegisteredClaims: jwt.RegisteredClaims{
-			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(now.Add(m.tokenDuration)),
-			NotBefore: jwt.NewNumericDate(now),
-			Issuer:    "petshop-go",
-			Subject:   username,
-		},
+	payload := jwt.MapClaims{
+		"sub": subject,
+		"iat": now.Unix(),
+		"exp": now.Add(m.ttl).Unix(),
 	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(m.secretKey)
+	for k, v := range claims {
+		payload[k] = v
+	}
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, payload)
+	return token.SignedString(m.secret)
 }
 
-func (m *JWTManager) ValidateToken(tokenString string) (*Claims, error) {
-	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, ErrInvalidToken
+func (m *Manager) Parse(tokenString string) (jwt.MapClaims, error) {
+	if tokenString == "" {
+		return nil, errors.New("empty token")
+	}
+	token, err := jwt.Parse(tokenString, func(t *jwt.Token) (any, error) {
+		if t.Method != jwt.SigningMethodHS256 {
+			return nil, fmt.Errorf("unexpected signing method: %v", t.Header["alg"])
 		}
-		return m.secretKey, nil
+		return m.secret, nil
 	})
-
 	if err != nil {
-		if errors.Is(err, jwt.ErrTokenExpired) {
-			return nil, ErrExpiredToken
-		}
-		return nil, ErrInvalidToken
+		return nil, err
 	}
-
-	claims, ok := token.Claims.(*Claims)
+	claims, ok := token.Claims.(jwt.MapClaims)
 	if !ok || !token.Valid {
-		return nil, ErrInvalidToken
+		return nil, errors.New("invalid token")
 	}
-
 	return claims, nil
-}
-
-func (m *JWTManager) RefreshToken(claims *Claims) (string, error) {
-	return m.GenerateToken(claims.UserID, claims.Username, claims.Role, claims.MerchantID)
-}
-
-func (m *JWTManager) GenerateAccessToken(userID uint, username string, role Role, merchantID *uint) (string, error) {
-	return m.GenerateToken(userID, username, role, merchantID)
-}
-
-func (m *JWTManager) GenerateRefreshToken(userID uint, username string, role Role, merchantID *uint) (string, error) {
-	now := time.Now()
-	refreshClaims := Claims{
-		UserID:     userID,
-		Username:   username,
-		Role:       role,
-		MerchantID: merchantID,
-		RegisteredClaims: jwt.RegisteredClaims{
-			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(now.Add(m.tokenDuration*7)),
-			NotBefore: jwt.NewNumericDate(now),
-			Issuer:    "petshop-go",
-			Subject:   username,
-		},
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims)
-	return token.SignedString(m.secretKey)
 }
