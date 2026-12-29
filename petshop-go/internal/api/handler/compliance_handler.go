@@ -121,6 +121,9 @@ func (h *ComplianceHandler) PetIdentityArchive(c *gin.Context) {
 func (h *ComplianceHandler) PetIdentityLost(c *gin.Context) {
 	response.Error(c, 200, 401, "未授权访问")
 }
+func (h *ComplianceHandler) PetIdentityChip(c *gin.Context) {
+	response.Error(c, 200, 401, "未授权访问")
+}
 func (h *ComplianceHandler) CreatePetImmunity(c *gin.Context) {
 	response.Error(c, 200, 401, "未授权访问")
 }
