@@ -887,7 +887,7 @@ const router = createRouter({
         {
           path: 'system/logs',
           name: 'logs',
-          component: () => import('../views/admin/logs/index.vue'),
+          component: () => import('../views/admin/admin-audit-operation-log/index.vue'),
           meta: { title: '操作日志' },
         },
         {
