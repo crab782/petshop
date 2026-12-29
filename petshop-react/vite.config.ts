@@ -1,21 +1,42 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import path from 'path'
+import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig({
+  base: '/',
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   server: {
     port: 3000,
+    host: '0.0.0.0',
     proxy: {
       '/api': {
-        target: 'http://localhost:8081',
+        // 容器内通过服务名访问后端，本地开发默认 localhost
+        target: process.env.VITE_PROXY_TARGET || 'http://localhost:8080',
         changeOrigin: true,
+        secure: false,
+        ws: true,
       },
     },
+  },
+  build: {
+    cssMinify: true,
+    outDir: 'dist',
+    chunkSizeWarningLimit: 500,
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react-router-dom',
+      'antd',
+      'axios',
+      'zustand',
+      'sonner',
+    ],
   },
 })

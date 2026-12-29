@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Row, Col, Image, Divider, Skeleton, Empty } from 'antd'
 import { ArrowLeft, MapPin, Calendar, Heart, Phone, Mail, User, Loader2 } from 'lucide-react'
@@ -30,9 +30,9 @@ const AdoptionDetail: React.FC = () => {
 
   useEffect(() => {
     if (id) {
-      loadPetDetail()
+      loadPetDetailRef.current()
     }
-  }, [id])
+  }, [id, loadPetDetailRef])
 
   const loadPetDetail = async () => {
     setLoading(true)
@@ -45,6 +45,8 @@ const AdoptionDetail: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadPetDetailRef = useRef(loadPetDetail)
+  loadPetDetailRef.current = loadPetDetail
 
   const handleApply = () => {
     navigate(`/user/adoption/apply?petId=${id}`)

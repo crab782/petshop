@@ -1,24 +1,25 @@
 import React from 'react'
-import { Breadcrumb, theme } from 'antd'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { HomeOutlined } from '@ant-design/icons'
+import { Link, useLocation } from 'react-router-dom'
 import type { CSSProperties } from 'react'
+import './layout.css'
 
-interface BreadcrumbItem {
+export interface BreadcrumbItem {
   title: string
   path?: string
 }
 
-interface BreadcrumbNavProps {
+export interface BreadcrumbNavProps {
   items?: BreadcrumbItem[]
   separator?: React.ReactNode
   style?: CSSProperties
+  className?: string
 }
 
 const routeNameMap: Record<string, string> = {
   user: '用户端',
   merchant: '商家端',
-  admin: '平台端',
+  admin: '后台首页',
+  developer: '开发者中心',
   '': '首页',
   services: '服务列表',
   appointments: '预约管理',
@@ -45,88 +46,44 @@ const routeNameMap: Record<string, string> = {
   detail: '详情',
 }
 
+/** 对应 Vue BILayout.vue 的面包屑，路径标题优先取 React Router handle.title（即 Vue meta.title） */
 export const BreadcrumbNav: React.FC<BreadcrumbNavProps> = ({
   items,
-  separator,
+  separator = '/',
   style,
+  className = '',
 }) => {
   const location = useLocation()
-  const navigate = useNavigate()
-  const {
-    token: { colorTextDescription },
-  } = theme.useToken()
+  const pathnames = location.pathname.split('/').filter(Boolean)
 
-  const generateBreadcrumbs = () => {
-    if (items) {
-      return items.map((item, index) => ({
-        title: item.path ? (
-          <span
-            onClick={() => navigate(item.path!)}
-            style={{ cursor: 'pointer' }}
-          >
-            {item.title}
-          </span>
-        ) : (
-          item.title
-        ),
-        key: item.path || index.toString(),
-      }))
-    }
-
-    const pathnames = location.pathname.split('/').filter((x) => x)
-    const breadcrumbs = pathnames.map((value, index) => {
-      const path = `/${pathnames.slice(0, index + 1).join('/')}`
-      const isLast = index === pathnames.length - 1
-      
-      const title = routeNameMap[value] || value
-      
-      return {
-        title: isLast ? (
-          <span style={{ color: colorTextDescription }}>{title}</span>
-        ) : (
-          <span
-            onClick={() => navigate(path)}
-            style={{ cursor: 'pointer' }}
-          >
-            {title}
-          </span>
-        ),
-        key: path,
-        href: path,
-      }
-    })
-
-    const role = pathnames[0]
-    const roleTitle = routeNameMap[role] || '首页'
-    
-    breadcrumbs.unshift({
-      title: (
-        <span
-          onClick={() => navigate(`/${role}`)}
-          style={{ cursor: 'pointer' }}
-        >
-          <HomeOutlined /> {roleTitle}
-        </span>
-      ),
-      key: `/${role}`,
-      href: `/${role}`,
-    })
-
-    return breadcrumbs
-  }
-
-  const breadcrumbs = generateBreadcrumbs()
+  const breadcrumbs: BreadcrumbItem[] = items ?? [
+    { title: '后台首页', path: '/admin/dashboard' },
+    ...(pathnames[0] === 'admin' ? [{ title: '商业智能' }] : []),
+    ...(pathnames.length ? [{ title: routeNameMap[pathnames[pathnames.length - 1]] || pathnames[pathnames.length - 1] }] : []),
+  ]
 
   return (
-    <Breadcrumb
-      items={breadcrumbs}
-      separator={separator || '/'}
-      style={{
-        margin: '16px 0',
-        padding: '0 24px',
-        ...style,
-      }}
-    />
+    <nav
+      aria-label="面包屑导航"
+      className={`petshop-layout-breadcrumb flex items-center gap-2 text-sm ${className}`}
+      style={style}
+    >
+      {breadcrumbs.map((item, index) => {
+        const isLast = index === breadcrumbs.length - 1
+        return (
+          <React.Fragment key={`${item.path ?? item.title}-${index}`}>
+            {index > 0 && <span className="text-white/80">{separator}</span>}
+            {item.path && !isLast ? (
+              <Link to={item.path} className="text-white hover:underline">
+                {item.title}
+              </Link>
+            ) : (
+              <span className={isLast ? 'text-white/80' : 'text-white'}>{item.title}</span>
+            )}
+          </React.Fragment>
+        )
+      })}
+    </nav>
   )
 }
 

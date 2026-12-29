@@ -1,0 +1,39 @@
+
+@media (max-width: 768px) {
+  .vs-g88mpi .user-book {
+    padding: 16px;
+  }
+
+  .vs-g88mpi .page-title {
+    font-size: 24px;
+  }
+
+  .vs-g88mpi .filter-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .vs-g88mpi .search-box {
+    width: 100%;
+  }
+
+  .vs-g88mpi .date-filter {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .vs-g88mpi .status-filter {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .vs-g88mpi .filter-buttons {
+    width: 100%;
+  }
+
+  .vs-g88mpi .stat-card {
+    margin-bottom: 16px;
+  }
+}

@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 /**
  * 保险产品
@@ -278,4 +279,76 @@ export const rejectInsuranceClaim = (id: number, reviewerId: number, reviewComme
  */
 export const markInsuranceClaimAsPaid = (id: number) => {
   return api.put<InsuranceClaim>(`/api/finance/insurance/claim/${id}/paid`)
+}
+
+
+/* Vue API 兼容补齐 */
+export const cancelPolicy = (id: number, reason?: string) => {
+  return request.put<InsurancePolicy>(`/api/finance/insurance/policy/${id}/cancel`, null, {
+    params: { reason }
+  })
+}
+
+export const getMyClaims = (params?: {
+  userId: number
+  status?: string
+  page?: number
+  size?: number
+}) => {
+  return request.get<{ content: InsuranceClaim[]; totalElements: number }>(
+    '/api/finance/insurance/claim/my',
+    { params }
+  )
+}
+
+export const getMyPolicies = (params?: {
+  userId: number
+  status?: string
+  page?: number
+  size?: number
+}) => {
+  return request.get<{ content: InsurancePolicy[]; totalElements: number }>(
+    '/api/finance/insurance/policy/my',
+    { params }
+  )
+}
+
+/* ===== 与 Vue 原 API 模块对齐：补齐迁移中遗漏的导出函数 ===== */
+export const getPolicyDetail = (id: number) => {
+  return request.get<InsurancePolicy>(`/api/finance/insurance/policy/${id}`)
+}
+export const submitClaim = (data: ClaimApplicationRequest) => {
+  return request.post<InsuranceClaim>('/api/finance/insurance/claim', data)
+}
+export const getClaimDetail = (id: number) => {
+  return request.get<InsuranceClaim>(`/api/finance/insurance/claim/${id}`)
+}
+export const auditClaim = (
+  id: number,
+  status: string,
+  reviewerId: number,
+  reviewComment?: string,
+  approvedAmount?: number
+) => {
+  return request.put<InsuranceClaim>(`/api/finance/insurance/claim/${id}/audit`, null, {
+    params: { status, reviewerId, reviewComment, approvedAmount }
+  })
+}
+export const approveClaim = (
+  id: number,
+  reviewerId: number,
+  reviewComment: string,
+  approvedAmount: number
+) => {
+  return request.put<InsuranceClaim>(`/api/finance/insurance/claim/${id}/approve`, null, {
+    params: { reviewerId, reviewComment, approvedAmount }
+  })
+}
+export const rejectClaim = (id: number, reviewerId: number, reviewComment: string) => {
+  return request.put<InsuranceClaim>(`/api/finance/insurance/claim/${id}/reject`, null, {
+    params: { reviewerId, reviewComment }
+  })
+}
+export const markClaimAsPaid = (id: number) => {
+  return request.put<InsuranceClaim>(`/api/finance/insurance/claim/${id}/paid`)
 }

@@ -1,0 +1,31 @@
+
+.vs-9l9kpy .pet-type-config-management {
+  padding: 0;
+}
+
+.vs-9l9kpy .search-card {
+  margin-top: 20px;
+}
+
+.vs-9l9kpy .search-form {
+  margin-bottom: 0;
+}
+
+.vs-9l9kpy .table-card {
+  margin-top: 20px;
+}
+
+.vs-9l9kpy .batch-actions {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-9l9kpy .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}

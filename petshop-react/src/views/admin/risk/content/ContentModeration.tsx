@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Eye, FileText, AlertTriangle, CheckCircle, Clock, Shield } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
@@ -49,12 +50,14 @@ const ContentModeration: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadContentRef = useRef(loadContent)
+  loadContentRef.current = loadContent
 
   const handleViewDetail = (content: ContentModeration) => { setCurrentContent(content); setDialogVisible(true); };
-  const handleApprove = (content: ContentModeration) => { if (!confirm('Approve this content?')) return; console.log('Approving:', content.id); loadContent(); };
-  const handleReject = (content: ContentModeration) => { const reason = prompt('Enter rejection reason:'); if (!reason) return; console.log('Rejecting:', content.id, reason); loadContent(); };
+  const handleApprove = (content: ContentModeration) => { if (!confirm('Approve this content?')) return; console.log('Approving:', content.id); loadContentRef.current(); };
+  const handleReject = (content: ContentModeration) => { const reason = prompt('Enter rejection reason:'); if (!reason) return; console.log('Rejecting:', content.id, reason); loadContentRef.current(); };
 
-  useEffect(() => { loadContent(); }, []);
+  useEffect(() => { loadContentRef.current(); }, []);
 
   return (
     <div className="content-moderation p-5">
@@ -103,7 +106,7 @@ const ContentModeration: React.FC = () => {
             </div>
             <div className="flex gap-2">
               <Button onClick={loadContent}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadContent(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadContentRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
           </div>
         </CardContent>

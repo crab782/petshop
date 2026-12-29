@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -188,12 +189,14 @@ const ServiceItemEditPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadServiceItemDetailRef = useRef(loadServiceItemDetail)
+  loadServiceItemDetailRef.current = loadServiceItemDetail
 
   useEffect(() => {
     if (editId) {
-      loadServiceItemDetail()
+      loadServiceItemDetailRef.current()
     }
-  }, [editId])
+  }, [editId, loadServiceItemDetailRef])
 
   return (
     <div className="pms-service-item-edit p-6">

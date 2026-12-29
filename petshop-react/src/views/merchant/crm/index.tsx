@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -88,6 +88,8 @@ const CRMDashboard = () => {
       setLoading(false)
     }
   }
+  const fetchMembersRef = useRef(fetchMembers)
+  fetchMembersRef.current = fetchMembers
 
   const fetchRecentFollowups = async () => {
     try {
@@ -97,27 +99,29 @@ const CRMDashboard = () => {
       console.error('获取回访记录失败:', error)
     }
   }
+  const fetchRecentFollowupsRef = useRef(fetchRecentFollowups)
+  fetchRecentFollowupsRef.current = fetchRecentFollowups
 
   const handleSearch = () => {
     setPage(1)
-    fetchMembers()
+    fetchMembersRef.current()
   }
 
   const handleReset = () => {
     setSearchForm({ keyword: '', levelId: '', status: '' })
     setPage(1)
     setPageSize(10)
-    fetchMembers()
+    fetchMembersRef.current()
   }
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage)
-    fetchMembers()
+    fetchMembersRef.current()
   }
 
   const handleSizeChange = (newSize: number) => {
     setPageSize(newSize)
-    fetchMembers()
+    fetchMembersRef.current()
   }
 
   const handleViewDetail = (row: Member) => {
@@ -145,7 +149,7 @@ const CRMDashboard = () => {
       await new Promise(resolve => setTimeout(resolve, 800))
       toast.success('回访记录已添加')
       setDialogOpen(false)
-      fetchRecentFollowups()
+      fetchRecentFollowupsRef.current()
     } catch (error) {
       console.error('添加回访记录失败:', error)
       toast.error('添加回访记录失败')
@@ -158,8 +162,8 @@ const CRMDashboard = () => {
   }
 
   useEffect(() => {
-    fetchMembers()
-    fetchRecentFollowups()
+    fetchMembersRef.current()
+    fetchRecentFollowupsRef.current()
   }, [])
 
   return (

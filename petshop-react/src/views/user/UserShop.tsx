@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Card, Button, Tabs, Avatar, Rate, message, Spin, Empty, Image, Badge } from 'antd'
 import { Star, Phone, MapPin, Package, Wrench, MessageSquare, ShoppingCart, Clock } from 'lucide-react'
@@ -10,8 +10,8 @@ import {
   addFavorite,
   removeFavorite,
   addToCart
-} from '../api/user'
-import type { Service, Product, MerchantInfo, MerchantReview } from '../api/user'
+} from '../../api/user'
+import type { Service, Product, MerchantInfo, MerchantReview } from '../../api/user'
 
 const UserShop: React.FC = () => {
   const { id } = useParams<{ id: string }>()
@@ -26,8 +26,8 @@ const UserShop: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'services' | 'products' | 'reviews'>('services')
 
   useEffect(() => {
-    fetchShopInfo()
-  }, [id])
+    fetchShopInfoRef.current()
+  }, [id, fetchShopInfoRef])
 
   const fetchShopInfo = async () => {
     if (!id) return
@@ -57,6 +57,8 @@ const UserShop: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchShopInfoRef = useRef(fetchShopInfo)
+  fetchShopInfoRef.current = fetchShopInfo
 
   const handleToggleFavorite = async () => {
     try {

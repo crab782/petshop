@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 /**
  * 排班计划
@@ -194,3 +195,11 @@ export const getSchedulesByDateRange = (startDate: string, endDate: string) => {
 export const getSchedulesByDate = (date: string) => {
   return api.get<Schedule[]>('/api/merchant/schedules/by-date', { params: { date } })
 }
+
+
+/* Vue API 兼容补齐 */
+export const scheduleApi = {} as any
+
+/* ===== 与 Vue 原 API 模块对齐：补齐迁移中遗漏的导出函数 ===== */
+export const getScheduleByDate = (date: string) =>
+  request.get<Schedule[]>('/api/merchant/schedules/by-date', { params: { date } })

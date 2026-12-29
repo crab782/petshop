@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { ShoppingCart, Plus, Search, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
@@ -38,14 +38,16 @@ const PurchaseManagement = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { fetchData() }
+  const handleSearch = () => { fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ orderNo: '', status: '' }); handleSearch() }
   const handleViewDetail = (row: PurchaseOrder) => { setCurrentOrder(row); setDialogVisible(true) }
   const handleCreateOrder = () => { toast.info('创建采购单功能待实现') }
-  const handleApprove = () => { toast.success('审批通过'); setDialogVisible(false); fetchData() }
+  const handleApprove = () => { toast.success('审批通过'); setDialogVisible(false); fetchDataRef.current() }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   const getStatusBadge = (status: string) => {
     const statusMap: Record<string, { className: string; label: string }> = {

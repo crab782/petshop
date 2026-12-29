@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo , useRef } from 'react'
 import { message, Card, Table, Button, Input, Select, Tag, Space, Modal, Form, Avatar, Popconfirm } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -11,7 +11,7 @@ import {
   Plus,
   Search
 } from 'lucide-react'
-import { getUserPets, type Pet } from '../api/user'
+import { getUserPets, type Pet } from '../../api/user'
 
 interface Reminder {
   id: number
@@ -97,8 +97,8 @@ const Reminder: React.FC = () => {
   }, [filteredReminders, currentPage, pageSize])
 
   useEffect(() => {
-    fetchReminders()
-    fetchPets()
+    fetchRemindersRef.current()
+    fetchPetsRef.current()
   }, [])
 
   const fetchReminders = async () => {
@@ -115,6 +115,8 @@ const Reminder: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchRemindersRef = useRef(fetchReminders)
+  fetchRemindersRef.current = fetchReminders
 
   const fetchPets = async () => {
     try {
@@ -124,6 +126,8 @@ const Reminder: React.FC = () => {
       message.error('获取宠物列表失败')
     }
   }
+  const fetchPetsRef = useRef(fetchPets)
+  fetchPetsRef.current = fetchPets
 
   const handleAdd = () => {
     setIsEdit(false)
@@ -158,7 +162,7 @@ const Reminder: React.FC = () => {
         method: 'DELETE'
       })
       message.success('删除成功')
-      fetchReminders()
+      fetchRemindersRef.current()
     } catch {
       message.error('删除失败')
     }
@@ -193,7 +197,7 @@ const Reminder: React.FC = () => {
         message.success('添加成功')
       }
       setModalVisible(false)
-      fetchReminders()
+      fetchRemindersRef.current()
     } catch (error: any) {
       if (!error.message.includes('Validation')) {
         message.error(isEdit ? '更新失败' : '添加失败')
@@ -209,7 +213,7 @@ const Reminder: React.FC = () => {
         body: JSON.stringify({ status: 'completed' })
       })
       message.success('标记为已完成')
-      fetchReminders()
+      fetchRemindersRef.current()
     } catch {
       message.error('操作失败')
     }
@@ -223,7 +227,7 @@ const Reminder: React.FC = () => {
         body: JSON.stringify({ status: 'reminded' })
       })
       message.success('标记为已提醒')
-      fetchReminders()
+      fetchRemindersRef.current()
     } catch {
       message.error('操作失败')
     }

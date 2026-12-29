@@ -1,0 +1,24 @@
+
+.vs-tn5j1x .qualification-list-container {
+  padding: 20px;
+}
+
+.vs-tn5j1x .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-tn5j1x .filter-form {
+  margin-bottom: 20px;
+}
+
+.vs-tn5j1x .pagination {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vs-tn5j1x .text-danger {
+  color: #f56c6c;
+}

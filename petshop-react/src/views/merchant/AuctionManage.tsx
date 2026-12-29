@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Plus, Edit, Trash2, Clock, Coins, Money } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -100,6 +101,8 @@ const AuctionManage: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchAuctionsRef = useRef(fetchAuctions)
+  fetchAuctionsRef.current = fetchAuctions
 
   const handleSearch = () => {
     setCurrentPage(1);
@@ -142,7 +145,7 @@ const AuctionManage: React.FC = () => {
         method: 'DELETE'
       });
       toast.success('删除成功');
-      fetchAuctions();
+      fetchAuctionsRef.current();
     } catch (error) {
       toast.error('删除失败');
     }
@@ -168,7 +171,7 @@ const AuctionManage: React.FC = () => {
         method: 'POST'
       });
       toast.success('成交确认成功');
-      fetchAuctions();
+      fetchAuctionsRef.current();
     } catch (error) {
       toast.error('确认失败');
     }
@@ -183,7 +186,7 @@ const AuctionManage: React.FC = () => {
       });
       toast.success('创建成功');
       setCreateDialogVisible(false);
-      fetchAuctions();
+      fetchAuctionsRef.current();
     } catch (error) {
       toast.error('创建失败');
     }
@@ -200,7 +203,7 @@ const AuctionManage: React.FC = () => {
       });
       toast.success('更新成功');
       setEditDialogVisible(false);
-      fetchAuctions();
+      fetchAuctionsRef.current();
     } catch (error) {
       toast.error('更新失败');
     }
@@ -228,7 +231,7 @@ const AuctionManage: React.FC = () => {
   const formatDateTime = (time: string) => new Date(time).toLocaleString('zh-CN');
 
   useEffect(() => {
-    fetchAuctions();
+    fetchAuctionsRef.current();
   }, []);
 
   return (

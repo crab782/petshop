@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -34,6 +34,8 @@ const SalesException = () => {
     }))
     setExceptions(mockData)
   }
+  const fetchExceptionsRef = useRef(fetchExceptions)
+  fetchExceptionsRef.current = fetchExceptions
 
   const getTypeLabel = (type: string) => {
     const map: Record<string, string> = {
@@ -68,7 +70,7 @@ const SalesException = () => {
   const formatCurrency = (value: number) => `¥${value.toLocaleString()}`
 
   useEffect(() => {
-    fetchExceptions()
+    fetchExceptionsRef.current()
   }, [])
 
   return (

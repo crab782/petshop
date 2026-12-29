@@ -1,0 +1,136 @@
+
+.vs-w2zmy6 .calendar-grid {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vs-w2zmy6 .calendar-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.vs-w2zmy6 .calendar-header-cell {
+  padding: 12px;
+  text-align: center;
+  font-weight: 500;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.vs-w2zmy6 .calendar-body {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  min-height: 600px;
+}
+
+.vs-w2zmy6 .calendar-cell {
+  position: relative;
+  padding: 8px;
+  min-height: 100px;
+  border-right: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.vs-w2zmy6 .calendar-cell:hover {
+  background-color: #f9fafb;
+}
+
+.vs-w2zmy6 .calendar-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.vs-w2zmy6 .not-current-month {
+  background-color: #fafafa;
+  color: #9ca3af;
+}
+
+.vs-w2zmy6 .not-current-month .calendar-day {
+  color: #9ca3af;
+}
+
+.vs-w2zmy6 .is-today {
+  background-color: #f0f9ff;
+}
+
+.vs-w2zmy6 .is-today .calendar-day {
+  background-color: #3b82f6;
+  color: white;
+}
+
+.vs-w2zmy6 .is-selected {
+  background-color: #dbeafe;
+}
+
+.vs-w2zmy6 .calendar-day {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.vs-w2zmy6 .calendar-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.vs-w2zmy6 .calendar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #3b82f6;
+}
+
+.vs-w2zmy6 .calendar-tooltip {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1f2937;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 10;
+  max-height: 200px;
+  overflow-y: auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.vs-w2zmy6 .calendar-cell:hover .calendar-tooltip {
+  display: block;
+}
+
+.vs-w2zmy6 .tooltip-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.vs-w2zmy6 .tooltip-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.vs-w2zmy6 .tooltip-time {
+  font-weight: 500;
+}
+
+.vs-w2zmy6 .tooltip-name {
+  opacity: 0.8;
+}

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Eye, AlertTriangle, Ban, CheckCircle, Clock } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
@@ -54,10 +55,12 @@ const ServiceViolation: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadViolationsRef = useRef(loadViolations)
+  loadViolationsRef.current = loadViolations
 
   const handleViewDetail = (violation: Violation) => { setCurrentViolation(violation); setDialogVisible(true); };
 
-  useEffect(() => { loadViolations(); }, []);
+  useEffect(() => { loadViolationsRef.current(); }, []);
 
   return (
     <div className="service-violation p-5">
@@ -106,7 +109,7 @@ const ServiceViolation: React.FC = () => {
             </div>
             <div className="flex gap-2">
               <Button onClick={loadViolations}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadViolations(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadViolationsRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
           </div>
         </CardContent>

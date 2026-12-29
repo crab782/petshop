@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -108,6 +109,8 @@ const MerchantLoanApply: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadProductsRef = useRef(loadProducts)
+  loadProductsRef.current = loadProducts
 
   const onProductChange = (productId: number) => {
     const product = products.find(p => p.id === productId) || null;
@@ -152,7 +155,7 @@ const MerchantLoanApply: React.FC = () => {
   };
 
   useEffect(() => {
-    loadProducts();
+    loadProductsRef.current();
   }, []);
 
   return (

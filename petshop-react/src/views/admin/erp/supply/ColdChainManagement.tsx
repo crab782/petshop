@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { Snowflake, Search, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
@@ -37,12 +37,14 @@ const ColdChainManagement = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { fetchData() }
+  const handleSearch = () => { fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ orderNo: '', status: '' }); handleSearch() }
   const handleViewDetail = (row: ColdChainRecord) => { setCurrentRecord(row); setDialogVisible(true) }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="p-5">

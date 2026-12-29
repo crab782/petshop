@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -53,6 +53,8 @@ const MedicalRecordList = () => {
       setTableLoading(false)
     }
   }
+  const fetchRecordsRef = useRef(fetchRecords)
+  fetchRecordsRef.current = fetchRecords
 
   const handleView = (row: MedicalRecord) => {
     navigate(`/merchant/his/medical-record/detail/${row.id}`)
@@ -158,8 +160,8 @@ const MedicalRecordList = () => {
   const totalPages = useMemo(() => Math.ceil(total / pageSize), [total, pageSize])
 
   useEffect(() => {
-    fetchRecords()
-  }, [page, pageSize])
+    fetchRecordsRef.current()
+  }, [page, pageSize, fetchRecordsRef])
 
   return (
     <div className="p-6">

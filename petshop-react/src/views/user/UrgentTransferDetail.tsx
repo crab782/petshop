@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Card, Button, Badge, Descriptions, Tabs, message, Spin, Alert, Tag, Avatar } from 'antd'
 import { ArrowLeft, User, Phone, MapPin, Clock, AlertTriangle, Flame, AlertCircle } from 'lucide-react'
@@ -47,8 +47,8 @@ const UrgentTransferDetail: React.FC = () => {
   })
 
   useEffect(() => {
-    fetchTransfer()
-  }, [id])
+    fetchTransferRef.current()
+  }, [id, fetchTransferRef])
 
   const fetchTransfer = async () => {
     if (!id) return
@@ -64,6 +64,8 @@ const UrgentTransferDetail: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchTransferRef = useRef(fetchTransfer)
+  fetchTransferRef.current = fetchTransfer
 
   const handleContact = () => {
     if (!transfer) return

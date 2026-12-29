@@ -1,0 +1,52 @@
+
+.vs-m8a9jy .merchant-card {
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.vs-m8a9jy .merchant-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.vs-m8a9jy .bg-primary\/20 {
+  background-color: rgba(76, 175, 80, 0.2);
+}
+
+.vs-m8a9jy .text-primary {
+  color: #4CAF50;
+}
+
+.vs-m8a9jy .bg-secondary\/20 {
+  background-color: rgba(255, 152, 0, 0.2);
+}
+
+.vs-m8a9jy .text-secondary {
+  color: #FF9800;
+}
+
+.vs-m8a9jy .bg-green-100 {
+  background-color: #f0f9ff;
+}
+
+.vs-m8a9jy .text-green-500 {
+  color: #10b981;
+}
+
+.vs-m8a9jy .bg-blue-100 {
+  background-color: #dbeafe;
+}
+
+.vs-m8a9jy .text-blue-500 {
+  color: #3b82f6;
+}
+
+.vs-m8a9jy .hover\:bg-opacity-90:hover {
+  background-color: rgba(76, 175, 80, 0.9);
+}
+
+.vs-m8a9jy .transition {
+  transition: all 0.3s ease;
+}

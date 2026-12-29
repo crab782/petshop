@@ -1,0 +1,51 @@
+
+.vs-opa5o8 .kyc-legal-container {
+  padding: 20px;
+}
+
+.vs-opa5o8 .card-header {
+  padding: 0;
+}
+
+.vs-opa5o8 .idcard-uploader, .vs-opa5o8 .face-uploader {
+  border: 1px dashed #d9d9d9;
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.vs-opa5o8 .idcard-image, .vs-opa5o8 .face-image {
+  width: 200px;
+  height: 120px;
+  display: block;
+  object-fit: cover;
+}
+
+.vs-opa5o8 .idcard-uploader-icon, .vs-opa5o8 .face-uploader-icon {
+  font-size: 28px;
+  color: #8c939d;
+  width: 200px;
+  height: 120px;
+  line-height: 120px;
+  text-align: center;
+}
+
+.vs-opa5o8 .face-uploader {
+  margin-bottom: 10px;
+}
+
+.vs-opa5o8 .face-image {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+}
+
+.vs-opa5o8 .face-uploader-icon {
+  width: 150px;
+  height: 150px;
+  line-height: 150px;
+  font-size: 40px;
+  border-radius: 50%;
+}

@@ -1,0 +1,275 @@
+
+.vs-ibr5ky .task-detail {
+  padding: 0;
+}
+
+.vs-ibr5ky .detail-content {
+  margin-top: 20px;
+}
+
+.vs-ibr5ky .info-card,
+.vs-ibr5ky .logs-card,
+.vs-ibr5ky .comments-card {
+  margin-bottom: 20px;
+}
+
+.vs-ibr5ky .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-ibr5ky .task-header {
+  margin-bottom: 20px;
+}
+
+.vs-ibr5ky .task-title {
+  margin: 0 0 16px 0;
+  font-size: 20px;
+  color: #303133;
+}
+
+.vs-ibr5ky .task-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vs-ibr5ky .status-tag,
+.vs-ibr5ky .priority-tag,
+.vs-ibr5ky .type-tag,
+.vs-ibr5ky .action-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.vs-ibr5ky .status-todo {
+  background-color: #f4f4f5;
+  color: #909399;
+}
+
+.vs-ibr5ky .status-in-progress {
+  background-color: #ecf5ff;
+  color: #409eff;
+}
+
+.vs-ibr5ky .status-pending {
+  background-color: #fdf6ec;
+  color: #e6a23c;
+}
+
+.vs-ibr5ky .status-completed {
+  background-color: #e1f3d8;
+  color: #67c23a;
+}
+
+.vs-ibr5ky .status-cancelled {
+  background-color: #fef0f0;
+  color: #f56c6c;
+}
+
+.vs-ibr5ky .status-paused {
+  background-color: #ebeef5;
+  color: #606266;
+}
+
+.vs-ibr5ky .priority-low {
+  background-color: #f4f4f5;
+  color: #909399;
+}
+
+.vs-ibr5ky .priority-medium {
+  background-color: #ecf5ff;
+  color: #409eff;
+}
+
+.vs-ibr5ky .priority-high {
+  background-color: #fdf6ec;
+  color: #e6a23c;
+}
+
+.vs-ibr5ky .priority-urgent {
+  background-color: #fef0f0;
+  color: #f56c6c;
+}
+
+.vs-ibr5ky .type-tag {
+  background-color: #f0f9eb;
+  color: #67c23a;
+}
+
+.vs-ibr5ky .action-create {
+  background-color: #f4f4f5;
+  color: #909399;
+}
+
+.vs-ibr5ky .action-update {
+  background-color: #ecf5ff;
+  color: #409eff;
+}
+
+.vs-ibr5ky .action-assign {
+  background-color: #f0f9eb;
+  color: #67c23a;
+}
+
+.vs-ibr5ky .action-progress {
+  background-color: #fdf6ec;
+  color: #e6a23c;
+}
+
+.vs-ibr5ky .action-complete {
+  background-color: #e1f3d8;
+  color: #67c23a;
+}
+
+.vs-ibr5ky .action-cancel {
+  background-color: #fef0f0;
+  color: #f56c6c;
+}
+
+.vs-ibr5ky .action-pause {
+  background-color: #ebeef5;
+  color: #606266;
+}
+
+.vs-ibr5ky .action-resume {
+  background-color: #e6f7ff;
+  color: #1890ff;
+}
+
+.vs-ibr5ky .department {
+  color: #909399;
+  font-size: 13px;
+}
+
+.vs-ibr5ky .section {
+  margin-top: 24px;
+}
+
+.vs-ibr5ky .section h4 {
+  margin-bottom: 12px;
+  color: #303133;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-ibr5ky .content-text {
+  line-height: 1.8;
+  color: #606266;
+  white-space: pre-wrap;
+  background-color: #f5f7fa;
+  padding: 16px;
+  border-radius: 4px;
+}
+
+.vs-ibr5ky .progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vs-ibr5ky .progress-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.vs-ibr5ky .progress-slider-section {
+  margin-top: 16px;
+  padding: 20px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+}
+
+.vs-ibr5ky .slider-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.vs-ibr5ky .action-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vs-ibr5ky .log-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vs-ibr5ky .operator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #606266;
+  font-size: 14px;
+}
+
+.vs-ibr5ky .log-content {
+  margin: 0;
+  color: #606266;
+  line-height: 1.6;
+}
+
+.vs-ibr5ky .empty-text {
+  text-align: center;
+  color: #909399;
+  padding: 40px 0;
+}
+
+.vs-ibr5ky .comment-input-section {
+  margin-bottom: 20px;
+}
+
+.vs-ibr5ky .comment-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vs-ibr5ky .comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vs-ibr5ky .comment-item {
+  padding: 16px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+}
+
+.vs-ibr5ky .comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.vs-ibr5ky .comment-author {
+  font-weight: 600;
+  color: #303133;
+}
+
+.vs-ibr5ky .comment-time {
+  font-size: 12px;
+  color: #909399;
+}
+
+.vs-ibr5ky .comment-content {
+  line-height: 1.6;
+  color: #606266;
+}
+
+.vs-ibr5ky .el-descriptions__label {
+  width: 120px;
+  font-weight: 500;
+}

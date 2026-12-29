@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import {
   RefreshCw,
@@ -182,6 +183,8 @@ const AppointmentResource: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadResourceListRef = useRef(loadResourceList)
+  loadResourceListRef.current = loadResourceList
 
   const loadUsageStatistics = async () => {
     try {
@@ -197,6 +200,8 @@ const AppointmentResource: React.FC = () => {
       console.error('Failed to load usage statistics:', error);
     }
   };
+  const loadUsageStatisticsRef = useRef(loadUsageStatistics)
+  loadUsageStatisticsRef.current = loadUsageStatistics
 
   const openCreateDialog = () => {
     setEditingId(undefined);
@@ -232,8 +237,8 @@ const AppointmentResource: React.FC = () => {
     try {
       console.log('Submitting form:', editingId ? 'Edit' : 'Create', form);
       setDialogVisible(false);
-      loadResourceList();
-      loadUsageStatistics();
+      loadResourceListRef.current();
+      loadUsageStatisticsRef.current();
     } catch (error) {
       console.error('Failed to submit form:', error);
     }
@@ -243,8 +248,8 @@ const AppointmentResource: React.FC = () => {
     if (!confirm('Are you sure you want to delete this schedule?')) return;
     try {
       console.log('Deleting schedule:', id);
-      loadResourceList();
-      loadUsageStatistics();
+      loadResourceListRef.current();
+      loadUsageStatisticsRef.current();
     } catch (error) {
       console.error('Failed to delete schedule:', error);
     }
@@ -252,20 +257,20 @@ const AppointmentResource: React.FC = () => {
 
   const handleSearch = () => {
     setPage(1);
-    loadResourceList();
-    loadUsageStatistics();
+    loadResourceListRef.current();
+    loadUsageStatisticsRef.current();
   };
 
   const resetFilter = () => {
     setQueryParams({ resourceType: '', status: '', startDate: '', endDate: '' });
     setPage(1);
-    loadResourceList();
-    loadUsageStatistics();
+    loadResourceListRef.current();
+    loadUsageStatisticsRef.current();
   };
 
   useEffect(() => {
-    loadResourceList();
-    loadUsageStatistics();
+    loadResourceListRef.current();
+    loadUsageStatisticsRef.current();
   }, []);
 
   return (
@@ -279,7 +284,7 @@ const AppointmentResource: React.FC = () => {
           <p className="text-gray-600">PMS System - Resource Schedule Management and Usage Analysis</p>
         </div>
         <div className="header-right flex items-center gap-2">
-          <Button variant="outline" onClick={() => { loadResourceList(); loadUsageStatistics(); }} disabled={loading}>
+          <Button variant="outline" onClick={() => { loadResourceListRef.current(); loadUsageStatisticsRef.current(); }} disabled={loading}>
             <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>

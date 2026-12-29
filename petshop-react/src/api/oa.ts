@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 export interface Approval {
   id: number
@@ -150,7 +151,7 @@ export const createApproval = (data: Omit<Approval, 'id' | 'createdAt'>) => {
 }
 
 export const withdrawApproval = (id: number) => {
-  return api.put(`/api/merchant/oa/approvals/${id}/withdraw`)
+  return api.post(`/api/merchant/oa/approvals/${id}/withdraw`)
 }
 
 export const getDocuments = (params: DocumentQuery) => {
@@ -174,7 +175,7 @@ export const deleteDocument = (id: number) => {
 }
 
 export const publishDocument = (id: number) => {
-  return api.put<Document>(`/api/merchant/oa/documents/${id}/publish`)
+  return api.post<Document>(`/api/merchant/oa/documents/${id}/publish`)
 }
 
 export const getMeetings = (params: MeetingQuery) => {
@@ -194,7 +195,7 @@ export const updateMeeting = (id: number, data: Partial<Meeting>) => {
 }
 
 export const cancelMeeting = (id: number) => {
-  return api.put(`/api/merchant/oa/meetings/${id}/cancel`)
+  return api.post(`/api/merchant/oa/meetings/${id}/cancel`)
 }
 
 export const getMyTasks = (params: TaskQuery) => {
@@ -214,7 +215,7 @@ export const updateOATask = (id: number, data: Partial<OATask>) => {
 }
 
 export const cancelTask = (id: number) => {
-  return api.put(`/api/merchant/oa/tasks/${id}/cancel`)
+  return api.post(`/api/merchant/oa/tasks/${id}/cancel`)
 }
 
 export const getMaterials = (params: MaterialQuery) => {
@@ -234,5 +235,247 @@ export const updateMaterialPermission = (id: number, permission: string) => {
 }
 
 export const downloadMaterial = (id: number) => {
-  return api.get(`/api/merchant/oa/materials/${id}/download`, { responseType: 'blob' })
+  return api.post(`/api/merchant/oa/materials/${id}/download`)
+}
+
+
+/* Vue API 兼容补齐 */
+export interface ApprovalProcess {
+  id: number
+  name: string
+  code: string
+  type: string
+  typeName: string
+  description?: string
+  status: 'active' | 'inactive'
+  nodes: ApprovalProcessNode[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ApprovalProcessNode {
+  id?: number
+  nodeId: number
+  name: string
+  type: 'start' | 'approver' | 'cc' | 'end'
+  approverType?: 'user' | 'role' | 'department' | 'manager'
+  approverIds?: number[]
+  approverNames?: string[]
+  roleId?: number
+  roleName?: string
+  departmentId?: number
+  departmentName?: string
+  sort: number
+  allowSelfApprove?: boolean
+  serial?: boolean
+}
+
+export interface ApprovalProcessQuery {
+  page?: number
+  pageSize?: number
+  type?: string
+  status?: string
+  keyword?: string
+}
+
+export interface ApprovalRecord {
+  id: number
+  approvalId: number
+  nodeId: number
+  nodeName: string
+  operatorId: number
+  operatorName: string
+  action: 'approve' | 'reject' | 'withdraw'
+  opinion?: string
+  operatedAt: string
+}
+
+export interface CreateApprovalData {
+  type: string
+  name: string
+  reason: string
+  attachments?: string[]
+  nodes: { approverId: number }[]
+}
+
+export interface CreateApprovalProcessData {
+  name: string
+  code: string
+  type: string
+  description?: string
+  nodes: ApprovalProcessNode[]
+}
+
+export interface CreateDocumentData {
+  title: string
+  type: string
+  content: string
+  readScope?: number[]
+}
+
+export interface CreateMeetingData {
+  theme: string
+  content?: string
+  location: string
+  startTime: string
+  endTime: string
+  participantIds: number[]
+}
+
+export interface CreateTaskData {
+  title: string
+  description?: string
+  assigneeId: number
+  priority: string
+  dueDate: string
+}
+
+export interface DocumentReadRecord {
+  id: number
+  documentId: number
+  readerId: number
+  readerName: string
+  readAt: string
+}
+
+export interface Staff {
+  id: number
+  name: string
+  avatar?: string
+  department?: string
+  position?: string
+}
+
+export interface Task {
+  id: number
+  title: string
+  description?: string
+  assigneeId: number
+  assigneeName: string
+  priority: 'low' | 'medium' | 'high' | 'urgent'
+  priorityName: string
+  status: 'todo' | 'in_progress' | 'completed' | 'cancelled'
+  statusName: string
+  dueDate: string
+  progress: number
+  creatorId: number
+  creatorName: string
+  createdAt: string
+  completedAt?: string
+}
+
+export interface TaskLog {
+  id: number
+  taskId: number
+  operatorId: number
+  operatorName: string
+  action: string
+  content?: string
+  createdAt: string
+}
+
+export interface UploadMaterialData {
+  title: string
+  category: string
+  file: File
+  permission?: string
+}
+
+export const approveApproval = (id: number, approved: boolean, opinion?: string) => {
+  return request.post<Approval>(`/api/merchant/oa/approvals/${id}/approve`, { approved, opinion })
+}
+
+export const completeTask = (id: number) => {
+  return request.post<Task>(`/api/merchant/oa/tasks/${id}/complete`)
+}
+
+export const createApprovalProcess = (data: CreateApprovalProcessData) => {
+  return request.post<ApprovalProcess>('/api/merchant/oa/approval/processes', data)
+}
+
+export const deleteApprovalProcess = (id: number) => {
+  return request.delete(`/api/merchant/oa/approval/processes/${id}`)
+}
+
+export const getApprovalById = (id: number) => {
+  return request.get<Approval>(`/api/merchant/oa/approvals/${id}`)
+}
+
+export const getApprovalProcessById = (id: number) => {
+  return request.get<ApprovalProcess>(`/api/merchant/oa/approval/processes/${id}`)
+}
+
+export const getApprovalProcesses = (params?: ApprovalProcessQuery) => {
+  return request.get<{ total: number; data: ApprovalProcess[]; page: number; pageSize: number; totalPages: number }>('/api/merchant/oa/approval/processes', { params })
+}
+
+export const getApprovalRecords = (approvalId: number) => {
+  return request.get<ApprovalRecord[]>(`/api/merchant/oa/approvals/${approvalId}/records`)
+}
+
+export const getDocumentById = (id: number) => {
+  return request.get<Document>(`/api/merchant/oa/documents/${id}`)
+}
+
+export const getDocumentReadRecords = (id: number) => {
+  return request.get<DocumentReadRecord[]>(`/api/merchant/oa/documents/${id}/reads`)
+}
+
+export const getMaterialById = (id: number) => {
+  return request.get<Material>(`/api/merchant/oa/materials/${id}`)
+}
+
+export const getMeetingById = (id: number) => {
+  return request.get<Meeting>(`/api/merchant/oa/meetings/${id}`)
+}
+
+export const getStaffList = () => {
+  return request.get<Staff[]>('/api/merchant/oa/staff')
+}
+
+export const getTaskById = (id: number) => {
+  return request.get<Task>(`/api/merchant/oa/tasks/${id}`)
+}
+
+export const getTaskLogs = (taskId: number) => {
+  return request.get<TaskLog[]>(`/api/merchant/oa/tasks/${taskId}/logs`)
+}
+
+export const getTasks = (query: TaskQuery) => {
+  return request.get<TaskListResponse>('/api/merchant/oa/tasks', { params: query })
+}
+
+export const markDocumentAsRead = (id: number) => {
+  return request.post(`/api/merchant/oa/documents/${id}/read`)
+}
+
+export const updateApprovalProcess = (id: number, data: Partial<ApprovalProcess>) => {
+  return request.put<ApprovalProcess>(`/api/merchant/oa/approval/processes/${id}`, data)
+}
+
+export const updateMeetingSummary = (id: number, summary: string) => {
+  return request.put<Meeting>(`/api/merchant/oa/meetings/${id}/summary`, { summary })
+}
+
+export const updateTask = (id: number, data: Partial<Task>) => {
+  return request.put<Task>(`/api/merchant/oa/tasks/${id}`, data)
+}
+
+export const updateTaskProgress = (id: number, progress: number) => {
+  return request.put<Task>(`/api/merchant/oa/tasks/${id}/progress`, { progress })
+}
+
+export const uploadMaterial = (data: FormData) => {
+  return request.post<Material>('/api/merchant/oa/materials/upload', data, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  })
+}
+
+export interface TaskListResponse {
+  list: Task[]
+  total: number
+  page: number
+  pageSize: number
 }

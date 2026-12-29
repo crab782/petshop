@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, Row, Col, Carousel, Statistic, Timeline, Button, Tag, theme, Skeleton } from 'antd'
 import {
@@ -33,7 +33,7 @@ const UserHome: React.FC = () => {
   const { token } = theme.useToken()
 
   useEffect(() => {
-    loadHomeData()
+    loadHomeDataRef.current()
   }, [])
 
   const loadHomeData = async () => {
@@ -56,6 +56,8 @@ const UserHome: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadHomeDataRef = useRef(loadHomeData)
+  loadHomeDataRef.current = loadHomeData
 
   const getStatusColor = (status: string) => {
     const colorMap: Record<string, string> = {

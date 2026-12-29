@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { Clock, Coins, FileText, CheckCircle, FileX } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
@@ -38,13 +38,15 @@ const RefundManagement = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handlePageChange = (page: number) => { setPagination(prev => ({ ...prev, page })); fetchData() }
+  const handlePageChange = (page: number) => { setPagination(prev => ({ ...prev, page })); fetchDataRef.current() }
   const handleViewDetail = (row: Refund) => { setCurrentRefund(row); setDialogVisible(true) }
   const handleApprove = () => { toast.info('通过功能待实现') }
   const handleReject = () => { toast.info('拒绝功能待实现') }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="refund-container p-5">

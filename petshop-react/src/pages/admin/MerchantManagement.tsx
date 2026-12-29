@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useEffect, useState } from 'react'
 import {
   Table,
@@ -63,8 +64,8 @@ const MerchantManagement: React.FC = () => {
   const pagination = usePagination(1, 10)
 
   useEffect(() => {
-    fetchMerchants()
-  }, [statusFilter])
+    fetchMerchantsRef.current()
+  }, [statusFilter, fetchMerchantsRef])
 
   const fetchMerchants = async () => {
     try {
@@ -78,6 +79,8 @@ const MerchantManagement: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchMerchantsRef = useRef(fetchMerchants)
+  fetchMerchantsRef.current = fetchMerchants
 
   const fetchMerchantDetail = async (id: number) => {
     try {

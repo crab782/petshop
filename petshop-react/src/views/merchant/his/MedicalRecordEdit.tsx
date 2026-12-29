@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -61,7 +61,7 @@ const MedicalRecordEdit = () => {
     { label: '已归档', value: 'archived' }
   ]
 
-  const fetchDetail = async () => {
+  const fetchDetail = useCallback(async () => {
     if (!isEdit) return
     setDetailLoading(true)
     try {
@@ -96,7 +96,7 @@ const MedicalRecordEdit = () => {
     } finally {
       setDetailLoading(false)
     }
-  }
+  }, [isEdit, recordId])
 
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {}
@@ -184,14 +184,14 @@ const MedicalRecordEdit = () => {
   }
 
   const handleCancel = () => {
-    navigate.back()
+    navigate(-1)
   }
 
   useEffect(() => {
     if (isEdit && recordId) {
-      fetchDetail()
+      void fetchDetail()
     }
-  }, [])
+  }, [isEdit, recordId, fetchDetail])
 
   const updateField = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }))

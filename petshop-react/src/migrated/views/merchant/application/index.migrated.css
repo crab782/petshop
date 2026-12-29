@@ -1,0 +1,124 @@
+
+.vs-7mojtg .merchant-application-home {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+
+    h1 {
+      font-size: 32px;
+      color: #303133;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #909399;
+    }
+  }
+
+  .type-cards {
+    margin-bottom: 48px;
+
+    .type-card {
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      height: 100%;
+
+      &:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      }
+
+      .card-icon {
+        color: #409EFF;
+        margin-bottom: 16px;
+      }
+
+      .card-title {
+        font-size: 20px;
+        color: #303133;
+        margin-bottom: 12px;
+      }
+
+      .card-description {
+        font-size: 14px;
+        color: #606266;
+        margin-bottom: 16px;
+      }
+
+      .card-requirements {
+        text-align: left;
+        margin: 16px 0;
+
+        h4 {
+          font-size: 14px;
+          color: #303133;
+          margin-bottom: 8px;
+        }
+
+        ul {
+          list-style: disc;
+          padding-left: 20px;
+          margin: 0;
+
+          li {
+            font-size: 13px;
+            color: #606266;
+            line-height: 1.8;
+          }
+        }
+      }
+
+      .card-footer {
+        margin-top: 16px;
+      }
+    }
+  }
+
+  .process-section {
+    margin-bottom: 48px;
+
+    h2 {
+      font-size: 24px;
+      color: #303133;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .process-timeline {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+  }
+
+  .faq-section {
+    margin-bottom: 48px;
+
+    h2 {
+      font-size: 24px;
+      color: #303133;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .el-collapse {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+  }
+
+  .action-bar {
+    text-align: center;
+    padding: 24px 0;
+    border-top: 1px solid #EBEEF5;
+
+    .el-button {
+      margin: 0 8px;
+    }
+  }
+}

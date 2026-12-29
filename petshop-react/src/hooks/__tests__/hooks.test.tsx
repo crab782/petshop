@@ -1,5 +1,8 @@
+// @vitest-environment jsdom
 import React from 'react'
 import { renderHook, act, waitFor } from '@testing-library/react'
+import { beforeEach } from 'vitest'
+import { vi } from 'vitest'
 import { useAsync } from '../useAsync'
 import { useForm } from '../useForm'
 import { usePagination } from '../usePagination'
@@ -9,7 +12,7 @@ import { usePermission } from '../usePermission'
 
 describe('useAsync', () => {
   it('should handle async operations', async () => {
-    const mockFn = jest.fn().mockResolvedValue('data')
+    const mockFn = vi.fn().mockResolvedValue('data')
     const { result } = renderHook(() => useAsync(mockFn))
 
     expect(result.current.loading).toBe(false)
@@ -25,7 +28,7 @@ describe('useAsync', () => {
   })
 
   it('should handle errors', async () => {
-    const mockFn = jest.fn().mockRejectedValue(new Error('test error'))
+    const mockFn = vi.fn().mockRejectedValue(new Error('test error'))
     const { result } = renderHook(() => useAsync(mockFn))
 
     await act(async () => {
@@ -37,7 +40,7 @@ describe('useAsync', () => {
   })
 
   it('should reset state', async () => {
-    const mockFn = jest.fn().mockResolvedValue('data')
+    const mockFn = vi.fn().mockResolvedValue('data')
     const { result } = renderHook(() => useAsync(mockFn))
 
     await act(async () => {
@@ -78,9 +81,12 @@ describe('useForm', () => {
   it('should validate form', () => {
     const { result } = renderHook(() => useForm({ name: '', email: '' }))
 
-    const valid = result.current.validate({
-      name: (value) => (value ? null : 'Name is required'),
-      email: (value) => (value ? null : 'Email is required')
+    let valid = true
+    act(() => {
+      valid = result.current.validate({
+        name: (value) => (value ? null : 'Name is required'),
+        email: (value) => (value ? null : 'Email is required')
+      })
     })
 
     expect(valid).toBe(false)
@@ -91,8 +97,10 @@ describe('useForm', () => {
   it('should clear errors', () => {
     const { result } = renderHook(() => useForm({ name: '', email: '' }))
 
-    result.current.validate({
-      name: (value) => (value ? null : 'Name is required')
+    act(() => {
+      result.current.validate({
+        name: (value) => (value ? null : 'Name is required')
+      })
     })
 
     expect(result.current.errors.name).toBe('Name is required')
@@ -196,9 +204,11 @@ describe('useSearch', () => {
     expect(result.current.keyword).toBe('test')
     expect(result.current.debouncedKeyword).toBe('')
 
-    await waitFor(() => {
-      expect(result.current.debouncedKeyword).toBe('test')
-    }, { timeout: 150 })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 120))
+    })
+
+    expect(result.current.debouncedKeyword).toBe('test')
   })
 
   it('should manage filters', () => {
@@ -235,6 +245,14 @@ describe('useSearch', () => {
 })
 
 describe('useToast', () => {
+  beforeEach(() => {
+    const { result, unmount } = renderHook(() => useToast())
+    act(() => {
+      result.current.toasts.forEach((toast) => result.current.removeToast(toast.id))
+    })
+    unmount()
+  })
+
   it('should add and remove toasts', async () => {
     const { result } = renderHook(() => useToast())
 

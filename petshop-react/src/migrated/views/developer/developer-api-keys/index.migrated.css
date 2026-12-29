@@ -1,0 +1,14 @@
+
+.vs-zhu3ym .app-container {
+  padding: 20px;
+}
+
+.vs-zhu3ym .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-zhu3ym .search-form {
+  margin-bottom: 20px;
+}

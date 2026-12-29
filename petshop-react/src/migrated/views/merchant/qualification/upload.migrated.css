@@ -1,0 +1,18 @@
+
+.vs-b6ma3s .qualification-upload-container {
+  padding: 20px;
+}
+
+.vs-b6ma3s .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-b6ma3s .file-preview {
+  margin-top: 10px;
+}
+
+.vs-b6ma3s .mt-2 {
+  margin-top: 8px;
+}

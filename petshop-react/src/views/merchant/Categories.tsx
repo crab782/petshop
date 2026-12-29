@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -61,6 +62,8 @@ const Categories: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchCategoriesRef = useRef(fetchCategories)
+  fetchCategoriesRef.current = fetchCategories
 
   const openCreateDialog = () => {
     setForm({ name: '', description: '', icon: '', sort: 0, status: 1 });
@@ -92,7 +95,7 @@ const Categories: React.FC = () => {
       });
       toast.success('创建成功');
       setCreateDialogVisible(false);
-      fetchCategories();
+      fetchCategoriesRef.current();
     } catch (error) {
       toast.error('创建失败');
     }
@@ -111,7 +114,7 @@ const Categories: React.FC = () => {
       });
       toast.success('更新成功');
       setEditDialogVisible(false);
-      fetchCategories();
+      fetchCategoriesRef.current();
     } catch (error) {
       toast.error('更新失败');
     }
@@ -123,7 +126,7 @@ const Categories: React.FC = () => {
       await fetch(`/api/merchant/categories/${currentCategory.id}`, { method: 'DELETE' });
       toast.success('删除成功');
       setDeleteDialogVisible(false);
-      fetchCategories();
+      fetchCategoriesRef.current();
     } catch (error) {
       toast.error('删除失败');
     }
@@ -137,14 +140,14 @@ const Categories: React.FC = () => {
         body: JSON.stringify({ ...category, status: category.status === 1 ? 0 : 1 })
       });
       toast.success('状态更新成功');
-      fetchCategories();
+      fetchCategoriesRef.current();
     } catch (error) {
       toast.error('状态更新失败');
     }
   };
 
   useEffect(() => {
-    fetchCategories();
+    fetchCategoriesRef.current();
   }, []);
 
   return (

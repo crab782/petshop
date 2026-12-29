@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCcw, Trash2, Eye, Edit2, Plus, FolderOpen, CheckCircle2, X } from 'lucide-react';
 import {
@@ -140,16 +141,18 @@ const ProjectList: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchProjectsRef = useRef(fetchProjects)
+  fetchProjectsRef.current = fetchProjects
 
   const handleSearch = () => {
     setPage(1);
-    fetchProjects();
+    fetchProjectsRef.current();
   };
 
   const handleReset = () => {
     setSearchForm({ keyword: '', projectType: '', status: '', dateRange: ['', ''] });
     setPage(1);
-    fetchProjects();
+    fetchProjectsRef.current();
   };
 
   const handleView = (row: OperationProject) => {
@@ -163,7 +166,7 @@ const ProjectList: React.FC = () => {
   const handleDelete = (row: OperationProject) => {
     if (!confirm('Are you sure you want to delete this project?')) return;
     console.log('Delete project:', row.id);
-    fetchProjects();
+    fetchProjectsRef.current();
   };
 
   const handleBatchDelete = () => {
@@ -174,12 +177,12 @@ const ProjectList: React.FC = () => {
     if (!confirm(`Are you sure you want to delete ${selectedIds.length} selected projects?`)) return;
     console.log('Batch delete:', selectedIds);
     setSelectedIds([]);
-    fetchProjects();
+    fetchProjectsRef.current();
   };
 
   const handleStatusChange = async (row: OperationProject, status: string) => {
     console.log('Change status:', row.id, status);
-    fetchProjects();
+    fetchProjectsRef.current();
   };
 
   const handleCreate = () => {
@@ -195,7 +198,7 @@ const ProjectList: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchProjects();
+    fetchProjectsRef.current();
   }, []);
 
   return (

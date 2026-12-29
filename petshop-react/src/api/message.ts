@@ -1,4 +1,4 @@
-import { api } from './index'
+import { api } from './axios'
 
 /**
  * 消息
@@ -211,3 +211,28 @@ export const updateMessageQuietMode = (userId: number, quietModeStart?: string, 
     params: { quietModeStart, quietModeEnd }
   })
 }
+
+/**
+ * Vue 默认导出兼容对象（对应 Vue 侧 messageApi）
+ */
+const messageApi = {
+  getMessages,
+  getUnreadMessages,
+  getUnreadMessageCount,
+  getMessage,
+  sendMessage,
+  markAsRead: markMessageAsRead,
+  markAllAsRead: markAllMessagesAsRead,
+  markBatchAsRead: markBatchMessagesAsRead,
+  deleteMessage,
+  deleteBatch: deleteBatchMessages,
+  getMessageStats,
+  searchMessages,
+  getPreference: getMessagePreference,
+  updatePreference: updateMessagePreference,
+  updateChannels: updateMessageChannels,
+  updateTypes: updateMessageTypes,
+  updateQuietMode: updateMessageQuietMode,
+}
+
+export default messageApi

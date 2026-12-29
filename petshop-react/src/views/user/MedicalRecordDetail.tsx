@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Descriptions, Image, Skeleton, Empty, Timeline, Divider, Row, Col } from 'antd'
 import { ArrowLeft, Calendar, User, Building, FileText, Stethoscope, Pill, Image as ImageIcon, Loader2 } from 'lucide-react'
@@ -31,9 +31,9 @@ const MedicalRecordDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (id) {
-      loadRecordDetail()
+      loadRecordDetailRef.current()
     }
-  }, [id])
+  }, [id, loadRecordDetailRef])
 
   const loadRecordDetail = async () => {
     setLoading(true)
@@ -46,6 +46,8 @@ const MedicalRecordDetailPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadRecordDetailRef = useRef(loadRecordDetail)
+  loadRecordDetailRef.current = loadRecordDetail
 
   if (loading) {
     return (

@@ -1,0 +1,86 @@
+
+.vs-n5xhoh .services-page {
+  min-height: 100vh;
+}
+
+.vs-n5xhoh .page-header {
+  text-align: center;
+  margin-bottom: 40px;
+  padding-top: 20px;
+}
+
+.vs-n5xhoh .page-title {
+  font-size: 32px;
+  font-weight: bold;
+  color: #333333;
+  margin: 0 0 12px 0;
+}
+
+.vs-n5xhoh .page-description {
+  font-size: 16px;
+  color: #666666;
+  margin: 0;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.vs-n5xhoh .search-section {
+  background-color: white;
+  padding: 20px 0;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.vs-n5xhoh .search-row {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.vs-n5xhoh .search-input,
+.vs-n5xhoh .category-select {
+  width: 100%;
+}
+
+.vs-n5xhoh .services-content {
+  min-height: 400px;
+  padding-bottom: 40px;
+}
+
+.vs-n5xhoh .services-table {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+}
+
+.vs-n5xhoh .pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.vs-n5xhoh .status-select {
+  width: 100%;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .vs-n5xhoh .page-title {
+    font-size: 24px;
+  }
+
+  .vs-n5xhoh .services-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .vs-n5xhoh .search-row {
+    flex-direction: column;
+  }
+
+  .vs-n5xhoh .el-col {
+    width: 100%;
+    margin-bottom: 12px;
+  }
+}

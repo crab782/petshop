@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import {
   Card,
@@ -51,8 +52,8 @@ const OrderManagement: React.FC = () => {
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>(null)
 
   useEffect(() => {
-    loadOrders()
-    loadStats()
+    loadOrdersRef.current()
+    loadStatsRef.current()
   }, [])
 
   const loadOrders = async () => {
@@ -69,6 +70,8 @@ const OrderManagement: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadOrdersRef = useRef(loadOrders)
+  loadOrdersRef.current = loadOrders
 
   const loadStats = async () => {
     try {
@@ -80,10 +83,12 @@ const OrderManagement: React.FC = () => {
       console.error('加载统计数据失败:', error)
     }
   }
+  const loadStatsRef = useRef(loadStats)
+  loadStatsRef.current = loadStats
 
   const handleSearch = (values: any) => {
     console.log('搜索条件:', values)
-    loadOrders()
+    loadOrdersRef.current()
   }
 
   const handleViewDetail = async (id: number) => {
@@ -116,7 +121,7 @@ const OrderManagement: React.FC = () => {
       if (res.code === 0) {
         message.success('发货成功')
         setShippingVisible(false)
-        loadOrders()
+        loadOrdersRef.current()
       }
     } catch (error) {
       console.error('发货失败:', error)

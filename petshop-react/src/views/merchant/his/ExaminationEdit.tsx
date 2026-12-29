@@ -23,7 +23,7 @@ const ExaminationEdit = () => {
   }
 
   const handleCancel = () => {
-    navigate.back()
+    navigate(-1)
   }
 
   return (

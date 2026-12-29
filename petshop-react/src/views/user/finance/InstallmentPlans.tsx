@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Button, Row, Col, Tag, Table, Skeleton, Empty } from 'antd'
 import { ArrowLeft, Calculator, FileText } from 'lucide-react'
@@ -10,7 +10,7 @@ const InstallmentPlans: React.FC = () => {
   const [plans, setPlans] = useState<InstallmentPlan[]>([])
 
   useEffect(() => {
-    loadPlans()
+    loadPlansRef.current()
   }, [])
 
   const loadPlans = async () => {
@@ -24,6 +24,8 @@ const InstallmentPlans: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadPlansRef = useRef(loadPlans)
+  loadPlansRef.current = loadPlans
 
   const columns = [
     {

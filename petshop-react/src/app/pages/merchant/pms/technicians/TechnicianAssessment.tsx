@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { Search, RefreshCw, Plus } from 'lucide-react'
 import { toast } from 'sonner'
@@ -122,6 +123,8 @@ export default function TechnicianAssessment() {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
   const calculateStats = (data: Assessment[]) => {
     const total = data.length
@@ -148,10 +151,12 @@ export default function TechnicianAssessment() {
       toast.error('获取技师列表失败')
     }
   }
+  const fetchTechniciansRef = useRef(fetchTechnicians)
+  fetchTechniciansRef.current = fetchTechnicians
 
   const handleSearch = () => {
     setPagination(prev => ({ ...prev, page: 1 }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleReset = () => {
@@ -162,7 +167,7 @@ export default function TechnicianAssessment() {
       endDate: ''
     })
     setPagination(prev => ({ ...prev, page: 1 }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleAddAssessment = () => {
@@ -187,7 +192,7 @@ export default function TechnicianAssessment() {
       setSubmitting(true)
       toast.success('保存成功')
       setAssessmentDialogVisible(false)
-      fetchData()
+      fetchDataRef.current()
     } catch (error: any) {
       toast.error(error.message || '保存失败')
     } finally {
@@ -196,8 +201,8 @@ export default function TechnicianAssessment() {
   }
 
   useEffect(() => {
-    fetchTechnicians()
-    fetchData()
+    fetchTechniciansRef.current()
+    fetchDataRef.current()
   }, [])
 
   return (

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Eye, Lightbulb, CheckCircle, Clock, MessageSquare } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui';
@@ -49,16 +50,18 @@ const ServiceSuggestion: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadSuggestionsRef = useRef(loadSuggestions)
+  loadSuggestionsRef.current = loadSuggestions
 
   const handleViewDetail = (suggestion: Suggestion) => { setCurrentSuggestion(suggestion); setReviewNote(''); setDialogVisible(true); };
   const handleReview = (status: 'reviewed' | 'adopted' | 'rejected') => {
     if (!currentSuggestion) return;
     console.log('Reviewing:', currentSuggestion.id, status, reviewNote);
     setDialogVisible(false);
-    loadSuggestions();
+    loadSuggestionsRef.current();
   };
 
-  useEffect(() => { loadSuggestions(); }, []);
+  useEffect(() => { loadSuggestionsRef.current(); }, []);
 
   return (
     <div className="service-suggestion p-5">
@@ -107,7 +110,7 @@ const ServiceSuggestion: React.FC = () => {
             </div>
             <div className="flex gap-2">
               <Button onClick={loadSuggestions}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadSuggestions(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadSuggestionsRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
           </div>
         </CardContent>

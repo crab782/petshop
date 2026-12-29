@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import {
   Search,
@@ -155,6 +156,8 @@ const QualityTraining: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadTrainingsRef = useRef(loadTrainings)
+  loadTrainingsRef.current = loadTrainings
 
   const handleOpenCreate = () => {
     setCurrentTraining(null);
@@ -200,17 +203,17 @@ const QualityTraining: React.FC = () => {
     }
     console.log('Submitting:', currentTraining ? 'Edit' : 'Create', formData);
     setDialogVisible(false);
-    loadTrainings();
+    loadTrainingsRef.current();
   };
 
   const handleDelete = (training: Training) => {
     if (!confirm(`Are you sure you want to delete "${training.trainingName}"?`)) return;
     console.log('Deleting:', training.id);
-    loadTrainings();
+    loadTrainingsRef.current();
   };
 
   useEffect(() => {
-    loadTrainings();
+    loadTrainingsRef.current();
   }, []);
 
   return (
@@ -300,7 +303,7 @@ const QualityTraining: React.FC = () => {
                   <Search className="h-4 w-4 mr-2" />
                   Search
                 </Button>
-                <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadTrainings(); }}>
+                <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadTrainingsRef.current(); }}>
                   <RefreshCw className="h-4 w-4 mr-2" />
                   Reset
                 </Button>

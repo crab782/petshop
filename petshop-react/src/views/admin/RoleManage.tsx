@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Plus, Edit, Trash2, Search, RefreshCw } from 'lucide-react'
@@ -61,11 +61,13 @@ const RoleManage = () => {
     return result
   }, [roleList, searchQuery])
 
+  const currentPage = pagination.current
+  const pageSize = pagination.pageSize
   const paginatedList = useMemo(() => {
-    const start = (pagination.current - 1) * pagination.pageSize
-    const end = start + pagination.pageSize
+    const start = (currentPage - 1) * pageSize
+    const end = start + pageSize
     return filteredRoles.slice(start, end)
-  }, [filteredRoles, pagination.current, pagination.pageSize])
+  }, [filteredRoles, currentPage, pageSize])
 
   const loadRoles = async () => {
     setLoading(true)
@@ -81,6 +83,8 @@ const RoleManage = () => {
       setLoading(false)
     }
   }
+  const loadRolesRef = useRef(loadRoles)
+  loadRolesRef.current = loadRoles
 
   const loadPermissions = async () => {
     try {
@@ -92,6 +96,8 @@ const RoleManage = () => {
       toast.error('加载权限列表失败')
     }
   }
+  const loadPermissionsRef = useRef(loadPermissions)
+  loadPermissionsRef.current = loadPermissions
 
   const handleSearch = () => {
     setPagination(prev => ({ ...prev, current: 1, total: filteredRoles.length }))
@@ -128,13 +134,13 @@ const RoleManage = () => {
     }
   }
 
-  const isRowSelected = (row: Role) => {
+  const isRowSelected = useCallback((row: Role) => {
     return selectedRows.some(r => r.id === row.id)
-  }
+  }, [selectedRows])
 
   const isAllSelected = useMemo(() => {
     return paginatedList.length > 0 && paginatedList.every(row => isRowSelected(row))
-  }, [paginatedList, selectedRows])
+  }, [paginatedList, isRowSelected])
 
   const handleAdd = () => {
     setDialogTitle('添加角色')
@@ -177,7 +183,7 @@ const RoleManage = () => {
       toast.success('删除成功')
       setShowDeleteConfirm(false)
       setPendingDeleteRow(null)
-      loadRoles()
+      loadRolesRef.current()
     } catch (error) {
       toast.error('删除失败')
     }
@@ -202,7 +208,7 @@ const RoleManage = () => {
       toast.success('批量删除成功')
       setSelectedRows([])
       setShowBatchDeleteConfirm(false)
-      loadRoles()
+      loadRolesRef.current()
     } catch (error) {
       toast.error('批量删除失败')
     }
@@ -251,7 +257,7 @@ const RoleManage = () => {
         toast.success('添加成功')
       }
       setDialogVisible(false)
-      loadRoles()
+      loadRolesRef.current()
     } catch (error) {
       toast.error(isEdit ? '更新失败' : '添加失败')
     }
@@ -291,8 +297,8 @@ const RoleManage = () => {
   }
 
   useEffect(() => {
-    loadRoles()
-    loadPermissions()
+    loadRolesRef.current()
+    loadPermissionsRef.current()
   }, [])
 
   useEffect(() => {

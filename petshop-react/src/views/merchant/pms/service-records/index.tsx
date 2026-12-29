@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -9,6 +10,7 @@ import { Input } from '@/components/ui/Input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
 import { getServiceRecords, updateServiceRecord, type ServiceRecordDTO } from '@/api/pmsServiceRecord'
+import { downloadCsv } from '@/utils/download'
 
 const statusOptions = [
   { value: 'all', label: '全部' },
@@ -110,9 +112,11 @@ const ServiceRecordsPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchServiceRecordsRef = useRef(fetchServiceRecords)
+  fetchServiceRecordsRef.current = fetchServiceRecords
 
   useEffect(() => {
-    fetchServiceRecords()
+    fetchServiceRecordsRef.current()
   }, [])
 
   const handleViewDetail = (row: ServiceRecordDTO) => {
@@ -126,7 +130,7 @@ const ServiceRecordsPage: React.FC = () => {
         status: 'completed'
       })
       toast.success('服务已完成')
-      fetchServiceRecords()
+      fetchServiceRecordsRef.current()
     } catch (error) {
       toast.error('完成服务失败')
     }
@@ -138,7 +142,7 @@ const ServiceRecordsPage: React.FC = () => {
     setStartDate('')
     setEndDate('')
     setPage(1)
-    fetchServiceRecords()
+    fetchServiceRecordsRef.current()
   }
 
   const exportRecords = () => {
@@ -163,17 +167,9 @@ const ServiceRecordsPage: React.FC = () => {
       item.qualityScore ? item.qualityScore.toFixed(1) : '-'
     ])
 
-    const csvContent = [headers, ...rows]
-      .map(row => row.map(cell => `"${cell}"`).join(','))
-      .join('\n')
-
-    const BOM = '\uFEFF'
-    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = `服务记录_${new Date().toISOString().split('T')[0]}.csv`
-    link.click()
-    URL.revokeObjectURL(link.href)
+    downloadCsv([headers, ...rows], {
+      filename: `服务记录_${new Date().toISOString().split('T')[0]}.csv`,
+    })
     toast.success('导出成功')
   }
 

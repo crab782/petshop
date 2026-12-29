@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -40,10 +40,12 @@ const ComplaintsList = () => {
       setLoading(false)
     }
   }
+  const fetchRequestsRef = useRef(fetchRequests)
+  fetchRequestsRef.current = fetchRequests
 
   useEffect(() => {
-    fetchRequests()
-  }, [page])
+    fetchRequestsRef.current()
+  }, [page, fetchRequestsRef])
 
   return (
     <div className="p-6">

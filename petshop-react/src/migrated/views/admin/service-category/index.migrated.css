@@ -1,0 +1,40 @@
+
+.vs-pln13b .service-category-management {
+  padding: 0;
+}
+
+.vs-pln13b .search-card {
+  margin-top: 20px;
+}
+
+.vs-pln13b .search-form {
+  margin-bottom: 0;
+}
+
+.vs-pln13b .table-card {
+  margin-top: 20px;
+}
+
+.vs-pln13b .batch-actions {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-pln13b .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vs-pln13b .custom-tree-node {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  padding-right: 8px;
+}

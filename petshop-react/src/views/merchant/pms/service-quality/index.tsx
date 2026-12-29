@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Plus, Eye } from 'lucide-react'
@@ -188,9 +189,11 @@ const ServiceQualityPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchQualityChecksRef = useRef(fetchQualityChecks)
+  fetchQualityChecksRef.current = fetchQualityChecks
 
   useEffect(() => {
-    fetchQualityChecks()
+    fetchQualityChecksRef.current()
   }, [])
 
   const handleAddCheck = () => {

@@ -1,0 +1,22 @@
+.shop-settings {
+  padding: 0;
+}
+
+.shop-settings .page-header {
+  margin-bottom: 20px;
+}
+
+.shop-settings .page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+}
+
+.shop-settings .settings-card {
+  max-width: 800px;
+}
+
+.shop-settings .info-card {
+  max-width: 900px;
+}

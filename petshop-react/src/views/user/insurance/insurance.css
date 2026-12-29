@@ -1,0 +1,497 @@
+.insurance-page {
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-top: 20px;
+}
+
+.page-title {
+  font-size: 32px;
+  font-weight: bold;
+  color: #333333;
+  margin: 0 0 12px 0;
+}
+
+.page-description {
+  font-size: 16px;
+  color: #666666;
+  margin: 0;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.insurance-tabs {
+  margin-bottom: 24px;
+  background-color: #fff;
+  padding: 0 20px;
+  border-radius: 8px;
+}
+
+.tab-content {
+  min-height: 400px;
+}
+
+.insurances-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+  padding: 20px 0;
+}
+
+.insurance-card {
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.insurance-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.insurance-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.insurance-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: #e8f5e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.insurance-info {
+  flex: 1;
+}
+
+.insurance-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333333;
+  margin: 0 0 4px 0;
+}
+
+.insurance-company {
+  font-size: 14px;
+  color: #666666;
+  margin: 0;
+}
+
+.insurance-coverage {
+  margin-bottom: 16px;
+}
+
+.coverage-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: #333333;
+  margin-bottom: 12px;
+}
+
+.coverage-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insurance-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-label {
+  font-size: 13px;
+  color: #999999;
+}
+
+.detail-value {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333333;
+}
+
+.detail-value.price {
+  color: #f44336;
+  font-size: 18px;
+}
+
+.insurance-age-limit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #666666;
+  margin-bottom: 16px;
+  padding: 8px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+}
+
+.insurance-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.my-insurance {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px 0;
+}
+
+.policy-card {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.policy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.policy-status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.policy-number {
+  font-size: 13px;
+  color: #999999;
+}
+
+.policy-company {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #333333;
+}
+
+.policy-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.policy-info {
+  flex: 1;
+}
+
+.policy-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333333;
+  margin: 0 0 8px 0;
+}
+
+.policy-pet {
+  font-size: 14px;
+  color: #666666;
+}
+
+.policy-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.date-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.date-label {
+  font-size: 12px;
+  color: #999999;
+}
+
+.date-value {
+  font-size: 14px;
+  color: #333333;
+  font-weight: 500;
+}
+
+.date-value.highlight {
+  color: #f44336;
+  font-weight: bold;
+}
+
+.policy-premium {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.premium-label {
+  font-size: 14px;
+  color: #666666;
+}
+
+.premium-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #f44336;
+}
+
+.policy-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.claim-support {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px 0;
+}
+
+.support-intro-card,
+.claim-guide-card,
+.claim-materials-card {
+  border-radius: 8px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333333;
+  margin: 0;
+}
+
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  padding: 16px;
+}
+
+.support-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.support-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.support-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: #e8f5e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4CAF50;
+  flex-shrink: 0;
+}
+
+.support-info {
+  flex: 1;
+}
+
+.support-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333333;
+  margin-bottom: 4px;
+}
+
+.support-content {
+  font-size: 18px;
+  font-weight: bold;
+  color: #4CAF50;
+  margin-bottom: 4px;
+}
+
+.support-description {
+  font-size: 13px;
+  color: #999999;
+}
+
+.materials-list {
+  list-style: none;
+  padding: 16px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.materials-list li {
+  display: flex;
+  gap: 12px;
+}
+
+.materials-list li > div {
+  flex: 1;
+}
+
+.materials-list li strong {
+  display: block;
+  font-size: 15px;
+  color: #333333;
+  margin-bottom: 4px;
+}
+
+.materials-list li p {
+  font-size: 14px;
+  color: #666666;
+  margin: 0;
+}
+
+.purchase-dialog,
+.detail-dialog,
+.claim-dialog {
+  padding: 20px;
+}
+
+.purchase-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.purchase-header h3 {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333333;
+  margin: 0;
+}
+
+.purchase-coverage,
+.detail-coverage {
+  margin-top: 20px;
+}
+
+.purchase-coverage h4,
+.detail-coverage h4,
+.claim-contact h4 {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333333;
+  margin: 0 0 12px 0;
+}
+
+.coverage-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.coverage-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  color: #666666;
+}
+
+.claim-contact {
+  margin-top: 24px;
+  padding: 20px;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+}
+
+.claim-contact h4 {
+  margin: 0 0 8px 0;
+}
+
+.claim-contact p {
+  font-size: 14px;
+  color: #666666;
+  margin: 0 0 12px 0;
+}
+
+.contact-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #4CAF50;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 768px) {
+  .insurance-page {
+    padding: 16px;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+
+  .insurances-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .insurance-details {
+    grid-template-columns: 1fr;
+  }
+
+  .policy-header,
+  .policy-body {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .policy-dates {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .policy-actions {
+    flex-direction: column;
+  }
+
+  .support-grid {
+    grid-template-columns: 1fr;
+  }
+}

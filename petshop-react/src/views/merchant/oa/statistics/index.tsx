@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select'
@@ -107,10 +108,12 @@ const StatisticsPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchStatisticsDataRef = useRef(fetchStatisticsData)
+  fetchStatisticsDataRef.current = fetchStatisticsData
 
   useEffect(() => {
-    fetchStatisticsData()
-  }, [dateRange])
+    fetchStatisticsDataRef.current()
+  }, [dateRange, fetchStatisticsDataRef])
 
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { Search, RefreshCw, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
@@ -68,11 +69,13 @@ export default function ServiceExceptions() {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { setPagination(prev => ({ ...prev, page: 1 })); fetchData() }
-  const handleReset = () => { setFilterForm({ exceptionType: '', level: '', status: '', startDate: '', endDate: '' }); setPagination(prev => ({ ...prev, page: 1 })); fetchData() }
+  const handleSearch = () => { setPagination(prev => ({ ...prev, page: 1 })); fetchDataRef.current() }
+  const handleReset = () => { setFilterForm({ exceptionType: '', level: '', status: '', startDate: '', endDate: '' }); setPagination(prev => ({ ...prev, page: 1 })); fetchDataRef.current() }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="p-6">

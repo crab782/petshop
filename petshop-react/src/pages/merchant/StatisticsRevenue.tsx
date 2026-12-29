@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import {
   Card,
@@ -41,8 +42,8 @@ const StatisticsRevenue: React.FC = () => {
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>(null)
 
   useEffect(() => {
-    loadStats()
-  }, [queryType, dateRange])
+    loadStatsRef.current()
+  }, [queryType, dateRange, loadStatsRef])
 
   const loadStats = async () => {
     try {
@@ -62,6 +63,8 @@ const StatisticsRevenue: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadStatsRef = useRef(loadStats)
+  loadStatsRef.current = loadStats
 
   const handleTypeChange = (value: 'today' | 'week' | 'month' | 'year' | 'custom') => {
     setQueryType(value)

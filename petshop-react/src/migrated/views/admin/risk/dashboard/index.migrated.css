@@ -1,0 +1,252 @@
+
+.vs-353349 .risk-dashboard {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.vs-353349 .header-section {
+  margin-bottom: 8px;
+}
+
+.vs-353349 .header-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vs-353349 .header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-353349 .page-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: hsl(var(--foreground));
+  margin: 0;
+}
+
+.vs-353349 .header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.vs-353349 .stats-section {
+  margin-bottom: 8px;
+}
+
+.vs-353349 .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.vs-353349 .stat-card {
+  min-width: 0;
+}
+
+.vs-353349 .risk-card {
+  border-radius: 8px;
+  overflow: hidden;
+  height: 100%;
+}
+
+.vs-353349 .card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.vs-353349 .icon-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vs-353349 .card-info {
+  flex: 1;
+}
+
+.vs-353349 .card-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  margin: 0 0 8px 0;
+}
+
+.vs-353349 .card-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: hsl(var(--foreground));
+  margin: 0;
+  line-height: 1;
+}
+
+.vs-353349 .card-subtitle {
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+  margin: 4px 0 0 0;
+}
+
+.vs-353349 .card-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.vs-353349 .trend-text {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vs-353349 .trend-up {
+  color: hsl(var(--destructive));
+}
+
+.vs-353349 .trend-down {
+  color: hsl(var(--success));
+}
+
+.vs-353349 .trend-label {
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+}
+
+.vs-353349 .main-content {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 24px;
+}
+
+.vs-353349 .left-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.vs-353349 .right-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.vs-353349 .chart-card,
+.vs-353349 .risks-card,
+.vs-353349 .quick-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vs-353349 .section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-353349 .chart-container {
+  width: 100%;
+}
+
+.vs-353349 .risks-table {
+  margin-top: 16px;
+}
+
+.vs-353349 .table-wrapper {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.vs-353349 .quick-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.vs-353349 .quick-action-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.vs-353349 .quick-action-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  border-color: hsl(var(--primary));
+}
+
+.vs-353349 .action-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vs-353349 .action-info {
+  flex: 1;
+}
+
+.vs-353349 .action-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  margin: 0 0 4px 0;
+}
+
+.vs-353349 .action-desc {
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+  margin: 0;
+}
+
+@media (max-width: 1400px) {
+  .vs-353349 .main-content {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-353349 .right-content {
+    flex-direction: row;
+  }
+
+  .vs-353349 .pie-chart-section,
+  .vs-353349 .quick-actions-section {
+    flex: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .vs-353349 .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .vs-353349 .header-content {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .vs-353349 .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

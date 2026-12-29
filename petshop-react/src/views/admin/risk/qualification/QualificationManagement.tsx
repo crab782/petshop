@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Eye, Award, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
@@ -47,10 +48,12 @@ const QualificationManagement: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadQualificationsRef = useRef(loadQualifications)
+  loadQualificationsRef.current = loadQualifications
 
   const handleViewDetail = (qualification: Qualification) => { setCurrentQualification(qualification); setDialogVisible(true); };
 
-  useEffect(() => { loadQualifications(); }, []);
+  useEffect(() => { loadQualificationsRef.current(); }, []);
 
   return (
     <div className="qualification-management p-5">
@@ -99,7 +102,7 @@ const QualificationManagement: React.FC = () => {
             </div>
             <div className="flex gap-2">
               <Button onClick={loadQualifications}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadQualifications(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadQualificationsRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
           </div>
         </CardContent>

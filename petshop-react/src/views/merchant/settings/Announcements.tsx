@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,8 @@ const Announcements: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchAnnouncementsRef = useRef(fetchAnnouncements)
+  fetchAnnouncementsRef.current = fetchAnnouncements
 
   const handleSubmit = async () => {
     try {
@@ -43,14 +46,14 @@ const Announcements: React.FC = () => {
       toast.success('发布成功');
       setDialogVisible(false);
       setForm({ title: '', content: '' });
-      fetchAnnouncements();
+      fetchAnnouncementsRef.current();
     } catch (error) {
       toast.error('发布失败');
     }
   };
 
   useEffect(() => {
-    fetchAnnouncements();
+    fetchAnnouncementsRef.current();
   }, []);
 
   return (

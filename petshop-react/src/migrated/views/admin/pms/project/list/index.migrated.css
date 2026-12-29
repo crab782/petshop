@@ -1,0 +1,94 @@
+
+.vs-fht04w .project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.vs-fht04w .search-card,
+.vs-fht04w .toolbar-card,
+.vs-fht04w .table-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vs-fht04w .search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+
+  .form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 8px;
+    padding-bottom: 2px;
+  }
+}
+
+.vs-fht04w .toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .toolbar-left {
+    display: flex;
+    gap: 12px;
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .selected-count {
+      font-size: 14px;
+      color: #666666;
+    }
+  }
+}
+
+.vs-fht04w .table-card {
+  .table-wrapper {
+    max-height: 500px;
+    overflow-y: auto;
+  }
+
+  .pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-top: 1px solid #e5e7eb;
+
+    .pagination-info {
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      .page-numbers {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .page-number {
+          font-size: 14px;
+          color: #374151;
+          min-width: 32px;
+          text-align: center;
+        }
+      }
+    }
+  }
+}

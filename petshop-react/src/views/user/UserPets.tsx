@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Table, Card, Button, Space, Modal, Form, Input, Select, Image, message, Tag, Popconfirm } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -24,7 +24,7 @@ const UserPets: React.FC = () => {
   const [form] = Form.useForm()
 
   useEffect(() => {
-    loadPets()
+    loadPetsRef.current()
   }, [])
 
   const loadPets = async () => {
@@ -41,6 +41,8 @@ const UserPets: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadPetsRef = useRef(loadPets)
+  loadPetsRef.current = loadPets
 
   const handleAdd = () => {
     setEditingPet(null)
@@ -63,7 +65,7 @@ const UserPets: React.FC = () => {
       const response = await deletePet(id)
       if (response.code === 200) {
         message.success('删除成功')
-        loadPets()
+        loadPetsRef.current()
       }
     } catch (error) {
       console.error('Failed to delete pet:', error)
@@ -81,7 +83,7 @@ const UserPets: React.FC = () => {
       if (response.code === 200) {
         message.success(editingPet ? '更新成功' : '添加成功')
         setModalVisible(false)
-        loadPets()
+        loadPetsRef.current()
       }
     } catch (error: any) {
       if (error.message && !error.message.includes('Validation')) {

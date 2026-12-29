@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -34,9 +34,11 @@ const ExpiringMembers = () => {
       setLoading(false)
     }
   }
+  const fetchMembersRef = useRef(fetchMembers)
+  fetchMembersRef.current = fetchMembers
 
   useEffect(() => {
-    fetchMembers()
+    fetchMembersRef.current()
   }, [])
 
   return (

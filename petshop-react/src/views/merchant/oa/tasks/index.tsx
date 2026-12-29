@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Plus, Search, RefreshCw, Eye, Edit, CheckCircle, XCircle, ListTodo, AlertTriangle, Clock, BarChart3 } from 'lucide-react'
@@ -10,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/Dialog'
 import { Label } from '@/components/ui/Label'
 import { Progress } from '@/components/ui/Progress'
-import { getMyTasks, createTask, updateTask, cancelTask, type Task } from '@/api/oa'
+import { getMyTasks, createTask, updateOATask as updateTask, cancelTask, type OATask as Task } from '@/api/oa'
 
 const statusOptions = [
   { value: 'all', label: '全部' },
@@ -79,10 +80,12 @@ const TasksPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchTasksRef = useRef(fetchTasks)
+  fetchTasksRef.current = fetchTasks
 
   useEffect(() => {
-    fetchTasks()
-  }, [page, pageSize])
+    fetchTasksRef.current()
+  }, [page, pageSize, fetchTasksRef])
 
   const filteredTasks = useMemo(() => {
     let result = tasks

@@ -1,0 +1,23 @@
+
+.vs-m6stb .line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+@media (max-width: 768px) {
+  .vs-m6stb .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vs-m6stb .filter-row .w-\[300px\],
+  .vs-m6stb .filter-row .w-\[150px\] {
+    width: 100% !important;
+  }
+
+  .vs-m6stb .announcement-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

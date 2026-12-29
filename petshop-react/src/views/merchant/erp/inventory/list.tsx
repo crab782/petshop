@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -58,6 +58,8 @@ const InventoryList = () => {
       setLoading(false)
     }
   }
+  const fetchInventoryListRef = useRef(fetchInventoryList)
+  fetchInventoryListRef.current = fetchInventoryList
 
   const filteredList = inventoryList.filter(item => {
     const matchSearch = !searchQuery || 
@@ -92,7 +94,7 @@ const InventoryList = () => {
   const formatCurrency = (value: number) => `¥${value.toLocaleString()}`
 
   useEffect(() => {
-    fetchInventoryList()
+    fetchInventoryListRef.current()
   }, [])
 
   return (

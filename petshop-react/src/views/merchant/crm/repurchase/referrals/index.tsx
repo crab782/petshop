@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -39,6 +39,8 @@ const ReferralsList = () => {
       setLoading(false)
     }
   }
+  const fetchReferralsRef = useRef(fetchReferrals)
+  fetchReferralsRef.current = fetchReferrals
 
   const handleSendReward = async (referral: Referral) => {
     try {
@@ -51,8 +53,8 @@ const ReferralsList = () => {
   }
 
   useEffect(() => {
-    fetchReferrals()
-  }, [page])
+    fetchReferralsRef.current()
+  }, [page, fetchReferralsRef])
 
   return (
     <div className="p-6">

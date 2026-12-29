@@ -535,7 +535,7 @@ export type {
 
 // Insurance - 保险服务
 export {
-  getInsuranceProducts,
+  getInsuranceProducts as getInsuranceCatalogProducts,
   getInsuranceProductDetail,
   purchaseInsurance,
   getInsurancePolicyDetail,
@@ -552,7 +552,6 @@ export {
 } from './insurance'
 
 export type {
-  InsuranceProduct,
   InsurancePolicy,
   PurchaseInsuranceRequest,
   InsuranceClaim,
@@ -598,9 +597,7 @@ export type {
   FinanceOverview,
   InsuranceStats,
   InstallmentStats,
-  LoanStats,
   RiskStats,
-  InstallmentPlan,
   HighRiskUser,
   PageResponse,
   FinanceReport,
@@ -625,7 +622,6 @@ export {
 
 export type {
   Schedule,
-  TimeSlot,
   ScheduleQuery,
   ScheduleListResponse,
   CreateScheduleData,
@@ -740,7 +736,6 @@ export type {
   GroupBuyingPromotion,
   PromotionStackRule,
   PromotionListParams,
-  PromotionListResponse,
   CheckEligibilityParams,
   StackedDiscountParams,
   StackedDiscountResult,
@@ -753,9 +748,9 @@ export type {
 // Search - 搜索服务
 export {
   getSearchSuggestions,
-  getHotKeywords,
+  getHotKeywords as getSearchHotKeywords,
   saveSearchHistory,
-  getSearchHistory,
+  getSearchHistory as getSearchUserHistory,
   clearSearchHistory
 } from './search'
 
@@ -866,7 +861,7 @@ export type {
   MeetingListResponse,
   Task,
   TaskQuery,
-  TaskListResponse,
+  OATaskListResponse as TaskListResponse,
   Material,
   MaterialQuery,
   MaterialListResponse
@@ -1019,7 +1014,6 @@ export {
 } from './erp'
 
 export type {
-  FinanceOverview,
   PendingMatter,
   RevenueTrend,
   CostStructure,
@@ -1049,10 +1043,210 @@ export type {
   Shelf,
   ColdChainRecord,
   WarehouseStaff,
-  FinanceListParams,
   InventoryListParams,
   PurchaseListParams,
   SalesListParams
 } from './erp'
+
+// Merchant Tier - 商户分层与权益
+export {
+  getTierByMerchantId,
+  getTierBenefits,
+  adjustTier,
+  getTierList,
+  getTierStatistics,
+  getTierChangeLogs,
+  TIER_LEVELS,
+  getTierLevelColor,
+  getTierLevelName,
+  getTierLevelTagType
+} from './merchant-tier'
+
+export type {
+  MerchantTier,
+  TierBenefit,
+  TierAdjustRequest,
+  TierChangeLog,
+  TierStatistics
+} from './merchant-tier'
+
+// Merchant Exit - 商户退出管理
+export {
+  applyExit,
+  getExitById,
+  reviewExit,
+  freezeMerchant,
+  unfreezeMerchant,
+  getExitList,
+  checkExitEligibility
+} from './merchant-exit'
+
+export type {
+  MerchantExit,
+  MerchantExitQuery,
+  MerchantExitListResponse,
+  MerchantExitRequest,
+  ExitReviewRequest,
+  ExitFreezeRequest,
+  ExitEligibilityCheck
+} from './merchant-exit'
+
+// Service Category & Template - 服务类目与服务模板
+export {
+  getServiceCategoryTree,
+  getServiceCategoryChildren,
+  createServiceCategory as createServiceCategoryNode,
+  updateServiceCategory as updateServiceCategoryNode,
+  deleteServiceCategory as deleteServiceCategoryNode,
+  sortServiceCategory,
+  moveServiceCategory,
+  importServiceCategories,
+  exportServiceCategories,
+  getServiceCategoryDetail
+} from './serviceCategory'
+
+export {
+  getServiceTemplates,
+  getServiceTemplateDetail,
+  createServiceTemplate,
+  updateServiceTemplate,
+  deleteServiceTemplate,
+  copyServiceTemplate,
+  toggleServiceTemplate,
+  getServiceTemplateUsageStats,
+  getAvailableServiceTemplates,
+  applyServiceTemplate
+} from './serviceTemplate'
+
+export type { ServiceTemplate, ServiceTemplateItem } from './serviceTemplate'
+
+// Detail Pages - 详情展示页面配套 API
+export {
+  getCategoryAccessRules,
+  getCategoryAccessRuleByCategoryId,
+  createCategoryAccessRule,
+  updateCategoryAccessRule,
+  deleteCategoryAccessRule,
+  toggleCategoryAccessRule,
+  validateCategoryAccess,
+  getCategoryAccessRuleDetail,
+  getServiceCategoriesForRule,
+  getMerchantsForRule
+} from './categoryAccessRule'
+
+export type {
+  CategoryAccessCondition,
+  CategoryAccessRule
+} from './categoryAccessRule'
+
+export {
+  getCategoryLogs,
+  getCategoryLogDetail,
+  exportCategoryLogs
+} from './categoryLog'
+
+export type { CategoryLog, CategoryLogListResponse } from './categoryLog'
+
+export {
+  getAvailableInstallmentPlans,
+  getAllInstallmentPlans,
+  getInstallmentPlanById,
+  calculateInstallment,
+  createInstallmentOrder,
+  getInstallmentOrderDetailById,
+  getMyInstallmentOrders,
+  getInstallmentRepaymentPlan,
+  repayInstallmentOrder,
+  cancelInstallmentOrder,
+  getPendingInstallmentRepayments
+} from './installment'
+
+export type {
+  InstallmentPlan as FinanceInstallmentPlan,
+  InstallmentOrder as FinanceInstallmentOrder,
+  InstallmentRepayment as FinanceInstallmentRepayment,
+  InstallmentCalculation,
+  InstallmentOrderDetail as FinanceInstallmentOrderDetail,
+  CreateInstallmentOrderRequest,
+  RepayInstallmentRequest
+} from './installment'
+
+export {
+  CREDIT_LEVELS,
+  getCreditByMerchantId,
+  getCreditScoreDetail,
+  adjustCredit,
+  getCreditList,
+  getCreditStatistics,
+  getCreditLogs,
+  getCreditLevelColor,
+  getCreditLevelName,
+  getCreditLevelTagType
+} from './merchantCredit'
+
+export type {
+  MerchantCredit,
+  CreditScoreLog,
+  CreditAdjustRequest,
+  CreditStatistics
+} from './merchantCredit'
+
+export {
+  getExceptionList,
+  getExceptionDetail,
+  handleException,
+  getExceptionHandlingHistory
+} from './exceptionManagement'
+
+export type {
+  ExceptionType,
+  ExceptionStatus,
+  ExceptionLevel,
+  ExceptionRecord,
+  ExceptionHandlingRecord,
+  ExceptionQueryParams,
+  ExceptionHandleParams
+} from './exceptionManagement'
+
+export {
+  getMedicalRecordDetail as getMerchantMedicalRecordDetail,
+  getMedicalRecordList,
+  createMedicalRecord,
+  updateMedicalRecord,
+  deleteMedicalRecord
+} from './medical-record'
+
+export type {
+  MedicalRecordDetail,
+  MedicalExamRecord,
+  MedicalPrescriptionItem,
+  MedicalHospitalization,
+  MedicalSurgery
+} from './medical-record'
+
+export { uploadFile as uploadIntegrationFile } from './upload'
+export type { UploadResult } from './upload'
+
+export { executeIntegrationTool } from './integration'
+export type { IntegrationToolExecutePayload, IntegrationToolExecuteResult } from './integration'
+
+export {
+  geocoding,
+  reverseGeocoding,
+  planRoute,
+  searchPlaces,
+  getNavigationUrl,
+  getProviderStatus,
+  clearMapCache,
+} from './map'
+export type {
+  GeocodingResult,
+  ReverseGeocodingResult,
+  RouteStep,
+  RouteResult,
+  PlaceResult,
+  RouteRequest,
+  PlaceSearchRequest,
+} from './map'
 
 export default api

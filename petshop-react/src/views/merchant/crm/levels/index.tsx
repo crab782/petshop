@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -36,6 +36,8 @@ const LevelList = () => {
       setLoading(false)
     }
   }
+  const fetchLevelsRef = useRef(fetchLevels)
+  fetchLevelsRef.current = fetchLevels
 
   const handleAdd = () => {
     setEditingLevel(null)
@@ -78,14 +80,14 @@ const LevelList = () => {
         toast.success('添加成功')
       }
       setDialogOpen(false)
-      fetchLevels()
+      fetchLevelsRef.current()
     } catch (error) {
       toast.error(editingLevel ? '更新失败' : '添加失败')
     }
   }
 
   useEffect(() => {
-    fetchLevels()
+    fetchLevelsRef.current()
   }, [])
 
   return (

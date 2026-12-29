@@ -1,0 +1,32 @@
+
+.vs-b4rown .user-shop {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .vs-b4rown .shop-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .vs-b4rown .shop-meta {
+    align-items: center;
+  }
+
+  .vs-b4rown .shop-actions {
+    flex-direction: row;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .vs-b4rown .rating-summary {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .vs-b4rown .product-actions {
+    flex-direction: column;
+  }
+}

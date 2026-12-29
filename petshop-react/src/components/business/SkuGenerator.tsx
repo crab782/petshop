@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Table, Input, Button, message, Modal, Space, Badge, Checkbox } from 'antd';
 import { PlusOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
@@ -105,11 +106,13 @@ const SkuGenerator: React.FC<SkuGeneratorProps> = ({
       console.error('加载现有 SKU 失败:', error);
     }
   };
+  const loadExistingSkusRef = useRef(loadExistingSkus)
+  loadExistingSkusRef.current = loadExistingSkus
 
   useEffect(() => {
     loadSpecs();
-    loadExistingSkus();
-  }, [productId]);
+    loadExistingSkusRef.current();
+  }, [productId, loadExistingSkusRef]);
 
   const handleGenerateSkus = async () => {
     if (selectedSpecIds.length === 0) {

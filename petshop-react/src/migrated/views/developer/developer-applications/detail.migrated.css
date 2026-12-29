@@ -1,0 +1,14 @@
+
+.vs-cdviwr .app-container {
+  padding: 20px;
+}
+
+.vs-cdviwr .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-cdviwr .el-descriptions {
+  margin-top: 20px;
+}

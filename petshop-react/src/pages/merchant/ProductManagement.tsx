@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import {
   Card,
@@ -63,9 +64,9 @@ const ProductManagement: React.FC = () => {
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
 
   useEffect(() => {
-    loadProducts()
-    loadCategories()
-    loadPetTypes()
+    loadProductsRef.current()
+    loadCategoriesRef.current()
+    loadPetTypesRef.current()
   }, [])
 
   const loadProducts = async () => {
@@ -82,6 +83,8 @@ const ProductManagement: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadProductsRef = useRef(loadProducts)
+  loadProductsRef.current = loadProducts
 
   const loadCategories = async () => {
     try {
@@ -95,6 +98,8 @@ const ProductManagement: React.FC = () => {
       console.error('加载分类失败:', error)
     }
   }
+  const loadCategoriesRef = useRef(loadCategories)
+  loadCategoriesRef.current = loadCategories
 
   const loadPetTypes = async () => {
     try {
@@ -106,6 +111,8 @@ const ProductManagement: React.FC = () => {
       console.error('加载宠物类型失败:', error)
     }
   }
+  const loadPetTypesRef = useRef(loadPetTypes)
+  loadPetTypesRef.current = loadPetTypes
 
   const buildCategoryTree = (categories: Category[]): any[] => {
     return categories.map((cat) => ({
@@ -174,7 +181,7 @@ const ProductManagement: React.FC = () => {
       const res = await deleteProduct(id)
       if (res.code === 0) {
         message.success('删除成功')
-        loadProducts()
+        loadProductsRef.current()
       }
     } catch (error) {
       console.error('删除失败:', error)
@@ -207,7 +214,7 @@ const ProductManagement: React.FC = () => {
       if (res.code === 0) {
         message.success(editingProduct ? '更新成功' : '添加成功')
         setModalVisible(false)
-        loadProducts()
+        loadProductsRef.current()
       }
     } catch (error) {
       console.error('保存失败:', error)

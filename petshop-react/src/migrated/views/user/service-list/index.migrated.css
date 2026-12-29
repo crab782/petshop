@@ -1,0 +1,8 @@
+
+@media (max-width: 768px) {
+  .vs-w9rrcj .flex.justify-between.items-center:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}

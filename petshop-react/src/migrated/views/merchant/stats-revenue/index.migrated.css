@@ -1,0 +1,54 @@
+
+.vs-y56vey .stat-icon-wrapper {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vs-y56vey .stat-icon {
+  font-size: 28px;
+  color: #fff;
+  width: 28px;
+  height: 28px;
+}
+
+.vs-y56vey .revenue-icon {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+}
+
+.vs-y56vey .order-icon {
+  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+}
+
+.vs-y56vey .avg-icon {
+  background: linear-gradient(135deg, #e6a23c 0%, #ebb563 100%);
+}
+
+.vs-y56vey .growth-icon {
+  background: linear-gradient(135deg, #f56c6c 0%, #f78989 100%);
+}
+
+.vs-y56vey .stat-label {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 8px;
+}
+
+.vs-y56vey .stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: #303133;
+  line-height: 1.2;
+}
+
+.vs-y56vey .stat-value.positive {
+  color: #67c23a;
+}
+
+.vs-y56vey .stat-value.negative {
+  color: #f56c6c;
+}

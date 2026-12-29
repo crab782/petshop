@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select'
@@ -73,10 +74,12 @@ const AnalysisPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchAnalysisDataRef = useRef(fetchAnalysisData)
+  fetchAnalysisDataRef.current = fetchAnalysisData
 
   useEffect(() => {
-    fetchAnalysisData()
-  }, [dateRange])
+    fetchAnalysisDataRef.current()
+  }, [dateRange, fetchAnalysisDataRef])
 
   const formatCurrency = (amount: number) => {
     return `¥${amount.toLocaleString()}`

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import { Plus, Edit, Trash2, ShoppingCart } from 'lucide-react'
@@ -85,6 +86,8 @@ const ServicePackagePage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchPackagesRef = useRef(fetchPackages)
+  fetchPackagesRef.current = fetchPackages
 
   const fetchServiceItems = async () => {
     try {
@@ -95,10 +98,12 @@ const ServicePackagePage: React.FC = () => {
       console.error('获取服务项目列表失败:', error)
     }
   }
+  const fetchServiceItemsRef = useRef(fetchServiceItems)
+  fetchServiceItemsRef.current = fetchServiceItems
 
   useEffect(() => {
-    fetchServiceItems()
-    fetchPackages()
+    fetchServiceItemsRef.current()
+    fetchPackagesRef.current()
   }, [])
 
   const handleAdd = () => {
@@ -144,7 +149,7 @@ const ServicePackagePage: React.FC = () => {
     try {
       await deleteServicePackage(row.id)
       toast.success('删除成功')
-      fetchPackages()
+      fetchPackagesRef.current()
     } catch (error) {
       toast.error('删除失败')
       console.error('删除失败:', error)
@@ -188,7 +193,7 @@ const ServicePackagePage: React.FC = () => {
       }
 
       setDialogVisible(false)
-      fetchPackages()
+      fetchPackagesRef.current()
     } catch (error) {
       toast.error(isEdit ? '更新套餐失败' : '创建套餐失败')
       console.error('保存套餐失败:', error)

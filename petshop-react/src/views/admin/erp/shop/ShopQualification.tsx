@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { FileCheck, Search, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
@@ -36,14 +36,16 @@ const ShopQualification = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { fetchData() }
+  const handleSearch = () => { fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ shopName: '', status: '' }); handleSearch() }
   const handleViewDetail = (row: ShopQualification) => { setCurrentQualification(row); setDialogVisible(true) }
-  const handleApprove = () => { toast.success('审核通过'); setDialogVisible(false); fetchData() }
+  const handleApprove = () => { toast.success('审核通过'); setDialogVisible(false); fetchDataRef.current() }
   const handleReject = () => { toast.info('拒绝功能待实现'); setDialogVisible(false) }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="p-5">

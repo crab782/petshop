@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { Search, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
@@ -79,6 +80,8 @@ export default function ServiceFeedback() {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
   const calculateStats = (data: ServiceFeedback[]) => {
     const total = data.length
@@ -89,13 +92,13 @@ export default function ServiceFeedback() {
 
   const handleSearch = () => {
     setPagination(prev => ({ ...prev, page: 1 }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleReset = () => {
     setFilterForm({ rating: '', status: '', startDate: '', endDate: '' })
     setPagination(prev => ({ ...prev, page: 1 }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleViewDetail = (row: ServiceFeedback) => {
@@ -104,7 +107,7 @@ export default function ServiceFeedback() {
   }
 
   useEffect(() => {
-    fetchData()
+    fetchDataRef.current()
   }, [])
 
   return (

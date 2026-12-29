@@ -1,0 +1,38 @@
+
+.vs-oavsk8 .qualification-detail-container {
+  padding: 20px;
+}
+
+.vs-oavsk8 .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-oavsk8 .mb-4 {
+  margin-bottom: 16px;
+}
+
+.vs-oavsk8 .file-section h4,
+.vs-oavsk8 .ocr-section h4 {
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+.vs-oavsk8 .json-display {
+  background-color: #f5f7fa;
+  padding: 16px;
+  border-radius: 4px;
+  font-family: monospace;
+  overflow-x: auto;
+}
+
+.vs-oavsk8 .action-buttons {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+}
+
+.vs-oavsk8 .text-danger {
+  color: #f56c6c;
+}

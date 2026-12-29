@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Button, Radio, Input, Row, Col, Divider, List, Image, Skeleton, Empty, Tag, Steps } from 'antd'
 import { ArrowLeft, MapPin, CreditCard, Wallet, Truck, Loader2 } from 'lucide-react'
@@ -37,7 +37,7 @@ const Checkout: React.FC = () => {
   }
 
   useEffect(() => {
-    loadData()
+    loadDataRef.current()
   }, [])
 
   const loadData = async () => {
@@ -62,6 +62,8 @@ const Checkout: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadDataRef = useRef(loadData)
+  loadDataRef.current = loadData
 
   const selectedAddressData = addresses.find(a => a.id === selectedAddress)
 

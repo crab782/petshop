@@ -1,0 +1,112 @@
+
+.vs-6gizqt .oa-home-container {
+  padding: 20px;
+}
+
+.vs-6gizqt .welcome-card {
+  margin-bottom: 20px;
+}
+
+.vs-6gizqt .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-6gizqt .title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+.vs-6gizqt .welcome-content {
+  color: #666;
+  line-height: 1.6;
+}
+
+.vs-6gizqt .module-grid {
+  margin-bottom: 20px;
+}
+
+.vs-6gizqt .module-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 20px;
+}
+
+.vs-6gizqt .module-card:hover {
+  transform: translateY(-4px);
+}
+
+.vs-6gizqt .module-content {
+  display: flex;
+  gap: 16px;
+}
+
+.vs-6gizqt .module-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vs-6gizqt .module-info {
+  flex: 1;
+}
+
+.vs-6gizqt .module-title {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.vs-6gizqt .module-description {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  color: #666;
+}
+
+.vs-6gizqt .module-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vs-6gizqt .stat-tag {
+  font-size: 12px;
+}
+
+.vs-6gizqt .quick-stats {
+  margin-top: 20px;
+}
+
+.vs-6gizqt .stat-card {
+  margin-bottom: 20px;
+}
+
+.vs-6gizqt .stat-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vs-6gizqt .stat-info {
+  flex: 1;
+}
+
+.vs-6gizqt .stat-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #333;
+  line-height: 1;
+}
+
+.vs-6gizqt .stat-label {
+  font-size: 14px;
+  color: #666;
+  margin-top: 4px;
+}

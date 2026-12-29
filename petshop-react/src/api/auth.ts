@@ -1,4 +1,4 @@
-import { api } from './index'
+import { api } from './axios'
 
 export interface LoginData {
   loginIdentifier: string
@@ -36,6 +36,7 @@ export interface UserInfo {
   phone?: string
   avatar?: string
   role: string
+  permissions?: string[]
 }
 
 export interface UpdateUserInfoData {

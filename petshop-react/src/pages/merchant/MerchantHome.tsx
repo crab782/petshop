@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { Card, Row, Col, Statistic, Table, Tag, Typography, Spin, Empty, Progress, ConfigProvider } from 'antd'
 import {
@@ -36,7 +37,7 @@ const MerchantHome: React.FC = () => {
   const [appointmentStats, setAppointmentStats] = useState<AppointmentStats | null>(null)
 
   useEffect(() => {
-    loadDashboardData()
+    loadDashboardDataRef.current()
   }, [])
 
   const loadDashboardData = async () => {
@@ -67,6 +68,8 @@ const MerchantHome: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadDashboardDataRef = useRef(loadDashboardData)
+  loadDashboardDataRef.current = loadDashboardData
 
   const orderColumns: ColumnsType<RecentOrder> = [
     {

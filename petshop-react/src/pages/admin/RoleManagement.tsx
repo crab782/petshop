@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useEffect, useState } from 'react'
 import {
   Table,
@@ -53,8 +54,8 @@ const RoleManagement: React.FC = () => {
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>([])
 
   useEffect(() => {
-    fetchRoles()
-    fetchPermissions()
+    fetchRolesRef.current()
+    fetchPermissionsRef.current()
   }, [])
 
   const fetchRoles = async () => {
@@ -83,6 +84,8 @@ const RoleManagement: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchRolesRef = useRef(fetchRoles)
+  fetchRolesRef.current = fetchRoles
 
   const fetchPermissions = async () => {
     try {
@@ -147,14 +150,16 @@ const RoleManagement: React.FC = () => {
       message.error('获取权限列表失败')
     }
   }
+  const fetchPermissionsRef = useRef(fetchPermissions)
+  fetchPermissionsRef.current = fetchPermissions
 
   const handleSearch = () => {
-    fetchRoles()
+    fetchRolesRef.current()
   }
 
   const handleReset = () => {
     setSearchText('')
-    fetchRoles()
+    fetchRolesRef.current()
   }
 
   const handleAdd = () => {
@@ -180,7 +185,7 @@ const RoleManagement: React.FC = () => {
     try {
       await deleteRole(id)
       message.success('删除成功')
-      fetchRoles()
+      fetchRolesRef.current()
     } catch (error) {
       message.error('删除失败')
     }
@@ -203,7 +208,7 @@ const RoleManagement: React.FC = () => {
       }
       setIsModalVisible(false)
       form.resetFields()
-      fetchRoles()
+      fetchRolesRef.current()
     } catch (error) {
       console.error('验证失败:', error)
     }

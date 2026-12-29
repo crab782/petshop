@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -21,6 +21,8 @@ const SalesIndex = () => {
       console.error('获取销售统计失败:', error)
     }
   }
+  const fetchStatsRef = useRef(fetchStats)
+  fetchStatsRef.current = fetchStats
 
   const fetchRanking = async () => {
     setLoading(true)
@@ -33,10 +35,12 @@ const SalesIndex = () => {
       setLoading(false)
     }
   }
+  const fetchRankingRef = useRef(fetchRanking)
+  fetchRankingRef.current = fetchRanking
 
   useEffect(() => {
-    fetchStats()
-    fetchRanking()
+    fetchStatsRef.current()
+    fetchRankingRef.current()
   }, [])
 
   const formatCurrency = (value: number) => `¥${value.toLocaleString()}`

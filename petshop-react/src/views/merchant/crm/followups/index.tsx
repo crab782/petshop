@@ -113,7 +113,7 @@ const FollowupList = () => {
 
   useEffect(() => {
     fetchFollowups()
-  }, [page, pageSize])
+  }, [fetchFollowups])
 
   return (
     <div className="p-6">

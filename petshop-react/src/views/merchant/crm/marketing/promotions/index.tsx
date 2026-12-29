@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -36,9 +36,11 @@ const PromotionsList = () => {
       setLoading(false)
     }
   }
+  const fetchStatsRef = useRef(fetchStats)
+  fetchStatsRef.current = fetchStats
 
   useEffect(() => {
-    fetchStats()
+    fetchStatsRef.current()
   }, [])
 
   return (

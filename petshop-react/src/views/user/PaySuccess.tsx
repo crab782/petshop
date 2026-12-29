@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card, Button, Result, Descriptions, Skeleton } from 'antd'
 import { CheckCircle, Home, FileText, ShoppingBag } from 'lucide-react'
@@ -33,9 +33,9 @@ const PaySuccess: React.FC = () => {
 
   useEffect(() => {
     if (orderId) {
-      loadOrder()
+      loadOrderRef.current()
     }
-  }, [orderId])
+  }, [orderId, loadOrderRef])
 
   const loadOrder = async () => {
     setLoading(true)
@@ -48,6 +48,8 @@ const PaySuccess: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadOrderRef = useRef(loadOrder)
+  loadOrderRef.current = loadOrder
 
   if (loading) {
     return (

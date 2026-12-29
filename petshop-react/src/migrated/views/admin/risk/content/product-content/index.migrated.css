@@ -1,0 +1,127 @@
+
+.vs-ism0 .product-content-audit {
+  .filter-card {
+    .card-content {
+      padding: 0;
+    }
+  }
+
+  .table-card {
+    .product-info {
+      .product-name {
+        font-weight: 600;
+        color: #303133;
+        margin-bottom: 4px;
+      }
+
+      .shop-name {
+        font-size: 13px;
+        color: #909399;
+        margin-bottom: 4px;
+      }
+
+      .description {
+        font-size: 12px;
+        color: #606266;
+      }
+    }
+
+    .price-stock {
+      .price {
+        margin-bottom: 8px;
+
+        .label {
+          color: #909399;
+          font-size: 13px;
+        }
+
+        .value {
+          font-weight: 600;
+          color: #f56c6c;
+          font-size: 16px;
+
+          &.price-warning {
+            color: #e6a23c;
+          }
+        }
+      }
+
+      .stock {
+        .label {
+          color: #909399;
+          font-size: 13px;
+        }
+
+        .value {
+          color: #606266;
+
+          &.stock-warning {
+            color: #f56c6c;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+
+    .violation-detection {
+      .violation-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+
+        .violation-words,
+        .violation-desc {
+          font-size: 12px;
+          color: #909399;
+        }
+      }
+    }
+  }
+
+  .detail-content {
+    .product-image-section {
+      .thumbnail-list {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+    }
+
+    .description-box {
+      h4 {
+        margin: 16px 0 8px;
+        color: #303133;
+        font-size: 14px;
+      }
+
+      .desc-text {
+        background: #f5f7fa;
+        padding: 16px;
+        border-radius: 4px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+      }
+    }
+
+    .violation-detail {
+      p {
+        margin: 8px 0;
+        font-size: 14px;
+        
+        &:first-child {
+          font-weight: 500;
+        }
+      }
+    }
+  }
+}
+
+.vs-ism0 .price-warning {
+  color: #e6a23c !important;
+}
+
+.vs-ism0 .stock-warning {
+  color: #f56c6c !important;
+  font-weight: 600 !important;
+}

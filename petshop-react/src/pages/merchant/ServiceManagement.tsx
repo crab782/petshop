@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import {
   Card,
@@ -57,8 +58,8 @@ const ServiceManagement: React.FC = () => {
   const pagination = usePagination(1, 10)
 
   useEffect(() => {
-    loadServices()
-    loadCategories()
+    loadServicesRef.current()
+    loadCategoriesRef.current()
   }, [])
 
   const loadServices = async () => {
@@ -76,6 +77,8 @@ const ServiceManagement: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadServicesRef = useRef(loadServices)
+  loadServicesRef.current = loadServices
 
   const loadCategories = async () => {
     try {
@@ -89,6 +92,8 @@ const ServiceManagement: React.FC = () => {
       console.error('加载分类失败:', error)
     }
   }
+  const loadCategoriesRef = useRef(loadCategories)
+  loadCategoriesRef.current = loadCategories
 
   const buildCategoryTree = (categories: ServiceCategory[]): any[] => {
     return categories.map((cat) => ({
@@ -144,7 +149,7 @@ const ServiceManagement: React.FC = () => {
       const res = await deleteService(id)
       if (res.code === 0) {
         message.success('删除成功')
-        loadServices()
+        loadServicesRef.current()
       }
     } catch (error) {
       console.error('删除失败:', error)
@@ -176,7 +181,7 @@ const ServiceManagement: React.FC = () => {
       if (res.code === 0) {
         message.success(editingService ? '更新成功' : '添加成功')
         setModalVisible(false)
-        loadServices()
+        loadServicesRef.current()
       }
     } catch (error) {
       console.error('保存失败:', error)

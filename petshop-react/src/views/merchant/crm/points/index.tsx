@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -44,6 +44,8 @@ const PointsList = () => {
       console.error('获取会员信息失败:', error)
     }
   }
+  const fetchMemberDetailRef = useRef(fetchMemberDetail)
+  fetchMemberDetailRef.current = fetchMemberDetail
 
   const fetchPointLogs = async () => {
     if (!memberId) return
@@ -58,6 +60,8 @@ const PointsList = () => {
       setLoading(false)
     }
   }
+  const fetchPointLogsRef = useRef(fetchPointLogs)
+  fetchPointLogsRef.current = fetchPointLogs
 
   const handleAdjust = () => {
     setFormData({
@@ -92,10 +96,10 @@ const PointsList = () => {
 
   useEffect(() => {
     if (memberId) {
-      fetchMemberDetail()
-      fetchPointLogs()
+      fetchMemberDetailRef.current()
+      fetchPointLogsRef.current()
     }
-  }, [memberId])
+  }, [memberId, fetchMemberDetailRef])
 
   return (
     <div className="p-6">

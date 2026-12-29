@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -58,6 +59,8 @@ const MerchantLoanProducts: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadProductsRef = useRef(loadProducts)
+  loadProductsRef.current = loadProducts
 
   const searchProducts = async () => {
     setLoading(true);
@@ -77,7 +80,7 @@ const MerchantLoanProducts: React.FC = () => {
 
   const resetFilter = () => {
     setFilterForm({ amount: 100000, period: 12 });
-    loadProducts();
+    loadProductsRef.current();
   };
 
   const applyProduct = (product: MerchantLoanProduct) => {
@@ -90,7 +93,7 @@ const MerchantLoanProducts: React.FC = () => {
   };
 
   useEffect(() => {
-    loadProducts();
+    loadProductsRef.current();
   }, []);
 
   return (

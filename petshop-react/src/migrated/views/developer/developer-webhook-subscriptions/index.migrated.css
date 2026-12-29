@@ -1,0 +1,14 @@
+
+.vs-rtr9wr .app-container {
+  padding: 20px;
+}
+
+.vs-rtr9wr .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-rtr9wr .search-form {
+  margin-bottom: 20px;
+}

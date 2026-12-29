@@ -1,0 +1,45 @@
+
+.vs-4c3mk .adoption-pets-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.vs-4c3mk .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.vs-4c3mk .page-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.vs-4c3mk .page-subtitle {
+  margin: 8px 0 0;
+  color: #909399;
+  font-size: 14px;
+}
+
+.vs-4c3mk .filter-card {
+  margin-bottom: 20px;
+}
+
+.vs-4c3mk .pet-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+}
+
+.vs-4c3mk .empty-text {
+  color: #909399;
+}
+
+.vs-4c3mk .pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}

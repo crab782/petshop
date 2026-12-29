@@ -1,0 +1,102 @@
+
+.vs-j9ynn6 .marketing-analysis-page {
+  padding: 20px;
+}
+
+.vs-j9ynn6 .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.vs-j9ynn6 .page-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  margin: 0;
+}
+
+.vs-j9ynn6 .header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.vs-j9ynn6 .filter-card {
+  margin-bottom: 24px;
+}
+
+.vs-j9ynn6 .filter-form {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.vs-j9ynn6 .statistics-row {
+  margin-bottom: 24px;
+}
+
+.vs-j9ynn6 .statistic-card {
+  margin-bottom: 20px;
+}
+
+.vs-j9ynn6 .statistic-content {
+  text-align: center;
+}
+
+.vs-j9ynn6 .statistic-label {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.vs-j9ynn6 .statistic-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.vs-j9ynn6 .statistic-unit {
+  font-size: 14px;
+  color: #999;
+  margin-left: 4px;
+}
+
+.vs-j9ynn6 .statistic-growth {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.vs-j9ynn6 .statistic-growth.positive {
+  color: #67c23a;
+}
+
+.vs-j9ynn6 .statistic-growth.negative {
+  color: #f56c6c;
+}
+
+.vs-j9ynn6 .chart-row {
+  margin-bottom: 24px;
+}
+
+.vs-j9ynn6 .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-j9ynn6 .chart-container {
+  width: 100%;
+}
+
+.vs-j9ynn6 .text-success {
+  color: #67c23a;
+}
+
+.vs-j9ynn6 .text-warning {
+  color: #e6a23c;
+}
+
+.vs-j9ynn6 .text-danger {
+  color: #f56c6c;
+}

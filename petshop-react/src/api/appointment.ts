@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 export interface TimeSlot {
   id: number
@@ -27,6 +28,11 @@ export interface CreateAppointmentData {
   timeSlotId: number
   petId: number
   notes?: string
+  serviceType?: string
+  serviceRequirements?: string
+  address?: string
+  distance?: number
+  emergencyContact?: string
 }
 
 export interface CreateAppointmentResponse {
@@ -61,3 +67,12 @@ export interface AppointmentPayStatus {
 export const getAppointmentPayStatus = (appointmentId: number) => {
   return api.get<AppointmentPayStatus>(`/api/user/appointments/${appointmentId}/pay/status`)
 }
+
+
+/* Vue API 兼容补齐 */
+export const getAppointment = (...args: any[]) => request.get('/api/appointment', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+
+export const updateAppointment = (...args: any[]) => request.put('/api/appointment', args[0])
+
+/* ===== 补齐迁移页面引用的类型定义 ===== */
+export type AppointmentRequest = any

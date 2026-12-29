@@ -1,0 +1,179 @@
+
+.vs-5j3x5o .material-detail-container {
+  padding: 20px;
+}
+
+.vs-5j3x5o .header-card {
+  margin-bottom: 20px;
+}
+
+.vs-5j3x5o .header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-5j3x5o .header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.vs-5j3x5o .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-5j3x5o .main-card {
+  margin-bottom: 20px;
+}
+
+.vs-5j3x5o .material-content {
+  min-height: 400px;
+}
+
+.vs-5j3x5o .material-preview {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.vs-5j3x5o .preview-icon {
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.vs-5j3x5o .preview-info {
+  flex: 1;
+}
+
+.vs-5j3x5o .material-title {
+  margin: 0 0 12px 0;
+  font-size: 20px;
+  color: #303133;
+}
+
+.vs-5j3x5o .material-tags {
+  display: flex;
+  align-items: center;
+}
+
+.vs-5j3x5o .description-content {
+  line-height: 1.8;
+  color: #606266;
+  white-space: pre-wrap;
+}
+
+.vs-5j3x5o .stats-panel {
+  padding: 20px 0;
+}
+
+.vs-5j3x5o .record-list,
+.vs-5j3x5o .version-list {
+  padding: 12px 0;
+}
+
+.vs-5j3x5o .record-item,
+.vs-5j3x5o .version-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.vs-5j3x5o .record-item:last-child,
+.vs-5j3x5o .version-item:last-child {
+  border-bottom: none;
+}
+
+.vs-5j3x5o .version-item.active {
+  background: #f0f9eb;
+  border-radius: 4px;
+}
+
+.vs-5j3x5o .record-info,
+.vs-5j3x5o .version-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-5j3x5o .record-icon {
+  font-size: 24px;
+  color: #409eff;
+}
+
+.vs-5j3x5o .record-detail,
+.vs-5j3x5o .version-detail {
+  flex: 1;
+}
+
+.vs-5j3x5o .record-name,
+.vs-5j3x5o .version-number {
+  font-weight: 500;
+  color: #303133;
+}
+
+.vs-5j3x5o .record-meta,
+.vs-5j3x5o .version-meta {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 4px;
+}
+
+.vs-5j3x5o .version-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-5j3x5o .version-uploader {
+  font-size: 13px;
+  color: #606266;
+}
+
+.vs-5j3x5o .version-changelog {
+  font-size: 13px;
+  color: #909399;
+  background: #f5f7fa;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.vs-5j3x5o .version-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vs-5j3x5o .record-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #909399;
+  justify-content: flex-end;
+}
+
+.vs-5j3x5o .divider {
+  margin: 0 4px;
+  color: #dcdfe6;
+}
+
+.vs-5j3x5o .preview-dialog-content {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

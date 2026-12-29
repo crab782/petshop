@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Clock, CheckCircle, XCircle, AlertCircle, Calendar, DollarSign, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -79,10 +80,12 @@ const MerchantLoanDetail: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadLoanDetailRef = useRef(loadLoanDetail)
+  loadLoanDetailRef.current = loadLoanDetail
 
   useEffect(() => {
-    loadLoanDetail();
-  }, [id]);
+    loadLoanDetailRef.current();
+  }, [id, loadLoanDetailRef]);
 
   if (loading) {
     return (

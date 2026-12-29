@@ -1,7 +1,9 @@
 /**
  * 医疗记录 API 调用模块
  */
-import { api } from './index'
+import request from './request'
+
+import { api } from './axios'
 
 /**
  * 医疗记录数据类型
@@ -17,9 +19,58 @@ export interface MedicalRecord {
   chiefComplaint: string
   diagnosis: string
   treatmentPlan: string
-  status: 'treatment' | 'completed' | 'discharged'
+  status: string
   createTime: string
   updateTime: string
+}
+
+export interface MedicalExamRecord {
+  id: number
+  examName: string
+  examDate: string
+  result: string
+}
+
+export interface MedicalPrescriptionItem {
+  id: number
+  medicineName: string
+  specification: string
+  quantity: number
+  unit: string
+  dosage: string
+}
+
+export interface MedicalHospitalization {
+  id: number
+  cageNumber: string
+  status: string
+  admissionDate: string
+  dischargeDate?: string
+  diagnosis: string
+}
+
+export interface MedicalSurgery {
+  id: number
+  surgeryName: string
+  status: string
+  surgeryDate: string
+  surgeonName: string
+  roomName: string
+}
+
+export interface MedicalRecordDetail extends MedicalRecord {
+  petBreed?: string
+  petGender?: string
+  petAge?: number
+  petWeight?: number
+  visitDate?: string
+  visitType?: string
+  doctorName?: string
+  examinations?: MedicalExamRecord[]
+  prescriptions?: MedicalPrescriptionItem[]
+  hospitalizations?: MedicalHospitalization[]
+  surgeries?: MedicalSurgery[]
+  notes?: string
 }
 
 /**
@@ -64,8 +115,8 @@ export function getMedicalRecordList(params?: {
 /**
  * 获取医疗记录详情
  */
-export function getMedicalRecordDetail(id: number) {
-  return api.get<MedicalRecord>(`/api/merchant/his/medical-record/${id}`)
+export function getMedicalRecordDetail(id: number): Promise<MedicalRecordDetail> {
+  return api.get<MedicalRecordDetail>(`/api/merchant/his/medical-record/${id}`)
 }
 
 /**
@@ -88,3 +139,7 @@ export function updateMedicalRecord(id: number, data: RecordUpdateRequest) {
 export function deleteMedicalRecord(id: number) {
   return api.delete(`/api/merchant/his/medical-record/${id}`)
 }
+
+/** Vue 侧病历模板列表兼容导出 */
+export const getMedicalRecordTemplateList = (params?: any) =>
+  request.get('/api/medical-record-templates', { params })

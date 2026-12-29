@@ -1,5 +1,8 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 import { getOrderById, getPayStatus } from './order'
+export { getOrderById, getPayStatus }
+export type { OrderStats } from './order'
 
 export interface Pet {
   id: number
@@ -292,6 +295,7 @@ export interface Review {
   rating: number
   comment: string
   userName?: string
+  createTime?: string
 }
 
 export const getProductReviews = (productId: number) => {
@@ -484,6 +488,14 @@ export interface OrderDetail {
   coldChain?: boolean
   customInfo?: string
   adoptionInfo?: string
+  breedName?: string
+  petGender?: 'male' | 'female'
+  petBirthDate?: string
+  petWeight?: number
+  actualPhotos?: string[]
+  petVideo?: string
+  healthRecords?: { title?: string; content: string }[]
+  specialNotes?: string
 }
 
 export interface UserOrderItem {
@@ -1103,4 +1115,101 @@ export const getHotKeywords = () => {
 
 export const getSearchHistory = () => {
   return api.get<string[]>('/api/user/search/history')
+}
+
+// ==================== 订单主链路补充 API（对齐 Vue src/api/user.ts） ====================
+
+export const createOrder = (data: { productId: number; addressId: number; quantity: number }) => {
+  return api.post('/api/user/orders', data)
+}
+
+export const cancelOrder = (id: number) => {
+  return api.put(`/api/user/orders/${id}/cancel`)
+}
+
+export const deleteOrder = (id: number) => {
+  return api.delete(`/api/user/orders/${id}`)
+}
+
+export const batchCancelOrders = (ids: number[]) => {
+  return api.put('/api/user/orders/batch-cancel', { ids })
+}
+
+export const batchDeleteOrders = (ids: number[]) => {
+  return api.delete('/api/user/orders/batch-delete', { data: { ids } })
+}
+
+
+/* Vue API 兼容补齐 */
+export const confirmReceiveOrder = (id: number) => {
+  return request.put(`/api/user/orders/${id}/confirm`)
+}
+
+export const createAppointment = (data: {
+  serviceId: number
+  petId: number
+  appointmentTime: string
+  notes?: string
+}) => {
+  return request.post('/api/user/appointments', data)
+}
+
+export const getMerchantInfo = (id: number) => {
+  return request.get<MerchantInfo>(`/api/merchant/${id}`)
+}
+
+export const getMerchantProducts = (id: number) => {
+  return request.get<Product[]>(`/api/merchant/${id}/products`)
+}
+
+export const getMerchantReviews = (id: number) => {
+  return request.get<MerchantReview[]>(`/api/merchant/${id}/reviews`)
+}
+
+export const getMerchantServices = (id: number) => {
+  return request.get<Service[]>(`/api/merchant/${id}/services`)
+}
+
+export const payOrder = (orderId: number, payMethod: string) => {
+  return request.post('/api/user/orders/' + orderId + '/pay', { payMethod })
+}
+
+export const refundOrder = (id: number, reason: string) => {
+  return request.post(`/api/user/orders/${id}/refund`, { reason })
+}
+
+/* ===== 与 Vue 原 API 模块对齐：补齐迁移中遗漏的导出函数 ===== */
+export interface OrderPreview {
+  items: {
+    productId: number
+    productName: string
+    productImage: string
+    price: number
+    quantity: number
+    subtotal: number
+  }[]
+  productTotal: number
+  shippingFee: number
+  discount: number
+  totalAmount: number
+}
+export interface AvailableSlot {
+  time: string
+  available: boolean
+}
+export const previewOrder = (items: { productId: number; quantity: number }[]) => {
+  return request.post<OrderPreview>('/api/user/orders/preview', { items })
+}
+export const getAvailableSlots = (merchantId: number, date: string) => {
+  return request.get<AvailableSlotsResponse>(`/api/merchant/${merchantId}/available-slots`, { params: { date } })
+}
+
+/* ===== 补齐迁移页面引用的类型定义 ===== */
+export interface AvailableSlotsResponse {
+  date: string
+  slots: AvailableSlot[]
+  workingHours: {
+    start: string
+    end: string
+  }
 }

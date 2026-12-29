@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Form, Input, Button, Card, Row, Col, Upload, Avatar, message, Modal, Descriptions, Statistic } from 'antd'
 import type { UploadFile } from 'antd'
@@ -36,8 +36,8 @@ const UserProfile: React.FC = () => {
   const [fileList, setFileList] = useState<UploadFile[]>([])
 
   useEffect(() => {
-    loadUserInfo()
-    loadStats()
+    loadUserInfoRef.current()
+    loadStatsRef.current()
   }, [])
 
   const loadUserInfo = async () => {
@@ -64,6 +64,8 @@ const UserProfile: React.FC = () => {
       console.error('Failed to load user info:', error)
     }
   }
+  const loadUserInfoRef = useRef(loadUserInfo)
+  loadUserInfoRef.current = loadUserInfo
 
   const loadStats = async () => {
     try {
@@ -82,6 +84,8 @@ const UserProfile: React.FC = () => {
       setStatsLoading(false)
     }
   }
+  const loadStatsRef = useRef(loadStats)
+  loadStatsRef.current = loadStats
 
   const handleUpdate = async (values: UpdateUserInfoData) => {
     setLoading(true)
@@ -89,7 +93,7 @@ const UserProfile: React.FC = () => {
       const response = await updateUserInfo(values)
       if (response.code === 200) {
         message.success('更新成功')
-        loadUserInfo()
+        loadUserInfoRef.current()
       }
     } catch (error) {
       console.error('Failed to update user info:', error)

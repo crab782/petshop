@@ -74,7 +74,7 @@ const MemberList = () => {
 
   useEffect(() => {
     fetchMembers()
-  }, [page, pageSize])
+  }, [fetchMembers])
 
   return (
     <div className="p-6">

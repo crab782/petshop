@@ -1,0 +1,1357 @@
+import type { VueRouteRecord } from './types'
+import OARoutes from './modules/oa'
+import CRMRoutes from './modules/crm'
+import ERPRoutes from './modules/erp'
+import PMSRoutes from './modules/pms'
+import HISRoutes from './modules/his'
+import AdminOARoutes from './modules/admin-oa'
+import BIRoutes from './modules/bi'
+import RiskRoutes from './modules/risk'
+import ComplianceRoutes from './modules/compliance'
+import AuditRoutes from './modules/audit'
+import FinanceUserRoutes from './modules/finance-user'
+import FinanceAdminRoutes from './modules/finance-admin-new'
+import InsuranceUserRoutes from './modules/insurance-user'
+import WorkflowRoutes from './modules/workflow'
+import OpenApiRoutes from './modules/open-api'
+import DeveloperRoutes from './modules/developer'
+import AdminERPRoutes from './modules/admin-erp'
+import AdminPMSRoutes from './modules/admin-pms'
+
+export const rootRoutes: VueRouteRecord[] = [
+    {
+      path: '/',
+      redirect: '/user/home',
+    },
+    {
+      path: '/about',
+      name: 'about',
+      component: "../views/AboutView.vue",
+      meta: { title: '关于我们' },
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: "../views/login/Login.vue",
+      meta: { title: '用户登录' },
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: "../views/login/Register.vue",
+      meta: { title: '用户注册' },
+    },
+    {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: "../views/forgot-password/index.vue",
+      meta: { title: '忘记密码' },
+    },
+    {
+      path: '/merchant/register',
+      name: 'merchant-register',
+      component: "../views/merchant/Register.vue",
+      meta: { title: '商家入驻' },
+    },
+    HISRoutes,
+    ERPRoutes,
+    {
+      path: '/merchant/login',
+      name: 'merchant-login',
+      component: "../views/merchant/Login.vue",
+      meta: { title: '商家登录' },
+    },
+    {
+      path: '/admin/register',
+      name: 'admin-register',
+      component: "../views/admin/Register.vue",
+      meta: { title: '平台注册' },
+    },
+    {
+      path: '/admin/login',
+      name: 'admin-login',
+      component: "../views/admin/Login.vue",
+      meta: { title: '平台登录' },
+    },
+    {
+      path: '/user',
+      component: "../views/user/UserLayout.vue",
+      meta: { requiresAuth: true, role: 'user' },
+      children: [
+        {
+          path: '',
+          redirect: '/user/home',
+        },
+        {
+          path: 'home',
+          name: 'user-home',
+          component: "../views/user/user-home/index.vue",
+          meta: { title: '首页' },
+        },
+        {
+          path: 'services',
+          name: 'user-services',
+          component: "../views/user/user-services/index.vue",
+          meta: { title: '我的服务' },
+        },
+        {
+          path: 'services/list',
+          name: 'service-list',
+          component: "../views/user/service-list/index.vue",
+          meta: { title: '服务列表' },
+        },
+        {
+          path: 'services/detail/:id',
+          name: 'service-detail',
+          component: "../views/user/service-detail/index.vue",
+          meta: { title: '服务详情' },
+        },
+        {
+          path: 'services/detail',
+          redirect: '/user/services/detail/1',
+        },
+        {
+          path: 'pets',
+          name: 'user-pets',
+          component: "../views/user/user-pets/index.vue",
+          meta: { title: '我的宠物' },
+        },
+        {
+          path: 'pets/add',
+          name: 'pet-add',
+          component: "../views/user/pet-edit/index.vue",
+          meta: { title: '添加宠物' },
+        },
+        {
+          path: 'pets/edit/:id',
+          name: 'pet-edit',
+          component: "../views/user/pet-edit/index.vue",
+          meta: { title: '编辑宠物' },
+        },
+        {
+          path: 'pets/edit',
+          redirect: '/user/pets/add',
+        },
+        {
+          path: 'appointments',
+          name: 'user-appointments',
+          component: "../views/user/user-appointments/index.vue",
+          meta: { title: '我的预约' },
+        },
+        {
+          path: 'appointments/book',
+          name: 'user-book',
+          component: "../views/user/user-book/index.vue",
+          meta: { title: '预约服务' },
+        },
+        {
+          path: 'appointments/confirm',
+          name: 'appointment-confirm',
+          component: "../views/user/appointment-confirm/index.vue",
+          meta: { title: '确认预约' },
+        },
+        {
+          path: 'profile',
+          name: 'user-profile',
+          component: "../views/user/user-profile/index.vue",
+          meta: { title: '个人中心' },
+        },
+        {
+          path: 'profile/edit',
+          name: 'profile-edit',
+          component: "../views/user/profile-edit/index.vue",
+          meta: { title: '编辑资料' },
+        },
+        {
+          path: 'announcements',
+          name: 'user-announcements',
+          component: "../views/user/user-announcements/index.vue",
+          meta: { title: '公告列表' },
+        },
+        {
+          path: 'announcements/detail/:id',
+          name: 'announcement-detail',
+          component: "../views/user/announcement-detail/index.vue",
+          meta: { title: '公告详情' },
+        },
+        {
+          path: 'announcements/detail',
+          redirect: '/user/announcements/detail/1',
+        },
+        {
+          path: 'shop/:id',
+          name: 'user-shop',
+          component: "../views/user/user-shop/index.vue",
+          meta: { title: '店铺详情' },
+        },
+        {
+          path: 'cart',
+          name: 'user-cart',
+          component: "../views/user/user-cart/index.vue",
+          meta: { title: '购物车' },
+        },
+        {
+          path: 'checkout',
+          name: 'checkout',
+          component: "../views/user/checkout/index.vue",
+          meta: { title: '确认订单' },
+        },
+        {
+          path: 'pay',
+          name: 'pay',
+          component: "../views/user/pay/index.vue",
+          meta: { title: '支付页' },
+        },
+        {
+          path: 'merchant/:id',
+          name: 'user-merchant',
+          component: "../views/user/user-merchant/index.vue",
+          meta: { title: '商家详情' },
+        },
+        {
+          path: 'merchant/',
+          redirect: '/user/home',
+        },
+        {
+          path: 'favorites',
+          name: 'user-favorites',
+          component: "../views/user/user-favorites/index.vue",
+          meta: { title: '我的收藏' },
+        },
+        {
+          path: 'reviews',
+          name: 'user-reviews',
+          component: "../views/user/user-reviews/index.vue",
+          meta: { title: '服务评价' },
+        },
+        {
+          path: 'reviews/my',
+          name: 'my-reviews',
+          component: "../views/user/my-reviews/index.vue",
+          meta: { title: '我的评价' },
+        },
+        {
+          path: 'orders',
+          name: 'user-orders',
+          component: "../views/user/user-orders/index.vue",
+          meta: { title: '我的订单' },
+        },
+        {
+          path: 'orders/detail/:id',
+          name: 'order-detail',
+          component: "../views/user/order-detail/index.vue",
+          meta: { title: '订单详情' },
+        },
+        {
+          path: 'orders/detail/',
+          redirect: '/user/orders/detail/1',
+        },
+        {
+          path: 'search',
+          name: 'search',
+          component: "../views/user/search/index.vue",
+          meta: { title: '搜索页' },
+        },
+        {
+          path: 'notifications',
+          name: 'notifications',
+          component: "../views/user/notifications/index.vue",
+          meta: { title: '消息通知' },
+        },
+        {
+          path: 'addresses',
+          name: 'addresses',
+          component: "../views/user/addresses/index.vue",
+          meta: { title: '收货地址' },
+        },
+        {
+          path: 'product/detail/:id',
+          name: 'product-detail',
+          component: "../views/user/product-detail/index.vue",
+          meta: { title: '商品详情' },
+        },
+        {
+          path: 'check-in',
+          name: 'UserCheckIn',
+          component: "../views/user/check-in/index.vue",
+          meta: { title: '签到排队' },
+        },
+        {
+          path: 'medical-record',
+          name: 'user-medical-record',
+          component: "../views/user/medical-record/index.vue",
+          meta: { title: '医疗记录' },
+        },
+        {
+          path: 'medical-record/detail/:id',
+          name: 'medical-record-detail',
+          component: "../views/user/medical-record/detail.vue",
+          meta: { title: '医疗记录详情' },
+        },
+        {
+          path: 'membership',
+          name: 'user-membership',
+          component: "../views/user/membership/index.vue",
+          meta: { title: '会员中心' },
+        },
+        {
+          path: 'health-package',
+          name: 'user-health-package',
+          component: "../views/user/health-package/index.vue",
+          meta: { title: '健康套餐' },
+        },
+        {
+          path: 'reminder',
+          name: 'user-reminder',
+          component: "../views/user/reminder/index.vue",
+          meta: { title: '提醒管理' },
+        },
+        {
+          path: 'insurance',
+          name: 'user-insurance',
+          component: "../views/user/insurance/index.vue",
+          meta: { title: '保险管理' },
+        },
+        {
+          path: 'finance/installment/plans',
+          name: 'installment-plans',
+          component: "../views/user/finance/installment/plans.vue",
+          meta: { title: '分期方案' },
+        },
+        {
+          path: 'finance/installment/calculator',
+          name: 'installment-calculator',
+          component: "../views/user/finance/installment/calculator.vue",
+          meta: { title: '分期计算器' },
+        },
+        {
+          path: 'finance/installment/orders',
+          name: 'installment-orders',
+          component: "../views/user/finance/installment/my-orders.vue",
+          meta: { title: '我的分期' },
+        },
+        {
+          path: 'finance/installment/order/:id',
+          name: 'installment-order-detail',
+          component: "../views/user/finance/installment/order-detail.vue",
+          meta: { title: '分期详情' },
+        },
+        {
+          path: 'pay-success',
+          name: 'pay-success',
+          component: "../views/user/pay-success/index.vue",
+          meta: { title: '支付成功' },
+        },
+        {
+          path: 'adoption-apply',
+          name: 'adoption-apply',
+          component: "../views/user/adoption-apply/index.vue",
+          meta: { title: '领养申请' },
+        },
+        {
+          path: 'auctions',
+          name: 'auction-list',
+          component: "../views/user/auction-list/index.vue",
+          meta: { title: '拍卖专场' },
+        },
+        {
+          path: 'auction/:id',
+          name: 'auction-detail',
+          component: "../views/user/auction-detail/index.vue",
+          meta: { title: '拍卖详情' },
+        },
+        {
+          path: 'adoptions',
+          name: 'adoption-list',
+          component: "../views/user/adoption-list/index.vue",
+          meta: { title: '宠物领养' },
+        },
+        {
+          path: 'adoption/:id',
+          name: 'adoption-detail',
+          component: "../views/user/adoption-detail/index.vue",
+          meta: { title: '领养详情' },
+        },
+        {
+          path: 'breeding',
+          name: 'breeding-list',
+          component: "../views/user/breeding-list/index.vue",
+          meta: { title: '宠物配对' },
+        },
+        {
+          path: 'breeding/:id',
+          name: 'breeding-detail',
+          component: "../views/user/breeding-detail/index.vue",
+          meta: { title: '配对详情' },
+        },
+        {
+          path: 'urgent-transfers',
+          name: 'urgent-transfer-list',
+          component: "../views/user/urgent-transfer-list/index.vue",
+          meta: { title: '紧急转让' },
+        },
+        {
+          path: 'urgent-transfer/:id',
+          name: 'urgent-transfer-detail',
+          component: "../views/user/urgent-transfer-detail/index.vue",
+          meta: { title: '转让详情' },
+        },
+        ...FinanceUserRoutes,
+        ...InsuranceUserRoutes,
+      ],
+    },
+    {
+      path: '/merchant',
+      component: "../views/merchant/MerchantLayout.vue",
+      meta: { requiresAuth: true, role: 'merchant' },
+      children: [
+        {
+          path: '',
+          redirect: '/merchant/home',
+        },
+        {
+          path: 'home',
+          name: 'merchant-home',
+          component: "../views/merchant/merchant-home/index.vue",
+          meta: { title: '商家首页' },
+        },
+        {
+          path: 'services',
+          name: 'merchant-services',
+          component: "../views/merchant/merchant-services/index.vue",
+          meta: { title: '服务管理' },
+        },
+        {
+          path: 'services/add',
+          name: 'service-add',
+          component: "../views/merchant/service-edit/index.vue",
+          meta: { title: '添加服务' },
+        },
+        {
+          path: 'services/edit/:id',
+          name: 'service-edit',
+          component: "../views/merchant/service-edit/index.vue",
+          meta: { title: '编辑服务' },
+        },
+        {
+          path: 'orders',
+          name: 'merchant-orders',
+          component: "../views/merchant/merchant-orders/index.vue",
+          meta: { title: '服务订单' },
+        },
+        {
+          path: 'products',
+          name: 'merchant-products',
+          component: "../views/merchant/merchant-products/index.vue",
+          meta: { title: '商品管理' },
+        },
+        {
+          path: 'products/add',
+          name: 'product-add',
+          component: "../views/merchant/product-edit/index.vue",
+          meta: { title: '添加商品' },
+        },
+        {
+          path: 'products/edit/:id',
+          name: 'product-edit',
+          component: "../views/merchant/product-edit/index.vue",
+          meta: { title: '编辑商品' },
+        },
+        {
+          path: 'appointments',
+          name: 'merchant-appointments',
+          component: "../views/merchant/merchant-appointments/index.vue",
+          meta: { title: '预约管理' },
+        },
+        {
+          path: 'product-orders',
+          name: 'merchant-product-orders',
+          component: "../views/merchant/merchant-product-orders/index.vue",
+          meta: { title: '商品订单' },
+        },
+        {
+          path: 'reviews',
+          name: 'merchant-reviews',
+          component: "../views/merchant/merchant-reviews/index.vue",
+          meta: { title: '评价管理' },
+        },
+        {
+          path: 'categories',
+          name: 'merchant-categories',
+          component: "../views/merchant/categories/index.vue",
+          meta: { title: '分类管理' },
+        },
+        // 店铺管理路由
+        {
+          path: 'shop',
+          name: 'merchant-shop',
+          redirect: '/merchant/shop/info',
+          meta: { title: '店铺管理' },
+          children: [
+            {
+              path: 'info',
+              name: 'shop-info',
+              component: "../views/merchant/shop-info/index.vue",
+              meta: { title: '店铺信息' },
+            },
+            {
+              path: 'staff',
+              name: 'shop-staff',
+              component: "../views/merchant/shop-staff/index.vue",
+              meta: { title: '人员管理' },
+            },
+            {
+              path: 'settings',
+              name: 'shop-settings',
+              component: "../views/merchant/shop-settings/index.vue",
+              meta: { title: '店铺设置' },
+            },
+            {
+              path: 'qualification',
+              name: 'shop-qualification',
+              component: "../views/merchant/shop-info/qualification.vue",
+              meta: { title: '资质管理' },
+            },
+            {
+              path: 'status',
+              name: 'shop-status',
+              component: "../views/merchant/shop-info/status.vue",
+              meta: { title: '店铺状态管理' },
+            },
+            {
+              path: 'statistics',
+              name: 'shop-statistics',
+              component: "../views/merchant/shop-statistics/index.vue",
+              meta: { title: '数据统计' },
+            },
+          ],
+        },
+        // 保留旧的店铺信息路由，兼容现有链接
+        {
+          path: 'shop/edit',
+          name: 'shop-edit',
+          component: "../views/merchant/shop-edit/index.vue",
+          meta: { title: '店铺信息' },
+        },
+        {
+          path: 'application',
+          name: 'merchant-application',
+          component: "../views/merchant/application/index.vue",
+          meta: { title: '入驻申请' },
+        },
+        {
+          path: 'application/individual',
+          name: 'merchant-application-individual',
+          component: "../views/merchant/application/individual.vue",
+          meta: { title: '个体工商户申请' },
+        },
+        {
+          path: 'application/enterprise',
+          name: 'merchant-application-enterprise',
+          component: "../views/merchant/application/enterprise.vue",
+          meta: { title: '企业商户申请' },
+        },
+        {
+          path: 'application/chain',
+          name: 'merchant-application-chain',
+          component: "../views/merchant/application/chain.vue",
+          meta: { title: '连锁品牌申请' },
+        },
+        {
+          path: 'application/status',
+          name: 'merchant-application-status',
+          component: "../views/merchant/application/status.vue",
+          meta: { title: '申请进度查询' },
+        },
+        {
+          path: 'kyc',
+          name: 'merchant-kyc',
+          redirect: '/merchant/kyc/index',
+          meta: { title: 'KYC 实名认证' },
+          children: [
+            {
+              path: 'index',
+              name: 'merchant-kyc-index',
+              component: "../views/merchant/kyc/index.vue",
+              meta: { title: 'KYC 认证首页' },
+            },
+            {
+              path: 'legal',
+              name: 'merchant-kyc-legal',
+              component: "../views/merchant/kyc/legal.vue",
+              meta: { title: '法人认证' },
+            },
+            {
+              path: 'operator',
+              name: 'merchant-kyc-operator',
+              component: "../views/merchant/kyc/operator.vue",
+              meta: { title: '运营管理员认证' },
+            },
+            {
+              path: 'vet',
+              name: 'merchant-kyc-vet',
+              component: "../views/merchant/kyc/vet.vue",
+              meta: { title: '兽医认证' },
+            },
+          ],
+        },
+        {
+          path: 'stats/appointments',
+          name: 'stats-appointments',
+          component: "../views/merchant/stats-appointments/index.vue",
+          meta: { title: '预约统计' },
+        },
+        {
+          path: 'stats/revenue',
+          name: 'stats-revenue',
+          component: "../views/merchant/stats-revenue/index.vue",
+          meta: { title: '营收统计' },
+        },
+        {
+          path: 'queue',
+          name: 'MerchantQueue',
+          component: "../views/merchant/queue/index.vue",
+          meta: { title: '排队叫号' },
+        },
+        {
+          path: 'schedule',
+          name: 'MerchantSchedule',
+          component: "../views/merchant/schedule/index.vue",
+          meta: { title: '排班管理' },
+        },
+        {
+          path: 'schedule/edit/:id?',
+          name: 'MerchantScheduleEdit',
+          component: "../views/merchant/schedule/edit.vue",
+          meta: { title: '编辑排班' },
+        },
+        // 商家端病历管理（HIS 模块已挂载于 /merchant/his）
+        {
+          path: 'medical-record',
+          name: 'merchant-medical-record',
+          component: "../views/merchant/medical-record/index.vue",
+          meta: { title: '病历管理' },
+        },
+        {
+          path: 'medical-record/edit/:id?',
+          name: 'merchant-medical-record-edit',
+          component: "../views/merchant/medical-record/edit.vue",
+          meta: { title: '病历编辑' },
+        },
+        {
+          path: 'medical-record/detail/:id',
+          name: 'merchant-medical-record-detail',
+          component: "../views/merchant/medical-record/detail.vue",
+          meta: { title: '病历详情' },
+        },
+        // 旧版快捷入口兼容，跳转至 HIS 对应页面
+        {
+          path: 'examination/new',
+          redirect: '/merchant/his/examination/edit',
+        },
+        {
+          path: 'hospitalization/admit',
+          redirect: '/merchant/his/hospitalization/admit',
+        },
+        {
+          path: 'auctions',
+          name: 'merchant-auctions',
+          component: "../views/merchant/auction-manage/index.vue",
+          meta: { title: '拍卖管理' },
+        },
+        ...OARoutes,
+        ...PMSRoutes,
+        CRMRoutes[1],
+        // 商户贷款路由
+        {
+          path: 'finance/merchant-loan',
+          name: 'merchant-loan',
+          redirect: '/merchant/finance/merchant-loan/products',
+          meta: { title: '商户贷款' },
+          children: [
+            {
+              path: 'products',
+              name: 'merchant-loan-products',
+              component: "../views/merchant/finance/merchant-loan/products.vue",
+              meta: { title: '贷款产品' },
+            },
+            {
+              path: 'apply',
+              name: 'merchant-loan-apply',
+              component: "../views/merchant/finance/merchant-loan/apply.vue",
+              meta: { title: '申请贷款' },
+            },
+            {
+              path: 'my-loans',
+              name: 'merchant-loan-my-loans',
+              component: "../views/merchant/finance/merchant-loan/my-loans.vue",
+              meta: { title: '我的贷款' },
+            },
+            {
+              path: 'detail/:id',
+              name: 'merchant-loan-detail',
+              component: "../views/merchant/finance/merchant-loan/loan-detail.vue",
+              meta: { title: '贷款详情' },
+            },
+          ],
+        },
+        // 商户信用路由
+        {
+          path: 'credit',
+          name: 'merchant-credit',
+          redirect: '/merchant/credit',
+          meta: { title: '商户信用' },
+          children: [
+            {
+              path: '',
+              name: 'merchant-credit-index',
+              component: "../views/merchant/credit/index.vue",
+              meta: { title: '信用查看' },
+            },
+            {
+              path: 'detail/:id',
+              name: 'merchant-credit-detail',
+              component: "../views/merchant/credit/detail.vue",
+              meta: { title: '信用详情' },
+            },
+          ],
+        },
+        // 商户分层路由
+        {
+          path: 'tier',
+          name: 'merchant-tier',
+          redirect: '/merchant/tier',
+          meta: { title: '商户分层' },
+          children: [
+            {
+              path: '',
+              name: 'merchant-tier-index',
+              component: "../views/merchant/tier/index.vue",
+              meta: { title: '分层查看' },
+            },
+            {
+              path: 'benefits',
+              name: 'merchant-tier-benefits',
+              component: "../views/merchant/tier/benefits.vue",
+              meta: { title: '分层权益' },
+            },
+          ],
+        },
+        {
+          path: 'exit',
+          name: 'merchant-exit',
+          redirect: '/merchant/exit/status',
+          meta: { title: '退出管理' },
+          children: [
+            {
+              path: 'apply',
+              name: 'merchant-exit-apply',
+              component: "../views/merchant/exit/apply.vue",
+              meta: { title: '申请退出' },
+            },
+            {
+              path: 'status',
+              name: 'merchant-exit-status',
+              component: "../views/merchant/exit/status.vue",
+              meta: { title: '退出进度' },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      path: '/admin',
+      component: "../views/admin/AdminLayout.vue",
+      meta: { requiresAuth: true, role: 'admin' },
+      children: [
+        {
+          path: '',
+          redirect: '/admin/dashboard',
+        },
+        {
+          path: 'dashboard',
+          name: 'admin-dashboard',
+          component: "../views/admin/admin-dashboard/index.vue",
+          meta: { title: '管理后台' },
+        },
+        {
+          path: 'users',
+          name: 'admin-users',
+          component: "../views/admin/admin-users/index.vue",
+          meta: { title: '用户管理' },
+        },
+        {
+          path: 'users/:id',
+          name: 'admin-user-detail',
+          component: "../views/admin/user-detail/index.vue",
+          meta: { title: '用户详情' },
+        },
+        {
+          path: 'merchants',
+          name: 'admin-merchants',
+          component: "../views/admin/admin-merchants/index.vue",
+          meta: { title: '商家管理' },
+        },
+        {
+          path: 'merchants/:id',
+          name: 'merchant-detail',
+          component: "../views/admin/merchant-detail/index.vue",
+          meta: { title: '商家详情' },
+        },
+        {
+          path: 'merchants/audit',
+          name: 'merchant-audit',
+          component: "../views/admin/merchant-audit/index.vue",
+          meta: { title: '商家审核' },
+        },
+        {
+          path: 'services',
+          name: 'admin-services',
+          component: "../views/admin/admin-services/index.vue",
+          meta: { title: '服务管理' },
+        },
+        {
+          path: 'service-categories',
+          name: 'admin-service-categories',
+          component: "../views/admin/service-categories/index.vue",
+          meta: { title: '服务类目管理' },
+        },
+        {
+          path: 'service-categories/edit',
+          name: 'admin-service-category-edit',
+          component: "../views/admin/service-categories/edit.vue",
+          meta: { title: '编辑服务类目' },
+        },
+        {
+          path: 'service-categories/import',
+          name: 'admin-service-category-import',
+          component: "../views/admin/service-categories/import.vue",
+          meta: { title: '批量导入服务类目' },
+        },
+        {
+          path: 'products',
+          name: 'admin-products',
+          component: "../views/admin/admin-products/index.vue",
+          meta: { title: '商品管理' },
+        },
+        {
+          path: 'products/manage',
+          name: 'product-manage',
+          component: "../views/admin/product-manage/index.vue",
+          meta: { title: '商品详情' },
+        },
+        {
+          path: 'adoption-pets',
+          name: 'admin-adoption-pets',
+          component: "../views/admin/adoption-pets/index.vue",
+          meta: { title: '领养宠物管理' },
+        },
+        {
+          path: 'product-categories',
+          name: 'admin-product-categories',
+          component: "../views/admin/product-categories/index.vue",
+          meta: { title: '商品类目管理' },
+        },
+        {
+          path: 'product-categories/attributes',
+          name: 'admin-product-categories-attributes',
+          component: "../views/admin/product-categories/attributes.vue",
+          meta: { title: '商品类目属性配置' },
+        },
+        {
+          path: 'announcements',
+          name: 'admin-announcements',
+          component: "../views/admin/admin-announcements/index.vue",
+          meta: { title: '公告管理' },
+        },
+        {
+          path: 'announcements/edit',
+          name: 'announcement-edit',
+          component: "../views/admin/announcement-edit/index.vue",
+          meta: { title: '编辑公告' },
+        },
+        {
+          path: 'announcements/edit/:id',
+          name: 'announcement-edit-id',
+          component: "../views/admin/announcement-edit/index.vue",
+          meta: { title: '编辑公告' },
+        },
+        {
+          path: 'system',
+          name: 'admin-system',
+          component: "../views/admin/admin-system/index.vue",
+          meta: { title: '系统设置' },
+        },
+        {
+          path: 'system/roles',
+          name: 'roles',
+          component: "../views/admin/roles/index.vue",
+          meta: { title: '角色管理' },
+        },
+        {
+          path: 'system/logs',
+          name: 'logs',
+          component: "../views/admin/admin-audit-operation-log/index.vue",
+          meta: { title: '操作日志' },
+        },
+        {
+          path: 'category-logs',
+          name: 'category-logs',
+          component: "../views/admin/category-logs/index.vue",
+          meta: { title: '分类日志管理' },
+        },
+        {
+          path: 'category-logs/detail',
+          name: 'category-log-detail',
+          component: "../views/admin/category-logs/detail.vue",
+          meta: { title: '分类日志详情' },
+        },
+        {
+          path: 'service-templates',
+          name: 'admin-service-templates',
+          component: "../views/admin/service-templates/index.vue",
+          meta: { title: '服务模板库' },
+        },
+        {
+          path: 'service-templates/edit',
+          name: 'admin-service-template-edit',
+          component: "../views/admin/service-templates/edit.vue",
+          meta: { title: '编辑服务模板' },
+        },
+        {
+          path: 'service-templates/detail',
+          name: 'admin-service-template-detail',
+          component: "../views/admin/service-templates/detail.vue",
+          meta: { title: '模板详情' },
+        },
+        {
+          path: 'service-templates/preview',
+          name: 'admin-service-template-preview',
+          component: "../views/admin/service-templates/preview.vue",
+          meta: { title: '模板预览' },
+        },
+        // 异常管理路由
+        {
+          path: 'exceptions',
+          name: 'exception-management',
+          redirect: '/admin/exceptions/list',
+          meta: { title: '异常管理' },
+          children: [
+            {
+              path: 'list',
+              name: 'exception-list',
+              component: "../views/admin/exception-management/list/index.vue",
+              meta: { title: '异常列表' },
+            },
+            {
+              path: ':id',
+              name: 'exception-detail',
+              component: "../views/admin/exception-management/detail/index.vue",
+              meta: { title: '异常详情' },
+            },
+            {
+              path: 'statistics',
+              name: 'exception-statistics',
+              component: "../views/admin/exception-management/statistics/index.vue",
+              meta: { title: '异常统计' },
+            },
+            {
+              path: 'rules',
+              name: 'exception-rules',
+              component: "../views/admin/exception-management/rules/index.vue",
+              meta: { title: '异常规则' },
+            },
+            {
+              path: 'audit',
+              name: 'exception-audit',
+              component: "../views/admin/exception-management/audit/index.vue",
+              meta: { title: '审计日志' },
+            },
+          ]
+        },
+        {
+          path: 'reviews',
+          name: 'admin-reviews',
+          component: "../views/admin/admin-reviews/index.vue",
+          meta: { title: '评价管理' },
+        },
+        {
+          path: 'reviews/audit',
+          name: 'review-audit',
+          component: "../views/admin/review-audit/index.vue",
+          meta: { title: '评价审核' },
+        },
+        {
+          path: 'kyc/review',
+          name: 'admin-kyc-review',
+          component: "../views/admin/kyc-review.vue",
+          meta: { title: 'KYC 认证审核' },
+        },
+        {
+          path: 'shop/audit',
+          name: 'shop-audit',
+          component: "../views/admin/shop-audit/index.vue",
+          meta: { title: '店铺审核' },
+        },
+        {
+          path: 'activities',
+          name: 'admin-activities',
+          component: "../views/admin/admin-activities/index.vue",
+          meta: { title: '活动管理' },
+        },
+        {
+          path: 'tasks',
+          name: 'admin-tasks',
+          component: "../views/admin/admin-tasks/index.vue",
+          meta: { title: '任务管理' },
+        },
+        {
+          path: 'crm',
+          name: 'admin-crm',
+          redirect: '/admin/crm/reputation/reviews',
+          meta: { title: 'CRM 管理' },
+          children: CRMRoutes[0].children,
+        },
+        // 风控系统路由
+        RiskRoutes,
+        {
+          path: 'category-config',
+          name: 'admin-category-config',
+          component: "../views/admin/category-config/index.vue",
+          meta: { title: '分类配置管理' },
+        },
+        {
+          path: 'pet-type-config',
+          name: 'admin-pet-type-config',
+          component: "../views/admin/pet-type-config/index.vue",
+          meta: { title: '宠物类型配置' },
+        },
+        {
+          path: 'trade-mode-config',
+          name: 'admin-trade-mode-config',
+          component: "../views/admin/trade-mode-config/index.vue",
+          meta: { title: '交易模式配置' },
+        },
+        {
+          path: 'delivery-method-config',
+          name: 'admin-delivery-method-config',
+          component: "../views/admin/delivery-method-config/index.vue",
+          meta: { title: '交付方式配置' },
+        },
+        // 平台端 OA 系统路由
+        ...AdminOARoutes,
+        // BI 商业智能路由
+        BIRoutes,
+        // 平台端 ERP 与 PMS 路由
+        AdminERPRoutes,
+        AdminPMSRoutes,
+        // 平台信息管理
+        {
+          path: 'platform/info',
+          name: 'platform-info',
+          component: "../views/admin/platform-info/index.vue",
+          meta: { title: '平台信息管理' },
+        },
+        // 数据统计路由
+        {
+          path: 'data-statistics',
+          name: 'data-statistics',
+          meta: { title: '数据统计' },
+          children: [
+            {
+              path: '',
+              name: 'data-statistics-home',
+              component: "../views/admin/data-statistics/index.vue",
+              meta: { title: '数据统计' },
+            },
+            {
+              path: 'revenue',
+              name: 'data-statistics-revenue',
+              component: "../views/admin/data-statistics/revenue.vue",
+              meta: { title: '营收统计' },
+            },
+            {
+              path: 'orders',
+              name: 'data-statistics-orders',
+              component: "../views/admin/data-statistics/orders.vue",
+              meta: { title: '订单统计' },
+            },
+            {
+              path: 'users',
+              name: 'data-statistics-users',
+              component: "../views/admin/data-statistics/users.vue",
+              meta: { title: '用户统计' },
+            },
+            {
+              path: 'shops',
+              name: 'data-statistics-shops',
+              component: "../views/admin/data-statistics/shops.vue",
+              meta: { title: '店铺统计' },
+            },
+            {
+              path: 'products',
+              name: 'data-statistics-products',
+              component: "../views/admin/data-statistics/products.vue",
+              meta: { title: '商品统计' },
+            },
+            {
+              path: 'warning',
+              name: 'data-statistics-warning',
+              component: "../views/admin/data-statistics/warning.vue",
+              meta: { title: '数据预警' },
+            },
+          ],
+        },
+        {
+          path: 'exit',
+          name: 'admin-exit',
+          redirect: '/admin/exit/list',
+          meta: { title: '退出管理' },
+          children: [
+            {
+              path: 'list',
+              name: 'admin-exit-list',
+              component: "../views/admin/exit/list.vue",
+              meta: { title: '退出管理列表' },
+            },
+            {
+              path: 'review',
+              name: 'admin-exit-review',
+              component: "../views/admin/exit/review.vue",
+              meta: { title: '退出审核' },
+            },
+          ],
+        },
+        {
+          path: 'category-access-rules',
+          name: 'category-access-rules',
+          component: "../views/admin/category-access-rules/index.vue",
+          meta: { title: '类目准入规则' },
+        },
+        {
+          path: 'category-access-rules/edit',
+          name: 'category-access-rules-edit',
+          component: "../views/admin/category-access-rules/edit.vue",
+          meta: { title: '编辑准入规则' },
+        },
+        {
+          path: 'category-access-rules/validate',
+          name: 'category-access-rules-validate',
+          component: "../views/admin/category-access-rules/validate.vue",
+          meta: { title: '资质校验' },
+        },
+        {
+          path: 'category-access-rules/detail',
+          name: 'category-access-rules-detail',
+          component: "../views/admin/category-access-rules/detail.vue",
+          meta: { title: '规则详情' },
+        },
+        {
+          path: 'platform/announcement',
+          name: 'platform-announcement',
+          component: "../views/admin/platform-announcement/index.vue",
+          meta: { title: '平台公告管理' },
+        },
+        {
+          path: 'platform/rule',
+          name: 'platform-rule',
+          component: "../views/admin/platform-rule/index.vue",
+          meta: { title: '规则政策管理' },
+        },
+        // 运营人员管理
+        {
+          path: 'operation/users',
+          name: 'operation-users',
+          component: "../views/admin/operation-users/index.vue",
+          meta: { title: '运营人员管理' },
+        },
+        {
+          path: 'operation/roles',
+          name: 'operation-roles',
+          component: "../views/admin/operation-roles/index.vue",
+          meta: { title: '角色管理' },
+        },
+        {
+          path: 'operation/attendance',
+          name: 'operation-attendance',
+          component: "../views/admin/operation-attendance/index.vue",
+          meta: { title: '考勤管理' },
+        },
+        {
+          path: 'operation/salary',
+          name: 'operation-salary',
+          component: "../views/admin/operation-salary/index.vue",
+          meta: { title: '薪资管理' },
+        },
+        {
+          path: 'operation/performance',
+          name: 'operation-performance',
+          component: "../views/admin/operation-performance/index.vue",
+          meta: { title: '绩效考核' },
+        },
+        // 平台设置
+        {
+          path: 'platform/settings',
+          name: 'platform-settings',
+          component: "../views/admin/platform-settings/index.vue",
+          meta: { title: '平台设置' },
+        },
+        {
+          path: 'platform/pricing-rules',
+          name: 'pricing-rules',
+          component: "../views/admin/pricing-rules/index.vue",
+          meta: { title: '定价规则' },
+        },
+        {
+          path: 'platform/promotion-rules',
+          name: 'promotion-rules',
+          component: "../views/admin/promotion-rules/index.vue",
+          meta: { title: '优惠规则' },
+        },
+        {
+          path: 'platform/appointment-rules',
+          name: 'appointment-rules',
+          component: "../views/admin/appointment-rules/index.vue",
+          meta: { title: '预约规则' },
+        },
+        {
+          path: 'platform/transaction-rules',
+          name: 'transaction-rules',
+          component: "../views/admin/transaction-rules/index.vue",
+          meta: { title: '交易规则' },
+        },
+        // 合规管理路由
+        ...ComplianceRoutes,
+        // 安全审计路由
+        ...AuditRoutes,
+        // 旧版运营路径兼容，统一跳转到下方带权限配置的路由
+        {
+          path: 'operations/qualifications',
+          redirect: '/admin/operations/shop-qualification',
+        },
+        {
+          path: 'operations/closures',
+          redirect: '/admin/operations/shop-closure',
+        },
+        // 营销运营
+        {
+          path: 'operations/marketing-channel',
+          name: 'marketingChannel',
+          component: "../views/admin/marketing-channel/index.vue",
+          meta: { title: '推广渠道管理', icon: 'TrendCharts', permission: 'admin:operations:marketing-channel' },
+        },
+        {
+          path: 'operations/group-buying',
+          name: 'groupBuying',
+          component: "../views/admin/group-buying/index.vue",
+          meta: { title: '拼团活动管理', icon: 'ShoppingCart', permission: 'admin:operations:group-buying' },
+        },
+        {
+          path: 'operations/flash-sale',
+          name: 'flashSale',
+          component: "../views/admin/flash-sale/index.vue",
+          meta: { title: '秒杀活动管理', icon: 'Timer', permission: 'admin:operations:flash-sale' },
+        },
+        {
+          path: 'operations/distribution',
+          name: 'distribution',
+          component: "../views/admin/distribution/index.vue",
+          meta: { title: '分销管理', icon: 'Share', permission: 'admin:operations:distribution' },
+        },
+        // 合规运营
+        {
+          path: 'operations/privacy-config',
+          name: 'privacyConfig',
+          component: "../views/admin/privacy-config/index.vue",
+          meta: { title: '隐私保护配置', icon: 'Lock', permission: 'admin:operations:privacy-config' },
+        },
+        {
+          path: 'operations/compliance-policy',
+          name: 'compliancePolicy',
+          component: "../views/admin/compliance-policy/index.vue",
+          meta: { title: '合规政策管理', icon: 'Document', permission: 'admin:operations:compliance-policy' },
+        },
+        {
+          path: 'operations/compliance-audit',
+          name: 'complianceAudit',
+          component: "../views/admin/compliance-audit/index.vue",
+          meta: { title: '合规审核', icon: 'Checked', permission: 'admin:operations:compliance-audit' },
+        },
+        // 服务运营
+        {
+          path: 'operations/technician-qualification',
+          name: 'technicianQualification',
+          component: "../views/admin/technician-qualification/index.vue",
+          meta: { title: '技师/兽医资质审核', icon: 'Medal', permission: 'admin:operations:technician-qualification' },
+        },
+        {
+          path: 'operations/service-dispute',
+          name: 'serviceDispute',
+          component: "../views/admin/service-dispute/index.vue",
+          meta: { title: '服务纠纷处理', icon: 'ChatDotRound', permission: 'admin:operations:service-dispute' },
+        },
+        // 店铺运营
+        {
+          path: 'operations/shop-qualification',
+          name: 'shopQualification',
+          component: "../views/admin/operations/shop-qualification/index.vue",
+          meta: { title: '店铺资质管理', icon: 'Files', permission: 'admin:operations:shop-qualification' },
+        },
+        {
+          path: 'operations/shop-closure',
+          name: 'shopClosure',
+          component: "../views/admin/operations/shop-closure/index.vue",
+          meta: { title: '店铺关闭管理', icon: 'SwitchButton', permission: 'admin:operations:shop-closure' },
+        },
+        // 用户运营
+        {
+          path: 'operations/marketing-activity',
+          name: 'marketingActivity',
+          component: "../views/admin/marketing-activity/index.vue",
+          meta: { title: '营销活动管理', icon: 'TrendCharts', permission: 'admin:operations:marketing-activity' },
+        },
+        {
+          path: 'operations/satisfaction-survey',
+          name: 'satisfactionSurvey',
+          component: "../views/admin/satisfaction-survey/index.vue",
+          meta: { title: '满意度调查管理', icon: 'ChatDotRound', permission: 'admin:operations:satisfaction-survey' },
+        },
+        {
+          path: 'operations/data-export',
+          name: 'dataExport',
+          component: "../views/admin/data-export/index.vue",
+          meta: { title: '数据导出', icon: 'Download', permission: 'admin:operations:data-export' },
+        },
+        // 信用管理路由
+        {
+          path: 'credit/statistics',
+          name: 'admin-credit-statistics',
+          component: "../views/admin/credit/statistics.vue",
+          meta: { title: '信用统计' },
+        },
+        {
+          path: 'credit/adjust/:id',
+          name: 'admin-credit-adjust',
+          component: "../views/admin/credit/adjust.vue",
+          meta: { title: '信用调整' },
+        },
+        {
+          path: 'tier/statistics',
+          name: 'admin-tier-statistics',
+          component: "../views/admin/tier/statistics.vue",
+          meta: { title: '分层统计' },
+        },
+        ...FinanceAdminRoutes,
+        ...WorkflowRoutes,
+        OpenApiRoutes,
+      ],
+    },
+    {
+      path: '/developer',
+      component: "../views/developer/DeveloperLayout.vue",
+      meta: { requiresAuth: true, role: 'user' },
+      children: [
+        ...DeveloperRoutes.children,
+      ],
+    },
+  ]

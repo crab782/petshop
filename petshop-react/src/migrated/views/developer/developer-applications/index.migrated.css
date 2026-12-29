@@ -1,0 +1,80 @@
+
+.vs-6cftpu .app-container {
+  padding: 20px;
+}
+
+.vs-6cftpu .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-6cftpu .app-card {
+  height: 100%;
+}
+
+.vs-6cftpu .app-header {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.vs-6cftpu .app-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  margin-right: 15px;
+}
+
+.vs-6cftpu .app-info {
+  flex: 1;
+}
+
+.vs-6cftpu .app-info h3 {
+  margin: 0 0 10px 0;
+  font-size: 18px;
+}
+
+.vs-6cftpu .app-description {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 15px;
+  line-height: 1.5;
+  height: 42px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.vs-6cftpu .app-stats {
+  display: flex;
+  justify-content: space-around;
+  padding: 15px 0;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 15px;
+}
+
+.vs-6cftpu .stat-item {
+  text-align: center;
+}
+
+.vs-6cftpu .stat-item .label {
+  display: block;
+  color: #999;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.vs-6cftpu .stat-item .value {
+  display: block;
+  color: #333;
+  font-size: 14px;
+}
+
+.vs-6cftpu .app-actions {
+  display: flex;
+  justify-content: space-around;
+}

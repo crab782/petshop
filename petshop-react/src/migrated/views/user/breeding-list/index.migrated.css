@@ -1,0 +1,213 @@
+
+.vs-adpfjw .breeding-list-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.vs-adpfjw .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.vs-adpfjw .header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.vs-adpfjw .page-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #303133;
+  margin: 0;
+}
+
+.vs-adpfjw .filter-card {
+  margin-bottom: 20px;
+}
+
+.vs-adpfjw .filter-form {
+  padding: 10px 0;
+}
+
+.vs-adpfjw .result-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #606266;
+}
+
+.vs-adpfjw .result-info strong {
+  color: #409eff;
+}
+
+.vs-adpfjw .pets-content {
+  min-height: 400px;
+}
+
+.vs-adpfjw .pet-card {
+  margin-bottom: 20px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.vs-adpfjw .pet-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.vs-adpfjw .pet-image-wrapper {
+  position: relative;
+  height: 220px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vs-adpfjw .card-image {
+  width: 100%;
+  height: 100%;
+}
+
+.vs-adpfjw .type-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.vs-adpfjw .gender-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.vs-adpfjw .pet-info {
+  padding: 0 4px;
+}
+
+.vs-adpfjw .pet-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #303133;
+  margin: 0 0 8px 0;
+}
+
+.vs-adpfjw .pet-breed {
+  font-size: 14px;
+  color: #909399;
+  margin: 0 0 8px 0;
+}
+
+.vs-adpfjw .merchant-name {
+  font-size: 13px;
+  color: #409eff;
+  margin: 0 0 12px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.vs-adpfjw .merchant-name:hover {
+  text-decoration: underline;
+}
+
+.vs-adpfjw .pet-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.vs-adpfjw .meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vs-adpfjw .meta-label {
+  font-size: 12px;
+  color: #909399;
+}
+
+.vs-adpfjw .meta-value {
+  font-size: 14px;
+  color: #303133;
+}
+
+.vs-adpfjw .pet-tags {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.vs-adpfjw .achievements {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 8px;
+  background: #fef0f0;
+  border-radius: 4px;
+}
+
+.vs-adpfjw .achievement-icon {
+  color: #f56c6c;
+}
+
+.vs-adpfjw .achievements-text {
+  font-size: 13px;
+  color: #606266;
+  flex: 1;
+}
+
+.vs-adpfjw .price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 8px;
+  background: #f5f7fa;
+  border-radius: 4px;
+}
+
+.vs-adpfjw .price-label {
+  font-size: 13px;
+  color: #909399;
+}
+
+.vs-adpfjw .price-value {
+  font-size: 20px;
+  font-weight: bold;
+  color: #f56c6c;
+}
+
+.vs-adpfjw .breeding-button {
+  width: 100%;
+}
+
+.vs-adpfjw .pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .vs-adpfjw .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .vs-adpfjw .result-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

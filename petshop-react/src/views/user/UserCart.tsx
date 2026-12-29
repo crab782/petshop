@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Table,
@@ -38,7 +38,7 @@ const UserCart: React.FC = () => {
   const [updating, setUpdating] = useState<number | null>(null)
 
   useEffect(() => {
-    loadCart()
+    loadCartRef.current()
   }, [])
 
   const loadCart = async () => {
@@ -55,17 +55,19 @@ const UserCart: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadCartRef = useRef(loadCart)
+  loadCartRef.current = loadCart
 
   const handleQuantityChange = async (cartId: number, quantity: number) => {
     if (quantity < 1) return
     setUpdating(cartId)
     try {
       await updateCartItem(cartId, quantity)
-      loadCart()
+      loadCartRef.current()
     } catch (error) {
       console.error('Failed to update quantity:', error)
       message.error('更新数量失败')
-      loadCart()
+      loadCartRef.current()
     } finally {
       setUpdating(null)
     }
@@ -81,7 +83,7 @@ const UserCart: React.FC = () => {
         try {
           await removeFromCart(id)
           message.success('删除成功')
-          loadCart()
+          loadCartRef.current()
         } catch (error) {
           console.error('Failed to remove item:', error)
           message.error('删除失败')
@@ -103,7 +105,7 @@ const UserCart: React.FC = () => {
           await batchRemoveFromCart(selectedRowKeys as number[])
           message.success('删除成功')
           setSelectedRowKeys([])
-          loadCart()
+          loadCartRef.current()
         } catch (error) {
           console.error('Failed to batch remove:', error)
           message.error('删除失败')

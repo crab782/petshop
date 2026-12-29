@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Table,
@@ -48,9 +48,11 @@ const UserAppointments: React.FC = () => {
   const [reviewForm] = Form.useForm()
   const { pagination, setPagination } = usePagination()
 
+  const currentPage = pagination.current
+  const currentPageSize = pagination.pageSize
   useEffect(() => {
-    loadAppointments()
-  }, [pagination.current, pagination.pageSize, status, keyword])
+    loadAppointmentsRef.current()
+  }, [currentPage, currentPageSize, status, keyword, loadAppointmentsRef])
 
   const loadAppointments = async () => {
     try {
@@ -81,6 +83,8 @@ const UserAppointments: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadAppointmentsRef = useRef(loadAppointments)
+  loadAppointmentsRef.current = loadAppointments
 
   const handleSearch = () => {
     setPagination(prev => ({ ...prev, current: 1 }))

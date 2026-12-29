@@ -1,0 +1,15 @@
+
+.vs-ff8vrv .pms-appointments-edit {
+  padding: 0;
+}
+
+.vs-ff8vrv .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-ff8vrv .title {
+  font-size: 16px;
+  font-weight: 600;
+}

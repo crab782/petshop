@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { Search, RefreshCw, Plus } from 'lucide-react'
 import { toast } from 'sonner'
@@ -123,6 +124,8 @@ export default function TechnicianLeave() {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
   const calculateStats = (data: Leave[]) => {
     setStats({
@@ -142,10 +145,12 @@ export default function TechnicianLeave() {
       toast.error('获取技师列表失败')
     }
   }
+  const fetchTechniciansRef = useRef(fetchTechnicians)
+  fetchTechniciansRef.current = fetchTechnicians
 
   const handleSearch = () => {
     setPagination(prev => ({ ...prev, page: 1 }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleReset = () => {
@@ -157,7 +162,7 @@ export default function TechnicianLeave() {
       endDate: ''
     })
     setPagination(prev => ({ ...prev, page: 1 }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleAddLeave = () => {
@@ -181,7 +186,7 @@ export default function TechnicianLeave() {
       setSubmitting(true)
       toast.success('提交成功')
       setLeaveDialogVisible(false)
-      fetchData()
+      fetchDataRef.current()
     } catch (error: any) {
       toast.error(error.message || '提交失败')
     } finally {
@@ -192,15 +197,15 @@ export default function TechnicianLeave() {
   const handleApprove = async (id: number, approved: boolean) => {
     try {
       toast.success(approved ? '已通过' : '已拒绝')
-      fetchData()
+      fetchDataRef.current()
     } catch (error: any) {
       toast.error(error.message || '操作失败')
     }
   }
 
   useEffect(() => {
-    fetchTechnicians()
-    fetchData()
+    fetchTechniciansRef.current()
+    fetchDataRef.current()
   }, [])
 
   return (

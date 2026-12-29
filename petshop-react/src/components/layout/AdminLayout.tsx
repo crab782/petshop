@@ -1,120 +1,66 @@
-import React, { useState, useEffect } from 'react'
-import { Layout, ConfigProvider, theme } from 'antd'
+import React, { useState } from 'react'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { BreadcrumbNav } from './BreadcrumbNav'
 import { Footer } from './Footer'
 import { adminMenuConfig } from './menuConfig/adminMenuConfig'
-import { useAdminStore } from '../../stores/useAdminStore'
-import { useNavigate } from 'react-router-dom'
-import type { CSSProperties } from 'react'
+import { useAdminStore } from '@/stores/admin'
+import { AUTH_ROLE_CONFIG, logoutByRole } from '@/auth'
+import './layout.css'
 
-const { Content } = Layout
-
-interface AdminLayoutProps {
+export interface AdminLayoutProps {
   children?: React.ReactNode
   showBreadcrumb?: boolean
   showFooter?: boolean
   sidebarTheme?: 'light' | 'dark'
-  style?: CSSProperties
+  style?: React.CSSProperties
 }
 
+/** 对应 Vue views/admin/AdminLayout.vue：flex h-screen + w-16/w-52 侧栏 + 绿色顶部栏 */
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
   children,
-  showBreadcrumb = true,
-  showFooter = true,
-  sidebarTheme = 'dark',
-  style,
+  showBreadcrumb = false,
+  showFooter = false,
 }) => {
-  const [collapsed, setCollapsed] = useState(false)
-  const [mobileMenuVisible, setMobileMenuVisible] = useState(false)
-  const [isMobile, setIsMobile] = useState(false)
-  const { adminInfo } = useAdminStore()
+  const [isCollapse, setIsCollapse] = useState(false)
   const navigate = useNavigate()
+  const { adminInfo } = useAdminStore()
 
-  useEffect(() => {
-    const checkMobile = () => {
-      const mobile = window.innerWidth < 768
-      setIsMobile(mobile)
-      if (mobile) {
-        setCollapsed(true)
-      }
-    }
-
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
-
-  useEffect(() => {
-    const token = localStorage.getItem('token')
-    if (!token) {
-      navigate('/login')
-    }
-  }, [navigate])
-
-  const handleCollapse = (collapsed: boolean) => {
-    if (!isMobile) {
-      setCollapsed(collapsed)
-    }
-  }
-
-  const contentStyle: CSSProperties = {
-    marginTop: 64,
-    marginLeft: isMobile ? 0 : collapsed ? 80 : 200,
-    transition: 'margin-left 0.2s',
-    minHeight: 'calc(100vh - 64px)',
-    display: 'flex',
-    flexDirection: 'column',
-    ...style,
-  }
-
-  const mainStyle: CSSProperties = {
-    flex: 1,
-    background: '#f5f5f5',
+  const handleLogout = () => {
+    void logoutByRole('admin', { silent: true })
+    navigate(AUTH_ROLE_CONFIG.admin.loginPath)
   }
 
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: theme.defaultAlgorithm,
-      }}
-    >
-      <Layout style={{ minHeight: '100vh' }}>
-        {!isMobile && (
-          <Sidebar
-            menuItems={adminMenuConfig}
-            collapsed={collapsed}
-            onCollapse={handleCollapse}
-            theme={sidebarTheme}
-          />
-        )}
+    <div className="flex h-screen bg-gray-100">
+      <Sidebar
+        menuItems={adminMenuConfig}
+        collapsed={isCollapse}
+        logoText="宠物家园"
+        showLogout
+        onLogout={handleLogout}
+      />
 
+      <div className="flex-1 flex flex-col min-w-0">
         <Header
-          collapsed={collapsed}
-          onCollapse={handleCollapse}
-          mobileMenuVisible={mobileMenuVisible}
-          onMobileMenuChange={setMobileMenuVisible}
-          userName={adminInfo?.name || adminInfo?.username || '管理员'}
-          userAvatar={adminInfo?.avatar}
+          collapsed={isCollapse}
+          onCollapse={setIsCollapse}
           role="admin"
           showNotification
+          userName={adminInfo?.username || '管理员'}
+          userAvatar={adminInfo?.avatar}
         />
 
-        <Layout style={contentStyle}>
-          {showBreadcrumb && <BreadcrumbNav />}
-          <Content
-            style={{
-              padding: 24,
-              flex: 1,
-            }}
-          >
-            {children}
-          </Content>
-          {showFooter && <Footer />}
-        </Layout>
-      </Layout>
-    </ConfigProvider>
+        {showBreadcrumb && <BreadcrumbNav />}
+
+        <main className="petshop-layout-main flex-1 overflow-y-auto p-6 bg-gray-100">
+          {children ?? <Outlet />}
+        </main>
+
+        {showFooter && <Footer />}
+      </div>
+    </div>
   )
 }
 

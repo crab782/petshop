@@ -95,7 +95,7 @@ const CampaignList = () => {
 
   useEffect(() => {
     fetchCampaigns()
-  }, [page, pageSize])
+  }, [fetchCampaigns])
 
   return (
     <div className="p-6">

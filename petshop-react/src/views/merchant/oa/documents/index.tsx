@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Plus, Search, RefreshCw, Eye, Edit, Trash2, FileText, Send, Archive } from 'lucide-react'
@@ -76,10 +77,12 @@ const DocumentsPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchDocumentsRef = useRef(fetchDocuments)
+  fetchDocumentsRef.current = fetchDocuments
 
   useEffect(() => {
-    fetchDocuments()
-  }, [page, pageSize])
+    fetchDocumentsRef.current()
+  }, [page, pageSize, fetchDocumentsRef])
 
   const filteredDocuments = useMemo(() => {
     let result = documents

@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, Button, Form, Input, message, Spin, Upload, Avatar } from 'antd'
 import { Camera, Calendar, Phone, Mail, User } from 'lucide-react'
-import { getUserInfo, updateUserInfo } from '../api/auth'
+import { getUserInfo, updateUserInfo } from '../../api/auth'
 
 interface UserProfile {
   id: number
@@ -30,7 +30,7 @@ const ProfileEdit: React.FC = () => {
   ]
 
   useEffect(() => {
-    fetchUserInfo()
+    fetchUserInfoRef.current()
   }, [])
 
   const fetchUserInfo = async () => {
@@ -56,6 +56,8 @@ const ProfileEdit: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchUserInfoRef = useRef(fetchUserInfo)
+  fetchUserInfoRef.current = fetchUserInfo
 
   const handleAvatarChange = (file: File) => {
     const url = URL.createObjectURL(file)

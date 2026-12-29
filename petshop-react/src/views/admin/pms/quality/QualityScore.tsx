@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Search,
@@ -142,7 +143,7 @@ const QualityScore: React.FC = () => {
     setSearchQuery('');
     setLevelFilter('');
     setTrendFilter('');
-    loadScoreRecords();
+    loadScoreRecordsRef.current();
   };
 
   const handleViewDetail = (score: ScoreRecord) => {
@@ -199,6 +200,8 @@ const QualityScore: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadScoreRecordsRef = useRef(loadScoreRecords)
+  loadScoreRecordsRef.current = loadScoreRecords
 
   const loadStatistics = async () => {
     try {
@@ -215,7 +218,7 @@ const QualityScore: React.FC = () => {
   };
 
   useEffect(() => {
-    loadScoreRecords();
+    loadScoreRecordsRef.current();
   }, []);
 
   return (

@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 /**
  * 商户贷款产品
@@ -267,3 +268,66 @@ export const getRepaymentStats = () => {
 export const getNextLoanRepayment = (loanId: number) => {
   return api.get<MerchantLoanRepayment>(`/api/finance/merchant-loan/loans/${loanId}/next-repayment`)
 }
+
+
+/* Vue API 兼容补齐 */
+export const applyLoan = (data: Partial<MerchantLoanApplication>) => {
+  return request.post<MerchantLoanApplication>('/api/finance/merchant-loan/apply', data)
+}
+
+export const calculatePrepayment = (id: number) => {
+  return request.get<{
+    prepaymentAmount: number
+    loanAmount: number
+    interestRate: number
+    period: number
+  }>(`/api/finance/merchant-loan/loans/${id}/prepayment-calc`)
+}
+
+export const getAvailableProducts = (amount: number, period: number) => {
+  return request.get<MerchantLoanProduct[]>('/api/finance/merchant-loan/products/available', {
+    params: { amount, period }
+  })
+}
+
+export const getLoanProducts = () => {
+  return request.get<MerchantLoanProduct[]>('/api/finance/merchant-loan/products')
+}
+
+export const getMyApplications = (params?: { status?: string; page?: number; size?: number }) => {
+  return request.get<{ content: MerchantLoanApplication[]; totalElements: number }>('/api/finance/merchant-loan/applications', {
+    params
+  })
+}
+
+export const repayLoan = (id: number, data: { amount: number; repaymentNo?: number }) => {
+  return request.post<MerchantLoanRepayment>(`/api/finance/merchant-loan/loans/${id}/repay`, data)
+}
+
+/* ===== 与 Vue 原 API 模块对齐：补齐迁移中遗漏的导出函数 ===== */
+export const getLoanProductDetail = (id: number) => {
+  return request.get<MerchantLoanProduct>(`/api/finance/merchant-loan/products/${id}`)
+}
+export const getApplicationDetail = (id: number) => {
+  return request.get<MerchantLoanApplication>(`/api/finance/merchant-loan/applications/${id}`)
+}
+export const cancelApplication = (id: number) => {
+  return request.post<MerchantLoanApplication>(`/api/finance/merchant-loan/applications/${id}/cancel`)
+}
+export const getApplicationStats = () => {
+  return request.get<ApplicationStats>('/api/finance/merchant-loan/applications/stats')
+}
+export const getRepaymentPlan = (id: number) => {
+  return request.get<MerchantLoanRepayment[]>(`/api/finance/merchant-loan/loans/${id}/repayment-plan`)
+}
+export const getRepayments = (params?: { page?: number; size?: number }) => {
+  return request.get<{ content: MerchantLoanRepayment[]; totalElements: number }>('/api/finance/merchant-loan/repayments', {
+    params
+  })
+}
+export const getNextRepayment = (loanId: number) => {
+  return request.get<MerchantLoanRepayment>(`/api/finance/merchant-loan/loans/${loanId}/next-repayment`)
+}
+
+/* ===== 补齐迁移页面引用的类型定义 ===== */
+export type MerchantLoanDetail = any

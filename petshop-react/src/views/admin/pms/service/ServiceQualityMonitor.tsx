@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Eye, Activity, AlertTriangle, CheckCircle, TrendingUp } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
@@ -47,8 +48,10 @@ const ServiceQualityMonitor: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadMonitorsRef = useRef(loadMonitors)
+  loadMonitorsRef.current = loadMonitors
 
-  useEffect(() => { loadMonitors(); }, []);
+  useEffect(() => { loadMonitorsRef.current(); }, []);
 
   return (
     <div className="service-quality-monitor p-5">
@@ -97,7 +100,7 @@ const ServiceQualityMonitor: React.FC = () => {
             </div>
             <div className="flex gap-2">
               <Button onClick={loadMonitors}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadMonitors(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadMonitorsRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
           </div>
         </CardContent>

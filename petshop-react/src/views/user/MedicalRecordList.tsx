@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Button, Table, Skeleton, Empty, Select, Input, Row, Col, DatePicker } from 'antd'
 import { FileText } from 'lucide-react'
@@ -28,7 +28,7 @@ const MedicalRecordList: React.FC = () => {
   }
 
   useEffect(() => {
-    loadRecords()
+    loadRecordsRef.current()
   }, [])
 
   const loadRecords = async () => {
@@ -44,9 +44,11 @@ const MedicalRecordList: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadRecordsRef = useRef(loadRecords)
+  loadRecordsRef.current = loadRecords
 
   const handleSearch = () => {
-    loadRecords()
+    loadRecordsRef.current()
   }
 
   const columns = [

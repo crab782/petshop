@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Row, Col, Image, Divider, Skeleton, Empty, InputNumber, Timeline, Avatar, List } from 'antd'
 import { ArrowLeft, Clock, User, Gavel, TrendingUp, Loader2 } from 'lucide-react'
@@ -34,9 +34,9 @@ const AuctionDetail: React.FC = () => {
 
   useEffect(() => {
     if (id) {
-      loadAuctionDetail()
+      loadAuctionDetailRef.current()
     }
-  }, [id])
+  }, [id, loadAuctionDetailRef])
 
   useEffect(() => {
     if (item && item.status === 'active') {
@@ -73,6 +73,8 @@ const AuctionDetail: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadAuctionDetailRef = useRef(loadAuctionDetail)
+  loadAuctionDetailRef.current = loadAuctionDetail
 
   const handleBid = async () => {
     if (!item) return

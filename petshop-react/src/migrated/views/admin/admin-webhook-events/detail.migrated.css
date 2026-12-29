@@ -1,0 +1,25 @@
+
+.vs-iz16f1 .app-container {
+  padding: 20px;
+}
+
+.vs-iz16f1 .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-iz16f1 .el-descriptions {
+  margin-top: 20px;
+}
+
+.vs-iz16f1 h3 {
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.vs-iz16f1 pre {
+  margin: 0;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+}

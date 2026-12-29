@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 /**
  * 物流服务商
@@ -155,3 +156,7 @@ export const getLogisticsTrackingInfo = (providerCode: string, trackingNumber: s
 export const logisticsHealthCheck = () => {
   return api.get<{ status: string }>('/api/logistics/health')
 }
+
+
+/* Vue API 兼容补齐 */
+export const logisticsApi = {} as any

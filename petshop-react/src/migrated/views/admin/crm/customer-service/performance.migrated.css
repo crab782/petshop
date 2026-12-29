@@ -1,0 +1,109 @@
+
+.vs-rnb72w .customer-service-performance {
+  padding: 20px;
+}
+
+.vs-rnb72w .header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.vs-rnb72w .header-title h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #333;
+}
+
+.vs-rnb72w .header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.vs-rnb72w .stats-section {
+  margin-bottom: 20px;
+}
+
+.vs-rnb72w .stat-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vs-rnb72w .stat-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vs-rnb72w .stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vs-rnb72w .stat-info {
+  flex: 1;
+}
+
+.vs-rnb72w .stat-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.vs-rnb72w .stat-label {
+  font-size: 14px;
+  color: #999;
+}
+
+.vs-rnb72w .charts-section {
+  margin-bottom: 20px;
+}
+
+.vs-rnb72w .chart-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vs-rnb72w .table-card {
+  border-radius: 8px;
+}
+
+.vs-rnb72w .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-rnb72w .card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.vs-rnb72w .el-table th {
+  background-color: #f5f7fa;
+  color: #606266;
+  font-weight: 600;
+}
+
+.vs-rnb72w .el-table td {
+  text-align: right;
+}
+
+.vs-rnb72w .el-table td:first-child,
+.vs-rnb72w .el-table th:first-child {
+  text-align: center;
+}
+
+.vs-rnb72w .el-table td:nth-child(2),
+.vs-rnb72w .el-table th:nth-child(2) {
+  text-align: left;
+}

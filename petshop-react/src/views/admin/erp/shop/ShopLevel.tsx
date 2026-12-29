@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { Award, Search, RefreshCw, Edit } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
@@ -36,13 +36,15 @@ const ShopLevel = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { fetchData() }
+  const handleSearch = () => { fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ shopName: '', level: '' }); handleSearch() }
   const handleViewDetail = (row: ShopLevel) => { setCurrentShop(row); setDialogVisible(true) }
   const handleAdjustLevel = () => { toast.info('调整等级功能待实现') }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   const getLevelBadge = (level: string) => {
     const levels: Record<string, { className: string; label: string }> = {

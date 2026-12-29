@@ -1,0 +1,23 @@
+
+.vs-2v7gm0 .pms-service-standard {
+  padding: 0;
+}
+
+.vs-2v7gm0 .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.vs-2v7gm0 .page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.vs-2v7gm0 .header-actions {
+  display: flex;
+  gap: 10px;
+}

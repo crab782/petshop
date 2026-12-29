@@ -1,0 +1,65 @@
+
+.vs-oov255 .audit-page {
+  padding: 0;
+}
+
+.vs-oov255 .search-card {
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.vs-oov255 .search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vs-oov255 .batch-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+
+.vs-oov255 .table-card {
+  margin-bottom: 20px;
+}
+
+.vs-oov255 .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-oov255 .title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.vs-oov255 .shop-detail {
+  padding: 10px 0;
+}
+
+.vs-oov255 .license-section {
+  margin-top: 20px;
+}
+
+.vs-oov255 .license-section h4 {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #606266;
+}
+
+.vs-oov255 .audit-content {
+  padding: 10px 0;
+}
+
+.vs-oov255 .reject-form {
+  margin-top: 20px;
+}
+
+.vs-oov255 .dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

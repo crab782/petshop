@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -22,7 +22,7 @@ const MedicalRecordDetail = () => {
     archived: { text: '已归档', variant: 'outline' }
   }
 
-  const fetchDetail = async () => {
+  const fetchDetail = useCallback(async () => {
     if (!recordId) return
     setDetailLoading(true)
     try {
@@ -34,7 +34,7 @@ const MedicalRecordDetail = () => {
     } finally {
       setDetailLoading(false)
     }
-  }
+  }, [recordId])
 
   const handlePrint = () => {
     if (!record) return
@@ -103,14 +103,14 @@ const MedicalRecordDetail = () => {
   }
 
   const handleBack = () => {
-    navigate.back()
+    navigate(-1)
   }
 
   useEffect(() => {
     if (recordId) {
-      fetchDetail()
+      void fetchDetail()
     }
-  }, [])
+  }, [recordId, fetchDetail])
 
   if (detailLoading) {
     return (

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -177,13 +177,15 @@ const HISHome = () => {
       setStatsLoading(false)
     }
   }
+  const fetchDashboardRef = useRef(fetchDashboard)
+  fetchDashboardRef.current = fetchDashboard
 
   const retryLoad = () => {
-    fetchDashboard()
+    fetchDashboardRef.current()
   }
 
   useEffect(() => {
-    fetchDashboard()
+    fetchDashboardRef.current()
   }, [])
 
   return (

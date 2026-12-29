@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Card,
@@ -59,9 +59,9 @@ const ServiceDetail: React.FC = () => {
 
   useEffect(() => {
     if (id) {
-      loadServiceDetail(parseInt(id))
+      loadServiceDetailRef.current(parseInt(id))
     }
-  }, [id])
+  }, [id, loadServiceDetailRef])
 
   const loadServiceDetail = async (serviceId: number) => {
     try {
@@ -87,6 +87,8 @@ const ServiceDetail: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadServiceDetailRef = useRef(loadServiceDetail)
+  loadServiceDetailRef.current = loadServiceDetail
 
   const loadMerchant = async (merchantId: number) => {
     try {

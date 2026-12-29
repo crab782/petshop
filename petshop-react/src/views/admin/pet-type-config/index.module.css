@@ -1,0 +1,76 @@
+.container {
+  padding: 0;
+}
+
+.searchCard {
+  margin-top: 20px;
+}
+
+.searchForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 0;
+}
+
+.formItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.formLabel {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.tableCard {
+  margin-top: 20px;
+}
+
+.batchActions {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.paginationWrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0;
+}
+
+.dialogRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dialogLabel {
+  width: 120px;
+  flex-shrink: 0;
+  text-align: right;
+  padding-top: 8px;
+  font-size: 14px;
+}
+
+.dialogContent {
+  flex: 1;
+}
+
+.fieldError {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #f56c6c;
+}

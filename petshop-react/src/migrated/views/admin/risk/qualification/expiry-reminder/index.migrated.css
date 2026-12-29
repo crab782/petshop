@@ -1,0 +1,17 @@
+
+.vs-qqj6vj .expiry-reminder {
+  .filter-card {
+    .card-header {
+      padding-bottom: 16px;
+    }
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  .detail-content {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+}

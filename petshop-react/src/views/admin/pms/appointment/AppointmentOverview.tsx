@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
 import { Download, RefreshCw, Calendar, TrendingUp, PieChart, BarChart3 } from 'lucide-react';
 import {
@@ -83,9 +84,11 @@ const AppointmentOverview: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadOverviewDataRef = useRef(loadOverviewData)
+  loadOverviewDataRef.current = loadOverviewData
 
   const refreshAllData = () => {
-    loadOverviewData();
+    loadOverviewDataRef.current();
   };
 
   const exportToExcel = () => {
@@ -97,7 +100,7 @@ const AppointmentOverview: React.FC = () => {
   };
 
   useEffect(() => {
-    loadOverviewData();
+    loadOverviewDataRef.current();
   }, []);
 
   return (

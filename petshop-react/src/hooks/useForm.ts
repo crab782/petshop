@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 interface UseFormReturn<T> {
   formData: T
@@ -13,28 +13,35 @@ interface UseFormReturn<T> {
   reset: (initialData?: Partial<T>) => void
 }
 
+/**
+ * 对应 Vue useForm：reactive(formData) → useState，ref → useState/useRef。
+ * 使用 formDataRef 与 submittingRef 保证同步读取，避免同一次事件内的闭包陈旧值与重复提交。
+ */
 export function useForm<T extends Record<string, any>>(initialData: T): UseFormReturn<T> {
   const [formData, setFormData] = useState<T>({ ...initialData })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
   const [isValid, setIsValid] = useState<boolean>(true)
 
+  const formDataRef = useRef<T>(formData)
+  formDataRef.current = formData
+  const submittingRef = useRef<boolean>(false)
+
   const setFieldValue = useCallback((field: keyof T, value: any): void => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [field]: value
     }))
-    if (errors[field as string]) {
-      setErrors(prev => {
-        const newErrors = { ...prev }
-        delete newErrors[field as string]
-        return newErrors
-      })
-    }
-  }, [errors])
+    setErrors((prev) => {
+      if (!prev[field as string]) return prev
+      const nextErrors = { ...prev }
+      delete nextErrors[field as string]
+      return nextErrors
+    })
+  }, [])
 
   const setFieldError = useCallback((field: keyof T, error: string): void => {
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
       [field]: error
     }))
@@ -47,45 +54,50 @@ export function useForm<T extends Record<string, any>>(initialData: T): UseFormR
   }, [])
 
   const validate = useCallback((rules: Record<keyof T, (value: any) => string | null>): boolean => {
-    clearErrors()
     let valid = true
+    const nextErrors: Record<string, string> = {}
 
-    Object.keys(rules).forEach(field => {
-      const rule = rules[field as keyof T]
-      const value = formData[field as keyof T]
+    for (const field in rules) {
+      const rule = rules[field]
+      const value = formDataRef.current[field]
       const error = rule(value)
 
       if (error) {
-        setErrors(prev => ({
-          ...prev,
-          [field]: error
-        }))
+        nextErrors[field] = error
         valid = false
       }
-    })
+    }
 
+    setErrors(nextErrors)
     setIsValid(valid)
     return valid
-  }, [formData, clearErrors])
+  }, [])
 
   const handleSubmit = useCallback(async (submitFn: (data: T) => Promise<void>): Promise<void> => {
-    if (isSubmitting) return
+    if (submittingRef.current) return
 
+    submittingRef.current = true
     setIsSubmitting(true)
 
     try {
-      await submitFn({ ...formData })
+      await submitFn({ ...formDataRef.current })
     } finally {
+      submittingRef.current = false
       setIsSubmitting(false)
     }
-  }, [formData, isSubmitting])
+  }, [])
 
   const reset = useCallback((newInitialData?: Partial<T>): void => {
-    const data = newInitialData ? { ...initialData, ...newInitialData } : initialData
+    const data = newInitialData
+      ? { ...initialData, ...newInitialData }
+      : { ...initialData }
+    formDataRef.current = data
     setFormData(data)
-    clearErrors()
+    setErrors({})
+    setIsValid(true)
+    submittingRef.current = false
     setIsSubmitting(false)
-  }, [initialData, clearErrors])
+  }, [initialData])
 
   return {
     formData,

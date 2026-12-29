@@ -204,3 +204,78 @@
 3. **阶段 3**：迁移 `charts/`、`analytics/`（改用 `echarts-for-react`）。
 4. **阶段 4**：按业务需要迁移 `integration/`（18 个）与 `mobile/`（在用 7 个），第三方 SDK 初始化统一封装 hooks。
 5. **阶段 5**：删除 24 个零引用组件及 Vue 专属桶文件，对齐组件单元测试（`@vue/test-utils` 7 个组件测试 → `@testing-library/react`）。
+
+## 8. 落地实施结果（`petshop-react`）
+
+实际迁移覆盖 Vue 业务代码**全部 90 个被引用的公共组件路径**，未迁移的仅为 `integration/`（18 个）、`mobile/` 未使用组件（13 个）与脚手架死代码（7 个），与第 6 节「零引用不迁移」结论一致。
+
+### 8.1 API 转换落地对照
+
+| Vue 写法 | React 落地实现 | 代表组件 |
+|---|---|---|
+| `defineProps` + `withDefaults` + `class` | `interface XxxProps` + 参数默认值 + `className` + `cn()` | 全部 |
+| `defineEmits` / `@click` / `@button-click` | `onClick` / `onButtonClick` 回调 props | `Button`、`AdminCard`、`MessageCenter` |
+| `v-model` / `update:modelValue` / `update:visible` / `update:open` | `value` + `onChange`、`visible` + `onOpenChange`、`open` + `onOpenChange`（受控 + 非受控兼容） | `Input`、`Textarea`、`RadioGroup`、`DatePicker`、`FileUpload`、`DocumentPreviewDialog`、`MessageCenter`、`OaMessageCenter` |
+| 默认插槽 / 具名插槽 / 作用域插槽 | `children` / `left`/`center`/`right`/`loading`/`empty` ReactNode props / render prop | `MobileNavbar`、`MobileLoading`、`MobileContainer` |
+| `provide` / `inject` | `createContext` + `useContext` | `RadioGroup`、`AlertDialog`、`MobileContainer` |
+| `onMounted` / `onUnmounted` / `watch` | `useEffect`（含清理函数）/ `useMemo` / `useRef` | `BaseChart`、`MessageCenter`、`OaMessageCenter`、`MobilePullRefresh`、`MobileInfiniteScroll` |
+| `defineExpose` | `useImperativeHandle` | `BaseChart`、`MobileInfiniteScroll` |
+| `<Teleport>` | `createPortal(..., document.body)` | `OaMessageCenter` |
+| `useRouter` / `useRoute` | `useNavigate` / `useLocation` | `MobileNavbar`、`MobileTabBar` |
+
+### 8.2 样式对齐
+
+将 React 侧原 shadcn 的 `slate-*` 硬编码色板对齐回 Vue 语义令牌（`bg-primary`、`bg-card`、`text-foreground`、`border-input`、`ring-ring` 等）：`Button`、`Badge`、`Card`、`Input`、`Textarea`、`Alert`。`Progress` 由 Ant Design 实现改回 Vue 的 shadcn 结构（`size`/`variant`/`showValue`/`indicatorClassName`），并补齐 Vue 的 `loading` 按钮态、`success`/`warning` 徽章变体、`AlertTitle` 与 `cva` 变体。
+
+### 8.3 新增与补齐的目录
+
+- `src/components/ui/`：补齐 `AlertTitle`、`Skeleton`、`RadioGroup`/`RadioGroupItem`、`DatePicker`、`FileUpload`、`AlertDialog` 系列、`Pagination` 系列；`ui/index.ts` 统一导出。
+- `src/components/`：新增顶层 `Button`、`Card`、`StatCard`（`AdminCard`/`MerchantCard`）、`Icon`、`MessageCenter`、`OaMessageCenter` 与 `index.ts`，新增配套 API `src/api/document-preview.ts`、`src/api/merchant/oa/reminder.ts`。
+- `src/components/charts/`：`BaseChart`（保留 8 种 `generateOption` 图表生成与 resize/dispose 生命周期）、`StatCard`、`index.ts`。
+- `src/components/analytics/`：`EventTrendChart`、`EventDistributionChart`、`EventTable`、`index.ts`。
+- `src/components/mobile/`：迁移 `user-home` 在用的 `MobileContainer`、`MobileNavbar`、`MobileTabBar`、`MobilePullRefresh`、`MobileInfiniteScroll`、`MobileLoading` 与 `index.ts`。
+
+### 8.4 已知差异
+
+- `MobileLoading` 的 spinner/dots 文本在 Vue 模板中会因默认插槽回退重复渲染一次，React 版去重为单次输出，避免视觉重复。
+- `MobileLoading` 的 `emptyIcon` 保持 Vue `v-html` 等价行为（`dangerouslySetInnerHTML`），调用方须仅传入可信图标 HTML。
+- `AdminCard`/`MerchantCard` 中 Vue 的 `<button :href>` 为无效 HTML 属性，React 版以 `onButtonClick` 为准。
+
+### 8.5 校验结果
+
+- `npm test`：`src/components/__tests__/components.test.tsx` 12 项组件转换用例，全量 9 个测试文件 187/187 通过。
+- `npm run build`：通过；`npm run typecheck`：`src/components/**` 与新增 API 文件 0 错误。
+
+## 9. 主布局与导航体系落地（`petshop-react`）
+
+### 9.1 覆盖的 Vue 布局与 React 对应文件
+
+| Vue 原布局 | React 落地文件 | 关键结构 |
+|---|---|---|
+| `views/admin/AdminLayout.vue` | `src/components/layout/AdminLayout.tsx` | `flex h-screen bg-gray-100` + `w-16/w-52` 侧栏 + 绿色 `h-[60px]` 顶部栏 + `p-6` 主内容 + 侧栏退出登录 |
+| `views/user/UserLayout.vue` | `src/components/layout/UserLayout.tsx` | 同结构，顶部搜索框、`getCart()` 购物车徽标、通知徽标、用户下拉 |
+| `views/merchant/MerchantLayout.vue` | `src/components/layout/MerchantLayout.tsx` | 顶部绿色栏 + `w-16/w-[200px]` 侧栏 + `OaMessageCenter` + 30s OA 未读轮询 |
+| `views/developer/DeveloperLayout.vue` | `src/components/layout/DeveloperLayout.tsx` | 白色顶部栏 + `w-16/w-[220px]` 侧栏 + `AlertDialog` 退出登录二次确认 |
+| `views/admin/bi/layout/BILayout.vue` | `src/components/layout/BILayout.tsx` | `w-16/w-[200px]` 商业智能侧栏 + 面包屑绿色顶部栏 |
+
+公共导航部件：`Sidebar.tsx`（3 级递归菜单、折叠、展开、精确路径高亮、父级自动展开）、`Header.tsx`（四端角色化顶部栏）、`BreadcrumbNav.tsx`（基于 `handle.title`，即 Vue `meta.title`）、`Footer.tsx`、`layout.css`（移动端固定侧栏）。
+
+### 9.2 菜单配置迁移
+
+`menuConfig/` 下 5 份配置与 Vue 逐项对齐 `key` / `label` / 层级：`adminMenuConfig.ts`、`userMenuConfig.ts`、`merchantMenuConfig.ts`、`developerMenuConfig.ts`、`biMenuConfig.ts`。Vue 的 `lucide-vue-next` / `@element-plus/icons-vue` 统一替换为 `lucide-react` 组件。
+
+**已知修正**：Vue `MerchantLayout.vue` 对 ERP/PMS 子菜单使用顶层 `menuItems.find(m => m.key === '/merchant/erp/inventory')` 查找嵌套项，实际返回 `undefined` 导致子菜单为空；React 侧按 `menuItems` 声明数据补齐子项，使 HIS/ERP/PMS 菜单与已迁移路由一致。
+
+### 9.3 关键 API 与鉴权转换
+
+- Vue `isCollapse`/`expandedMenus` → React `useState` + `Set<string>`；`watch(route.path)` → `useEffect` 合并父级展开态。
+- Vue `v-show` → 条件 `hidden` class；`RouterLink` → `Link`；`:class="isActive(key) ? ..."` → `pathname === key`（保持精确匹配语义）。
+- Vue `onMounted` 的 `setInterval(..., 30000)` → `useEffect` 返回 `clearInterval`；`getUnreadCount` 兼容 `total` / `count` / `data.count` 响应形态。
+- 修正 React 旧布局错误的 `localStorage.getItem('token')` 鉴权与 `navigate('/login')`：按 Vue 三端键 `admin_token` / `merchant_token` / `user_token` 与对应登录页清理和跳转，同步调用 Zustand `logout()`；`src/views/user/UserLayout.tsx` 与 `src/pages/admin/AdminLayout.tsx` 改为再导出，避免 AntD 旧实现漂移。
+- `router/views.ts` 补全 5 个布局与 6 种 Vue 组件路径（含 `@/views/admin/AdminLayout.vue`、`@/views/admin/bi/layout/BILayout.vue`）到 React 布局的 lazy 映射，移除 `LegacyView` 占位。
+
+### 9.4 校验结果
+
+- 新增 `src/components/layout/__tests__/layout.test.tsx` 8 项测试，覆盖菜单配置、父级展开、高亮、折叠、三端退出、搜索跳转、购物车/OA 徽标、面包屑与退出确认。
+- `npm test`：10 个测试文件 195/195 通过；`npm run build`：通过；`npm run typecheck`：布局与路由映射文件 0 错误（历史视图类型债保持既有水平）。
+

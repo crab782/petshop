@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Card, Button, Form, Input, Select, DatePicker, TimePicker, message, Spin, Divider, Radio } from 'antd'
 import { ArrowLeft, Clock, Coins, User, Phone, MapPin, Calendar, CreditCard } from 'lucide-react'
-import { getUserPets, getServiceById, getMerchantInfoById } from '../api/user'
-import type { Pet, Service, MerchantInfo } from '../api/user'
+import { getUserPets, getServiceById, getMerchantInfoById } from '../../api/user'
+import type { Pet, Service, MerchantInfo } from '../../api/user'
 import dayjs from 'dayjs'
 
 const AppointmentConfirm: React.FC = () => {
@@ -32,8 +32,8 @@ const AppointmentConfirm: React.FC = () => {
     if (merchantId) {
       fetchMerchantInfo(Number(merchantId))
     }
-    fetchPets()
-  }, [location.search])
+    fetchPetsRef.current()
+  }, [location.search, fetchPetsRef])
 
   const fetchServiceInfo = async (serviceId: number) => {
     try {
@@ -64,6 +64,8 @@ const AppointmentConfirm: React.FC = () => {
       message.error('获取宠物列表失败')
     }
   }
+  const fetchPetsRef = useRef(fetchPets)
+  fetchPetsRef.current = fetchPets
 
   const handleSubmit = async (values: any) => {
     if (!service || !selectedDate || !selectedTimeSlot) {

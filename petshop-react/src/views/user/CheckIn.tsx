@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { message, Card, Button, Row, Col, Tag, Statistic, List, Avatar, Skeleton } from 'antd'
 import { Calendar, Gift, Coins, CheckCircle, Flame } from 'lucide-react'
 import { getCheckInStatus, getCheckInRecords, CheckInRecord } from '../../api/user'
@@ -31,7 +31,7 @@ const CheckIn: React.FC = () => {
   ]
 
   useEffect(() => {
-    loadData()
+    loadDataRef.current()
   }, [])
 
   const loadData = async () => {
@@ -49,12 +49,14 @@ const CheckIn: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadDataRef = useRef(loadData)
+  loadDataRef.current = loadData
 
   const handleCheckIn = async () => {
     setChecking(true)
     try {
       message.success(`签到成功！获得 ${status?.todayPoints || 5} 积分`)
-      loadData()
+      loadDataRef.current()
     } catch {
       message.error('签到失败')
     } finally {

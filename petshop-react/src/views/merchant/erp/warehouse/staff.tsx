@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -33,6 +33,8 @@ const WarehouseStaff = () => {
     }))
     setStaff(mockData)
   }
+  const fetchStaffRef = useRef(fetchStaff)
+  fetchStaffRef.current = fetchStaff
 
   const getPositionLabel = (position: string) => {
     const map: Record<string, string> = {
@@ -60,7 +62,7 @@ const WarehouseStaff = () => {
   }
 
   useEffect(() => {
-    fetchStaff()
+    fetchStaffRef.current()
   }, [])
 
   return (

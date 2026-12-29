@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -55,6 +56,8 @@ const ServiceProcessPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchProcessesRef = useRef(fetchProcesses)
+  fetchProcessesRef.current = fetchProcesses
 
   const loadServiceItem = async () => {
     if (!serviceItemId) {
@@ -74,11 +77,13 @@ const ServiceProcessPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadServiceItemRef = useRef(loadServiceItem)
+  loadServiceItemRef.current = loadServiceItem
 
   useEffect(() => {
-    loadServiceItem()
-    fetchProcesses()
-  }, [serviceItemId])
+    loadServiceItemRef.current()
+    fetchProcessesRef.current()
+  }, [serviceItemId, fetchProcessesRef, loadServiceItemRef])
 
   const handleAdd = () => {
     setIsEdit(false)

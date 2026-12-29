@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { TrendingUp, Users, ShoppingCart, RefreshCw } from 'lucide-react'
@@ -19,9 +19,11 @@ const RepurchaseAnalysis = () => {
       setLoading(false)
     }
   }
+  const fetchStatsRef = useRef(fetchStats)
+  fetchStatsRef.current = fetchStats
 
   useEffect(() => {
-    fetchStats()
+    fetchStatsRef.current()
   }, [])
 
   const trendData = [

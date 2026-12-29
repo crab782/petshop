@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Button, Table, Tag, Tabs, Skeleton, Empty, Badge } from 'antd'
 import { ArrowLeft, Clock, CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
@@ -44,8 +44,8 @@ const InstallmentMyOrders: React.FC = () => {
   }
 
   useEffect(() => {
-    loadOrders()
-  }, [activeTab])
+    loadOrdersRef.current()
+  }, [activeTab, loadOrdersRef])
 
   const loadOrders = async () => {
     setLoading(true)
@@ -58,6 +58,8 @@ const InstallmentMyOrders: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadOrdersRef = useRef(loadOrders)
+  loadOrdersRef.current = loadOrders
 
   const columns = [
     {

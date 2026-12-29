@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -63,10 +64,12 @@ const ServiceStandardPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadServiceItemRef = useRef(loadServiceItem)
+  loadServiceItemRef.current = loadServiceItem
 
   useEffect(() => {
-    loadServiceItem()
-  }, [serviceItemId])
+    loadServiceItemRef.current()
+  }, [serviceItemId, loadServiceItemRef])
 
   const handleEdit = () => {
     if (standard) {

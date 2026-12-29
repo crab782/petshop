@@ -1,0 +1,129 @@
+
+.vs-mhgglp .merchant-credit {
+  padding: 20px;
+}
+
+.vs-mhgglp .page-header {
+  margin-bottom: 20px;
+}
+
+.vs-mhgglp .page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+}
+
+.vs-mhgglp .credit-overview {
+  margin-bottom: 24px;
+}
+
+.vs-mhgglp .score-card,
+.vs-mhgglp .info-card,
+.vs-mhgglp .time-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.vs-mhgglp .score-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 4px solid;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.vs-mhgglp .score-value {
+  font-size: 36px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.vs-mhgglp .score-label {
+  font-size: 12px;
+  color: #909399;
+}
+
+.vs-mhgglp .info-title,
+.vs-mhgglp .time-title,
+.vs-mhgglp .logs-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-mhgglp .info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.vs-mhgglp .info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vs-mhgglp .item-label {
+  font-size: 12px;
+  color: #909399;
+}
+
+.vs-mhgglp .item-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.vs-mhgglp .time-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vs-mhgglp .time-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-mhgglp .time-item .icon {
+  width: 20px;
+  height: 20px;
+  color: #409eff;
+}
+
+.vs-mhgglp .credit-logs {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.vs-mhgglp .level-change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-mhgglp .arrow {
+  color: #909399;
+}
+
+.vs-mhgglp .text-positive {
+  color: #67c23a;
+}
+
+.vs-mhgglp .text-negative {
+  color: #f56c6c;
+}

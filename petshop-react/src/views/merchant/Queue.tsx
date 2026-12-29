@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState } from 'react';
 import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -42,6 +43,8 @@ const Queue: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchQueueDataRef = useRef(fetchQueueData)
+  fetchQueueDataRef.current = fetchQueueData
 
   const callNext = async () => {
     try {
@@ -77,8 +80,8 @@ const Queue: React.FC = () => {
   };
 
   React.useEffect(() => {
-    fetchQueueData();
-  }, []);
+    fetchQueueDataRef.current();
+  }, [fetchQueueDataRef]);
 
   return (
     <div className="p-6 bg-gray-50 min-h-[calc(100vh-60px)] space-y-6">

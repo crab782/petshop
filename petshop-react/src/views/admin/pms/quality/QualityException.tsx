@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Search,
@@ -146,6 +147,8 @@ const QualityExceptionPage: React.FC = () => {
       console.error('Error loading statistics:', error);
     }
   };
+  const loadStatisticsRef = useRef(loadStatistics)
+  loadStatisticsRef.current = loadStatistics
 
   const loadExceptionList = async () => {
     setLoading(true);
@@ -196,6 +199,8 @@ const QualityExceptionPage: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadExceptionListRef = useRef(loadExceptionList)
+  loadExceptionListRef.current = loadExceptionList
 
   const handleViewDetail = (exception: QualityException) => {
     setCurrentException(exception);
@@ -216,8 +221,8 @@ const QualityExceptionPage: React.FC = () => {
     try {
       console.log('Submitting process:', currentException?.id, processForm);
       setProcessDialogVisible(false);
-      loadExceptionList();
-      loadStatistics();
+      loadExceptionListRef.current();
+      loadStatisticsRef.current();
     } catch (error) {
       console.error('Error submitting process:', error);
     }
@@ -239,20 +244,20 @@ const QualityExceptionPage: React.FC = () => {
 
   const handleSearch = () => {
     setPage(1);
-    loadExceptionList();
-    loadStatistics();
+    loadExceptionListRef.current();
+    loadStatisticsRef.current();
   };
 
   const handleReset = () => {
     setFilterForm({ exceptionType: '', status: '', startDate: '', endDate: '' });
     setPage(1);
-    loadExceptionList();
-    loadStatistics();
+    loadExceptionListRef.current();
+    loadStatisticsRef.current();
   };
 
   useEffect(() => {
-    loadStatistics();
-    loadExceptionList();
+    loadStatisticsRef.current();
+    loadExceptionListRef.current();
   }, []);
 
   return (

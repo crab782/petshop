@@ -27,6 +27,18 @@ export {
 export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
 
+export { Drawer, DrawerHeader, DrawerFooter } from './Drawer';
+export type { DrawerProps, DrawerPlacement } from './Drawer';
+
+export {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverAnchor,
+  PopoverClose,
+} from './Popover';
+export type { PopoverProps, PopoverContentProps } from './Popover';
+
 export { Tabs, TabsList, TabsTrigger, TabsContent } from './Tabs';
 
 export { Menu } from './Menu';
@@ -83,3 +95,43 @@ export { ScrollArea, ScrollBar } from './ScrollArea';
 export { Separator } from './Separator';
 
 export { Avatar, AvatarImage, AvatarFallback } from './Avatar';
+
+export { Textarea } from './Textarea';
+export type { TextareaProps } from './Textarea';
+
+export { Alert, AlertTitle, AlertDescription, alertVariants } from './Alert';
+export type { AlertProps } from './Alert';
+
+export { Skeleton } from './Skeleton';
+export type { SkeletonProps } from './Skeleton';
+
+export { RadioGroup, RadioGroupItem, RadioGroupContext } from './RadioGroup';
+export type { RadioGroupProps, RadioGroupItemProps } from './RadioGroup';
+
+export { DatePicker } from './DatePicker';
+export type { DatePickerProps } from './DatePicker';
+
+export { FileUpload } from './FileUpload';
+export type { FileUploadProps } from './FileUpload';
+
+export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from './AlertDialog';
+export type { AlertDialogProps } from './AlertDialog';
+
+export {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationPrevious,
+  PaginationNext,
+} from './Pagination';
+export type { PaginationLinkProps } from './Pagination';

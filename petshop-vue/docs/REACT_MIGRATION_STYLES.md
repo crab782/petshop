@@ -131,3 +131,32 @@ element-plus/dist/index.css       (357 KB 全量组件样式)
 3. **全局类名冲突**：`.container`（`base.css` 与 `main.css` 双重定义）、`.card`（`merchant-styles.css` 与 shadcn Card）、Tailwind `container` 插件三者重叠，React 版应统一到 Tailwind `@theme.container` 并删除重复定义。
 4. **暗色主题**：若启用暗色，需新增 `useTheme()` 管理 `.dark` 类与 `localStorage`，并评估 `dark.css` 中的 `dark-shadow-*` 工具类是否并入。
 5. **回归校验**：用 Playwright 对三端关键页面（登录、用户订单、商家 HIS/ERP、平台 BI）截图比对；检查构建产物中不再包含 `element-plus/dist/index.css` 与 `sass-embedded`，且 Tailwind 输出包含全部用到的语义色类。
+
+## 8. 全局样式落地实施结果（`petshop-react`）
+
+实际落地采用**与 Vue 基线严格一致**的策略，而非第 6 节中推荐的 CSS-first `@theme` 重构，以保证迁移第一阶段基础视觉效果零偏差：
+
+| 项目 | Vue 原项目 | React 落地 |
+|---|---|---|
+| 样式入口 | `src/main.ts` → `src/assets/main.css` | `src/main.tsx` → `src/index.css` → `src/assets/main.css` |
+| 导入链 | Font Awesome → `tailwindcss` → `base.css` → `merchant-styles.css` → `@config` → `@source` | 完全一致（`@source` 扫描 `../**/*.{js,ts,jsx,tsx}`） |
+| Tailwind 配置 | `tailwind.config.js` + `@tailwindcss/postcss` | 逐字节复制，保持一致 |
+| 基础/商家公共样式 | `base.css`、`merchant-styles.css` | 逐字节复制，保持一致 |
+| 字体资源 | `@fortawesome/fontawesome-free/css/all.min.css`，无本地 `@font-face` | 相同；4 个 `fa-*.woff2` 产物哈希与 Vue 完全一致 |
+| 主题变量 | `:root` / `.dark` shadcn 令牌 + Legacy 变量 | 一致，并补齐 `tailwind.config.js` 引用但 Vue 未定义的 `primary/secondary/success/warning/error` 50～900 色阶与 `--radix-accordion-content-height` |
+| CSS Reset | Tailwind Preflight（由 `@import 'tailwindcss'` 提供） | 一致 |
+| `#app` / Vue DevTools 隐藏 | `#app` + 5 条隐藏规则 | 改为 `#root`，删除 Vue DevTools 段 |
+| `src/styles/*.css`（1,645 行） | 存在但**未被入口引用** | 复制保留为可选扩展，默认不导入，避免引入 Vue 原项目没有的样式变化 |
+| SCSS / Less / CSS Modules | 0 个 Less、14 个 `lang="scss"` 但无 SCSS 语法、0 个既有 CSS Modules | 无需 Sass/Less 编译器，页面级样式后续按第 5 节转换 |
+
+### Tailwind v4 可选扩展层
+
+`src/styles/mobile.css` 中 `@apply safe-area-top` 等自定义工具类在 Tailwind v4 下无法解析（Tailwind v4 的 `@apply` 仅识别已注册 utility）。为此新增 `src/styles/tailwind-v4-utilities.css`，用 `@utility` 注册 `safe-area-*`、`no-tap-highlight`、`mobile-input-reset`、`scroll-snap-x`、`scroll-snap-start`、`momentum-scroll`、`hide-scrollbar` 共 11 个工具类。
+
+启用方式：在 `src/assets/main.css` 中，于 `@config` 之前依次引入 `../styles/tailwind-v4-utilities.css`、`../styles/dark.css`、`../styles/mobile.css`、`../styles/responsive.css`、`../styles/touch.css`。已验证该可选链路可正常构建。
+
+### 校验结果
+
+- `npm run build`：通过，无 CSS 告警（仅 chunk 体积提示）。
+- 产物 `dist/assets/index-*.css` 含 Font Awesome、Tailwind Preflight、语义令牌、`.dark` 变体、50～900 色阶、`--font-family-base`、`.card-hover`、`.text-shadow`、`.merchant-page`、768px `.container` 响应式规则；不含 `safe-area-top` 与 Vue DevTools 隐藏段。
+- 开发服务器 `/`、`/src/main.tsx`、`/src/index.css`、`/src/assets/main.css` 均返回 200。

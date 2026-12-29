@@ -1,0 +1,174 @@
+
+.vs-bisqw9 .merchant-layout {
+  height: 100vh;
+  width: 100%;
+  /* 使用全局字体变量 */
+  font-family: var(--font-family-base);
+}
+
+.vs-bisqw9 .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #4CAF50;
+  color: white;
+  padding: 0 24px;
+  height: 60px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.vs-bisqw9 .header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vs-bisqw9 .menu-toggle {
+  color: white;
+}
+
+.vs-bisqw9 .logo-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-bisqw9 .merchant-name {
+  font-size: 20px;
+  font-weight: bold;
+  color: white;
+}
+
+.vs-bisqw9 .header-right {
+  display: flex;
+  align-items: center;
+}
+
+.vs-bisqw9 .notification-btn {
+  color: white;
+  position: relative;
+}
+
+.vs-bisqw9 .user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.vs-bisqw9 .user-info:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.vs-bisqw9 .user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  object-fit: cover;
+}
+
+.vs-bisqw9 .user-info:hover .user-avatar {
+  transform: scale(1.05);
+}
+
+.vs-bisqw9 .username {
+  color: white;
+  font-size: 14px;
+  font-weight: medium;
+}
+
+.vs-bisqw9 .main-container {
+  height: calc(100vh - 60px);
+  display: flex;
+}
+
+.vs-bisqw9 .aside {
+  background-color: white;
+  border-right: 1px solid #e0e0e0;
+  transition: width 0.3s;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.vs-bisqw9 .menu {
+  border-right: none;
+  background-color: white;
+  height: 100%;
+}
+
+.vs-bisqw9 .el-menu {
+  background-color: white;
+  border-right: none;
+}
+
+.vs-bisqw9 .el-menu-item {
+  color: #333333;
+  margin: 8px 12px;
+  border-radius: 8px;
+  height: 48px;
+  line-height: 48px;
+  transition: all 0.3s ease;
+}
+
+.vs-bisqw9 .el-menu-item:hover,
+.vs-bisqw9 .el-menu-item.is-active {
+  background-color: #4CAF50;
+  color: white;
+  transform: translateX(4px);
+}
+
+.vs-bisqw9 .main {
+  flex: 1;
+  background: #f5f5f5;
+  padding: 24px;
+  overflow-y: auto;
+  min-height: calc(100vh - 60px);
+}
+
+.vs-bisqw9 .el-dropdown-menu {
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: none;
+}
+
+.vs-bisqw9 .el-dropdown-item {
+  padding: 8px 16px;
+  transition: all 0.3s ease;
+}
+
+.vs-bisqw9 .el-dropdown-item:hover {
+  background-color: #f5f5f5;
+  transform: translateX(4px);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .vs-bisqw9 .aside {
+    position: fixed;
+    left: 0;
+    top: 60px;
+    z-index: 1000;
+    height: calc(100vh - 60px);
+  }
+
+  .vs-bisqw9 .main {
+    padding: 16px;
+  }
+
+  .vs-bisqw9 .header-right {
+    gap: 12px;
+  }
+
+  .vs-bisqw9 .user-info span:not(.user-avatar) {
+    display: none;
+  }
+
+  .vs-bisqw9 .merchant-name {
+    font-size: 18px;
+  }
+}

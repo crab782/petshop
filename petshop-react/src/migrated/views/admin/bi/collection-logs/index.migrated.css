@@ -1,0 +1,39 @@
+
+.vs-k7fgdj .bi-collection-logs {
+  padding: 0;
+}
+
+.vs-k7fgdj .page-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 24px;
+  color: #333;
+}
+
+.vs-k7fgdj .toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.vs-k7fgdj .search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vs-k7fgdj .actions {
+  display: flex;
+  gap: 12px;
+}
+
+.vs-k7fgdj .mb-4 {
+  margin-bottom: 16px;
+}
+
+.vs-k7fgdj .mx-2 {
+  margin: 0 8px;
+}

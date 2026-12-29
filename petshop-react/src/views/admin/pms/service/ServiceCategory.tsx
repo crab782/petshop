@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import {
   Search,
@@ -82,6 +83,8 @@ const ServiceCategory: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadCategoriesRef = useRef(loadCategories)
+  loadCategoriesRef.current = loadCategories
 
   const handleOpenCreate = () => {
     setEditingCategory(null);
@@ -108,7 +111,7 @@ const ServiceCategory: React.FC = () => {
     }
     console.log('Submitting:', editingCategory ? 'Edit' : 'Create', formData);
     setDialogVisible(false);
-    loadCategories();
+    loadCategoriesRef.current();
   };
 
   const handleDelete = (category: ServiceCategory) => {
@@ -118,11 +121,11 @@ const ServiceCategory: React.FC = () => {
     }
     if (!confirm(`Are you sure you want to delete "${category.categoryName}"?`)) return;
     console.log('Deleting:', category.id);
-    loadCategories();
+    loadCategoriesRef.current();
   };
 
   useEffect(() => {
-    loadCategories();
+    loadCategoriesRef.current();
   }, []);
 
   return (
@@ -180,7 +183,7 @@ const ServiceCategory: React.FC = () => {
                 <Search className="h-4 w-4 mr-2" />
                 Search
               </Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); loadCategories(); }}>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); loadCategoriesRef.current(); }}>
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Reset
               </Button>

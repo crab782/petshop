@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Eye, Bell, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
@@ -53,12 +54,14 @@ const WarningManagement: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadWarningsRef = useRef(loadWarnings)
+  loadWarningsRef.current = loadWarnings
 
   const handleViewDetail = (warning: WarningRecord) => { setCurrentWarning(warning); setDialogVisible(true); };
-  const handleMarkRead = (warning: WarningRecord) => { console.log('Marking as read:', warning.id); loadWarnings(); };
-  const handleIgnore = (warning: WarningRecord) => { if (!confirm('Ignore this warning?')) return; console.log('Ignoring:', warning.id); loadWarnings(); };
+  const handleMarkRead = (warning: WarningRecord) => { console.log('Marking as read:', warning.id); loadWarningsRef.current(); };
+  const handleIgnore = (warning: WarningRecord) => { if (!confirm('Ignore this warning?')) return; console.log('Ignoring:', warning.id); loadWarningsRef.current(); };
 
-  useEffect(() => { loadWarnings(); }, []);
+  useEffect(() => { loadWarningsRef.current(); }, []);
 
   return (
     <div className="warning-management p-5">
@@ -107,7 +110,7 @@ const WarningManagement: React.FC = () => {
             </div>
             <div className="flex gap-2">
               <Button onClick={loadWarnings}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadWarnings(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadWarningsRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
           </div>
         </CardContent>

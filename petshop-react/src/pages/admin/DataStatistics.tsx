@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useEffect, useState } from 'react'
 import {
   Card,
@@ -91,8 +92,8 @@ const DataStatistics: React.FC = () => {
   const [dailyData, setDailyData] = useState<DailyStats[]>([])
 
   useEffect(() => {
-    fetchStatistics()
-  }, [dateRange, timeDimension])
+    fetchStatisticsRef.current()
+  }, [dateRange, timeDimension, fetchStatisticsRef])
 
   const fetchStatistics = async () => {
     try {
@@ -144,6 +145,8 @@ const DataStatistics: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchStatisticsRef = useRef(fetchStatistics)
+  fetchStatisticsRef.current = fetchStatistics
 
   const handleReset = () => {
     setDateRange(undefined)

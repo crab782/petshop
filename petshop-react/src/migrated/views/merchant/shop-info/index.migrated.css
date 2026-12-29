@@ -1,0 +1,20 @@
+
+.vs-n8v3b3 .shop-info {
+  padding: 0;
+}
+
+.vs-n8v3b3 .page-header {
+  margin-bottom: 20px;
+}
+
+.vs-n8v3b3 .page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+}
+
+.vs-n8v3b3 .info-card,
+.vs-n8v3b3 .settings-card {
+  border-radius: 8px;
+}

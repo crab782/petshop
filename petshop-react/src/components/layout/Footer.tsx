@@ -1,23 +1,14 @@
 import React from 'react'
-import { Layout, Divider, Space, Typography } from 'antd'
-import {
-  HomeOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  CopyrightOutlined,
-} from '@ant-design/icons'
 import type { CSSProperties } from 'react'
 
-const { Footer: AntFooter } = Layout
-const { Text, Link } = Typography
-
-interface FooterProps {
+export interface FooterProps {
   showLinks?: boolean
   showContact?: boolean
   copyright?: string
   style?: CSSProperties
 }
 
+/** 兼容旧版本的公共页脚；当前 Vue 主布局未渲染页脚，默认不显示 */
 export const Footer: React.FC<FooterProps> = ({
   showLinks = true,
   showContact = true,
@@ -27,63 +18,27 @@ export const Footer: React.FC<FooterProps> = ({
   const currentYear = new Date().getFullYear()
 
   return (
-    <AntFooter
-      style={{
-        textAlign: 'center',
-        padding: '24px 24px 16px',
-        background: '#f5f5f5',
-        ...style,
-      }}
-    >
+    <footer className="text-center px-6 py-6 text-sm text-gray-500 bg-gray-100" style={style}>
       {showLinks && (
-        <>
-          <Space size="large" style={{ marginBottom: 16 }}>
-            <Link href="#" style={{ color: 'rgba(0, 0, 0, 0.45)' }}>
-              关于我们
-            </Link>
-            <Link href="#" style={{ color: 'rgba(0, 0, 0, 0.45)' }}>
-              服务条款
-            </Link>
-            <Link href="#" style={{ color: 'rgba(0, 0, 0, 0.45)' }}>
-              隐私政策
-            </Link>
-            <Link href="#" style={{ color: 'rgba(0, 0, 0, 0.45)' }}>
-              帮助中心
-            </Link>
-            <Link href="#" style={{ color: 'rgba(0, 0, 0, 0.45)' }}>
-              联系我们
-            </Link>
-          </Space>
-          <Divider style={{ margin: '8px 0 16px' }} />
-        </>
+        <div className="flex flex-wrap justify-center gap-6 mb-4">
+          {['关于我们', '服务条款', '隐私政策', '帮助中心', '联系我们'].map((text) => (
+            <a key={text} href="#" className="hover:text-green-600 transition-colors">
+              {text}
+            </a>
+          ))}
+        </div>
       )}
-
       {showContact && (
-        <Space size="large" style={{ marginBottom: 16, color: 'rgba(0, 0, 0, 0.45)' }}>
-          <span>
-            <HomeOutlined style={{ marginRight: 8 }} />
-            地址：北京市朝阳区
-          </span>
-          <span>
-            <PhoneOutlined style={{ marginRight: 8 }} />
-            电话：400-123-4567
-          </span>
-          <span>
-            <MailOutlined style={{ marginRight: 8 }} />
-            邮箱：support@petshop.com
-          </span>
-        </Space>
+        <div className="flex flex-wrap justify-center gap-6 mb-4">
+          <span>地址：北京市朝阳区</span>
+          <span>电话：400-123-4567</span>
+          <span>邮箱：support@petshop.com</span>
+        </div>
       )}
-
-      <div style={{ color: 'rgba(0, 0, 0, 0.45)', fontSize: 14 }}>
-        <Space size="small">
-          <CopyrightOutlined />
-          <span>{currentYear} {copyright} 版权所有</span>
-          <span>|</span>
-          <span>京 ICP 备 12345678 号</span>
-        </Space>
+      <div>
+        {currentYear} {copyright} 版权所有 | 京 ICP 备 12345678 号
       </div>
-    </AntFooter>
+    </footer>
   )
 }
 

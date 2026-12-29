@@ -1,0 +1,31 @@
+
+.vs-5v9kxo .category-config-management {
+  padding: 0;
+}
+
+.vs-5v9kxo .search-card {
+  margin-top: 20px;
+}
+
+.vs-5v9kxo .search-form {
+  margin-bottom: 0;
+}
+
+.vs-5v9kxo .table-card {
+  margin-top: 20px;
+}
+
+.vs-5v9kxo .batch-actions {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-5v9kxo .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}

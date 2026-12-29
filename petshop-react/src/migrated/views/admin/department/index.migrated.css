@@ -1,0 +1,31 @@
+
+.vs-edfkl1 .department-management {
+  padding: 0;
+}
+
+.vs-edfkl1 .search-card {
+  margin-top: 20px;
+}
+
+.vs-edfkl1 .search-form {
+  margin-bottom: 0;
+}
+
+.vs-edfkl1 .table-card {
+  margin-top: 20px;
+}
+
+.vs-edfkl1 .batch-actions {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-edfkl1 .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}

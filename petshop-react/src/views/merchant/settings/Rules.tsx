@@ -51,4 +51,49 @@ const Rules: React.FC = () => {
             <Input
               type="number"
               value={form.appointmentDeposit}
-              onChange={(e) => setForm({ ...form, appoin
+              onChange={(e) => setForm({ ...form, appointmentDeposit: parseFloat(e.target.value) || 0 })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>每日最大预约数</Label>
+            <Input
+              type="number"
+              value={form.maxAppointmentsPerDay}
+              onChange={(e) => setForm({ ...form, maxAppointmentsPerDay: parseInt(e.target.value) || 0 })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>最短预约间隔（分钟）</Label>
+            <Input
+              type="number"
+              value={form.minAppointmentInterval}
+              onChange={(e) => setForm({ ...form, minAppointmentInterval: parseInt(e.target.value) || 0 })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>超时宽限时间（分钟）</Label>
+            <Input
+              type="number"
+              value={form.overtimeGracePeriod}
+              onChange={(e) => setForm({ ...form, overtimeGracePeriod: parseInt(e.target.value) || 0 })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>退款政策</Label>
+            <Input
+              value={form.refundPolicy}
+              onChange={(e) => setForm({ ...form, refundPolicy: e.target.value })}
+              placeholder="请输入退款政策说明"
+            />
+          </div>
+          <Button onClick={handleSubmit} disabled={loading} className="w-full">
+            保存规则设置
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default Rules;
+

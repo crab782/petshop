@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, Trash2, Save, FileText } from 'lucide-react';
 import {
@@ -163,6 +164,8 @@ const ProjectEdit: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchProjectDetailRef = useRef(fetchProjectDetail)
+  fetchProjectDetailRef.current = fetchProjectDetail
 
   const handleAddTask = () => {
     setTaskDialogOpen(true);
@@ -265,7 +268,7 @@ const ProjectEdit: React.FC = () => {
     const id = params.get('id');
     if (id) {
       setIsEditMode(true);
-      fetchProjectDetail(Number(id));
+      fetchProjectDetailRef.current(Number(id));
     }
   }, []);
 

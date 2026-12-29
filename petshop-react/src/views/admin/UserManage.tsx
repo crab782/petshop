@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Check, X, Eye, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Home, Users } from 'lucide-react'
@@ -47,11 +47,13 @@ const UserManage = () => {
     return result
   }, [userList, searchQuery])
 
+  const currentPage = pagination.current
+  const pageSize = pagination.pageSize
   const paginatedUsers = useMemo(() => {
-    const start = (pagination.current - 1) * pagination.pageSize
-    const end = start + pagination.pageSize
+    const start = (currentPage - 1) * pageSize
+    const end = start + pageSize
     return filteredUsers.slice(start, end)
-  }, [filteredUsers, pagination.current, pagination.pageSize])
+  }, [filteredUsers, currentPage, pageSize])
 
   const totalPages = useMemo(() => {
     return Math.ceil(pagination.total / pagination.pageSize)
@@ -128,7 +130,7 @@ const UserManage = () => {
           })
           if (!response.ok) throw new Error('删除失败')
           toast.success('删除成功')
-          loadUsers()
+          loadUsersRef.current()
         } catch (error) {
           toast.error('删除失败')
           console.error('Error deleting user:', error)
@@ -158,7 +160,7 @@ const UserManage = () => {
           })
           if (!response.ok) throw new Error('批量启用失败')
           toast.success('批量启用成功')
-          loadUsers()
+          loadUsersRef.current()
         } catch (error) {
           toast.error('批量启用失败')
           console.error('Error batch enabling users:', error)
@@ -188,7 +190,7 @@ const UserManage = () => {
           })
           if (!response.ok) throw new Error('批量禁用失败')
           toast.success('批量禁用成功')
-          loadUsers()
+          loadUsersRef.current()
         } catch (error) {
           toast.error('批量禁用失败')
           console.error('Error batch disabling users:', error)
@@ -218,7 +220,7 @@ const UserManage = () => {
           })
           if (!response.ok) throw new Error('批量删除失败')
           toast.success('批量删除成功')
-          loadUsers()
+          loadUsersRef.current()
         } catch (error) {
           toast.error('批量删除失败')
           console.error('Error batch deleting users:', error)
@@ -283,9 +285,11 @@ const UserManage = () => {
       setLoading(false)
     }
   }
+  const loadUsersRef = useRef(loadUsers)
+  loadUsersRef.current = loadUsers
 
   useEffect(() => {
-    loadUsers()
+    loadUsersRef.current()
   }, [])
 
   useEffect(() => {
