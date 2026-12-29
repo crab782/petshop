@@ -12,9 +12,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/redis/go-redis/v9"
 	"petshop-go/internal/api"
 	"petshop-go/internal/api/handler"
+	"petshop-go/internal/cache"
 	"petshop-go/internal/config"
 	dbpkg "petshop-go/internal/db"
 	"petshop-go/internal/event"
@@ -68,13 +68,23 @@ func main() {
 	csHandler := handler.NewCSHandler()
 	marketingHandler := handler.NewMarketingHandler()
 	complianceHandler := handler.NewComplianceHandler()
-	orderHubHandler := handler.NewOrderHubHandler()
+	var orderHubHandler *handler.OrderHubHandler
+	orderHubHandler = handler.NewOrderHubHandler()
 	predictionHandler := handler.NewPredictionHandler()
-	categoryHandler := handler.NewCategoryHandler()
+	categoryRepo := repository.NewCategoryRepository(db)
+	categoryService := service.NewCategoryService(categoryRepo, db)
+	categoryHandler := handler.NewCategoryHandler(categoryService)
+	merchantRepo := repository.NewMerchantRepository(db)
+	merchantService := service.NewMerchantService(merchantRepo, db)
+	_ = merchantService
+	orderHubRepo := repository.NewOrderHubRepository(db)
+	orderHubService := service.NewOrderHubService(orderHubRepo, db)
+	_ = orderHubService
+	orderHubHandler = handler.NewOrderHubHandler(orderHubService)
 	promotionHandler := handler.NewPromotionHandler()
 	workflowHandler := handler.NewWorkflowHandler()
 	financeHandler := handler.NewFinanceHandler()
-	merchantHandler := handler.NewMerchantHandler()
+	merchantHandler := handler.NewMerchantHandler(merchantService)
 	pmsHandler := handler.NewPMSHandler()
 	crmHandler := handler.NewCRMHandler()
 	erpHandler := handler.NewERPHandler()
@@ -87,15 +97,20 @@ func main() {
 	openAPIHandler := handler.NewOpenAPIHandler()
 	currencyHandler := handler.NewCurrencyHandler()
 	coreRepo := repository.NewCoreRepository(db)
-	coreSvc := service.NewCoreService(coreRepo)
+	coreSvc := service.NewCoreService(coreRepo, db)
 	coreHandler := handler.NewCoreHandler(coreSvc)
 	uploadHandler := handler.NewUploadHandler()
 	wsHandler := handler.NewWSHandler()
 	router := api.SetupRouter(authHandler, monitorHandler, exceptionHandler, auditHandler, contentHandler, platformHandler, csHandler, marketingHandler, complianceHandler, orderHubHandler, predictionHandler, categoryHandler, promotionHandler, workflowHandler, financeHandler, merchantHandler, pmsHandler, crmHandler, erpHandler, oaHandler, hisHandler, integrationHandler, biHandler, analyticsHandler, riskHandler, openAPIHandler, currencyHandler, coreHandler, uploadHandler, wsHandler, jwtManager, authRepo, cfg)
 
+	// health checks
+	healthHandler := handler.NewHealthHandler()
+	router.GET("/healthz", healthHandler.Liveness)
+	router.GET("/readyz", healthHandler.Readiness)
+
 	// redis
-	rdb := redis.NewClient(&redis.Options{Addr: fmt.Sprintf("%s:%d", cfg.Redis.Host, cfg.Redis.Port), Password: cfg.Redis.Password, DB: cfg.Redis.DB})
-	if err := rdb.Ping(context.Background()).Err(); err != nil {
+	rdb := cache.NewRedisClient(fmt.Sprintf("%s:%d", cfg.Redis.Host, cfg.Redis.Port), cfg.Redis.Password, cfg.Redis.DB)
+	if err := rdb.Ping(context.Background()); err != nil {
 		logger.Warn("redis not available", "err", err)
 	}
 
@@ -107,6 +122,7 @@ func main() {
 	bus := event.NewBus()
 	bus.Subscribe("order.completed", func(e event.Event) { log.Println("async event:", e.Name) })
 	_ = bus
+	defer rdb.Close()
 
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	server := &http.Server{Addr: addr, Handler: router}

@@ -9,6 +9,7 @@ import (
 )
 
 type CoreRepository interface {
+	WithTx(tx *gorm.DB) CoreRepository
 	// Pet
 	CreatePet(ctx context.Context, p *model.Pet) error
 	ListPetsByUser(ctx context.Context, userID uint) ([]model.Pet, error)
@@ -34,6 +35,10 @@ type CoreRepository interface {
 }
 
 type gormCoreRepository struct{ db *gorm.DB }
+
+func (r *gormCoreRepository) WithTx(tx *gorm.DB) CoreRepository {
+	return &gormCoreRepository{db: tx}
+}
 
 func NewCoreRepository(db *gorm.DB) CoreRepository { return &gormCoreRepository{db: db} }
 

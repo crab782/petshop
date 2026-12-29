@@ -15,18 +15,18 @@ func (h *MarketingHandler) CreateCoupon(c *gin.Context) {
 	response.Success(c, "success", map[string]any{"id": 1})
 }
 func (h *MarketingHandler) ClaimCoupon(c *gin.Context) {
-	response.Error(c, 200, 500, "优惠券不存在")
+	response.Error(c, 404, 404, "优惠券不存在")
 }
 func (h *MarketingHandler) UseCoupon(c *gin.Context) { response.Success(c, "success", true) }
 func (h *MarketingHandler) CouponStats(c *gin.Context) {
 	response.Success(c, "success", map[string]any{})
 }
 func (h *MarketingHandler) AvailableCoupons(c *gin.Context) {
-	response.Error(c, 200, 500, "参数验证失败")
+	response.Error(c, 400, 400, "参数验证失败")
 }
 func (h *MarketingHandler) UserCoupons(c *gin.Context) { response.Success(c, "success", nil) }
 func (h *MarketingHandler) GetCoupon(c *gin.Context) {
-	response.Error(c, 200, 500, "优惠券不存在")
+	response.Error(c, 404, 404, "优惠券不存在")
 }
 func (h *MarketingHandler) DeleteCoupon(c *gin.Context) { response.Success(c, "success", true) }
 func (h *MarketingHandler) UpdateCouponStatus(c *gin.Context) {
@@ -72,7 +72,7 @@ func (h *MarketingHandler) DeleteMembershipLevel(c *gin.Context) {
 
 // Marketing channels
 func (h *MarketingHandler) ListMarketingChannels(c *gin.Context) {
-	response.Error(c, 200, 500, "运行时错误")
+	response.Error(c, 500, 500, "运行时错误")
 }
 func (h *MarketingHandler) SearchMarketingChannels(c *gin.Context) {
 	response.Success(c, "success", []any{})

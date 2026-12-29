@@ -56,9 +56,12 @@ func SetupRouter(
 
 	router := gin.New()
 	router.Use(gin.Recovery())
+	router.Use(middleware.ErrorHandler())
 	router.Use(middleware.CORS())
 	router.Use(middleware.RequestLogger())
 	router.Use(middleware.RequestID())
+	router.Use(middleware.JWTAuth(jwtManager, repo))
+	router.Use(middleware.RoleByPath())
 
 	router.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, "pong")
