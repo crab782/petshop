@@ -64,3 +64,16 @@ type MerchantUser struct {
 }
 
 func (MerchantUser) TableName() string { return "merchant_user" }
+
+// EscrowAccount maps table `escrow_account` (orderhub).
+type EscrowAccount struct {
+	ID        uint      `gorm:"column:id;primaryKey;autoIncrement" json:"id"`
+	OrderID   uint      `gorm:"column:order_id" json:"orderId"`
+	MerchantID uint     `gorm:"column:merchant_id" json:"merchantId"`
+	Amount    float64   `gorm:"column:amount" json:"amount"`
+	Status    string    `gorm:"column:status" json:"status"`
+	CreatedAt time.Time `gorm:"column:created_at" json:"createdAt"`
+	UpdatedAt time.Time `gorm:"column:updated_at" json:"updatedAt"`
+}
+
+func (EscrowAccount) TableName() string { return "escrow_account" }
