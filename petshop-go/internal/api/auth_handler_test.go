@@ -44,8 +44,10 @@ func setup(t *testing.T) (*gin.Engine, *memrepo.Repo) {
 	auditH := handler.NewAuditHandler(auditSvc)
 	contentSvc := service.NewContentService()
 	contentH := handler.NewContentHandler(contentSvc)
+	platformSvc := service.NewPlatformService()
+	platformH := handler.NewPlatformHandler(platformSvc)
 	cfg := &config.Config{Server: config.ServerConfig{Mode: "test"}}
-	return api.SetupRouter(h, monitorH, exceptionH, auditH, contentH, jwtMgr, repo, cfg), repo
+	return api.SetupRouter(h, monitorH, exceptionH, auditH, contentH, platformH, jwtMgr, repo, cfg), repo
 }
 
 func doJSON(t *testing.T, router *gin.Engine, method, path, token string, body any) (int, envelope) {

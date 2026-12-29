@@ -18,6 +18,7 @@ func SetupRouter(
 	exceptionHandler *handler.ExceptionHandler,
 	auditHandler *handler.AuditHandler,
 	contentHandler *handler.ContentHandler,
+	platformHandler *handler.PlatformHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -240,6 +241,134 @@ func SetupRouter(
 		ugc.GET("", contentHandler.UgcList)
 		ugc.GET("/:id", contentHandler.UgcDetail)
 		ugc.DELETE("/:id", middleware.JWTAuth(jwtManager, repo), middleware.RequireRoles("user"), contentHandler.UgcDelete)
+	}
+
+	// ---- Platform module (Java platform controllers) ----
+	// DataExport (admin)
+	de := router.Group("/api/admin/data-export")
+	de.Use(middleware.JWTAuth(jwtManager, repo))
+	de.Use(middleware.RequireRoles("admin"))
+	{
+		de.GET("/reviews", platformHandler.ExportReviews)
+		de.GET("/services", platformHandler.ExportServices)
+		de.GET("/platform-surveys", platformHandler.ExportPlatformSurveys)
+		de.GET("/crm-surveys", platformHandler.ExportCrmSurveys)
+		de.GET("/appointments", platformHandler.ExportAppointments)
+		de.GET("/merchant-details", platformHandler.ExportMerchantDetails)
+		de.GET("/products", platformHandler.ExportProducts)
+		de.GET("/users", platformHandler.ExportUsers)
+		de.GET("/survey-responses", platformHandler.ExportSurveyResponses)
+		de.GET("/statistics", platformHandler.ExportStatistics)
+	}
+	// Config center (public? tests use admin token; endpoints no auth in Java? Actually SecurityConfig may require auth for /api/v1/configs? p0p1 unauth expects 401/403/404. We'll protect with JWTAuth)
+	cfgs := router.Group("/api/v1/configs")
+	cfgs.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		cfgs.POST("", platformHandler.CreateConfig)
+		cfgs.PUT("/:id", platformHandler.UpdateConfig)
+		cfgs.GET("/:key", platformHandler.GetConfig)
+		cfgs.GET("/:key/value", platformHandler.GetConfigValue)
+		cfgs.GET("/:key/history", platformHandler.GetConfigHistory)
+		cfgs.DELETE("/:id", platformHandler.DeleteConfig)
+		cfgs.GET("/module/:module", platformHandler.GetConfigsByModule)
+		cfgs.POST("/query", platformHandler.QueryConfigs)
+		cfgs.GET("/detail/:id", platformHandler.GetConfigByID)
+	}
+	// Data statistics
+	data := router.Group("/api/admin/data")
+	data.Use(middleware.JWTAuth(jwtManager, repo))
+	data.Use(middleware.RequireRoles("admin"))
+	{
+		data.GET("/overview", platformHandler.DataOverview)
+		data.GET("/revenue", platformHandler.RevenueStats)
+		data.GET("/orders", platformHandler.OrderStats)
+		data.GET("/users", platformHandler.UserStats)
+		data.GET("/shops", platformHandler.ShopStats)
+		data.GET("/products", platformHandler.ProductStats)
+		data.POST("/export", platformHandler.ExportData)
+		data.GET("/warnings", platformHandler.GetWarnings)
+		data.PUT("/warnings/:id/handle", platformHandler.HandleWarning)
+		data.GET("/warnings/rules", platformHandler.GetWarningRules)
+		data.PUT("/warnings/rules", platformHandler.UpdateWarningRule)
+		data.POST("/check/revenue", platformHandler.CheckRevenue)
+		data.POST("/check/orders", platformHandler.CheckOrders)
+		data.POST("/check/users", platformHandler.CheckUsers)
+		data.POST("/check/shops", platformHandler.CheckShops)
+		data.POST("/check/products", platformHandler.CheckProducts)
+	}
+	// Operation
+	op := router.Group("/api/admin/operation")
+	op.Use(middleware.JWTAuth(jwtManager, repo))
+	op.Use(middleware.RequireRoles("admin"))
+	{
+		op.GET("/users", platformHandler.GetUsers)
+		op.POST("/users", platformHandler.CreateUser)
+		op.PUT("/users/:id", platformHandler.UpdateUser)
+		op.DELETE("/users/:id", platformHandler.DeleteUser)
+		op.PUT("/users/:id/status", platformHandler.UpdateUserStatus)
+		op.GET("/roles", platformHandler.GetRoles)
+		op.POST("/roles", platformHandler.CreateRole)
+		op.PUT("/roles/:id", platformHandler.UpdateRole)
+		op.DELETE("/roles/:id", platformHandler.DeleteRole)
+		op.PUT("/roles/:id/permissions", platformHandler.UpdateRolePermissions)
+		op.GET("/permissions", platformHandler.GetPermissions)
+		op.GET("/attendance", platformHandler.GetAttendance)
+		op.POST("/attendance/clock", platformHandler.ClockAttendance)
+		op.GET("/attendance/stats", platformHandler.GetAttendanceStats)
+		op.GET("/salary", platformHandler.GetSalary)
+		op.POST("/salary/calculate", platformHandler.CalculateSalary)
+		op.PUT("/salary/settings", platformHandler.UpdateSalarySettings)
+		op.PUT("/salary/:id/pay", platformHandler.PaySalary)
+		op.GET("/salary/stats", platformHandler.GetSalaryStats)
+		op.GET("/performance", platformHandler.GetPerformance)
+		op.POST("/performance/evaluate", platformHandler.EvaluatePerformance)
+		op.PUT("/performance/:id/approve", platformHandler.ApprovePerformance)
+		op.GET("/performance/kpi", platformHandler.GetKPI)
+		op.PUT("/performance/kpi", platformHandler.UpdateKPI)
+		op.GET("/performance/stats", platformHandler.GetPerformanceStats)
+		// operation users nested
+		ou := op.Group("/users")
+		{
+			ou.GET("/me", platformHandler.GetCurrentUser)
+			ou.GET("/:id", platformHandler.GetUserDetail)
+		}
+	}
+	// Platform info/settings/etc
+	plat := router.Group("/api/admin/platform")
+	plat.Use(middleware.JWTAuth(jwtManager, repo))
+	plat.Use(middleware.RequireRoles("admin"))
+	{
+		plat.GET("/info", platformHandler.GetPlatformInfo)
+		plat.PUT("/info", platformHandler.UpdatePlatformInfo)
+		plat.POST("/logo/upload", platformHandler.UploadLogo)
+		plat.PUT("/status", platformHandler.UpdatePlatformStatus)
+		plat.GET("/announcements", platformHandler.GetAnnouncements)
+		plat.POST("/announcements", platformHandler.CreateAnnouncement)
+		plat.PUT("/announcements/:id", platformHandler.UpdateAnnouncement)
+		plat.DELETE("/announcements/:id", platformHandler.DeleteAnnouncement)
+		plat.PUT("/announcements/:id/pin", platformHandler.PinAnnouncement)
+		plat.PUT("/announcements/:id/publish", platformHandler.PublishAnnouncement)
+		plat.GET("/rules", platformHandler.GetRules)
+		plat.PUT("/rules/:type", platformHandler.UpdateRule)
+		plat.PUT("/rules/:type/publish", platformHandler.PublishRule)
+		plat.GET("/settings", platformHandler.GetSettings)
+		plat.GET("/settings/:id", platformHandler.GetSetting)
+		plat.POST("/settings", platformHandler.CreateSetting)
+		plat.PUT("/settings", platformHandler.UpdateSetting)
+		plat.DELETE("/settings/:id", platformHandler.DeleteSetting)
+		plat.GET("/pricing-rules", platformHandler.GetPricingRules)
+		plat.POST("/pricing-rules", platformHandler.CreatePricingRule)
+		plat.PUT("/pricing-rules/:id", platformHandler.UpdatePricingRule)
+		plat.DELETE("/pricing-rules/:id", platformHandler.DeletePricingRule)
+		plat.PUT("/pricing-rules/batch/status", platformHandler.BatchUpdatePricingRuleStatus)
+		plat.GET("/promotion-rules", platformHandler.GetPromotionRules)
+		plat.POST("/promotion-rules", platformHandler.CreatePromotionRule)
+		plat.PUT("/promotion-rules/:id", platformHandler.UpdatePromotionRule)
+		plat.DELETE("/promotion-rules/:id", platformHandler.DeletePromotionRule)
+		plat.GET("/appointment-rules", platformHandler.GetAppointmentRules)
+		plat.PUT("/appointment-rules", platformHandler.UpdateAppointmentRules)
+		plat.GET("/transaction-rules", platformHandler.GetTransactionRules)
+		plat.PUT("/transaction-rules", platformHandler.UpdateTransactionRules)
 	}
 
 	return router
