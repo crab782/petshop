@@ -26,6 +26,7 @@ func SetupRouter(
 	predictionHandler *handler.PredictionHandler,
 	categoryHandler *handler.CategoryHandler,
 	promotionHandler *handler.PromotionHandler,
+	workflowHandler *handler.WorkflowHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -697,6 +698,45 @@ func SetupRouter(
 		promo.POST("/promotion/full-reduction/:id/end", promotionHandler.EndFullReduction)
 		promo.POST("/promotion/full-reduction/check", promotionHandler.CheckFullReduction)
 		promo.POST("/promotion/full-reduction/calculate", promotionHandler.CalculateFullReduction)
+	}
+
+	// ---- Workflow module ----
+	wf := router.Group("/api")
+	wf.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		wf.POST("/workflow/definitions", workflowHandler.CreateDefinition)
+		wf.GET("/workflow/definitions/:id", workflowHandler.GetDefinition)
+		wf.GET("/workflow/definitions", workflowHandler.ListDefinitions)
+		wf.POST("/workflow/definitions/:id/suspend", workflowHandler.SuspendDefinition)
+		wf.POST("/workflow/definitions/:id/activate", workflowHandler.ActivateDefinition)
+		wf.DELETE("/workflow/definitions/:id", workflowHandler.DeleteDefinition)
+		wf.GET("/workflow/definitions/:id/export", workflowHandler.ExportDefinition)
+		wf.POST("/workflow/instances", workflowHandler.StartInstance)
+		wf.GET("/workflow/instances/:id", workflowHandler.GetInstance)
+		wf.GET("/workflow/instances", workflowHandler.ListInstances)
+		wf.POST("/workflow/instances/:id/suspend", workflowHandler.SuspendInstance)
+		wf.POST("/workflow/instances/:id/activate", workflowHandler.ActivateInstance)
+		wf.POST("/workflow/instances/:id/terminate", workflowHandler.TerminateInstance)
+		wf.GET("/workflow/instances/:id/diagram", workflowHandler.DiagramInstance)
+		wf.GET("/workflow/tasks/:id", workflowHandler.GetTask)
+		wf.GET("/workflow/tasks/my", workflowHandler.MyTasks)
+		wf.POST("/workflow/tasks/:id/complete", workflowHandler.CompleteTask)
+		wf.POST("/workflow/tasks/:id/claim", workflowHandler.ClaimTask)
+		wf.POST("/workflow/tasks/:id/transfer", workflowHandler.TransferTask)
+		wf.POST("/workflow/tasks/:id/delegate", workflowHandler.DelegateTask)
+		wf.GET("/workflow/tasks/:id/comments", workflowHandler.ListComments)
+		wf.POST("/workflow/tasks/:id/comments", workflowHandler.AddComment)
+		wf.GET("/workflow/monitor/:id", workflowHandler.Monitor)
+		// approvals
+		wf.POST("/v1/approvals", workflowHandler.CreateApproval)
+		wf.POST("/v1/approvals/:id/approve", workflowHandler.ApproveApproval)
+		wf.POST("/v1/approvals/:id/reject", workflowHandler.RejectApproval)
+		wf.GET("/v1/approvals/:id", workflowHandler.GetApproval)
+		wf.GET("/v1/approvals/pending/:id", workflowHandler.PendingApprovals)
+		wf.GET("/v1/approvals/:id/history", workflowHandler.ApprovalHistory)
+		wf.GET("/v1/approvals/my-applications/:id", workflowHandler.MyApplications)
+		wf.POST("/v1/approvals/:id/withdraw", workflowHandler.WithdrawApproval)
+		wf.GET("/v1/approvals/pending-count/:id", workflowHandler.PendingCount)
 	}
 
 	return router
