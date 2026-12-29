@@ -25,6 +25,7 @@ func SetupRouter(
 	orderHubHandler *handler.OrderHubHandler,
 	predictionHandler *handler.PredictionHandler,
 	categoryHandler *handler.CategoryHandler,
+	promotionHandler *handler.PromotionHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -651,6 +652,51 @@ func SetupRouter(
 		cat.GET("/merchant/category-access-rules/qualifications/:id", categoryHandler.MerchantQualificationsForbidden)
 		cat.POST("/merchant/category-access-rules/validate", categoryHandler.MerchantQualificationsForbidden)
 		cat.GET("/merchant/category-access-rules/requirements/:id", categoryHandler.MerchantRequirements)
+	}
+
+	// ---- Promotion module ----
+	promo := router.Group("/api")
+	promo.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		// flash sales
+		promo.GET("/admin/flash-sales", promotionHandler.ListFlashSales)
+		promo.GET("/admin/flash-sales/search", promotionHandler.SearchFlashSales)
+		promo.GET("/admin/flash-sales/active", promotionHandler.ActiveFlashSales)
+		promo.GET("/admin/flash-sales/:id", promotionHandler.GetFlashSale)
+		promo.POST("/admin/flash-sales", promotionHandler.CreateFlashSale)
+		promo.PUT("/admin/flash-sales/:id", promotionHandler.UpdateFlashSale)
+		promo.DELETE("/admin/flash-sales/:id", promotionHandler.DeleteFlashSale)
+		promo.DELETE("/admin/flash-sales/batch", promotionHandler.BatchDeleteFlashSales)
+		promo.PUT("/admin/flash-sales/:id/start", promotionHandler.StartFlashSale)
+		promo.PUT("/admin/flash-sales/:id/end", promotionHandler.EndFlashSale)
+		promo.POST("/admin/flash-sales/:id/order", promotionHandler.OrderFlashSale)
+		promo.GET("/admin/flash-sales/:id/orders", promotionHandler.FlashSaleOrders)
+		promo.GET("/admin/flash-sales/:id/stats", promotionHandler.FlashSaleStats)
+		promo.GET("/admin/flash-sales/user/:userId/history", promotionHandler.FlashSaleHistory)
+		// group buying
+		promo.GET("/admin/group-buying", promotionHandler.ListGroupBuying)
+		promo.GET("/admin/group-buying/search", promotionHandler.SearchGroupBuying)
+		promo.GET("/admin/group-buying/:id", promotionHandler.GetGroupBuying)
+		promo.POST("/admin/group-buying", promotionHandler.CreateGroupBuying)
+		promo.PUT("/admin/group-buying/:id", promotionHandler.UpdateGroupBuying)
+		promo.DELETE("/admin/group-buying/:id", promotionHandler.DeleteGroupBuying)
+		promo.DELETE("/admin/group-buying/batch", promotionHandler.BatchDeleteGroupBuying)
+		promo.PUT("/admin/group-buying/:id/start", promotionHandler.StartGroupBuying)
+		promo.PUT("/admin/group-buying/:id/end", promotionHandler.EndGroupBuying)
+		promo.POST("/admin/group-buying/:id/join", promotionHandler.JoinGroupBuying)
+		promo.GET("/admin/group-buying/:id/orders", promotionHandler.GroupBuyingOrders)
+		promo.GET("/admin/group-buying/:id/stats", promotionHandler.GroupBuyingStats)
+		promo.GET("/admin/group-buying/user/:userId/history", promotionHandler.GroupBuyingHistory)
+		// full reduction
+		promo.GET("/promotion/full-reduction", promotionHandler.ListFullReduction)
+		promo.GET("/promotion/full-reduction/:id", promotionHandler.GetFullReduction)
+		promo.POST("/promotion/full-reduction", promotionHandler.CreateFullReduction)
+		promo.PUT("/promotion/full-reduction/:id", promotionHandler.UpdateFullReduction)
+		promo.DELETE("/promotion/full-reduction/:id", promotionHandler.DeleteFullReduction)
+		promo.POST("/promotion/full-reduction/:id/start", promotionHandler.StartFullReduction)
+		promo.POST("/promotion/full-reduction/:id/end", promotionHandler.EndFullReduction)
+		promo.POST("/promotion/full-reduction/check", promotionHandler.CheckFullReduction)
+		promo.POST("/promotion/full-reduction/calculate", promotionHandler.CalculateFullReduction)
 	}
 
 	return router
