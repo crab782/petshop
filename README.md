@@ -5,7 +5,7 @@
 ### 环境要求
 
 - JDK 17
-- Node.js 20.19+ 或 22.12+
+- Node.js 26
 - Docker 与 Docker Compose
 - Python 3.11+（运行接口测试时需要）
 
@@ -111,6 +111,6 @@ npx playwright test
 ### 6. 运行 Java 单元测试
 
 ```bash
-mvn test                                    # 全部单元测试
-mvn -Dtest=AnalyticsControllersTest test    # 指定测试类
+./mvnw test                                    # 全部单元测试
+./mvnw -Dtest=AnalyticsControllersTest test    # 指定测试类
 ```
