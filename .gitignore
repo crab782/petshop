@@ -66,3 +66,4 @@ tests/integration/__pycache__/
 tests/testdata/__pycache__/
 tests/tests/
 tests/test-reports/
+cloc-2.12.exe
