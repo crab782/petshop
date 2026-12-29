@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { DollarSign, Search, RefreshCw, Edit } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
@@ -39,13 +39,15 @@ const ProductPrice = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { fetchData() }
+  const handleSearch = () => { fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ productName: '', merchantName: '' }); handleSearch() }
   const handleEditPrice = (row: ProductPrice) => { setCurrentProduct(row); setNewPrice(row.currentPrice); setDialogVisible(true) }
-  const handleSavePrice = () => { toast.success('价格更新成功'); setDialogVisible(false); fetchData() }
+  const handleSavePrice = () => { toast.success('价格更新成功'); setDialogVisible(false); fetchDataRef.current() }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="p-5">

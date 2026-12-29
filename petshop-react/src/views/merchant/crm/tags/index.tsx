@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -40,6 +40,8 @@ const TagList = () => {
       setLoading(false)
     }
   }
+  const fetchTagsRef = useRef(fetchTags)
+  fetchTagsRef.current = fetchTags
 
   const handleAdd = () => {
     setEditingTag(null)
@@ -65,7 +67,7 @@ const TagList = () => {
     try {
       await deleteCustomerTag(tag.id)
       toast.success('删除成功')
-      fetchTags()
+      fetchTagsRef.current()
     } catch (error) {
       toast.error('删除失败')
     }
@@ -86,14 +88,14 @@ const TagList = () => {
         toast.success('添加成功')
       }
       setDialogOpen(false)
-      fetchTags()
+      fetchTagsRef.current()
     } catch (error) {
       toast.error(editingTag ? '更新失败' : '添加失败')
     }
   }
 
   useEffect(() => {
-    fetchTags()
+    fetchTagsRef.current()
   }, [])
 
   return (

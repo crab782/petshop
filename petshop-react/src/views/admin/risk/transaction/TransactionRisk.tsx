@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Eye, DollarSign, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
@@ -50,10 +51,12 @@ const TransactionRisk: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadTransactionsRef = useRef(loadTransactions)
+  loadTransactionsRef.current = loadTransactions
 
   const handleViewDetail = (transaction: TransactionRisk) => { setCurrentTransaction(transaction); setDialogVisible(true); };
 
-  useEffect(() => { loadTransactions(); }, []);
+  useEffect(() => { loadTransactionsRef.current(); }, []);
 
   return (
     <div className="transaction-risk p-5">
@@ -102,7 +105,7 @@ const TransactionRisk: React.FC = () => {
             </div>
             <div className="flex gap-2">
               <Button onClick={loadTransactions}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadTransactions(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadTransactionsRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
           </div>
         </CardContent>

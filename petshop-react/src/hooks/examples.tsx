@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 /**
  * Hooks 使用示例
  * 
@@ -126,10 +127,12 @@ function ProductListExample() {
     setProducts(data.items)
     pagination.setTotal(data.total)
   }
+  const loadProductsRef = useRef(loadProducts)
+  loadProductsRef.current = loadProducts
 
   React.useEffect(() => {
-    loadProducts()
-  }, [pagination.page, pagination.pageSize])
+    loadProductsRef.current()
+  }, [pagination.page, pagination.pageSize, loadProductsRef])
 
   return (
     <div>
@@ -178,10 +181,12 @@ function SearchExample() {
     const data = await response.json()
     // Handle results
   }
+  const loadResultsRef = useRef(loadResults)
+  loadResultsRef.current = loadResults
 
   React.useEffect(() => {
-    loadResults()
-  }, [search.debouncedKeyword, search.filters])
+    loadResultsRef.current()
+  }, [search.debouncedKeyword, search.filters, loadResultsRef])
 
   return (
     <div>
@@ -323,7 +328,7 @@ function UserManagementPage() {
       .catch(() => {
         showError('Failed to load users')
       })
-  }, [pagination.page, pagination.pageSize, search.debouncedKeyword])
+  }, [pagination.page, pagination.pageSize, search.debouncedKeyword, search.filters, execute, showError])
 
   const handleDelete = async (userId: number) => {
     if (!hasPermission('user:delete')) {

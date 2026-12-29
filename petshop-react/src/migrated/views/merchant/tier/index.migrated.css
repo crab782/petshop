@@ -1,0 +1,53 @@
+
+.vs-qyjcyk .merchant-tier-container {
+  padding: 20px;
+}
+
+.vs-qyjcyk .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-qyjcyk .benefits-section {
+  margin-top: 20px;
+}
+
+.vs-qyjcyk .benefit-card {
+  margin-top: 16px;
+}
+
+.vs-qyjcyk .benefit-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-qyjcyk .benefit-value {
+  color: #409eff;
+  font-weight: bold;
+}
+
+.vs-qyjcyk .tier-progress {
+  margin-top: 20px;
+}
+
+.vs-qyjcyk .tier-levels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  gap: 8px;
+}
+
+.vs-qyjcyk .tier-item {
+  flex: 1;
+  text-align: center;
+  padding: 8px;
+  border-radius: 4px;
+  color: #333;
+  font-weight: bold;
+}
+
+.vs-qyjcyk .tier-item.active {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}

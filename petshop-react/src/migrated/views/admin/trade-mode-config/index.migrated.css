@@ -1,0 +1,48 @@
+
+.vs-l4q046 .trade-mode-config-management {
+  padding: 0;
+}
+
+.vs-l4q046 .search-card {
+  margin-top: 20px;
+}
+
+.vs-l4q046 .search-form {
+  margin-bottom: 0;
+}
+
+.vs-l4q046 .table-card {
+  margin-top: 20px;
+}
+
+.vs-l4q046 .batch-actions {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-l4q046 .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vs-l4q046 .workflow-editor {
+  margin-top: 20px;
+}
+
+.vs-l4q046 .workflow-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.vs-l4q046 .workflow-header h4 {
+  margin: 0;
+  font-size: 16px;
+  color: #303133;
+}

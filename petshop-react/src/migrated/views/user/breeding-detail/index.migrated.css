@@ -1,0 +1,198 @@
+
+.vs-mzm8fj .breeding-detail-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.vs-mzm8fj .pet-card {
+  margin-top: 20px;
+}
+
+.vs-mzm8fj .pet-content {
+  padding: 20px;
+}
+
+.vs-mzm8fj .pet-image {
+  width: 100%;
+  height: 400px;
+  border-radius: 8px;
+}
+
+.vs-mzm8fj .pet-info {
+  padding: 10px 0;
+}
+
+.vs-mzm8fj .pet-name {
+  margin: 0 0 20px 0;
+  font-size: 28px;
+  font-weight: bold;
+  color: #303133;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.vs-mzm8fj .basic-info {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 20px;
+  background: #f5f7fa;
+  border-radius: 8px;
+}
+
+.vs-mzm8fj .info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vs-mzm8fj .info-label {
+  font-size: 13px;
+  color: #909399;
+}
+
+.vs-mzm8fj .info-value {
+  font-size: 16px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.vs-mzm8fj .bloodline-info {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: #fdf6ec;
+  border-radius: 8px;
+  border-left: 4px solid #e6a23c;
+}
+
+.vs-mzm8fj .bloodline-info h3 {
+  margin: 0 0 12px 0;
+  color: #303133;
+}
+
+.vs-mzm8fj .bloodline-info p {
+  color: #606266;
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+
+.vs-mzm8fj .service-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.vs-mzm8fj .service-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: #f5f7fa;
+  border-radius: 8px;
+}
+
+.vs-mzm8fj .service-label {
+  font-size: 13px;
+  color: #909399;
+}
+
+.vs-mzm8fj .service-price {
+  font-size: 24px;
+  font-weight: bold;
+  color: #f56c6c;
+}
+
+.vs-mzm8fj .service-value {
+  font-size: 18px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.vs-mzm8fj .action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.vs-mzm8fj .action-buttons .el-button {
+  flex: 1;
+}
+
+.vs-mzm8fj .detail-tabs {
+  margin-top: 20px;
+}
+
+.vs-mzm8fj .detail-section {
+  padding: 20px;
+}
+
+.vs-mzm8fj .detail-section h3 {
+  margin: 0 0 16px 0;
+  color: #303133;
+  font-size: 18px;
+}
+
+.vs-mzm8fj .detail-section h4 {
+  margin: 16px 0 12px 0;
+  color: #303133;
+  font-size: 16px;
+}
+
+.vs-mzm8fj .detail-section p {
+  color: #606266;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.vs-mzm8fj .health-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.vs-mzm8fj .service-description-section {
+  padding: 20px;
+}
+
+.vs-mzm8fj .service-description-section h3 {
+  margin: 0 0 16px 0;
+  color: #303133;
+}
+
+.vs-mzm8fj .service-description-section p {
+  color: #606266;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.vs-mzm8fj .notice-list {
+  margin: 12px 0;
+  padding-left: 20px;
+  color: #606266;
+}
+
+.vs-mzm8fj .notice-list li {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.vs-mzm8fj .appointment-status {
+  padding: 20px;
+}
+
+@media (max-width: 768px) {
+  .vs-mzm8fj .basic-info {
+    grid-template-columns: 1fr;
+  }
+  
+  .vs-mzm8fj .service-info {
+    grid-template-columns: 1fr;
+  }
+  
+  .vs-mzm8fj .action-buttons {
+    flex-direction: column;
+  }
+}

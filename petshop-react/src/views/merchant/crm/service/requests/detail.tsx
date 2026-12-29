@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -42,12 +42,14 @@ const ServiceRequestDetail = () => {
       setLoading(false)
     }
   }
+  const fetchRequestDetailRef = useRef(fetchRequestDetail)
+  fetchRequestDetailRef.current = fetchRequestDetail
 
   useEffect(() => {
     if (requestId) {
-      fetchRequestDetail()
+      fetchRequestDetailRef.current()
     }
-  }, [requestId])
+  }, [requestId, fetchRequestDetailRef])
 
   return (
     <div className="p-6">

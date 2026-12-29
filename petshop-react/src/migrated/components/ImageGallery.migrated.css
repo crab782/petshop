@@ -1,0 +1,83 @@
+
+.vs-5zkycf .image-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.vs-5zkycf .gallery-item {
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vs-5zkycf .gallery-image {
+  width: 100%;
+  height: 200px;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.vs-5zkycf .gallery-item:hover .gallery-image {
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.vs-5zkycf .empty-gallery {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+}
+
+.vs-5zkycf .empty-text {
+  margin-top: 12px;
+  color: #909399;
+  font-size: 14px;
+}
+
+.vs-5zkycf .image-placeholder,
+.vs-5zkycf .image-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: #f5f7fa;
+}
+
+.vs-5zkycf .error-text {
+  margin-top: 8px;
+  color: #c0c4cc;
+  font-size: 12px;
+}
+
+/* 响应式布局 */
+@media (max-width: 768px) {
+  .vs-5zkycf .image-gallery {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+
+  .vs-5zkycf .gallery-image {
+    height: 150px;
+  }
+}
+
+@media (max-width: 480px) {
+  .vs-5zkycf .image-gallery {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .vs-5zkycf .gallery-image {
+    height: 120px;
+  }
+}

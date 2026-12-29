@@ -1,0 +1,131 @@
+
+.vs-swy04o .document-detail {
+  padding: 0;
+}
+
+.vs-swy04o .detail-card {
+  margin-top: 20px;
+}
+
+.vs-swy04o .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-swy04o .header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.vs-swy04o .document-content {
+  padding: 20px;
+}
+
+.vs-swy04o .document-header {
+  margin-bottom: 24px;
+}
+
+.vs-swy04o .document-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  margin: 0 0 20px 0;
+  text-align: center;
+}
+
+.vs-swy04o .document-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.vs-swy04o .meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #666;
+  font-size: 14px;
+}
+
+.vs-swy04o .meta-item .el-icon {
+  color: #409eff;
+}
+
+.vs-swy04o .document-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.vs-swy04o .document-body {
+  margin: 24px 0;
+}
+
+.vs-swy04o .content-text {
+  line-height: 2;
+  color: #333;
+  font-size: 15px;
+  min-height: 200px;
+}
+
+.vs-swy04o .attachments-section {
+  margin-top: 24px;
+}
+
+.vs-swy04o .section-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  margin: 0 0 16px 0;
+}
+
+.vs-swy04o .document-footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid #ebeef5;
+}
+
+.vs-swy04o .footer-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.vs-swy04o .footer-item .label {
+  color: #909399;
+}
+
+.vs-swy04o .footer-item .value {
+  color: #606266;
+}
+
+.vs-swy04o .read-records-section {
+  padding: 20px;
+}
+
+.vs-swy04o .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media print {
+  .vs-swy04o .card-header,
+  .vs-swy04o .el-tabs__header,
+  .vs-swy04o .pagination-wrapper,
+  .vs-swy04o .el-button {
+    display: none !important;
+  }
+
+  .vs-swy04o .document-content {
+    padding: 0;
+  }
+
+  .vs-swy04o .document-title {
+    font-size: 20px;
+  }
+}

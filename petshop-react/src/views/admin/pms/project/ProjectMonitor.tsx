@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Search,
@@ -103,7 +104,7 @@ const ProjectMonitorPage: React.FC = () => {
     setSearchQuery('');
     setStatusFilter('');
     setHealthFilter('');
-    loadMonitors();
+    loadMonitorsRef.current();
   };
 
   const handleViewDetail = (monitor: ProjectMonitor) => {
@@ -173,6 +174,8 @@ const ProjectMonitorPage: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadMonitorsRef = useRef(loadMonitors)
+  loadMonitorsRef.current = loadMonitors
 
   const loadSummary = async () => {
     try {
@@ -231,7 +234,7 @@ const ProjectMonitorPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadMonitors();
+    loadMonitorsRef.current();
   }, []);
 
   return (

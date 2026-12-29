@@ -1,0 +1,127 @@
+
+.vs-uxlrug .average-order-analysis {
+  padding: 20px;
+}
+
+.vs-uxlrug .mb-4 {
+  margin-bottom: 20px;
+}
+
+.vs-uxlrug .stat-card {
+  border-radius: 8px;
+  transition: transform 0.2s;
+}
+
+.vs-uxlrug .stat-card:hover {
+  transform: translateY(-2px);
+}
+
+.vs-uxlrug .stat-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vs-uxlrug .stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: white;
+}
+
+.vs-uxlrug .stat-icon.avg {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.vs-uxlrug .stat-icon.max {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.vs-uxlrug .stat-icon.min {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.vs-uxlrug .stat-icon.median {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.vs-uxlrug .stat-info {
+  flex: 1;
+}
+
+.vs-uxlrug .stat-label {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.vs-uxlrug .stat-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.vs-uxlrug .stat-date {
+  font-size: 12px;
+  color: #999;
+}
+
+.vs-uxlrug .stat-trend {
+  font-size: 12px;
+  color: #666;
+}
+
+.vs-uxlrug .up {
+  color: #f56c6c;
+  font-weight: 500;
+}
+
+.vs-uxlrug .down {
+  color: #67c23a;
+  font-weight: 500;
+}
+
+.vs-uxlrug .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-uxlrug .chart-container {
+  height: 350px;
+  width: 100%;
+}
+
+.vs-uxlrug .chart-container-small {
+  height: 300px;
+  width: 100%;
+}
+
+.vs-uxlrug .el-timeline {
+  margin-top: 20px;
+}
+
+.vs-uxlrug .el-timeline-item {
+  margin-bottom: 16px;
+}
+
+.vs-uxlrug .el-timeline-item .el-card {
+  background: #f5f7fa;
+}
+
+.vs-uxlrug .el-timeline-item h4 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.vs-uxlrug .el-timeline-item p {
+  margin: 0 0 12px 0;
+  color: #666;
+  line-height: 1.6;
+}

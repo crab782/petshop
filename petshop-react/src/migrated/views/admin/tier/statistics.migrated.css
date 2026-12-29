@@ -1,0 +1,82 @@
+
+.vs-2v3uv4 .tier-statistics-container {
+  padding: 20px;
+}
+
+.vs-2v3uv4 .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-2v3uv4 .stat-value {
+  font-size: 32px;
+  font-weight: bold;
+  text-align: center;
+  margin: 10px 0;
+}
+
+.vs-2v3uv4 .stat-value.success {
+  color: #67C23A;
+}
+
+.vs-2v3uv4 .stat-value.danger {
+  color: #F56C6C;
+}
+
+.vs-2v3uv4 .tier-distribution {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.vs-2v3uv4 .tier-item {
+  text-align: center;
+  flex: 1;
+  min-width: 120px;
+}
+
+.vs-2v3uv4 .tier-name {
+  padding: 8px;
+  border-radius: 4px;
+  color: #333;
+  font-weight: bold;
+}
+
+.vs-2v3uv4 .tier-count {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+.vs-2v3uv4 .tier-percent {
+  color: #909399;
+}
+
+.vs-2v3uv4 .gmv-distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vs-2v3uv4 .gmv-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-2v3uv4 .gmv-item .tier-name {
+  min-width: 60px;
+}
+
+.vs-2v3uv4 .gmv-item .gmv-value {
+  min-width: 100px;
+  text-align: right;
+  font-weight: bold;
+}
+
+.vs-2v3uv4 .commission-rate {
+  font-size: 20px;
+  font-weight: bold;
+  color: #409eff;
+}

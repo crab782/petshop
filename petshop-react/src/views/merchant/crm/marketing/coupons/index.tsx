@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -73,6 +73,8 @@ const CouponList = () => {
       setLoading(false)
     }
   }
+  const fetchCouponsRef = useRef(fetchCoupons)
+  fetchCouponsRef.current = fetchCoupons
 
   const handleSearch = () => {
     setPage(1)
@@ -153,8 +155,8 @@ const CouponList = () => {
   }
 
   useEffect(() => {
-    fetchCoupons()
-  }, [page, pageSize])
+    fetchCouponsRef.current()
+  }, [page, pageSize, fetchCouponsRef])
 
   return (
     <div className="p-6">

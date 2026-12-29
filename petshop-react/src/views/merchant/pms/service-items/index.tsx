@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -64,9 +65,11 @@ const ServiceItemsPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchServiceItemsRef = useRef(fetchServiceItems)
+  fetchServiceItemsRef.current = fetchServiceItems
 
   useEffect(() => {
-    fetchServiceItems()
+    fetchServiceItemsRef.current()
   }, [])
 
   const filteredServiceItems = useMemo(() => {
@@ -126,7 +129,7 @@ const ServiceItemsPage: React.FC = () => {
     try {
       await deleteServiceItem(row.id)
       toast.success('删除成功')
-      fetchServiceItems()
+      fetchServiceItemsRef.current()
     } catch (error: any) {
       toast.error('删除失败')
       console.error('删除失败:', error)
@@ -179,7 +182,7 @@ const ServiceItemsPage: React.FC = () => {
       const ids = selectedRows.map(row => row.id)
       await batchUpdateServiceItemsStatus(ids, 1)
       toast.success('批量启用成功')
-      fetchServiceItems()
+      fetchServiceItemsRef.current()
       setSelectedRows([])
     } catch (error) {
       toast.error('批量启用失败')
@@ -196,7 +199,7 @@ const ServiceItemsPage: React.FC = () => {
       const ids = selectedRows.map(row => row.id)
       await batchUpdateServiceItemsStatus(ids, 0)
       toast.success('批量禁用成功')
-      fetchServiceItems()
+      fetchServiceItemsRef.current()
       setSelectedRows([])
     } catch (error) {
       toast.error('批量禁用失败')
@@ -215,7 +218,7 @@ const ServiceItemsPage: React.FC = () => {
       await batchDeleteServiceItems(selectedRows.map(row => row.id))
       toast.success('批量删除成功')
       setSelectedRows([])
-      fetchServiceItems()
+      fetchServiceItemsRef.current()
     } catch (error: any) {
       toast.error('批量删除失败')
       console.error('批量删除失败:', error)

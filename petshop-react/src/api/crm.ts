@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 export interface Customer {
   id: number
@@ -632,3 +633,12 @@ export const getFollowups = (params?: FollowupListParams) => {
 export const createFollowup = (data: Partial<Followup>) => {
   return api.post<Followup>('/api/crm/followups', data)
 }
+
+
+/* Vue API 兼容补齐 */
+export function deleteMemberLevel(id: number) {
+  return request({ url: `/api/crm/member-levels/${id}`, method: 'delete' })
+}
+
+/* ===== 补齐迁移页面引用的类型定义 ===== */
+export type Campaign = any

@@ -1,0 +1,7 @@
+
+.vs-dqt7da .bpmn-node {
+  cursor: move;
+}
+.vs-dqt7da .bpmn-node:hover {
+  opacity: 0.8;
+}

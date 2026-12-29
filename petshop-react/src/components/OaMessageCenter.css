@@ -1,0 +1,30 @@
+.oa-message-center-enter,
+.oa-message-center-leave-active {
+  transition: all 0.3s ease;
+}
+
+.oa-message-center-enter .oa-drawer-panel,
+.oa-message-center-leave-active .oa-drawer-panel {
+  transition: transform 0.3s ease;
+}
+
+.oa-message-center-enter-from,
+.oa-message-center-leave-to {
+  opacity: 0;
+}
+
+.oa-message-center-enter-from .oa-drawer-panel,
+.oa-message-center-leave-to .oa-drawer-panel {
+  transform: translateX(100%);
+}
+
+.oa-toast-enter-active,
+.oa-toast-leave-active {
+  transition: all 0.3s ease;
+}
+
+.oa-toast-enter-from,
+.oa-toast-leave-to {
+  opacity: 0;
+  transform: translateX(100%);
+}

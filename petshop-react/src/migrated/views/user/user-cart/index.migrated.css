@@ -1,0 +1,10 @@
+
+@media (max-width: 768px) {
+  .vs-4mhdof .flex.gap-5 {
+    flex-direction: column;
+  }
+  
+  .vs-4mhdof .w-\[280px\] {
+    width: 100%;
+  }
+}

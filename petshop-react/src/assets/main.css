@@ -1,0 +1,180 @@
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+@import 'tailwindcss';
+@import './base.css';
+@import './merchant-styles.css';
+@config '../../tailwind.config.js';
+@source '../**/*.{js,ts,jsx,tsx}';
+
+@layer base {
+  :root {
+    /* shadcn/ui Design Tokens */
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 122 39% 49%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 122 39% 49%;
+    --radius: 0.5rem;
+
+    /* Legacy Color Variables */
+    --primary-color: #4CAF50;
+    --secondary-color: #FF9800;
+    --dark-color: #333333;
+    --light-color: #F5F5F5;
+
+    --success: 142 76% 36%;
+    --success-foreground: 210 40% 98%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 222.2 84% 4.9%;
+    --error: 0 84% 60%;
+    --error-foreground: 210 40% 98%;
+
+    /* Color scales referenced by tailwind.config.js */
+    --primary-50: 122 39% 96%;
+    --primary-100: 122 39% 90%;
+    --primary-200: 122 39% 80%;
+    --primary-300: 122 39% 68%;
+    --primary-400: 122 39% 58%;
+    --primary-500: 122 39% 49%;
+    --primary-600: 122 39% 41%;
+    --primary-700: 122 39% 33%;
+    --primary-800: 122 39% 26%;
+    --primary-900: 122 39% 18%;
+
+    --secondary-50: 210 40% 98%;
+    --secondary-100: 210 40% 96.1%;
+    --secondary-200: 210 40% 91%;
+    --secondary-300: 210 40% 84%;
+    --secondary-400: 210 40% 74%;
+    --secondary-500: 210 40% 62%;
+    --secondary-600: 210 40% 50%;
+    --secondary-700: 210 40% 40%;
+    --secondary-800: 210 40% 30%;
+    --secondary-900: 210 40% 20%;
+
+    --success-50: 142 76% 95%;
+    --success-100: 142 76% 88%;
+    --success-200: 142 76% 76%;
+    --success-300: 142 76% 62%;
+    --success-400: 142 76% 48%;
+    --success-500: 142 76% 36%;
+    --success-600: 142 76% 30%;
+    --success-700: 142 76% 24%;
+    --success-800: 142 76% 18%;
+    --success-900: 142 76% 12%;
+
+    --warning-50: 38 92% 95%;
+    --warning-100: 38 92% 88%;
+    --warning-200: 38 92% 76%;
+    --warning-300: 38 92% 64%;
+    --warning-400: 38 92% 56%;
+    --warning-500: 38 92% 50%;
+    --warning-600: 38 92% 44%;
+    --warning-700: 38 92% 36%;
+    --warning-800: 38 92% 28%;
+    --warning-900: 38 92% 20%;
+
+    --error-50: 0 84% 96%;
+    --error-100: 0 84% 90%;
+    --error-200: 0 84% 80%;
+    --error-300: 0 84% 70%;
+    --error-400: 0 84% 64%;
+    --error-500: 0 84% 60%;
+    --error-600: 0 84% 52%;
+    --error-700: 0 84% 44%;
+    --error-800: 0 84% 34%;
+    --error-900: 0 84% 24%;
+
+    --radix-accordion-content-height: 0px;
+
+    /* Font Stack */
+    --font-family-base: -apple-system, BlinkMacSystemFont,
+                        'Segoe UI',
+                        Roboto, 'Helvetica Neue', Arial,
+                        'Microsoft YaHei', '微软雅黑',
+                        sans-serif;
+    --font-family-mono: 'SF Mono', Monaco, 'Andale Mono', 'Courier New', monospace;
+    --font-display: swap;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 122 39% 49%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 122 39% 49%;
+
+    --success: 142 76% 36%;
+    --success-foreground: 210 40% 98%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 222.2 84% 4.9%;
+    --error: 0 84% 60%;
+    --error-foreground: 210 40% 98%;
+  }
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  font-weight: normal;
+  font-family: var(--font-family-base);
+}
+
+/* Custom Utility Classes */
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.text-shadow {
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Responsive Layout */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+}

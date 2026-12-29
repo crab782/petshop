@@ -1,0 +1,38 @@
+
+.vs-r98lsg .drawer-enter-active,
+.vs-r98lsg .drawer-leave-active {
+  transition: all 0.3s ease;
+}
+
+.vs-r98lsg .drawer-enter-active .fixed.right-0,
+.vs-r98lsg .drawer-leave-active .fixed.right-0 {
+  transition: transform 0.3s ease;
+}
+
+.vs-r98lsg .drawer-enter-from,
+.vs-r98lsg .drawer-leave-to {
+  opacity: 0;
+}
+
+.vs-r98lsg .drawer-enter-from .fixed.right-0,
+.vs-r98lsg .drawer-leave-to .fixed.right-0 {
+  transform: translateX(100%);
+}
+
+.vs-r98lsg .toast-enter-active,
+.vs-r98lsg .toast-leave-active {
+  transition: all 0.3s ease;
+}
+
+.vs-r98lsg .toast-enter-from,
+.vs-r98lsg .toast-leave-to {
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+.vs-r98lsg .line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

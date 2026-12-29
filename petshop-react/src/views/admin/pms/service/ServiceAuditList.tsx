@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import {
   Search,
@@ -93,14 +94,14 @@ const ServiceAuditList: React.FC = () => {
   const handleApprove = (audit: ServiceAudit) => {
     if (!confirm(`Approve service "${audit.serviceName}"?`)) return;
     console.log('Approving:', audit.id);
-    loadAuditList();
+    loadAuditListRef.current();
   };
 
   const handleReject = (audit: ServiceAudit) => {
     const reason = prompt('Enter rejection reason:');
     if (!reason) return;
     console.log('Rejecting:', audit.id, reason);
-    loadAuditList();
+    loadAuditListRef.current();
   };
 
   const loadAuditList = async () => {
@@ -149,9 +150,11 @@ const ServiceAuditList: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadAuditListRef = useRef(loadAuditList)
+  loadAuditListRef.current = loadAuditList
 
   useEffect(() => {
-    loadAuditList();
+    loadAuditListRef.current();
   }, []);
 
   return (
@@ -239,7 +242,7 @@ const ServiceAuditList: React.FC = () => {
                 <Search className="h-4 w-4 mr-2" />
                 Search
               </Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadAuditList(); }}>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setStatusFilter(''); loadAuditListRef.current(); }}>
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Reset
               </Button>

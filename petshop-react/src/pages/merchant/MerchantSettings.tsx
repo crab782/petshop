@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import {
   Card,
@@ -53,7 +54,7 @@ const MerchantSettings: React.FC = () => {
   const [emailCountdown, setEmailCountdown] = useState(0)
 
   useEffect(() => {
-    loadSettings()
+    loadSettingsRef.current()
   }, [])
 
   useEffect(() => {
@@ -84,6 +85,8 @@ const MerchantSettings: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadSettingsRef = useRef(loadSettings)
+  loadSettingsRef.current = loadSettings
 
   const handleSaveSettings = async (values: any) => {
     try {

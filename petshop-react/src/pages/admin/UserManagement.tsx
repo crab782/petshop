@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useEffect, useState } from 'react'
 import {
   Table,
@@ -49,8 +50,8 @@ const UserManagement: React.FC = () => {
   const pagination = usePagination(1, 10)
 
   useEffect(() => {
-    fetchUsers()
-  }, [statusFilter])
+    fetchUsersRef.current()
+  }, [statusFilter, fetchUsersRef])
 
   const fetchUsers = async () => {
     try {
@@ -64,6 +65,8 @@ const UserManagement: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchUsersRef = useRef(fetchUsers)
+  fetchUsersRef.current = fetchUsers
 
   const handleSearch = () => {
     fetchUsers()

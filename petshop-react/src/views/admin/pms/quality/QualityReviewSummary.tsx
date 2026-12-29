@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import {
   Search,
@@ -110,9 +111,11 @@ const QualityReviewSummary: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadSummariesRef = useRef(loadSummaries)
+  loadSummariesRef.current = loadSummaries
 
   useEffect(() => {
-    loadSummaries();
+    loadSummariesRef.current();
   }, []);
 
   return (
@@ -203,7 +206,7 @@ const QualityReviewSummary: React.FC = () => {
                 <Search className="h-4 w-4 mr-2" />
                 Search
               </Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setPeriodFilter(''); loadSummaries(); }}>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setPeriodFilter(''); loadSummariesRef.current(); }}>
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Reset
               </Button>

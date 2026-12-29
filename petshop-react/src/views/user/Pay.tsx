@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { message, Card, Button, Radio, Row, Col, Divider, Skeleton, Empty, Statistic, QRCode } from 'antd'
-import { ArrowLeft, CreditCard, Wallet, Clock, Shield, CheckCircle, Loader2 } from 'lucide-react'
+import { message, Card, Button, Radio, Row, Col, Divider, Skeleton, Empty, QRCode } from 'antd'
+import { ArrowLeft, CreditCard, Wallet, Clock, Shield } from 'lucide-react'
 import { getOrderDetail, getPaymentStatus } from '../../api/user'
 import { payOrder, type OrderDetail } from '../../api/order'
 
@@ -32,9 +32,9 @@ const Pay: React.FC = () => {
 
   useEffect(() => {
     if (orderId) {
-      loadOrder()
+      void loadOrder()
     }
-  }, [orderId])
+  }, [orderId, loadOrder])
 
   useEffect(() => {
     let timer: ReturnType<typeof setInterval>
@@ -54,9 +54,9 @@ const Pay: React.FC = () => {
     return () => {
       if (timer) clearInterval(timer)
     }
-  }, [showQRCode, order])
+  }, [showQRCode, order, navigate])
 
-  const loadOrder = async () => {
+  const loadOrder = useCallback(async () => {
     setLoading(true)
     try {
       const res = await getOrderDetail(parseInt(orderId!))
@@ -66,7 +66,7 @@ const Pay: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [orderId])
 
   const handlePay = async () => {
     if (!order) return

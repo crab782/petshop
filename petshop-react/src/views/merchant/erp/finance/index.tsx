@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -69,13 +69,15 @@ const FinanceIndex = () => {
       setLoading(false)
     }
   }
+  const fetchOverviewDataRef = useRef(fetchOverviewData)
+  fetchOverviewDataRef.current = fetchOverviewData
 
   const formatMoney = (value: number) => {
     return value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   }
 
   useEffect(() => {
-    fetchOverviewData()
+    fetchOverviewDataRef.current()
   }, [])
 
   return (

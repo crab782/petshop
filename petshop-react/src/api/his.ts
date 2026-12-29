@@ -1,7 +1,7 @@
 /**
  * HIS 系统 API 调用模块
  */
-import { api } from './index'
+import { api } from './axios'
 
 /**
  * HIS 仪表盘数据类型

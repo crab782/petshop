@@ -1,0 +1,24 @@
+
+.vs-jjlr4a .approval-todo-container {
+  padding: 20px;
+}
+
+.vs-jjlr4a .search-card {
+  margin-bottom: 20px;
+}
+
+.vs-jjlr4a .table-card {
+  margin-bottom: 20px;
+}
+
+.vs-jjlr4a .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-jjlr4a .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}

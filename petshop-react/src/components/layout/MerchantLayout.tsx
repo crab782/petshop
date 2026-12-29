@@ -1,120 +1,115 @@
-import React, { useState, useEffect } from 'react'
-import { Layout, ConfigProvider, theme } from 'antd'
+import React, { useEffect, useState } from 'react'
+import { Outlet } from 'react-router-dom'
+import { toast } from 'sonner'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { BreadcrumbNav } from './BreadcrumbNav'
 import { Footer } from './Footer'
 import { merchantMenuConfig } from './menuConfig/merchantMenuConfig'
-import { useMerchantStore } from '../../stores/useMerchantStore'
-import { useNavigate } from 'react-router-dom'
-import type { CSSProperties } from 'react'
+import { OaMessageCenter } from '@/components/OaMessageCenter'
+import { useMerchantStore } from '@/stores/merchant'
+import { useAsync } from '@/hooks/useAsync'
+import { getMerchantInfo } from '@/api/merchant'
+import { getUnreadCount } from '@/api/merchant/oa/reminder'
+import './layout.css'
 
-const { Content } = Layout
-
-interface MerchantLayoutProps {
+export interface MerchantLayoutProps {
   children?: React.ReactNode
   showBreadcrumb?: boolean
   showFooter?: boolean
   sidebarTheme?: 'light' | 'dark'
-  style?: CSSProperties
+  style?: React.CSSProperties
 }
 
+function extractUnreadCount(result: unknown): number {
+  if (!result || typeof result !== 'object') return 0
+  const data = result as Record<string, any>
+  const candidate = data.total ?? data.count ?? data.data?.count ?? data.data?.total
+  return typeof candidate === 'number' ? candidate : 0
+}
+
+/** 对应 Vue views/merchant/MerchantLayout.vue：顶部绿色栏 + 64px/200px 侧栏 + OA 消息中心 */
 export const MerchantLayout: React.FC<MerchantLayoutProps> = ({
   children,
-  showBreadcrumb = true,
-  showFooter = true,
-  sidebarTheme = 'dark',
-  style,
+  showBreadcrumb = false,
+  showFooter = false,
 }) => {
-  const [collapsed, setCollapsed] = useState(false)
-  const [mobileMenuVisible, setMobileMenuVisible] = useState(false)
-  const [isMobile, setIsMobile] = useState(false)
-  const { merchantInfo } = useMerchantStore()
-  const navigate = useNavigate()
+  const [isCollapse, setIsCollapse] = useState(false)
+  const [messageCenterVisible, setMessageCenterVisible] = useState(false)
+  const [oaUnreadCount, setOaUnreadCount] = useState(0)
+  const [merchantInfo, setMerchantInfo] = useState<{ name: string; logo?: string } | null>(null)
+  const { merchantInfo: storeMerchantInfo } = useMerchantStore()
+  const { error, execute: fetchMerchantInfo } = useAsync(getMerchantInfo)
 
   useEffect(() => {
-    const checkMobile = () => {
-      const mobile = window.innerWidth < 768
-      setIsMobile(mobile)
-      if (mobile) {
-        setCollapsed(true)
+    let active = true
+    fetchMerchantInfo().then((result) => {
+      if (active && result) setMerchantInfo(result)
+    })
+    return () => {
+      active = false
+    }
+  }, [fetchMerchantInfo])
+
+  useEffect(() => {
+    if (error) toast.error(error.message || '获取商家信息失败')
+  }, [error])
+
+  useEffect(() => {
+    let active = true
+    const loadOaUnreadCount = async () => {
+      try {
+        const result = await getUnreadCount()
+        if (active) setOaUnreadCount(extractUnreadCount(result))
+      } catch (err) {
+        console.error('获取 OA 未读消息失败:', err)
       }
     }
 
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
+    loadOaUnreadCount()
+    const timer = window.setInterval(loadOaUnreadCount, 30000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
   }, [])
 
-  useEffect(() => {
-    const token = localStorage.getItem('token')
-    if (!token) {
-      navigate('/login')
-    }
-  }, [navigate])
-
-  const handleCollapse = (collapsed: boolean) => {
-    if (!isMobile) {
-      setCollapsed(collapsed)
-    }
-  }
-
-  const contentStyle: CSSProperties = {
-    marginTop: 64,
-    marginLeft: isMobile ? 0 : collapsed ? 80 : 200,
-    transition: 'margin-left 0.2s',
-    minHeight: 'calc(100vh - 64px)',
-    display: 'flex',
-    flexDirection: 'column',
-    ...style,
-  }
-
-  const mainStyle: CSSProperties = {
-    flex: 1,
-    background: '#f5f5f5',
-  }
+  const profile = merchantInfo ?? storeMerchantInfo
+  const displayName = profile?.name || '商家后台'
 
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: theme.defaultAlgorithm,
-      }}
-    >
-      <Layout style={{ minHeight: '100vh' }}>
-        {!isMobile && (
-          <Sidebar
-            menuItems={merchantMenuConfig}
-            collapsed={collapsed}
-            onCollapse={handleCollapse}
-            theme={sidebarTheme}
-          />
-        )}
+    <div className="flex flex-col h-screen bg-[#f5f5f5]" style={{ fontFamily: 'var(--font-family-base)' }}>
+      <Header
+        collapsed={isCollapse}
+        onCollapse={setIsCollapse}
+        role="merchant"
+        showNotification
+        notificationCount={oaUnreadCount}
+        onMessageCenterOpen={() => setMessageCenterVisible(true)}
+        userName={displayName}
+        userAvatar={profile?.logo}
+      />
 
-        <Header
-          collapsed={collapsed}
-          onCollapse={handleCollapse}
-          mobileMenuVisible={mobileMenuVisible}
-          onMobileMenuChange={setMobileMenuVisible}
-          userName={merchantInfo?.shopName || merchantInfo?.name || '商家'}
-          userAvatar={merchantInfo?.logo}
-          role="merchant"
-          showNotification
+      <div className="flex flex-1 min-h-0">
+        <Sidebar
+          menuItems={merchantMenuConfig}
+          collapsed={isCollapse}
+          showLogo={false}
+          expandedWidth="w-[200px]"
+          className="petshop-layout-merchant-aside"
         />
 
-        <Layout style={contentStyle}>
+        <div className="flex-1 flex flex-col min-w-0">
           {showBreadcrumb && <BreadcrumbNav />}
-          <Content
-            style={{
-              padding: 24,
-              flex: 1,
-            }}
-          >
-            {children}
-          </Content>
+          <main className="petshop-layout-main flex-1 bg-[#f5f5f5] p-6 overflow-y-auto">
+            {children ?? <Outlet />}
+          </main>
           {showFooter && <Footer />}
-        </Layout>
-      </Layout>
-    </ConfigProvider>
+        </div>
+      </div>
+
+      <OaMessageCenter visible={messageCenterVisible} onOpenChange={setMessageCenterVisible} />
+    </div>
   )
 }
 

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 interface UseSearchReturn {
   keyword: string
@@ -11,26 +11,27 @@ interface UseSearchReturn {
   reset: () => void
 }
 
+/**
+ * 对应 Vue useSearch：watch(keyword) 仅在 keyword 变化时启动防抖定时器，
+ * React 侧通过 useEffect 清理函数取消过期定时器，并在 reset 时同步记录 prevKeyword。
+ */
 export function useSearch(debounceMs = 300): UseSearchReturn {
   const [keyword, setKeywordState] = useState<string>('')
   const [filters, setFilters] = useState<Record<string, any>>({})
   const [debouncedKeyword, setDebouncedKeyword] = useState<string>('')
-  
-  const timeoutIdRef = useRef<number | null>(null)
+
+  const prevKeywordRef = useRef<string>(keyword)
 
   useEffect(() => {
-    if (timeoutIdRef.current) {
-      clearTimeout(timeoutIdRef.current)
-    }
-    
-    timeoutIdRef.current = setTimeout(() => {
+    if (prevKeywordRef.current === keyword) return
+    prevKeywordRef.current = keyword
+
+    const timeoutId = setTimeout(() => {
       setDebouncedKeyword(keyword)
     }, debounceMs)
 
     return () => {
-      if (timeoutIdRef.current) {
-        clearTimeout(timeoutIdRef.current)
-      }
+      clearTimeout(timeoutId)
     }
   }, [keyword, debounceMs])
 
@@ -39,17 +40,17 @@ export function useSearch(debounceMs = 300): UseSearchReturn {
   }, [])
 
   const setFilter = useCallback((key: string, value: any): void => {
-    setFilters(prev => ({
+    setFilters((prev) => ({
       ...prev,
       [key]: value
     }))
   }, [])
 
   const removeFilter = useCallback((key: string): void => {
-    setFilters(prev => {
-      const newFilters = { ...prev }
-      delete newFilters[key]
-      return newFilters
+    setFilters((prev) => {
+      const nextFilters = { ...prev }
+      delete nextFilters[key]
+      return nextFilters
     })
   }, [])
 
@@ -58,13 +59,10 @@ export function useSearch(debounceMs = 300): UseSearchReturn {
   }, [])
 
   const reset = useCallback((): void => {
+    prevKeywordRef.current = ''
     setKeywordState('')
     setDebouncedKeyword('')
     setFilters({})
-    if (timeoutIdRef.current) {
-      clearTimeout(timeoutIdRef.current)
-      timeoutIdRef.current = null
-    }
   }, [])
 
   return {

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -134,10 +135,12 @@ const TechniciansPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchTechniciansRef = useRef(fetchTechnicians)
+  fetchTechniciansRef.current = fetchTechnicians
 
   useEffect(() => {
-    fetchTechnicians()
-  }, [page, pageSize])
+    fetchTechniciansRef.current()
+  }, [page, pageSize, fetchTechniciansRef])
 
   const handleAdd = () => {
     setIsEdit(false)

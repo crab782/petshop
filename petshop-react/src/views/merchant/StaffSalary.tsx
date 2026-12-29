@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Plus, Download, DollarSign, Coins, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -25,9 +26,11 @@ const StaffSalary: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchSalaryRef = useRef(fetchSalary)
+  fetchSalaryRef.current = fetchSalary
 
   useEffect(() => {
-    fetchSalary();
+    fetchSalaryRef.current();
   }, []);
 
   return (

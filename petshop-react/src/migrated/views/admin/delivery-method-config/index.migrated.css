@@ -1,0 +1,31 @@
+
+.vs-wvbu6g .delivery-method-config-management {
+  padding: 0;
+}
+
+.vs-wvbu6g .search-card {
+  margin-top: 20px;
+}
+
+.vs-wvbu6g .search-form {
+  margin-bottom: 0;
+}
+
+.vs-wvbu6g .table-card {
+  margin-top: 20px;
+}
+
+.vs-wvbu6g .batch-actions {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-wvbu6g .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}

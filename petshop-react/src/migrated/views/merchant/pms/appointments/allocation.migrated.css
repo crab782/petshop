@@ -1,0 +1,28 @@
+
+.vs-9128cb .pms-appointments-allocation {
+  padding: 0;
+}
+
+.vs-9128cb .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-9128cb .title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.vs-9128cb .allocation-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vs-9128cb .appointments-panel h3,
+.vs-9128cb .technicians-panel h3 {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}

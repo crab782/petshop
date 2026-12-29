@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 export interface DashboardData {
   userCount: number
@@ -600,4 +601,107 @@ export const deleteDeliveryMethod = (id: number) => {
 
 export const toggleDeliveryMethod = (id: number) => {
   return api.put<DeliveryMethod>(`/api/admin/delivery-methods/${id}/toggle`)
+}
+
+
+/* Vue API 兼容补齐 */
+export const getProducts = (params?: PaginationParams) => {
+  return request.get<Product[]>('/api/admin/products', { params })
+}
+
+export const updateTask = (id: number, data: Partial<Task>) => {
+  return request.put<Task>(`/api/admin/tasks/${id}`, data)
+}
+
+/* ===== 与 Vue 原 API 模块对齐：补齐迁移中遗漏的导出函数 ===== */
+export interface Product {
+  id: number
+  name: string
+  merchantId: number
+  merchantName: string
+  price: number
+  stock: number
+  sales: number
+  status: 'active' | 'inactive'
+  description?: string
+  image?: string
+  createTime: string
+}
+// Pet Type Config interfaces and APIs
+export interface PetTypeConfig {
+  id: number
+  name: string
+  code?: string
+  icon?: string
+  category: 'cat' | 'dog' | 'exotic' | 'bird' | 'aquatic' | 'other'
+  description?: string
+  specialRequirements?: string
+  sortOrder: number
+  enabled: boolean
+  createdAt?: string
+}
+export const getAllProductsForAdmin = () => {
+  return request.get<Product[]>('/api/admin/products')
+}
+export const batchUpdateServiceCategoryStatus = (ids: number[], status: string) => {
+  return request.put('/api/admin/service-categories/batch/status', { ids, status })
+}
+export const batchDeleteServiceCategories = (ids: number[]) => {
+  return request.delete('/api/admin/service-categories/batch', { data: { ids } })
+}
+export const batchUpdatePetTypeStatus = (ids: number[], status: string) => {
+  return request.put('/api/admin/pet-types/batch/status', { ids, status })
+}
+export const batchDeletePetTypes = (ids: number[]) => {
+  return request.delete('/api/admin/pet-types/batch', { data: { ids } })
+}
+export const batchUpdateDepartmentStatus = (ids: number[], status: string) => {
+  return request.put('/api/admin/departments/batch/status', { ids, status })
+}
+export const batchDeleteDepartments = (ids: number[]) => {
+  return request.delete('/api/admin/departments/batch', { data: { ids } })
+}
+export const getCategoryTree = (params?: any) => {
+  return request.get<Category[]>('/api/admin/categories/tree', { params })
+}
+export const updateCategory = (id: number, data: Partial<Category>) => {
+  return request.put<Category>(`/api/admin/categories/${id}`, data)
+}
+export const deleteCategory = (id: number) => {
+  return request.delete(`/api/admin/categories/${id}`)
+}
+export const updateCategorySort = (items: Array<{ id: number; sortOrder: number }>) => {
+  return request.put('/api/admin/categories/batch/sort', items)
+}
+export const updateCategoryRules = (id: number, specialRules: string) => {
+  return request.put<Category>(`/api/admin/categories/${id}/rules`, { specialRules })
+}
+export const getAllPetTypeConfigs = () => {
+  return request.get<PetTypeConfig[]>('/api/admin/pet-types')
+}
+export const createPetTypeConfig = (data: Partial<PetTypeConfig>) => {
+  return request.post<PetTypeConfig>('/api/admin/pet-types', data)
+}
+export const updatePetTypeConfig = (id: number, data: Partial<PetTypeConfig>) => {
+  return request.put<PetTypeConfig>(`/api/admin/pet-types/${id}`, data)
+}
+export const deletePetTypeConfig = (id: number) => {
+  return request.delete(`/api/admin/pet-types/${id}`)
+}
+export const togglePetTypeConfig = (id: number) => {
+  return request.put<PetTypeConfig>(`/api/admin/pet-types/${id}/toggle`)
+}
+
+/* ===== 补齐迁移页面引用的类型定义 ===== */
+export interface Task {
+  id: number
+  name: string
+  type: string
+  description?: string
+  cronExpression?: string
+  executeTime?: string
+  status: 'pending' | 'running' | 'completed' | 'failed'
+  result?: string
+  createdAt: string
+  updatedAt: string
 }

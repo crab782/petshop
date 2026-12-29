@@ -1,4 +1,4 @@
-import { api } from './index'
+import { api } from './axios'
 import type { ProductOrder, OrderDetail } from './user'
 
 export type { OrderDetail } from './user'

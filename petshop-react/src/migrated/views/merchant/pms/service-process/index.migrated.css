@@ -1,0 +1,23 @@
+
+.vs-4witom .pms-service-process {
+  padding: 0;
+}
+
+.vs-4witom .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.vs-4witom .page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.vs-4witom .header-actions {
+  display: flex;
+  gap: 10px;
+}

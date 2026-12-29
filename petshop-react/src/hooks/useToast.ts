@@ -1,9 +1,11 @@
-import { useState, useCallback } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
-interface ToastOptions {
+export type ToastType = 'success' | 'error' | 'warning' | 'info'
+
+export interface ToastOptions {
   id: number
   message: string
-  type: 'success' | 'error' | 'warning' | 'info'
+  type: ToastType
   duration?: number
 }
 
@@ -16,53 +18,89 @@ interface UseToastReturn {
   removeToast: (id: number) => void
 }
 
+/**
+ * 对应 Vue useToast：模块级共享 toasts 状态，所有调用 useToast() 的组件共享同一队列。
+ * React 侧使用 useSyncExternalStore 订阅外部 store，避免各组件实例各自持有一份副本。
+ */
+let toasts: ToastOptions[] = []
 let toastId = 0
+const listeners = new Set<() => void>()
+const timers = new Map<number, ReturnType<typeof setTimeout>>()
+
+function emit(): void {
+  listeners.forEach((listener) => listener())
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function getSnapshot(): ToastOptions[] {
+  return toasts
+}
+
+function removeToast(id: number): void {
+  const timer = timers.get(id)
+  if (timer !== undefined) {
+    clearTimeout(timer)
+    timers.delete(id)
+  }
+  toasts = toasts.filter((toast) => toast.id !== id)
+  emit()
+}
+
+function addToast(
+  message: string,
+  type: ToastType,
+  duration?: number
+): void {
+  const id = toastId++
+  const resolvedDuration = duration || 3000
+  const toast: ToastOptions = { id, message, type, duration: resolvedDuration }
+
+  toasts = [...toasts, toast]
+  emit()
+
+  const timer = setTimeout(() => {
+    timers.delete(id)
+    toasts = toasts.filter((item) => item.id !== id)
+    emit()
+  }, resolvedDuration)
+  timers.set(id, timer)
+}
 
 export function useToast(): UseToastReturn {
-  const [toasts, setToasts] = useState<ToastOptions[]>([])
-
-  const addToast = useCallback((message: string, type: 'success' | 'error' | 'warning' | 'info', duration?: number): void => {
-    const id = toastId++
-    const toast: ToastOptions = {
-      id,
-      message,
-      type,
-      duration: duration || 3000
-    }
-
-    setToasts(prev => [...prev, toast])
-
-    setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id))
-    }, toast.duration)
-  }, [])
-
-  const removeToast = useCallback((id: number): void => {
-    setToasts(prev => prev.filter(t => t.id !== id))
-  }, [])
+  const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 
   const success = useCallback((message: string, duration?: number): void => {
     addToast(message, 'success', duration)
-  }, [addToast])
+  }, [])
 
   const error = useCallback((message: string, duration?: number): void => {
     addToast(message, 'error', duration)
-  }, [addToast])
+  }, [])
 
   const warning = useCallback((message: string, duration?: number): void => {
     addToast(message, 'warning', duration)
-  }, [addToast])
+  }, [])
 
   const info = useCallback((message: string, duration?: number): void => {
     addToast(message, 'info', duration)
-  }, [addToast])
+  }, [])
+
+  const remove = useCallback((id: number): void => {
+    removeToast(id)
+  }, [])
 
   return {
-    toasts,
+    toasts: state,
     success,
     error,
     warning,
     info,
-    removeToast
+    removeToast: remove
   }
 }

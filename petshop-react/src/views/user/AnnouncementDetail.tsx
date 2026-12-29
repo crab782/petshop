@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Card, Button, Badge, Descriptions, message, Spin, Typography, Divider } from 'antd'
 import { ArrowLeft, Calendar, User, Eye, Tag } from 'lucide-react'
@@ -25,8 +25,8 @@ const AnnouncementDetail: React.FC = () => {
   const [announcement, setAnnouncement] = useState<Announcement | null>(null)
 
   useEffect(() => {
-    fetchAnnouncement()
-  }, [id])
+    fetchAnnouncementRef.current()
+  }, [id, fetchAnnouncementRef])
 
   const fetchAnnouncement = async () => {
     if (!id) return
@@ -44,6 +44,8 @@ const AnnouncementDetail: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchAnnouncementRef = useRef(fetchAnnouncement)
+  fetchAnnouncementRef.current = fetchAnnouncement
 
   const handleBack = () => {
     navigate(-1)

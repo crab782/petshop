@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import {
   Search,
@@ -82,9 +83,11 @@ const ServicePriceGuide: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadPricesRef = useRef(loadPrices)
+  loadPricesRef.current = loadPrices
 
   useEffect(() => {
-    loadPrices();
+    loadPricesRef.current();
   }, []);
 
   return (
@@ -160,7 +163,7 @@ const ServicePriceGuide: React.FC = () => {
             </div>
             <div className="flex gap-2">
               <Button onClick={loadPrices}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); setCategoryFilter(''); loadPrices(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); setCategoryFilter(''); loadPricesRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
           </div>
         </CardContent>

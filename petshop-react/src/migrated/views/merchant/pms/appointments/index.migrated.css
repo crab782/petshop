@@ -1,0 +1,30 @@
+
+.vs-xpjcmx .pms-appointments-list {
+  padding: 0;
+}
+
+.vs-xpjcmx .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-xpjcmx .title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.vs-xpjcmx .search-form {
+  margin-bottom: 16px;
+}
+
+.vs-xpjcmx .user-info,
+.vs-xpjcmx .pet-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vs-xpjcmx .pagination-container {
+  margin-top: 16px;
+}

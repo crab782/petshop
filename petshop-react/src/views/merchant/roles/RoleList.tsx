@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,8 @@ const RoleList: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
   const handleCreate = () => {
     navigate('/merchant/roles/edit');
@@ -60,14 +63,14 @@ const RoleList: React.FC = () => {
     try {
       await fetch(`/api/merchant/roles/${row.id}`, { method: 'DELETE' });
       toast.success('删除成功');
-      fetchData();
+      fetchDataRef.current();
     } catch (error) {
       toast.error('删除失败');
     }
   };
 
   useEffect(() => {
-    fetchData();
+    fetchDataRef.current();
   }, []);
 
   return (

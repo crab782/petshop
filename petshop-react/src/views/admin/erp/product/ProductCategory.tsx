@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { FolderTree, Plus, Edit, Trash2, Search, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
@@ -38,15 +38,17 @@ const ProductCategory = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { fetchData() }
+  const handleSearch = () => { fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ name: '' }); handleSearch() }
   const handleAdd = () => { setIsEdit(false); setFormData({ id: 0, name: '', code: '', parentId: null, sort: 0 }); setDialogVisible(true) }
   const handleEdit = (row: Category) => { setIsEdit(true); setFormData({ id: row.id, name: row.name, code: row.code, parentId: row.parentId, sort: row.sort }); setDialogVisible(true) }
   const handleDelete = () => { toast.info('删除功能待实现') }
-  const handleSubmit = () => { toast.success(isEdit ? '更新成功' : '添加成功'); setDialogVisible(false); fetchData() }
+  const handleSubmit = () => { toast.success(isEdit ? '更新成功' : '添加成功'); setDialogVisible(false); fetchDataRef.current() }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="p-5">

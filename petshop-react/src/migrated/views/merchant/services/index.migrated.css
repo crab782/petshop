@@ -1,0 +1,19 @@
+
+.vs-1hshug .services-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.vs-1hshug .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.vs-1hshug .page-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #303133;
+  margin: 0;
+}

@@ -1,0 +1,41 @@
+
+.vs-yezybk .mobile-home {
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+.vs-yezybk .search-box {
+  min-height: 44px;
+}
+
+.vs-yezybk .carousel-section {
+  touch-action: pan-y;
+}
+
+.vs-yezybk .carousel-slide img {
+  pointer-events: none;
+}
+
+.vs-yezybk .category-item,
+.vs-yezybk .action-item,
+.vs-yezybk .merchant-card,
+.vs-yezybk .product-card {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+.vs-yezybk .products-grid {
+  min-height: 200px;
+}
+
+@media (max-width: 320px) {
+  .vs-yezybk .grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .vs-yezybk .carousel-slide img {
+    height: 240px;
+  }
+}

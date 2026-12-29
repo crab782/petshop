@@ -1,0 +1,8 @@
+
+.vs-3q5hum .scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.vs-3q5hum .scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

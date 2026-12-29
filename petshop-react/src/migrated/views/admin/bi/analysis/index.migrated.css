@@ -1,0 +1,66 @@
+
+.vs-h7mlyv .bi-analysis {
+  padding: 20px;
+}
+
+.vs-h7mlyv .page-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 24px;
+  color: #333;
+}
+
+.vs-h7mlyv .page-grid {
+  margin-top: 24px;
+}
+
+.vs-h7mlyv .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-h7mlyv .page-card {
+  margin-bottom: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.vs-h7mlyv .page-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.vs-h7mlyv .page-card-content {
+  text-align: center;
+}
+
+.vs-h7mlyv .page-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  color: #fff;
+}
+
+.vs-h7mlyv .page-title-inner {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  margin: 0 0 12px;
+}
+
+.vs-h7mlyv .page-description {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  min-height: 42px;
+}
+
+.vs-h7mlyv .navigate-btn {
+  font-size: 14px;
+}

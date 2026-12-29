@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import {
   Card,
@@ -47,8 +48,8 @@ const AppointmentManagement: React.FC = () => {
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>(null)
 
   useEffect(() => {
-    loadAppointments()
-    loadStats()
+    loadAppointmentsRef.current()
+    loadStatsRef.current()
   }, [])
 
   const loadAppointments = async () => {
@@ -65,6 +66,8 @@ const AppointmentManagement: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadAppointmentsRef = useRef(loadAppointments)
+  loadAppointmentsRef.current = loadAppointments
 
   const loadStats = async () => {
     try {
@@ -76,10 +79,12 @@ const AppointmentManagement: React.FC = () => {
       console.error('加载统计数据失败:', error)
     }
   }
+  const loadStatsRef = useRef(loadStats)
+  loadStatsRef.current = loadStats
 
   const handleSearch = (values: any) => {
     console.log('搜索条件:', values)
-    loadAppointments()
+    loadAppointmentsRef.current()
   }
 
   const handleViewDetail = (record: Appointment) => {
@@ -93,8 +98,8 @@ const AppointmentManagement: React.FC = () => {
       if (res.code === 0) {
         message.success('操作成功')
         setDetailVisible(false)
-        loadAppointments()
-        loadStats()
+        loadAppointmentsRef.current()
+        loadStatsRef.current()
       }
     } catch (error) {
       console.error('操作失败:', error)

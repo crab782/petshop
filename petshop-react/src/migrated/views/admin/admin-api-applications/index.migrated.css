@@ -1,0 +1,14 @@
+
+.vs-1poul3 .app-container {
+  padding: 20px;
+}
+
+.vs-1poul3 .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-1poul3 .search-form {
+  margin-bottom: 20px;
+}

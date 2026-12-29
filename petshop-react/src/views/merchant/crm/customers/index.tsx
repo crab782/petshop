@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Plus, Edit, Trash2, Search, RefreshCw, Eye, Users, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-react'
@@ -60,6 +60,8 @@ const CustomerList = () => {
       console.error('获取客户统计失败:', err)
     }
   }
+  const loadCustomerStatsRef = useRef(loadCustomerStats)
+  loadCustomerStatsRef.current = loadCustomerStats
 
   const fetchCustomers = useCallback(async () => {
     setLoading(true)
@@ -137,7 +139,7 @@ const CustomerList = () => {
         setPage(page - 1)
       }
       fetchCustomers()
-      loadCustomerStats()
+      loadCustomerStatsRef.current()
     } catch (err: any) {
       toast.error(err.message || '删除失败')
     }
@@ -213,12 +215,12 @@ const CustomerList = () => {
   }
 
   useEffect(() => {
-    loadCustomerStats()
+    loadCustomerStatsRef.current()
   }, [])
 
   useEffect(() => {
     fetchCustomers()
-  }, [page, pageSize])
+  }, [fetchCustomers])
 
   return (
     <div className="crm-customers p-6">

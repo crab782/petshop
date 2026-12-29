@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { message, Card, Row, Col, Tag, Progress, Statistic, List, Avatar, Skeleton, Tabs } from 'antd'
 import { Crown, Star, Gift, CheckCircle } from 'lucide-react'
 import { getMembershipInfo, getMembershipLevels, MembershipInfo, MembershipLevel } from '../../api/user'
@@ -10,7 +10,7 @@ const Membership: React.FC = () => {
   const [activeTab, setActiveTab] = useState('overview')
 
   useEffect(() => {
-    loadData()
+    loadDataRef.current()
   }, [])
 
   const loadData = async () => {
@@ -28,6 +28,8 @@ const Membership: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadDataRef = useRef(loadData)
+  loadDataRef.current = loadData
 
   const tabItems = [
     { key: 'overview', label: '会员概览' },

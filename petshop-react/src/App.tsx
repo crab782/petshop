@@ -1,52 +1,66 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { RouterProvider } from 'react-router-dom'
+import { Toaster } from 'sonner'
 import { useAppStore } from './stores/useAppStore'
-import { createAppRouter } from './router'
+import { router, type VueRouteMeta } from './router'
 import { permissionGuard } from './router/permission'
-import type { UserRole } from './types'
+import { syncTheme } from './init'
+import { appEnv } from './config/env'
+import { buildLoginRedirect, setAuthExpiredHandler } from './auth'
 
-type AppRouter = ReturnType<typeof createAppRouter>
+type RouteMatchWithHandle = { route?: { handle?: VueRouteMeta } }
 
 function App() {
-  const { token, role } = useAppStore()
-  const [router, setRouter] = useState<AppRouter | null>(null)
+  const token = useAppStore((state) => state.token)
+  const role = useAppStore((state) => state.role)
+  const theme = useAppStore((state) => state.config.theme)
 
   useEffect(() => {
-    const userRole: UserRole | undefined = role || undefined
-    const appRouter = createAppRouter(userRole)
-    setRouter(appRouter)
-  }, [role])
+    syncTheme(theme)
+  }, [theme])
 
   useEffect(() => {
-    if (!router) return
+    setAuthExpiredHandler((role, fullPath) => {
+      router.navigate(buildLoginRedirect(role, fullPath), { replace: true })
+    })
+    return () => setAuthExpiredHandler(null)
+  }, [])
 
+  useEffect(() => {
     const authState = {
       isAuthenticated: !!token,
       userRole: role || undefined,
       token: token || undefined
     }
 
-    const originalNavigate = router.navigate
-    router.navigate = function (to: any, options?: any) {
-      const currentLocation = router.state.location
+    const syncRouteEffects = () => {
+      // 合并父子路由 handle，等价于 Vue Router 的 to.meta
+      const meta: VueRouteMeta = {}
+      for (const match of router.state.matches as RouteMatchWithHandle[]) {
+        Object.assign(meta, match.route?.handle)
+      }
+
       permissionGuard({
         auth: authState,
-        navigate: originalNavigate.bind(router),
-        location: currentLocation
+        navigate: router.navigate,
+        location: router.state.location,
+        meta
       })
-      return originalNavigate.call(this, to, options)
+
+      document.title = meta.title ? `${meta.title} - ${appEnv.appTitle}` : appEnv.appTitle
+      window.scrollTo(0, 0)
     }
-  }, [router, token, role])
 
-  if (!router) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <div>加载中...</div>
-      </div>
-    )
-  }
+    syncRouteEffects()
+    return router.subscribe(syncRouteEffects)
+  }, [token, role])
 
-  return <RouterProvider router={router} />
+  return (
+    <>
+      <RouterProvider router={router} />
+      <Toaster position="top-right" />
+    </>
+  )
 }
 
 export default App

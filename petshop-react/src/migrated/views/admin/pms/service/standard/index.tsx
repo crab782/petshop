@@ -1,0 +1,369 @@
+// @ts-nocheck
+/* 由 petshop-vue 自动迁移生成：views/admin/pms/service/standard/index.vue */
+import * as React from 'react'
+import { useCompatSetup } from '@/migration/compat'
+import { ref, onMounted, computed } from '@/migration/compat'
+import { toast } from 'sonner'
+import {
+  getServiceStandards,
+  createServiceStandard,
+  updateServiceStandard,
+  deleteServiceStandard,
+  getServiceStandardStatistics,
+  type ServiceStandard,
+  type ServiceStandardRequest
+} from '@/api/pms/service-control'
+import { createPagination } from '@/migration/compat/hooks'
+import {
+  Search,
+  RefreshCw,
+  Plus,
+  Edit,
+  Trash2,
+  FileText,
+  CheckCircle,
+  Clock,
+  AlertTriangle
+} from '@/migration/compat/icons'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+
+export const Index = IndexPage
+export default function IndexPage() {
+  const __vm = useCompatSetup(() => {
+const loading = ref(false)
+const standardList = ref<ServiceStandard[]>([])
+const searchQuery = ref('')
+
+const { page, pageSize, total, setPage, setPageSize, setTotal } = createPagination(1, 10)
+
+const statusFilter = ref('')
+const categoryFilter = ref('')
+
+const dialogVisible = ref(false)
+const isEdit = ref(false)
+const submitting = ref(false)
+
+const standardForm = ref<ServiceStandardRequest>({
+  name: '',
+  category: '',
+  description: '',
+  requirements: '',
+  status: 'active'
+})
+
+const statistics = ref({
+  totalCount: 0,
+  activeCount: 0,
+  draftCount: 0,
+  archivedCount: 0,
+  complianceRate: 0
+})
+
+const filteredList = computed(() => {
+  let result = standardList.value
+
+  if (statusFilter.value) {
+    result = result.filter(item => item.status === statusFilter.value)
+  }
+
+  if (categoryFilter.value) {
+    result = result.filter(item => item.category === categoryFilter.value)
+  }
+
+  if (searchQuery.value) {
+    const query = searchQuery.value.toLowerCase()
+    result = result.filter(
+      item =>
+        item.name?.toLowerCase().includes(query) ||
+        item.description?.toLowerCase().includes(query)
+    )
+  }
+
+  return result
+})
+
+const paginatedList = computed(() => {
+  const start = (page.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return filteredList.value.slice(start, end)
+})
+
+const handleSearch = () => {
+  setPage(1)
+  setTotal(filteredList.value.length)
+}
+
+const handleReset = () => {
+  searchQuery.value = ''
+  statusFilter.value = ''
+  categoryFilter.value = ''
+  loadStandards()
+}
+
+const handleAdd = () => {
+  isEdit.value = false
+  standardForm.value = {
+    name: '',
+    category: '',
+    description: '',
+    requirements: '',
+    status: 'active'
+  }
+  dialogVisible.value = true
+}
+
+const handleEdit = (standard: ServiceStandard) => {
+  isEdit.value = true
+  standardForm.value = {
+    name: standard.name,
+    category: standard.category,
+    description: standard.description || '',
+    requirements: standard.requirements || '',
+    status: standard.status
+  }
+  dialogVisible.value = true
+}
+
+const handleDelete = async (standard: ServiceStandard) => {
+  if (!confirm(`确定要删除标准 "${standard.name}" 吗？`)) {
+    return
+  }
+
+  try {
+    const res = await deleteServiceStandard(standard.id)
+    if (res.code === 200) {
+      toast.success('删除成功')
+      loadStandards()
+    }
+  } catch (error) {
+    toast.error('删除失败')
+    console.error('Error deleting standard:', error)
+  }
+}
+
+const handleSubmit = async () => {
+  if (!standardForm.value.name) {
+    toast.warning('请输入标准名称')
+    return
+  }
+
+  if (!standardForm.value.category) {
+    toast.warning('请选择标准类别')
+    return
+  }
+
+  submitting.value = true
+  try {
+    let res
+    if (isEdit.value) {
+      res = await updateServiceStandard(standardForm.value)
+    } else {
+      res = await createServiceStandard(standardForm.value)
+    }
+
+    if (res.code === 200) {
+      toast.success(isEdit.value ? '更新成功' : '创建成功')
+      dialogVisible.value = false
+      loadStandards()
+    }
+  } catch (error: any) {
+    toast.error(isEdit.value ? '更新失败' : '创建失败')
+    console.error('Error submitting standard:', error)
+  } finally {
+    submitting.value = false
+  }
+}
+
+const loadStandards = async () => {
+  loading.value = true
+  try {
+    const params: any = {
+      status: statusFilter.value || undefined,
+      category: categoryFilter.value || undefined,
+      page: page.value,
+      pageSize: pageSize.value
+    }
+
+    const res = await getServiceStandards(params)
+    if (res.code === 200 && res.data) {
+      standardList.value = res.data
+      setTotal(res.data.length)
+    }
+
+    loadStatistics()
+  } catch (error) {
+    toast.error('加载服务标准失败')
+    console.error('Error loading standards:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const loadStatistics = async () => {
+  try {
+    const res = await getServiceStandardStatistics({})
+    if (res.code === 200 && res.data) {
+      statistics.value = res.data
+    }
+  } catch (error) {
+    console.error('Error loading statistics:', error)
+  }
+}
+
+const getStatusBadgeVariant = (status: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    active: 'default',
+    draft: 'secondary',
+    archived: 'outline'
+  }
+  return variants[status] || 'outline'
+}
+
+const getStatusText = (status: string) => {
+  const texts: Record<string, string> = {
+    active: '生效中',
+    draft: '草稿',
+    archived: '已归档'
+  }
+  return texts[status] || status
+}
+
+const getCategoryText = (category: string) => {
+  const texts: Record<string, string> = {
+    grooming: '美容服务',
+    boarding: '寄养服务',
+    medical: '医疗服务',
+    training: '训练服务',
+    other: '其他服务'
+  }
+  return texts[category] || category
+}
+
+onMounted(() => {
+  loadStandards()
+})
+
+    return { __jsx: () => (
+<div className={"vs-mz360d standard-management p-5"}><nav className={"flex items-center space-x-2 text-sm text-muted-foreground mb-5"}><a className={"hover:text-foreground"} href={"#/pms/dashboard"}>PMS 首页</a>
+<span >/</span>
+<span >服务项目管控</span>
+<span >/</span>
+<span className={"text-foreground font-medium"}>服务标准管理</span></nav>
+<div className={"grid grid-cols-5 gap-4 mb-5"}><Card className={"stat-card hover:shadow-lg transition-shadow"}><CardContent className={"p-4 flex items-center gap-4"}><div className={"w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white shrink-0"}><FileText size={28} /></div>
+<div ><div className={"text-sm text-muted-foreground"}>标准总数</div>
+<div className={"text-2xl font-bold"}>{statistics.value?.totalCount}</div></div></CardContent></Card>
+<Card className={"stat-card hover:shadow-lg transition-shadow"}><CardContent className={"p-4 flex items-center gap-4"}><div className={"w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white shrink-0"}><CheckCircle size={28} /></div>
+<div ><div className={"text-sm text-muted-foreground"}>生效中</div>
+<div className={"text-2xl font-bold text-green-500"}>{statistics.value?.activeCount}</div></div></CardContent></Card>
+<Card className={"stat-card hover:shadow-lg transition-shadow"}><CardContent className={"p-4 flex items-center gap-4"}><div className={"w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shrink-0"}><Clock size={28} /></div>
+<div ><div className={"text-sm text-muted-foreground"}>草稿</div>
+<div className={"text-2xl font-bold text-amber-500"}>{statistics.value?.draftCount}</div></div></CardContent></Card>
+<Card className={"stat-card hover:shadow-lg transition-shadow"}><CardContent className={"p-4 flex items-center gap-4"}><div className={"w-14 h-14 rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center text-white shrink-0"}><AlertTriangle size={28} /></div>
+<div ><div className={"text-sm text-muted-foreground"}>已归档</div>
+<div className={"text-2xl font-bold"}>{statistics.value?.archivedCount}</div></div></CardContent></Card>
+<Card className={"stat-card hover:shadow-lg transition-shadow"}><CardContent className={"p-4 flex items-center gap-4"}><div className={"w-14 h-14 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center text-white shrink-0"}><CheckCircle size={28} /></div>
+<div ><div className={"text-sm text-muted-foreground"}>合规率</div>
+<div className={"text-2xl font-bold"}>{statistics.value?.complianceRate}
+%</div></div></CardContent></Card></div>
+<Card className={"search-card mb-5"}><CardContent className={"p-4"}><div className={"flex flex-wrap items-center gap-4"}><div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>关键词搜索</Label>
+<div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
+<Input className={"w-72 pl-9"} placeholder={"请输入标准名称或描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>标准类别</Label>
+<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<SelectContent ><SelectItem value={true}>全部</SelectItem>
+<SelectItem value={"grooming"}>美容服务</SelectItem>
+<SelectItem value={"boarding"}>寄养服务</SelectItem>
+<SelectItem value={"medical"}>医疗服务</SelectItem>
+<SelectItem value={"training"}>训练服务</SelectItem>
+<SelectItem value={"other"}>其他服务</SelectItem></SelectContent></Select></div>
+<div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>状态</Label>
+<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<SelectContent ><SelectItem value={true}>全部</SelectItem>
+<SelectItem value={"active"}>生效中</SelectItem>
+<SelectItem value={"draft"}>草稿</SelectItem>
+<SelectItem value={"archived"}>已归档</SelectItem></SelectContent></Select></div>
+<div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
+ 搜索 </Button>
+<Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
+ 重置 </Button>
+<Button onClick={handleAdd}><Plus className={"h-4 w-4 mr-2"} />
+ 新增标准 </Button></div></div></CardContent></Card>
+<Card className={"table-card"}><CardContent className={"p-0"}><div className={"overflow-x-auto"}><table className={"w-full text-sm"}><thead className={"bg-muted/50 border-b"}><tr ><th className={"px-4 py-3 text-left font-medium"}>标准 ID</th>
+<th className={"px-4 py-3 text-left font-medium"}>标准名称</th>
+<th className={"px-4 py-3 text-left font-medium"}>标准类别</th>
+<th className={"px-4 py-3 text-left font-medium"}>标准描述</th>
+<th className={"px-4 py-3 text-left font-medium"}>状态</th>
+<th className={"px-4 py-3 text-left font-medium"}>创建时间</th>
+<th className={"px-4 py-3 text-left font-medium"}>更新时间</th>
+<th className={"px-4 py-3 text-left font-medium"}>操作</th></tr></thead>
+<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>
+null
+{(paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 font-medium"}>{item.name}</td>
+<td className={"px-4 py-3"}><Badge variant={"outline"}>{getCategoryText(item.category)}</Badge></td>
+<td className={"px-4 py-3 max-w-xs truncate"}>{item.description}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.createdAt}</td>
+<td className={"px-4 py-3"}>{item.updatedAt}</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleEdit(item) }}><Edit className={"h-4 w-4 mr-1"} />
+ 编辑 </Button>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(item) }}><Trash2 className={"h-4 w-4 mr-1"} />
+ 删除 </Button></div></td></tr>))}</tbody></table></div>
+<div className={"flex items-center justify-between px-4 py-3 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
+{total.value}
+ 条记录 </div>
+<div className={"flex items-center gap-2"}><Select modelValue={String(pageSize.value)} onValueChange={(v) => { (v: string) => setPageSize.value(Number(v)) }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<SelectContent ><SelectItem value={"10"}>10</SelectItem>
+<SelectItem value={"20"}>20</SelectItem>
+<SelectItem value={"50"}>50</SelectItem>
+<SelectItem value={"100"}>100</SelectItem></SelectContent></Select>
+<span className={"text-sm text-muted-foreground"}>条/页</span>
+<div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
+<Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
+<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑标准' : '新增标准'}</DialogTitle></DialogHeader>
+<div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >标准名称 
+<span className={"text-red-500"}>*</span></Label>
+<Input placeholder={"请输入标准名称"} /></div>
+<div className={"space-y-2"}><Label >标准类别 
+<span className={"text-red-500"}>*</span></Label>
+<Select ><SelectTrigger ><SelectValue placeholder={"请选择标准类别"} /></SelectTrigger>
+<SelectContent ><SelectItem value={"grooming"}>美容服务</SelectItem>
+<SelectItem value={"boarding"}>寄养服务</SelectItem>
+<SelectItem value={"medical"}>医疗服务</SelectItem>
+<SelectItem value={"training"}>训练服务</SelectItem>
+<SelectItem value={"other"}>其他服务</SelectItem></SelectContent></Select></div>
+<div className={"space-y-2"}><Label >标准描述</Label>
+<Textarea rows={3} placeholder={"请输入标准描述"} /></div>
+<div className={"space-y-2"}><Label >标准要求</Label>
+<Textarea rows={4} placeholder={"请输入标准要求"} /></div>
+<div className={"space-y-2"}><Label >状态</Label>
+<Select ><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<SelectContent ><SelectItem value={"active"}>生效中</SelectItem>
+<SelectItem value={"draft"}>草稿</SelectItem>
+<SelectItem value={"archived"}>已归档</SelectItem></SelectContent></Select></div></div>
+<DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
+<Button loading={submitting.value} onClick={handleSubmit}>{isEdit.value ? '更新' : '创建'}</Button></DialogFooter></DialogContent></Dialog></div>
+    ) }
+  })
+  return __vm.__jsx()
+}

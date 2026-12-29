@@ -1,0 +1,20 @@
+
+.vs-e0a64y .analytics-dashboard {
+  padding: 20px;
+}
+
+.vs-e0a64y .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-e0a64y .header-controls {
+  display: flex;
+  align-items: center;
+}
+
+.vs-e0a64y .last-update {
+  color: #909399;
+  font-size: 14px;
+}

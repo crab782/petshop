@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -42,14 +42,16 @@ const ServiceRequestsList = () => {
       setLoading(false)
     }
   }
+  const fetchRequestsRef = useRef(fetchRequests)
+  fetchRequestsRef.current = fetchRequests
 
   const handleView = (row: ServiceRequest) => {
     navigate(`/merchant/crm/service/requests/detail?id=${row.id}`)
   }
 
   useEffect(() => {
-    fetchRequests()
-  }, [page])
+    fetchRequestsRef.current()
+  }, [page, fetchRequestsRef])
 
   return (
     <div className="p-6">

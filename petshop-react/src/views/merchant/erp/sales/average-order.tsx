@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -26,6 +26,8 @@ const AverageOrder = () => {
     }))
     setData(mockData)
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
   const formatCurrency = (value: number) => `¥${value.toLocaleString()}`
 
@@ -36,7 +38,7 @@ const AverageOrder = () => {
   }
 
   useEffect(() => {
-    fetchData()
+    fetchDataRef.current()
   }, [])
 
   return (

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,8 @@ const ApplicationStatus: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchApplicationRef = useRef(fetchApplication)
+  fetchApplicationRef.current = fetchApplication
 
   const getStatusVariant = (status: string): 'default' | 'secondary' | 'success' | 'warning' | 'destructive' => {
     const variants: Record<string, 'default' | 'secondary' | 'success' | 'warning' | 'destructive'> = {
@@ -51,7 +54,7 @@ const ApplicationStatus: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchApplication();
+    fetchApplicationRef.current();
   }, []);
 
   return (

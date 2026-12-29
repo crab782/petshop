@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { FilePlus, Search, RefreshCw, FileX } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
@@ -40,16 +40,18 @@ const FinancialStatement = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { setPagination(prev => ({ ...prev, page: 1 })); fetchData() }
+  const handleSearch = () => { setPagination(prev => ({ ...prev, page: 1 })); fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ type: '', period: '', dateRange: ['', ''] }); handleSearch() }
-  const handlePageChange = (page: number) => { setPagination(prev => ({ ...prev, page })); fetchData() }
+  const handlePageChange = (page: number) => { setPagination(prev => ({ ...prev, page })); fetchDataRef.current() }
   const handleViewDetail = (row: FinancialStatement) => { setCurrentStatement(row); setDialogVisible(true) }
   const handleGenerate = () => { toast.info('生成报表功能待实现') }
   const handleDownload = () => { toast.info('下载功能待实现') }
   const handleDelete = () => { toast.info('删除功能待实现') }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="statement-container p-5">

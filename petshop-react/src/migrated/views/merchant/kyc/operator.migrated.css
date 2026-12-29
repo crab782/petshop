@@ -1,0 +1,51 @@
+
+.vs-imuydn .kyc-operator-container {
+  padding: 20px;
+}
+
+.vs-imuydn .card-header {
+  padding: 0;
+}
+
+.vs-imuydn .idcard-uploader, .vs-imuydn .face-uploader {
+  border: 1px dashed #d9d9d9;
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.vs-imuydn .idcard-image {
+  width: 200px;
+  height: 120px;
+  display: block;
+  object-fit: cover;
+}
+
+.vs-imuydn .idcard-uploader-icon {
+  font-size: 28px;
+  color: #8c939d;
+  width: 200px;
+  height: 120px;
+  line-height: 120px;
+  text-align: center;
+}
+
+.vs-imuydn .face-uploader {
+  margin-bottom: 10px;
+}
+
+.vs-imuydn .face-image {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+}
+
+.vs-imuydn .face-uploader-icon {
+  width: 150px;
+  height: 150px;
+  line-height: 150px;
+  font-size: 40px;
+  border-radius: 50%;
+}

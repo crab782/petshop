@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Eye, Database, AlertTriangle, Shield, Activity } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
@@ -46,10 +47,12 @@ const DataSecurity: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadDataRef = useRef(loadData)
+  loadDataRef.current = loadData
 
   const handleViewDetail = (data: DataSecurity) => { setCurrentData(data); setDialogVisible(true); };
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => { loadDataRef.current(); }, []);
 
   return (
     <div className="data-security p-5">
@@ -86,7 +89,7 @@ const DataSecurity: React.FC = () => {
             <div className="flex items-center gap-2"><Label>Keyword Search</Label><Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Enter keyword" className="w-48" /></div>
             <div className="flex gap-2">
               <Button onClick={loadData}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); loadData(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); loadDataRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
           </div>
         </CardContent>

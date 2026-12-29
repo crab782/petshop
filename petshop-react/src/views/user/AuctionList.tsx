@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Row, Col, Tag, Button, Input, Select, Pagination, Skeleton, Empty } from 'antd'
 import { Clock } from 'lucide-react'
@@ -77,8 +77,8 @@ const AuctionList: React.FC = () => {
   }
 
   useEffect(() => {
-    loadAuctions()
-  }, [filters.page, filters.pageSize])
+    loadAuctionsRef.current()
+  }, [filters.page, filters.pageSize, loadAuctionsRef])
 
   const loadAuctions = async () => {
     setLoading(true)
@@ -92,6 +92,8 @@ const AuctionList: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadAuctionsRef = useRef(loadAuctions)
+  loadAuctionsRef.current = loadAuctions
 
   const handleSearch = () => {
     setFilters(prev => ({ ...prev, page: 1 }))

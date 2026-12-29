@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Row, Col, Tag, Button, Input, Select, Pagination, Skeleton, Empty } from 'antd'
 import { getBreedingList, Breeding } from '../../api/user'
@@ -51,8 +51,8 @@ const BreedingList: React.FC = () => {
   }
 
   useEffect(() => {
-    loadPets()
-  }, [filters.page, filters.pageSize])
+    loadPetsRef.current()
+  }, [filters.page, filters.pageSize, loadPetsRef])
 
   const loadPets = async () => {
     setLoading(true)
@@ -66,6 +66,8 @@ const BreedingList: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadPetsRef = useRef(loadPets)
+  loadPetsRef.current = loadPets
 
   const handleSearch = () => {
     setFilters(prev => ({ ...prev, page: 1 }))

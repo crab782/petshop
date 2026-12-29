@@ -1,4 +1,4 @@
-import { api } from './index'
+import { api } from './axios'
 import type { Product } from './user'
 
 export interface ProductCategory {

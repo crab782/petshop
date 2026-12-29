@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -21,9 +21,11 @@ const RecommendationList = () => {
       setLoading(false)
     }
   }
+  const fetchCustomersRef = useRef(fetchCustomers)
+  fetchCustomersRef.current = fetchCustomers
 
   useEffect(() => {
-    fetchCustomers()
+    fetchCustomersRef.current()
   }, [])
 
   return (

@@ -1,0 +1,35 @@
+// @ts-nocheck
+/* 由 petshop-vue 自动迁移生成：components/ui/dialog/DialogContent.vue */
+import * as React from 'react'
+import { useCompatSetup } from '@/migration/compat'
+import { RadixVueCompat } from '@/migration/compat/vue-packages'
+import { cn } from '@/lib/utils'
+import { defineProps } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
+
+
+const { DialogPortal, DialogOverlay, DialogContent, DialogClose } = RadixVueCompat
+import { cn } from '@/lib/utils'
+import { X } from '@/migration/compat/icons'
+
+export default function DialogContentPage() {
+  const __vm = useCompatSetup(() => {
+interface Props {
+  class?: string
+}
+
+const props = defineProps<Props>()
+
+    return { __jsx: () => (
+<DialogPortal className={"vs-i4klez"}><DialogOverlay className={"fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"} />
+<DialogContent className={cn("", cn(
+        'fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg',
+        props.class
+      ))}><SlotCompat  />
+<DialogClose className={"absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"}><X className={"h-4 w-4"} />
+<span className={"sr-only"}>Close</span></DialogClose></DialogContent></DialogPortal>
+    ) }
+  })
+  return __vm.__jsx()
+}

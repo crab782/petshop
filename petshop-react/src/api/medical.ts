@@ -1,7 +1,7 @@
 /**
  * 医疗服务 API 调用模块
  */
-import { api } from './index'
+import { api } from './axios'
 
 // ==================== 服务分类 ====================
 export interface ServiceCategory {

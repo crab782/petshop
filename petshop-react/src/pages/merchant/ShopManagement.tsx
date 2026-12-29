@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import {
   Card,
@@ -49,8 +50,8 @@ const ShopManagement: React.FC = () => {
   const [logoPreview, setLogoPreview] = useState<string>('')
 
   useEffect(() => {
-    loadShopInfo()
-    loadShopStatus()
+    loadShopInfoRef.current()
+    loadShopStatusRef.current()
   }, [])
 
   const loadShopInfo = async () => {
@@ -77,6 +78,8 @@ const ShopManagement: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadShopInfoRef = useRef(loadShopInfo)
+  loadShopInfoRef.current = loadShopInfo
 
   const loadShopStatus = async () => {
     try {
@@ -88,6 +91,8 @@ const ShopManagement: React.FC = () => {
       console.error('加载店铺状态失败:', error)
     }
   }
+  const loadShopStatusRef = useRef(loadShopStatus)
+  loadShopStatusRef.current = loadShopStatus
 
   const handleLogoChange = ({ fileList }: { fileList: UploadFile[] }) => {
     if (fileList.length > 0) {
@@ -144,7 +149,7 @@ const ShopManagement: React.FC = () => {
       const res = await updateMerchantShopInfo(submitData)
       if (res.code === 0 && res.data) {
         message.success('保存成功')
-        loadShopInfo()
+        loadShopInfoRef.current()
       }
     } catch (error) {
       console.error('保存失败:', error)

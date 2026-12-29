@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -33,6 +33,8 @@ const ReminderList = () => {
       setLoading(false)
     }
   }
+  const fetchRemindersRef = useRef(fetchReminders)
+  fetchRemindersRef.current = fetchReminders
 
   const handleSend = async (reminder: RepurchaseReminder) => {
     try {
@@ -50,8 +52,8 @@ const ReminderList = () => {
   }
 
   useEffect(() => {
-    fetchReminders()
-  }, [page])
+    fetchRemindersRef.current()
+  }, [page, fetchRemindersRef])
 
   return (
     <div className="p-6">

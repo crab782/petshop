@@ -1,0 +1,29 @@
+
+@media (max-width: 768px) {
+  .vs-11212j .user-appointments {
+    padding: 16px;
+  }
+
+  .vs-11212j .page-title {
+    font-size: 20px;
+  }
+
+  .vs-11212j .filter-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .vs-11212j .filter-buttons {
+    width: 100%;
+  }
+
+  .vs-11212j .action-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vs-11212j .action-buttons button {
+    width: 100%;
+  }
+}

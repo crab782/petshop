@@ -1,0 +1,95 @@
+.container {
+  padding: 20px;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.filterForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.filterItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterLabel {
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.filterControl {
+  width: 180px;
+}
+
+.pagination {
+  margin-top: 20px;
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.formRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.formLabel {
+  width: 100px;
+  flex-shrink: 0;
+  text-align: right;
+  padding-top: 8px;
+  font-size: 14px;
+}
+
+.formContent {
+  flex: 1;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background-color: hsl(var(--border));
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.detailCell {
+  display: flex;
+  background-color: hsl(var(--background));
+  font-size: 14px;
+}
+
+.detailLabel {
+  width: 120px;
+  flex-shrink: 0;
+  padding: 10px 12px;
+  border-right: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+
+.detailValue {
+  flex: 1;
+  padding: 10px 12px;
+  word-break: break-word;
+}
+
+.detailSpan {
+  grid-column: 1 / -1;
+}

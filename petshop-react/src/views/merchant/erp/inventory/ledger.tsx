@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo , useRef } from 'react'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -61,6 +61,8 @@ const InventoryLedger = () => {
       setLoading(false)
     }
   }
+  const fetchLedgerListRef = useRef(fetchLedgerList)
+  fetchLedgerListRef.current = fetchLedgerList
 
   const filteredList = useMemo(() => {
     let list = ledgerList
@@ -115,7 +117,7 @@ const InventoryLedger = () => {
     try {
       setLedgerList(ledgerList.filter(item => item.id !== row.id))
       toast.success('删除成功')
-      fetchLedgerList()
+      fetchLedgerListRef.current()
     } catch (error) {
       toast.error('删除失败，请稍后重试')
     }
@@ -139,7 +141,7 @@ const InventoryLedger = () => {
         toast.success('添加成功')
       }
       setDialogVisible(false)
-      fetchLedgerList()
+      fetchLedgerListRef.current()
     } catch (error) {
       toast.error('操作失败，请稍后重试')
     }
@@ -151,7 +153,7 @@ const InventoryLedger = () => {
     : 'bg-red-100 text-red-800'
 
   useEffect(() => {
-    fetchLedgerList()
+    fetchLedgerListRef.current()
   }, [])
 
   return (

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Plus, Search, RefreshCw, Eye, Edit, Calendar, Clock, Users, XCircle, Video } from 'lucide-react'
@@ -69,10 +70,12 @@ const MeetingsPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchMeetingsRef = useRef(fetchMeetings)
+  fetchMeetingsRef.current = fetchMeetings
 
   useEffect(() => {
-    fetchMeetings()
-  }, [page, pageSize])
+    fetchMeetingsRef.current()
+  }, [page, pageSize, fetchMeetingsRef])
 
   const filteredMeetings = useMemo(() => {
     let result = meetings

@@ -1,6 +1,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse, type Method } from 'axios'
+import { appEnv } from '../config/env'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+const API_BASE_URL = appEnv.apiBaseUrl
 
 export interface WrappedAxiosResponse<T = any> {
   code: number
@@ -10,19 +11,13 @@ export interface WrappedAxiosResponse<T = any> {
 
 export const axiosInstance: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  timeout: 10000,
 })
 
 export function getConfig(): AxiosRequestConfig {
   return {
     baseURL: API_BASE_URL,
-    timeout: 15000,
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    timeout: 10000,
   }
 }
 
@@ -39,4 +34,5 @@ interface ApiInstance {
 
 const api = axiosInstance as ApiInstance
 
+export { api }
 export default api

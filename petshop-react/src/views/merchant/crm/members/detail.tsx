@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -50,6 +50,8 @@ const MemberDetail = () => {
       setLoading(false)
     }
   }
+  const fetchMemberDetailRef = useRef(fetchMemberDetail)
+  fetchMemberDetailRef.current = fetchMemberDetail
 
   const formatDate = (date: string | undefined) => {
     if (!date) return '-'
@@ -83,9 +85,9 @@ const MemberDetail = () => {
 
   useEffect(() => {
     if (memberId) {
-      fetchMemberDetail()
+      fetchMemberDetailRef.current()
     }
-  }, [memberId])
+  }, [memberId, fetchMemberDetailRef])
 
   return (
     <div className="p-6">

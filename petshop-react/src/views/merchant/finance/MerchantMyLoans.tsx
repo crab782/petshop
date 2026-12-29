@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -128,6 +129,8 @@ const MerchantMyLoans: React.FC = () => {
       setLoansLoading(false);
     }
   };
+  const loadLoansRef = useRef(loadLoans)
+  loadLoansRef.current = loadLoans
 
   const loadApplications = async () => {
     setApplicationsLoading(true);
@@ -152,11 +155,13 @@ const MerchantMyLoans: React.FC = () => {
       console.error('加载统计失败');
     }
   };
+  const loadStatsRef = useRef(loadStats)
+  loadStatsRef.current = loadStats
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
     if (tab === 'loans') {
-      loadLoans();
+      loadLoansRef.current();
     } else {
       loadApplications();
     }
@@ -187,8 +192,8 @@ const MerchantMyLoans: React.FC = () => {
       });
       toast.success('还款成功');
       setRepayDialogVisible(false);
-      loadLoans();
-      loadStats();
+      loadLoansRef.current();
+      loadStatsRef.current();
     } catch (error: any) {
       toast.error(error.message || '还款失败');
     } finally {
@@ -197,8 +202,8 @@ const MerchantMyLoans: React.FC = () => {
   };
 
   useEffect(() => {
-    loadLoans();
-    loadStats();
+    loadLoansRef.current();
+    loadStatsRef.current();
   }, []);
 
   return (

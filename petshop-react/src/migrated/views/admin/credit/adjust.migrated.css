@@ -1,0 +1,76 @@
+
+.vs-8pksjv .credit-adjust {
+  padding: 20px;
+}
+
+.vs-8pksjv .page-header {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-8pksjv .page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+}
+
+.vs-8pksjv .credit-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.vs-8pksjv .info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 6px;
+}
+
+.vs-8pksjv .label {
+  font-size: 14px;
+  color: #909399;
+  font-weight: 500;
+}
+
+.vs-8pksjv .value {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 600;
+}
+
+.vs-8pksjv .adjust-notice {
+  padding: 16px;
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 6px;
+}
+
+.vs-8pksjv .notice-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #856404;
+  margin-bottom: 12px;
+}
+
+.vs-8pksjv .notice-list {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 0;
+}
+
+.vs-8pksjv .notice-list li {
+  font-size: 14px;
+  color: #856404;
+  line-height: 1.8;
+}
+
+@media (max-width: 768px) {
+  .vs-8pksjv .credit-info-grid {
+    grid-template-columns: 1fr;
+  }
+}

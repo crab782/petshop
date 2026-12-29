@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { Building2, Plus, Edit, Trash2, Search, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
@@ -38,15 +38,17 @@ const SupplierManagement = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { fetchData() }
+  const handleSearch = () => { fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ name: '', status: '' }); handleSearch() }
   const handleAdd = () => { setIsEdit(false); setFormData({ id: 0, name: '', contactPerson: '', phone: '', email: '', address: '' }); setDialogVisible(true) }
   const handleEdit = (row: Supplier) => { setIsEdit(true); setFormData({ id: row.id, name: row.name, contactPerson: row.contactPerson, phone: row.phone, email: row.email, address: row.address }); setDialogVisible(true) }
   const handleDelete = () => { toast.info('删除功能待实现') }
-  const handleSubmit = () => { toast.success(isEdit ? '更新成功' : '添加成功'); setDialogVisible(false); fetchData() }
+  const handleSubmit = () => { toast.success(isEdit ? '更新成功' : '添加成功'); setDialogVisible(false); fetchDataRef.current() }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="p-5">

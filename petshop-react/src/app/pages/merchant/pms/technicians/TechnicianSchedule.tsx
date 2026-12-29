@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
@@ -89,6 +90,8 @@ export default function TechnicianSchedule() {
       toast.error('获取技师列表失败')
     }
   }
+  const fetchTechniciansRef = useRef(fetchTechnicians)
+  fetchTechniciansRef.current = fetchTechnicians
 
   const fetchSchedules = async () => {
     try {
@@ -103,6 +106,8 @@ export default function TechnicianSchedule() {
       toast.error('获取排班列表失败')
     }
   }
+  const fetchSchedulesRef = useRef(fetchSchedules)
+  fetchSchedulesRef.current = fetchSchedules
 
   const calculateStats = (scheduleList: Schedule[]) => {
     const totalHours = scheduleList.reduce((sum, s) => {
@@ -139,7 +144,7 @@ export default function TechnicianSchedule() {
       setSubmitting(true)
       toast.success('保存成功')
       setScheduleDialogVisible(false)
-      fetchSchedules()
+      fetchSchedulesRef.current()
     } catch (error: any) {
       toast.error(error.message || '保存失败')
     } finally {
@@ -148,8 +153,8 @@ export default function TechnicianSchedule() {
   }
 
   useEffect(() => {
-    fetchTechnicians()
-    fetchSchedules()
+    fetchTechniciansRef.current()
+    fetchSchedulesRef.current()
   }, [])
 
   return (

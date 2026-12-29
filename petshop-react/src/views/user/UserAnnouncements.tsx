@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, Input, Select, Badge, List, message, Spin, Button } from 'antd'
 import { Search, Clock, Check } from 'lucide-react'
@@ -29,8 +29,8 @@ const UserAnnouncements: React.FC = () => {
   ]
 
   useEffect(() => {
-    fetchAnnouncements()
-    loadReadStatus()
+    fetchAnnouncementsRef.current()
+    loadReadStatusRef.current()
   }, [])
 
   const fetchAnnouncements = async () => {
@@ -50,6 +50,8 @@ const UserAnnouncements: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchAnnouncementsRef = useRef(fetchAnnouncements)
+  fetchAnnouncementsRef.current = fetchAnnouncements
 
   const loadReadStatus = () => {
     const stored = localStorage.getItem('readAnnouncements')
@@ -62,6 +64,8 @@ const UserAnnouncements: React.FC = () => {
       }
     }
   }
+  const loadReadStatusRef = useRef(loadReadStatus)
+  loadReadStatusRef.current = loadReadStatus
 
   const saveReadStatus = (ids: number[]) => {
     localStorage.setItem('readAnnouncements', JSON.stringify(ids))

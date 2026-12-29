@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Megaphone, TrendingUp, Users, DollarSign, Ticket, Percent, BarChart3 } from 'lucide-react'
@@ -19,9 +19,11 @@ const MarketingStatsPage = () => {
       setLoading(false)
     }
   }
+  const fetchStatsRef = useRef(fetchStats)
+  fetchStatsRef.current = fetchStats
 
   useEffect(() => {
-    fetchStats()
+    fetchStatsRef.current()
   }, [])
 
   const chartData = [

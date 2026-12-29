@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Plus, Search, RefreshCw, Eye, Trash2, Download, FileText, Image, Video, Music, File, Lock, Globe, Users } from 'lucide-react'
@@ -67,10 +68,12 @@ const MaterialsPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchMaterialsRef = useRef(fetchMaterials)
+  fetchMaterialsRef.current = fetchMaterials
 
   useEffect(() => {
-    fetchMaterials()
-  }, [page, pageSize])
+    fetchMaterialsRef.current()
+  }, [page, pageSize, fetchMaterialsRef])
 
   const filteredMaterials = useMemo(() => {
     let result = materials

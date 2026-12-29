@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { message, Card, Input, Select, Tabs, Row, Col, Tag, Button, Pagination, Skeleton, Empty, Image } from 'antd'
-import { Search, History, Flame, Loader2, XCircle } from 'lucide-react'
-import { searchProducts, searchServices, searchArticles, getHotKeywords, getSearchHistory } from '../../api/user'
+import { message, Card, Input, Tabs, Row, Col, Tag, Button, Pagination, Skeleton, Empty } from 'antd'
+import { Search, History, Flame } from 'lucide-react'
+import { searchProducts, getHotKeywords, getSearchHistory } from '../../api/user'
 
 const { Search: SearchInput } = Input
 
@@ -31,6 +31,7 @@ const SearchPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(20)
   const [hotKeywords, setHotKeywords] = useState<string[]>([])
   const [searchHistory, setSearchHistory] = useState<string[]>([])
+  const [refreshToken, setRefreshToken] = useState(0)
 
   const formatMoney = (amount: number) => {
     return new Intl.NumberFormat('zh-CN', {
@@ -40,36 +41,26 @@ const SearchPage: React.FC = () => {
     }).format(amount)
   }
 
-  useEffect(() => {
-    loadHotKeywords()
-    loadSearchHistory()
-  }, [])
-
-  useEffect(() => {
-    if (keyword) {
-      search()
-    }
-  }, [activeTab, page, pageSize])
-
-  const loadHotKeywords = async () => {
+  const loadHotKeywords = useCallback(async () => {
     try {
       const data = await getHotKeywords()
       setHotKeywords(data.data || [])
     } catch {
       // ignore
     }
-  }
+  }, [])
 
-  const loadSearchHistory = async () => {
+  const loadSearchHistory = useCallback(async () => {
     try {
       const data = await getSearchHistory()
       setSearchHistory(data.data || [])
     } catch {
       // ignore
     }
-  }
+  }, [])
 
-  const search = async () => {
+  const search = useCallback(async () => {
+    void refreshToken
     if (!keyword.trim()) return
 
     setLoading(true)
@@ -89,20 +80,29 @@ const SearchPage: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [keyword, activeTab, page, pageSize, refreshToken])
+
+  useEffect(() => {
+    void loadHotKeywords()
+    void loadSearchHistory()
+  }, [loadHotKeywords, loadSearchHistory])
+
+  useEffect(() => {
+    if (keyword.trim()) {
+      void search()
+    }
+  }, [keyword, search])
 
   const handleSearch = (value: string) => {
     setKeyword(value)
     setPage(1)
-    if (value) {
-      search()
-    }
+    setRefreshToken((n) => n + 1)
   }
 
   const handleKeywordClick = (kw: string) => {
     setKeyword(kw)
     setPage(1)
-    search()
+    setRefreshToken((n) => n + 1)
   }
 
   const clearHistory = () => {

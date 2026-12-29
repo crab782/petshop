@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Plus, Edit2, Trash2, FileText, CheckCircle, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui';
@@ -43,13 +44,15 @@ const RuleManagement: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadRulesRef = useRef(loadRules)
+  loadRulesRef.current = loadRules
 
   const handleOpenCreate = () => { setEditingRule(null); setFormData({ ruleName: '', ruleType: 'content', description: '', conditions: '', action: 'warn', severity: 'medium', status: 'active' }); setDialogVisible(true); };
   const handleOpenEdit = (rule: RiskRule) => { setEditingRule(rule); setFormData({ ruleName: rule.ruleName, ruleType: rule.ruleType, description: rule.description, conditions: rule.conditions, action: rule.action, severity: rule.severity, status: rule.status }); setDialogVisible(true); };
-  const handleSubmit = async () => { if (!formData.ruleName) { alert('Please enter rule name'); return; } console.log('Submitting:', editingRule ? 'Edit' : 'Create', formData); setDialogVisible(false); loadRules(); };
-  const handleDelete = (rule: RiskRule) => { if (!confirm(`Are you sure you want to delete "${rule.ruleName}"?`)) return; console.log('Deleting:', rule.id); loadRules(); };
+  const handleSubmit = async () => { if (!formData.ruleName) { alert('Please enter rule name'); return; } console.log('Submitting:', editingRule ? 'Edit' : 'Create', formData); setDialogVisible(false); loadRulesRef.current(); };
+  const handleDelete = (rule: RiskRule) => { if (!confirm(`Are you sure you want to delete "${rule.ruleName}"?`)) return; console.log('Deleting:', rule.id); loadRulesRef.current(); };
 
-  useEffect(() => { loadRules(); }, []);
+  useEffect(() => { loadRulesRef.current(); }, []);
 
   return (
     <div className="rule-management p-5">
@@ -80,7 +83,7 @@ const RuleManagement: React.FC = () => {
             <div className="flex items-center gap-2"><Label>Keyword Search</Label><Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Enter keyword" className="w-48" /></div>
             <div className="flex gap-2">
               <Button onClick={loadRules}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); loadRules(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); loadRulesRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
             <Button onClick={handleOpenCreate}><Plus className="h-4 w-4 mr-2" />New Rule</Button>
           </div>

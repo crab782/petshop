@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Plus, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -34,9 +35,11 @@ const StaffAttendance: React.FC = () => {
       setLoading(false);
     }
   };
+  const fetchAttendanceRef = useRef(fetchAttendance)
+  fetchAttendanceRef.current = fetchAttendance
 
   useEffect(() => {
-    fetchAttendance();
+    fetchAttendanceRef.current();
   }, []);
 
   return (

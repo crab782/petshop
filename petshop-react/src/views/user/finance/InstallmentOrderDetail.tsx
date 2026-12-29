@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Table, Descriptions, Skeleton, Empty, Modal } from 'antd'
 import { ArrowLeft, Clock, CheckCircle, XCircle, AlertTriangle, Loader2 } from 'lucide-react'
@@ -41,9 +41,9 @@ const InstallmentOrderDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (id) {
-      loadOrderDetail()
+      loadOrderDetailRef.current()
     }
-  }, [id])
+  }, [id, loadOrderDetailRef])
 
   const loadOrderDetail = async () => {
     setLoading(true)
@@ -56,6 +56,8 @@ const InstallmentOrderDetailPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadOrderDetailRef = useRef(loadOrderDetail)
+  loadOrderDetailRef.current = loadOrderDetail
 
   const handleRepay = (amount: number) => {
     Modal.confirm({

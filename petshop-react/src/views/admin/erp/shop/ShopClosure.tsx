@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { XCircle, Search, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
@@ -36,13 +36,15 @@ const ShopClosure = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { fetchData() }
+  const handleSearch = () => { fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ shopName: '', status: '' }); handleSearch() }
   const handleViewDetail = (row: ShopClosure) => { setCurrentShop(row); setDialogVisible(true) }
-  const handleReopen = () => { toast.success('店铺已恢复营业'); setDialogVisible(false); fetchData() }
+  const handleReopen = () => { toast.success('店铺已恢复营业'); setDialogVisible(false); fetchDataRef.current() }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="p-5">

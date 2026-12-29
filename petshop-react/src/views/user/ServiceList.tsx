@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Card,
@@ -32,12 +32,12 @@ const ServiceList: React.FC = () => {
   const [filteredServices, setFilteredServices] = useState<Service[]>([])
 
   useEffect(() => {
-    loadServices()
+    loadServicesRef.current()
   }, [])
 
   useEffect(() => {
-    filterServices()
-  }, [services, keyword, serviceType])
+    filterServicesRef.current()
+  }, [services, keyword, serviceType, filterServicesRef])
 
   const loadServices = async () => {
     try {
@@ -52,6 +52,8 @@ const ServiceList: React.FC = () => {
       setLoading(false)
     }
   }
+  const loadServicesRef = useRef(loadServices)
+  loadServicesRef.current = loadServices
 
   const filterServices = () => {
     let filtered = [...services]
@@ -70,6 +72,8 @@ const ServiceList: React.FC = () => {
 
     setFilteredServices(filtered)
   }
+  const filterServicesRef = useRef(filterServices)
+  filterServicesRef.current = filterServices
 
   const getServiceTypeTag = (type?: string) => {
     const typeMap: Record<string, { color: string; text: string }> = {

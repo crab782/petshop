@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 /**
  * 公告
@@ -81,4 +82,10 @@ export const publishAnnouncement = (id: number) => {
  */
 export const unpublishAnnouncement = (id: number) => {
   return api.put<Announcement>(`/api/admin/announcements/${id}/unpublish`, {})
+}
+
+
+/* Vue API 兼容补齐 */
+export const addAnnouncement = (data: { title: string; content: string }) => {
+  return request.post<Announcement>('/api/admin/announcements', data)
 }

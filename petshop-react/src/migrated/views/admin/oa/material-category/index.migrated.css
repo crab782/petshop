@@ -1,0 +1,18 @@
+
+.vs-axi4ay .material-category-container {
+  padding: 20px;
+}
+
+.vs-axi4ay .search-card {
+  margin-bottom: 20px;
+}
+
+.vs-axi4ay .table-card {
+  margin-bottom: 20px;
+}
+
+.vs-axi4ay .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

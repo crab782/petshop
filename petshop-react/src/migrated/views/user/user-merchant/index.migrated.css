@@ -1,0 +1,13 @@
+
+@media (max-width: 768px) {
+  .vs-z7zown .merchant-list .flex-wrap {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vs-z7zown .merchant-list .w-\[200px\],
+  .vs-z7zown .merchant-list .w-\[140px\],
+  .vs-z7zown .merchant-list .w-\[160px\] {
+    width: 100% !important;
+  }
+}

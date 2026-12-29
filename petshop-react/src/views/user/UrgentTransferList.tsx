@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, Button, Input, Select, Badge, message, Pagination, Empty, Spin } from 'antd'
 import { Search, Flame } from 'lucide-react'
@@ -121,7 +121,7 @@ const UrgentTransferList: React.FC = () => {
   }, [filteredAndSortedList, currentPage, pageSize])
 
   useEffect(() => {
-    fetchTransfers()
+    fetchTransfersRef.current()
   }, [])
 
   const fetchTransfers = async () => {
@@ -137,6 +137,8 @@ const UrgentTransferList: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchTransfersRef = useRef(fetchTransfers)
+  fetchTransfersRef.current = fetchTransfers
 
   const handleSearch = () => {
     setCurrentPage(1)

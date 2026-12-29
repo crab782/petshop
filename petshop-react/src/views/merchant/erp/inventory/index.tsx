@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -46,11 +46,13 @@ const InventoryIndex = () => {
       setLoading(false)
     }
   }
+  const fetchProductsRef = useRef(fetchProducts)
+  fetchProductsRef.current = fetchProducts
 
   useEffect(() => {
     fetchStats()
-    fetchProducts()
-  }, [page])
+    fetchProductsRef.current()
+  }, [page, fetchProductsRef])
 
   const formatCurrency = (value: number) => `¥${value.toLocaleString()}`
 

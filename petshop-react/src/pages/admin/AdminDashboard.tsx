@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useEffect, useState } from 'react'
 import { Card, Row, Col, Statistic, Table, Tag, Spin, Typography, Space, Progress } from 'antd'
 import {
@@ -43,7 +44,7 @@ const AdminDashboard: React.FC = () => {
   })
 
   useEffect(() => {
-    fetchDashboardData()
+    fetchDashboardDataRef.current()
   }, [])
 
   const fetchDashboardData = async () => {
@@ -109,6 +110,8 @@ const AdminDashboard: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchDashboardDataRef = useRef(fetchDashboardData)
+  fetchDashboardDataRef.current = fetchDashboardData
 
   const getStatusTag = (status: string) => {
     const statusMap: Record<string, { color: string; text: string }> = {

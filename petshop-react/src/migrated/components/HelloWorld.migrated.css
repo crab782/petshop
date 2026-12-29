@@ -1,0 +1,23 @@
+
+.vs-dml8y2 h1 {
+  font-weight: 500;
+  font-size: 2.6rem;
+  position: relative;
+  top: -10px;
+}
+
+.vs-dml8y2 h3 {
+  font-size: 1.2rem;
+}
+
+.vs-dml8y2 .greetings h1,
+.vs-dml8y2 .greetings h3 {
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .vs-dml8y2 .greetings h1,
+  .vs-dml8y2 .greetings h3 {
+    text-align: left;
+  }
+}

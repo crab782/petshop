@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Plus, Edit2, Trash2, FileText, CheckCircle } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui';
@@ -40,13 +41,15 @@ const ServiceStandard: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadStandardsRef = useRef(loadStandards)
+  loadStandardsRef.current = loadStandards
 
   const handleOpenCreate = () => { setEditingStandard(null); setFormData({ standardName: '', category: '', description: '', requirements: '', status: 'active' }); setDialogVisible(true); };
   const handleOpenEdit = (standard: ServiceStandard) => { setEditingStandard(standard); setFormData({ standardName: standard.standardName, category: standard.category, description: standard.description, requirements: standard.requirements, status: standard.status }); setDialogVisible(true); };
-  const handleSubmit = async () => { if (!formData.standardName || !formData.category) { alert('Please fill in required fields'); return; } console.log('Submitting:', editingStandard ? 'Edit' : 'Create', formData); setDialogVisible(false); loadStandards(); };
-  const handleDelete = (standard: ServiceStandard) => { if (!confirm(`Are you sure you want to delete "${standard.standardName}"?`)) return; console.log('Deleting:', standard.id); loadStandards(); };
+  const handleSubmit = async () => { if (!formData.standardName || !formData.category) { alert('Please fill in required fields'); return; } console.log('Submitting:', editingStandard ? 'Edit' : 'Create', formData); setDialogVisible(false); loadStandardsRef.current(); };
+  const handleDelete = (standard: ServiceStandard) => { if (!confirm(`Are you sure you want to delete "${standard.standardName}"?`)) return; console.log('Deleting:', standard.id); loadStandardsRef.current(); };
 
-  useEffect(() => { loadStandards(); }, []);
+  useEffect(() => { loadStandardsRef.current(); }, []);
 
   return (
     <div className="service-standard p-5">
@@ -71,7 +74,7 @@ const ServiceStandard: React.FC = () => {
             <div className="flex items-center gap-2"><Label>Keyword Search</Label><Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Enter standard name" className="w-48" /></div>
             <div className="flex gap-2">
               <Button onClick={loadStandards}><Search className="h-4 w-4 mr-2" />Search</Button>
-              <Button variant="outline" onClick={() => { setSearchQuery(''); loadStandards(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
+              <Button variant="outline" onClick={() => { setSearchQuery(''); loadStandardsRef.current(); }}><RefreshCw className="h-4 w-4 mr-2" />Reset</Button>
             </div>
             <Button onClick={handleOpenCreate}><Plus className="h-4 w-4 mr-2" />New Standard</Button>
           </div>

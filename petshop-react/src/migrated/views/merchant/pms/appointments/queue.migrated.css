@@ -1,0 +1,15 @@
+
+.vs-lwpzpi .pms-appointments-queue {
+  padding: 0;
+}
+
+.vs-lwpzpi .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-lwpzpi .title {
+  font-size: 16px;
+  font-weight: 600;
+}

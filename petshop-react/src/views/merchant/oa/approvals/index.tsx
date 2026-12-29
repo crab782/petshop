@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Plus, Search, RefreshCw, Eye, FileText, Clock, CheckCircle, XCircle, AlertCircle, ArrowRightLeft } from 'lucide-react'
@@ -75,10 +76,12 @@ const ApprovalsPage: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchApprovalsRef = useRef(fetchApprovals)
+  fetchApprovalsRef.current = fetchApprovals
 
   useEffect(() => {
-    fetchApprovals()
-  }, [page, pageSize])
+    fetchApprovalsRef.current()
+  }, [page, pageSize, fetchApprovalsRef])
 
   const filteredApprovals = useMemo(() => {
     let result = approvals

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { ShoppingBag, Wallet, AlertTriangle, XCircle, Search, RefreshCw, Download } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
@@ -51,14 +51,16 @@ const InventorySummary = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
-  const handleSearch = () => { setPagination(prev => ({ ...prev, page: 1 })); fetchData() }
+  const handleSearch = () => { setPagination(prev => ({ ...prev, page: 1 })); fetchDataRef.current() }
   const handleReset = () => { setSearchForm({ productName: '', category: '', warehouse: '', stockStatus: '' }); handleSearch() }
   const handleViewDetail = (row: InventoryItem) => { setCurrentInventory(row); setDialogVisible(true) }
   const handleTransfer = () => { toast.info('调拨功能待实现') }
   const handleExport = () => { toast.info('导出功能待实现') }
 
-  useEffect(() => { fetchData() }, [])
+  useEffect(() => { fetchDataRef.current() }, [])
 
   return (
     <div className="p-5">

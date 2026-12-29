@@ -1,0 +1,8 @@
+
+.vs-hxhgc3 .scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.vs-hxhgc3 .scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

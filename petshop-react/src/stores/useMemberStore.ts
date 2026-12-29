@@ -13,7 +13,8 @@ interface MemberState {
 
 const STORAGE_KEY = 'petshop_member_info'
 
-export const useMemberStore = create<MemberState>()(
+/** React 侧用户会员信息 store（与 Vue Pinia member 会员管理 store 区分） */
+export const useMemberInfoStore = create<MemberState>()(
   persist(
     (set, get) => ({
       memberInfo: null,

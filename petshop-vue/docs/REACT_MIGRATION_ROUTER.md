@@ -201,3 +201,37 @@ export const router = createBrowserRouter([
 - **守卫顺序与 redirect 链**：`permission.ts` 的登录重定向携带 `query.redirect`，React 版用 `state.from` 或 `?redirect=` 保持等价；注意避免自指 redirect（已在 Vue 版清理 11 处 HIS/ERP 自指与 `/admin/data-statistics` 自指）。
 - **token 与路径前缀耦合**：`src/api/request.ts` 按 `window.location.pathname` 前缀选 token；React 拆端后若路径前缀不变可暂时保留，长期建议改为显式 auth provider。
 - **E2E 依赖路径而非路由名**：`tests/e2e/specs/marketing.spec.ts` 等直接 `page.goto('/admin/operations/...')`，保持路径不变即可通过。
+
+## 10. 权限控制落地实施（`petshop-react`）
+
+### 10.1 Vue 权限机制对照
+
+| Vue 实现 | React 落地文件 | 迁移说明 |
+|---|---|---|
+| `src/router/permission.ts` 全局 `beforeEach` | `src/router/permission.tsx` | 按 `meta.role` 选择 `admin_token`/`merchant_token`/`user_token` 判断登录态；未登录跳转对应登录页并携带 `?redirect=`；已登录访问登录页回首页 |
+| `src/directives/permission.js` `v-permission` | `src/permissions/Can.tsx`（`<Can>` / `<Permission>`）、`src/permissions/hooks.ts` | 指令值 `string \| string[]` 按 `some` 匹配，支持 `*:*:*`；`renderMode='hide'` 复刻 `el.style.display='none'` 与权限恢复，`renderMode='remove'` 等价 `v-if` |
+| `src/stores/user.ts` `permissions` | `src/stores/user.ts` + `src/permissions/core.ts` `getActivePermissions()` | 聚合 `userStore.permissions` 与 `userInfo` / `adminInfo` / `merchantInfo` 中的权限码，Hooks 订阅 Zustand 响应式更新 |
+| `src/constants/erpPermissions.ts` | `src/constants/erpPermissions.ts` + `src/permissions/core.ts` | 权限码常量原样复用，扩展 `erp:inventory:*` 段通配匹配 |
+| `meta.permission`（14 条运营路由） | `src/router/types.ts` + `src/router/permission.tsx` | 守卫视 `meta.permission`/`meta.permissions` 决定是否放行，无权限时提示并回退对应端首页（不新增 `/403` 路由，保持 573 条路由 parity） |
+| `meta.icon`/`meta.title`/`meta.hidden` 路由菜单 | `src/router/index.tsx` `generateMenuRoutes` + `src/permissions/useDynamicRoutes.ts` + `src/permissions/hooks.ts` `useDynamicMenu` | 生成动态路由菜单并按角色/权限裁剪；`Sidebar` 默认对带 `permission` 元数据的菜单项执行动态过滤 |
+
+### 10.2 统一权限核心 `src/permissions/`
+
+- `core.ts`：纯函数层，提供 `hasPermissionCode` / `hasAllPermissions` / `hasRoleCode` / `isSuperAdmin` / `hasRoutePermission` / `isRouteAuthorized` / `filterAuthorizedRoutes` / `filterMenuByPermission`。
+- `hooks.ts`：`useCurrentPermissions` / `useCurrentRole` / `usePermissionChecks` / `useHasPermission` / `useHasRole` / `useDynamicMenu`。
+- `Can.tsx`：`<Can>` 与 `<Permission>`（指令等价别名），支持 `permission`、`permissions`、`mode='any'|'all'`、`role`、`fallback`、`renderMode='remove'|'hide'`。
+- `useDynamicRoutes.ts`：`buildDynamicMenuFromRoutes` / `useDynamicRoutes` 从路由表生成动态菜单。
+- 兼容层：`src/components/Can.tsx` 与 `src/hooks/usePermission.ts` 改为委托至统一核心，保留旧调用方式。
+
+### 10.3 菜单权限与动态菜单
+
+`adminMenuConfig.ts` 中 14 个运营管理子项补齐与路由 `meta.permission` 一致的权限码（如 `admin:operations:flash-sale`）。`Sidebar` 通过 `useDynamicMenu` 过滤：无权限元数据的菜单保持可见，带权限码的菜单按当前权限裁剪并自动移除空分组；`useDynamicRoutes` 可按路由表 `meta` 生成并过滤动态菜单。
+
+### 10.4 路由适配修复
+
+Vue Router 允许绝对子路径脱离父路径（`/admin` 下的 `/pms`、`/admin/erp/supply` 下的 4 条 `/admin/erp/*`），React Router v6 会抛出路径嵌套冲突。`src/router/adapter.tsx` 将这 5 条路由提升到最近公共父级，并用无路径布局保留父级 layout component（不继承 redirect）；`src/router/meta.ts` 按路径前缀合并父链 meta，保证 `createMemoryRouter(reactRoutes)` 与 `getMergedRouteMeta('/admin/erp/supplier')` 均正确。
+
+### 10.5 校验结果
+
+- 新增 `src/permissions/__tests__/permissions.test.tsx` 16 项权限测试，并在 `layout.test.tsx` 增加动态菜单用例。
+- `npm test`：11 个测试文件 212/212 通过；`npm run build`：通过；权限与路由相关文件 `npm run typecheck` 0 错误。

@@ -1,0 +1,177 @@
+
+.vs-2rlnpz .recommendation-detail {
+  padding: 0;
+}
+
+.vs-2rlnpz .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.vs-2rlnpz .header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.vs-2rlnpz .mb-6 {
+  margin-bottom: 24px;
+}
+
+.vs-2rlnpz .mt-6 {
+  margin-top: 24px;
+}
+
+.vs-2rlnpz .mr-2 {
+  margin-right: 8px;
+}
+
+.vs-2rlnpz .ml-2 {
+  margin-left: 8px;
+}
+
+.vs-2rlnpz .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-2rlnpz .detail-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0;
+  color: #303133;
+}
+
+.vs-2rlnpz .status-badges {
+  display: flex;
+  gap: 8px;
+}
+
+.vs-2rlnpz .detail-content {
+  min-height: calc(100vh - 200px);
+}
+
+.vs-2rlnpz .detail-section {
+  margin-bottom: 32px;
+}
+
+.vs-2rlnpz .section-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #303133;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-2rlnpz .description {
+  color: #606266;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.vs-2rlnpz .chart-container {
+  width: 100%;
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.vs-2rlnpz .related-data {
+  background-color: #f5f7fa;
+}
+
+.vs-2rlnpz .related-data pre {
+  margin: 0;
+  padding: 16px;
+  background-color: #fff;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #606266;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.vs-2rlnpz .empty-actions {
+  padding: 20px;
+}
+
+.vs-2rlnpz .action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vs-2rlnpz .action-item {
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+  padding: 12px;
+  background-color: white;
+}
+
+.vs-2rlnpz .action-content {
+  margin-bottom: 8px;
+}
+
+.vs-2rlnpz .action-text {
+  color: #303133;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.vs-2rlnpz .action-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-2rlnpz .action-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.vs-2rlnpz .related-recommendations {
+  padding: 20px;
+}
+
+.vs-2rlnpz .feedback-section {
+  padding: 16px 0;
+}
+
+.vs-2rlnpz .feedback-text {
+  text-align: center;
+  margin-bottom: 16px;
+  color: #606266;
+}
+
+.vs-2rlnpz .font-bold {
+  font-weight: bold;
+}
+
+.vs-2rlnpz .text-gray-500 {
+  color: #909399;
+}
+
+.vs-2rlnpz .text-sm {
+  font-size: 12px;
+}
+
+.vs-2rlnpz .text-success {
+  color: #67c23a;
+}
+
+@media (max-width: 768px) {
+  .vs-2rlnpz .page-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .vs-2rlnpz .header-actions {
+    flex-wrap: wrap;
+  }
+}

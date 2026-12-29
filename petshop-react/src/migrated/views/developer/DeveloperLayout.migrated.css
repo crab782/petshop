@@ -1,0 +1,66 @@
+
+.vs-v93ev5 .layout-wrapper {
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.vs-v93ev5 .layout-header {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.vs-v93ev5 .header-content {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.vs-v93ev5 .logo {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #409eff;
+}
+
+.vs-v93ev5 .logo-text {
+  font-size: 18px;
+  font-weight: 600;
+  margin-left: 10px;
+}
+
+.vs-v93ev5 .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.vs-v93ev5 .user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.vs-v93ev5 .username {
+  font-size: 14px;
+}
+
+.vs-v93ev5 .layout-aside {
+  background: #fff;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  transition: width 0.3s;
+}
+
+.vs-v93ev5 .side-menu {
+  border-right: none;
+  height: 100%;
+}
+
+.vs-v93ev5 .layout-main {
+  padding: 20px;
+}

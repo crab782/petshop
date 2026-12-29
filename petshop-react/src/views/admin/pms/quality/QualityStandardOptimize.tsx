@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import {
   Search,
@@ -105,6 +106,8 @@ const QualityStandardOptimize: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadStandardsRef = useRef(loadStandards)
+  loadStandardsRef.current = loadStandards
 
   const handleOpenCreate = () => {
     setEditingStandard(null);
@@ -132,17 +135,17 @@ const QualityStandardOptimize: React.FC = () => {
     }
     console.log('Submitting:', editingStandard ? 'Edit' : 'Create', formData);
     setDialogVisible(false);
-    loadStandards();
+    loadStandardsRef.current();
   };
 
   const handleDelete = (standard: Standard) => {
     if (!confirm(`Are you sure you want to delete "${standard.standardName}"?`)) return;
     console.log('Deleting:', standard.id);
-    loadStandards();
+    loadStandardsRef.current();
   };
 
   useEffect(() => {
-    loadStandards();
+    loadStandardsRef.current();
   }, []);
 
   return (
@@ -231,7 +234,7 @@ const QualityStandardOptimize: React.FC = () => {
                   <Search className="h-4 w-4 mr-2" />
                   Search
                 </Button>
-                <Button variant="outline" onClick={() => { setSearchQuery(''); setCategoryFilter(''); loadStandards(); }}>
+                <Button variant="outline" onClick={() => { setSearchQuery(''); setCategoryFilter(''); loadStandardsRef.current(); }}>
                   <RefreshCw className="h-4 w-4 mr-2" />
                   Reset
                 </Button>

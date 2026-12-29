@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { Wallet, CheckCircle, FileText, Percent, FilePlus, Search, RefreshCw, FileX } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
@@ -82,10 +82,12 @@ const CommissionSettlement = () => {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
   const handleSearch = () => {
     setPagination(prev => ({ ...prev, page: 1 }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleReset = () => {
@@ -95,7 +97,7 @@ const CommissionSettlement = () => {
 
   const handlePageChange = (page: number) => {
     setPagination(prev => ({ ...prev, page }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleSelectAll = (checked: boolean) => {
@@ -120,7 +122,7 @@ const CommissionSettlement = () => {
       })
       if (!response.ok) throw new Error('结算失败')
       toast.success('结算成功')
-      fetchData()
+      fetchDataRef.current()
     } catch (error) {
       toast.error('结算失败')
     }
@@ -131,7 +133,7 @@ const CommissionSettlement = () => {
   }
 
   useEffect(() => {
-    fetchData()
+    fetchDataRef.current()
   }, [])
 
   return (

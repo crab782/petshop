@@ -1,0 +1,14 @@
+
+.vs-h80lp6 .app-container {
+  padding: 20px;
+}
+
+.vs-h80lp6 .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-h80lp6 .search-form {
+  margin-bottom: 20px;
+}

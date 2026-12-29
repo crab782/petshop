@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -53,6 +53,8 @@ const CustomerEdit = () => {
       setLoading(false)
     }
   }
+  const fetchMemberDetailRef = useRef(fetchMemberDetail)
+  fetchMemberDetailRef.current = fetchMemberDetail
 
   const handleSubmit = async () => {
     if (!formData.username) {
@@ -82,9 +84,9 @@ const CustomerEdit = () => {
 
   useEffect(() => {
     if (memberId) {
-      fetchMemberDetail()
+      fetchMemberDetailRef.current()
     }
-  }, [memberId])
+  }, [memberId, fetchMemberDetailRef])
 
   return (
     <div className="customer-edit-page p-6">

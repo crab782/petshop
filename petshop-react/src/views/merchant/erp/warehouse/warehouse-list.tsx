@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -49,6 +49,8 @@ const WarehouseList = () => {
       setLoading(false)
     }
   }
+  const fetchWarehousesRef = useRef(fetchWarehouses)
+  fetchWarehousesRef.current = fetchWarehouses
 
   const filteredList = warehouses.filter(item => {
     const matchSearch = !searchQuery || 
@@ -90,7 +92,7 @@ const WarehouseList = () => {
   }
 
   useEffect(() => {
-    fetchWarehouses()
+    fetchWarehousesRef.current()
   }, [])
 
   return (

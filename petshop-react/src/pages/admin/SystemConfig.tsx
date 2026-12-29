@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useEffect, useState } from 'react'
 import {
   Card,
@@ -54,8 +55,8 @@ const SystemConfig: React.FC = () => {
   const [configForm] = Form.useForm()
 
   useEffect(() => {
-    fetchSystemConfig()
-    fetchConfigItems()
+    fetchSystemConfigRef.current()
+    fetchConfigItemsRef.current()
   }, [])
 
   const fetchSystemConfig = async () => {
@@ -80,6 +81,8 @@ const SystemConfig: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchSystemConfigRef = useRef(fetchSystemConfig)
+  fetchSystemConfigRef.current = fetchSystemConfig
 
   const fetchConfigItems = async () => {
     const mockItems: ConfigItem[] = [
@@ -91,13 +94,15 @@ const SystemConfig: React.FC = () => {
     ]
     setConfigItems(mockItems)
   }
+  const fetchConfigItemsRef = useRef(fetchConfigItems)
+  fetchConfigItemsRef.current = fetchConfigItems
 
   const handleSave = async () => {
     try {
       const values = await form.validateFields()
       await updateSystemConfig(values)
       message.success('保存成功')
-      fetchSystemConfig()
+      fetchSystemConfigRef.current()
     } catch (error) {
       console.error('验证失败:', error)
     }

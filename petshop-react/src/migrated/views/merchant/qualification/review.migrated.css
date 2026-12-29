@@ -1,0 +1,20 @@
+
+.vs-wib38v .qualification-review-container {
+  padding: 20px;
+}
+
+.vs-wib38v .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-wib38v .mb-4 {
+  margin-bottom: 16px;
+}
+
+.vs-wib38v .file-preview-section h4,
+.vs-wib38v .ocr-result-section h4 {
+  margin-bottom: 12px;
+  font-weight: bold;
+}

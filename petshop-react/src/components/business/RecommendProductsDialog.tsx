@@ -1,275 +1,240 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Modal, Card, Image, Tag, message, Row, Col, Button, Divider, Empty } from 'antd';
-import { ShoppingCartOutlined, InfoCircleOutlined } from '@ant-design/icons';
-import { type Product, getProducts, getProductById, addToCart } from '@/api/user';
+import * as React from 'react'
+import { toast } from 'sonner'
+import { ShoppingCart, X, PawPrint, Package } from 'lucide-react'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from '../ui/Dialog'
+import { Button } from '../ui/Button'
 
-export type TriggerType = 'live_pet' | 'payment_success' | 'order_detail';
+export type TriggerType = 'live_pet' | 'payment_success' | 'order_detail'
+
+export interface RecommendProduct {
+  id: number
+  name: string
+  price: number
+  image?: string
+  productType?: 'live_pet' | 'pet_supplies'
+  category?: string
+  sales?: number
+}
 
 export interface RecommendProductsDialogProps {
-  open: boolean;
-  title?: string;
-  products?: Product[];
-  triggerType?: TriggerType;
-  orderId?: number;
-  onClose?: () => void;
-  onAddToCart?: (productIds: number[]) => void;
+  open?: boolean
+  /** Vue v-model 兼容别名 */
+  modelValue?: boolean
+  onOpenChange?: (open: boolean) => void
+  recommendProducts?: RecommendProduct[]
+  /** 旧版 products 属性别名 */
+  products?: RecommendProduct[]
+  title?: string
+  triggerType?: TriggerType
+  orderId?: number
+  autoClose?: boolean
+  /** 对应 Vue add-to-cart 事件，按商品逐个回调 */
+  onAddToCart?: (productId: number) => void
+  /** 批量回调，便于一次性提交购物车 */
+  onBatchAddToCart?: (productIds: number[]) => void
+  onClose?: () => void
 }
 
-interface StockStatus {
-  text: string;
-  type: 'default' | 'success' | 'warning' | 'danger';
-  disabled: boolean;
+const DEFAULT_TITLES: Record<TriggerType, string> = {
+  live_pet: '为您推荐',
+  payment_success: '支付成功！为您推荐',
+  order_detail: '搭配购买更优惠',
 }
 
-const RecommendProductsDialog: React.FC<RecommendProductsDialogProps> = ({
+/** 对应 Vue RecommendProductsDialog.vue：modelValue/open 受控、选择态重置、逐个商品加购回调 */
+const RecommendProductsDialog = ({
   open,
+  modelValue,
+  onOpenChange,
+  recommendProducts,
+  products,
   title,
-  products: propProducts,
   triggerType = 'live_pet',
-  orderId,
-  onClose,
+  autoClose = false,
   onAddToCart,
-}) => {
-  const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
-  const [addingToCart, setAddingToCart] = useState(false);
-  const [defaultRecommendProducts, setDefaultRecommendProducts] = useState<Product[]>([]);
+  onBatchAddToCart,
+  onClose,
+}: RecommendProductsDialogProps) => {
+  const visible = open ?? modelValue ?? false
+  const items = recommendProducts ?? products ?? []
+  const [selectedProducts, setSelectedProducts] = React.useState<number[]>([])
 
-  const displayProducts = useMemo(() => {
-    if (propProducts && propProducts.length > 0) {
-      return propProducts;
+  const setVisible = React.useCallback(
+    (next: boolean) => onOpenChange?.(next),
+    [onOpenChange]
+  )
+
+  React.useEffect(() => {
+    if (visible) setSelectedProducts([])
+  }, [visible])
+
+  const toggleSelection = (productId: number) => {
+    setSelectedProducts((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    )
+  }
+
+  const handleAddToCart = () => {
+    if (selectedProducts.length === 0) {
+      toast.warning('请选择要添加的商品')
+      return
     }
-    return defaultRecommendProducts;
-  }, [propProducts, defaultRecommendProducts]);
-
-  const getTitleText = useMemo(() => {
-    if (title) {
-      return title;
-    }
-
-    const titleMap: Record<TriggerType, string> = {
-      'live_pet': '🐾 接猫必备包',
-      'payment_success': '🎉 支付成功！为您推荐',
-      'order_detail': '💝 搭配购买更优惠',
-    };
-
-    return titleMap[triggerType] || '为您推荐';
-  }, [title, triggerType]);
-
-  const getSubtitle = useMemo(() => {
-    const subtitleMap: Record<TriggerType, string> = {
-      'live_pet': '新手养宠必备，让爱宠健康成长',
-      'payment_success': '感谢您的购买，这些商品可能对您有用',
-      'order_detail': '根据您的订单，为您推荐相关商品',
-    };
-
-    return subtitleMap[triggerType] || '精心挑选，只为给您更好的体验';
-  }, [triggerType]);
-
-  const loadRecommendProducts = useCallback(async () => {
-    if (propProducts && propProducts.length > 0) {
-      return;
-    }
-
-    try {
-      const params: any = {
-        page: 1,
-        pageSize: 6,
-      };
-
-      if (triggerType === 'live_pet') {
-        params.pageSize = 8;
-      }
-
-      const result = await getProducts(params);
-      if (result && Array.isArray(result)) {
-        setDefaultRecommendProducts(result.slice(0, params.pageSize));
-      }
-    } catch (error) {
-      console.error('加载推荐商品失败:', error);
-    }
-  }, [propProducts, triggerType]);
-
-  useEffect(() => {
-    if (open) {
-      loadRecommendProducts();
-    }
-  }, [open, loadRecommendProducts]);
-
-  const handleSelectProduct = (productId: number) => {
-    setSelectedProductIds((prev) => {
-      const index = prev.indexOf(productId);
-      if (index > -1) {
-        return prev.filter((id) => id !== productId);
-      }
-      return [...prev, productId];
-    });
-  };
-
-  const handleAddToCart = async () => {
-    if (selectedProductIds.length === 0) {
-      message.warning('请选择要添加的商品');
-      return;
-    }
-
-    setAddingToCart(true);
-
-    try {
-      for (const productId of selectedProductIds) {
-        await addToCart({ productId, quantity: 1 });
-      }
-
-      message.success(`已成功添加 ${selectedProductIds.length} 件商品到购物车`);
-      onAddToCart?.(selectedProductIds);
-      handleClose();
-    } catch (error) {
-      console.error('添加到购物车失败:', error);
-      message.error('添加到购物车失败，请重试');
-    } finally {
-      setAddingToCart(false);
-    }
-  };
+    selectedProducts.forEach((productId) => onAddToCart?.(productId))
+    onBatchAddToCart?.([...selectedProducts])
+    toast.success(`已添加 ${selectedProducts.length} 件商品到购物车`)
+    setVisible(false)
+    setSelectedProducts([])
+  }
 
   const handleClose = () => {
-    onClose?.();
-    setSelectedProductIds([]);
-  };
+    onClose?.()
+    if (!autoClose) setVisible(false)
+  }
 
-  const handleLater = () => {
-    message.info('已为您保存推荐，可在购物车查看');
-    handleClose();
-  };
+  const remindLater = () => {
+    toast.info('稍后提醒')
+    setVisible(false)
+  }
 
-  const formatPrice = (price: number) => {
-    return `¥${price.toFixed(2)}`;
-  };
-
-  const getStockStatus = (product: Product): StockStatus => {
-    if (!product.stock) {
-      return { text: '售罄', type: 'danger', disabled: true };
-    }
-    if (product.stock < 10) {
-      return { text: '紧张', type: 'warning', disabled: false };
-    }
-    return { text: '有货', type: 'success', disabled: false };
-  };
-
-  const tagColorMap: Record<StockStatus['type'], string> = {
-    'default': 'default',
-    'success': 'green',
-    'warning': 'orange',
-    'danger': 'red',
-  };
+  const handleImageError = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    const target = event.currentTarget
+    target.style.display = 'none'
+    const placeholder = target.nextElementSibling as HTMLElement | null
+    if (placeholder) placeholder.style.display = 'flex'
+  }
 
   return (
-    <Modal
-      open={open}
-      title={
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-xl font-bold text-gray-900 m-0">{getTitleText}</h3>
-            <p className="text-sm text-gray-500 m-0 mt-2">{getSubtitle}</p>
+    <Dialog open={visible} onOpenChange={setVisible}>
+      <DialogContent
+        className="sm:max-w-[600px]"
+        onInteractOutside={(event) => event.preventDefault()}
+      >
+        <DialogHeader>
+          <div className="flex items-center justify-between w-full">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-gray-800">
+              <ShoppingCart className="w-5 h-5" />
+              {title || DEFAULT_TITLES[triggerType] || '为您推荐'}
+            </DialogTitle>
+            <button
+              type="button"
+              className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              onClick={handleClose}
+            >
+              <X className="w-4 h-4" />
+              <span className="sr-only">Close</span>
+            </button>
           </div>
-          <Button type="default" size="small" onClick={handleLater}>
-            稍后再说
-          </Button>
-        </div>
-      }
-      width={900}
-      footer={null}
-      onCancel={handleClose}
-    >
-      <Divider style={{ margin: '16px 0' }} />
+          <DialogDescription className="sr-only">推荐商品列表</DialogDescription>
+        </DialogHeader>
 
-      <div style={{ minHeight: 400, padding: '16px 0' }}>
-        {displayProducts.length === 0 ? (
-          <Empty description="暂无推荐商品" />
-        ) : (
-          <Row gutter={16}>
-            {displayProducts.map((product) => {
-              const stockStatus = getStockStatus(product);
-              const isSelected = selectedProductIds.includes(product.id);
-
-              return (
-                <Col xs={24} sm={12} md={8} lg={6} key={product.id}>
-                  <Card
-                    hoverable
-                    className={`mb-4 cursor-pointer transition-all duration-300 ${
-                      isSelected
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200'
-                    } ${stockStatus.disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
-                    style={{
-                      transform: isSelected ? 'translateY(-4px)' : undefined,
-                      boxShadow: isSelected
-                        ? '0 8px 16px rgba(0, 0, 0, 0.1)'
-                        : undefined,
-                    }}
-                    onClick={() => !stockStatus.disabled && handleSelectProduct(product.id)}
-                    cover={
-                      <div className="relative w-full h-48 overflow-hidden bg-gray-100 rounded-t-lg">
-                        <Image
-                          src={product.image || 'https://via.placeholder.com/200x200'}
-                          alt={product.name}
-                          className="w-full h-full object-cover"
-                          fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQImWNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg=="
-                          placeholder={
-                            <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                              <InfoCircleOutlined style={{ fontSize: 40, color: '#c0c4cc' }} />
-                            </div>
-                          }
-                          preview={false}
-                        />
-                        {isSelected && (
-                          <div className="absolute inset-0 bg-blue-500 bg-opacity-70 flex items-center justify-center">
-                            <ShoppingCartOutlined style={{ fontSize: 32, color: '#fff' }} />
-                          </div>
-                        )}
-                      </div>
-                    }
+        <div className="min-h-[200px]">
+          {items.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+              <PawPrint className="w-16 h-16 mb-4 text-gray-300" />
+              <p className="text-sm">暂无推荐商品</p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3 max-h-[400px] overflow-y-auto pr-1">
+              {items.map((product) => {
+                const selected = selectedProducts.includes(product.id)
+                return (
+                  <div
+                    key={product.id}
+                    className={`flex items-center p-3 border-2 rounded-lg cursor-pointer transition-all duration-200 ${
+                      selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-blue-400 hover:bg-gray-50'
+                    }`}
+                    onClick={() => toggleSelection(product.id)}
                   >
-                    <div className="flex flex-col gap-2">
-                      <h4 className="text-sm font-bold text-gray-900 m-0 line-clamp-2" title={product.name}>
-                        {product.name}
-                      </h4>
-                      <p className="text-xs text-gray-500 m-0 line-clamp-2" title={product.description}>
-                        {product.description || '暂无描述'}
-                      </p>
-                      <div className="flex items-center justify-between mt-auto">
-                        <span className="text-lg font-bold text-red-600">
-                          {formatPrice(product.price)}
-                        </span>
-                        <Tag color={tagColorMap[stockStatus.type]}>
-                          {stockStatus.text}
-                        </Tag>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={selected}
+                      className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors shrink-0 ${
+                        selected ? 'bg-blue-500 border-blue-500' : 'border-gray-300 bg-white'
+                      }`}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        toggleSelection(product.id)
+                      }}
+                    >
+                      {selected && (
+                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                    </button>
+
+                    <div className="relative w-20 h-20 rounded-lg overflow-hidden mx-3 shrink-0 bg-gray-100">
+                      <img
+                        src={product.image || 'https://placeholder.com/80x80'}
+                        alt={product.name}
+                        className="w-full h-full object-cover"
+                        onError={handleImageError}
+                      />
+                      <div className="absolute inset-0 hidden items-center justify-center bg-gray-100 text-3xl">
+                        <span>🐾</span>
                       </div>
                     </div>
-                  </Card>
-                </Col>
-              );
-            })}
-          </Row>
-        )}
-      </div>
 
-      <Divider style={{ margin: '16px 0' }} />
+                    <div className="flex-1 flex flex-col gap-1 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-sm font-medium text-gray-800 truncate flex-1">
+                          {product.name}
+                        </span>
+                        {product.productType && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
+                            {product.productType === 'live_pet' ? (
+                              <PawPrint className="w-3 h-3" />
+                            ) : (
+                              <Package className="w-3 h-3" />
+                            )}
+                            {product.productType === 'live_pet' ? '活体宠物' : '宠物周边'}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex gap-3 text-xs text-gray-500">
+                        {product.category && (
+                          <span className="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded">
+                            {product.category}
+                          </span>
+                        )}
+                        {product.sales ? (
+                          <span className="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded">
+                            销量：{product.sales}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
 
-      <div className="flex items-center justify-between">
-        <span className="text-gray-600">已选择 {selectedProductIds.length} 件商品</span>
-        <div className="flex gap-3">
-          <Button onClick={handleClose}>取消</Button>
-          <Button
-            type="primary"
-            loading={addingToCart}
-            disabled={selectedProductIds.length === 0}
-            icon={<ShoppingCartOutlined />}
-            onClick={handleAddToCart}
-          >
-            一键加购
-          </Button>
+                    <div className="text-right shrink-0 ml-2">
+                      <span className="text-lg font-bold text-red-500">¥{product.price.toFixed(2)}</span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
-      </div>
-    </Modal>
-  );
-};
 
-export default RecommendProductsDialog;
+        <DialogFooter className="flex-row justify-between gap-3 sm:justify-between">
+          <Button variant="outline" onClick={remindLater}>
+            稍后提醒
+          </Button>
+          <Button disabled={selectedProducts.length === 0} onClick={handleAddToCart}>
+            一键加购 ({selectedProducts.length})
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export { RecommendProductsDialog }
+export default RecommendProductsDialog

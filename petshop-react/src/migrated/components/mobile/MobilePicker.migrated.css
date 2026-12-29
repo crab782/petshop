@@ -1,0 +1,8 @@
+
+.vs-tb1cwz .scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.vs-tb1cwz .scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

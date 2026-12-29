@@ -1,0 +1,43 @@
+
+.vs-n77ttb .merchant-weights {
+  padding: 20px;
+  
+  .header-card {
+    margin-bottom: 20px;
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      
+      .title-section {
+        h2 {
+          margin: 0;
+          font-size: 24px;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+  
+  .filter-card {
+    margin-bottom: 20px;
+  }
+  
+  .table-card {
+    .highlight {
+      color: #f56c6c;
+      font-weight: 500;
+    }
+    
+    .up {
+      color: #67c23a;
+    }
+    
+    .form-tip {
+      margin-left: 12px;
+      color: #999;
+      font-size: 13px;
+    }
+  }
+}

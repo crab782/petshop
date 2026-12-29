@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Search,
@@ -100,7 +101,7 @@ const ProjectStatisticsPage: React.FC = () => {
     setSearchQuery('');
     setStatusFilter('');
     setPeriodFilter('');
-    loadStatistics();
+    loadStatisticsRef.current();
   };
 
   const handleViewDetail = (statistics: ProjectStatistics) => {
@@ -171,6 +172,8 @@ const ProjectStatisticsPage: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadStatisticsRef = useRef(loadStatistics)
+  loadStatisticsRef.current = loadStatistics
 
   const loadSummary = async () => {
     try {
@@ -212,7 +215,7 @@ const ProjectStatisticsPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadStatistics();
+    loadStatisticsRef.current();
   }, []);
 
   return (

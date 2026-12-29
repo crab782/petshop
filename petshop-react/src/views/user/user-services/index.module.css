@@ -1,0 +1,103 @@
+.servicesPage {
+  min-height: 100vh;
+}
+
+.pageHeader {
+  text-align: center;
+  margin-bottom: 40px;
+  padding-top: 20px;
+}
+
+.pageTitle {
+  font-size: 32px;
+  font-weight: bold;
+  color: #333333;
+  margin: 0 0 12px 0;
+}
+
+.pageDescription {
+  font-size: 16px;
+  color: #666666;
+  margin: 0 auto;
+  max-width: 600px;
+}
+
+.searchSection {
+  background-color: white;
+  padding: 20px 0;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.searchRow {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.searchCol {
+  width: 33.333%;
+}
+
+.statusCol {
+  width: 25%;
+}
+
+.searchInput,
+.statusSelect {
+  width: 100%;
+}
+
+.servicesContent {
+  min-height: 400px;
+  padding-bottom: 40px;
+  position: relative;
+}
+
+.loadingOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.7);
+  z-index: 10;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.servicesTable {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+}
+
+.paginationContainer {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+@media (max-width: 768px) {
+  .pageTitle {
+    font-size: 24px;
+  }
+
+  .searchRow {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .searchCol,
+  .statusCol {
+    width: 100%;
+    margin-bottom: 12px;
+  }
+}

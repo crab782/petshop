@@ -1,4 +1,4 @@
-import { api } from './index'
+import { api } from './axios'
 
 /**
  * 追踪事件类型
@@ -95,4 +95,29 @@ export const queryTrackingEvents = (params?: TrackingEventQuery) => {
  */
 export const getTrackingStats = (params?: TrackingStatsQuery) => {
   return api.get<TrackingStats>('/api/tracking/events/stats', { params })
+}
+
+/**
+ * 兼容从 Vue @/api/tracking 迁移的 useTracking 调用方式
+ */
+export async function sendEvent(event: import('@/tracking/types').TrackingEvent): Promise<void> {
+  await api.post('/api/tracking/events', event)
+}
+
+export async function sendEvents(events: import('@/tracking/types').TrackingEvent[]): Promise<void> {
+  if (events.length === 1) {
+    await sendEvent(events[0])
+  } else {
+    await api.post('/api/tracking/events/batch', { events })
+  }
+}
+
+/** 对应 Vue src/api/tracking.ts 同名导出（响应再次取 .data） */
+export const queryEvents = async (params?: any) => {
+  const response = await api.get('/api/tracking/events', { params })
+  return response.data
+}
+export const getEventStats = async (params?: any) => {
+  const response = await api.get('/api/tracking/events/stats', { params })
+  return response.data
 }

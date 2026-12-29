@@ -1,0 +1,81 @@
+
+.vs-vcnhow .user-analysis-page {
+  padding: 20px;
+}
+
+.vs-vcnhow .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.vs-vcnhow .page-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  margin: 0;
+}
+
+.vs-vcnhow .header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.vs-vcnhow .statistics-row {
+  margin-bottom: 24px;
+}
+
+.vs-vcnhow .statistic-card {
+  margin-bottom: 20px;
+}
+
+.vs-vcnhow .statistic-content {
+  text-align: center;
+}
+
+.vs-vcnhow .statistic-label {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.vs-vcnhow .statistic-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.vs-vcnhow .statistic-unit {
+  font-size: 14px;
+  color: #999;
+  margin-left: 4px;
+}
+
+.vs-vcnhow .statistic-growth {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.vs-vcnhow .statistic-growth.positive {
+  color: #67c23a;
+}
+
+.vs-vcnhow .statistic-growth.negative {
+  color: #f56c6c;
+}
+
+.vs-vcnhow .chart-row {
+  margin-bottom: 24px;
+}
+
+.vs-vcnhow .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-vcnhow .chart-container {
+  width: 100%;
+}

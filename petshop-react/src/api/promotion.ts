@@ -1,4 +1,5 @@
-import { api } from './index'
+import request from './request'
+import { api } from './axios'
 
 /**
  * 满减活动
@@ -398,7 +399,15 @@ export const endFlashSale = (id: number) => {
 /**
  * 参与秒杀
  */
-export const joinFlashSale = (data: JoinFlashSaleRequest) => {
+export const joinFlashSale = (
+  flashIdOrData: number | JoinFlashSaleRequest,
+  userId?: number,
+  quantity?: number
+) => {
+  const data: JoinFlashSaleRequest =
+    typeof flashIdOrData === 'object'
+      ? flashIdOrData
+      : { flashId: flashIdOrData, userId: userId as number, quantity: quantity as number }
   return api.post<JoinFlashSaleResponse>('/api/promotion/flash-sale/join', data)
 }
 
@@ -475,7 +484,16 @@ export const endGroupBuying = (id: number) => {
 /**
  * 参与拼团
  */
-export const joinGroupBuying = (data: JoinGroupBuyingRequest) => {
+export const joinGroupBuying = (
+  groupIdOrData: number | JoinGroupBuyingRequest,
+  userId?: number,
+  quantity?: number,
+  groupNo?: string
+) => {
+  const data: JoinGroupBuyingRequest =
+    typeof groupIdOrData === 'object'
+      ? groupIdOrData
+      : { groupId: groupIdOrData, userId: userId as number, quantity: quantity as number, groupNo }
   return api.post<JoinGroupBuyingResponse>('/api/promotion/group-buying/join', data)
 }
 
@@ -533,4 +551,84 @@ export const deletePromotionStackRule = (id: number) => {
  */
 export const calculateStackedDiscount = (params: StackedDiscountParams) => {
   return api.post<StackedDiscountResult>('/api/promotion/calculate-stacked', params)
+}
+
+/* ===== 与 Vue 原 API 模块对齐：补齐迁移中遗漏的导出函数 ===== */
+// ==================== 满减活动 API ====================
+
+/**
+ * 获取满减活动列表
+ */
+export const getFullReductions = (params?: PromotionListParams) => {
+  return request.get<{
+    total: number
+    data: FullReductionPromotion[]
+    page: number
+    size: number
+  }>('/api/promotion/full-reduction', { params })
+}
+// ==================== 折扣活动 API ====================
+
+/**
+ * 获取折扣活动列表
+ */
+export const getDiscounts = (params?: PromotionListParams) => {
+  return request.get<{
+    total: number
+    data: DiscountPromotion[]
+    page: number
+    size: number
+  }>('/api/promotion/discount', { params })
+}
+// ==================== 秒杀活动 API ====================
+
+/**
+ * 获取秒杀活动列表
+ */
+export const getFlashSales = (params?: PromotionListParams) => {
+  return request.get<{
+    total: number
+    data: FlashSalePromotion[]
+    page: number
+    size: number
+  }>('/api/promotion/flash-sale', { params })
+}
+// ==================== 拼团活动 API ====================
+
+/**
+ * 获取拼团活动列表
+ */
+export const getGroupBuyings = (params?: PromotionListParams) => {
+  return request.get<{
+    total: number
+    data: GroupBuyingPromotion[]
+    page: number
+    size: number
+  }>('/api/promotion/group-buying', { params })
+}
+// ==================== 活动叠加规则 API ====================
+
+/**
+ * 获取叠加规则列表
+ */
+export const getStackRules = (params?: { merchantId?: number }) => {
+  return request.get<PromotionStackRule[]>('/api/promotion/stack-rule', { params })
+}
+/**
+ * 创建叠加规则
+ */
+export const createStackRule = (data: Partial<PromotionStackRule>) => {
+  return request.post<PromotionStackRule>('/api/promotion/stack-rule', data)
+}
+/**
+ * 更新叠加规则
+ */
+export const updateStackRule = (id: number, data: Partial<PromotionStackRule>) => {
+  return request.put<PromotionStackRule>(`/api/promotion/stack-rule/${id}`, data)
+}
+/**
+ * 删除叠加规则
+ */
+export const deleteStackRule = (id: number) => {
+  return request.delete(`/api/promotion/stack-rule/${id}`)
 }

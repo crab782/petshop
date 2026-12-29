@@ -1,0 +1,260 @@
+// @ts-nocheck
+/* 由 petshop-vue 自动迁移生成：components/OaMessageCenter.vue */
+import * as React from 'react'
+import { useCompatSetup } from '@/migration/compat'
+import { ElCompat } from '@/migration/compat/element'
+import { cn } from '@/lib/utils'
+import { ref, computed, onMounted, onUnmounted, watch, Teleport } from '@/migration/compat'
+import { Bell, FileText, Calendar, Check, Trash2, RefreshCw, X, CheckCircle, FileCheck, Clock, ClipboardList } from '@/migration/compat/icons'
+import { getReminderList, getUnreadCount, markAsRead, clearReadReminders, deleteReminder } from '@/api/merchant/oa/reminder'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import './OaMessageCenter.migrated.css'
+import { defineProps, defineEmits } from '@/migration/compat'
+
+
+export const OaMessageCenter = OaMessageCenterPage
+export default function OaMessageCenterPage() {
+  const __vm = useCompatSetup(() => {
+interface Reminder {
+  id: number
+  type: 'approval' | 'meeting' | 'task' | 'document'
+  title: string
+  content: string
+  isRead: boolean
+  createdAt: string
+}
+
+interface Toast {
+  id: number
+  message: string
+  type: 'success' | 'error'
+}
+
+const props = defineProps({
+  visible: {
+    type: Boolean,
+    default: false
+  }
+})
+
+const emit = defineEmits(['update:visible'])
+
+const reminders = ref<Reminder[]>([])
+const unreadCount = ref(0)
+const loading = ref(false)
+const activeTab = ref('all')
+const pollTimer = ref<number | null>(null)
+const lastReminderId = ref<number | null>(null)
+const toasts = ref<Toast[]>([])
+let toastId = 0
+
+const typeMap = {
+  approval: { label: '审批', icon: CheckCircle, color: 'bg-blue-500' },
+  meeting: { label: '会议', icon: Clock, color: 'bg-amber-500' },
+  task: { label: '任务', icon: ClipboardList, color: 'bg-green-500' },
+  document: { label: '公文', icon: FileCheck, color: 'bg-red-500' }
+}
+
+const filteredReminders = computed(() => {
+  if (activeTab.value === 'all') {
+    return reminders.value
+  }
+  return reminders.value.filter(r => r.type === activeTab.value)
+})
+
+const unreadCountByType = computed(() => {
+  const count: Record<string, number> = {
+    approval: 0,
+    meeting: 0,
+    task: 0,
+    document: 0
+  }
+  reminders.value.forEach(r => {
+    if (!r.isRead && count[r.type] !== undefined) {
+      count[r.type]++
+    }
+  })
+  return count
+})
+
+const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+  const id = ++toastId
+  toasts.value.push({ id, message, type })
+  setTimeout(() => {
+    toasts.value = toasts.value.filter(t => t.id !== id)
+  }, 3000)
+}
+
+const closeDrawer = () => {
+  emit('update:visible', false)
+}
+
+const loadReminders = async (showNotification = false) => {
+  loading.value = true
+  try {
+    const result = await getReminderList({ limit: 10 })
+    const newReminders = result.data || []
+    
+    if (showNotification && newReminders.length > 0) {
+      const firstReminder = newReminders[0]
+      if (lastReminderId.value === null || firstReminder.id !== lastReminderId.value) {
+        const typeInfo = typeMap[firstReminder.type as keyof typeof typeMap]
+        showToast(`${typeInfo?.label || '消息'}: ${firstReminder.title}`, 'success')
+        lastReminderId.value = firstReminder.id
+      }
+    }
+    
+    reminders.value = newReminders
+  } catch (error) {
+    console.error('加载消息失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const loadUnreadCount = async () => {
+  try {
+    const result = await getUnreadCount()
+    unreadCount.value = result.data?.count || 0
+  } catch (error) {
+    console.error('获取未读数量失败:', error)
+  }
+}
+
+const handleMarkAsRead = async (id: number) => {
+  try {
+    await markAsRead(id)
+    const reminder = reminders.value.find(r => r.id === id)
+    if (reminder) {
+      reminder.isRead = true
+    }
+    await loadUnreadCount()
+    showToast('已标记为已读')
+  } catch (error) {
+    showToast('操作失败', 'error')
+  }
+}
+
+const handleClearRead = async () => {
+  try {
+    await clearReadReminders()
+    reminders.value = reminders.value.filter(r => !r.isRead)
+    await loadUnreadCount()
+    showToast('已清除已读消息')
+  } catch (error) {
+    showToast('清除失败', 'error')
+  }
+}
+
+const handleDelete = async (id: number) => {
+  try {
+    await deleteReminder(id)
+    reminders.value = reminders.value.filter(r => r.id !== id)
+    await loadUnreadCount()
+    showToast('删除成功')
+  } catch (error) {
+    showToast('删除失败', 'error')
+  }
+}
+
+const handleMarkAllAsRead = async () => {
+  try {
+    reminders.value.forEach(r => r.isRead = true)
+    await loadUnreadCount()
+    showToast('全部标记为已读')
+  } catch (error) {
+    showToast('操作失败', 'error')
+  }
+}
+
+const handleRefresh = () => {
+  loadReminders()
+  loadUnreadCount()
+  showToast('刷新成功')
+}
+
+const formatTime = (dateString: string) => {
+  const date = new Date(dateString)
+  const now = new Date()
+  const diff = now.getTime() - date.getTime()
+  const minutes = Math.floor(diff / 60000)
+  const hours = Math.floor(diff / 3600000)
+  const days = Math.floor(diff / 86400000)
+
+  if (minutes < 1) return '刚刚'
+  if (minutes < 60) return `${minutes}分钟前`
+  if (hours < 24) return `${hours}小时前`
+  if (days < 7) return `${days}天前`
+  return date.toLocaleDateString('zh-CN')
+}
+
+const startPolling = () => {
+  if (reminders.value.length > 0) {
+    lastReminderId.value = reminders.value[0].id
+  }
+  
+  pollTimer.value = window.setInterval(() => {
+    loadReminders(true)
+    loadUnreadCount()
+  }, 30000)
+}
+
+const stopPolling = () => {
+  if (pollTimer.value) {
+    clearInterval(pollTimer.value)
+    pollTimer.value = null
+  }
+}
+
+onMounted(() => {
+  loadReminders()
+  loadUnreadCount()
+  startPolling()
+})
+
+onUnmounted(() => {
+  stopPolling()
+})
+
+    return { __jsx: () => (
+<><Teleport className={"vs-r98lsg"} to={"body"}><ElCompat __tag="Transition"><div className={"fixed inset-0 z-50"}><div className={"fixed inset-0 bg-black/50 transition-opacity"} onClick={closeDrawer} />
+<div className={"fixed right-0 top-0 h-full w-[400px] bg-white shadow-xl flex flex-col"}><div className={"flex items-center justify-between px-6 py-4 border-b border-gray-200"}><h2 className={"text-lg font-semibold text-gray-900"}>消息中心</h2>
+<div className={"flex items-center gap-2"}><Button className={"h-8 w-8"} variant={"ghost"} size={"icon"} onClick={handleMarkAllAsRead} title={"全部标记已读"}><Check className={"h-4 w-4"} /></Button>
+<Button className={"h-8 w-8"} variant={"ghost"} size={"icon"} onClick={handleRefresh} title={"刷新"}><RefreshCw className={"h-4 w-4"} /></Button>
+<Button className={"h-8 w-8"} variant={"ghost"} size={"icon"} onClick={handleClearRead} title={"清除已读"}><Trash2 className={"h-4 w-4"} /></Button>
+<Button className={"h-8 w-8"} variant={"ghost"} size={"icon"} onClick={closeDrawer}><X className={"h-4 w-4"} /></Button></div></div>
+<div className={"flex-1 overflow-hidden flex flex-col p-4"}><div className={"flex justify-center mb-4"}><Badge className={"px-3 py-1 text-sm"} variant={"destructive"}> 未读 
+{unreadCount.value}
+ 条 </Badge></div>
+<div className={"flex border-b border-gray-200 mb-4"}><button onClick={(e) => { activeTab.value = 'all' }} className={cn("", cn(
+                  'px-4 py-2 text-sm font-medium transition-colors relative',
+                  activeTab.value === 'all' 
+                    ? 'text-primary border-b-2 border-primary' 
+                    : 'text-gray-500 hover:text-gray-700'
+                ))}> 全部 </button>
+{(typeMap)?.map((typeInfo, type) => (<button key={type} onClick={(e) => { activeTab.value = type }} className={cn("", cn(
+                  'px-4 py-2 text-sm font-medium transition-colors relative',
+                  activeTab.value === type 
+                    ? 'text-primary border-b-2 border-primary' 
+                    : 'text-gray-500 hover:text-gray-700'
+                ))}><span className={"flex items-center gap-1"}>{typeInfo.label}
+ 
+<Badge className={"ml-1 h-5 min-w-5 px-1.5 text-xs"} variant={"destructive"}>{unreadCountByType.value[type]}</Badge></span></button>))}</div>
+<div className={"flex-1 flex flex-col items-center justify-center text-gray-400"}><Bell className={"h-12 w-12 mb-2"} />
+<p className={"text-sm"}>暂无消息</p></div>
+null</div></div></div></ElCompat></Teleport>
+<Teleport className={"vs-r98lsg"} to={"body"}><div className={"fixed bottom-4 right-4 z-[100] flex flex-col gap-2"}><ElCompat __tag="TransitionGroup">{(toasts.value)?.map((toast) => (<div key={toast.id} className={cn("", cn(
+            'px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 text-sm font-medium',
+            toast.type === 'success' 
+              ? 'bg-green-500 text-white' 
+              : 'bg-red-500 text-white'
+          ))}><CheckCircle className={"h-4 w-4"} />
+null
+ 
+{toast.message}</div>))}</ElCompat></div></Teleport></>
+    ) }
+  })
+  return __vm.__jsx()
+}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { Badge } from '@/components/ui/Badge'
@@ -20,9 +20,11 @@ const RepurchaseIndex = () => {
       setLoading(false)
     }
   }
+  const fetchStatsRef = useRef(fetchStats)
+  fetchStatsRef.current = fetchStats
 
   useEffect(() => {
-    fetchStats()
+    fetchStatsRef.current()
   }, [])
 
   const topCategories = stats?.topRepurchaseCategories || ['宠物食品', '宠物用品', '洗护美容', '医疗保健']

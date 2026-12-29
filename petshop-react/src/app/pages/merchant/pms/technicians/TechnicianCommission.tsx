@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import { Search, RefreshCw, Plus, Download } from 'lucide-react'
 import { toast } from 'sonner'
@@ -126,6 +127,8 @@ export default function TechnicianCommission() {
       setLoading(false)
     }
   }
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
   const calculateStats = (data: Commission[]) => {
     setStats({
@@ -146,10 +149,12 @@ export default function TechnicianCommission() {
       toast.error('获取技师列表失败')
     }
   }
+  const fetchTechniciansRef = useRef(fetchTechnicians)
+  fetchTechniciansRef.current = fetchTechnicians
 
   const handleSearch = () => {
     setPagination(prev => ({ ...prev, page: 1 }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleReset = () => {
@@ -161,7 +166,7 @@ export default function TechnicianCommission() {
       endDate: ''
     })
     setPagination(prev => ({ ...prev, page: 1 }))
-    fetchData()
+    fetchDataRef.current()
   }
 
   const handleAddCommission = () => {
@@ -188,7 +193,7 @@ export default function TechnicianCommission() {
       setSubmitting(true)
       toast.success('创建成功')
       setCommissionDialogVisible(false)
-      fetchData()
+      fetchDataRef.current()
     } catch (error: any) {
       toast.error(error.message || '创建失败')
     } finally {
@@ -201,8 +206,8 @@ export default function TechnicianCommission() {
   }
 
   useEffect(() => {
-    fetchTechnicians()
-    fetchData()
+    fetchTechniciansRef.current()
+    fetchDataRef.current()
   }, [])
 
   return (

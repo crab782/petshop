@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -85,6 +85,8 @@ const PurchaseOrderList = () => {
     setOrders(mockOrders)
     setTotal(mockOrders.length)
   }
+  const loadOrdersRef = useRef(loadOrders)
+  loadOrdersRef.current = loadOrders
 
   const filteredOrders = useMemo(() => {
     return orders.filter(order => {
@@ -254,7 +256,7 @@ const PurchaseOrderList = () => {
   }
 
   useEffect(() => {
-    loadOrders()
+    loadOrdersRef.current()
   }, [])
 
   return (

@@ -50,6 +50,8 @@ const InventoryReport = () => {
       totalOutCount: 2800
     })
   }
+  const fetchStatsRef = useRef(fetchStats)
+  fetchStatsRef.current = fetchStats
 
   const fetchTurnover = async () => {
     setTurnoverData(Array.from({ length: 10 }, (_, i) => ({
@@ -60,6 +62,8 @@ const InventoryReport = () => {
       turnoverRate: Math.random() * 0.8 + 0.2
     })))
   }
+  const fetchTurnoverRef = useRef(fetchTurnover)
+  fetchTurnoverRef.current = fetchTurnover
 
   const fetchSlowMoving = async () => {
     setSlowMovingProducts(Array.from({ length: 8 }, (_, i) => ({
@@ -71,6 +75,8 @@ const InventoryReport = () => {
       slowMovingLevel: ['轻度滞销', '中度滞销', '重度滞销'][Math.floor(Math.random() * 3)]
     })))
   }
+  const fetchSlowMovingRef = useRef(fetchSlowMoving)
+  fetchSlowMovingRef.current = fetchSlowMoving
 
   const initChart = useCallback(() => {
     if (!chartRef.current) return
@@ -119,14 +125,15 @@ const InventoryReport = () => {
   }, [turnoverData])
 
   useEffect(() => {
-    fetchStats()
-    fetchTurnover()
-    fetchSlowMoving()
+    fetchStatsRef.current()
+    fetchTurnoverRef.current()
+    fetchSlowMovingRef.current()
   }, [])
 
   useEffect(() => {
     if (activeTab === 'turnover' && turnoverData.length > 0) {
-      setTimeout(initChart, 100)
+      const timer = setTimeout(initChart, 100)
+      return () => clearTimeout(timer)
     }
   }, [activeTab, turnoverData, initChart])
 

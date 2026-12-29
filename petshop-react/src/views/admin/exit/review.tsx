@@ -1,0 +1,455 @@
+import { useEffect, useState, type KeyboardEvent , useRef } from 'react'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Loader2 } from 'lucide-react'
+import { getExitList, reviewExit, type MerchantExit } from '@/api/merchant-exit'
+import { Card, CardContent, CardHeader } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Badge } from '@/components/ui/Badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/Select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/Table'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/Dialog'
+import { DataPagination } from '@/components/business/DataPagination'
+import styles from './review.module.css'
+
+interface QueryParams {
+  reviewStatus: string
+  exitType: string
+  keyword: string
+}
+
+interface PaginationState {
+  currentPage: number
+  pageSize: number
+  total: number
+}
+
+const initialQuery: QueryParams = { reviewStatus: '', exitType: '', keyword: '' }
+const initialPagination: PaginationState = { currentPage: 1, pageSize: 10, total: 0 }
+
+const reviewStatusOptions = [
+  { label: '全部', value: 'all' },
+  { label: '申请中', value: 'applying' },
+  { label: '审核中', value: 'reviewing' },
+  { label: '已批准', value: 'approved' },
+  { label: '已驳回', value: 'rejected' },
+]
+
+const exitTypeOptions = [
+  { label: '全部', value: 'all' },
+  { label: '主动退出', value: 'voluntary' },
+  { label: '强制清退', value: 'forced' },
+]
+
+const reviewStatusBadgeClass: Record<string, string> = {
+  applying: 'bg-gray-100 text-gray-700 hover:bg-gray-100',
+  reviewing: 'bg-yellow-100 text-yellow-700 hover:bg-yellow-100',
+  approved: 'bg-green-100 text-green-700 hover:bg-green-100',
+  rejected: 'bg-red-100 text-red-700 hover:bg-red-100',
+  completed: 'bg-green-100 text-green-700 hover:bg-green-100',
+}
+
+const getReviewStatusClass = (status: string) =>
+  reviewStatusBadgeClass[status] || 'bg-gray-100 text-gray-700 hover:bg-gray-100'
+
+/** 对应 Vue views/admin/exit/review.vue：商户退出审核列表 */
+const ExitReview = () => {
+  const [loading, setLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [exitList, setExitList] = useState<MerchantExit[]>([])
+  const [queryParams, setQueryParams] = useState<QueryParams>(initialQuery)
+  const [pagination, setPagination] = useState<PaginationState>(initialPagination)
+  const [reviewDialogVisible, setReviewDialogVisible] = useState(false)
+  const [detailDialogVisible, setDetailDialogVisible] = useState(false)
+  const [currentExit, setCurrentExit] = useState<MerchantExit | null>(null)
+  const [reviewForm, setReviewForm] = useState<{
+    id: number
+    reviewResult: 'approved' | 'rejected'
+    reviewComment: string
+  }>({ id: 0, reviewResult: 'approved', reviewComment: '' })
+
+  const loadExitList = async (query = queryParams, paging = pagination) => {
+    setLoading(true)
+    try {
+      const res = await getExitList({
+        page: paging.currentPage,
+        pageSize: paging.pageSize,
+        ...query,
+      } as any)
+      setExitList(res.records || [])
+      setPagination((prev) => ({ ...prev, total: res.total || 0 }))
+    } catch {
+      toast.error('加载退出列表失败')
+    } finally {
+      setLoading(false)
+    }
+  }
+  const loadExitListRef = useRef(loadExitList)
+  loadExitListRef.current = loadExitList
+
+  useEffect(() => {
+    void loadExitListRef.current()
+  }, [])
+
+  const handleQueryWith = (nextQuery: QueryParams) => {
+    const nextPagination = { ...pagination, currentPage: 1 }
+    setPagination(nextPagination)
+    void loadExitListRef.current(nextQuery, nextPagination)
+  }
+
+  const handleQuery = () => {
+    handleQueryWith(queryParams)
+  }
+
+  const handleQueryKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') handleQuery()
+  }
+
+  const handleReset = () => {
+    const nextPagination = { ...pagination, currentPage: 1 }
+    setQueryParams(initialQuery)
+    setPagination(nextPagination)
+    void loadExitListRef.current(initialQuery, nextPagination)
+  }
+
+  const handleSizeChange = (size: number) => {
+    const nextPagination = { ...pagination, pageSize: size }
+    setPagination(nextPagination)
+    void loadExitListRef.current(queryParams, nextPagination)
+  }
+
+  const handleCurrentChange = (page: number) => {
+    const nextPagination = { ...pagination, currentPage: page }
+    setPagination(nextPagination)
+    void loadExitListRef.current(queryParams, nextPagination)
+  }
+
+  const handleView = (row: MerchantExit) => {
+    setCurrentExit(row)
+    setDetailDialogVisible(true)
+  }
+
+  const handleReview = (row: MerchantExit, result: 'approved' | 'rejected') => {
+    setReviewForm({ id: row.id, reviewResult: result, reviewComment: '' })
+    setReviewDialogVisible(true)
+  }
+
+  const submitReview = async () => {
+    if (!reviewForm.reviewComment) {
+      toast.warning('请填写审核意见')
+      return
+    }
+    setSubmitting(true)
+    try {
+      await reviewExit(reviewForm.id, reviewForm)
+      toast.success('审核成功')
+      setReviewDialogVisible(false)
+      void loadExitListRef.current()
+    } catch {
+      toast.error('审核失败')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className={styles.container}>
+      <Card>
+        <CardHeader className="border-b px-5 py-4">
+          <div className={styles.cardHeader}>
+            <span className="text-base font-semibold">退出审核</span>
+          </div>
+        </CardHeader>
+        <CardContent className="p-5">
+          <div className={styles.filterForm}>
+            <div className={styles.filterItem}>
+              <label className={styles.filterLabel}>审核状态</label>
+              <Select
+                value={queryParams.reviewStatus || 'all'}
+                onValueChange={(value) => {
+                  const next = { ...queryParams, reviewStatus: value === 'all' ? '' : value }
+                  setQueryParams(next)
+                  handleQueryWith(next)
+                }}
+              >
+                <SelectTrigger className={styles.filterControl} aria-label="审核状态">
+                  <SelectValue placeholder="请选择" />
+                </SelectTrigger>
+                <SelectContent>
+                  {reviewStatusOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className={styles.filterItem}>
+              <label className={styles.filterLabel}>退出类型</label>
+              <Select
+                value={queryParams.exitType || 'all'}
+                onValueChange={(value) => {
+                  const next = { ...queryParams, exitType: value === 'all' ? '' : value }
+                  setQueryParams(next)
+                  handleQueryWith(next)
+                }}
+              >
+                <SelectTrigger className={styles.filterControl} aria-label="退出类型">
+                  <SelectValue placeholder="请选择" />
+                </SelectTrigger>
+                <SelectContent>
+                  {exitTypeOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className={styles.filterItem}>
+              <label className={styles.filterLabel}>关键字</label>
+              <Input
+                aria-label="关键字"
+                className={styles.filterControl}
+                placeholder="搜索退出原因"
+                value={queryParams.keyword}
+                onChange={(event) =>
+                  setQueryParams((prev) => ({ ...prev, keyword: event.target.value }))
+                }
+                onKeyDown={handleQueryKeyDown}
+                onBlur={handleQuery}
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button type="button" onClick={handleQuery}>
+                <Search className="h-4 w-4 mr-1" />
+                查询
+              </Button>
+              <Button type="button" variant="outline" onClick={handleReset}>
+                <RefreshCw className="h-4 w-4 mr-1" />
+                重置
+              </Button>
+            </div>
+          </div>
+
+          <div className="relative">
+            {loading && (
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/70">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            )}
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[80px]">ID</TableHead>
+                  <TableHead className="w-[100px]">商户ID</TableHead>
+                  <TableHead className="w-[120px]">退出类型</TableHead>
+                  <TableHead>退出原因</TableHead>
+                  <TableHead className="w-[120px]">审核状态</TableHead>
+                  <TableHead className="w-[180px]">申请时间</TableHead>
+                  <TableHead className="w-[200px] text-right">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {exitList.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell>{row.id}</TableCell>
+                    <TableCell>{row.merchantId}</TableCell>
+                    <TableCell>
+                      <Badge
+                        className={
+                          row.exitType === 'voluntary'
+                            ? 'bg-blue-100 text-blue-700 hover:bg-blue-100'
+                            : 'bg-red-100 text-red-700 hover:bg-red-100'
+                        }
+                      >
+                        {row.exitTypeLabel}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{row.exitReason}</TableCell>
+                    <TableCell>
+                      <Badge className={getReviewStatusClass(row.reviewStatus)}>
+                        {row.reviewStatusLabel}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{row.applyTime}</TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button type="button" variant="link" size="sm" onClick={() => handleView(row)}>
+                          查看
+                        </Button>
+                        {(row.reviewStatus === 'applying' || row.reviewStatus === 'reviewing') && (
+                          <>
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="sm"
+                              className="text-green-600"
+                              onClick={() => handleReview(row, 'approved')}
+                            >
+                              通过
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="sm"
+                              className="text-red-600"
+                              onClick={() => handleReview(row, 'rejected')}
+                            >
+                              驳回
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {exitList.length === 0 && !loading && (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      暂无数据
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+
+          <DataPagination
+            className={styles.pagination}
+            currentPage={pagination.currentPage}
+            pageSize={pagination.pageSize}
+            total={pagination.total}
+            showSizeChanger
+            showTotal
+            showJumper
+            onPageChange={handleCurrentChange}
+            onSizeChange={handleSizeChange}
+          />
+        </CardContent>
+      </Card>
+
+      <Dialog open={reviewDialogVisible} onOpenChange={setReviewDialogVisible}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {reviewForm.reviewResult === 'approved' ? '通过审核' : '驳回申请'}
+            </DialogTitle>
+            <DialogDescription className="sr-only">填写审核结果和审核意见</DialogDescription>
+          </DialogHeader>
+          <div className={styles.dialogForm}>
+            <div className={styles.formRow}>
+              <label className={styles.formLabel}>审核结果</label>
+              <div className={styles.formContent}>
+                <label className="mr-4 inline-flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="reviewResult"
+                    value="approved"
+                    checked={reviewForm.reviewResult === 'approved'}
+                    onChange={() =>
+                      setReviewForm((prev) => ({ ...prev, reviewResult: 'approved' }))
+                    }
+                  />
+                  通过
+                </label>
+                <label className="inline-flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="reviewResult"
+                    value="rejected"
+                    checked={reviewForm.reviewResult === 'rejected'}
+                    onChange={() =>
+                      setReviewForm((prev) => ({ ...prev, reviewResult: 'rejected' }))
+                    }
+                  />
+                  驳回
+                </label>
+              </div>
+            </div>
+            <div className={styles.formRow}>
+              <label className={styles.formLabel}>审核意见</label>
+              <div className={styles.formContent}>
+                <textarea
+                  aria-label="审核意见"
+                  rows={4}
+                  placeholder="请填写审核意见"
+                  value={reviewForm.reviewComment}
+                  onChange={(event) =>
+                    setReviewForm((prev) => ({ ...prev, reviewComment: event.target.value }))
+                  }
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setReviewDialogVisible(false)}>
+              取消
+            </Button>
+            <Button type="button" loading={submitting} onClick={submitReview}>
+              确定
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={detailDialogVisible} onOpenChange={setDetailDialogVisible}>
+        <DialogContent className="max-w-[800px]">
+          <DialogHeader>
+            <DialogTitle>退出申请详情</DialogTitle>
+            <DialogDescription className="sr-only">查看商户退出申请信息</DialogDescription>
+          </DialogHeader>
+          {currentExit && (
+            <div className={styles.detailGrid}>
+              {[
+                { label: '退出申请编号', value: currentExit.id },
+                { label: '商户ID', value: currentExit.merchantId },
+                { label: '退出类型', value: currentExit.exitTypeLabel },
+                { label: '退出原因', value: currentExit.exitReason },
+                { label: '退出说明', value: currentExit.exitDescription || '-', span: true },
+                { label: '结算金额', value: currentExit.settlementAmount || '¥0.00' },
+                { label: '待退款金额', value: currentExit.pendingRefundAmount || '¥0.00' },
+                { label: '申请时间', value: currentExit.applyTime },
+                { label: '审核状态', value: currentExit.reviewStatusLabel },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className={`${styles.detailCell} ${item.span ? styles.detailSpan : ''}`}
+                >
+                  <div className={styles.detailLabel}>{item.label}</div>
+                  <div className={styles.detailValue}>{item.value}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+export default ExitReview

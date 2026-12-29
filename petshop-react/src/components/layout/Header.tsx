@@ -1,228 +1,325 @@
-import React, { useState } from 'react'
-import { Layout, Dropdown, Avatar, Badge, Space, Button, Drawer, Menu, theme } from 'antd'
-import type { MenuProps } from 'antd'
-import {
-  BellOutlined,
-  SettingOutlined,
-  UserOutlined,
-  LogoutOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  HomeOutlined,
-  ShopOutlined,
-  ToolOutlined,
-  CalendarOutlined,
-  FileTextOutlined,
-  EnvironmentOutlined,
-  MessageOutlined,
-} from '@ant-design/icons'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { CSSProperties } from 'react'
+import { toast } from 'sonner'
+import {
+  Bell,
+  ChevronsLeft,
+  ChevronsRight,
+  LogOut,
+  Search,
+  Settings,
+  ShoppingCart,
+  UserCircle,
+  User as UserIcon,
+  Monitor,
+} from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/Avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu'
+import { AUTH_ROLE_CONFIG, logoutByRole } from '@/auth'
+import { getCart } from '@/api/user'
+import type { HeaderUserMenuItem, LayoutMenuIcon } from './menuConfig/types'
+import './layout.css'
 
-const { Header: AntHeader } = Layout
+export type HeaderRole = 'user' | 'merchant' | 'admin' | 'developer'
 
-interface HeaderProps {
+export interface HeaderProps {
   collapsed?: boolean
   onCollapse?: (collapsed: boolean) => void
-  onMenuClick?: () => void
   mobileMenuVisible?: boolean
   onMobileMenuChange?: (visible: boolean) => void
-  userMenuItems?: MenuItem[]
+  userMenuItems?: HeaderUserMenuItem[]
   notificationCount?: number
   showNotification?: boolean
   userName?: string
   userAvatar?: string
-  role?: 'user' | 'merchant' | 'admin'
-  style?: CSSProperties
+  role?: HeaderRole
+  breadcrumb?: React.ReactNode
+  onNotificationsClick?: () => void
+  onMessageCenterOpen?: () => void
+  onLogout?: () => void
+  cartCount?: number
+  style?: React.CSSProperties
 }
 
-interface MenuItem {
-  key: string
-  label: string
-  icon?: React.ReactNode
-  path?: string
+function renderIcon(icon: LayoutMenuIcon | undefined): React.ReactNode {
+  if (!icon) return null
+  if (typeof icon === 'string') return <Settings size={16} className="mr-2" />
+  if (React.isValidElement(icon)) return icon
+  const IconComponent = icon as React.ComponentType<{ size?: number; className?: string }>
+  return <IconComponent size={16} className="mr-2" />
 }
 
-const iconMap: Record<string, React.ReactNode> = {
-  HomeOutlined: <HomeOutlined />,
-  ShopOutlined: <ShopOutlined />,
-  ToolOutlined: <ToolOutlined />,
-  CalendarOutlined: <CalendarOutlined />,
-  FileTextOutlined: <FileTextOutlined />,
-  EnvironmentOutlined: <EnvironmentOutlined />,
-  MessageOutlined: <MessageOutlined />,
-}
-
+/** 对应 Vue 四个布局的绿色顶部栏 / 开发者中心白色顶部栏 */
 export const Header: React.FC<HeaderProps> = ({
-  collapsed,
+  collapsed = false,
   onCollapse,
-  onMenuClick,
-  mobileMenuVisible = false,
-  onMobileMenuChange,
   userMenuItems = [],
-  notificationCount = 0,
+  notificationCount,
   showNotification = true,
-  userName = '用户',
+  userName,
   userAvatar,
   role = 'user',
+  breadcrumb,
+  onNotificationsClick,
+  onMessageCenterOpen,
+  onLogout,
+  cartCount: cartCountProp,
   style,
 }) => {
   const navigate = useNavigate()
-  const {
-    token: { colorBgContainer, colorText },
-  } = theme.useToken()
+  const [searchQuery, setSearchQuery] = useState('')
+  const [cartCount, setCartCount] = useState(cartCountProp ?? 0)
 
-  const handleLogout = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('userInfo')
-    navigate('/login')
-  }
+  useEffect(() => {
+    if (cartCountProp !== undefined) return
+    if (role !== 'user') return
+    let mounted = true
+    getCart()
+      .then((items) => {
+        if (mounted && Array.isArray(items)) setCartCount(items.length)
+      })
+      .catch((error) => console.error('Failed to load cart count:', error))
+    return () => {
+      mounted = false
+    }
+  }, [cartCountProp, role])
 
-  const userDropdownItems: MenuProps['items'] = [
-    {
-      key: 'profile',
-      label: '个人中心',
-      icon: <UserOutlined />,
-      onClick: () => navigate(role === 'admin' ? '/admin/settings' : role === 'merchant' ? '/merchant/settings' : '/user/profile'),
-    },
-    {
-      key: 'settings',
-      label: '设置',
-      icon: <SettingOutlined />,
-      onClick: () => navigate(role === 'admin' ? '/admin/settings' : role === 'merchant' ? '/merchant/settings' : '/user/settings'),
-    },
-    {
-      type: 'divider',
-    },
-    {
-      key: 'logout',
-      label: '退出登录',
-      icon: <LogoutOutlined />,
-      onClick: handleLogout,
-      danger: true,
-    },
-  ]
+  const handleCollapse = () => onCollapse?.(!collapsed)
 
-  const handleNotificationClick = () => {
-    if (role === 'user') {
-      navigate('/user/messages')
+  const handleSearch = () => {
+    const keyword = searchQuery.trim()
+    if (keyword) {
+      navigate({ pathname: '/user/search', search: `?keyword=${encodeURIComponent(keyword)}` })
     }
   }
 
-  const mobileMenuItems: MenuItem[] = role === 'user' 
-    ? [
-        { key: '/user', label: '首页', icon: <HomeOutlined />, path: '/user' },
-        { key: '/user/services', label: '服务列表', icon: <ShopOutlined />, path: '/user/services' },
-        { key: '/user/appointments', label: '我的预约', icon: <CalendarOutlined />, path: '/user/appointments' },
-        { key: '/user/orders', label: '我的订单', icon: <FileTextOutlined />, path: '/user/orders' },
-        { key: '/user/profile', label: '个人中心', icon: <UserOutlined />, path: '/user/profile' },
-        { key: '/user/messages', label: '消息中心', icon: <MessageOutlined />, path: '/user/messages' },
-        { key: '/user/addresses', label: '地址管理', icon: <EnvironmentOutlined />, path: '/user/addresses' },
-        { key: '/user/settings', label: '设置', icon: <SettingOutlined />, path: '/user/settings' },
-      ]
-    : role === 'merchant'
-    ? [
-        { key: '/merchant', label: '首页', icon: <HomeOutlined />, path: '/merchant' },
-        { key: '/merchant/shop', label: '店铺管理', icon: <ShopOutlined />, path: '/merchant/shop' },
-        { key: '/merchant/services', label: '服务管理', icon: <ToolOutlined />, path: '/merchant/services' },
-        { key: '/merchant/appointments', label: '预约管理', icon: <CalendarOutlined />, path: '/merchant/appointments' },
-        { key: '/merchant/orders', label: '订单管理', icon: <FileTextOutlined />, path: '/merchant/orders' },
-        { key: '/merchant/staff', label: '员工管理', icon: <UserOutlined />, path: '/merchant/staff' },
-        { key: '/merchant/settings', label: '设置', icon: <SettingOutlined />, path: '/merchant/settings' },
-      ]
-    : [
-        { key: '/admin', label: '首页', icon: <HomeOutlined />, path: '/admin' },
-        { key: '/admin/users', label: '用户管理', icon: <UserOutlined />, path: '/admin/users' },
-        { key: '/admin/merchants', label: '商家管理', icon: <ShopOutlined />, path: '/admin/merchants' },
-        { key: '/admin/services', label: '服务管理', icon: <ToolOutlined />, path: '/admin/services' },
-        { key: '/admin/orders', label: '订单管理', icon: <FileTextOutlined />, path: '/admin/orders' },
-        { key: '/admin/settings', label: '设置', icon: <SettingOutlined />, path: '/admin/settings' },
-      ]
-
-  const handleMobileMenuClick: MenuProps['onClick'] = ({ key }) => {
-    navigate(key)
-    onMobileMenuChange?.(false)
+  const defaultLogout = () => {
+    if (role === 'developer') {
+      void logoutByRole('user', { silent: true })
+      toast.success('已退出登录')
+      navigate('/user/home')
+      return
+    }
+    const targetRole = role === 'admin' || role === 'merchant' ? role : 'user'
+    void logoutByRole(targetRole, { silent: targetRole !== 'merchant' })
+    navigate(AUTH_ROLE_CONFIG[targetRole].loginPath)
   }
 
-  return (
-    <>
-      <AntHeader
-        style={{
-          padding: '0 24px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: colorBgContainer,
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
-          height: 64,
-          ...style,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Button
-            type="text"
-            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            onClick={() => onCollapse?.(!collapsed)}
-            style={{ fontSize: 16, display: 'flex', alignItems: 'center' }}
-            className="desktop-only"
-          />
-          <Button
-            type="text"
-            icon={<MenuFoldOutlined />}
-            onClick={onMenuClick}
-            style={{ fontSize: 16, display: 'flex', alignItems: 'center' }}
-            className="mobile-only"
-          />
-        </div>
+  const handleLogout = onLogout ?? defaultLogout
 
-        <Space size="large">
-          {showNotification && (
-            <Badge count={notificationCount} showZero={false} offset={[-5, 5]}>
-              <Button
+  const badge = (count: number) => (
+    <span className="absolute -top-1 -right-1 min-w-[16px] h-4 bg-red-500 rounded-full text-xs flex items-center justify-center px-1">
+      {count > 99 ? '99+' : count}
+    </span>
+  )
+
+  const bellButton = (count: number, onClick?: () => void) => (
+    <div className="relative">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="text-white hover:bg-white/20 relative"
+        onClick={onClick ?? onNotificationsClick}
+        aria-label="通知"
+      >
+        <Bell size={20} />
+        {count > 0 && badge(count)}
+      </Button>
+    </div>
+  )
+
+  const userDropdown = (items: HeaderUserMenuItem[], label: string, avatar?: string, fallbackIcon?: React.ReactNode) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="petshop-layout-header-user-info flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 hover:bg-white/20"
+        >
+          <Avatar className="petshop-layout-avatar w-8 h-8">
+            {avatar ? <AvatarImage src={avatar} alt={`${label}头像`} /> : null}
+            <AvatarFallback className="bg-white/20 text-white">
+              {fallbackIcon ?? <UserCircle size={24} className="text-white/80" />}
+            </AvatarFallback>
+          </Avatar>
+          <span className="hidden sm:inline">{label}</span>
+          <i className="fa fa-caret-down text-white ml-1" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuLabel>我的账户</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {items.map((item) => (
+          <DropdownMenuItem
+            key={item.key}
+            className="cursor-pointer"
+            onSelect={() => {
+              if (item.onClick) item.onClick()
+              else if (item.path) navigate(item.path)
+            }}
+          >
+            {renderIcon(item.icon)}
+            {item.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
+  const collapseButton = () => (
+    <Button
+      variant="ghost"
+      size="icon"
+      className={role === 'developer' ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/20'}
+      onClick={handleCollapse}
+      aria-label={collapsed ? '展开侧栏' : '折叠侧栏'}
+    >
+      {collapsed ? <ChevronsRight size={20} /> : <ChevronsLeft size={20} />}
+    </Button>
+  )
+
+  if (role === 'developer') {
+    const displayName = userName || localStorage.getItem('username') || '开发者'
+    return (
+      <header
+        className="h-[60px] bg-white text-gray-700 flex items-center justify-between px-5 shadow-md shrink-0"
+        style={style}
+      >
+        <div className="flex items-center gap-2 cursor-pointer text-blue-500" onClick={() => navigate('/developer')}>
+          <Monitor size={24} />
+          <span className="text-lg font-semibold">开发者中心</span>
+        </div>
+        <div className="flex items-center gap-5">
+          <Button variant="link" className="text-gray-700" onClick={() => navigate('/user/home')}>
+            返回用户端
+          </Button>
+          {userDropdown(
+            userMenuItems.length
+              ? userMenuItems
+              : [
+                  { key: 'profile', label: '个人中心', path: '/user/profile', icon: UserIcon },
+                  { key: 'logout', label: '退出登录', onClick: handleLogout, icon: LogOut },
+                ],
+            displayName
+          )}
+        </div>
+      </header>
+    )
+  }
+
+  const displayName =
+    userName ||
+    (role === 'admin' ? '管理员' : role === 'merchant' ? '商家' : '用户')
+
+  return (
+    <header
+      className="h-[60px] bg-green-500 text-white flex items-center justify-between px-6 shadow-lg shrink-0"
+      style={style}
+    >
+      <div className={role === 'user' ? 'flex items-center gap-4 flex-1' : 'flex items-center gap-4'}>
+        {collapseButton()}
+
+        {role === 'merchant' && (
+          <div className="flex items-center gap-2">
+            <i className="fa fa-paw text-white text-2xl" aria-hidden="true" />
+            <span className="text-xl font-bold">{displayName}</span>
+          </div>
+        )}
+
+        {breadcrumb}
+
+        {role === 'user' && (
+          <div className="flex-1 max-w-md">
+            <div className="relative">
+              <Input
                 type="text"
-                icon={<BellOutlined style={{ fontSize: 18 }} />}
-                onClick={handleNotificationClick}
-                style={{ color: colorText }}
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') handleSearch()
+                }}
+                placeholder="搜索服务、商品、商家"
+                className="w-full bg-white/20 border-none text-white placeholder:text-white/70 rounded-full pr-10"
               />
-            </Badge>
+              <button
+                type="button"
+                onClick={handleSearch}
+                aria-label="搜索"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors"
+              >
+                <Search size={18} />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center gap-4">
+        {role === 'user' && (
+          <div className="relative">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/20"
+              onClick={() => navigate('/user/cart')}
+              aria-label="购物车"
+            >
+              <ShoppingCart size={20} />
+              {cartCount > 0 && badge(cartCount)}
+            </Button>
+          </div>
+        )}
+
+        {showNotification &&
+          (role === 'merchant'
+            ? bellButton(notificationCount ?? 0, onMessageCenterOpen)
+            : bellButton(
+                notificationCount ?? (role === 'admin' ? 8 : 3),
+                role === 'user' ? () => navigate('/user/notifications') : onNotificationsClick
+              ))}
+
+        {role === 'admin' &&
+          userDropdown(
+            userMenuItems.length
+              ? userMenuItems
+              : [
+                  { key: 'settings', label: '个人设置', path: '/admin/system', icon: Settings },
+                  { key: 'logout', label: '退出登录', onClick: handleLogout, icon: LogOut },
+                ],
+            displayName,
+            userAvatar ?? 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20admin%20avatar%2C%20business%20professional&image_size=square'
           )}
 
-          <Dropdown menu={{ items: userDropdownItems }} placement="bottomRight" arrow>
-            <Space style={{ cursor: 'pointer', padding: '8px 0' }}>
-              <Avatar
-                src={userAvatar}
-                icon={!userAvatar ? <UserOutlined /> : undefined}
-                style={{ backgroundColor: '#1890ff' }}
-              />
-              <span style={{ color: colorText, fontWeight: 500 }}>{userName}</span>
-            </Space>
-          </Dropdown>
-        </Space>
-      </AntHeader>
+        {role === 'merchant' &&
+          userDropdown(
+            userMenuItems.length
+              ? userMenuItems
+              : [
+                  { key: 'settings', label: '店铺设置', path: '/merchant/shop/settings', icon: Settings },
+                  { key: 'logout', label: '退出登录', onClick: handleLogout, icon: LogOut },
+                ],
+            displayName,
+            userAvatar ?? 'https://via.placeholder.com/32'
+          )}
 
-      <Drawer
-        title="菜单"
-        placement="left"
-        onClose={() => onMobileMenuChange?.(false)}
-        open={mobileMenuVisible}
-        width={280}
-      >
-        <Menu
-          mode="vertical"
-          items={mobileMenuItems.map((item) => ({
-            key: item.key,
-            label: item.label,
-            icon: item.icon,
-          }))}
-          onClick={handleMobileMenuClick}
-          style={{ borderRight: 0 }}
-        />
-      </Drawer>
-    </>
+        {role === 'user' &&
+          userDropdown(
+            userMenuItems.length
+              ? userMenuItems
+              : [{ key: 'logout', label: '退出登录', onClick: handleLogout, icon: LogOut }],
+            displayName,
+            userAvatar
+          )}
+      </div>
+    </header>
   )
 }
 

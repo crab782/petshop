@@ -1,0 +1,10 @@
+
+.vs-l9qaer .app-container {
+  padding: 20px;
+}
+
+.vs-l9qaer .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

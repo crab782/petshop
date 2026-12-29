@@ -1,0 +1,252 @@
+
+.vs-r9sjmu .ticket-detail {
+  padding: 20px;
+}
+
+.vs-r9sjmu .header-section {
+  margin-bottom: 20px;
+}
+
+.vs-r9sjmu .header-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vs-r9sjmu .header-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.vs-r9sjmu .header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.vs-r9sjmu .content-section {
+  min-height: 500px;
+}
+
+.vs-r9sjmu .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-r9sjmu .card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.vs-r9sjmu .info-card,
+.vs-r9sjmu .conversation-card,
+.vs-r9sjmu .timeline-card,
+.vs-r9sjmu .user-info-card,
+.vs-r9sjmu .satisfaction-card,
+.vs-r9sjmu .tags-card {
+  border-radius: 8px;
+}
+
+.vs-r9sjmu .conversation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.vs-r9sjmu .conversation-item {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: #f5f7fa;
+}
+
+.vs-r9sjmu .conversation-item.message-user {
+  background-color: #ecf5ff;
+}
+
+.vs-r9sjmu .conversation-item.message-agent {
+  background-color: #f0f9eb;
+}
+
+.vs-r9sjmu .conversation-item.message-system {
+  background-color: #fef0f0;
+}
+
+.vs-r9sjmu .conversation-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.vs-r9sjmu .conversation-content {
+  flex: 1;
+}
+
+.vs-r9sjmu .conversation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.vs-r9sjmu .conversation-sender {
+  font-weight: 600;
+  color: #333;
+}
+
+.vs-r9sjmu .conversation-time {
+  font-size: 12px;
+  color: #999;
+}
+
+.vs-r9sjmu .conversation-message {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.vs-r9sjmu .reply-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.vs-r9sjmu .reply-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.vs-r9sjmu .timeline-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vs-r9sjmu .timeline-title {
+  font-weight: 600;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-r9sjmu .timeline-title i {
+  font-size: 8px;
+  color: #409eff;
+}
+
+.vs-r9sjmu .timeline-detail {
+  font-size: 13px;
+  color: #666;
+  display: flex;
+  gap: 16px;
+}
+
+.vs-r9sjmu .timeline-note {
+  font-size: 13px;
+  color: #999;
+  padding: 8px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+}
+
+.vs-r9sjmu .user-info {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.vs-r9sjmu .user-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.vs-r9sjmu .user-detail {
+  flex: 1;
+}
+
+.vs-r9sjmu .user-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.vs-r9sjmu .user-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vs-r9sjmu .contact-item {
+  font-size: 14px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-r9sjmu .contact-item i {
+  width: 16px;
+  color: #999;
+}
+
+.vs-r9sjmu .satisfaction-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-r9sjmu .rating-stars {
+  font-size: 24px;
+}
+
+.vs-r9sjmu .rating-score {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.vs-r9sjmu .satisfaction-rate {
+  font-size: 14px;
+  color: #67c23a;
+}
+
+.vs-r9sjmu .tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vs-r9sjmu .el-descriptions__label {
+  width: 120px;
+  font-weight: 600;
+}
+
+.vs-r9sjmu .el-timeline-item__timestamp {
+  color: #999;
+  font-size: 13px;
+}

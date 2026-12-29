@@ -1,0 +1,19 @@
+
+.vs-t4yh1y .categories-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.vs-t4yh1y .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.vs-t4yh1y .page-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #303133;
+  margin: 0;
+}

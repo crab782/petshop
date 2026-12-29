@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Users, Building2, ShoppingCart, TrendingUp, Store, Megaphone, Settings, LucideIcon } from 'lucide-react'
@@ -173,9 +173,11 @@ const Dashboard = () => {
       setLoading(false)
     }
   }
+  const fetchAllDataRef = useRef(fetchAllData)
+  fetchAllDataRef.current = fetchAllData
 
   useEffect(() => {
-    fetchAllData()
+    fetchAllDataRef.current()
   }, [])
 
   return (

@@ -1,0 +1,10 @@
+
+@media (max-width: 768px) {
+  .vs-8g99yv aside {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    height: 100vh;
+  }
+}

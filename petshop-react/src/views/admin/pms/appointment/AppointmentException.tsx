@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   TriangleAlert,
@@ -189,6 +190,8 @@ const AppointmentException: React.FC = () => {
       setLoading(false);
     }
   };
+  const loadExceptionListRef = useRef(loadExceptionList)
+  loadExceptionListRef.current = loadExceptionList
 
   const loadStatistics = async () => {
     try {
@@ -205,6 +208,8 @@ const AppointmentException: React.FC = () => {
       console.error('Failed to load statistics:', error);
     }
   };
+  const loadStatisticsRef = useRef(loadStatistics)
+  loadStatisticsRef.current = loadStatistics
 
   const viewDetail = (exception: AppointmentException) => {
     setCurrentException(exception);
@@ -222,8 +227,8 @@ const AppointmentException: React.FC = () => {
     try {
       console.log('Submitting handle:', currentException.id, handleForm);
       setHandleDialogVisible(false);
-      loadExceptionList();
-      loadStatistics();
+      loadExceptionListRef.current();
+      loadStatisticsRef.current();
     } catch (error) {
       console.error('Failed to handle exception:', error);
     }
@@ -233,8 +238,8 @@ const AppointmentException: React.FC = () => {
     if (!confirm('Are you sure you want to delete this exception record?')) return;
     try {
       console.log('Deleting exception:', id);
-      loadExceptionList();
-      loadStatistics();
+      loadExceptionListRef.current();
+      loadStatisticsRef.current();
     } catch (error) {
       console.error('Failed to delete exception:', error);
     }
@@ -242,20 +247,20 @@ const AppointmentException: React.FC = () => {
 
   const handleSearch = () => {
     setPage(1);
-    loadExceptionList();
-    loadStatistics();
+    loadExceptionListRef.current();
+    loadStatisticsRef.current();
   };
 
   const resetFilter = () => {
     setQueryParams({ exceptionType: '', status: '', startDate: '', endDate: '' });
     setPage(1);
-    loadExceptionList();
-    loadStatistics();
+    loadExceptionListRef.current();
+    loadStatisticsRef.current();
   };
 
   useEffect(() => {
-    loadExceptionList();
-    loadStatistics();
+    loadExceptionListRef.current();
+    loadStatisticsRef.current();
   }, []);
 
   return (
@@ -269,7 +274,7 @@ const AppointmentException: React.FC = () => {
           <p className="text-gray-500 text-sm">PMS System - Appointment Exception Monitoring and Handling</p>
         </div>
         <div className="header-right">
-          <Button variant="default" onClick={() => { loadExceptionList(); loadStatistics(); }} disabled={loading}>
+          <Button variant="default" onClick={() => { loadExceptionListRef.current(); loadStatisticsRef.current(); }} disabled={loading}>
             <RefreshCw className="w-4 h-4 mr-1" />
             Refresh
           </Button>

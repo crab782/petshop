@@ -77,3 +77,17 @@ export interface PageParams {
 }
 
 export type UserRole = 'user' | 'member' | 'merchant' | 'admin'
+
+/** Vue 侧 types/api.ts 兼容类型 */
+export interface PaginatedResponse<T> {
+  list: T[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+export interface ApiError {
+  code: number
+  message: string
+  details?: Record<string, any>
+}

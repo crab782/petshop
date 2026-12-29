@@ -1,184 +1,45 @@
-/* 响应式布局样式 */
+/* 主布局响应式样式：与 Vue AdminLayout / UserLayout / MerchantLayout / BILayout 对齐 */
 
-/* 移动端菜单按钮 */
-.mobile-only {
-  display: none !important;
-}
-
-.desktop-only {
-  display: flex !important;
-}
-
+/* 移动端侧栏固定定位，覆盖内容区 */
 @media (max-width: 768px) {
-  .mobile-only {
-    display: flex !important;
+  .petshop-layout-aside {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    height: 100vh;
   }
 
-  .desktop-only {
-    display: none !important;
+  .petshop-layout-merchant-aside {
+    position: fixed;
+    left: 0;
+    top: 60px;
+    z-index: 1000;
+    height: calc(100vh - 60px);
   }
 
-  /* 移动端内容区域调整 */
-  .ant-layout-content {
-    padding: 12px !important;
+  .petshop-layout-main {
+    padding: 16px;
   }
 
-  /* 移动端面包屑导航 */
-  .ant-breadcrumb {
-    margin: 8px 12px !important;
-    padding: 0 12px !important;
+  .petshop-layout-header-user-info > span:not(.petshop-layout-avatar) {
+    display: none;
   }
 
-  /* 移动端 Footer 简化 */
-  .ant-layout-footer {
-    padding: 16px 12px !important;
-  }
-
-  .ant-layout-footer .ant-space {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  /* 移动端菜单抽屉优化 */
-  .ant-drawer-body {
-    padding: 0;
-  }
-}
-
-/* 平板设备 */
-@media (min-width: 768px) and (max-width: 1024px) {
-  .ant-layout-sider {
-    width: 160px !important;
-  }
-
-  .ant-layout-sider-collapsed {
-    width: 80px !important;
-  }
-}
-
-/* 桌面设备优化 */
-@media (min-width: 1025px) {
-  .ant-layout-content {
-    max-width: 100%;
-    margin: 0 auto;
-  }
-}
-
-/* 侧边栏菜单项文本溢出处理 */
-.ant-menu-item,
-.ant-menu-submenu-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* 侧边栏折叠时的动画 */
-.ant-layout-sider {
-  transition: all 0.2s;
-}
-
-/* 面包屑导航点击效果 */
-.ant-breadcrumb-separator {
-  cursor: default;
-}
-
-.ant-breadcrumb-link {
-  transition: color 0.3s;
-}
-
-.ant-breadcrumb-link:hover {
-  color: #1890ff;
-}
-
-/* Header 阴影效果 */
-.ant-layout-header {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-/* Footer 样式优化 */
-.ant-layout-footer {
-  border-top: 1px solid #f0f0f0;
-}
-
-/* 内容区域背景 */
-.ant-layout-content {
-  background: #f5f5f5;
-}
-
-/* 暗色主题侧边栏 */
-.ant-layout-sider-dark {
-  background: #001529 !important;
-}
-
-.ant-layout-sider-dark .ant-menu {
-  background: #001529;
-}
-
-.ant-layout-sider-dark .ant-menu-item-selected {
-  background: #1890ff !important;
-}
-
-.ant-layout-sider-dark .ant-menu-item:hover,
-.ant-layout-sider-dark .ant-menu-submenu:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-/* 亮色主题侧边栏 */
-.ant-layout-sider-light {
-  background: #ffffff !important;
-  border-right: 1px solid #f0f0f0;
-}
-
-.ant-layout-sider-light .ant-menu {
-  background: #ffffff;
-}
-
-/* 菜单折叠按钮 */
-.ant-layout-sider .ant-layout-sider-trigger {
-  background: #002140;
-  color: #fff;
-}
-
-/* 移动端优化 - 隐藏不必要的元素 */
-@media (max-width: 768px) {
-  .ant-layout-footer .ant-space-item:nth-child(n+4) {
+  .petshop-layout-breadcrumb {
     display: none;
   }
 }
 
-/* 加载状态优化 */
-.ant-spin-nested-loading {
-  min-height: 200px;
-}
-
-/* 滚动条美化 */
-.ant-layout-sider .ant-menu {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-}
-
-.ant-layout-sider .ant-menu::-webkit-scrollbar {
+.petshop-layout-nav::-webkit-scrollbar {
   width: 6px;
 }
 
-.ant-layout-sider .ant-menu::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.ant-layout-sider .ant-menu::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
+.petshop-layout-nav::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
   border-radius: 3px;
 }
 
-.ant-layout-sider .ant-menu::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.5);
-}
-
-/* 亮色主题滚动条 */
-.ant-layout-sider-light .ant-menu::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.ant-layout-sider-light .ant-menu::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.3);
+.petshop-layout-nav::-webkit-scrollbar-track {
+  background: transparent;
 }

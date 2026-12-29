@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Check, X, Eye, Trash2, Home, Store, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
@@ -66,11 +66,13 @@ const MerchantManage = () => {
     return result
   }, [merchants, searchKeyword, statusFilter])
 
+  const currentPage = pagination.current
+  const pageSize = pagination.pageSize
   const paginatedMerchants = useMemo(() => {
-    const start = (pagination.current - 1) * pagination.pageSize
-    const end = start + pagination.pageSize
+    const start = (currentPage - 1) * pageSize
+    const end = start + pageSize
     return filteredMerchants.slice(start, end)
-  }, [filteredMerchants, pagination.current, pagination.pageSize])
+  }, [filteredMerchants, currentPage, pageSize])
 
   const totalPages = useMemo(() => {
     return Math.ceil(pagination.total / pagination.pageSize)
@@ -100,6 +102,8 @@ const MerchantManage = () => {
       setLoading(false)
     }
   }
+  const fetchMerchantsRef = useRef(fetchMerchants)
+  fetchMerchantsRef.current = fetchMerchants
 
   const handleSearch = () => {
     setPagination(prev => ({
@@ -179,7 +183,7 @@ const MerchantManage = () => {
           })
           if (!response.ok) throw new Error('操作失败')
           toast.success('商家审核已通过')
-          fetchMerchants()
+          fetchMerchantsRef.current()
           setDialogVisible(false)
         } catch (err: unknown) {
           toast.error('操作失败')
@@ -213,7 +217,7 @@ const MerchantManage = () => {
       })
       if (!response.ok) throw new Error('操作失败')
       toast.success('已拒绝该商家')
-      fetchMerchants()
+      fetchMerchantsRef.current()
       setRejectDialogVisible(false)
     } catch (error) {
       toast.error('操作失败')
@@ -233,7 +237,7 @@ const MerchantManage = () => {
           })
           if (!response.ok) throw new Error('操作失败')
           toast.success('删除成功')
-          fetchMerchants()
+          fetchMerchantsRef.current()
         } catch (err: unknown) {
           toast.error('操作失败')
           console.error('Error deleting merchant:', err)
@@ -270,7 +274,7 @@ const MerchantManage = () => {
           }
           toast.success('批量审核成功')
           setSelectedIds([])
-          fetchMerchants()
+          fetchMerchantsRef.current()
         } catch (err: unknown) {
           toast.error('操作失败')
           console.error('Error batch auditing merchants:', err)
@@ -300,7 +304,7 @@ const MerchantManage = () => {
           if (!response.ok) throw new Error('操作失败')
           toast.success('批量启用成功')
           setSelectedIds([])
-          fetchMerchants()
+          fetchMerchantsRef.current()
         } catch (err: unknown) {
           toast.error('操作失败')
           console.error('Error batch enabling merchants:', err)
@@ -330,7 +334,7 @@ const MerchantManage = () => {
           if (!response.ok) throw new Error('操作失败')
           toast.success('批量禁用成功')
           setSelectedIds([])
-          fetchMerchants()
+          fetchMerchantsRef.current()
         } catch (err: unknown) {
           toast.error('操作失败')
           console.error('Error batch disabling merchants:', err)
@@ -360,7 +364,7 @@ const MerchantManage = () => {
           if (!response.ok) throw new Error('操作失败')
           toast.success('批量删除成功')
           setSelectedIds([])
-          fetchMerchants()
+          fetchMerchantsRef.current()
         } catch (err: unknown) {
           toast.error('操作失败')
           console.error('Error batch deleting merchants:', err)
@@ -370,7 +374,7 @@ const MerchantManage = () => {
   }
 
   useEffect(() => {
-    fetchMerchants()
+    fetchMerchantsRef.current()
   }, [])
 
   useEffect(() => {

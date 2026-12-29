@@ -1,4 +1,4 @@
-import { api, type WrappedAxiosResponse } from './index'
+import { api, type WrappedAxiosResponse } from './axios'
 
 export interface PaymentMethod {
   code: string

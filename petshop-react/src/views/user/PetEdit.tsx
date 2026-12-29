@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Card, Button, Form, Input, Select, message, Spin, Upload, Image } from 'antd'
 import { ArrowLeft, Upload as UploadIcon } from 'lucide-react'
-import { getPetById, updatePet, addPet } from '../api/user'
-import type { Pet } from '../api/user'
+import { getPetById, updatePet, addPet } from '../../api/user'
+import type { Pet } from '../../api/user'
 
 const { TextArea } = Input
 
@@ -28,9 +28,9 @@ const PetEdit: React.FC = () => {
 
   useEffect(() => {
     if (isEdit && id) {
-      fetchPetDetail()
+      fetchPetDetailRef.current()
     }
-  }, [id, isEdit])
+  }, [id, isEdit, fetchPetDetailRef])
 
   const fetchPetDetail = async () => {
     setLoading(true)
@@ -56,6 +56,8 @@ const PetEdit: React.FC = () => {
       setLoading(false)
     }
   }
+  const fetchPetDetailRef = useRef(fetchPetDetail)
+  fetchPetDetailRef.current = fetchPetDetail
 
   const handleSubmit = async (values: any) => {
     setSubmitting(true)
