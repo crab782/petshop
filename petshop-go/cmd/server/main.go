@@ -58,7 +58,8 @@ func main() {
 	csHandler := handler.NewCSHandler()
 	marketingHandler := handler.NewMarketingHandler()
 	complianceHandler := handler.NewComplianceHandler()
-	router := api.SetupRouter(authHandler, monitorHandler, exceptionHandler, auditHandler, contentHandler, platformHandler, csHandler, marketingHandler, complianceHandler, jwtManager, authRepo, cfg)
+	orderHubHandler := handler.NewOrderHubHandler()
+	router := api.SetupRouter(authHandler, monitorHandler, exceptionHandler, auditHandler, contentHandler, platformHandler, csHandler, marketingHandler, complianceHandler, orderHubHandler, jwtManager, authRepo, cfg)
 
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	server := &http.Server{Addr: addr, Handler: router}

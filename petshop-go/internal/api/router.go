@@ -22,6 +22,7 @@ func SetupRouter(
 	csHandler *handler.CSHandler,
 	marketingHandler *handler.MarketingHandler,
 	complianceHandler *handler.ComplianceHandler,
+	orderHubHandler *handler.OrderHubHandler,
 	jwtManager *security.Manager,
 	repo repository.AuthRepository,
 	cfg *config.Config,
@@ -565,6 +566,18 @@ func SetupRouter(
 		pet.GET("/pet-immunity/due", complianceHandler.PetImmunityDue)
 		pet.PUT("/pet-immunity/:id", complianceHandler.UpdatePetImmunity)
 		pet.DELETE("/pet-immunity/:id", complianceHandler.DeletePetImmunity)
+	}
+
+	// ---- OrderHub module (escrow) ----
+	escrow := router.Group("/api/escrow")
+	escrow.Use(middleware.JWTAuth(jwtManager, repo))
+	{
+		escrow.GET("/account", orderHubHandler.Account)
+		escrow.GET("/transactions", orderHubHandler.Transactions)
+		escrow.POST("/orders/:id/confirm-receipt", orderHubHandler.ConfirmReceipt)
+		escrow.POST("/orders/:id/confirm-completion", orderHubHandler.ConfirmCompletion)
+		escrow.POST("/orders/:id/confirm-delivery", orderHubHandler.ConfirmDelivery)
+		escrow.GET("/account/stats", orderHubHandler.AccountStats)
 	}
 
 	return router
