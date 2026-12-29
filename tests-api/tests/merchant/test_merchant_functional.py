@@ -11,7 +11,7 @@
      adjust 校验要求 body 内重复携带 merchantId，否则 400。
   3. 前端商户入驻 API 使用复数 `/api/merchant/applications/**`，后端实际为单数 `/api/merchant/application`，
      复数路径落到静态资源处理器返回 500。
-  4. Qualification 服务为 stub；submit/review 缺字段返回 400 Validation failed。
+  4. Qualification 服务为 stub；submit/review 缺字段返回 400 参数验证失败。
   5. KYC 提交接口不做参数校验且会写库（本功能测试不触发写库）。
 """
 from __future__ import annotations
@@ -131,7 +131,7 @@ def test_credit_legacy_envelopes_npe_and_adjust_validation(admin_client, user_cl
             resp = client.get(path)
             assert resp.status_code == 500, path
             body = _envelope(resp, expected_code=500)
-            assert body["message"] == "An unexpected error occurred: null"
+            assert body["message"] == "系统内部错误: null"
 
         listing = _legacy(client.get("/api/merchant/credit/list"))
         assert listing["message"] == "success"
@@ -154,7 +154,7 @@ def test_credit_legacy_envelopes_npe_and_adjust_validation(admin_client, user_cl
         "/api/merchant/credit/999/adjust", json={"adjustScore": 1, "adjustReason": "x"}
     )
     assert bad_adjust.status_code == 400
-    assert _envelope(bad_adjust, expected_code=400)["message"] == "Validation failed"
+    assert _envelope(bad_adjust, expected_code=400)["message"] == "参数验证失败"
 
     # body 补齐 merchantId 后进入服务层，stub 返回 null 触发 Map.of NPE
     npe_adjust = merchant_client.put(
@@ -162,7 +162,7 @@ def test_credit_legacy_envelopes_npe_and_adjust_validation(admin_client, user_cl
         json={"merchantId": 999, "adjustScore": 1, "adjustReason": "x"},
     )
     assert npe_adjust.status_code == 500
-    assert _envelope(npe_adjust, expected_code=500)["message"] == "An unexpected error occurred: null"
+    assert _envelope(npe_adjust, expected_code=500)["message"] == "系统内部错误: null"
 
 
 @pytest.mark.module(MODULE)
@@ -243,7 +243,7 @@ def test_qualification_stub_validation_and_upload(admin_client, merchant_client)
 
         empty_submit = client.post("/api/merchant/qualification", json={})
         assert empty_submit.status_code == 400
-        assert _envelope(empty_submit, expected_code=400)["message"] == "Validation failed"
+        assert _envelope(empty_submit, expected_code=400)["message"] == "参数验证失败"
 
     missing_param = merchant_client.post("/api/merchant/qualification/upload", params={"fileUrl": "x"})
     assert missing_param.status_code == 500
@@ -260,7 +260,7 @@ def test_qualification_stub_validation_and_upload(admin_client, merchant_client)
 
     bad_review = merchant_client.put("/api/merchant/qualification/999/review", json={})
     assert bad_review.status_code == 400
-    assert _envelope(bad_review, expected_code=400)["message"] == "Validation failed"
+    assert _envelope(bad_review, expected_code=400)["message"] == "参数验证失败"
 
     review = _envelope(merchant_client.put("/api/merchant/qualification/999/review", json={
         "id": 999,
@@ -279,7 +279,7 @@ def test_tier_legacy_result_errors_and_frontend_path_mismatch(admin_client, user
     for client in (admin_client, user_client, merchant_client):
         detail = client.get("/api/merchant/tier/1")
         assert detail.status_code == 500
-        assert _envelope(detail, expected_code=500)["message"] == "An unexpected error occurred: null"
+        assert _envelope(detail, expected_code=500)["message"] == "系统内部错误: null"
 
         benefits = _legacy(client.get("/api/merchant/tier/benefits", params={"tierLevel": "S"}))
         assert benefits["message"] == "success"
@@ -305,7 +305,7 @@ def test_tier_legacy_result_errors_and_frontend_path_mismatch(admin_client, user
         "/api/merchant/tier/999/adjust", json={"targetTier": "GOLD", "reason": "x"}
     )
     assert bad_adjust.status_code == 400
-    assert _envelope(bad_adjust, expected_code=400)["message"] == "Validation failed"
+    assert _envelope(bad_adjust, expected_code=400)["message"] == "参数验证失败"
 
     not_found = merchant_client.put(
         "/api/merchant/tier/999/adjust",

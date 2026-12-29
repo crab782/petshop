@@ -1,92 +1,145 @@
-# 完整部署：MySQL + Redis + 后端 + 前端（Nginx）
-# 用法：docker compose up -d --build
-# 数据层（MySQL/Redis）定义在 docker-compose.data.yml，不对外暴露端口
-# 仅需本地开发用的数据库/Redis 时，请改用 docker-compose.infra.yml
-name: petshop
-
-x-logging: &default-logging
-  driver: json-file
-  options:
-    max-size: "10m"
-    max-file: "3"
+# 开发模式：MySQL + Redis + 后端（Maven + 热重启/调试）+ 前端（Vite 热更新）
+# 启动：docker compose up -d --build
+# 停止：docker compose down
+# 部署模式请使用：docker compose -f docker-compose.prod.yml up -d --build
+# 两个文件使用独立的项目名、容器名和数据卷，可以互不影响。
+name: petshop-dev
 
 services:
   mysql:
-    extends:
-      file: docker-compose.data.yml
-      service: mysql
+    image: mysql:8.0
+    container_name: petshop-dev-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-petshop_dev_root_pw}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-cg}
+      MYSQL_USER: ${MYSQL_USER:-petshop}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-petshop_dev_pw}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      # 开发时从宿主机访问 MySQL
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 仅在数据目录为空时执行，用于首次初始化基础数据
+      - ./docker/mysql/init/petshop-dev-dump.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - petshop-net
 
   redis:
-    extends:
-      file: docker-compose.data.yml
-      service: redis
+    image: redis:7.4-alpine
+    container_name: petshop-dev-redis
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-petshop_redis_dev_pw}
+      TZ: Asia/Shanghai
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD:-petshop_redis_dev_pw}
+    ports:
+      # 开发时从宿主机访问 Redis
+      - "${REDIS_PORT:-6380}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - petshop-net
 
-  app:
+  backend:
     build:
       context: .
       dockerfile: Dockerfile
-    image: petshop-app:${APP_VERSION:-latest}
-    container_name: petshop-app
+      target: dev
+    image: petshop-backend-dev:local
+    container_name: petshop-dev-backend
     restart: unless-stopped
     environment:
-      # 默认 profile 已启用 Flyway，数据源通过下方变量覆盖为容器内 MySQL
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-cg}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-petshop}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-petshop_dev_pw}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-petshop_redis_dev_pw}
       JWT_SECRET: ${JWT_SECRET:-petshop-default-secret-key-for-jwt-token-generation-and-validation-must-be-at-least-256-bits}
+      UPLOAD_DIR: /app/uploads
       TZ: Asia/Shanghai
     ports:
       - "${BACKEND_PORT:-8080}:8080"
+      # JDWP 远程调试端口
+      - "${BACKEND_DEBUG_PORT:-5005}:5005"
     volumes:
-      - app-uploads:/app/uploads
+      # 源码挂载：改动后执行 `docker compose exec backend mvn -q compile` 触发 devtools 热重启
+      - ./src:/app/src
+      - backend-target:/app/target
+      - backend-uploads:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
-    networks:
-      - petshop-network
     healthcheck:
-      # 应用默认关闭了 actuator（management.server.port: -1），这里只检查 8080 端口是否已监听
-      test: ["CMD-SHELL", "nc -z 127.0.0.1 8080 || exit 1"]
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:8080/ || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 90s
-    logging: *default-logging
+      start_period: 120s
+    networks:
+      - petshop-net
 
-  web:
+  frontend:
     build:
       context: ./petshop-vue
       dockerfile: Dockerfile
-      args:
-        # 留空表示前端用相对路径 /api 请求，经 Nginx 转发到后端
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
-    image: petshop-web:${APP_VERSION:-latest}
-    container_name: petshop-nginx
+      target: dev
+    image: petshop-frontend-dev:local
+    container_name: petshop-dev-frontend
     restart: unless-stopped
+    environment:
+      # 容器内通过服务名访问后端，不能使用 localhost
+      VITE_PROXY_TARGET: http://backend:8080
+      TZ: Asia/Shanghai
     ports:
-      - "${WEB_PORT:-80}:80"
+      - "${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      # 源码挂载：Vite 热更新
+      - ./petshop-vue:/app
+      # 保留镜像内已安装的依赖，避免宿主机 node_modules 覆盖
+      - frontend-node-modules:/app/node_modules
     depends_on:
-      app:
-        condition: service_healthy
+      backend:
+        condition: service_started
     networks:
-      - petshop-network
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-    logging: *default-logging
+      - petshop-net
 
 networks:
-  petshop-network:
+  petshop-net:
+    name: petshop-dev-net
     driver: bridge
 
 volumes:
   mysql-data:
+    name: petshop-dev-mysql-data
   redis-data:
-  app-uploads:
+    name: petshop-dev-redis-data
+  backend-target:
+    name: petshop-dev-backend-target
+  backend-uploads:
+    name: petshop-dev-backend-uploads
+  frontend-node-modules:
+    name: petshop-dev-node-modules

@@ -199,7 +199,7 @@ def test_merchant_oa_endpoints_are_public(clients):
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
 def test_oa_validation_errors_and_valid_payloads(clients):
-    """带 @Valid 的 9 个平台端写接口：空体 400 + Validation failed；合法体 200。"""
+    """带 @Valid 的 9 个平台端写接口：空体 400 + 参数验证失败；合法体 200。"""
     http_client, tokens = clients
     token = tokens["admin"]
     invalid_cases = [
@@ -217,9 +217,9 @@ def test_oa_validation_errors_and_valid_payloads(clients):
         resp = _call(http_client, method, path, token=token, json_body={})
         assert resp.status_code == 400, f"{method} {path} 空体应 400"
         body = _envelope(resp, 400)
-        assert body["message"] == "Validation failed"
+        assert body["message"] == "参数验证失败"
         assert body["success"] is False
-        assert body["data"] is None
+        assert isinstance(body["data"], dict) and body["data"]
 
     action = {"approvalId": 1, "nodeId": 1, "action": "APPROVE", "status": "APPROVED"}
     valid_cases = [
@@ -295,7 +295,7 @@ def test_oa_missing_params_and_broken_stats(clients):
     for path in ("/api/admin/oa/announcement/list", "/api/admin/oa/announcement/stats"):
         resp = _call(http_client, "GET", path, token=token)
         assert resp.status_code == 500, path
-        assert _envelope(resp, 500)["message"] == "An unexpected error occurred: null"
+        assert _envelope(resp, 500)["message"] == "系统内部错误: null"
 
 
 @pytest.mark.module(MODULE)

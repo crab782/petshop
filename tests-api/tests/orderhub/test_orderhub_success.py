@@ -74,7 +74,7 @@ def test_orderhub_get_endpoints_return_username_parse_error(admin_client):
         assert b.get("code") == 500
         assert b.get("success") is False
         assert b.get("data") is None
-        assert b.get("message") == 'An unexpected error occurred: For input string: "admin"'
+        assert b.get("message") == '系统内部错误: For input string: "admin"'
 
 
 @pytest.mark.module(MODULE)
@@ -91,7 +91,7 @@ def test_orderhub_post_endpoints_return_username_parse_error(admin_client):
         assert b.get("code") == 500
         assert b.get("success") is False
         assert b.get("data") is None
-        assert b.get("message") == 'An unexpected error occurred: For input string: "admin"'
+        assert b.get("message") == '系统内部错误: For input string: "admin"'
 
 
 @pytest.mark.module(MODULE)
@@ -111,4 +111,4 @@ def test_orderhub_transactions_with_query_params_fails_after_binding(admin_clien
     b = _json(r)
     assert r.status_code == 500
     assert b.get("code") == 500
-    assert b.get("message") == 'An unexpected error occurred: For input string: "admin"'
+    assert b.get("message") == '系统内部错误: For input string: "admin"'

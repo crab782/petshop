@@ -54,7 +54,7 @@ def test_monitor_post_validation(admin_client):
         b = _json(r)
         assert r.status_code == 400
         assert b.get("code") == 400
-        assert b.get("message") == "Validation failed"
+        assert b.get("message") == "参数验证失败"
 
     r = admin_client.post("/api/v1/monitoring/anomaly", json={})
     b = _json(r)

@@ -9,7 +9,7 @@
   1. Coupon 与 MarketingChannel 端点无 @PreAuthorize，管理员/用户/商家行为完全一致。
   2. CouponService、MembershipService、MarketingChannelService 为 stub：查询/写入返回 data=null；
      `ApiResponse.success(null)` 命中 String 重载导致 message=null。
-  3. Membership 写接口 @Valid 先于 @PreAuthorize：空 body 对所有角色返回 400 Validation failed。
+  3. Membership 写接口 @Valid 先于 @PreAuthorize：空 body 对所有角色返回 400 参数验证失败。
   4. MarketingChannel 列表与搜索因 `channelPage` 为 null 触发空指针返回 HTTP 500。
   5. 时间范围统计缺 startDate/endDate 返回 HTTP 500（期望 400）。
 """
@@ -196,7 +196,7 @@ def test_membership_write_role_guards(admin_client, user_client, merchant_client
             resp = client.post(path, json={})
             assert resp.status_code == 400
             body = _envelope(resp, expected_code=400)
-            assert body["message"] == "Validation failed"
+            assert body["message"] == "参数验证失败"
 
 
 @pytest.mark.module(MODULE)

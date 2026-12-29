@@ -138,7 +138,7 @@ def test_i18n_switch_translate_and_fallback(admin_client):
         "text": "hello", "fromLanguage": "en", "toLanguage": "zh",
     })
     assert wrong_keys.status_code == 400
-    assert _envelope(wrong_keys, 400)["message"] == "Validation failed"
+    assert _envelope(wrong_keys, 400)["message"] == "参数验证失败"
 
     assert _envelope(admin_client.get("/api/v1/i18n/resources/en"))["data"] == {}
     assert isinstance(_envelope(admin_client.get("/api/v1/i18n/languages"))["data"], list)

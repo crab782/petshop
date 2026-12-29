@@ -6,7 +6,7 @@
   1. 平台端 `@RequirePermission` 仅接受 `MerchantUserDetails` principal，管理员 JWT principal 不是该类型，因此 `/api/admin/platform/**`、`/api/admin/operation/roles`、`/api/admin/operation/users` 等端点对管理员返回 403 `用户类型不正确`。
   2. DataStatisticsServiceImpl 为 stub：概览/营收/订单/用户/店铺/商品统计返回 null， warnings 返回 null；`/overview` HTTP 200 但 body 为空。
   3. 缺必填请求参数（如 `/data/revenue` 缺 startDate/endDate）返回 HTTP 500 `Required request parameter ...`，期望 400。
-  4. 配置中心 GET 不存在 key 返回 404 `配置项不存在`；POST 空 body 返回 400 `Validation failed`。
+  4. 配置中心 GET 不存在 key 返回 404 `配置项不存在`；POST 空 body 返回 400 `参数验证失败`。
 """
 from __future__ import annotations
 
@@ -94,12 +94,12 @@ def test_data_revenue_missing_params_returns_500(admin_client):
 @pytest.mark.module(MODULE)
 @pytest.mark.p1
 def test_config_center_validation_and_not_found(admin_client):
-    """配置中心空 body 返回 400 Validation failed；不存在 key 返回 404。"""
+    """配置中心空 body 返回 400 参数验证失败；不存在 key 返回 404。"""
     create = admin_client.post("/api/v1/configs", json={})
     assert create.status_code == 400
     create_body = _json(create)
     assert create_body.get("code") == 400
-    assert create_body.get("message") == "Validation failed"
+    assert create_body.get("message") == "参数验证失败"
 
     missing = admin_client.get("/api/v1/configs/not-exist-key-123")
     assert missing.status_code == 404

@@ -11,7 +11,7 @@
   2. 地图适配器使用无效密钥（`高德地图API错误: INVALID_USER_KEY`），地理编码/逆地理编码/路线规划返回
      HTTP 200 但 `data.success=false`；`navigation-url` 恒返回 `androidamap://...`。
   3. 第三方集成 Service 为 stub：物流下单返回 `{}`、追踪返回 `data=null`、SaaS 同步与设备状态返回 `{}`；
-     物流订单/设备数据校验失败返回 HTTP 400 `Validation failed`。
+     物流订单/设备数据校验失败返回 HTTP 400 `参数验证失败`。
   4. 工具服务仅注册 3 个工具且均未启用；`execute` 传 `{}` 触发 `String.toLowerCase()` 空指针，批量含 `{}` 整体失败。
   5. 物流服务商与支付方式全部未启用：物流 `providers/health` 返回 `[]`，按服务商调用返回 HTTP 500；
      支付查询/退款/关闭/创建返回业务码 500 `支付方式未启用: ...`，支付回调返回 `fail`/`FAIL` 文本或业务码 500。
@@ -179,7 +179,7 @@ def test_third_party_integration_stub_and_validation(admin_client):
         resp = admin_client.post(path, json={})
         assert resp.status_code == 400, path
         body = _envelope(resp, 400)
-        assert body["message"] == "Validation failed"
+        assert body["message"] == "参数验证失败"
         assert body["success"] is False
 
 
@@ -252,7 +252,7 @@ def test_logistics_disabled_providers(admin_client):
         assert resp.status_code == 500, f"{method} {path} -> {resp.status_code}"
         body = _envelope(resp, 500)
         assert body["success"] is False
-        assert body["message"] == "An unexpected error occurred: 物流服务商未启用或不存在: 1"
+        assert body["message"] == "系统内部错误: 物流服务商未启用或不存在: 1"
 
     for code in ("SF", "nope"):
         resp = admin_client.get(f"/api/logistics/{code}/order/1")

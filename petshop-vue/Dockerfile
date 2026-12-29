@@ -1,34 +1,30 @@
-# 构建阶段
-FROM node:20-alpine AS build
+# syntax=docker/dockerfile:1
 
-# 设置工作目录
+# ---------- 基础阶段：安装依赖 ----------
+FROM node:22-alpine AS base
 WORKDIR /app
 
-# 复制package.json和package-lock.json
-COPY package*.json ./
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# 安装依赖
-RUN npm install
-
-# 复制源代码
 COPY . .
 
-# 构建应用；VITE_API_BASE_URL 留空时前端使用相对路径 /api（由 Nginx 转发到后端）
+# ---------- 开发阶段：Vite 开发服务器（源码挂载，支持热更新） ----------
+FROM base AS dev
+ENV HOST=0.0.0.0
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
+
+# ---------- 打包阶段：构建静态文件 ----------
+FROM base AS build
+# 留空表示前端使用相对路径 /api，由 Nginx 转发到后端
 ARG VITE_API_BASE_URL=
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 RUN npm run build
 
-# 运行阶段
-FROM nginx:alpine
-
-# 复制构建产物到nginx
+# ---------- 生产运行阶段：Nginx 托管静态文件并反向代理 /api ----------
+FROM nginx:1.27-alpine AS prod
 COPY --from=build /app/dist /usr/share/nginx/html
-
-# 复制nginx配置文件
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-# 暴露端口
 EXPOSE 80
-
-# 启动nginx
 CMD ["nginx", "-g", "daemon off;"]

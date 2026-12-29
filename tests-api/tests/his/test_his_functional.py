@@ -224,14 +224,14 @@ def test_examination_stub_behaviors(merchant_client):
         assert resp.status_code == 200, path
         assert resp.text == "", f"{path} 期望空响应体，实际 {resp.text[:80]!r}"
 
-    # 业务异常被统一包装为 HTTP 500
+    # 业务异常由统一异常处理返回 HTTP 400，并携带业务消息
     for path, message in [
         ("/api/merchant/his/examination-applications/by-no/no-such", "申请单不存在"),
         ("/api/merchant/his/examination-reports/by-no/no-such", "报告不存在"),
         ("/api/merchant/his/examination-applications/1/report", "报告未生成"),
     ]:
         resp = merchant_client.get(path)
-        assert resp.status_code == 500, path
+        assert resp.status_code == 400, path
         data = _json(resp)
         assert message in (data.get("message") or ""), data.get("message")
 

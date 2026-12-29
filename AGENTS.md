@@ -18,8 +18,13 @@
 ## 环境要求
 
 - JDK 17、Maven（使用仓库自带 `./mvnw`）
+<<<<<<< HEAD
 - Node.js 26（前端）、npm
 - MySQL 8.0（业务主库，默认端口 3306；docker-compose 映射 3307）
+=======
+- Node.js 22.12+（前端，Docker 构建使用 Node 26）、npm
+- MySQL 8.x（业务主库，默认端口 3306；docker-compose 映射 3307）
+>>>>>>> origin
 - PostgreSQL（可选，部分配置默认使用）
 - Redis（可选，用于缓存）
 - Python 3.11+（仅运行 `tests/` 时需要）

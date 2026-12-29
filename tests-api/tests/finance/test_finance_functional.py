@@ -130,7 +130,7 @@ def test_collection_role_guard_npe_and_detail(admin_client, user_client, merchan
         resp = admin_client.get(path)
         assert resp.status_code == 500, path
         body = _envelope(resp, 500)
-        assert body["message"].startswith("An unexpected error occurred:")
+        assert body["message"].startswith("系统内部错误:")
         for client in (user_client, merchant_client):
             _assert_forbidden(client.get(path), path)
 
