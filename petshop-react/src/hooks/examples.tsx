@@ -314,6 +314,7 @@ function UserManagementPage() {
 
   // 当分页或搜索条件变化时重新加载数据
   React.useEffect(() => {
+    let active = true
     const params = new URLSearchParams({
       page: pagination.page.toString(),
       size: pagination.pageSize.toString(),
@@ -326,8 +327,11 @@ function UserManagementPage() {
         // Success
       })
       .catch(() => {
-        showError('Failed to load users')
+        if (active) showError('Failed to load users')
       })
+    return () => {
+      active = false
+    }
   }, [pagination.page, pagination.pageSize, search.debouncedKeyword, search.filters, execute, showError])
 
   const handleDelete = async (userId: number) => {

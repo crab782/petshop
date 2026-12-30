@@ -199,12 +199,17 @@ export default function ProductEditPage() {
     setFormData((prev) => ({ ...prev, [key]: value }))
 
   useEffect(() => {
+    let active = true
     Promise.all([getCategories(), getPetTypes()])
       .then(([categories, petTypes]) => {
+        if (!active) return
         setCategoryOptions(categories || [])
         setPetTypeOptions(petTypes || [])
       })
       .catch(() => {})
+    return () => {
+      active = false
+    }
   }, [])
 
   useEffect(() => {

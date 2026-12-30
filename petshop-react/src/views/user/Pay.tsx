@@ -48,11 +48,13 @@ const Pay: React.FC = () => {
   }, [loadOrder])
 
   useEffect(() => {
+    let cancelled = false
     let timer: ReturnType<typeof setInterval> | undefined
     if (showQRCode && order) {
       timer = setInterval(async () => {
         try {
           const res = await getPaymentStatus(order.id)
+          if (cancelled) return
           if ((res as any).data?.payStatus === 'success' || (res as any).payStatus === 'success') {
             clearInterval(timer)
             navigate(`/user/pay-success?orderId=${order.id}`)
@@ -63,6 +65,7 @@ const Pay: React.FC = () => {
       }, 3000)
     }
     return () => {
+      cancelled = true
       if (timer) clearInterval(timer)
     }
   }, [showQRCode, order, navigate])

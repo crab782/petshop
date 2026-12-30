@@ -279,7 +279,7 @@ const ServiceQualityPage: React.FC = () => {
           <CardContent>
             <div className="space-y-4">
               {scoreDistribution.map((item, index) => (
-                <div key={index}>
+                <div key={item.value}>
                   <div className="flex justify-between text-sm mb-1">
                     <span>{item.label}</span>
                     <span>{item.value}个</span>

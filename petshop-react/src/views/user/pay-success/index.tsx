@@ -121,8 +121,11 @@ const PaySuccessPage = () => {
   )
 
   useEffect(() => {
+    let active = true
     const schedule = (fn: () => void, delay: number) => {
-      const timer = window.setTimeout(fn, delay)
+      const timer = window.setTimeout(() => {
+        if (active) fn()
+      }, delay)
       timers.current.push(timer)
     }
 
@@ -132,6 +135,7 @@ const PaySuccessPage = () => {
       setLoading(true)
       getOrderDetail(orderId)
         .then((res) => {
+          if (!active) return
           const detail = res as OrderDetail
           setOrderDetail(detail)
           if (detail?.orderType === 'live_pet') {
@@ -139,19 +143,27 @@ const PaySuccessPage = () => {
           }
         })
         .catch((error) => {
+          if (!active) return
           console.error('获取订单详情失败:', error)
           toast.error('获取订单详情失败')
         })
-        .finally(() => setLoading(false))
+        .finally(() => {
+          if (active) setLoading(false)
+        })
     }
 
     getProducts({ page: 1, pageSize: 8 })
       .then((result) => {
+        if (!active) return
         if (Array.isArray(result)) setRecommendProducts(result.slice(0, 8))
       })
-      .catch((error) => console.error('加载推荐商品失败:', error))
+      .catch((error) => {
+        if (!active) return
+        console.error('加载推荐商品失败:', error)
+      })
 
     return () => {
+      active = false
       timers.current.forEach((timer) => window.clearTimeout(timer))
       timers.current = []
     }
