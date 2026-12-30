@@ -2,8 +2,9 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
 	"log/slog"
-	"math/rand"
+	"math/big"
 	"regexp"
 	"strconv"
 	"strings"
@@ -230,11 +231,14 @@ func (s *AuthService) SendVerifyCode(ctx context.Context, req dto.SendVerifyCode
 	if req.Email == "" {
 		return apperr.BadRequest("Email is required")
 	}
-	code := generateVerifyCode()
+	code, err := generateVerifyCode()
+	if err != nil {
+		return err
+	}
 	s.mu.Lock()
 	s.verifyCodes[req.Email] = verifyCodeEntry{code: code, expires: s.now().Add(verifyCodeTTL)}
 	s.mu.Unlock()
-	s.logger.Info("verification code generated", "email", req.Email, "code", code)
+	s.logger.Info("verification code generated", "email", req.Email)
 	return nil
 }
 
@@ -286,8 +290,12 @@ func (s *AuthService) ResetPassword(ctx context.Context, req dto.ResetPasswordRe
 
 func containsAt(s string) bool { return strings.Contains(s, "@") }
 
-func generateVerifyCode() string {
-	return itoa(100000 + rand.Intn(900000))
+func generateVerifyCode() (string, error) {
+	n, err := rand.Int(rand.Reader, big.NewInt(900000))
+	if err != nil {
+		return "", err
+	}
+	return itoa(100000 + int(n.Int64())), nil
 }
 
 func itoa(n int) string {
@@ -653,9 +661,7 @@ func (s *AuthService) MobileWechatLogin(ctx context.Context, code string) (*dto.
 		return nil, apperr.BadRequest("微信授权码不能为空")
 	}
 	openID := "wechat_openid_" + code
-	// mem repo doesn't support find by wechat; iterate? Use FindUserByPhone not. We'll scan via repo? Repository has no FindUserByWechat. Use a synthetic phone key.
-	phone := "wx" + code
-	user, err := s.repo.FindUserByPhone(ctx, phone)
+	user, err := s.repo.FindUserByWechatOpenID(ctx, openID)
 	if err != nil {
 		return nil, err
 	}
@@ -687,11 +693,14 @@ func (s *AuthService) SendSMSCode(phone string) error {
 	if phone == "" {
 		return apperr.BadRequest("手机号不能为空")
 	}
-	code := generateVerifyCode()
+	code, err := generateVerifyCode()
+	if err != nil {
+		return err
+	}
 	s.mu.Lock()
 	s.verifyCodes[phone] = verifyCodeEntry{code: code, expires: s.now().Add(verifyCodeTTL)}
 	s.mu.Unlock()
-	s.logger.Info("sms verification code generated", "phone", phone, "code", code)
+	s.logger.Info("sms verification code generated", "phone", phone)
 	return nil
 }
 

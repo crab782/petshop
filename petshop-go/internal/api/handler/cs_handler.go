@@ -126,7 +126,7 @@ func (h *CSHandler) AgentLogin(c *gin.Context) {
 		response.Error(c, 400, 400, "参数验证失败")
 		return
 	}
-	response.Success(c, "登录成功", map[string]any{"token": "stub"})
+	response.Success(c, "登录成功", map[string]any{})
 }
 
 func (h *CSHandler) PendingSessions(c *gin.Context)    { response.Success(c, "success", []any{}) }

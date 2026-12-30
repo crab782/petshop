@@ -13,6 +13,7 @@ import (
 type AuthRepository interface {
 	FindUserByPhone(ctx context.Context, phone string) (*model.User, error)
 	FindUserByEmail(ctx context.Context, email string) (*model.User, error)
+	FindUserByWechatOpenID(ctx context.Context, openID string) (*model.User, error)
 	FindUserByID(ctx context.Context, id uint) (*model.User, error)
 	UserPhoneExistsExcept(ctx context.Context, phone string, exceptID uint) (bool, error)
 	CreateUser(ctx context.Context, user *model.User) error
@@ -59,6 +60,10 @@ func (r *gormAuthRepository) FindUserByPhone(ctx context.Context, phone string) 
 
 func (r *gormAuthRepository) FindUserByEmail(ctx context.Context, email string) (*model.User, error) {
 	return first[model.User](r.db.WithContext(ctx).Where("email = ?", email))
+}
+
+func (r *gormAuthRepository) FindUserByWechatOpenID(ctx context.Context, openID string) (*model.User, error) {
+	return first[model.User](r.db.WithContext(ctx).Where("wechat_open_id = ?", openID))
 }
 
 func (r *gormAuthRepository) FindUserByID(ctx context.Context, id uint) (*model.User, error) {

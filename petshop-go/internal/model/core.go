@@ -16,7 +16,7 @@ type Pet struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-func (Pet) TableName() string { return "pets" }
+func (Pet) TableName() string { return "pet" }
 
 type Product struct {
 	ID          uint      `gorm:"primaryKey" json:"id"`
@@ -31,7 +31,7 @@ type Product struct {
 	UpdatedAt   time.Time `json:"updatedAt"`
 }
 
-func (Product) TableName() string { return "products" }
+func (Product) TableName() string { return "product" }
 
 type Order struct {
 	ID         uint      `gorm:"primaryKey" json:"id"`
@@ -47,7 +47,7 @@ type Order struct {
 	UpdatedAt  time.Time `json:"updatedAt"`
 }
 
-func (Order) TableName() string { return "orders" }
+func (Order) TableName() string { return "product_order" }
 
 type Appointment struct {
 	ID          uint      `gorm:"primaryKey" json:"id"`
@@ -62,4 +62,4 @@ type Appointment struct {
 	UpdatedAt   time.Time `json:"updatedAt"`
 }
 
-func (Appointment) TableName() string { return "appointments" }
+func (Appointment) TableName() string { return "appointment" }
