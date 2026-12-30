@@ -13,7 +13,6 @@ import {
   type ReviewListResponse
 } from '@/api/merchant'
 import request from '@/api/request'
-import { usePagination } from '@/migration/compat/composables'
 import { toast } from 'sonner'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'

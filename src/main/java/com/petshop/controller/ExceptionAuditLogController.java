@@ -1,6 +1,9 @@
 package com.petshop.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ApiResponse;
+import com.petshop.dto.response.PageResult;
 import com.petshop.entity.exception.ExceptionAuditLog;
 import com.petshop.service.ExceptionAuditLogService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -8,7 +11,9 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -33,24 +38,48 @@ public class ExceptionAuditLogController {
     @GetMapping("/list")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "查询审计日志列表")
-    public ApiResponse<List<ExceptionAuditLog>> list(
+    public ApiResponse<PageResult<ExceptionAuditLog>> list(
             @Parameter(description = "异常 ID") @RequestParam(required = false) Long exceptionId,
             @Parameter(description = "操作类型") @RequestParam(required = false) String operation,
-            @Parameter(description = "开始时间") @RequestParam(required = false) LocalDateTime startTime,
-            @Parameter(description = "结束时间") @RequestParam(required = false) LocalDateTime endTime,
+            @Parameter(description = "操作结果") @RequestParam(required = false) String result,
+            @Parameter(description = "开始时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+            @Parameter(description = "结束时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "每页条数") @RequestParam(defaultValue = "20") Integer pageSize
     ) {
         log.info("查询审计日志列表");
-        
+        int safePageNum = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int safePageSize = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 100);
+
+        LambdaQueryWrapper<ExceptionAuditLog> wrapper = new LambdaQueryWrapper<>();
         if (exceptionId != null) {
-            List<ExceptionAuditLog> list = auditLogService.getAuditLogs(exceptionId);
-            return ApiResponse.success(list);
+            wrapper.eq(ExceptionAuditLog::getExceptionId, exceptionId);
         }
-        
-        // TODO: 实现条件查询
-        List<ExceptionAuditLog> list = auditLogService.list();
-        return ApiResponse.success(list);
+        if (StringUtils.hasText(operation)) {
+            wrapper.eq(ExceptionAuditLog::getAuditOperation, operation.trim().toUpperCase());
+        }
+        if (StringUtils.hasText(result)) {
+            wrapper.eq(ExceptionAuditLog::getOperationResult, result.trim().toUpperCase());
+        }
+        if (startTime != null) {
+            wrapper.ge(ExceptionAuditLog::getOperationTime, startTime);
+        }
+        if (endTime != null) {
+            wrapper.le(ExceptionAuditLog::getOperationTime, endTime);
+        }
+        wrapper.orderByDesc(ExceptionAuditLog::getOperationTime).orderByDesc(ExceptionAuditLog::getId);
+
+        Page<ExceptionAuditLog> page = auditLogService.page(new Page<>(safePageNum, safePageSize), wrapper);
+        PageResult<ExceptionAuditLog> pageResult = PageResult.<ExceptionAuditLog>builder()
+                .list(page.getRecords())
+                .total(page.getTotal())
+                .pageNum(safePageNum)
+                .pageSize(safePageSize)
+                .pages((int) page.getPages())
+                .current(page.getCurrent())
+                .size(page.getSize())
+                .build();
+        return ApiResponse.success(pageResult);
     }
     
     /**

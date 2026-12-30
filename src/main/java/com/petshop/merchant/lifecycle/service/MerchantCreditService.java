@@ -63,9 +63,20 @@ public interface MerchantCreditService extends IService<MerchantCredit> {
      * @param creditLevel 信用等级（可选）
      * @param pageNum 页码
      * @param pageSize 每页数量
-     * @return 商户信用列表
+     * @return 商户信用分页结果
      */
-    List<MerchantCreditDTO> getCreditList(String merchantName, String creditLevel, int pageNum, int pageSize);
+    Map<String, Object> getCreditList(String merchantName, String creditLevel, int pageNum, int pageSize);
+
+    /**
+     * 信用调整日志分页列表（管理端）
+     *
+     * @param merchantId 商户 ID（可选）
+     * @param eventType 事件类型（可选）
+     * @param pageNum 页码
+     * @param pageSize 每页数量
+     * @return 分页日志
+     */
+    Map<String, Object> getCreditLogList(Long merchantId, String eventType, int pageNum, int pageSize);
 
     /**
      * 信用统计（管理端）

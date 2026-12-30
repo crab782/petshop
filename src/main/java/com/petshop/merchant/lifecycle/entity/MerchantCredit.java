@@ -105,6 +105,30 @@ public class MerchantCredit implements Serializable {
     private Long adjustBy;
 
     /**
+     * 信用额度
+     */
+    @TableField("credit_amount")
+    private BigDecimal creditAmount;
+
+    /**
+     * 已用额度
+     */
+    @TableField("used_amount")
+    private BigDecimal usedAmount;
+
+    /**
+     * 可用额度
+     */
+    @TableField("available_amount")
+    private BigDecimal availableAmount;
+
+    /**
+     * 信用状态
+     */
+    @TableField("status")
+    private String status;
+
+    /**
      * 创建时间
      */
     @TableField(value = "created_time", fill = FieldFill.INSERT)

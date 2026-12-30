@@ -1,5 +1,4 @@
 import request from './request'
-import { api } from './axios'
 
 /**
  * 财务概览
@@ -130,18 +129,22 @@ export interface HighRiskUser {
 }
 
 /**
- * 分页响应
+ * 分页响应（兼容 Spring Page 与 MyBatis-Plus Page）
  */
 export interface PageResponse<T> {
-  content: T[]
-  totalElements: number
-  totalPages: number
+  content?: T[]
+  records?: T[]
+  totalElements?: number
+  total?: number
+  totalPages?: number
+  pages?: number
   size: number
-  number: number
+  number?: number
+  current?: number
 }
 
 /**
- * 财务报告
+ * 财务报告（兼容保留，映射至真实概览数据）
  */
 export interface FinanceReport {
   period: string
@@ -195,203 +198,7 @@ export interface FinanceListParams {
 }
 
 /**
- * 获取财务概览
- */
-export const getAdminFinanceOverview = () => {
-  return api.get<FinanceOverview>('/api/admin/finance/overview')
-}
-
-/**
- * 获取保险统计
- */
-export const getAdminInsuranceStats = () => {
-  return api.get<InsuranceStats>('/api/admin/finance/insurance/stats')
-}
-
-/**
- * 获取分期统计
- */
-export const getAdminInstallmentStats = () => {
-  return api.get<InstallmentStats>('/api/admin/finance/installment/stats')
-}
-
-/**
- * 获取贷款统计
- */
-export const getAdminLoanStats = () => {
-  return api.get<LoanStats>('/api/admin/finance/merchant-loan/stats')
-}
-
-/**
- * 获取风险统计
- */
-export const getAdminRiskStats = () => {
-  return api.get<RiskStats>('/api/admin/finance/risk/stats')
-}
-
-/**
- * 获取保险产品列表
- */
-export const getAdminInsuranceProducts = (params?: FinanceListParams) => {
-  return api.get<PageResponse<InsuranceProduct>>('/api/admin/finance/insurance/products', { params })
-}
-
-/**
- * 创建保险产品
- */
-export const createAdminInsuranceProduct = (data: Partial<InsuranceProduct>) => {
-  return api.post<InsuranceProduct>('/api/admin/finance/insurance/products', data)
-}
-
-/**
- * 更新保险产品
- */
-export const updateAdminInsuranceProduct = (id: number, data: Partial<InsuranceProduct>) => {
-  return api.put<InsuranceProduct>(`/api/admin/finance/insurance/products/${id}`, data)
-}
-
-/**
- * 更新保险产品状态
- */
-export const updateAdminInsuranceProductStatus = (id: number, status: string) => {
-  return api.put<InsuranceProduct>(`/api/admin/finance/insurance/product/${id}/status`, null, {
-    params: { status }
-  })
-}
-
-/**
- * 获取分期计划列表
- */
-export const getAdminInstallmentPlans = () => {
-  return api.get<InstallmentPlan[]>('/api/admin/finance/installment/plans')
-}
-
-/**
- * 创建分期计划
- */
-export const createAdminInstallmentPlan = (data: Partial<InstallmentPlan>) => {
-  return api.post<InstallmentPlan>('/api/admin/finance/installment/plans', data)
-}
-
-/**
- * 更新分期计划
- */
-export const updateAdminInstallmentPlan = (id: number, data: Partial<InstallmentPlan>) => {
-  return api.put<InstallmentPlan>(`/api/admin/finance/installment/plans/${id}`, data)
-}
-
-/**
- * 更新分期计划状态
- */
-export const updateAdminInstallmentPlanStatus = (id: number, status: string) => {
-  return api.put<InstallmentPlan>(`/api/admin/finance/installment/plan/${id}/status`, null, {
-    params: { status }
-  })
-}
-
-/**
- * 获取商户贷款产品列表
- */
-export const getAdminMerchantLoanProducts = () => {
-  return api.get<MerchantLoanProduct[]>('/api/admin/finance/merchant-loan/products')
-}
-
-/**
- * 创建商户贷款产品
- */
-export const createAdminMerchantLoanProduct = (data: Partial<MerchantLoanProduct>) => {
-  return api.post<MerchantLoanProduct>('/api/admin/finance/merchant-loan/products', data)
-}
-
-/**
- * 更新商户贷款产品
- */
-export const updateAdminMerchantLoanProduct = (id: number, data: Partial<MerchantLoanProduct>) => {
-  return api.put<MerchantLoanProduct>(`/api/admin/finance/merchant-loan/products/${id}`, data)
-}
-
-/**
- * 更新商户贷款产品状态
- */
-export const updateAdminMerchantLoanProductStatus = (id: number, status: string) => {
-  return api.put<MerchantLoanProduct>(`/api/admin/finance/merchant-loan/product/${id}/status`, null, {
-    params: { status }
-  })
-}
-
-/**
- * 获取贷款申请列表
- */
-export const getAdminLoanApplications = (params?: { status?: string; page?: number; size?: number }) => {
-  return api.get<PageResponse<MerchantLoanApplication>>('/api/admin/finance/loan-applications', { params })
-}
-
-/**
- * 批准贷款申请
- */
-export const approveAdminLoanApplication = (
-  id: number,
-  reviewerId: number,
-  approvedAmount: number,
-  approvedPeriod: number,
-  interestRate: number,
-  reviewComment?: string
-) => {
-  return api.put<MerchantLoanApplication>(`/api/admin/finance/loan-applications/${id}/approve`, null, {
-    params: { reviewerId, approvedAmount, approvedPeriod, interestRate, reviewComment }
-  })
-}
-
-/**
- * 拒绝贷款申请
- */
-export const rejectAdminLoanApplication = (id: number, reviewerId: number, reviewComment: string) => {
-  return api.put<MerchantLoanApplication>(`/api/admin/finance/loan-applications/${id}/reject`, null, {
-    params: { reviewerId, reviewComment }
-  })
-}
-
-/**
- * 获取理赔列表
- */
-export const getAdminClaims = (params?: { status?: string; page?: number; size?: number }) => {
-  return api.get<PageResponse<InsuranceClaimDTO>>('/api/admin/finance/claims', { params })
-}
-
-/**
- * 批准理赔
- */
-export const approveAdminClaim = (id: number, reviewerId: number, reviewComment: string, approvedAmount: number) => {
-  return api.put<InsuranceClaimDTO>(`/api/admin/finance/claims/${id}/approve`, null, {
-    params: { reviewerId, reviewComment, approvedAmount }
-  })
-}
-
-/**
- * 拒绝理赔
- */
-export const rejectAdminClaim = (id: number, reviewerId: number, reviewComment: string) => {
-  return api.put<InsuranceClaimDTO>(`/api/admin/finance/claims/${id}/reject`, null, {
-    params: { reviewerId, reviewComment }
-  })
-}
-
-/**
- * 获取高风险用户列表
- */
-export const getAdminHighRiskUsers = () => {
-  return api.get<HighRiskUser[]>('/api/admin/finance/high-risk-users')
-}
-
-/**
- * 获取财务报告
- */
-export const getAdminFinanceReports = (params?: { period?: string; startDate?: string; endDate?: string }) => {
-  return api.get<FinanceReport>('/api/admin/finance/reports', { params })
-}
-
-/**
- * 保险产品 (复用)
+ * 保险产品
  */
 export interface InsuranceProduct {
   id: number
@@ -411,7 +218,7 @@ export interface InsuranceProduct {
 }
 
 /**
- * 商户贷款产品 (复用)
+ * 商户贷款产品
  */
 export interface MerchantLoanProduct {
   id: number
@@ -429,7 +236,7 @@ export interface MerchantLoanProduct {
 }
 
 /**
- * 商户贷款申请 (复用)
+ * 商户贷款申请
  */
 export interface MerchantLoanApplication {
   id: number
@@ -485,13 +292,137 @@ export interface InsuranceClaimDTO {
   updatedAt?: string
 }
 
+/* ==================== 概览与统计 ==================== */
 
-/* Vue API 兼容补齐 */
-export const approveClaim = (id: number, reviewerId: number, reviewComment: string, approvedAmount: number) => {
-  return request.put<InsuranceClaimDTO>(`/api/admin/finance/claims/${id}/approve`, null, {
-    params: { reviewerId, reviewComment, approvedAmount }
+export const getFinanceOverview = () => {
+  return request.get<FinanceOverview>('/api/admin/finance/overview')
+}
+export const getAdminFinanceOverview = getFinanceOverview
+
+export const getInsuranceStats = () => {
+  return request.get<InsuranceStats>('/api/admin/finance/insurance/stats')
+}
+export const getAdminInsuranceStats = getInsuranceStats
+
+export const getInstallmentStats = () => {
+  return request.get<InstallmentStats>('/api/admin/finance/installment/stats')
+}
+export const getAdminInstallmentStats = getInstallmentStats
+
+export const getLoanStats = () => {
+  return request.get<LoanStats>('/api/admin/finance/merchant-loan/stats')
+}
+export const getAdminLoanStats = getLoanStats
+
+export const getRiskStats = () => {
+  return request.get<RiskStats>('/api/admin/finance/risk/stats')
+}
+export const getAdminRiskStats = getRiskStats
+
+export const getHighRiskUsers = () => {
+  return request.get<HighRiskUser[]>('/api/admin/finance/high-risk-users')
+}
+export const getAdminHighRiskUsers = getHighRiskUsers
+
+/** 财务报告（后端未提供独立报告接口，使用真实概览数据） */
+export const getFinanceReports = (params?: { period?: string; startDate?: string; endDate?: string }) => {
+  return request.get<FinanceReport>('/api/admin/finance/overview', { params })
+}
+export const getAdminFinanceReports = getFinanceReports
+
+/* ==================== 保险产品 ==================== */
+
+export const getInsuranceProducts = (params?: FinanceListParams) => {
+  return request.get<PageResponse<InsuranceProduct>>('/api/admin/finance/insurance/products', { params })
+}
+export const getAdminInsuranceProducts = getInsuranceProducts
+
+export const createInsuranceProduct = (data: Partial<InsuranceProduct>) => {
+  return request.post<InsuranceProduct>('/api/admin/finance/insurance/products', data)
+}
+export const createAdminInsuranceProduct = createInsuranceProduct
+
+export const updateInsuranceProduct = (id: number, data: Partial<InsuranceProduct>) => {
+  return request.put<InsuranceProduct>(`/api/admin/finance/insurance/products/${id}`, data)
+}
+export const updateAdminInsuranceProduct = updateInsuranceProduct
+
+export const updateInsuranceProductStatus = (id: number, status: string) => {
+  return request.put<InsuranceProduct>(`/api/admin/finance/insurance/product/${id}/status`, null, {
+    params: { status }
   })
 }
+export const updateAdminInsuranceProductStatus = updateInsuranceProductStatus
+
+export const deleteInsuranceProduct = (id: number) => {
+  return request.delete<boolean>(`/api/admin/finance/insurance/products/${id}`)
+}
+export const deleteAdminInsuranceProduct = deleteInsuranceProduct
+
+/* ==================== 分期方案 ==================== */
+
+export const getInstallmentPlans = () => {
+  return request.get<InstallmentPlan[]>('/api/admin/finance/installment/plans')
+}
+export const getAdminInstallmentPlans = getInstallmentPlans
+
+export const createInstallmentPlan = (data: Partial<InstallmentPlan>) => {
+  return request.post<InstallmentPlan>('/api/admin/finance/installment/plans', data)
+}
+export const createAdminInstallmentPlan = createInstallmentPlan
+
+export const updateInstallmentPlan = (id: number, data: Partial<InstallmentPlan>) => {
+  return request.put<InstallmentPlan>(`/api/admin/finance/installment/plans/${id}`, data)
+}
+export const updateAdminInstallmentPlan = updateInstallmentPlan
+
+export const updateInstallmentPlanStatus = (id: number, status: string) => {
+  return request.put<InstallmentPlan>(`/api/admin/finance/installment/plan/${id}/status`, null, {
+    params: { status }
+  })
+}
+export const updateAdminInstallmentPlanStatus = updateInstallmentPlanStatus
+
+export const deleteInstallmentPlan = (id: number) => {
+  return request.delete<boolean>(`/api/admin/finance/installment/plans/${id}`)
+}
+export const deleteAdminInstallmentPlan = deleteInstallmentPlan
+
+/* ==================== 商户贷款产品 ==================== */
+
+export const getMerchantLoanProducts = () => {
+  return request.get<MerchantLoanProduct[]>('/api/admin/finance/merchant-loan/products')
+}
+export const getAdminMerchantLoanProducts = getMerchantLoanProducts
+
+export const createMerchantLoanProduct = (data: Partial<MerchantLoanProduct>) => {
+  return request.post<MerchantLoanProduct>('/api/admin/finance/merchant-loan/products', data)
+}
+export const createAdminMerchantLoanProduct = createMerchantLoanProduct
+
+export const updateMerchantLoanProduct = (id: number, data: Partial<MerchantLoanProduct>) => {
+  return request.put<MerchantLoanProduct>(`/api/admin/finance/merchant-loan/products/${id}`, data)
+}
+export const updateAdminMerchantLoanProduct = updateMerchantLoanProduct
+
+export const updateMerchantLoanProductStatus = (id: number, status: string) => {
+  return request.put<MerchantLoanProduct>(`/api/admin/finance/merchant-loan/product/${id}/status`, null, {
+    params: { status }
+  })
+}
+export const updateAdminMerchantLoanProductStatus = updateMerchantLoanProductStatus
+
+export const deleteMerchantLoanProduct = (id: number) => {
+  return request.delete<boolean>(`/api/admin/finance/merchant-loan/products/${id}`)
+}
+export const deleteAdminMerchantLoanProduct = deleteMerchantLoanProduct
+
+/* ==================== 贷款申请审核 ==================== */
+
+export const getLoanApplications = (params?: { status?: string; page?: number; size?: number }) => {
+  return request.get<PageResponse<MerchantLoanApplication>>('/api/admin/finance/loan-applications', { params })
+}
+export const getAdminLoanApplications = getLoanApplications
 
 export const approveLoanApplication = (
   id: number,
@@ -505,124 +436,32 @@ export const approveLoanApplication = (
     params: { reviewerId, approvedAmount, approvedPeriod, interestRate, reviewComment }
   })
 }
-
-export const createInstallmentPlan = (data: Partial<InstallmentPlan>) => {
-  return request.post<InstallmentPlan>('/api/admin/finance/installment/plans', data)
-}
-
-export const createInsuranceProduct = (data: Partial<InsuranceProduct>) => {
-  return request.post<InsuranceProduct>('/api/admin/finance/insurance/products', data)
-}
-
-export const createMerchantLoanProduct = (data: Partial<MerchantLoanProduct>) => {
-  return request.post<MerchantLoanProduct>('/api/admin/finance/merchant-loan/products', data)
-}
-
-export const getClaims = (params?: {
-  status?: string
-  page?: number
-  size?: number
-}) => {
-  return request.get<PageResponse<InsuranceClaimDTO>>('/api/admin/finance/claims', { params })
-}
-
-export const getFinanceOverview = () => {
-  return request.get<FinanceOverview>('/api/admin/finance/overview')
-}
-
-export const getFinanceReports = (params?: {
-  period?: string
-  startDate?: string
-  endDate?: string
-}) => {
-  return request.get<FinanceReport>('/api/admin/finance/reports', { params })
-}
-
-export const getInstallmentPlans = () => {
-  return request.get<InstallmentPlan[]>('/api/admin/finance/installment/plans')
-}
-
-export const getInstallmentStats = () => {
-  return request.get<InstallmentStats>('/api/admin/finance/installment/stats')
-}
-
-export const getInsuranceProducts = (params?: {
-  name?: string
-  type?: string
-  status?: string
-  page?: number
-  size?: number
-}) => {
-  return request.get<PageResponse<InsuranceProduct>>('/api/admin/finance/insurance/products', { params })
-}
-
-export const getInsuranceStats = () => {
-  return request.get<InsuranceStats>('/api/admin/finance/insurance/stats')
-}
-
-export const getLoanApplications = (params?: {
-  status?: string
-  page?: number
-  size?: number
-}) => {
-  return request.get<PageResponse<MerchantLoanApplication>>('/api/admin/finance/loan-applications', { params })
-}
-
-export const getLoanStats = () => {
-  return request.get<LoanStats>('/api/admin/finance/merchant-loan/stats')
-}
-
-export const getMerchantLoanProducts = () => {
-  return request.get<MerchantLoanProduct[]>('/api/admin/finance/merchant-loan/products')
-}
-
-export const getRiskStats = () => {
-  return request.get<RiskStats>('/api/admin/finance/risk/stats')
-}
-
-export const rejectClaim = (id: number, reviewerId: number, reviewComment: string) => {
-  return request.put<InsuranceClaimDTO>(`/api/admin/finance/claims/${id}/reject`, null, {
-    params: { reviewerId, reviewComment }
-  })
-}
+export const approveAdminLoanApplication = approveLoanApplication
 
 export const rejectLoanApplication = (id: number, reviewerId: number, reviewComment: string) => {
   return request.put<MerchantLoanApplication>(`/api/admin/finance/loan-applications/${id}/reject`, null, {
     params: { reviewerId, reviewComment }
   })
 }
+export const rejectAdminLoanApplication = rejectLoanApplication
 
-export const updateInstallmentPlan = (id: number, data: Partial<InstallmentPlan>) => {
-  return request.put<InstallmentPlan>(`/api/admin/finance/installment/plans/${id}`, data)
+/* ==================== 保险理赔审核 ==================== */
+
+export const getClaims = (params?: { status?: string; page?: number; size?: number }) => {
+  return request.get<PageResponse<InsuranceClaimDTO>>('/api/admin/finance/claims', { params })
 }
+export const getAdminClaims = getClaims
 
-export const updateInstallmentPlanStatus = (id: number, status: string) => {
-  return request.put<InstallmentPlan>(`/api/admin/finance/installment/plan/${id}/status`, null, {
-    params: { status }
+export const approveClaim = (id: number, reviewerId: number, reviewComment: string, approvedAmount: number) => {
+  return request.put<InsuranceClaimDTO>(`/api/admin/finance/claims/${id}/approve`, null, {
+    params: { reviewerId, reviewComment, approvedAmount }
   })
 }
+export const approveAdminClaim = approveClaim
 
-export const updateInsuranceProduct = (id: number, data: Partial<InsuranceProduct>) => {
-  return request.put<InsuranceProduct>(`/api/admin/finance/insurance/products/${id}`, data)
-}
-
-export const updateInsuranceProductStatus = (id: number, status: string) => {
-  return request.put<InsuranceProduct>(`/api/admin/finance/insurance/product/${id}/status`, null, {
-    params: { status }
+export const rejectClaim = (id: number, reviewerId: number, reviewComment: string) => {
+  return request.put<InsuranceClaimDTO>(`/api/admin/finance/claims/${id}/reject`, null, {
+    params: { reviewerId, reviewComment }
   })
 }
-
-export const updateMerchantLoanProduct = (id: number, data: Partial<MerchantLoanProduct>) => {
-  return request.put<MerchantLoanProduct>(`/api/admin/finance/merchant-loan/products/${id}`, data)
-}
-
-export const updateMerchantLoanProductStatus = (id: number, status: string) => {
-  return request.put<MerchantLoanProduct>(`/api/admin/finance/merchant-loan/product/${id}/status`, null, {
-    params: { status }
-  })
-}
-
-/* ===== 与 Vue 原 API 模块对齐：补齐迁移中遗漏的导出函数 ===== */
-export const getHighRiskUsers = () => {
-  return request.get<HighRiskUser[]>('/api/admin/finance/high-risk-users')
-}
+export const rejectAdminClaim = rejectClaim

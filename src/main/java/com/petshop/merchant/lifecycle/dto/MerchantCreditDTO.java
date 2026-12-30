@@ -71,6 +71,18 @@ public class MerchantCreditDTO implements Serializable {
     @Schema(description = "调整人姓名")
     private String adjustByName;
 
+    @Schema(description = "信用额度")
+    private BigDecimal creditAmount;
+
+    @Schema(description = "已用额度")
+    private BigDecimal usedAmount;
+
+    @Schema(description = "可用额度")
+    private BigDecimal availableAmount;
+
+    @Schema(description = "信用状态")
+    private String status;
+
     @Schema(description = "创建时间")
     private LocalDateTime createdTime;
 

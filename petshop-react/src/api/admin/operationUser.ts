@@ -36,11 +36,19 @@ export interface OperationUser {
   createdAt?: string
   updatedAt?: string
   roles?: OperationRoleBrief[]
+  // legacy
+  name?: string
+  roleId?: number
+  roleName?: string
 }
 
+export type Permission = OperationPermission
 export interface OperationPermission {
   id: number
   permissionName: string
+  // legacy
+  name?: string
+  children?: OperationPermission[]
   permissionCode?: string
   permissionType?: string
   resourcePath?: string
@@ -63,6 +71,10 @@ export interface OperationRole {
   createdAt?: string
   updatedAt?: string
   permissions?: OperationPermission[]
+  // legacy
+  name?: string
+  description?: string
+  permissionCount?: number
 }
 
 export interface Attendance {
@@ -78,6 +90,11 @@ export interface Attendance {
   remark?: string
   createdAt?: string
   updatedAt?: string
+  // legacy
+  date?: string
+  checkInTime?: string
+  checkOutTime?: string
+  status?: string
 }
 
 export interface AttendanceStats {
@@ -87,6 +104,10 @@ export interface AttendanceStats {
   earlyLeaveDays: number
   absentDays: number
   totalWorkHours: number
+  // legacy
+  userName?: string
+  month?: string
+  workDays?: number
 }
 
 export interface Salary {
@@ -106,6 +127,13 @@ export interface Salary {
   remark?: string
   createdAt?: string
   updatedAt?: string
+  // legacy
+  month?: string
+  totalSalary?: number
+  commission?: number
+  performance?: number
+  payDate?: string
+  status?: string
 }
 
 export interface SalaryStats {
@@ -138,6 +166,12 @@ export interface Performance {
   status?: string
   createdAt?: string
   updatedAt?: string
+  // legacy
+  period?: string
+  periodType?: string
+  grade?: string
+  performanceScore?: number
+  comment?: string
 }
 
 export interface PerformanceStats {
@@ -156,9 +190,13 @@ export interface KPI {
   kpiCode?: string
   kpiCategory?: string
   weight?: number
-  targetValue?: string
+  targetValue?: string | number
   measurementMethod?: string
   status?: string
+  // legacy
+  name?: string
+  description?: string
+  unit?: string
 }
 
 const base = '/api/admin/operation'
@@ -211,6 +249,9 @@ export const deleteOperationUser = (id: number) =>
 
 export const updateOperationUserStatus = (id: number, status: string) =>
   request.put<OperationUser>(`${base}/users/${id}/status`, { status })
+
+export const resetOperationUserPassword = (id: number, newPassword?: string) =>
+  request.put<boolean>(`${base}/users/${id}/reset-password`, { newPassword })
 
 /* ---------------- 角色与权限 ---------------- */
 export const getOperationRoles = (params?: {
@@ -337,3 +378,17 @@ export const setKpi = (data: Record<string, any>) =>
 
 export const getPerformanceStats = (assessmentMonth?: string) =>
   request.get<PerformanceStats>(`${base}/performance/stats`, { params: { assessmentMonth } })
+
+/* ---------------- 兼容旧迁移页的别名 ---------------- */
+export const getSalaryById = (id: number) => request.get<Salary>(`${base}/salary/${id}`)
+export const addSalary = (data: any) => request.post<Salary>(`${base}/salary`, data)
+export const updateSalary = (id: number, data: any) => request.put<Salary>(`${base}/salary/${id}`, data)
+export const deleteSalary = (id: number) => request.delete<boolean>(`${base}/salary/${id}`)
+export const getSalarySettings = (params?: any) => request.get<any>(`${base}/salary/settings`, { params })
+export const updateSalarySetting = (id: number, data: any) => request.put<any>(`${base}/salary/settings/${id}`, data)
+export const getPerformanceById = (id: number) => request.get<Performance>(`${base}/performance/${id}`)
+export const deletePerformance = (id: number) => request.delete<boolean>(`${base}/performance/${id}`)
+export const getKPIS = () => request.get<KPI[]>(`${base}/performance/kpi`)
+export const deleteKPI = (id: number) => request.delete<boolean>(`${base}/performance/kpi/${id}`)
+export const getAttendanceStatsArray = (params: any) => request.get<any>(`${base}/attendance/stats`, { params })
+export type SalarySetting = any

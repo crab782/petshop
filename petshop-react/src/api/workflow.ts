@@ -1,4 +1,7 @@
+import axios from 'axios'
 import request from './request'
+import { appEnv } from '@/config/env'
+import { getTokenForPath } from '@/auth/tokens'
 
 export interface ProcessDefinitionDTO {
   id: number
@@ -109,10 +112,23 @@ export interface ProcessMonitorDTO {
 }
 
 export interface PageResult<T> {
-  data: T[]
+  list: T[]
   total: number
-  page: number
-  size: number
+  pageNum?: number
+  pageSize?: number
+  pages?: number
+  current?: number
+  size?: number
+}
+
+async function fetchBinary(url: string): Promise<Blob> {
+  const token = getTokenForPath(window.location.pathname)
+  const { data } = await axios.get<Blob>(`${appEnv.apiBaseUrl}${url}`, {
+    responseType: 'blob',
+    timeout: 10000,
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined
+  })
+  return data
 }
 
 export const workflowApi = {
@@ -147,9 +163,7 @@ export const workflowApi = {
   },
 
   getProcessDiagram(processInstanceId: string) {
-    return request.get<Blob>(`/api/workflow/instances/${processInstanceId}/diagram`, {
-      responseType: 'blob'
-    })
+    return fetchBinary(`/api/workflow/instances/${processInstanceId}/diagram`)
   },
 
   startProcess(data: ProcessInstanceStartRequest) {

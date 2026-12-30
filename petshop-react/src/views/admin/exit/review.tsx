@@ -1,7 +1,13 @@
-import { useEffect, useState, type KeyboardEvent , useRef } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Loader2 } from 'lucide-react'
-import { getExitList, reviewExit, type MerchantExit } from '@/api/merchant-exit'
+import {
+  getExitById,
+  getExitList,
+  reviewExit,
+  type MerchantExit,
+  type MerchantExitListResponse,
+} from '@/api/merchant-exit'
 import { Card, CardContent, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -49,10 +55,12 @@ const initialPagination: PaginationState = { currentPage: 1, pageSize: 10, total
 
 const reviewStatusOptions = [
   { label: '全部', value: 'all' },
+  { label: '待审核', value: 'pending' },
   { label: '申请中', value: 'applying' },
   { label: '审核中', value: 'reviewing' },
   { label: '已批准', value: 'approved' },
   { label: '已驳回', value: 'rejected' },
+  { label: '已完成', value: 'completed' },
 ]
 
 const exitTypeOptions = [
@@ -62,6 +70,7 @@ const exitTypeOptions = [
 ]
 
 const reviewStatusBadgeClass: Record<string, string> = {
+  pending: 'bg-gray-100 text-gray-700 hover:bg-gray-100',
   applying: 'bg-gray-100 text-gray-700 hover:bg-gray-100',
   reviewing: 'bg-yellow-100 text-yellow-700 hover:bg-yellow-100',
   approved: 'bg-green-100 text-green-700 hover:bg-green-100',
@@ -71,6 +80,18 @@ const reviewStatusBadgeClass: Record<string, string> = {
 
 const getReviewStatusClass = (status: string) =>
   reviewStatusBadgeClass[status] || 'bg-gray-100 text-gray-700 hover:bg-gray-100'
+
+const getReviewStatusLabel = (row: MerchantExit) =>
+  row.reviewStatusLabel ||
+  ({ pending: '待审核', applying: '申请中', reviewing: '审核中', approved: '已通过', rejected: '已驳回', completed: '已完成' }[
+    row.reviewStatus
+  ] ?? row.reviewStatus)
+
+const getExitTypeLabel = (row: MerchantExit) =>
+  row.exitTypeLabel || (row.exitType === 'voluntary' ? '主动退出' : '强制清退')
+
+const isReviewable = (status?: string) =>
+  !status || status === 'pending' || status === 'applying' || status === 'reviewing'
 
 /** 对应 Vue views/admin/exit/review.vue：商户退出审核列表 */
 const ExitReview = () => {
@@ -91,13 +112,13 @@ const ExitReview = () => {
   const loadExitList = async (query = queryParams, paging = pagination) => {
     setLoading(true)
     try {
-      const res = await getExitList({
+      const res: MerchantExitListResponse | undefined = await getExitList({
         page: paging.currentPage,
         pageSize: paging.pageSize,
         ...query,
-      } as any)
-      setExitList(res.records || [])
-      setPagination((prev) => ({ ...prev, total: res.total || 0 }))
+      })
+      setExitList(res?.records || [])
+      setPagination((prev) => ({ ...prev, total: res?.total || 0 }))
     } catch {
       toast.error('加载退出列表失败')
     } finally {
@@ -144,9 +165,15 @@ const ExitReview = () => {
     void loadExitListRef.current(queryParams, nextPagination)
   }
 
-  const handleView = (row: MerchantExit) => {
+  const handleView = async (row: MerchantExit) => {
     setCurrentExit(row)
     setDetailDialogVisible(true)
+    try {
+      const detail = await getExitById(row.id)
+      if (detail) setCurrentExit(detail)
+    } catch {
+      // 详情请求失败时保留列表行数据
+    }
   }
 
   const handleReview = (row: MerchantExit, result: 'approved' | 'rejected') => {
@@ -155,13 +182,17 @@ const ExitReview = () => {
   }
 
   const submitReview = async () => {
-    if (!reviewForm.reviewComment) {
+    if (!reviewForm.reviewComment.trim()) {
       toast.warning('请填写审核意见')
       return
     }
     setSubmitting(true)
     try {
-      await reviewExit(reviewForm.id, reviewForm)
+      await reviewExit(reviewForm.id, {
+        id: reviewForm.id,
+        reviewResult: reviewForm.reviewResult,
+        reviewComment: reviewForm.reviewComment.trim(),
+      })
       toast.success('审核成功')
       setReviewDialogVisible(false)
       void loadExitListRef.current()
@@ -286,22 +317,22 @@ const ExitReview = () => {
                             : 'bg-red-100 text-red-700 hover:bg-red-100'
                         }
                       >
-                        {row.exitTypeLabel}
+                        {getExitTypeLabel(row)}
                       </Badge>
                     </TableCell>
                     <TableCell>{row.exitReason}</TableCell>
                     <TableCell>
                       <Badge className={getReviewStatusClass(row.reviewStatus)}>
-                        {row.reviewStatusLabel}
+                        {getReviewStatusLabel(row)}
                       </Badge>
                     </TableCell>
-                    <TableCell>{row.applyTime}</TableCell>
+                    <TableCell>{row.applyTime || '-'}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         <Button type="button" variant="link" size="sm" onClick={() => handleView(row)}>
                           查看
                         </Button>
-                        {(row.reviewStatus === 'applying' || row.reviewStatus === 'reviewing') && (
+                        {isReviewable(row.reviewStatus) && (
                           <>
                             <Button
                               type="button"
@@ -428,13 +459,19 @@ const ExitReview = () => {
               {[
                 { label: '退出申请编号', value: currentExit.id },
                 { label: '商户ID', value: currentExit.merchantId },
-                { label: '退出类型', value: currentExit.exitTypeLabel },
+                { label: '商户名称', value: currentExit.merchantName || '-' },
+                { label: '退出类型', value: getExitTypeLabel(currentExit) },
                 { label: '退出原因', value: currentExit.exitReason },
                 { label: '退出说明', value: currentExit.exitDescription || '-', span: true },
-                { label: '结算金额', value: currentExit.settlementAmount || '¥0.00' },
-                { label: '待退款金额', value: currentExit.pendingRefundAmount || '¥0.00' },
-                { label: '申请时间', value: currentExit.applyTime },
-                { label: '审核状态', value: currentExit.reviewStatusLabel },
+                { label: '结算金额', value: currentExit.settlementAmount != null ? `¥${currentExit.settlementAmount}` : '-' },
+                { label: '待退款金额', value: currentExit.pendingRefundAmount != null ? `¥${currentExit.pendingRefundAmount}` : '-' },
+                { label: '申请时间', value: currentExit.applyTime || '-' },
+                { label: '审核状态', value: getReviewStatusLabel(currentExit) },
+                { label: '审核人', value: currentExit.reviewerName || currentExit.reviewedBy || '-' },
+                { label: '审核时间', value: currentExit.reviewedAt || '-' },
+                { label: '审核意见', value: currentExit.reviewComment || '-', span: true },
+                { label: '关闭时间', value: currentExit.closedAt || '-' },
+                { label: '关闭原因', value: currentExit.closureReason || '-' },
               ].map((item) => (
                 <div
                   key={item.label}

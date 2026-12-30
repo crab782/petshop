@@ -156,6 +156,17 @@ public class OperationUserService {
     }
 
     @Transactional
+    public void resetPassword(Integer id, String newPassword) {
+        OperationUser user = operationUserMapper.selectById(id);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword == null || newPassword.isEmpty() ? "123456" : newPassword));
+        user.setUpdatedAt(LocalDateTime.now());
+        operationUserMapper.updateById(user);
+    }
+
+    @Transactional
     public OperationUser updateUserStatus(Integer id, String status) {
         OperationUser user = operationUserMapper.selectById(id);
         if (user == null) {

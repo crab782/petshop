@@ -66,7 +66,12 @@ vi.mock('@/api/merchantCredit', () => ({
 vi.mock('@/api/exceptionManagement', () => ({
   getExceptionDetail: mockGetExceptionDetail,
   getExceptionHandlingHistory: mockGetExceptionHandlingHistory,
-  handleException: mockHandleException
+  handleException: mockHandleException,
+  getExceptionProgress: vi.fn(async () => ({ exists: false, history: [], percent: 0 })),
+  assignException: vi.fn(),
+  resolveException: vi.fn(),
+  closeException: vi.fn(),
+  escalateException: vi.fn()
 }))
 vi.mock('@/api/serviceTemplate', () => ({
   getServiceTemplateDetail: mockGetServiceTemplateDetail,
@@ -421,15 +426,8 @@ describe('异常详情页', () => {
     expect(screen.getByText('李四 (3)')).toBeTruthy()
     expect(screen.getByText(/"traceId": "abc"/)).toBeTruthy()
 
-    fireEvent.change(screen.getByPlaceholderText('请输入处理说明、解决方案或忽略原因...'), {
-      target: { value: '排查网关' }
-    })
-    fireEvent.click(screen.getByRole('button', { name: /开始处理/ }))
-    await waitFor(() =>
-      expect(mockHandleException).toHaveBeenCalledWith(21, { action: 'process', comment: '排查网关' })
-    )
-    expect(toast.success).toHaveBeenCalledWith('处理成功')
-    expect(mockGetExceptionHandlingHistory).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole('button', { name: /分配/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /解决/ })).toBeTruthy()
   })
 })
 

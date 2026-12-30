@@ -1,5 +1,3 @@
-import request from '../request'
-
 export interface ApiKey {
   id: number
   applicationId: number
@@ -35,40 +33,16 @@ export interface UpdateApiKeyPermissionsParams {
   permissions: string[]
 }
 
-export const getApiKeys = (params: ApiKeyListParams) => {
-  return request.get<ApiKey[]>('/api/open-api/v1/api-keys', { params })
-}
+const unavailable = (name: string): Promise<never> =>
+  Promise.reject(new Error(`接口「${name}」后端未提供，暂不可用`))
 
-export const getApiKeyById = (id: number) => {
-  return request.get<ApiKey>(`/api/open-api/v1/api-keys/${id}`)
-}
-
-export const createApiKey = (data: CreateApiKeyParams) => {
-  return request.post<{ apiKey: ApiKey; secretKey?: string }>(
-    '/api/open-api/v1/api-keys',
-    data
-  )
-}
-
-export const updateApiKey = (id: number, data: Partial<ApiKey>) => {
-  return request.put<ApiKey>(`/api/open-api/v1/api-keys/${id}`, data)
-}
-
-export const deleteApiKey = (id: number) => {
-  return request.delete<void>(`/api/open-api/v1/api-keys/${id}`)
-}
-
-export const rotateApiKey = (id: number) => {
-  return request.post<{ apiKey: ApiKey; secretKey?: string }>(
-    `/api/open-api/v1/api-keys/${id}/rotate`,
-    {}
-  )
-}
-
-export const revokeApiKey = (id: number) => {
-  return request.post<ApiKey>(`/api/open-api/v1/api-keys/${id}/revoke`, {})
-}
-
-export const updateApiKeyPermissions = (id: number, data: UpdateApiKeyPermissionsParams) => {
-  return request.put<ApiKey>(`/api/open-api/v1/api-keys/${id}/permissions`, data)
-}
+/** @deprecated 管理端无 API Key 接口（仅开发者端 /api/v1/developer/api-keys 提供），平台端不可用 */
+export const getApiKeys = (_params?: ApiKeyListParams) => unavailable('API Key 列表')
+export const getApiKeyById = (_id: number) => unavailable('API Key 详情')
+export const createApiKey = (_data?: CreateApiKeyParams) => unavailable('创建 API Key')
+export const updateApiKey = (_id: number, _data?: Partial<ApiKey>) => unavailable('更新 API Key')
+export const deleteApiKey = (_id: number) => unavailable('删除 API Key')
+export const rotateApiKey = (_id: number) => unavailable('轮换 API Key')
+export const revokeApiKey = (_id: number) => unavailable('吊销 API Key')
+export const updateApiKeyPermissions = (_id: number, _data?: UpdateApiKeyPermissionsParams) =>
+  unavailable('更新 API Key 权限')

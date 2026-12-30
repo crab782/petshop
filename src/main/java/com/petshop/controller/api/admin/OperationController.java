@@ -111,6 +111,17 @@ public class OperationController {
         return ResponseEntity.ok(ApiResponse.success("运营人员状态更新成功", dto));
     }
 
+    @Operation(summary = "重置运营人员密码", description = "重置运营人员密码")
+    @PostMapping("/users/{id}/reset-password")
+    @RequirePermission(value = {"operation:user:edit"})
+    public ResponseEntity<ApiResponse<Boolean>> resetPassword(
+            @PathVariable @Parameter(description = "运营人员 ID") Integer id,
+            @RequestBody(required = false) Map<String, Object> body) {
+        String newPassword = body == null ? null : (String) body.get("newPassword");
+        operationUserService.resetPassword(id, newPassword);
+        return ResponseEntity.ok(ApiResponse.success("密码重置成功", true));
+    }
+
     // ==================== 角色权限管理接口 ====================
 
     @Operation(summary = "获取角色列表", description = "获取角色列表，支持关键字、状态筛选和分页")

@@ -44,6 +44,11 @@ public class CollectionRecordServiceImpl implements CollectionRecordService {
     }
 
     @Override
+    public List<CollectionRecord> findAll() {
+        return collectionRecordMapper.selectList(null);
+    }
+
+    @Override
     public List<CollectionRecord> findByUserId(Integer userId) {
         return collectionRecordMapper.selectByUserId(userId);
     }

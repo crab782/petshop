@@ -93,6 +93,36 @@ public class MerchantExit implements Serializable {
     private String reviewStatus = "pending";
 
     /**
+     * 审核意见
+     */
+    @TableField("review_comment")
+    private String reviewComment;
+
+    /**
+     * 退出状态：active-正常，frozen-冻结，settling-结算中，cancelled-已注销
+     */
+    @TableField("status")
+    private String status = "active";
+
+    /**
+     * 资质是否已注销
+     */
+    @TableField("qualifications_cancelled")
+    private Boolean qualificationsCancelled = false;
+
+    /**
+     * 账户是否已关闭
+     */
+    @TableField("account_closed")
+    private Boolean accountClosed = false;
+
+    /**
+     * 冻结原因
+     */
+    @TableField("freeze_reason")
+    private String freezeReason;
+
+    /**
      * 审核人 ID
      */
     @TableField("reviewed_by")
@@ -158,6 +188,16 @@ public class MerchantExit implements Serializable {
     public void setApplyTime(LocalDateTime applyTime) { this.applyTime = applyTime; }
     public String getReviewStatus() { return reviewStatus; }
     public void setReviewStatus(String reviewStatus) { this.reviewStatus = reviewStatus; }
+    public String getReviewComment() { return reviewComment; }
+    public void setReviewComment(String reviewComment) { this.reviewComment = reviewComment; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public Boolean getQualificationsCancelled() { return qualificationsCancelled; }
+    public void setQualificationsCancelled(Boolean qualificationsCancelled) { this.qualificationsCancelled = qualificationsCancelled; }
+    public Boolean getAccountClosed() { return accountClosed; }
+    public void setAccountClosed(Boolean accountClosed) { this.accountClosed = accountClosed; }
+    public String getFreezeReason() { return freezeReason; }
+    public void setFreezeReason(String freezeReason) { this.freezeReason = freezeReason; }
     public Integer getReviewedBy() { return reviewedBy; }
     public void setReviewedBy(Integer reviewedBy) { this.reviewedBy = reviewedBy; }
     public LocalDateTime getReviewedAt() { return reviewedAt; }
