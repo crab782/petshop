@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/Select'
 import { DataPagination } from '@/components/business/DataPagination'
 import { ProductTypeTag } from '@/components/business/ProductTypeTag'
-import { getMerchantAppointments, updateAppointmentStatus } from '@/api/merchant'
+import { getMerchantOrders, updateOrderStatus } from '@/api/merchant'
 
 interface MerchantOrderRow {
   id: number
@@ -104,7 +104,7 @@ export default function MerchantOrdersPage() {
     setLoading(true)
     setError(null)
     try {
-      const data = await getMerchantAppointments()
+      const data = await getMerchantOrders()
       setOrders((data || []) as unknown as MerchantOrderRow[])
     } catch {
       setError('加载失败，请重试')
@@ -157,8 +157,8 @@ export default function MerchantOrdersPage() {
     setUpdating(true)
     try {
       const result = rejectReason === undefined
-        ? await updateAppointmentStatus(orderId, status)
-        : await updateAppointmentStatus(orderId, status, rejectReason)
+        ? await updateOrderStatus(orderId, status)
+        : await updateOrderStatus(orderId, status, rejectReason)
       if (result) {
         setOrders((prev) => prev.map((order) => (order.id === orderId ? { ...order, status } : order)))
         return true

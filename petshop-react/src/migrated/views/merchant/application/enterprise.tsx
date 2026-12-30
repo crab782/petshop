@@ -162,62 +162,62 @@ const handleSubmit = async () => {
 <CardContent ><form className={"space-y-6"} onSubmit={(e) => { e.preventDefault(); return (handleSubmit)(e) }}><div className={"border-b pb-2 mb-4"}><h3 className={"font-semibold text-gray-900"}>企业基本信息</h3></div>
 <div className={"space-y-2"}><Label htmlFor={"merchantName"}>商户名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"merchantName"} placeholder={"请输入企业商户名称"} maxLength={"100"} className={cn("", { 'border-red-500': errors.merchantName })} />
+<Input id={"merchantName"} value={formData.merchantName ?? ''} onChange={(e) => { formData.merchantName = e.target?.value ?? e }} placeholder={"请输入企业商户名称"} maxLength={"100"} className={cn("", { 'border-red-500': errors.merchantName })} />
 {errors.merchantName ? (<p className={"text-sm text-red-500"}>{errors.merchantName}</p>) : null}
 <p className={"text-xs text-gray-400"}>{formData.merchantName.length}
 /100</p></div>
 <div className={"space-y-2"}><Label htmlFor={"creditCode"}>统一社会信用代码 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"creditCode"} placeholder={"请输入统一社会信用代码"} maxLength={"18"} className={cn("", { 'border-red-500': errors.creditCode })} />
+<Input id={"creditCode"} value={formData.creditCode ?? ''} onChange={(e) => { formData.creditCode = e.target?.value ?? e }} placeholder={"请输入统一社会信用代码"} maxLength={"18"} className={cn("", { 'border-red-500': errors.creditCode })} />
 {errors.creditCode ? (<p className={"text-sm text-red-500"}>{errors.creditCode}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"registeredCapital"}>注册资本 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"registeredCapital"} type={"number"} min={"0"} step={"1"} placeholder={"请输入注册资本（万元）"} className={cn("", { 'border-red-500': errors.registeredCapital })} />
+<Input id={"registeredCapital"} value={formData.registeredCapital ?? ''} onChange={(e) => { formData.registeredCapital = e.target?.value ?? e }} type={"number"} min={"0"} step={"1"} placeholder={"请输入注册资本（万元）"} className={cn("", { 'border-red-500': errors.registeredCapital })} />
 {errors.registeredCapital ? (<p className={"text-sm text-red-500"}>{errors.registeredCapital}</p>) : null}
 <p className={"text-xs text-gray-400"}>单位：万元</p></div>
 <div className={"space-y-2"}><Label htmlFor={"establishedDate"}>成立日期 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"establishedDate"} type={"date"} className={cn("", { 'border-red-500': errors.establishedDate })} />
+<Input id={"establishedDate"} value={formData.establishedDate ?? ''} onChange={(e) => { formData.establishedDate = e.target?.value ?? e }} type={"date"} className={cn("", { 'border-red-500': errors.establishedDate })} />
 {errors.establishedDate ? (<p className={"text-sm text-red-500"}>{errors.establishedDate}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"legalRepresentative"}>法人代表 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"legalRepresentative"} placeholder={"请输入法人代表姓名"} maxLength={"50"} className={cn("", { 'border-red-500': errors.legalRepresentative })} />
+<Input id={"legalRepresentative"} value={formData.legalRepresentative ?? ''} onChange={(e) => { formData.legalRepresentative = e.target?.value ?? e }} placeholder={"请输入法人代表姓名"} maxLength={"50"} className={cn("", { 'border-red-500': errors.legalRepresentative })} />
 {errors.legalRepresentative ? (<p className={"text-sm text-red-500"}>{errors.legalRepresentative}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"businessScope"}>经营范围 
 <span className={"text-red-500"}>*</span></Label>
-<textarea id={"businessScope"} rows={"4"} placeholder={"请输入经营范围"} maxLength={"500"} className={cn("w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400", { 'border-red-500': errors.businessScope })} />
+<textarea id={"businessScope"} value={formData.businessScope ?? ''} onChange={(e) => { formData.businessScope = e.target.value }} rows={"4"} placeholder={"请输入经营范围"} maxLength={"500"} className={cn("w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400", { 'border-red-500': errors.businessScope })} />
 {errors.businessScope ? (<p className={"text-sm text-red-500"}>{errors.businessScope}</p>) : null}
 <p className={"text-xs text-gray-400"}>{formData.businessScope.length}
 /500</p></div>
 <div className={"border-b pb-2 mb-4 mt-6"}><h3 className={"font-semibold text-gray-900"}>联系人信息</h3></div>
 <div className={"space-y-2"}><Label htmlFor={"contactPerson"}>联系人 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"contactPerson"} placeholder={"请输入联系人姓名"} maxLength={"50"} className={cn("", { 'border-red-500': errors.contactPerson })} />
+<Input id={"contactPerson"} value={formData.contactPerson ?? ''} onChange={(e) => { formData.contactPerson = e.target?.value ?? e }} placeholder={"请输入联系人姓名"} maxLength={"50"} className={cn("", { 'border-red-500': errors.contactPerson })} />
 {errors.contactPerson ? (<p className={"text-sm text-red-500"}>{errors.contactPerson}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"contactPhone"}>联系电话 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"contactPhone"} placeholder={"请输入联系电话"} maxLength={"20"} className={cn("", { 'border-red-500': errors.contactPhone })} />
+<Input id={"contactPhone"} value={formData.contactPhone ?? ''} onChange={(e) => { formData.contactPhone = e.target?.value ?? e }} placeholder={"请输入联系电话"} maxLength={"20"} className={cn("", { 'border-red-500': errors.contactPhone })} />
 {errors.contactPhone ? (<p className={"text-sm text-red-500"}>{errors.contactPhone}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"contactEmail"}>邮箱 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"contactEmail"} type={"email"} placeholder={"请输入邮箱地址"} maxLength={"100"} className={cn("", { 'border-red-500': errors.contactEmail })} />
+<Input id={"contactEmail"} value={formData.contactEmail ?? ''} onChange={(e) => { formData.contactEmail = e.target?.value ?? e }} type={"email"} placeholder={"请输入邮箱地址"} maxLength={"100"} className={cn("", { 'border-red-500': errors.contactEmail })} />
 {errors.contactEmail ? (<p className={"text-sm text-red-500"}>{errors.contactEmail}</p>) : null}</div>
 <div className={"border-b pb-2 mb-4 mt-6"}><h3 className={"font-semibold text-gray-900"}>经营地址</h3></div>
 <div className={"space-y-2"}><Label htmlFor={"registeredAddress"}>注册地址 
 <span className={"text-red-500"}>*</span></Label>
-<textarea id={"registeredAddress"} rows={"3"} placeholder={"请输入企业注册地址"} maxLength={"255"} className={cn("w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400", { 'border-red-500': errors.registeredAddress })} />
+<textarea id={"registeredAddress"} value={formData.registeredAddress ?? ''} onChange={(e) => { formData.registeredAddress = e.target.value }} rows={"3"} placeholder={"请输入企业注册地址"} maxLength={"255"} className={cn("w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400", { 'border-red-500': errors.registeredAddress })} />
 {errors.registeredAddress ? (<p className={"text-sm text-red-500"}>{errors.registeredAddress}</p>) : null}
 <p className={"text-xs text-gray-400"}>{formData.registeredAddress.length}
 /255</p></div>
 <div className={"space-y-2"}><Label htmlFor={"businessAddress"}>经营地址 
 <span className={"text-red-500"}>*</span></Label>
-<textarea id={"businessAddress"} rows={"3"} placeholder={"请输入实际经营地址"} maxLength={"255"} className={cn("w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400", { 'border-red-500': errors.businessAddress })} />
+<textarea id={"businessAddress"} value={formData.businessAddress ?? ''} onChange={(e) => { formData.businessAddress = e.target.value }} rows={"3"} placeholder={"请输入实际经营地址"} maxLength={"255"} className={cn("w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400", { 'border-red-500': errors.businessAddress })} />
 {errors.businessAddress ? (<p className={"text-sm text-red-500"}>{errors.businessAddress}</p>) : null}
 <p className={"text-xs text-gray-400"}>{formData.businessAddress.length}
 /255</p></div>
 <div className={"border-b pb-2 mb-4 mt-6"}><h3 className={"font-semibold text-gray-900"}>备注信息</h3></div>
 <div className={"space-y-2"}><Label htmlFor={"remarks"}>备注</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} id={"remarks"} rows={"3"} placeholder={"请输入备注信息（选填）"} maxLength={"500"} />
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} id={"remarks"} value={formData.remarks ?? ''} onChange={(e) => { formData.remarks = e.target.value }} rows={"3"} placeholder={"请输入备注信息（选填）"} maxLength={"500"} />
 <p className={"text-xs text-gray-400"}>{formData.remarks.length}
 /500</p></div>
 <div className={"bg-blue-50 border border-blue-200 rounded-lg p-4"}><h4 className={"font-medium text-blue-800 mb-2"}>温馨提示</h4>
