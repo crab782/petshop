@@ -44,6 +44,20 @@ while ($true) {
     } else {
         Write-Host "[WARN] origin2 fetch 失败"
     }
+    
+    # ---- origin3 ----
+    git fetch origin3
+    if ($LASTEXITCODE -eq 0) {
+        git merge --no-edit origin3
+        if ($LASTEXITCODE -eq 0) {
+            git push -u github 324:main
+        } else {
+            Write-Host "[WARN] origin3 合并失败（可能冲突），跳过 push"
+            git merge --abort 2>$null
+        }
+    } else {
+        Write-Host "[WARN] origin3 fetch 失败"
+    }
 
     Write-Host "==== 本次结束，$IntervalSeconds 秒后重试 ===="
     Write-Host ""
