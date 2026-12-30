@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/Badge'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
 import { PurchasePlan } from '@/api/erp'
-import dayjs from 'dayjs'
 
 const PlanPage = () => {
   const [planList] = useState<PurchasePlan[]>([

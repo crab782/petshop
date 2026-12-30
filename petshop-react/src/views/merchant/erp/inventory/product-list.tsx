@@ -35,13 +35,11 @@ const ProductList = () => {
     warehouseId: 'all',
     stockStatus: 'all'
   })
-  const [loading, setLoading] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [totalElements, setTotalElements] = useState(50)
 
   const fetchProducts = useCallback(async () => {
-    setLoading(true)
     try {
       const mockData: InventoryProduct[] = Array.from({ length: 10 }, (_, i) => ({
         id: i + 1,
@@ -59,8 +57,6 @@ const ProductList = () => {
       setTotalElements(50)
     } catch (error) {
       toast.error('获取商品库存列表失败')
-    } finally {
-      setLoading(false)
     }
   }, [])
 

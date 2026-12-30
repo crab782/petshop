@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/Badge'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { ShoppingCart, FileText, Users, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react'
 import { PurchaseOrder } from '@/api/erp'
-import dayjs from 'dayjs'
 
 const PurchaseIndex = () => {
   const [orderList] = useState<PurchaseOrder[]>([

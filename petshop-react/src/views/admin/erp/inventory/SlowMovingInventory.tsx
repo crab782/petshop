@@ -1,8 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
-import { TrendingDown, Search, RefreshCw } from 'lucide-react'
+import { Search, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
-import { Badge } from '@/components/ui/Badge'
 
 interface SlowMovingItem {
   id: number
@@ -18,8 +17,8 @@ interface SlowMovingItem {
 const SlowMovingInventory = () => {
   const [tableData, setTableData] = useState<SlowMovingItem[]>([])
   const [loading, setLoading] = useState(false)
-  const [pagination, setPagination] = useState({ page: 1, size: 10, total: 0 })
   const [searchForm, setSearchForm] = useState({ productName: '', daysThreshold: '30' })
+  const [, setPagination] = useState({ page: 1, size: 10, total: 0 })
 
   const fetchData = async () => {
     setLoading(true)

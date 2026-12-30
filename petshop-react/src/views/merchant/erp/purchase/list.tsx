@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/Badge'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { Input } from '@/components/ui/Input'
 import { Search, Plus, Edit, Trash2, Package } from 'lucide-react'
-import { toast } from 'sonner'
 
 interface PurchaseItem {
   id: number

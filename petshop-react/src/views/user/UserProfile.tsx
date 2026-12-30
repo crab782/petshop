@@ -1,6 +1,6 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Form, Input, Button, Card, Row, Col, Upload, Avatar, message, Modal, Descriptions, Statistic } from 'antd'
+import { Form, Input, Button, Card, Row, Col, Upload, message, Descriptions, Statistic } from 'antd'
 import type { UploadFile } from 'antd'
 import {
   UserOutlined,
@@ -17,14 +17,12 @@ import {
   RightOutlined
 } from '@ant-design/icons'
 import { useUserStore } from '../../stores/useUserStore'
-import { useAppStore } from '../../stores/useAppStore'
 import { getUserInfo, updateUserInfo, type UpdateUserInfoData } from '../../api/auth'
 import { getHomeStats } from '../../api/user'
 
 const UserProfile: React.FC = () => {
   const navigate = useNavigate()
   const { userInfo, setUserInfo } = useUserStore()
-  const { token } = useAppStore()
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(false)
   const [statsLoading, setStatsLoading] = useState(false)

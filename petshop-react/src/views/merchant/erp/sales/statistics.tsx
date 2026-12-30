@@ -15,12 +15,6 @@ interface SalesStats {
   dayGrowthRate: number
 }
 
-interface SalesData {
-  date: string
-  amount: number
-  orderCount: number
-}
-
 interface TopProduct {
   name: string
   salesCount: number
@@ -29,7 +23,6 @@ interface TopProduct {
 
 const SalesStatistics = () => {
   const [stats, setStats] = useState<SalesStats | null>(null)
-  const [salesData, setSalesData] = useState<SalesData[]>([])
   const [topProducts, setTopProducts] = useState<TopProduct[]>([])
   const [timeRange, setTimeRange] = useState<'day' | 'week' | 'month'>('day')
 
@@ -44,11 +37,7 @@ const SalesStatistics = () => {
   }
 
   const fetchSalesData = async () => {
-    setSalesData(Array.from({ length: 7 }, (_, i) => ({
-      date: `2026-05-${String(i + 1).padStart(2, '0')}`,
-      amount: Math.floor(Math.random() * 50000) + 20000,
-      orderCount: Math.floor(Math.random() * 100) + 50
-    })))
+    // Sales trend data is not shown in this view yet.
   }
 
   const fetchTopProducts = async () => {
