@@ -74,6 +74,14 @@
   2. `merchant-complex-pages.test` 2 项「navigation (except hash changes)」：远程新写的商家订单页在 jsdom 中触发 window.location 导航（jsdom 不支持），需测试侧 stub 或页面改用 router.navigate。
 - 生成器本身在一次合并中亦被污染（冲突标记），已按我方实现侧解决并重新生成受污染文件。
 
+### 3.8 第三轮合并（远程 6 提交）补充
+
+- 合并冲突 3 处：`root.ts`（动态导入形式差异，保留我方 migrated 路径 + 远程新增静态路由）、`admin-audit-api-log/index.tsx`（保留 R2-d 条件渲染恢复版）、`views.ts`（双方各加映射键，并集去重 1147 键）。
+- admin/operation-users/index.tsx 冲突采用远程版（admin 模块归其他代理，尊重其活跃改动）。
+- 远程合并再次带入 2 个问题：Badge/Button 重复 `cn` 导入（已清理）；views.ts 重复键（已去重）。
+- API 层系统性补齐**290 个缺失导出**（19 个模块：bi/* 84、pms/* 121、admin/* 63、message/user 等）——模块覆盖率 173/173 但**模块内函数**缺口巨大，本次机械移植后构建全绿。
+- 最终验证：vitest 404 项通过（3 个失败为 L-17 合并基线预存）、build 26.69s ✓、M1/M2/M3 渲染测试 37/37 ✓。
+
 ---
 
 ## 条目 2 — R2-d 嵌套 v-if / v-else 分支恢复
