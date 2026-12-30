@@ -1,5 +1,7 @@
 # 端口配置修改报告
 
+> **当前状态（2026-12-30）**：本文为历史快照，记录的是曾将端口改为 8081 的一次变更。当前仓库已回到 8080：`src/main/resources/application.yml` 为 `server.port=8080`、`management.server.port=-1`，`petshop-vue/vite.config.ts` 代理目标为 `http://localhost:8080`，`petshop-vue/nginx.conf` 转发到 `http://backend:8080`。实际端口与代理请以这些配置文件为准。
+
 ## 报告概述
 
 本报告记录了将后端服务端口从8080修改为8081的完整配置变更过程，以及相应的前端代理配置更新。

@@ -14,13 +14,18 @@
 - ✅ 彩色控制台输出
 - ✅ 错误过滤和容错机制
 
+> **环境提示（2026-12-30）**：该脚本面向遗留 Java + Vue 技术栈。
+> - 当前 `src/main/resources/application.yml` 设置 `management.server.port: -1`（默认关闭 Actuator Web 端点），而脚本通过 `/actuator/health` 判断后端就绪；若启动时未设置 `MANAGEMENT_SERVER_PORT=8080`，健康检查会一直失败。
+> - 下方示例输出中的 `jdbc:mysql://localhost:3306/cg` 与当前默认配置 `localhost:3307/cg`（见 `src/main/resources/application.yml` 与 `docker-compose.yml` 的 `3307:3306` 映射）不一致；本机非容器启动时请通过 `SPRING_DATASOURCE_URL` 等环境变量覆盖，或先启动开发容器。
+> - 脚本使用 `$PSScriptRoot` 定位项目根目录，无需硬编码磁盘路径。
+
 ## 🚀 快速开始
 
 ### 基本用法
 
 ```powershell
-# 在项目根目录执行
-cd e:\g\petshop
+# 在项目根目录执行（按实际检出路径进入）
+cd petshop
 .\start-crm-system.ps1
 ```
 
@@ -74,7 +79,7 @@ cd e:\g\petshop
 ### 1️⃣ 环境检查
 - ✅ PowerShell 版本检查（>= 5.0）
 - ✅ Java 环境检查（JDK 17）
-- ✅ Node.js 环境检查（>= v16）
+- ✅ Node.js 环境检查（仅检查 `node --version` 是否可执行，未校验最低版本；`petshop-vue/package.json` 要求 `^20.19.0 || >=22.12.0`）
 - ✅ Maven 环境检查
 - ✅ 项目结构检查
 

@@ -22,7 +22,6 @@ import (
 	"petshop-go/internal/scheduler"
 	"petshop-go/internal/security"
 	"petshop-go/internal/service"
-
 )
 
 func main() {
@@ -90,10 +89,10 @@ func main() {
 	oaHandler := handler.NewOAHandler()
 	hisHandler := handler.NewHISHandler()
 	integrationHandler := handler.NewIntegrationHandler()
-	biHandler := handler.NewBIHandler()
-	analyticsHandler := handler.NewAnalyticsHandler()
-	riskHandler := handler.NewRiskHandler()
-	openAPIHandler := handler.NewOpenAPIHandler()
+	biHandler := handler.NewBIHandler(db)
+	analyticsHandler := handler.NewAnalyticsHandler(db)
+	riskHandler := handler.NewRiskHandler(db)
+	openAPIHandler := handler.NewOpenAPIHandler(db)
 	currencyHandler := handler.NewCurrencyHandler()
 	coreRepo := repository.NewCoreRepository(db)
 	coreSvc := service.NewCoreService(coreRepo, db)

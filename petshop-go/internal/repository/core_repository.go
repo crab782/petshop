@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 
 	"petshop-go/internal/model"
 
@@ -65,8 +66,11 @@ func (r *gormCoreRepository) ListPetsByUser(ctx context.Context, userID uint) ([
 func (r *gormCoreRepository) GetPet(ctx context.Context, id uint) (*model.Pet, error) {
 	var out model.Pet
 	err := r.db.WithContext(ctx).First(&out, id).Error
-	if err == gorm.ErrRecordNotFound {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil
+	}
+	if err == nil {
+		out.Remark = out.Description
 	}
 	return &out, err
 }
@@ -92,7 +96,7 @@ func (r *gormCoreRepository) ListProducts(ctx context.Context, merchantID uint) 
 func (r *gormCoreRepository) GetProduct(ctx context.Context, id uint) (*model.Product, error) {
 	var out model.Product
 	err := r.db.WithContext(ctx).First(&out, id).Error
-	if err == gorm.ErrRecordNotFound {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil
 	}
 	return &out, err
@@ -122,7 +126,7 @@ func (r *gormCoreRepository) ListOrders(ctx context.Context, userID, merchantID 
 func (r *gormCoreRepository) GetOrder(ctx context.Context, id uint) (*model.Order, error) {
 	var out model.Order
 	err := r.db.WithContext(ctx).First(&out, id).Error
-	if err == gorm.ErrRecordNotFound {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil
 	}
 	return &out, err
@@ -152,7 +156,7 @@ func (r *gormCoreRepository) ListAppointments(ctx context.Context, userID, merch
 func (r *gormCoreRepository) GetAppointment(ctx context.Context, id uint) (*model.Appointment, error) {
 	var out model.Appointment
 	err := r.db.WithContext(ctx).First(&out, id).Error
-	if err == gorm.ErrRecordNotFound {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil
 	}
 	return &out, err

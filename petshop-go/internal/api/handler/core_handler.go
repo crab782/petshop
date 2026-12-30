@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -8,6 +9,7 @@ import (
 	"petshop-go/internal/api/middleware"
 	"petshop-go/internal/model"
 	"petshop-go/internal/service"
+	"petshop-go/pkg/apperr"
 	"petshop-go/pkg/response"
 
 	"github.com/gin-gonic/gin"
@@ -350,6 +352,15 @@ func (h *CoreHandler) notImplemented(c *gin.Context, message string) {
 	response.Error(c, http.StatusNotImplemented, http.StatusNotImplemented, message)
 }
 
+func coreServiceError(c *gin.Context, err error) {
+	var appErr *apperr.Error
+	if errors.As(err, &appErr) {
+		response.Error(c, appErr.HTTPStatus, appErr.Code, appErr.Message)
+		return
+	}
+	response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, err.Error())
+}
+
 func (h *CoreHandler) AdoptionPet(c *gin.Context) {
 	h.notImplemented(c, "领养宠物接口尚未迁移（MIG-0065）")
 }
@@ -410,7 +421,7 @@ func (h *CoreHandler) handlePet(c *gin.Context, path, method string) {
 			return
 		}
 		if err := h.coreService.CreatePet(c.Request.Context(), &pet); err != nil {
-			response.Error(c, 500, 500, err.Error())
+			coreServiceError(c, err)
 			return
 		}
 		response.Success(c, "success", pet)
@@ -436,6 +447,27 @@ func (h *CoreHandler) handlePet(c *gin.Context, path, method string) {
 		}
 		pet.ID = id
 		pet.CreatedAt = existing.CreatedAt
+		if pet.Breed == "" {
+			pet.Breed = existing.Breed
+		}
+		if pet.Gender == "" {
+			pet.Gender = existing.Gender
+		}
+		if pet.Gender == "" {
+			pet.Gender = "male"
+		}
+		if pet.Age == 0 {
+			pet.Age = existing.Age
+		}
+		if pet.Weight == 0 {
+			pet.Weight = existing.Weight
+		}
+		if pet.Description == "" {
+			pet.Description = pet.Remark
+		}
+		if pet.Description == "" {
+			pet.Description = existing.Description
+		}
 		if err := h.coreService.UpdatePet(c.Request.Context(), &pet); err != nil {
 			response.Error(c, 500, 500, err.Error())
 			return
@@ -492,7 +524,7 @@ func (h *CoreHandler) handleProduct(c *gin.Context, path, method string) {
 			return
 		}
 		if err := h.coreService.CreateProduct(c.Request.Context(), &p); err != nil {
-			response.Error(c, 500, 500, err.Error())
+			coreServiceError(c, err)
 			return
 		}
 		response.Success(c, "success", p)
@@ -580,7 +612,7 @@ func (h *CoreHandler) handleOrder(c *gin.Context, path, method string) {
 			return
 		}
 		if err := h.coreService.CreateOrder(c.Request.Context(), &o); err != nil {
-			response.Error(c, 500, 500, err.Error())
+			coreServiceError(c, err)
 			return
 		}
 		response.Success(c, "success", o)
@@ -668,7 +700,7 @@ func (h *CoreHandler) handleAppointment(c *gin.Context, path, method string) {
 			return
 		}
 		if err := h.coreService.CreateAppointment(c.Request.Context(), &a); err != nil {
-			response.Error(c, 500, 500, err.Error())
+			coreServiceError(c, err)
 			return
 		}
 		response.Success(c, "success", a)
@@ -694,6 +726,12 @@ func (h *CoreHandler) handleAppointment(c *gin.Context, path, method string) {
 		}
 		a.ID = id
 		a.CreatedAt = existing.CreatedAt
+		if a.Notes == "" {
+			a.Notes = a.Remark
+		}
+		if a.Notes == "" {
+			a.Notes = existing.Notes
+		}
 		if err := h.coreService.UpdateAppointment(c.Request.Context(), &a); err != nil {
 			response.Error(c, 500, 500, err.Error())
 			return

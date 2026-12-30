@@ -79,7 +79,7 @@ src/
 活跃数据库迁移规则：
 
 - `src/main/resources/db/migration/` 是唯一活跃 Flyway 路径。
-- 旧脚本归档在 `db/migration-legacy/`，不可重复执行。
+- 旧脚本归档在 `src/main/resources/db/migration-legacy/`，不可重复执行。
 - 新脚本使用 `V<version>__<description>.sql` 命名。
 
 ### Go 后端：`petshop-go/`

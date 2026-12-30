@@ -1,5 +1,7 @@
 # 后端Java项目错误修复报告
 
+> **当前状态（2026-12-30）**：本文为一次性历史修复报告（历史快照）。文中提到的 `tests/logs/errors.log` 及 `JwtAuthenticationFilterTest`、`JwtServiceTest`、`ExceptionProxyHandlerTest` 在当前仓库已不存在，文中命令 `.\mvnw test -Dtest=...` 不可直接复现。所涉及的 `JwtService`、`ExceptionProxyHandler`、`JwtAuthenticationFilter`、`CustomAuthenticationEntryPoint` 源文件仍存在，但第 61–64 行展示的「无 token 直接返回 401」与当前 `JwtAuthenticationFilter.java:53-57` 不符（当前实现为无 token 时继续执行过滤链，交由 Spring Security 授权规则判断公开/受保护接口）。当前测试与验证方式以根目录 `README.md` 为准。
+
 ## 报告概述
 
 本报告详细记录了针对后端Java项目运行时出现的错误所进行的修复工作。采用**子代理模式(Sub-proxy Pattern)**实现错误修复方案，确保从根本上解决问题。

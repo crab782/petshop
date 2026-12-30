@@ -654,6 +654,7 @@ func SetupRouter(
 	}
 
 	// ---- Category module ----
+	router.GET("/api/merchant/category-access-rules/requirements/:id", categoryHandler.MerchantRequirements)
 	cat := router.Group("/api")
 	cat.Use(middleware.JWTAuth(jwtManager, repo))
 	cat.Use(middleware.RoleByPath())
@@ -708,7 +709,6 @@ func SetupRouter(
 		cat.GET("/merchant/category-access-rules/my-qualifications", categoryHandler.MerchantQualificationsForbidden)
 		cat.GET("/merchant/category-access-rules/qualifications/:id", categoryHandler.MerchantQualificationsForbidden)
 		cat.POST("/merchant/category-access-rules/validate", categoryHandler.MerchantQualificationsForbidden)
-		cat.GET("/merchant/category-access-rules/requirements/:id", categoryHandler.MerchantRequirements)
 	}
 
 	// ---- Promotion module ----
@@ -2450,6 +2450,20 @@ func SetupRouter(
 		risk.PUT("/risk/sensitive-word/:id/status", riskHandler.Handle)
 	}
 
+	// ---- Open API public endpoints ----
+	router.GET("/api/public/services", openAPIHandler.Handle)
+	router.GET("/api/public/services/:id", openAPIHandler.Handle)
+	router.GET("/api/public/merchants", openAPIHandler.Handle)
+	router.GET("/api/public/merchants/:id", openAPIHandler.Handle)
+	router.GET("/api/public/merchants/:id/services", openAPIHandler.Handle)
+	router.GET("/api/public/merchants/:id/products", openAPIHandler.Handle)
+	router.GET("/api/public/products/:id", openAPIHandler.Handle)
+	router.GET("/api/public/products", openAPIHandler.Handle)
+	router.GET("/api/public/categories", openAPIHandler.Handle)
+	router.GET("/api/public/pet-types", openAPIHandler.Handle)
+	router.GET("/api/public/trade-modes", openAPIHandler.Handle)
+	router.GET("/api/public/delivery-methods", openAPIHandler.Handle)
+
 	// ---- Open API module ----
 	openapi := router.Group("/api")
 	openapi.Use(middleware.JWTAuth(jwtManager, repo))
@@ -2512,18 +2526,6 @@ func SetupRouter(
 		openapi.PUT("/v1/developer/webhook-subscriptions/:id/enable", openAPIHandler.Handle)
 		openapi.PUT("/v1/developer/webhook-subscriptions/:id/disable", openAPIHandler.Handle)
 		openapi.DELETE("/v1/developer/webhook-subscriptions/:id", openAPIHandler.Handle)
-		openapi.GET("/public/services", openAPIHandler.Handle)
-		openapi.GET("/public/services/:id", openAPIHandler.Handle)
-		openapi.GET("/public/merchants", openAPIHandler.Handle)
-		openapi.GET("/public/merchants/:id", openAPIHandler.Handle)
-		openapi.GET("/public/merchants/:id/services", openAPIHandler.Handle)
-		openapi.GET("/public/merchants/:id/products", openAPIHandler.Handle)
-		openapi.GET("/public/products/:id", openAPIHandler.Handle)
-		openapi.GET("/public/products", openAPIHandler.Handle)
-		openapi.GET("/public/categories", openAPIHandler.Handle)
-		openapi.GET("/public/pet-types", openAPIHandler.Handle)
-		openapi.GET("/public/trade-modes", openAPIHandler.Handle)
-		openapi.GET("/public/delivery-methods", openAPIHandler.Handle)
 		openapi.POST("/v1/sdk/versions", openAPIHandler.Handle)
 		openapi.GET("/v1/sdk/versions/:id", openAPIHandler.Handle)
 		openapi.GET("/v1/sdk/versions/latest", openAPIHandler.Handle)

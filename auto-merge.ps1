@@ -2,7 +2,7 @@
 # 用法: .\sync.ps1 [间隔秒数]    默认 180 秒
 
 param(
-    [int]$IntervalSeconds = 180
+    [int]$IntervalSeconds = 600
 )
 
 # 切换到脚本所在目录（项目根目录）
@@ -22,7 +22,7 @@ while ($true) {
     if ($LASTEXITCODE -eq 0) {
         git merge --no-edit origin
         if ($LASTEXITCODE -eq 0) {
-            git push -u github 324:main
+            git push -u github main
         } else {
             Write-Host "[WARN] origin 合并失败（可能冲突），跳过 push"
             git merge --abort 2>$null
@@ -36,7 +36,7 @@ while ($true) {
     if ($LASTEXITCODE -eq 0) {
         git merge --no-edit origin2
         if ($LASTEXITCODE -eq 0) {
-            git push -u github 324:main
+            git push -u github main
         } else {
             Write-Host "[WARN] origin2 合并失败（可能冲突），跳过 push"
             git merge --abort 2>$null
@@ -50,7 +50,7 @@ while ($true) {
     if ($LASTEXITCODE -eq 0) {
         git merge --no-edit origin3
         if ($LASTEXITCODE -eq 0) {
-            git push -u github 324:main
+            git push -u github main
         } else {
             Write-Host "[WARN] origin3 合并失败（可能冲突），跳过 push"
             git merge --abort 2>$null

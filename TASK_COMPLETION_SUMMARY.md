@@ -1,5 +1,7 @@
 # 任务完成总结报告
 
+> 当前状态（2026-12-30）：本文为 2026-04-26 的历史快照，文中 `e:\g\petshop\...` 为当时本机路径，当前仓库不适用；第 101 行的 `rewriteBatchedStatements: true` 在 `src/main/resources/application.yml` 中现为 `reWriteBatchedInserts: true`（Compose JDBC URL 仍使用 `rewriteBatchedStatements=true`）。当前配置以 `application.yml` 与 `docker-compose*.yml` 为准。
+
 ## 任务 14.3 - 数据库优化 & 任务 14.6 - 监控体系建设
 
 **执行日期**: 2026-04-26  
