@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   TriangleAlert,
   Search,
@@ -7,9 +7,6 @@ import {
   Trash2,
   Edit2,
   Eye,
-  CheckCircle2,
-  XCircle,
-  Clock,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -103,7 +100,6 @@ const AppointmentException: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [detailDialogVisible, setDetailDialogVisible] = useState(false);
   const [handleDialogVisible, setHandleDialogVisible] = useState(false);
-  const [historyDialogVisible, setHistoryDialogVisible] = useState(false);
   const [currentException, setCurrentException] = useState<AppointmentException | null>(null);
   const [handleForm, setHandleForm] = useState({
     status: 'handling' as 'handling' | 'resolved' | 'ignored',

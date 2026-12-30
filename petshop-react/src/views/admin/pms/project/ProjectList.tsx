@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
-import { Search, RefreshCcw, Trash2, Eye, Edit2, Plus, FolderOpen, CheckCircle2, X } from 'lucide-react';
+import { Search, RefreshCcw, Trash2, Eye, Edit2, Plus, CheckCircle2, X } from 'lucide-react';
 import {
   Card,
   CardContent,
