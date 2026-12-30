@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/reports/view/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __compatFnRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted, nextTick, onUnmounted } from '@/migration/compat'
 import { useRoute, useRouter } from '@/migration/compat/router'
@@ -45,6 +45,7 @@ import {
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
+const __compatFnRefs = new Map()
 const route = useRoute()
 const router = useRouter()
 const reportsStore = useBiReportsStore()
@@ -361,13 +362,13 @@ onUnmounted(() => {
 <div className={"text-2xl font-bold text-gray-900 mb-2"}>3.45%</div>
 <div className={"text-sm text-red-600"}>↓ 0.8%</div></CardContent></Card></div>
 <div className={"grid grid-cols-2 gap-4"}>{(currentReport.value?.config?.charts)?.map((chart, index) => (<div className={"bg-white border rounded-lg p-4"} key={chart.id}><div className={"text-base font-semibold text-center mb-4"}>{chart.title}</div>
-<div className={"w-full h-[300px]"} ref={(el) => { chartRefs.value[`chart_${index}`] = el as HTMLElement }} /></div>))}</div></div>
+<div className={"w-full h-[300px]"} ref={__compatFnRef(__compatFnRefs, 'dref1_' + index, (el) => { chartRefs.value[`chart_${index}`] = el as HTMLElement })} /></div>))}</div></div>
 <div className={"charts-content"}><div className={"flex justify-end gap-3 mb-4"}><Button variant={"outline"} size={"sm"}><ZoomIn className={"w-4 h-4 mr-2"} />
  放大 </Button>
 <Button variant={"outline"} size={"sm"}><ZoomOut className={"w-4 h-4 mr-2"} />
  缩小 </Button></div>
 <div className={"grid grid-cols-2 gap-4"}>{(currentReport.value?.config?.charts)?.map((chart, index) => (<div className={"bg-white border rounded-lg p-4"} key={chart.id}><div className={"text-base font-semibold text-center mb-4"}>{chart.title}</div>
-<div className={"w-full h-[300px]"} ref={(el) => { chartRefs.value[`chart_${index}`] = el as HTMLElement }} /></div>))}</div></div>
+<div className={"w-full h-[300px]"} ref={__compatFnRef(__compatFnRefs, 'dref0_' + index, (el) => { chartRefs.value[`chart_${index}`] = el as HTMLElement })} /></div>))}</div></div>
 <div className={"data-content"}><div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-20"}>ID</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-32"}>日期</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-32"}>收入</th>

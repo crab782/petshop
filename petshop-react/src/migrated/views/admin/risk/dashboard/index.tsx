@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/risk/dashboard/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, onUnmounted, nextTick } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -393,7 +393,7 @@ null
 % </span>
 <span className={"trend-label"}>较昨日</span></div></CardContent></Card></div>))}</div></div>
 <div className={"main-content"}><div className={"left-content"}><div className={"chart-section"}><Card className={"chart-card"}><CardHeader ><CardTitle >风险趋势分析</CardTitle></CardHeader>
-<CardContent ><div className={"chart-container"} style={["height: 350px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(trendChartRef)} className={"chart-container"} style={["height: 350px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
 <div className={"pending-risks-section"}><Card className={"risks-card"}><CardHeader ><div className={"section-header"}><CardTitle >待处理风险</CardTitle>
 <Button variant={"link"} onClick={(e) => { handleQuickAction({ path: '/admin/risk/pending' }) }}> 查看全部 </Button></div></CardHeader>
 <CardContent ><div className={"risks-table"}><div className={"table-wrapper"}><table className={"w-full"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium text-muted-foreground"}>风险标题</th>
@@ -408,7 +408,7 @@ null
 <td className={"p-4 align-middle text-right"}><Button variant={"link"} size={"sm"} onClick={(e) => { handlePendingRiskClick(risk) }}> 处理 </Button></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-center py-8"}><p className={"text-muted-foreground"}>暂无待处理风险</p></div></div></CardContent></Card></div></div>
 <div className={"right-content"}><div className={"pie-chart-section"}><Card className={"chart-card"}><CardHeader ><CardTitle >风险类型分布</CardTitle></CardHeader>
-<CardContent ><div className={"chart-container"} style={["height: 300px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(pieChartRef)} className={"chart-container"} style={["height: 300px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
 <div className={"quick-actions-section"}><Card className={"quick-card"}><CardHeader ><CardTitle >快捷操作</CardTitle></CardHeader>
 <CardContent ><div className={"quick-actions"}>{(quickActions)?.map((action, index) => (<div className={"quick-action-item"} key={index} onClick={(e) => { handleQuickAction(action) }}><div className={cn("action-icon", `bg-${action.iconColor.replace('text-', '')}/20`)}><i className={cn("", `${action.icon} ${action.iconColor} text-xl`)} /></div>
 <div className={"action-info"}><h3 className={"action-title"}>{action.title}</h3>

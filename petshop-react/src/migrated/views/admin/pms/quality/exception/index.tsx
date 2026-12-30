@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/pms/quality/exception/index.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ElDatePicker, ElDialog, ElInput, ElOption, ElSelect, ElTabPane, ElTabs } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -517,9 +517,9 @@ onMounted(() => {
 <div className={"stat-info text-right"}><div className={"stat-value text-2xl font-bold text-gray-800 leading-none"}>{stats.resolvedExceptions}</div>
 <div className={"stat-label text-sm text-gray-500 mt-2"}>已解决</div></div></div></div></div>
 <div className={"charts-section grid grid-cols-2 gap-5 mb-5"}><div className={"bg-white rounded-lg shadow-md p-5"}><div className={"card-header flex justify-between items-center font-bold mb-4"}><span >异常类型分布</span></div>
-<div className={"chart-container h-75 w-full"} /></div>
+<div ref={__bindRef(typeChart)} className={"chart-container h-75 w-full"} /></div>
 <div className={"bg-white rounded-lg shadow-md p-5"}><div className={"card-header flex justify-between items-center font-bold mb-4"}><span >异常状态统计</span></div>
-<div className={"chart-container h-75 w-full"} /></div></div>
+<div ref={__bindRef(statusChart)} className={"chart-container h-75 w-full"} /></div></div>
 <div className={"filter-section bg-white rounded-lg shadow-md p-5 mb-5"}><div className={"filter-form flex flex-wrap items-center gap-4"}><div className={"form-item flex items-center gap-2"}><label className={"text-sm text-gray-600"}>异常类型</label>
 <ElSelect className={"w-38"} placeholder={"全部类型"} clearable={true}><ElOption label={"服务质量"} value={"service_quality"} />
 <ElOption label={"客户投诉"} value={"complaint"} />

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobileDrawer.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElCompat } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { computed, ref, watch, onMounted, onUnmounted } from '@/migration/compat'
@@ -153,7 +153,7 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <ElCompat __tag="Teleport" className="vs-b7cq62"><div onClick={handleMaskClick} className={cn("", maskClasses.value)} style={[{ zIndex }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
-<aside onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} className={cn("", drawerClasses.value)} style={[drawerStyles.value].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"h-full overflow-y-auto"}><SlotCompat  /></div>
+<aside ref={__bindRef(drawerRef)} onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} className={cn("", drawerClasses.value)} style={[drawerStyles.value].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"h-full overflow-y-auto"}><SlotCompat  /></div>
 <button className={"absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-accent transition-colors"} onClick={close} aria-label={"关闭"}><svg className={"w-5 h-5"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M6 18L18 6M6 6l12 12"} /></svg></button></aside></ElCompat>
     ) }
   })

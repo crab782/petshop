@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/pms/technicians/assessment.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted, nextTick } from '@/migration/compat'
 import { Search, RefreshCw, Plus } from '@/migration/compat/icons'
 import { toast } from 'sonner'
@@ -365,9 +365,9 @@ onMounted(() => {
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchData() }}> 上一页 </Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card></div>
 <div className={"space-y-4"}><Card ><CardHeader ><CardTitle >考核等级分布</CardTitle></CardHeader>
-<CardContent ><div className={"h-[300px] w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(pieChartRef)} className={"h-[300px] w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >考核趋势</CardTitle></CardHeader>
-<CardContent ><div className={"h-[300px] w-full"} /></CardContent></Card></div></div>
+<CardContent ><div ref={__bindRef(lineChartRef)} className={"h-[300px] w-full"} /></CardContent></Card></div></div>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >添加考核记录</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div ><Label className={"mb-1 block"}>技师</Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobileLongPress.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElCompat } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, computed, onUnmounted } from '@/migration/compat'
@@ -107,7 +107,7 @@ onUnmounted(() => {
 })
 
     return { __jsx: () => (
-<div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onTouchMove={handleTouchMove} onMouseDown={handleTouchStart} onMouseUp={handleTouchEnd} onMouseLeave={handleTouchEnd} onContextMenu={(e) => { e.preventDefault();  }} className={cn("vs-nigevy", [
+<div ref={__bindRef(containerRef)} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onTouchMove={handleTouchMove} onMouseDown={handleTouchStart} onMouseUp={handleTouchEnd} onMouseLeave={handleTouchEnd} onContextMenu={(e) => { e.preventDefault();  }} className={cn("vs-nigevy", [
       'relative',
       isPressed.value ? 'opacity-80' : '',
     ])}><SlotCompat  />

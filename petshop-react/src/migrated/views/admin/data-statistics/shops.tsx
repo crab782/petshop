@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/data-statistics/shops.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, onBeforeUnmount, computed } from '@/migration/compat'
 import { toast } from 'sonner'
 import * as echarts from 'echarts'
@@ -364,15 +364,15 @@ onBeforeUnmount(() => {
 <Button variant={"secondary"} onClick={handleExport}><Download className={"w-4 h-4 mr-2"} />
  导出报表 </Button></div></div></Card>
 <div className={"mb-5"}><Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>店铺增长趋势</h3></div>
-<div className={"w-full"} style={["height: 350px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
+<div ref={__bindRef(trendChartRef)} className={"w-full"} style={["height: 350px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-5 mb-5"}><Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>店铺状态分布</h3></div>
-<div className={"w-full"} style={["height: 350px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div ref={__bindRef(statusChartRef)} className={"w-full"} style={["height: 350px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <div className={"p-4 bg-gray-50 m-4 rounded"}>{(statusLegend.value)?.map((item) => (<div className={"flex items-center gap-3 py-2 border-b last:border-b-0"} key={item.name}><span className={"w-3 h-3 rounded-full flex-shrink-0"} style={[{ backgroundColor: item.color }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <span className={"flex-1 text-sm text-gray-600"}>{item.name}</span>
 <span className={"text-sm font-semibold text-gray-900"}>{item.value}
  家</span></div>))}</div></Card>
 <Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>店铺地区分布 TOP10</h3></div>
-<div className={"w-full"} style={["height: 350px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
+<div ref={__bindRef(regionChartRef)} className={"w-full"} style={["height: 350px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
 <div className={"mb-5"}><Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>店铺活跃度统计</h3></div>
 <div className={"grid grid-cols-1 md:grid-cols-4 gap-4 p-5"}><div className={"text-center p-5 bg-gray-50 rounded-lg"}><div className={"text-sm text-gray-500 mb-3"}>营业中店铺</div>
 <div className={"text-3xl font-bold text-green-500 mb-2"}>{shopActivity.value?.operating}</div>

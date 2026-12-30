@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/realtime-dashboard/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted, onUnmounted, watch } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -484,7 +484,7 @@ null
                         ? 'bg-primary text-primary-foreground'
                         : 'hover:bg-muted'
                     ])}>{opt.label}</button>))}</div></div></CardHeader>
-<CardContent ><div className={"chart-container"} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(trendChartRef)} className={"chart-container"} /></CardContent></Card></div>
 <div ><Card className={"ranking-card"}><CardHeader ><CardTitle >活跃商家 TOP10</CardTitle></CardHeader>
 <CardContent ><div className={"border rounded-lg overflow-hidden"}><table className={"w-full"}><thead className={"bg-muted/50"}><tr ><th className={"px-4 py-3 text-center text-sm font-medium text-muted-foreground w-[60px]"}>排名</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-muted-foreground"}>商家名称</th>

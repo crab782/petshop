@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/qualification/upload.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElAlert, ElButton, ElCard, ElDatePicker, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElOption, ElSelect, ElUpload } from '@/migration/compat/element'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
@@ -147,7 +147,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-b6ma3s qualification-upload-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >{isEdit.value ? '编辑资质' : '上传资质'}</span>
 <ElButton onClick={(e) => { $router.back() }}><ElIcon ><Back  /></ElIcon>
- 返回 </ElButton></div></>)}><ElForm model={formData} rules={formRules} label-width={"120px"} loading={submitLoading.value} style={["max-width: 800px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"资质类型"} prop={"qualificationType"}><ElSelect placeholder={"请选择资质类型"} onChange={handleTypeChange}><ElOption label={"营业执照"} value={"business_license"} />
+ 返回 </ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={formData} rules={formRules} label-width={"120px"} loading={submitLoading.value} style={["max-width: 800px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"资质类型"} prop={"qualificationType"}><ElSelect placeholder={"请选择资质类型"} onChange={handleTypeChange}><ElOption label={"营业执照"} value={"business_license"} />
 <ElOption label={"食品经营许可证"} value={"food_license"} />
 <ElOption label={"动物检疫合格证"} value={"animal_quarantine"} />
 <ElOption label={"兽药经营许可证"} value={"veterinary_license"} />

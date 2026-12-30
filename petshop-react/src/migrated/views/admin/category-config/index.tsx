@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/category-config/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElInputNumber, ElOption, ElPagination, ElPopconfirm, ElSelect, ElSwitch, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -460,7 +460,7 @@ null
 <ElPopconfirm title={"确定要删除该分类吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={({ row }) => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
 <div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
 <ElDialog title={editMode.value ? '编辑分类' : '添加分类'} width={"600px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"分类名称"} prop={"name"}><ElInput placeholder={"请输入分类名称"} /></ElFormItem>
+<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"分类名称"} prop={"name"}><ElInput placeholder={"请输入分类名称"} /></ElFormItem>
 <ElFormItem label={"分类编码"} prop={"code"}><ElInput placeholder={"请输入分类编码（可选）"} /></ElFormItem>
 <ElFormItem label={"分类图标"} prop={"icon"}><ElInput placeholder={"请输入图标名称（如：User, Home 等）"} /></ElFormItem>
 <ElFormItem label={"父级分类"} prop={"parentId"}><ElSelect placeholder={"请选择父级分类"} clearable={true} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(parentCategories.value)?.map((cat) => (<ElOption key={cat.id} label={cat.name} value={cat.id} disabled={editMode.value && formData.value?.id === cat.id} />))}</ElSelect></ElFormItem>

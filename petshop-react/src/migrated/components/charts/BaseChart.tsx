@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/charts/BaseChart.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, onUnmounted, watch, computed } from '@/migration/compat'
 import * as echarts from 'echarts'
 import './BaseChart.migrated.css'
@@ -12,7 +12,7 @@ const height: any = undefined
 
 
 export const BaseChart = BaseChartPage
-export default function BaseChartPage() {
+export default React.forwardRef(function BaseChartPage(_props, __exposeRef) {
   const __vm = useCompatSetup(() => {
 interface Props {
   option?: echarts.EChartsOption
@@ -299,16 +299,12 @@ onUnmounted(() => {
   disposeChart()
 })
 
-defineExpose({
-  chart,
-  resize: resizeChart,
-  update: updateChart,
-  dispose: disposeChart
-})
+defineExpose({ get chart() { return chart }, resize: resizeChart, update: updateChart, dispose: disposeChart })
 
     return { __jsx: () => (
-<div className={"vs-u7ryv7 base-chart"} style={[{ width: width, height: height }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div ref={__bindRef(chartRef)} className={"vs-u7ryv7 base-chart"} style={[{ width: width, height: height }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
     ) }
   })
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})

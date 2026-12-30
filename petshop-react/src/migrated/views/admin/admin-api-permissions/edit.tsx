@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/admin-api-permissions/edit.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElForm, ElFormItem, ElInput, ElOption, ElSelect } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { getRouter, getRoute } from '@/migration/compat/router'
@@ -98,7 +98,7 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-lrka6y app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >{isEdit.value ? '编辑权限' : '新建权限'}</span>
-<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm model={form} rules={rules} label-width={"120px"} style={["max-width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"权限名称"} prop={"name"}><ElInput placeholder={"请输入权限名称"} /></ElFormItem>
+<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"权限名称"} prop={"name"}><ElInput placeholder={"请输入权限名称"} /></ElFormItem>
 <ElFormItem label={"权限代码"} prop={"code"}><ElInput placeholder={"请输入权限代码，如：api:user:list"} /></ElFormItem>
 <ElFormItem label={"描述"} prop={"description"}><ElInput type={"textarea"} rows={3} placeholder={"请输入权限描述"} /></ElFormItem>
 <ElFormItem label={"API 路径"} prop={"path"}><ElInput placeholder={"请输入 API 路径，如：/api/users"} /></ElFormItem>

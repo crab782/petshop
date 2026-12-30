@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/materials/upload.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive } from '@/migration/compat'
 import { getRouter } from '@/migration/compat/router'
@@ -148,7 +148,7 @@ const goBack = () => {
 <div className={"vs-czac5i p-6 max-w-4xl mx-auto"}><Card className={"shadow-sm"}><CardHeader className={"flex flex-row items-center gap-4 pb-4"}><Button variant={"ghost"} size={"sm"} onClick={goBack}><ArrowLeft className={"w-4 h-4 mr-2"} />
  返回 </Button>
 <CardTitle className={"text-xl"}>上传资料</CardTitle></CardHeader>
-<CardContent ><form className={"space-y-6"}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>资料标题</label>
+<CardContent ><form ref={__bindRef(formRef)} className={"space-y-6"}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>资料标题</label>
 <Input placeholder={"请输入资料标题"} maxLength={"200"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.title || '').length}
 /200</p></div>
@@ -163,7 +163,7 @@ const goBack = () => {
 <p className={"text-xs text-muted-foreground"}>内部：仅内部员工可见</p>
 <p className={"text-xs text-muted-foreground"}>私有：仅自己可见</p></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px] align-top pt-2"}>文件上传</label>
-<div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={(e) => { fileInputRef.value?.click() }} className={cn("relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors cursor-pointer", isDragging.value ? 'border-primary bg-primary/5' : 'border-border')}><input className={"hidden"} type={"file"} multiple={true} onChange={handleFileSelect} />
+<div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={(e) => { fileInputRef.value?.click() }} className={cn("relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors cursor-pointer", isDragging.value ? 'border-primary bg-primary/5' : 'border-border')}><input ref={__bindRef(fileInputRef)} className={"hidden"} type={"file"} multiple={true} onChange={handleFileSelect} />
 <Upload className={"h-10 w-10 text-muted-foreground mx-auto"} />
 <p className={"mt-2 text-sm text-muted-foreground"}> 将文件拖到此处，或
 <em className={"text-primary"}>点击上传</em></p>

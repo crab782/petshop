@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/qualification/review.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElButton, ElCard, ElDescriptions, ElDescriptionsItem, ElDivider, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElRadio, ElRadioGroup, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
@@ -131,7 +131,7 @@ onMounted(() => {
 <ElInput type={"textarea"} value={qualification.value?.ocrData} rows={4} readOnly={true} /></div>
 <ElDivider  />
 <h4 className={"mb-4"}>审核操作</h4>
-<ElForm model={reviewForm} rules={reviewRules} label-width={"100px"} style={["max-width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"审核结果"} prop={"reviewResult"}><ElRadioGroup ><ElRadio label={"approved"}><ElTag type={"success"}>通过</ElTag></ElRadio>
+<ElForm ref={__bindRef(formRef)} model={reviewForm} rules={reviewRules} label-width={"100px"} style={["max-width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"审核结果"} prop={"reviewResult"}><ElRadioGroup ><ElRadio label={"approved"}><ElTag type={"success"}>通过</ElTag></ElRadio>
 <ElRadio label={"rejected"}><ElTag type={"danger"}>拒绝</ElTag></ElRadio></ElRadioGroup></ElFormItem>
 <ElFormItem label={"审核备注"} prop={"reviewComment"}><ElInput type={"textarea"} rows={4} placeholder={"请输入审核备注（拒绝时必填）"} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmit} loading={submitLoading.value}> 提交审核 </ElButton>

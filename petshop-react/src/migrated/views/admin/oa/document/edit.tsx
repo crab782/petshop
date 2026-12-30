@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/oa/document/edit.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElButtonGroup, ElCard, ElCol, ElCompat, ElDatePicker, ElDivider, ElForm, ElFormItem, ElIcon, ElInput, ElLink, ElOption, ElRow, ElSelect, ElSpace, ElTable, ElTableColumn, ElUpload } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed, nextTick } from '@/migration/compat'
@@ -362,7 +362,7 @@ onMounted(async () => {
 <ElBreadcrumbItem to={{ path: '/admin/oa/document' }}>公文管理</ElBreadcrumbItem>
 <ElBreadcrumbItem >{editMode.value ? '编辑公文' : '新建公文'}</ElBreadcrumbItem></ElBreadcrumb>
 <ElCard className={"edit-card"} shadow={"hover"} loading={loading.value} vSlotHeader={({ row, $index }) => (<><div className={"card-header"}><ElButton icon={ArrowLeft} onClick={handleBack}>返回</ElButton>
-<span className={"page-title"}>{editMode.value ? '编辑公文' : '新建公文'}</span></div></>)}><ElForm className={"document-form"} model={form.value} rules={formRules} label-width={"120px"}><ElRow gutter={20}><ElCol span={24}><ElFormItem label={"公文标题"} prop={"title"}><ElInput placeholder={"请输入公文标题"} maxLength={"200"} show-word-limit={true} /></ElFormItem></ElCol></ElRow>
+<span className={"page-title"}>{editMode.value ? '编辑公文' : '新建公文'}</span></div></>)}><ElForm ref={__bindRef(formRef)} className={"document-form"} model={form.value} rules={formRules} label-width={"120px"}><ElRow gutter={20}><ElCol span={24}><ElFormItem label={"公文标题"} prop={"title"}><ElInput placeholder={"请输入公文标题"} maxLength={"200"} show-word-limit={true} /></ElFormItem></ElCol></ElRow>
 <ElRow gutter={20}><ElCol span={12}><ElFormItem label={"发文字号"} prop={"docNumber"}><ElInput placeholder={"例如：〔2024〕001 号"} /></ElFormItem></ElCol>
 <ElCol span={12}><ElFormItem label={"公文类型"} prop={"type"}><ElSelect placeholder={"请选择公文类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(docTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem></ElCol></ElRow>
 <ElRow gutter={20}><ElCol span={12}><ElFormItem label={"部门"} prop={"department"}><ElSelect placeholder={"请选择部门"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(departments)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem></ElCol>
@@ -371,7 +371,7 @@ onMounted(async () => {
 <ElCol span={12}><ElFormItem label={"当前状态"} prop={"status"}><ElSelect placeholder={"请选择状态"} disabled={!editMode.value} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"草稿"} value={"draft"} />
 <ElOption label={"已发布"} value={"published"} />
 <ElOption label={"已归档"} value={"archived"} /></ElSelect></ElFormItem></ElCol></ElRow>
-<ElFormItem label={"公文内容"} prop={"content"}><div className={cn("editor-container", { 'is-focus': isEditorFocus.value })}><div className={"editor-toolbar"}><ElButtonGroup ><ElButton icon={Bold} size={"small"} onClick={(e) => { execCommand('bold') }} title={"加粗"} />
+<ElFormItem label={"公文内容"} prop={"content"}><div className={cn("editor-container", { 'is-focus': isEditorFocus.value })}><div ref={__bindRef(editorRef)} className={"editor-toolbar"}><ElButtonGroup ><ElButton icon={Bold} size={"small"} onClick={(e) => { execCommand('bold') }} title={"加粗"} />
 <ElButton icon={Italic} size={"small"} onClick={(e) => { execCommand('italic') }} title={"斜体"} />
 <ElButton icon={Underline} size={"small"} onClick={(e) => { execCommand('underline') }} title={"下划线"} /></ElButtonGroup>
 <ElDivider direction={"vertical"} />

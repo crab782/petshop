@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/kyc/legal.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElButton, ElCard, ElCol, ElDivider, ElForm, ElFormItem, ElIcon, ElInput, ElPageHeader, ElRow, ElUpload } from '@/migration/compat/element'
 import { ref, reactive } from '@/migration/compat'
@@ -125,7 +125,7 @@ const handleSubmit = async () => {
 }
 
     return { __jsx: () => (
-<div className={"vs-opa5o8 kyc-legal-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><ElPageHeader onBack={goBack} title={"返回"} content={"法人认证"} /></div></>)}><ElForm model={form} rules={rules} label-width={"120px"} style={["max-width: 800px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElDivider content-position={"left"}>身份证 OCR 识别</ElDivider>
+<div className={"vs-opa5o8 kyc-legal-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><ElPageHeader onBack={goBack} title={"返回"} content={"法人认证"} /></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 800px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElDivider content-position={"left"}>身份证 OCR 识别</ElDivider>
 <ElRow gutter={20}><ElCol span={12}><ElFormItem label={"身份证正面"}><ElUpload className={"idcard-uploader"} action={"#"} autoUpload={false} onChange={handleFrontChange} showFileList={false}><img className={"idcard-image"} src={form.idCardFront} />
 null</ElUpload>
 <ElButton type={"primary"} onClick={handleOCR}>OCR 识别</ElButton></ElFormItem></ElCol>

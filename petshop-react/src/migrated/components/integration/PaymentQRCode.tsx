@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/PaymentQRCode.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, onUnmounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -124,7 +124,7 @@ onUnmounted(() => {
 <div className={"vs-d8p91b p-5"}><Card className={"max-w-md mx-auto"}><CardHeader className={"flex flex-row items-center justify-between"}><CardTitle >{title}</CardTitle>
 <Button variant={"ghost"} size={"sm"} onClick={handleRefresh}><RefreshCw className={"h-4 w-4 mr-1"} />
  刷新 </Button></CardHeader>
-<CardContent className={"flex flex-col items-center space-y-6"}><div className={"p-4 border rounded-lg bg-white"}><canvas  /></div>
+<CardContent className={"flex flex-col items-center space-y-6"}><div className={"p-4 border rounded-lg bg-white"}><canvas ref={__bindRef(qrcodeCanvas)}  /></div>
 <div className={"w-full max-w-sm space-y-4"}><div className={"text-center"}><span className={"text-sm text-muted-foreground"}>支付金额：</span>
 <span className={"text-3xl font-bold text-red-500"}>¥
 {amount.toFixed(2)}</span></div>

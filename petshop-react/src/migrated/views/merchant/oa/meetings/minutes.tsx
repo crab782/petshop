@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/meetings/minutes.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { getRoute, getRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
@@ -191,7 +191,7 @@ null</div>
 <Dialog open={dialogOpen.value} onOpenChange={closeDialog}><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >录入会议纪要 - 
 {currentMeetingTheme.value}</DialogTitle>
 <DialogDescription >请输入会议纪要内容，包括会议决议、待办事项等</DialogDescription></DialogHeader>
-<form className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>会议主题</label>
+<form ref={__bindRef(formRef)} className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>会议主题</label>
 <Input value={currentMeetingTheme.value} disabled={true} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>会议纪要</label>
 <textarea className={"flex min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入会议纪要内容，包括会议决议、待办事项等"} /></div>
