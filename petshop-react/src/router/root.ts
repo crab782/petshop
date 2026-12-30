@@ -30,6 +30,12 @@ export const rootRoutes: VueRouteRecord[] = [
       meta: { title: '关于我们' },
     },
     {
+      path: '/forbidden',
+      name: '403',
+      component: "../views/error/Forbidden.vue",
+      meta: { title: '无权访问' },
+    },
+    {
       path: '/login',
       name: 'login',
       component: "../views/login/Login.vue",

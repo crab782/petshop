@@ -2,8 +2,8 @@ import { lazy, Suspense } from 'react'
 import { Navigate, type RouteObject } from 'react-router-dom'
 import LegacyView from '../components/LegacyView'
 import { reactViewMap } from './views'
-import { buildRouteTree, type ReactRouteHandle, type ReactRouteObject, type RouteTreeNode } from './tree'
-import type { RouteMeta, VueRouteRecord } from './types'
+import { buildRouteTree, type ReactRouteObject, type RouteTreeNode } from './tree'
+import type { VueRouteRecord } from './types'
 
 export * from './tree'
 
@@ -29,11 +29,6 @@ function renderElement(record: VueRouteRecord, fullPath = ''): RouteObject['elem
   }
 
   const LazyComponent = record.component ? reactViewMap[record.component] : undefined
-  const handle: ReactRouteHandle = {
-    ...record.meta,
-    name: record.name,
-    view: record.component,
-  }
 
   if (LazyComponent) {
     return (
@@ -52,7 +47,7 @@ function renderElement(record: VueRouteRecord, fullPath = ''): RouteObject['elem
 }
 
 function decorate(nodes: RouteTreeNode[]): ReactRouteObject[] {
-  return nodes.map((node) => {
+  return nodes.map((node): ReactRouteObject => {
     const { fullPath, record, children, ...rest } = node
     const decoratedChildren = children ? decorate(children) : undefined
 
@@ -61,22 +56,23 @@ function decorate(nodes: RouteTreeNode[]): ReactRouteObject[] {
     const isSelfRedirect = !!record.redirect && normalizePath(record.redirect) === normalizePath(fullPath)
     const hasChildren = !!decoratedChildren?.length
     if (record.redirect && !isSelfRedirect && hasChildren) {
-      const hasIndexChild = decoratedChildren.some((c) => c.index || c.path === '' || c.path === undefined)
-      const nextChildren = hasIndexChild
+      const hasIndexChild = decoratedChildren.some((c) => 'index' in c && c.index)
+      const indexRedirect: ReactRouteObject = { index: true, element: <Navigate to={record.redirect} replace /> }
+      const nextChildren: ReactRouteObject[] = hasIndexChild
         ? decoratedChildren
-        : [{ index: true, element: <Navigate to={record.redirect} replace /> }, ...decoratedChildren]
+        : [indexRedirect, ...decoratedChildren]
       return {
         ...rest,
         element: renderElement({ ...record, redirect: undefined }, fullPath),
         children: nextChildren,
-      }
+      } as ReactRouteObject
     }
 
     return {
       ...rest,
       element: renderElement(record, fullPath),
       children: decoratedChildren,
-    }
+    } as ReactRouteObject
   })
 }
 

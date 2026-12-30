@@ -182,7 +182,7 @@ describe('路由守卫：登录态与权限码', () => {
       location: makeLocation('/admin/operations/flash-sale'),
       meta: { requiresAuth: true, role: 'admin', permission: 'admin:operations:flash-sale' },
     })
-    expect(navigate).toHaveBeenCalledWith('/admin/dashboard', { replace: true })
+    expect(navigate).toHaveBeenCalledWith('/forbidden?redirect=%2Fadmin%2Fdashboard', { replace: true })
     expect(validateRouteMeta('/admin/operations/flash-sale', { isAuthenticated: true, userRole: 'admin', token: 'token' }, { permission: 'admin:operations:flash-sale' })).toBe(false)
   })
 

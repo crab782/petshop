@@ -120,7 +120,7 @@ function navigateToForbidden(navigate: NavigateFunction, role?: string): void {
 }
 
 /** 对应 Vue router.beforeEach：角色鉴权 + meta.permission 权限码 + 已登录访问登录页重定向 */
-export const permissionGuard = ({ auth, navigate, location, meta }: PermissionConfig): void => {
+export const permissionGuard = ({ navigate, location, meta }: PermissionConfig): void => {
   const effectiveMeta = meta ?? getMergedRouteMeta(location.pathname) ?? {}
   const role = effectiveMeta.role
   const fullPath = `${location.pathname}${location.search}${location.hash}`
