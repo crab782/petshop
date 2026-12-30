@@ -61,9 +61,9 @@ const ApprovalsPage: React.FC = () => {
         keyword: searchKeyword || undefined
       })
 
-      if (res && res.data && res.data.list) {
-        setApprovals(res.data.list)
-        setTotal(res.data.total || 0)
+      if (res && (res as any).data && (res as any).data.list) {
+        setApprovals((res as any).data.list)
+        setTotal((res as any).data.total || 0)
       } else {
         setApprovals([])
         setTotal(0)
@@ -149,7 +149,7 @@ const ApprovalsPage: React.FC = () => {
   const handleViewDetail = async (row: Approval) => {
     try {
       const detail = await getApprovalDetail(row.id)
-      setSelectedApproval(detail.data)
+      setSelectedApproval((detail as any).data)
       setDetailVisible(true)
     } catch (error) {
       toast.error('获取审批详情失败')

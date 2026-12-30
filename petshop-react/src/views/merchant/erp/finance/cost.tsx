@@ -17,8 +17,8 @@ const CostPage = () => {
     setLoading(true)
     try {
       const res = await getCostRecords({ page, pageSize: 10 })
-      setCostList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setCostList((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取成本记录失败:', error)
     } finally {

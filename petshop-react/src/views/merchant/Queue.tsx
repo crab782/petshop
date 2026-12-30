@@ -121,7 +121,7 @@ const Queue: React.FC = () => {
                 </Button>
               )}
               {currentCustomer.status === 'serving' && (
-                <Button onClick={() => completeService(currentCustomer.id)} variant="success" size="lg">
+                <Button onClick={() => completeService(currentCustomer.id)} variant="default" size="lg">
                   完成服务
                 </Button>
               )}

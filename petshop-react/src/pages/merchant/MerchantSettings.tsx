@@ -75,9 +75,9 @@ const MerchantSettings: React.FC = () => {
     try {
       setLoading(true)
       const res = await getMerchantSettings()
-      if (res.code === 0 && res.data) {
-        setSettings(res.data)
-        form.setFieldsValue(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setSettings((res as any).data)
+        form.setFieldsValue((res as any).data)
       }
     } catch (error) {
       console.error('加载设置失败:', error)
@@ -92,9 +92,9 @@ const MerchantSettings: React.FC = () => {
     try {
       setSaving(true)
       const res = await updateMerchantSettings(values)
-      if (res.code === 0 && res.data) {
+      if ((res as any).code === 0 && (res as any).data) {
         message.success('保存成功')
-        setSettings(res.data)
+        setSettings((res as any).data)
       }
     } catch (error) {
       console.error('保存失败:', error)

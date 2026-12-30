@@ -31,9 +31,10 @@ const ComplaintsList = () => {
   const fetchRequests = async () => {
     setLoading(true)
     try {
-      const res = await getServiceRequests({ page, pageSize: 10, type: 'complaint' })
-      setRequestList(res || [])
-      setTotal((res && 'total' in res ? res.total : 0) || 0)
+      const res: any = await getServiceRequests({ page, pageSize: 10, type: 'complaint' })
+      const list = Array.isArray(res) ? res : (res?.data ?? [])
+      setRequestList(list)
+      setTotal(Array.isArray(res) ? list.length : (res?.total ?? 0))
     } catch (error) {
       console.error('获取投诉列表失败:', error)
     } finally {

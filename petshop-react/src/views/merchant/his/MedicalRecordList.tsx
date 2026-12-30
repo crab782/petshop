@@ -43,8 +43,8 @@ const MedicalRecordList = () => {
         startDate: searchForm.startDate || undefined,
         endDate: searchForm.endDate || undefined
       })
-      setRecordsData(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setRecordsData((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取病历列表失败:', error)
       toast.error('获取病历列表失败，请稍后重试')

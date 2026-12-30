@@ -52,8 +52,8 @@ const TreatmentList = () => {
         startDate: searchForm.startDate || undefined,
         endDate: searchForm.endDate || undefined
       })
-      setTreatmentsData(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setTreatmentsData((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取诊疗列表失败:', error)
       toast.error('获取诊疗列表失败，请稍后重试')

@@ -35,8 +35,8 @@ const OperatingRoomList = () => {
         pageSize,
         status: searchForm.status || undefined
       })
-      setOperatingRoomsData(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setOperatingRoomsData((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取手术室列表失败:', error)
       toast.error('获取手术室列表失败，请稍后重试')

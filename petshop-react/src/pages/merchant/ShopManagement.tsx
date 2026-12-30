@@ -58,17 +58,17 @@ const ShopManagement: React.FC = () => {
     try {
       setLoading(true)
       const res = await getMerchantShopInfo()
-      if (res.code === 0 && res.data) {
-        setShopInfo(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setShopInfo((res as any).data)
         form.setFieldsValue({
-          ...res.data,
-          businessHours: res.data.businessHours ? {
-            ...res.data.businessHours,
-            businessDays: res.data.businessHours.businessDays || [],
+          ...(res as any).data,
+          businessHours: (res as any).data.businessHours ? {
+            ...(res as any).data.businessHours,
+            businessDays: (res as any).data.businessHours.businessDays || [],
           } : undefined,
         })
-        if (res.data.logo) {
-          setLogoPreview(res.data.logo)
+        if ((res as any).data.logo) {
+          setLogoPreview((res as any).data.logo)
         }
       }
     } catch (error) {
@@ -84,8 +84,8 @@ const ShopManagement: React.FC = () => {
   const loadShopStatus = async () => {
     try {
       const res = await getMerchantShopStatus()
-      if (res.code === 0 && res.data) {
-        setShopStatus(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setShopStatus((res as any).data)
       }
     } catch (error) {
       console.error('加载店铺状态失败:', error)
@@ -118,8 +118,8 @@ const ShopManagement: React.FC = () => {
         isOpen: !shopStatus.isOpen,
         status: newStatus,
       })
-      if (res.code === 0 && res.data) {
-        setShopStatus(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setShopStatus((res as any).data)
         message.success(shopStatus.isOpen ? '店铺已打烊' : '店铺已营业')
       }
     } catch (error) {
@@ -147,7 +147,7 @@ const ShopManagement: React.FC = () => {
       }
 
       const res = await updateMerchantShopInfo(submitData)
-      if (res.code === 0 && res.data) {
+      if ((res as any).code === 0 && (res as any).data) {
         message.success('保存成功')
         loadShopInfoRef.current()
       }

@@ -78,7 +78,7 @@ const ServicePackagePage: React.FC = () => {
     setLoading(true)
     try {
       const res = await getServicePackages()
-      setPackages(res.data || [])
+      setPackages((res as any).data || [])
     } catch (error) {
       toast.error('获取服务套餐列表失败')
       console.error('获取服务套餐列表失败:', error)
@@ -92,7 +92,7 @@ const ServicePackagePage: React.FC = () => {
   const fetchServiceItems = async () => {
     try {
       const res = await getServiceItems(1)
-      setAllServiceItems(res.data || [])
+      setAllServiceItems((res as any).data || [])
     } catch (error) {
       toast.error('获取服务项目列表失败')
       console.error('获取服务项目列表失败:', error)
