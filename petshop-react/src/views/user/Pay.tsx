@@ -30,19 +30,30 @@ const Pay: React.FC = () => {
     }).format(amount)
   }
 
-  useEffect(() => {
-    if (orderId) {
-      void loadOrder()
+  const loadOrder = useCallback(async () => {
+    if (!orderId) return
+    setLoading(true)
+    try {
+      const res = await getOrderDetail(parseInt(orderId))
+      setOrder((res as any).data ?? res)
+    } catch {
+      message.error('加载订单失败')
+    } finally {
+      setLoading(false)
     }
-  }, [orderId, loadOrder])
+  }, [orderId])
 
   useEffect(() => {
-    let timer: ReturnType<typeof setInterval>
+    void loadOrder()
+  }, [loadOrder])
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | undefined
     if (showQRCode && order) {
       timer = setInterval(async () => {
         try {
           const res = await getPaymentStatus(order.id)
-          if (res.data.payStatus === 'success') {
+          if ((res as any).data?.payStatus === 'success' || (res as any).payStatus === 'success') {
             clearInterval(timer)
             navigate(`/user/pay-success?orderId=${order.id}`)
           }
@@ -55,18 +66,6 @@ const Pay: React.FC = () => {
       if (timer) clearInterval(timer)
     }
   }, [showQRCode, order, navigate])
-
-  const loadOrder = useCallback(async () => {
-    setLoading(true)
-    try {
-      const res = await getOrderDetail(parseInt(orderId!))
-      setOrder(res.data)
-    } catch {
-      message.error('加载订单失败')
-    } finally {
-      setLoading(false)
-    }
-  }, [orderId])
 
   const handlePay = async () => {
     if (!order) return

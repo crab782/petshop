@@ -40,8 +40,8 @@ const MedicineList = () => {
         type: searchForm.type || undefined,
         status: searchForm.status || undefined
       })
-      setMedicinesData(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setMedicinesData((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取药品列表失败:', error)
       toast.error('获取药品列表失败，请稍后重试')

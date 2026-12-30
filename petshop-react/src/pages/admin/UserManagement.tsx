@@ -51,14 +51,14 @@ const UserManagement: React.FC = () => {
 
   useEffect(() => {
     fetchUsersRef.current()
-  }, [statusFilter, fetchUsersRef])
+  }, [statusFilter])
 
   const fetchUsers = async () => {
     try {
       setLoading(true)
       const res = await getAllUsers()
-      setUsers(res.data)
-      pagination.setTotal(res.data.length)
+      setUsers((res as any).data)
+      pagination.setTotal((res as any).data.length)
     } catch (error) {
       message.error('获取用户列表失败')
     } finally {

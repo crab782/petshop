@@ -1,4 +1,4 @@
-import { useState, useEffect , useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Row, Col, Image, Divider, Skeleton, Empty, InputNumber, Timeline, Avatar, List } from 'antd'
 import { ArrowLeft, Clock, User, Gavel, TrendingUp, Loader2 } from 'lucide-react'
@@ -32,11 +32,25 @@ const AuctionDetail: React.FC = () => {
     return new Date(dateStr).toLocaleString('zh-CN')
   }
 
+  const loadAuctionDetail = useCallback(async () => {
+    if (!id) return
+    setLoading(true)
+    try {
+      const res = await getAuctionDetail(parseInt(id))
+      setItem((res as any).data)
+      setBidAmount((res as any).data.currentPrice + (res as any).data.bidIncrement)
+    } catch {
+      message.error('加载拍卖详情失败')
+    } finally {
+      setLoading(false)
+    }
+  }, [id])
+
   useEffect(() => {
     if (id) {
-      loadAuctionDetailRef.current()
+      void loadAuctionDetail()
     }
-  }, [id, loadAuctionDetailRef])
+  }, [id, loadAuctionDetail])
 
   useEffect(() => {
     if (item && item.status === 'active') {
@@ -61,20 +75,6 @@ const AuctionDetail: React.FC = () => {
     }
   }, [item])
 
-  const loadAuctionDetail = async () => {
-    setLoading(true)
-    try {
-      const res = await getAuctionDetail(parseInt(id!))
-      setItem(res.data)
-      setBidAmount(res.data.currentPrice + res.data.bidIncrement)
-    } catch {
-      message.error('加载拍卖详情失败')
-    } finally {
-      setLoading(false)
-    }
-  }
-  const loadAuctionDetailRef = useRef(loadAuctionDetail)
-  loadAuctionDetailRef.current = loadAuctionDetail
 
   const handleBid = async () => {
     if (!item) return

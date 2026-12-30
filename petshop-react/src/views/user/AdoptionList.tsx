@@ -62,14 +62,14 @@ const AdoptionList: React.FC = () => {
 
   useEffect(() => {
     loadPetsRef.current()
-  }, [filters.page, filters.pageSize, loadPetsRef])
+  }, [filters.page, filters.pageSize])
 
   const loadPets = async () => {
     setLoading(true)
     try {
       const res = await getAdoptionList(filters)
-      setPets(res.data.list || [])
-      setTotal(res.data.total || 0)
+      setPets((res as any).data.list || [])
+      setTotal((res as any).data.total || 0)
     } catch {
       message.error('加载宠物列表失败')
     } finally {

@@ -35,13 +35,13 @@ const PaySuccess: React.FC = () => {
     if (orderId) {
       loadOrderRef.current()
     }
-  }, [orderId, loadOrderRef])
+  }, [orderId])
 
   const loadOrder = async () => {
     setLoading(true)
     try {
       const res = await getOrderDetail(parseInt(orderId!))
-      setOrder(res.data)
+      setOrder((res as any).data)
     } catch {
       // ignore
     } finally {

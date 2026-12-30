@@ -50,6 +50,7 @@ export interface AdoptionApplication {
   userPhone?: string
   userEmail?: string
   userAddress?: string
+  contactName?: string
   housingType?: string
   hasOtherPets?: boolean
   petExperience?: string

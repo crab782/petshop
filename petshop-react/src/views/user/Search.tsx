@@ -44,7 +44,7 @@ const SearchPage: React.FC = () => {
   const loadHotKeywords = useCallback(async () => {
     try {
       const data = await getHotKeywords()
-      setHotKeywords(data.data || [])
+      setHotKeywords((data as any).data || [])
     } catch {
       // ignore
     }
@@ -53,7 +53,7 @@ const SearchPage: React.FC = () => {
   const loadSearchHistory = useCallback(async () => {
     try {
       const data = await getSearchHistory()
-      setSearchHistory(data.data || [])
+      setSearchHistory((data as any).data || [])
     } catch {
       // ignore
     }
@@ -71,10 +71,10 @@ const SearchPage: React.FC = () => {
         page,
         pageSize
       }
-      const res = await searchProducts(params)
-      const data = Array.isArray(res.data) ? res.data : (res.data as any).records || (res.data as any).list || []
+      const res: any = await searchProducts(params)
+      const data = Array.isArray(res?.data) ? res.data : (res?.data?.records || res?.data?.list || (Array.isArray(res) ? res : []))
       setResults(data)
-      setTotal((res.data as any)?.total || data.length || 0)
+      setTotal(res?.data?.total || res?.total || data.length || 0)
     } catch {
       message.error('搜索失败')
     } finally {

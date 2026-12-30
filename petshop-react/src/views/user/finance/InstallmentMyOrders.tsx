@@ -45,13 +45,13 @@ const InstallmentMyOrders: React.FC = () => {
 
   useEffect(() => {
     loadOrdersRef.current()
-  }, [activeTab, loadOrdersRef])
+  }, [activeTab])
 
   const loadOrders = async () => {
     setLoading(true)
     try {
       const res = await getInstallmentOrders({ status: activeTab === 'all' ? '' : activeTab })
-      setOrders(res.data.list || [])
+      setOrders((res as any).data.list || [])
     } catch {
       message.error('加载订单失败')
     } finally {

@@ -39,13 +39,13 @@ const BreedingDetail: React.FC = () => {
     if (id) {
       loadPetDetailRef.current()
     }
-  }, [id, loadPetDetailRef])
+  }, [id])
 
   const loadPetDetail = async () => {
     setLoading(true)
     try {
       const res = await getBreedingDetail(parseInt(id!))
-      setPet(res.data)
+      setPet((res as any).data)
     } catch {
       message.error('加载配种详情失败')
     } finally {

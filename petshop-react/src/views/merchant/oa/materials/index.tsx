@@ -53,9 +53,9 @@ const MaterialsPage: React.FC = () => {
         keyword: searchKeyword || undefined
       })
 
-      if (res && res.data && res.data.list) {
-        setMaterials(res.data.list)
-        setTotal(res.data.total || 0)
+      if (res && (res as any).data && (res as any).data.list) {
+        setMaterials((res as any).data.list)
+        setTotal((res as any).data.total || 0)
       } else {
         setMaterials([])
         setTotal(0)

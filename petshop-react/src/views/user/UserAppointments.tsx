@@ -52,7 +52,7 @@ const UserAppointments: React.FC = () => {
   const currentPageSize = pagination.pageSize
   useEffect(() => {
     loadAppointmentsRef.current()
-  }, [currentPage, currentPageSize, status, keyword, loadAppointmentsRef])
+  }, [currentPage, currentPageSize, status, keyword])
 
   const loadAppointments = async () => {
     try {

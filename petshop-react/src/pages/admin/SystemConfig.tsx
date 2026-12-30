@@ -63,15 +63,15 @@ const SystemConfig: React.FC = () => {
     try {
       setLoading(true)
       const res = await getSystemConfig()
-      setSystemConfig(res.data)
-      form.setFieldsValue(res.data)
-      if (res.data.websiteLogo) {
+      setSystemConfig((res as any).data)
+      form.setFieldsValue((res as any).data)
+      if ((res as any).data.websiteLogo) {
         setLogoFileList([
           {
             uid: '-1',
             name: 'logo.png',
             status: 'done',
-            url: res.data.websiteLogo,
+            url: (res as any).data.websiteLogo,
           },
         ])
       }

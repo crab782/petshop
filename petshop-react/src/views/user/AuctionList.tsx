@@ -78,14 +78,14 @@ const AuctionList: React.FC = () => {
 
   useEffect(() => {
     loadAuctionsRef.current()
-  }, [filters.page, filters.pageSize, loadAuctionsRef])
+  }, [filters.page, filters.pageSize])
 
   const loadAuctions = async () => {
     setLoading(true)
     try {
       const res = await getAuctionList(filters)
-      setItems(res.data.list || [])
-      setTotal(res.data.total || 0)
+      setItems((res as any).data.list || [])
+      setTotal((res as any).data.total || 0)
     } catch {
       message.error('加载拍卖列表失败')
     } finally {

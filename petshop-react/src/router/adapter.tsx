@@ -3,7 +3,7 @@ import { Navigate, type RouteObject } from 'react-router-dom'
 import LegacyView from '../components/LegacyView'
 import { reactViewMap } from './views'
 import { buildRouteTree, type ReactRouteHandle, type ReactRouteObject, type RouteTreeNode } from './tree'
-import type { VueRouteMeta, VueRouteRecord } from './types'
+import type { RouteMeta, VueRouteRecord } from './types'
 
 export * from './tree'
 

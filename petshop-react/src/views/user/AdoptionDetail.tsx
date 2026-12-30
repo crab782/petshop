@@ -32,13 +32,13 @@ const AdoptionDetail: React.FC = () => {
     if (id) {
       loadPetDetailRef.current()
     }
-  }, [id, loadPetDetailRef])
+  }, [id])
 
   const loadPetDetail = async () => {
     setLoading(true)
     try {
       const res = await getAdoptionDetail(parseInt(id!))
-      setPet(res.data)
+      setPet((res as any).data)
     } catch {
       message.error('加载宠物详情失败')
     } finally {

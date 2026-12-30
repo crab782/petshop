@@ -121,7 +121,7 @@ const Reminder: React.FC = () => {
   const fetchPets = async () => {
     try {
       const response = await getUserPets()
-      setPets(response.data || [])
+      setPets((response as any).data || [])
     } catch {
       message.error('获取宠物列表失败')
     }

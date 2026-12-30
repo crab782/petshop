@@ -121,8 +121,8 @@ const TechniciansPage: React.FC = () => {
       })
 
       if (res && res.data) {
-        setTechnicians(res.data.data || [])
-        setTotal(res.data.total || 0)
+        setTechnicians((res as any).data.data || [])
+        setTotal((res as any).data?.total || 0)
       } else {
         setTechnicians([])
         setTotal(0)

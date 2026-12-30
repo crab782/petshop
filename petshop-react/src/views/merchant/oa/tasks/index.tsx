@@ -65,9 +65,9 @@ const TasksPage: React.FC = () => {
         keyword: searchKeyword || undefined
       })
 
-      if (res && res.data && res.data.list) {
-        setTasks(res.data.list)
-        setTotal(res.data.total || 0)
+      if (res && (res as any).data && (res as any).data.list) {
+        setTasks((res as any).data.list)
+        setTotal((res as any).data.total || 0)
       } else {
         setTasks([])
         setTotal(0)

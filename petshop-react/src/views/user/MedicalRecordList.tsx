@@ -37,7 +37,7 @@ const MedicalRecordList: React.FC = () => {
       const res = await getMedicalRecords({
         petId: filters.petId ? Number(filters.petId) : undefined
       })
-      setRecords((res.data as MedicalRecordsResponse).list || [])
+      setRecords(((res as any).data as MedicalRecordsResponse).list || [])
     } catch {
       message.error('加载病历记录失败')
     } finally {

@@ -33,13 +33,13 @@ const MedicalRecordDetailPage: React.FC = () => {
     if (id) {
       loadRecordDetailRef.current()
     }
-  }, [id, loadRecordDetailRef])
+  }, [id])
 
   const loadRecordDetail = async () => {
     setLoading(true)
     try {
       const res = await getMedicalRecordDetail(parseInt(id!))
-      setRecord(res.data)
+      setRecord((res as any).data)
     } catch {
       message.error('加载病历详情失败')
     } finally {

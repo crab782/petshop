@@ -41,8 +41,8 @@ const HospitalizationList = () => {
         startDate: searchForm.startDate || undefined,
         endDate: searchForm.endDate || undefined
       })
-      setHospitalizationsData(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setHospitalizationsData((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取住院列表失败:', error)
       toast.error('获取住院列表失败，请稍后重试')
