@@ -1,23 +1,101 @@
 import request from '../request'
 
+export type { ServiceRecordDTO, PmsServiceQualityCheck } from '../pmsServiceRecord'
 
-/* Vue API 兼容补齐 */
-export const addServiceFeedback = (...args: any[]) => request.post('/api/service-feedback', args[0])
+/**
+ * 获取服务记录列表
+ */
+export function getServiceRecords(params?: any) {
+  return request.get('/api/merchant/pms/service-records', { params })
+}
 
-export const getQualityChecks = (...args: any[]) => request.get('/api/quality-checks', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+/**
+ * 创建服务记录
+ */
+export function createServiceRecord(data: any) {
+  return request.post('/api/merchant/pms/service-records', data)
+}
 
-export const getServiceExceptions = (...args: any[]) => request.get('/api/service-exceptions', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+/**
+ * 获取服务记录详情
+ */
+export function getServiceRecordDetail(id: number) {
+  return request.get(`/api/merchant/pms/service-records/${id}`)
+}
 
-export const getServiceRecordDetail = (...args: any[]) => request.get('/api/service-record-detail', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+/**
+ * 更新服务记录
+ */
+export function updateServiceRecord(id: number, data: any) {
+  return request.put(`/api/merchant/pms/service-records/${id}`, data)
+}
 
-export const getServiceRecords = (...args: any[]) => request.get('/api/service-records', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+/**
+ * 添加服务反馈
+ */
+export function addServiceFeedback(id: number, data: any) {
+  return request.post(`/api/merchant/pms/service-records/${id}/feedback`, data)
+}
 
-export const handleServiceException = (...args: any[]) => request.post('/api/service-exception', args[0])
+/**
+ * 获取质量检查结果
+ */
+export function getQualityChecks(id: number) {
+  return request.get(`/api/merchant/pms/service-records/${id}/quality`)
+}
 
-export const reportServiceException = (...args: any[]) => request.post('/api/service-exception', args[0])
+/**
+ * 创建质量检查
+ */
+export function createQualityCheck(id: number, data: any) {
+  return request.post(`/api/merchant/pms/service-records/${id}/quality`, data)
+}
 
-export const updateServiceRecord = (...args: any[]) => request.put('/api/service-record', args[0])
+/**
+ * 获取服务异常列表
+ */
+export function getServiceExceptions(params?: any) {
+  return request.get('/api/merchant/pms/service-exceptions', { params })
+}
 
-/* ===== 补齐迁移页面引用的类型定义 ===== */
-export type ServiceRecordDTO = any
-export type PmsServiceQualityCheck = any
+/**
+ * 上报服务异常
+ */
+export function reportServiceException(data: any) {
+  return request.post('/api/merchant/pms/service-exceptions', data)
+}
+
+/**
+ * 处理服务异常
+ */
+export function handleServiceException(id: number, data: any) {
+  return request.put(`/api/merchant/pms/service-exceptions/${id}`, data)
+}
+
+/**
+ * 获取服务改进列表
+ */
+export function getServiceImprovements(params?: any) {
+  return request.get('/api/merchant/pms/service-improvements', { params })
+}
+
+/**
+ * 创建服务改进
+ */
+export function createServiceImprovement(data: any) {
+  return request.post('/api/merchant/pms/service-improvements', data)
+}
+
+/**
+ * 更新服务改进
+ */
+export function updateServiceImprovement(id: number, data: any) {
+  return request.put(`/api/merchant/pms/service-improvements/${id}`, data)
+}
+
+/**
+ * 获取服务过程统计
+ */
+export function getServiceProcessStats(recordId: number) {
+  return request.get(`/api/merchant/pms/service-process/${recordId}/stats`)
+}

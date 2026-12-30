@@ -47,7 +47,9 @@ const ServiceProcessPage: React.FC = () => {
     setLoading(true)
     try {
       const res = await getServiceProcesses(serviceItemId)
-      const sorted = ((res as any).data || []).sort((a, b) => a.stepOrder - b.stepOrder)
+      const raw = res as any
+      const list = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : []
+      const sorted = [...list].sort((a, b) => a.stepOrder - b.stepOrder)
       setProcesses(sorted)
     } catch (error) {
       toast.error('获取服务流程列表失败')
@@ -69,7 +71,8 @@ const ServiceProcessPage: React.FC = () => {
     setLoading(true)
     try {
       const detail = await getServiceItemDetail(serviceItemId)
-      setServiceItem((detail as any).data)
+      const raw = detail as any
+      setServiceItem(raw?.data ?? raw)
     } catch (error) {
       toast.error('获取服务项目信息失败')
       console.error('获取服务项目信息失败:', error)

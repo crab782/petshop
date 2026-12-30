@@ -109,7 +109,7 @@ const ServiceQualityPage: React.FC = () => {
     if (startDate && endDate) {
       result = result.filter(item => {
         const checkDate = new Date(item.checkDate)
-        return checkDate >= new Date(startDate) && checkDate <= new Date(endDate)
+        return checkDate >= new Date(`${startDate}T00:00:00`) && checkDate <= new Date(`${endDate}T23:59:59.999`)
       })
     }
 
@@ -160,26 +160,24 @@ const ServiceQualityPage: React.FC = () => {
         sortDir: 'desc'
       })
 
-      if (res && (res as any).data && (res as any).data.list) {
-        setQualityChecks(
-          (res as any).data.list
-            .filter((r: any) => r.qualityScore)
-            .map((r: any) => ({
-              id: r.id,
-              recordId: r.id,
-              recordNo: r.recordNo || '-',
-              serviceName: r.serviceItemName || '-',
-              technicianName: r.technicianName || '-',
-              checkDate: r.createdAt,
-              checkType: 'routine',
-              totalScore: r.qualityScore || 0,
-              passStatus: r.qualityScore >= 80 ? 1 : r.qualityScore >= 60 ? 3 : 2,
-              inspectorId: 1
-            }))
-        )
-      } else {
-        setQualityChecks([])
-      }
+      const raw = res as any
+      const list = Array.isArray(raw?.list) ? raw.list : Array.isArray(raw?.data?.list) ? raw.data.list : []
+      setQualityChecks(
+        list
+          .filter((r: any) => r.qualityScore)
+          .map((r: any) => ({
+            id: r.id,
+            recordId: r.id,
+            recordNo: r.recordNo || '-',
+            serviceName: r.serviceItemName || '-',
+            technicianName: r.technicianName || '-',
+            checkDate: r.createdAt,
+            checkType: 'routine',
+            totalScore: r.qualityScore || 0,
+            passStatus: r.qualityScore >= 80 ? 1 : r.qualityScore >= 60 ? 3 : 2,
+            inspectorId: 1
+          }))
+      )
     } catch (error) {
       toast.error('获取质量检查数据失败')
       setQualityChecks([])
@@ -363,9 +361,9 @@ const ServiceQualityPage: React.FC = () => {
               </SelectContent>
             </Select>
             <div className="flex items-center gap-2">
-              <Input value={startDate} onChange={(e) => setStartDate(e.target.value)} type="date" className="w-32" />
+              <Input value={startDate} onChange={(e) => setStartDate(e.target.value)} type="date" placeholder="开始日期" className="w-32" />
               <span className="text-gray-500">至</span>
-              <Input value={endDate} onChange={(e) => setEndDate(e.target.value)} type="date" className="w-32" />
+              <Input value={endDate} onChange={(e) => setEndDate(e.target.value)} type="date" placeholder="结束日期" className="w-32" />
             </div>
             <Button variant="outline" onClick={resetFilters}>重置</Button>
           </div>
@@ -472,12 +470,36 @@ const ServiceQualityPage: React.FC = () => {
               </Select>
             </div>
             <div className="space-y-2">
+              <Label>检查项目</Label>
+              <div className="space-y-2">
+                <label className="flex items-center gap-2"><input type="checkbox" value="1" className="rounded" /> 服务流程规范</label>
+                <label className="flex items-center gap-2"><input type="checkbox" value="2" className="rounded" /> 服务质量</label>
+                <label className="flex items-center gap-2"><input type="checkbox" value="3" className="rounded" /> 客户满意度</label>
+                <label className="flex items-center gap-2"><input type="checkbox" value="4" className="rounded" /> 服务环境</label>
+              </div>
+            </div>
+            <div className="space-y-2">
               <Label>检查评分</Label>
               <Input type="number" min={0} max={100} step={0.1} />
             </div>
             <div className="space-y-2">
+              <Label>检查结果</Label>
+              <Select>
+                <SelectTrigger><SelectValue placeholder="选择检查结果" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">通过</SelectItem>
+                  <SelectItem value="2">不通过</SelectItem>
+                  <SelectItem value="3">待复查</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
               <Label>发现问题</Label>
               <textarea rows={3} className="w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400" placeholder="请输入发现的问题" />
+            </div>
+            <div className="space-y-2">
+              <Label>改进建议</Label>
+              <textarea rows={3} className="w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400" placeholder="请输入改进建议" />
             </div>
           </div>
           <DialogFooter>

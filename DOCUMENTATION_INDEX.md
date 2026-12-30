@@ -132,6 +132,7 @@
 | [petshop-react/MIGRATION_PLAN.md](./petshop-react/MIGRATION_PLAN.md) | 历史计划 | 原分步迁移计划已被全量生成路线取代，进度以完成报告和实际构建为准 |
 | [petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md](./petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md) | 专题参考 | 全量迁移完成结论：719 个生成 TSX、路由 302/302；类型债范围见"已知遗留" |
 | [petshop-react/docs/PAGE_MIGRATION_AUDIT_2026-12-30.md](./petshop-react/docs/PAGE_MIGRATION_AUDIT_2026-12-30.md) | 一次性报告 | 2026-12-30：独立核查页面迁移覆盖率。数量覆盖 100%（586/586 页面、491/491 路由引用）已验证，但发现 76 个页面模板 ref 丢失（图表/表单校验/文件上传失效）、586 文件全部 `@ts-nocheck`、44 个 E2E 用例 0 迁移 |
+| [petshop-react/docs/PMS_MODULE_AUDIT_2026-12-30.md](./petshop-react/docs/PMS_MODULE_AUDIT_2026-12-30.md) | 一次性报告 | 2026-12-30：商家端 M12 PMS 模块对照审计；修复 API 端点、响应解包、质量检查弹窗字段并删除 PMS 孤儿目录，记录旧项目继承缺口 |
 | [petshop-react/docs/BUILD_FIX_REPORT_2026-12-30.md](./petshop-react/docs/BUILD_FIX_REPORT_2026-12-30.md) | 一次性报告 | 2026-12-30：修复根 .gitignore `reports/` 规则吞掉 BI 报表源码导致新克隆构建失败等问题；含当天 build/test 验证结果 |
 | [petshop-android/README.md](./petshop-android/README.md) | 专题参考 | Android 工程说明 |
 | [petshop-android/docs/APK构建指南.md](./petshop-android/docs/APK构建指南.md) | 专题参考 | APK 命令行构建链路、工具链安装与 2026-12-30 修复记录（含存量类型错误等已知问题） |

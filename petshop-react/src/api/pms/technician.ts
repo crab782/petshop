@@ -175,7 +175,13 @@ export function settleTechnicianCommission(id: number, month: string) {
   return request.post(`/api/merchant/pms/technicians/${id}/commission-settle`, { month })
 }
 
-/* 兼容旧迁移页面（URL 对齐 petshop-vue/src/api/pms/technician.js） */
+/* 兼容旧迁移页面（URL 对齐 petshop-vue/src/api/pms/technician.js 与当前后端控制器） */
+export function getTechnicianSkills(id: number) {
+  return request.get(`/api/merchant/pms/technicians/${id}/skills`)
+}
+export function updateTechnicianSkills(id: number, data: any) {
+  return request.put(`/api/merchant/pms/technicians/${id}/skills`, data)
+}
 export function getSchedules(params?: any) {
   return request.get('/api/merchant/pms/technicians/schedules', { params })
 }
@@ -194,6 +200,12 @@ export function createLeave(data: any) {
 export function approveLeave(id: number, data: any) {
   return request.put(`/api/merchant/pms/technicians/leaves/${id}`, data)
 }
+export function getTrainings(params?: any) {
+  return request.get('/api/merchant/pms/technicians/trainings', { params })
+}
+export function createTraining(data: any) {
+  return request.post('/api/merchant/pms/technicians/trainings', data)
+}
 export function getAssessments(params?: any) {
   return request.get('/api/merchant/pms/technicians/assessments', { params })
 }
@@ -207,9 +219,9 @@ export function createCommission(data: any) {
   return request.post('/api/merchant/pms/technicians/commissions', data)
 }
 export function createTechnicianLeave(data: any) {
-  return request.post('/api/merchant/pms/technician-leaves', data)
+  return request.post('/api/merchant/pms/technicians/leaves', data)
 }
 export function getTechnicianLeaveRecords(params?: any) {
-  return request.get('/api/merchant/pms/technician-leaves', { params })
+  return request.get('/api/merchant/pms/technicians/leaves', { params })
 }
 export type TechnicianLeave = any
