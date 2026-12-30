@@ -118,13 +118,21 @@ const TechniciansPage: React.FC = () => {
         workStatus: filterStatus !== 'all' ? filterStatus : undefined
       })
 
-      if (res && res.data) {
-        setTechnicians((res as any).data.data || [])
-        setTotal((res as any).data?.total || 0)
-      } else {
-        setTechnicians([])
-        setTotal(0)
-      }
+      const raw = res as any
+      const list = Array.isArray(raw)
+        ? raw
+        : Array.isArray(raw?.data)
+          ? raw.data
+          : Array.isArray(raw?.data?.data)
+            ? raw.data.data
+            : []
+      const totalCount = typeof raw?.total === 'number'
+        ? raw.total
+        : typeof raw?.data?.total === 'number'
+          ? raw.data.total
+          : list.length
+      setTechnicians(list)
+      setTotal(totalCount)
     } catch (error) {
       toast.error('获取技师列表失败')
       setTechnicians([])

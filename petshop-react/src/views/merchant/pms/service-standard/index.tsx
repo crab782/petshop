@@ -56,7 +56,8 @@ const ServiceStandardPage: React.FC = () => {
     setLoading(true)
     try {
       const detail = await getServiceItemDetail(serviceItemId)
-      setServiceItem((detail as any).data)
+      const raw = detail as any
+      setServiceItem(raw?.data ?? raw)
     } catch (error) {
       toast.error('获取服务项目信息失败')
       console.error('获取服务项目信息失败:', error)

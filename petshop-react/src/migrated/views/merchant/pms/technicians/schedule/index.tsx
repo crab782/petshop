@@ -184,7 +184,7 @@ const monthDays = computed(() => {
 const fetchTechnicians = async () => {
   try {
     const res = await getTechnicianList({ page: 1, pageSize: 100 })
-    technicians.value = res.data || []
+    technicians.value = Array.isArray(res) ? res : (res as any)?.data || []
   } catch (error) {
     toast.error('获取技师列表失败')
   }
