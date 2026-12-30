@@ -77,7 +77,7 @@
 
 执行结果：`/admin/compliance` 与 `/admin/api-management` 已显式声明 `requiresAuth: true, role: 'admin'`（Vue/React 同步）。`/developer` 在 root 已显式声明 `requiresAuth: true, role: 'user'`。风控/财务/BI 子路由已有显式 `requiresAuth`。auth 测试 21/21、router-migration 13/13 通过，审计 0 error。
 
-## 阶段 6：查询参数与动态参数类型化
+## 阶段 6：查询参数与动态参数类型化 ✅ 已验证
 
 目标：降低运行时错误。
 
@@ -86,7 +86,9 @@
 3. 在 `resolveRoute` 中对缺失必填参数给出明确错误。
 4. 验证：TypeScript 编译 + resolveRoute 冒烟。
 
-## 阶段 7：404 与默认路由
+执行结果：`resolveRoute` 已对缺失必填参数抛出明确错误；`RouteParams`/`RouteQuery` 类型已定义。`npx tsc --noEmit` 通过；`router-migration.test.tsx` 552 条命名路由 resolveRoute 冒烟通过。
+
+## 阶段 7：404 与默认路由 ✅ 已验证
 
 目标：完善兜底。
 
@@ -94,13 +96,17 @@
 2. 可选：为各布局增加嵌套 404（如需要）。
 3. 验证：访问不存在路径显示 404。
 
-## 阶段 8：懒加载与 LegacyView 兜底
+执行结果：根级 `*` NotFound 组件可用；默认重定向已配置。新增 `route-fallback.test.tsx` 5 个用例全部通过。
+
+## 阶段 8：懒加载与 LegacyView 兜底 ✅ 已验证
 
 目标：确保所有组件懒加载。
 
 1. 审计 `views.ts` 映射，确认无遗漏。
 2. 对 LegacyView 兜底路径评估是否需要迁移为懒加载。
 3. 验证：build 产物按路由拆包。
+
+执行结果：`views.ts` 有 1172 个 lazy 映射；按路由清单检查，0 个组件缺少映射。`LegacyView` 仍作为 adapter 兜底，但当前无路由命中。`npm run build` 通过，产物按路由拆分为多个 chunk。
 
 ## 验收
 
