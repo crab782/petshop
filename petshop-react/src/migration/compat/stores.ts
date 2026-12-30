@@ -27,7 +27,7 @@ const storeHooks: StoreHook[] = [
 ]
 
 /** 非 Hook 的 store 状态读取，供 Vue setup 兼容层调用 */
-export const getStoreState = <T extends StoreHook>(store: T): ReturnType<T> => store.getState()
+export const getStoreState = <T extends StoreHook>(store: T): ReturnType<T> => (store as any).getState()
 
 export const useUserStoreCompat = () => useUserStore.getState()
 export const useMerchantStoreCompat = () => useMerchantStore.getState()

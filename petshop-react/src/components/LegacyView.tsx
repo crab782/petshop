@@ -1,10 +1,10 @@
 import { useLocation, useParams } from 'react-router-dom'
-import type { VueRouteMeta } from '../router/types'
+import type { RouteMeta } from '../router/types'
 
 interface LegacyViewProps {
   view?: string
   name?: string
-  meta?: VueRouteMeta
+  meta?: RouteMeta
 }
 
 /** 尚未迁移的 Vue 页面占位组件：保留路由与导航可用性，便于逐页替换 */

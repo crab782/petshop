@@ -1,7 +1,7 @@
 import type { NonIndexRouteObject } from 'react-router-dom'
-import type { VueRouteMeta, VueRouteRecord } from './types'
+import type { RouteMeta, VueRouteRecord } from './types'
 
-export interface ReactRouteHandle extends VueRouteMeta {
+export interface ReactRouteHandle extends RouteMeta {
   name?: string
   view?: string
   redirect?: string
@@ -15,7 +15,7 @@ export type ReactRouteObject = Omit<NonIndexRouteObject, 'handle' | 'children'> 
 export interface NamedRouteInfo {
   name: string
   path: string
-  meta: VueRouteMeta
+  meta: RouteMeta
   redirect?: string
   component?: string
 }

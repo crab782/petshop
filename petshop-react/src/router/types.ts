@@ -2,17 +2,8 @@ import type { ComponentType, LazyExoticComponent, ReactNode } from 'react'
 
 export type UserRole = 'user' | 'member' | 'merchant' | 'admin'
 
-export interface RouteMeta {
-  title: string
-  icon?: string
-  requiresAuth?: boolean
-  roles?: UserRole[]
-  keepAlive?: boolean
-  hidden?: boolean
-}
-
 /** 与 Vue Router meta 字段一一对应 */
-export interface VueRouteMeta {
+export interface RouteMeta {
   title?: string
   icon?: string
   requiresAuth?: boolean
@@ -33,7 +24,7 @@ export interface VueRouteRecord {
   name?: string
   redirect?: string
   component?: string
-  meta?: VueRouteMeta
+  meta?: RouteMeta
   children?: VueRouteRecord[]
 }
 
