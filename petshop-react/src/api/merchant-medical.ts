@@ -60,6 +60,21 @@ export const deleteMerchantMedicalRecord = (id: number) => {
   return request.delete(`/api/merchant/medical/records/${id}`)
 }
 
+export const exportMerchantMedicalRecords = (params?: {
+  departmentId?: number
+  veterinarianId?: number
+  status?: string
+  keyword?: string
+  startDate?: string
+  endDate?: string
+}) => {
+  return request.get('/api/merchant/medical/records/export', { params, responseType: 'blob' })
+}
+
+export const exportMerchantMedicalRecord = (id: number) => {
+  return request.get(`/api/merchant/medical/records/${id}/export`, { responseType: 'blob' })
+}
+
 // ==================== 处方管理 ====================
 export const getMerchantPrescriptions = (params?: {
   recordId?: number
@@ -137,6 +152,10 @@ export const dispenseMerchantPrescription = (id: number, dispensedBy: string) =>
 
 export const cancelMerchantPrescription = (id: number, reason: string) => {
   return request.put<Prescription>(`/api/merchant/medical/prescriptions/${id}/cancel`, { reason })
+}
+
+export const exportMerchantPrescription = (id: number) => {
+  return request.get(`/api/merchant/medical/prescriptions/${id}/export`, { responseType: 'blob' })
 }
 
 // ==================== 检查管理 ====================

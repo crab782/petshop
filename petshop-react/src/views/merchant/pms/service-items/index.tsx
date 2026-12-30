@@ -57,7 +57,8 @@ const ServiceItemsPage: React.FC = () => {
     setLoading(true)
     try {
       const res = await getServiceItems()
-      setServiceItems((res as any).data || [])
+      const raw = res as any
+      setServiceItems(Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : [])
     } catch (error) {
       toast.error('获取服务项目列表失败')
       console.error('获取服务项目列表失败:', error)

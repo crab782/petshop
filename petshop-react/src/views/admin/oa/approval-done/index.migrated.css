@@ -1,0 +1,24 @@
+
+.vs-6krvle .approval-done-container {
+  padding: 20px;
+}
+
+.vs-6krvle .search-card {
+  margin-bottom: 20px;
+}
+
+.vs-6krvle .table-card {
+  margin-bottom: 20px;
+}
+
+.vs-6krvle .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-6krvle .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}

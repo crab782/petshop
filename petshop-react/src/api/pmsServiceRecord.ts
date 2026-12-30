@@ -69,5 +69,5 @@ export const updateServiceRecord = (id: number, data: Partial<ServiceRecordDTO>)
 }
 
 export const getQualityChecks = (recordId: number) => {
-  return api.get<PmsServiceQualityCheck[]>(`/api/merchant/pms/service-records/${recordId}/quality-checks`)
+  return api.get<PmsServiceQualityCheck[]>(`/api/merchant/pms/service-records/${recordId}/quality`)
 }

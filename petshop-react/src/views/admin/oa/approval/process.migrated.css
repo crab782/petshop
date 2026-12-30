@@ -1,0 +1,48 @@
+
+.vs-63rmxc .process-management {
+  padding: 0;
+}
+
+.vs-63rmxc .search-card {
+  margin-top: 20px;
+}
+
+.vs-63rmxc .search-form {
+  margin-bottom: 0;
+}
+
+.vs-63rmxc .table-card {
+  margin-top: 20px;
+}
+
+.vs-63rmxc .table-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.vs-63rmxc .selected-info {
+  color: #909399;
+  font-size: 14px;
+}
+
+.vs-63rmxc .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vs-63rmxc .nodes-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.vs-63rmxc .tips-text {
+  color: #909399;
+  font-size: 12px;
+}

@@ -219,10 +219,14 @@ const MedicinePrescription = () => {
     }
   }
 
+  const [viewingPrescription, setViewingPrescription] = useState<Prescription | null>(null)
+
   const handleView = (prescription: Prescription) => {
-    // 查看处方详情（可以跳转到详情页或弹窗显示）
-    console.log('查看处方', prescription)
-    toast.info('处方详情功能开发中...')
+    setViewingPrescription(prescription)
+  }
+
+  const closeViewModal = () => {
+    setViewingPrescription(null)
   }
 
   const handlePrint = (prescription: Prescription) => {
@@ -449,6 +453,96 @@ const MedicinePrescription = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* 处方详情弹窗 */}
+      {viewingPrescription && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 overflow-y-auto">
+          <Card className="w-full max-w-3xl mx-4 my-8">
+            <CardContent className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-xl font-bold">处方详情</h3>
+                <Button variant="outline" size="sm" onClick={closeViewModal}>关闭</Button>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <span className="text-sm text-gray-500">处方编号</span>
+                    <p className="font-medium">{viewingPrescription.id}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-500">开方时间</span>
+                    <p className="font-medium">{viewingPrescription.createTime}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-500">宠物名称</span>
+                    <p className="font-medium">{viewingPrescription.petName}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-500">宠物类型</span>
+                    <p className="font-medium">{viewingPrescription.petType}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-500">主人姓名</span>
+                    <p className="font-medium">{viewingPrescription.ownerName}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-500">联系电话</span>
+                    <p className="font-medium">{viewingPrescription.ownerPhone}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-500">开方医生</span>
+                    <p className="font-medium">{viewingPrescription.doctorName}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-500">状态</span>
+                    <Badge className={statusMap[viewingPrescription.status]?.className}>
+                      {statusMap[viewingPrescription.status]?.text}
+                    </Badge>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="text-sm text-gray-500">诊断结果</span>
+                  <p className="mt-1 p-3 bg-gray-50 rounded">{viewingPrescription.diagnosis}</p>
+                </div>
+
+                <div>
+                  <span className="text-sm text-gray-500">药品清单</span>
+                  <div className="mt-2 border rounded">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>药品名称</TableHead>
+                          <TableHead>规格</TableHead>
+                          <TableHead>数量</TableHead>
+                          <TableHead>用法</TableHead>
+                          <TableHead>用量</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {viewingPrescription.items?.map((item, index) => (
+                          <TableRow key={index}>
+                            <TableCell>{item.medicineName}</TableCell>
+                            <TableCell>{item.specification}</TableCell>
+                            <TableCell>{item.quantity}</TableCell>
+                            <TableCell>{item.usage}</TableCell>
+                            <TableCell>{item.dosage}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <span className="text-lg font-semibold">总金额：¥{viewingPrescription.totalAmount?.toFixed(2) || '0.00'}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* 新建处方表单 */}
       {showForm && (
