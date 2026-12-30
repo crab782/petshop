@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/operation-users/edit.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
@@ -71,7 +70,7 @@ const departmentOptions = [
 const loadRoles = async () => {
   try {
     const data = await getOperationRoles()
-    roleList.value = data
+    roleList.value = data.content
   } catch (error) {
     toast.error('加载角色列表失败')
   }
@@ -100,14 +99,14 @@ const loadUser = async () => {
   try {
     const data = await getOperationUserById(currentUserId.value)
     formData.value = {
-      name: data.name,
-      phone: data.phone,
-      email: data.email,
-      roleId: data.roleId,
-      position: data.position,
+      name: data.realName,
+      phone: data.phone || '',
+      email: data.email || '',
+      roleId: (data.roles as any)?.[0]?.id || 0,
+      position: data.position || '',
       department: data.department || '',
       entryDate: data.entryDate || '',
-      status: data.status,
+      status: data.status as 'active' | 'disabled',
       permissions: []
     }
   } catch (error) {
@@ -178,14 +177,15 @@ const handleSubmit = async () => {
   saving.value = true
   try {
     const submitData = {
-      name: formData.value.name,
+      username: formData.value.name,
+      password: '123456',
+      realName: formData.value.name,
       phone: formData.value.phone,
       email: formData.value.email,
-      roleId: formData.value.roleId,
       position: formData.value.position,
       department: formData.value.department,
       entryDate: formData.value.entryDate,
-      status: formData.value.status
+      roleIds: formData.value.roleId ? [formData.value.roleId] : []
     }
 
     if (isEdit.value && currentUserId.value) {
@@ -220,7 +220,7 @@ onMounted(async () => {
 <RouterLinkCompat className={"hover:text-foreground"} to={"/admin/operation-users"}>运营人员管理</RouterLinkCompat>
 <span className={"mx-2"}>/</span>
 <span className={"text-foreground font-medium"}>{isEdit.value ? '编辑运营人员' : '添加运营人员'}</span></nav>
-<Card loading={loading.value}><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >{isEdit.value ? '编辑运营人员' : '添加运营人员'}</CardTitle>
+<Card><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >{isEdit.value ? '编辑运营人员' : '添加运营人员'}</CardTitle>
 <Button variant={"outline"} onClick={handleBack}><ArrowLeft className={"mr-2 h-4 w-4"} />
 返回</Button></div></CardHeader>
 <CardContent ><div className={"space-y-6"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >姓名 
@@ -229,7 +229,7 @@ onMounted(async () => {
 {formErrors.value?.name ? (<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label >电话 
 <span className={"text-destructive"}>*</span></Label>
-<Input placeholder={"请输入手机号"} maxLength={"11"} />
+<Input placeholder={"请输入手机号"} maxLength={11} />
 {formErrors.value?.phone ? (<p className={"text-sm text-destructive"}>{formErrors.value?.phone}</p>) : null}</div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >邮箱 
 <span className={"text-destructive"}>*</span></Label>
@@ -238,7 +238,7 @@ onMounted(async () => {
 <div className={"space-y-2"}><Label >角色 
 <span className={"text-destructive"}>*</span></Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择角色"} /></SelectTrigger>
-<SelectContent >{(roleOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>
+<SelectContent >{(roleOptions.value)?.map((option) => (<SelectItem key={option.value} value={String(option.value)}>{option.label}</SelectItem>))}</SelectContent></Select>
 {formErrors.value?.roleId ? (<p className={"text-sm text-destructive"}>{formErrors.value?.roleId}</p>) : null}</div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >岗位 
 <span className={"text-destructive"}>*</span></Label>
@@ -255,9 +255,9 @@ onMounted(async () => {
 <div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={"disabled"} id={"status-disabled"} />
 <Label htmlFor={"status-disabled"}>禁用</Label></div></div></div></div>
 <div className={"space-y-2"}><Label >权限配置</Label>
-<div className={"border rounded-lg p-3 max-h-[300px] overflow-y-auto space-y-2"}>{(permissionList.value)?.map((permission) => (<><div className={"flex items-center gap-2"}><Checkbox checked={isPermissionChecked(permission.id)} onCheckedChange={(checked) => { handlePermissionChange(permission, checked) }} />
+<div className={"border rounded-lg p-3 max-h-[300px] overflow-y-auto space-y-2"}>{(permissionList.value)?.map((permission) => (<><div className={"flex items-center gap-2"}><Checkbox checked={isPermissionChecked(permission.id)} onCheckedChange={(checked) => { handlePermissionChange(permission, checked === true) }} />
 <Label className={"font-medium"}>{permission.name}</Label></div>
-{permission.children ? (<div className={"ml-6 space-y-2"}>{(permission.children)?.map((child) => (<div className={"flex items-center gap-2"} key={child.id}><Checkbox checked={isPermissionChecked(child.id)} onCheckedChange={(checked) => { handlePermissionChange(child, checked) }} />
+{permission.children ? (<div className={"ml-6 space-y-2"}>{(permission.children)?.map((child) => (<div className={"flex items-center gap-2"} key={child.id}><Checkbox checked={isPermissionChecked(child.id)} onCheckedChange={(checked) => { handlePermissionChange(child, checked === true) }} />
 <Label >{child.name}</Label></div>))}</div>) : null}</>))}</div></div>
 <div className={"flex gap-2 pt-4"}><Button onClick={handleSubmit} disabled={saving.value}>保存</Button>
 <Button variant={"outline"} onClick={handleBack}>取消</Button></div></div></CardContent></Card></div>
