@@ -46,6 +46,18 @@ func (r *Repo) FindUserByEmail(_ context.Context, email string) (*model.User, er
 	return nil, nil
 }
 
+func (r *Repo) FindUserByWechatOpenID(_ context.Context, openID string) (*model.User, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, u := range r.users {
+		if u.WechatOpenID == openID {
+			cp := *u
+			return &cp, nil
+		}
+	}
+	return nil, nil
+}
+
 func (r *Repo) FindUserByID(_ context.Context, id uint) (*model.User, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()

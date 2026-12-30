@@ -10,8 +10,9 @@ type Scheduler struct {
 	c *cron.Cron
 }
 
+// NewScheduler uses 6-field cron expressions (seconds first), matching Java/Spring cron.
 func NewScheduler() *Scheduler {
-	return &Scheduler{c: cron.New()}
+	return &Scheduler{c: cron.New(cron.WithSeconds())}
 }
 
 func (s *Scheduler) Add(spec string, job func()) error {

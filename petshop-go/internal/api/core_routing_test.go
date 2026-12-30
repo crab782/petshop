@@ -157,4 +157,10 @@ func TestCoreMisroutedRoutesUseDedicatedHandlers(t *testing.T) {
 	if !strings.Contains(env.Message, "MIG-0060") {
 		t.Fatalf("fallback route message should mention MIG-0060, got %q", env.Message)
 	}
+
+	// Unknown routes must still honor the JSON envelope contract.
+	code, env = doJSON(t, router, "GET", "/api/does-not-exist", userToken, nil)
+	if code != 404 || env.Code != 404 || env.Success {
+		t.Fatalf("unknown route should return JSON 404 envelope, got status=%d env=%+v", code, env)
+	}
 }
