@@ -5,8 +5,9 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
 import { cn } from '@/lib/utils'
-import { SlotCompat } from '@/migration/compat/jsx'
 import { defineProps } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
 const src: any = undefined
 const alt: any = undefined
 

@@ -7,9 +7,10 @@ import { ref, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Plus, Edit, Trash2, Eye } from '@/migration/compat/icons'
 import './index.migrated.css'
-import { DynamicComponent } from '@/migration/compat/jsx'
 import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 import { Delete } from '@/migration/compat/icons'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 
 
 

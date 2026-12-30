@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {

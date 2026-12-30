@@ -142,18 +142,18 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-t39hmp p-5"}><Card ><CardHeader ><CardTitle className={"font-bold"}>安全告警管理</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 mb-4"}><div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>告警类型</Label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.alertType} onValueChange={(v) => { queryParams.alertType = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"ABNORMAL_LOCATION"}>异地登录</SelectItem>
 <SelectItem value={"FREQUENT_REQUEST"}>频繁请求</SelectItem>
 <SelectItem value={"ABNORMAL_OPERATION"}>异常操作</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>告警级别</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.alertLevel} onValueChange={(v) => { queryParams.alertLevel = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"LOW"}>低</SelectItem>
 <SelectItem value={"MEDIUM"}>中</SelectItem>
 <SelectItem value={"HIGH"}>高</SelectItem>
 <SelectItem value={"CRITICAL"}>严重</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>状态</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.status} onValueChange={(v) => { queryParams.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"PENDING"}>待处理</SelectItem>
 <SelectItem value={"PROCESSING"}>处理中</SelectItem>
 <SelectItem value={"RESOLVED"}>已解决</SelectItem>
@@ -167,41 +167,22 @@ onMounted(() => {
 <TableHead className={"w-24"}>状态</TableHead>
 <TableHead className={"w-40"}>时间</TableHead>
 <TableHead className={"w-48"}>操作</TableHead></TableRow></TableHeader>
-<<<<<<< HEAD
 <TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"7"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"7"}> 暂无数据 </TableCell></TableRow>) : null))}
 {tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"7"}> 暂无数据 </TableCell></TableRow>) : null}
 {(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
-=======
-<TableBody >{loading.value ? (
-  <TableRow >
-    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"7"}> 加载中... </TableCell>
-  </TableRow>
-) : (tableData.value ?? []).length === 0 ? (
-  <TableRow >
-    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"7"}> 暂无数据 </TableCell>
-  </TableRow>
-) : (
-  (tableData.value ?? []).map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
->>>>>>> c271976efdbb8bfc83f0dccf586b60607afae6a0
 <TableCell >{row.alertType}</TableCell>
 <TableCell ><Badge variant={getLevelVariant(row.alertLevel)}>{row.alertLevel}</Badge></TableCell>
 <TableCell >{row.alertTitle}</TableCell>
 <TableCell ><Badge variant={getStatusVariant(row.status)}>{row.status}</Badge></TableCell>
 <TableCell >{row.createdAt}</TableCell>
 <TableCell ><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleDetail(row) }}>详情</Button>
-<<<<<<< HEAD
 {row.status === 'PENDING' ? (<Button size={"sm"} variant={"default"} onClick={(e) => { handleProcess(row) }}> 处理 </Button>) : null}
 {row.status === 'PENDING' ? (<Button size={"sm"} variant={"secondary"} onClick={(e) => { handleIgnore(row) }}> 忽略 </Button>) : null}</div></TableCell></TableRow>))}</TableBody></Table></div>
-=======
-<Button size={"sm"} variant={"default"} onClick={(e) => { handleProcess(row) }}> 处理 </Button>
-<Button size={"sm"} variant={"secondary"} onClick={(e) => { handleIgnore(row) }}> 忽略 </Button></div></TableCell></TableRow>))}
-}</TableBody></Table></div>
->>>>>>> c271976efdbb8bfc83f0dccf586b60607afae6a0
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>
 <div className={"flex items-center gap-4"}><div className={"flex items-center gap-2"}><span className={"text-sm"}>每页</span>
-<Select onValueChange={(v) => { handleQuery }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<Select value={queryParams.pageSize} onValueChange={(v) => { queryParams.pageSize = v }} onValueChange={(v) => { handleQuery }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>
@@ -218,7 +199,7 @@ onMounted(() => {
 <DialogFooter ><Button onClick={(e) => { detailDialogOpen.value = false }}>确定</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={processDialogOpen.value} onOpenChange={(e) => { processDialogOpen.value = e }}><DialogContent ><DialogHeader ><DialogTitle >处理告警</DialogTitle>
 <DialogDescription >请输入处理结果</DialogDescription></DialogHeader>
-<textarea className={"w-full h-24 p-2 border rounded-md resize-none"} placeholder={"请输入处理结果..."} />
+<textarea className={"w-full h-24 p-2 border rounded-md resize-none"} value={processResult.value ?? ''} onChange={(e) => { processResult.value = e.target.value }} placeholder={"请输入处理结果..."} />
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { processDialogOpen.value = false }}>取消</Button>
 <Button onClick={confirmProcess}>确定</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={ignoreDialogOpen.value} onOpenChange={(e) => { ignoreDialogOpen.value = e }}><DialogContent ><DialogHeader ><DialogTitle >确认忽略</DialogTitle>

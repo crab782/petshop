@@ -25,6 +25,7 @@ import { Search, RefreshCw, AlertTriangle, Clock, Loader2, CheckCircle, Trending
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
+
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -391,7 +392,9 @@ onMounted(() => {
   initCharts()
   fetchAllData()
     const __compatWindowListener1 = resizeCharts
+    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 

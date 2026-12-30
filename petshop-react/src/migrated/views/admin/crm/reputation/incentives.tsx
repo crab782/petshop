@@ -35,6 +35,7 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Incentives = IncentivesPage
 export default function IncentivesPage() {
   const __vm = useCompatSetup(() => {

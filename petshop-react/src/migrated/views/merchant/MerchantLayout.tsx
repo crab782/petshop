@@ -15,6 +15,7 @@ import './MerchantLayout.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
+
 export const MerchantLayout = MerchantLayoutPage
 export default function MerchantLayoutPage() {
   const __vm = useCompatSetup(() => {
