@@ -53,11 +53,13 @@ const ProductDetail: React.FC = () => {
   const [isFavorited, setIsFavorited] = useState(false)
   const [favoriteLoading, setFavoriteLoading] = useState(false)
 
+  const loadProductDetailRef = useRef<(productId: number) => Promise<void>>(async () => {})
+
   useEffect(() => {
     if (id) {
-      loadProductDetailRef.current(parseInt(id))
+      void loadProductDetailRef.current(parseInt(id))
     }
-  }, [id, loadProductDetailRef])
+  }, [id])
 
   const loadProductDetail = async (productId: number) => {
     try {
@@ -68,14 +70,14 @@ const ProductDetail: React.FC = () => {
         checkProductFavorite(productId).catch(() => null)
       ])
 
-      if (productRes.code === 200 && productRes.data) {
-        setProduct(productRes.data)
-        loadMerchant(productRes.data.merchantId)
-        loadRelatedProducts(productRes.data.merchantId)
+      if ((productRes as any).code === 200 && (productRes as any).data) {
+        setProduct((productRes as any).data)
+        loadMerchant((productRes as any).data.merchantId)
+        loadRelatedProducts((productRes as any).data.merchantId)
       }
 
-      if (reviewsRes.code === 200) {
-        setReviews(reviewsRes.data || [])
+      if ((reviewsRes as any).code === 200) {
+        setReviews((reviewsRes as any).data || [])
       }
 
       if (favoriteRes && favoriteRes.code === 200) {
@@ -88,14 +90,13 @@ const ProductDetail: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadProductDetailRef = useRef(loadProductDetail)
   loadProductDetailRef.current = loadProductDetail
 
   const loadMerchant = async (merchantId: number) => {
     try {
       const response = await getMerchantInfoById(merchantId)
-      if (response.code === 200 && response.data) {
-        setMerchant(response.data)
+      if ((response as any).code === 200 && (response as any).data) {
+        setMerchant((response as any).data)
       }
     } catch (error) {
       console.error('Failed to load merchant:', error)
@@ -105,8 +106,8 @@ const ProductDetail: React.FC = () => {
   const loadRelatedProducts = async (merchantId: number) => {
     try {
       const response = await getMerchantProductsById(merchantId)
-      if (response.code === 200 && response.data) {
-        setRelatedProducts(response.data.slice(0, 4))
+      if ((response as any).code === 200 && (response as any).data) {
+        setRelatedProducts((response as any).data.slice(0, 4))
       }
     } catch (error) {
       console.error('Failed to load related products:', error)

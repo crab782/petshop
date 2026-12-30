@@ -66,9 +66,9 @@ const ServiceManagement: React.FC = () => {
     try {
       setLoading(true)
       const res = await getMerchantServices()
-      if (res.code === 0 && res.data) {
-        setServices(res.data)
-        pagination.setTotal(res.data.length)
+      if ((res as any).code === 0 && (res as any).data) {
+        setServices((res as any).data)
+        pagination.setTotal((res as any).data.length)
       }
     } catch (error) {
       console.error('加载服务列表失败:', error)
@@ -83,9 +83,9 @@ const ServiceManagement: React.FC = () => {
   const loadCategories = async () => {
     try {
       const res = await getServiceCategories()
-      if (res.code === 0 && res.data) {
-        setCategories(res.data)
-        const tree = buildCategoryTree(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setCategories((res as any).data)
+        const tree = buildCategoryTree((res as any).data)
         setCategoryTree(tree)
       }
     } catch (error) {
@@ -117,11 +117,11 @@ const ServiceManagement: React.FC = () => {
   const handleEdit = async (id: number) => {
     try {
       const res = await getServiceById(id)
-      if (res.code === 0 && res.data) {
-        setEditingService(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setEditingService((res as any).data)
         form.setFieldsValue({
-          ...res.data,
-          categoryId: res.data.category,
+          ...(res as any).data,
+          categoryId: (res as any).data.category,
         })
         setModalVisible(true)
       }
@@ -134,8 +134,8 @@ const ServiceManagement: React.FC = () => {
   const handleView = async (id: number) => {
     try {
       const res = await getServiceById(id)
-      if (res.code === 0 && res.data) {
-        setViewingService(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setViewingService((res as any).data)
         setDrawerVisible(true)
       }
     } catch (error) {

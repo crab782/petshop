@@ -44,7 +44,7 @@ const UserMerchant: React.FC = () => {
 
   useEffect(() => {
     fetchMerchantListRef.current()
-  }, [currentPage, pageSize, keyword, rating, sortBy, fetchMerchantListRef])
+  }, [currentPage, pageSize, keyword, rating, sortBy])
 
   const fetchMerchantList = async () => {
     setLoading(true)
@@ -56,10 +56,10 @@ const UserMerchant: React.FC = () => {
         pageSize
       })
       const data = response.data
-      if (data && Array.isArray(data.records || data.list || data)) {
-        const merchants = data.records || data.list || data
+      if (data && Array.isArray((data as any).records || (data as any).list || data)) {
+        const merchants = (data as any).records || (data as any).list || data
         setMerchantList(merchants)
-        setTotal(data.total || merchants.length)
+        setTotal((data as any).total || merchants.length)
       }
     } catch {
       message.error('获取商家列表失败')

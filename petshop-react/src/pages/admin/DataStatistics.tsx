@@ -93,7 +93,7 @@ const DataStatistics: React.FC = () => {
 
   useEffect(() => {
     fetchStatisticsRef.current()
-  }, [dateRange, timeDimension, fetchStatisticsRef])
+  }, [dateRange, timeDimension])
 
   const fetchStatistics = async () => {
     try {

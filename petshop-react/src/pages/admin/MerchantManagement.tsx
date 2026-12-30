@@ -65,14 +65,14 @@ const MerchantManagement: React.FC = () => {
 
   useEffect(() => {
     fetchMerchantsRef.current()
-  }, [statusFilter, fetchMerchantsRef])
+  }, [statusFilter])
 
   const fetchMerchants = async () => {
     try {
       setLoading(true)
       const res = await getAllMerchants()
-      setMerchants(res.data)
-      pagination.setTotal(res.data.length)
+      setMerchants((res as any).data)
+      pagination.setTotal((res as any).data.length)
     } catch (error) {
       message.error('获取商家列表失败')
     } finally {
@@ -85,7 +85,7 @@ const MerchantManagement: React.FC = () => {
   const fetchMerchantDetail = async (id: number) => {
     try {
       const res = await getMerchantDetailById(id)
-      setMerchantDetail(res.data)
+      setMerchantDetail((res as any).data)
     } catch (error) {
       message.error('获取商家详情失败')
     }

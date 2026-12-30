@@ -3,7 +3,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import { rootRoutes } from './root'
 import { collectNamedRoutes, joinPath, routeNameMap, toReactRoutes, type ReactRouteObject } from './adapter'
 import { getMergedRouteMeta, getRouteByPath } from './meta'
-import type { RouteObject as MenuRouteObject, UserRole, VueRouteMeta, VueRouteRecord } from './types'
+import type { RouteObject as MenuRouteObject, UserRole, RouteMeta, VueRouteRecord } from './types'
 
 const NotFound = lazy(() => import('../views/error/NotFound'))
 
@@ -27,7 +27,7 @@ export const createAppRouter = () => createBrowserRouter(reactRoutes)
 export const router = createAppRouter()
 
 export { rootRoutes, routeNameMap, joinPath }
-export type { MenuRouteObject, UserRole, VueRouteMeta, VueRouteRecord }
+export type { MenuRouteObject, UserRole, RouteMeta, VueRouteRecord }
 export * from './navigation'
 export * from './permission'
 

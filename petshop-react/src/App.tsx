@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import { RouterProvider } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { useAppStore } from './stores/useAppStore'
-import { router, type VueRouteMeta } from './router'
+import { router, type RouteMeta } from './router'
 import { permissionGuard } from './router/permission'
 import { syncTheme } from './init'
 import { appEnv } from './config/env'
 import { buildLoginRedirect, setAuthExpiredHandler } from './auth'
 
-type RouteMatchWithHandle = { route?: { handle?: VueRouteMeta } }
+type RouteMatchWithHandle = { route?: { handle?: RouteMeta } }
 
 function App() {
   const token = useAppStore((state) => state.token)
@@ -35,7 +35,7 @@ function App() {
 
     const syncRouteEffects = () => {
       // 合并父子路由 handle，等价于 Vue Router 的 to.meta
-      const meta: VueRouteMeta = {}
+      const meta: RouteMeta = {}
       for (const match of router.state.matches as RouteMatchWithHandle[]) {
         Object.assign(meta, match.route?.handle)
       }

@@ -37,7 +37,7 @@ const ServiceList: React.FC = () => {
 
   useEffect(() => {
     filterServicesRef.current()
-  }, [services, keyword, serviceType, filterServicesRef])
+  }, [services, keyword, serviceType])
 
   const loadServices = async () => {
     try {

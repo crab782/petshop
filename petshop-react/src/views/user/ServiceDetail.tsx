@@ -57,11 +57,13 @@ const ServiceDetail: React.FC = () => {
   const [appointmentModalVisible, setAppointmentModalVisible] = useState(false)
   const [appointmentForm] = Form.useForm()
 
+  const loadServiceDetailRef = useRef<(serviceId: number) => Promise<void>>(async () => {})
+
   useEffect(() => {
     if (id) {
-      loadServiceDetailRef.current(parseInt(id))
+      void loadServiceDetailRef.current(parseInt(id))
     }
-  }, [id, loadServiceDetailRef])
+  }, [id])
 
   const loadServiceDetail = async (serviceId: number) => {
     try {
@@ -71,10 +73,10 @@ const ServiceDetail: React.FC = () => {
         getMerchantReviewsById(serviceId).catch(() => null)
       ])
 
-      if (serviceRes.code === 200 && serviceRes.data) {
-        setService(serviceRes.data)
-        loadMerchant(serviceRes.data.merchantId)
-        loadRelatedServices(serviceRes.data.merchantId)
+      if ((serviceRes as any).code === 200 && (serviceRes as any).data) {
+        setService((serviceRes as any).data)
+        loadMerchant((serviceRes as any).data.merchantId)
+        loadRelatedServices((serviceRes as any).data.merchantId)
       }
 
       if (reviewsRes && reviewsRes.code === 200) {
@@ -87,14 +89,13 @@ const ServiceDetail: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadServiceDetailRef = useRef(loadServiceDetail)
   loadServiceDetailRef.current = loadServiceDetail
 
   const loadMerchant = async (merchantId: number) => {
     try {
       const response = await getMerchantInfoById(merchantId)
-      if (response.code === 200 && response.data) {
-        setMerchant(response.data)
+      if ((response as any).code === 200 && (response as any).data) {
+        setMerchant((response as any).data)
       }
     } catch (error) {
       console.error('Failed to load merchant:', error)
@@ -104,8 +105,8 @@ const ServiceDetail: React.FC = () => {
   const loadRelatedServices = async (merchantId: number) => {
     try {
       const response = await getMerchantServicesById(merchantId)
-      if (response.code === 200 && response.data) {
-        setRelatedServices(response.data.filter(s => s.id !== parseInt(id!)).slice(0, 4))
+      if ((response as any).code === 200 && (response as any).data) {
+        setRelatedServices((response as any).data.filter(s => s.id !== parseInt(id!)).slice(0, 4))
       }
     } catch (error) {
       console.error('Failed to load related services:', error)
@@ -115,8 +116,8 @@ const ServiceDetail: React.FC = () => {
   const loadUserPets = async () => {
     try {
       const response = await getUserPets()
-      if (response.code === 200) {
-        setPets(response.data || [])
+      if ((response as any).code === 200) {
+        setPets((response as any).data || [])
       }
     } catch (error) {
       console.error('Failed to load pets:', error)

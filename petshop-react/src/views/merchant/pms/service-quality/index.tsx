@@ -162,9 +162,9 @@ const ServiceQualityPage: React.FC = () => {
         sortDir: 'desc'
       })
 
-      if (res && res.data && res.data.list) {
+      if (res && (res as any).data && (res as any).data.list) {
         setQualityChecks(
-          res.data.list
+          (res as any).data.list
             .filter((r: any) => r.qualityScore)
             .map((r: any) => ({
               id: r.id,

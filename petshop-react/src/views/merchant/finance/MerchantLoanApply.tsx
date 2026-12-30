@@ -65,7 +65,7 @@ const MerchantLoanApply: React.FC = () => {
   const estimatedMonthlyPayment = useMemo(() => {
     const amount = form.applyAmount;
     const period = form.applyPeriod;
-    const rate = parseFloat(estimatedRate) / 100 / 12;
+    const rate = parseFloat(String(estimatedRate)) / 100 / 12;
     if (rate === 0) return Math.round(amount / period);
     const payment = (amount * rate * Math.pow(1 + rate, period)) / (Math.pow(1 + rate, period) - 1);
     return Math.round(payment);

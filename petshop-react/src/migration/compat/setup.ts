@@ -55,12 +55,15 @@ export function useCompatSetup<T>(setup: () => T): T {
     instance.mountedFns.forEach((fn) => void fn())
     const unsubscribes = unsubscribeRef.current
     const providedKeys = instance.providedKeys
-    const unsubscribeRouter = router?.subscribe?.(() => forceUpdate())
+    const unsubscribeRouter: (() => void) | undefined =
+      typeof (router as any)?.subscribe === 'function'
+        ? ((router as any).subscribe(() => forceUpdate()) as (() => void))
+        : undefined
     const unsubscribeStores = subscribeAllStores(forceUpdate)
     return () => {
-      unsubscribeRouter?.()
+      if (typeof unsubscribeRouter === 'function') unsubscribeRouter()
       unsubscribeStores()
-      cleanups.forEach((cleanup) => cleanup?.())
+      cleanups.forEach((cleanup) => { if (typeof cleanup === 'function') cleanup() })
       instance.unmountedFns.forEach((fn) => void fn())
       unsubscribes.forEach((unsubscribe) => unsubscribe())
       providedKeys.forEach((key) => activeInjectionStore.delete(key))

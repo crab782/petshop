@@ -24,9 +24,10 @@ const ReminderList = () => {
   const fetchReminders = async () => {
     setLoading(true)
     try {
-      const res = await getRepurchaseReminders({ page, pageSize: 10 })
-      setReminderList(res || [])
-      setTotal((res && 'total' in res ? res.total : 0) || 0)
+      const res: any = await getRepurchaseReminders({ page, pageSize: 10 })
+      const list = Array.isArray(res) ? res : (res?.data ?? [])
+      setReminderList(list)
+      setTotal(Array.isArray(res) ? list.length : (res?.total ?? 0))
     } catch (error) {
       console.error('获取复购提醒失败:', error)
     } finally {

@@ -29,9 +29,10 @@ const SurveysList = () => {
   const fetchSurveys = async () => {
     setLoading(true)
     try {
-      const res = await getServiceSurveys({ page, pageSize: 10 })
-      setSurveyList(res || [])
-      setTotal((res && 'total' in res ? res.total : 0) || 0)
+      const res: any = await getServiceSurveys({ page, pageSize: 10 })
+      const list = Array.isArray(res) ? res : (res?.data ?? [])
+      setSurveyList(list)
+      setTotal(Array.isArray(res) ? list.length : (res?.total ?? 0))
     } catch (error) {
       console.error('获取调查列表失败:', error)
     } finally {

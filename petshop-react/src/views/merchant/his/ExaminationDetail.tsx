@@ -11,7 +11,7 @@ const ExaminationDetail = () => {
   useEffect(() => {
     if (id) {
       getExaminationDetail(Number(id))
-        .then(res => setExamination(res.data))
+        .then(res => setExamination((res as any).data))
         .catch(() => toast.error('获取检查详情失败'))
     }
   }, [id])

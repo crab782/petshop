@@ -61,8 +61,8 @@ const FinanceIndex = () => {
         getFinanceOverview(),
         getPendingMatters()
       ])
-      setOverviewData(overviewRes.data)
-      setPendingMatters(pendingRes.data || [])
+      setOverviewData((overviewRes as any).data)
+      setPendingMatters((pendingRes as any).data || [])
     } catch (error) {
       toast.error('获取财务概览数据失败')
     } finally {

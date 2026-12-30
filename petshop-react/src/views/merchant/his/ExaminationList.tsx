@@ -53,8 +53,8 @@ const ExaminationList = () => {
         startDate: searchForm.startDate || undefined,
         endDate: searchForm.endDate || undefined
       })
-      setExaminationsData(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setExaminationsData((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取检查列表失败:', error)
       toast.error('获取检查列表失败，请稍后重试')

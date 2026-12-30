@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Plus, Edit, Trash2, Clock, Coins, Money } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Clock, Coins, Banknote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -331,7 +331,7 @@ const AuctionManage: React.FC = () => {
                       <td className="p-3 text-right">
                         <div className="flex justify-end gap-2">
                           <Button size="sm" variant="outline" onClick={() => handleViewBids(row)}>
-                            <Money className="w-3 h-3 mr-1" />
+                            <Banknote className="w-3 h-3 mr-1" />
                             出价记录
                           </Button>
                           {row.status === 'pending' && (

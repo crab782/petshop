@@ -57,15 +57,16 @@ const CouponList = () => {
   const fetchCoupons = async () => {
     setLoading(true)
     try {
-      const res = await getCoupons({
+      const res: any = await getCoupons({
         page,
         pageSize,
         keyword: searchForm.keyword || undefined,
         type: searchForm.type || undefined,
         status: searchForm.status || undefined
       })
-      setCouponList(res || [])
-      setTotal((res && 'total' in res ? res.total : 0) || 0)
+      const list = Array.isArray(res) ? res : (res?.data ?? [])
+      setCouponList(list)
+      setTotal(Array.isArray(res) ? list.length : (res?.total ?? 0))
     } catch (error) {
       console.error('获取优惠券列表失败:', error)
       toast.error('获取优惠券列表失败')

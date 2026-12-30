@@ -168,7 +168,7 @@ const HISHome = () => {
     setStatsError(null)
     try {
       const res = await getHISDashboard()
-      setDashboardData(res.data)
+      setDashboardData((res as any).data)
     } catch (error) {
       console.error('获取仪表盘数据失败:', error)
       setStatsError('加载统计数据失败')
