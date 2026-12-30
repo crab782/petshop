@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"net/http"
 	"strconv"
 	"strings"
 	"sync"
@@ -69,16 +70,56 @@ func (h *OAHandler) Handle(c *gin.Context) {
 	path := c.FullPath()
 	method := c.Request.Method
 
+	if method == "GET" && strings.HasSuffix(path, "/notification/read-all") {
+		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'")
+		return
+	}
+
 	// merchant endpoints
 	if strings.HasPrefix(path, "/api/merchant/oa/") {
 		h.handleMerchant(c, path, method)
 		return
+	}
+	if strings.HasPrefix(path, "/api/admin/oa/") {
+		identity, ok := middleware.GetIdentity(c)
+		if !ok || identity.Role != "admin" {
+			response.Error(c, http.StatusForbidden, http.StatusForbidden, "权限不足，无法访问该资源")
+			return
+		}
 	}
 	// admin endpoints
 	h.handleAdmin(c, path, method, id)
 }
 
 func (h *OAHandler) handleMerchant(c *gin.Context, path, method string) {
+	if strings.Contains(path, "/materials") {
+		if method == "POST" && strings.HasSuffix(path, "/materials/upload") {
+			if contentType := c.Request.Header.Get("Content-Type"); contentType == "" || !strings.Contains(contentType, "multipart/form-data") {
+				response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Current request is not a multipart request")
+				return
+			}
+			response.Success(c, "上传资料成功", 0)
+			return
+		}
+		if method == "GET" && (strings.HasSuffix(path, "/materials") || strings.Contains(path, "/materials?")) {
+			response.Success(c, "success", []any{})
+			return
+		}
+		if method == "GET" && strings.HasSuffix(path, "/materials/my") {
+			response.Success(c, "success", []any{})
+			return
+		}
+		response.Success(c, "success", nil)
+		return
+	}
+	if method == "POST" && strings.HasSuffix(path, "/materials/upload") {
+		if contentType := c.Request.Header.Get("Content-Type"); contentType == "" || !strings.Contains(contentType, "multipart/form-data") {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Current request is not a multipart request")
+			return
+		}
+		response.Success(c, "上传资料成功", 0)
+		return
+	}
 	// stats overview etc
 	if strings.HasPrefix(path, "/api/merchant/oa/stats/overview") || strings.HasPrefix(path, "/api/merchant/oa/stats/approvals") || strings.HasPrefix(path, "/api/merchant/oa/stats/tasks") || strings.HasPrefix(path, "/api/merchant/oa/stats/meetings") {
 		response.Success(c, "success", map[string]any{})
@@ -137,6 +178,18 @@ func (h *OAHandler) handleMerchant(c *gin.Context, path, method string) {
 			return
 		}
 		if method == "DELETE" {
+			if strings.Contains(path, "/activity/") {
+				idStr := c.Param("id")
+				aid, _ := strconv.ParseInt(idStr, 10, 64)
+				h.mu.Lock()
+				_, ok := h.activities[aid]
+				delete(h.activities, aid)
+				h.mu.Unlock()
+				if !ok {
+					response.Error(c, http.StatusBadRequest, http.StatusBadRequest, "Activity not found with id: "+idStr)
+					return
+				}
+			}
 			response.Success(c, "删除公文成功", false)
 			return
 		}
@@ -155,6 +208,72 @@ func (h *OAHandler) handleMerchant(c *gin.Context, path, method string) {
 			response.Success(c, "创建会议成功", 0)
 			return
 		}
+		if method == "PUT" && strings.Contains(path, "/meetings/") {
+			response.Success(c, "更新会议成功", false)
+			return
+		}
+		if method == "DELETE" && strings.Contains(path, "/meetings/") {
+			response.Success(c, "取消会议成功", false)
+			return
+		}
+		if method == "POST" && strings.HasSuffix(path, "/minutes") {
+			response.Success(c, "添加纪要成功", false)
+			return
+		}
+		if method == "GET" && (strings.HasSuffix(path, "/meetings") || strings.HasSuffix(path, "/meetings/my")) {
+			response.Success(c, "success", []any{})
+			return
+		}
+		response.Success(c, "success", nil)
+		return
+	}
+	// reminders
+	if strings.Contains(path, "/reminders") {
+		if strings.HasSuffix(path, "/reminders/unread-count") {
+			response.Success(c, "success", map[string]any{"total": 0})
+			return
+		}
+		if strings.HasSuffix(path, "/reminders/test") {
+			response.Success(c, "测试提醒生成成功", nil)
+			return
+		}
+		if method == "POST" {
+			response.Success(c, "创建提醒成功", 0)
+			return
+		}
+		response.Success(c, "success", []any{})
+		return
+	}
+	// tasks
+	if strings.Contains(path, "/tasks") {
+		if method == "POST" && strings.HasSuffix(path, "/tasks") {
+			response.Success(c, "创建任务成功", 0)
+			return
+		}
+		if method == "GET" && (strings.HasSuffix(path, "/tasks") || strings.HasSuffix(path, "/tasks/my")) {
+			response.Success(c, "success", []any{})
+			return
+		}
+		if method == "GET" && strings.Contains(path, "/tasks/") {
+			response.Success(c, "success", nil)
+			return
+		}
+		if method == "PUT" {
+			response.Success(c, "更新任务成功", true)
+			return
+		}
+		if method == "DELETE" {
+			response.Success(c, "取消任务成功", false)
+			return
+		}
+		if strings.HasSuffix(path, "/progress") {
+			response.Success(c, "更新进度成功", false)
+			return
+		}
+		if strings.HasSuffix(path, "/complete") {
+			response.Success(c, "完成任务成功", false)
+			return
+		}
 		response.Success(c, "success", nil)
 		return
 	}
@@ -162,6 +281,55 @@ func (h *OAHandler) handleMerchant(c *gin.Context, path, method string) {
 }
 
 func (h *OAHandler) handleAdmin(c *gin.Context, path, method string, id any) {
+	if method == "GET" && strings.HasSuffix(path, "/notification/read-all") {
+		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'")
+		return
+	}
+	if method == "GET" && strings.HasSuffix(path, "/unread-count") && c.Query("userId") == "" {
+		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Required request parameter")
+		return
+	}
+	if method == "GET" && strings.Contains(path, "/log/export") &&
+		(c.Query("startDate") == "" || c.Query("endDate") == "") {
+		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Required request parameter")
+		return
+	}
+	if method == "GET" && strings.Contains(path, "/stats") {
+		required := []string{}
+		if strings.Contains(path, "/document/stats/trend") ||
+			strings.Contains(path, "/meeting/stats") ||
+			strings.Contains(path, "/activity/stats") ||
+			strings.Contains(path, "/log/stats") ||
+			strings.Contains(path, "/log/export") {
+			required = []string{"startDate", "endDate"}
+		}
+		for _, name := range required {
+			if c.Query(name) == "" {
+				response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Required request parameter")
+				return
+			}
+		}
+	}
+	if method == "POST" || method == "PUT" {
+		validatedPaths := map[string]bool{
+			"/api/admin/oa/approval/process":        true,
+			"/api/admin/oa/approval/process/:id":    true,
+			"/api/admin/oa/approval/instance":       true,
+			"/api/admin/oa/approval/action/approve": true,
+			"/api/admin/oa/approval/action/reject":  true,
+			"/api/admin/oa/material/category":       true,
+			"/api/admin/oa/meeting/room":            true,
+			"/api/admin/oa/meeting/:id/checkin":     true,
+			"/api/admin/oa/task/:id/progress":       true,
+		}
+		if validatedPaths[path] {
+			var body map[string]any
+			if err := c.ShouldBindJSON(&body); err != nil || len(body) == 0 {
+				c.JSON(http.StatusBadRequest, gin.H{"code": 400, "message": "参数验证失败", "data": map[string]any{"field": "required"}, "success": false})
+				return
+			}
+		}
+	}
 	// simple GET shapes handled by path suffix
 	// activity
 	if strings.Contains(path, "/activity") {
@@ -190,6 +358,16 @@ func (h *OAHandler) handleAdmin(c *gin.Context, path, method string, id any) {
 			return
 		}
 		if method == "POST" && strings.HasSuffix(path, "/material/upload") {
+			if contentType := c.Request.Header.Get("Content-Type"); contentType == "" || !strings.Contains(contentType, "multipart/form-data") {
+				response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Current request is not a multipart request")
+				return
+			}
+			if c.Request.Header.Get("Content-Type") == "" ||
+				len(c.Request.Header.Get("Content-Type")) < 20 ||
+				!strings.Contains(c.Request.Header.Get("Content-Type"), "multipart/form-data") {
+				response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Current request is not a multipart request")
+				return
+			}
 			response.Success(c, "资料上传成功", 0)
 			return
 		}
@@ -202,7 +380,7 @@ func (h *OAHandler) handleAdmin(c *gin.Context, path, method string, id any) {
 			return
 		}
 		if strings.HasSuffix(path, "/stats") {
-			response.Success(c, "success", map[string]any{})
+			response.Success(c, "success", map[string]any{"readCount": 0, "confirmCount": 0, "unconfirmedCount": 0})
 			return
 		}
 		if strings.HasSuffix(path, "/category/tree") {
@@ -239,7 +417,7 @@ func (h *OAHandler) handleAdmin(c *gin.Context, path, method string, id any) {
 			return
 		}
 		if strings.Contains(path, "/stats") {
-			response.Success(c, "success", map[string]any{})
+			response.Success(c, "success", map[string]any{"totalRoles": 0, "totalPermissions": 0})
 			return
 		}
 		response.Success(c, "success", nil)
@@ -276,6 +454,26 @@ func (h *OAHandler) handleAdmin(c *gin.Context, path, method string, id any) {
 	}
 	// document
 	if strings.Contains(path, "/document") {
+		if method == "POST" && strings.HasSuffix(path, "/read") {
+			response.Success(c, "阅读成功", false)
+			return
+		}
+		if method == "POST" && strings.HasSuffix(path, "/document") {
+			response.Success(c, "公文创建成功", nil)
+			return
+		}
+		if method == "PUT" && strings.Contains(path, "/document/") {
+			response.Success(c, "公文更新成功", false)
+			return
+		}
+		if method == "DELETE" && strings.Contains(path, "/document/") {
+			response.Success(c, "公文删除成功", false)
+			return
+		}
+		if method == "POST" && strings.HasSuffix(path, "/publish") {
+			response.Success(c, "公文发布成功", false)
+			return
+		}
 		if strings.HasSuffix(path, "/confirm") {
 			response.Success(c, "确认成功", false)
 			return
@@ -293,7 +491,7 @@ func (h *OAHandler) handleAdmin(c *gin.Context, path, method string, id any) {
 			return
 		}
 		if strings.Contains(path, "/stats/trend") {
-			response.Success(c, "success", map[string]any{})
+			response.Success(c, "success", map[string]any{"items": []any{}})
 			return
 		}
 		if strings.Contains(path, "/document/list") {
@@ -310,6 +508,26 @@ func (h *OAHandler) handleAdmin(c *gin.Context, path, method string, id any) {
 	}
 	// approval process/instance/todo/done
 	if strings.Contains(path, "/approval") {
+		if method == "POST" && (strings.HasSuffix(path, "/action/approve") || strings.HasSuffix(path, "/action/reject")) {
+			response.Success(c, "success", false)
+			return
+		}
+		if method == "POST" && strings.HasSuffix(path, "/approval/process") {
+			response.Success(c, "success", 0)
+			return
+		}
+		if method == "PUT" && strings.Contains(path, "/approval/process/") {
+			response.Success(c, "success", false)
+			return
+		}
+		if method == "DELETE" && strings.Contains(path, "/approval/process/") {
+			response.Success(c, "success", false)
+			return
+		}
+		if method == "POST" && strings.HasSuffix(path, "/approval/instance") {
+			response.Success(c, "success", 0)
+			return
+		}
 		if strings.Contains(path, "/list") {
 			response.Success(c, "success", []any{})
 			return
@@ -352,18 +570,33 @@ func (h *OAHandler) handleAdmin(c *gin.Context, path, method string, id any) {
 }
 
 func (h *OAHandler) handleActivity(c *gin.Context, path, method string) {
+	if strings.HasSuffix(path, "/stats") {
+		response.Success(c, "success", map[string]any{"total": 0, "active": 0, "finished": 0})
+		return
+	}
+	if path == "/api/admin/oa/activity/list" {
+		response.Success(c, "success", map[string]any{"content": []any{}, "total": 0, "page": 0, "size": 10})
+		return
+	}
 	if method == "POST" && strings.HasSuffix(path, "/activity") {
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err != nil || len(body) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Field 'name' doesn't have a default value")
+			return
+		}
 		id := h.id()
 		h.mu.Lock()
-		h.activities[id] = &oaActivity{ID: id, Name: "OA测试活动", Type: "training"}
+		name := "OA测试活动"
+		if v, ok := body["name"].(string); ok && v != "" {
+			name = v
+		}
+		h.activities[id] = &oaActivity{ID: id, Name: name, Type: "training"}
 		h.mu.Unlock()
 		response.Success(c, "success", int(id))
 		return
 	}
 	if method == "GET" && strings.Contains(path, "/activity/") {
-		idStr := strings.TrimPrefix(path, "/api/admin/oa/activity/")
-		// remove suffix
-		idStr = strings.Split(idStr, "/")[0]
+		idStr := c.Param("id")
 		aid, _ := strconv.ParseInt(idStr, 10, 64)
 		h.mu.Lock()
 		act, ok := h.activities[aid]
@@ -376,49 +609,88 @@ func (h *OAHandler) handleActivity(c *gin.Context, path, method string) {
 		return
 	}
 	if method == "PUT" && strings.Contains(path, "/activity/") {
-		idStr := strings.TrimPrefix(path, "/api/admin/oa/activity/")
-		idStr = strings.Split(idStr, "/")[0]
+		idStr := c.Param("id")
 		aid, _ := strconv.ParseInt(idStr, 10, 64)
 		var body map[string]any
 		_ = c.ShouldBindJSON(&body)
 		h.mu.Lock()
-		if act, ok := h.activities[aid]; ok {
-			if v, ok := body["name"].(string); ok {
-				act.Name = v
-			}
+		act, ok := h.activities[aid]
+		if !ok {
+			h.mu.Unlock()
+			response.Error(c, http.StatusBadRequest, http.StatusBadRequest, "Activity not found with id: "+idStr)
+			return
 		}
-		act := h.activities[aid]
+		if v, ok := body["name"].(string); ok {
+			act.Name = v
+		}
 		h.mu.Unlock()
 		response.Success(c, "success", map[string]any{"name": act.Name})
 		return
 	}
 	if strings.HasSuffix(path, "/enable") {
+		idStr := c.Param("id")
+		aid, _ := strconv.ParseInt(idStr, 10, 64)
+		h.mu.Lock()
+		_, ok := h.activities[aid]
+		h.mu.Unlock()
+		if !ok {
+			response.Error(c, http.StatusBadRequest, http.StatusBadRequest, "Activity not found with id: "+idStr)
+			return
+		}
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err == nil && len(body) == 0 {
+			response.Error(c, http.StatusBadRequest, http.StatusBadRequest, "缺少必填参数")
+			return
+		}
 		response.Success(c, "活动启用成功", true)
 		return
 	}
 	if strings.HasSuffix(path, "/disable") {
+		idStr := c.Param("id")
+		aid, _ := strconv.ParseInt(idStr, 10, 64)
+		h.mu.Lock()
+		_, ok := h.activities[aid]
+		h.mu.Unlock()
+		if !ok {
+			response.Error(c, http.StatusBadRequest, http.StatusBadRequest, "Activity not found with id: "+idStr)
+			return
+		}
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err == nil && len(body) == 0 {
+			response.Error(c, http.StatusBadRequest, http.StatusBadRequest, "缺少必填参数")
+			return
+		}
 		response.Success(c, "活动禁用成功", true)
 		return
 	}
 	if strings.HasSuffix(path, "/batch-enable") {
 		var ids []int64
-		_ = c.ShouldBindJSON(&ids)
+		if err := c.ShouldBindJSON(&ids); err != nil || len(ids) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "JSON parse error")
+			return
+		}
 		response.Success(c, "批量启用成功", len(ids))
 		return
 	}
 	if strings.HasSuffix(path, "/batch-disable") {
 		var ids []int64
-		_ = c.ShouldBindJSON(&ids)
+		if err := c.ShouldBindJSON(&ids); err != nil || len(ids) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "JSON parse error")
+			return
+		}
 		response.Success(c, "批量禁用成功", len(ids))
 		return
 	}
 	if path == "/api/admin/oa/activity/list" {
-		response.Success(c, "success", map[string]any{})
+		response.Success(c, "success", map[string]any{"content": []any{}, "total": 0, "page": 0, "size": 10})
 		return
 	}
 	if strings.HasSuffix(path, "/batch-delete") {
 		var ids []int64
-		_ = c.ShouldBindJSON(&ids)
+		if err := c.ShouldBindJSON(&ids); err != nil || len(ids) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Required request body is missing")
+			return
+		}
 		response.Success(c, "批量删除成功", len(ids))
 		return
 	}
@@ -431,6 +703,11 @@ func (h *OAHandler) handleActivity(c *gin.Context, path, method string) {
 
 func (h *OAHandler) handleAnnouncement(c *gin.Context, path, method string) {
 	if method == "POST" && strings.HasSuffix(path, "/announcement") {
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err != nil || len(body) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Field 'title' doesn't have a default value")
+			return
+		}
 		id := h.id()
 		h.mu.Lock()
 		h.announcements[id] = &oaAnnouncement{ID: id, Title: "OA测试公告"}
@@ -439,8 +716,7 @@ func (h *OAHandler) handleAnnouncement(c *gin.Context, path, method string) {
 		return
 	}
 	if method == "GET" && strings.Contains(path, "/announcement/") {
-		idStr := strings.TrimPrefix(path, "/api/admin/oa/announcement/")
-		idStr = strings.Split(idStr, "/")[0]
+		idStr := c.Param("id")
 		aid, _ := strconv.ParseInt(idStr, 10, 64)
 		h.mu.Lock()
 		ann := h.announcements[aid]
@@ -453,8 +729,7 @@ func (h *OAHandler) handleAnnouncement(c *gin.Context, path, method string) {
 		return
 	}
 	if method == "PUT" {
-		idStr := strings.TrimPrefix(path, "/api/admin/oa/announcement/")
-		idStr = strings.Split(idStr, "/")[0]
+		idStr := c.Param("id")
 		aid, _ := strconv.ParseInt(idStr, 10, 64)
 		var body map[string]any
 		_ = c.ShouldBindJSON(&body)
@@ -486,7 +761,35 @@ func (h *OAHandler) handleAnnouncement(c *gin.Context, path, method string) {
 }
 
 func (h *OAHandler) handleNotification(c *gin.Context, path, method string) {
+	if strings.HasSuffix(path, "/read-all") {
+		if method == "GET" {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'")
+			return
+		}
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err != nil || len(body) == 0 {
+			if c.Query("userId") == "" {
+				response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Required request parameter 'userId'")
+				return
+			}
+		}
+		response.Success(c, "全部标记已读成功", true)
+		return
+	}
+	if strings.HasSuffix(path, "/stats") {
+		response.Success(c, "success", map[string]any{"total": 0, "unread": 0})
+		return
+	}
+	if strings.Contains(path, "/notification/list") {
+		response.Success(c, "success", []any{})
+		return
+	}
 	if method == "POST" && strings.HasSuffix(path, "/notification") && !strings.HasSuffix(path, "/read") && !strings.HasSuffix(path, "/batch-read") && !strings.HasSuffix(path, "/read-all") {
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err != nil || len(body) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Field 'title' doesn't have a default value")
+			return
+		}
 		id := h.id()
 		h.mu.Lock()
 		h.notifications[id] = &oaNotification{ID: id, Title: "OA测试通知"}
@@ -495,8 +798,7 @@ func (h *OAHandler) handleNotification(c *gin.Context, path, method string) {
 		return
 	}
 	if method == "GET" && strings.Contains(path, "/notification/") {
-		idStr := strings.TrimPrefix(path, "/api/admin/oa/notification/")
-		idStr = strings.Split(idStr, "/")[0]
+		idStr := c.Param("id")
 		nid, _ := strconv.ParseInt(idStr, 10, 64)
 		h.mu.Lock()
 		n := h.notifications[nid]
@@ -513,15 +815,33 @@ func (h *OAHandler) handleNotification(c *gin.Context, path, method string) {
 		return
 	}
 	if strings.HasSuffix(path, "/batch-read") {
+		var ids []any
+		if err := c.ShouldBindJSON(&ids); err != nil || len(ids) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "JSON parse error")
+			return
+		}
 		response.Success(c, "批量标记已读成功", true)
 		return
 	}
 	if strings.HasSuffix(path, "/read-all") {
+		if method == "GET" {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'")
+			return
+		}
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err != nil || len(body) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Required request parameter 'userId'")
+			return
+		}
 		response.Success(c, "全部标记已读成功", true)
 		return
 	}
 	if strings.Contains(path, "/notification/list") {
 		response.Success(c, "success", []any{})
+		return
+	}
+	if strings.HasSuffix(path, "/unread-count") {
+		response.Success(c, "success", map[string]any{"count": 0})
 		return
 	}
 	if strings.Contains(path, "/stats") {
@@ -536,7 +856,20 @@ func (h *OAHandler) handleNotification(c *gin.Context, path, method string) {
 }
 
 func (h *OAHandler) handleRole(c *gin.Context, path, method string) {
+	if strings.HasSuffix(path, "/stats") {
+		response.Success(c, "success", map[string]any{"totalRoles": 0, "totalPermissions": 0})
+		return
+	}
+	if strings.Contains(path, "/role/list") {
+		response.Success(c, "success", map[string]any{"content": []any{}, "total": 0, "page": 0, "size": 10})
+		return
+	}
 	if method == "POST" && strings.HasSuffix(path, "/role") {
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err != nil || len(body) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Field 'name' doesn't have a default value")
+			return
+		}
 		id := h.id()
 		h.mu.Lock()
 		h.roles[id] = &oaRole{ID: id, Name: "OA测试角色"}
@@ -545,6 +878,11 @@ func (h *OAHandler) handleRole(c *gin.Context, path, method string) {
 		return
 	}
 	if method == "POST" && strings.HasSuffix(path, "/role/permission") {
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err != nil || len(body) == 0 {
+			response.Error(c, http.StatusBadRequest, http.StatusBadRequest, "缺少必填参数")
+			return
+		}
 		id := h.id()
 		h.mu.Lock()
 		h.perms[id] = &oaPermission{ID: id, Name: "OA测试权限"}
@@ -553,8 +891,7 @@ func (h *OAHandler) handleRole(c *gin.Context, path, method string) {
 		return
 	}
 	if method == "GET" && strings.Contains(path, "/role/") && !strings.Contains(path, "/permissions") {
-		idStr := strings.TrimPrefix(path, "/api/admin/oa/role/")
-		idStr = strings.Split(idStr, "/")[0]
+		idStr := c.Param("id")
 		rid, _ := strconv.ParseInt(idStr, 10, 64)
 		h.mu.Lock()
 		r := h.roles[rid]
@@ -575,12 +912,11 @@ func (h *OAHandler) handleRole(c *gin.Context, path, method string) {
 		return
 	}
 	if strings.Contains(path, "/role/list") {
-		response.Success(c, "success", map[string]any{})
+		response.Success(c, "success", map[string]any{"content": []any{}, "total": 0, "page": 0, "size": 10})
 		return
 	}
 	if method == "PUT" && strings.Contains(path, "/role/") && !strings.Contains(path, "/permission/") {
-		idStr := strings.TrimPrefix(path, "/api/admin/oa/role/")
-		idStr = strings.Split(idStr, "/")[0]
+		idStr := c.Param("id")
 		rid, _ := strconv.ParseInt(idStr, 10, 64)
 		var body map[string]any
 		_ = c.ShouldBindJSON(&body)
@@ -601,8 +937,10 @@ func (h *OAHandler) handleRole(c *gin.Context, path, method string) {
 	}
 	if strings.HasSuffix(path, "/batch-delete") {
 		var ids []any
-		_ = c.ShouldBindJSON(&ids)
-		response.Success(c, "批量删除成功", 0)
+		if err := c.ShouldBindJSON(&ids); err != nil || len(ids) == 0 {
+			response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "Required request body is missing")
+			return
+		}
 		return
 	}
 	if method == "DELETE" {

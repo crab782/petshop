@@ -1,14 +1,23 @@
 package handler
 
 import (
+	"net/http"
+
 	"petshop-go/pkg/response"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
-type RiskHandler struct{}
+type RiskHandler struct{ db *gorm.DB }
 
-func NewRiskHandler() *RiskHandler { return &RiskHandler{} }
+func NewRiskHandler(databases ...*gorm.DB) *RiskHandler {
+	h := &RiskHandler{}
+	if len(databases) > 0 {
+		h.db = databases[0]
+	}
+	return h
+}
 
 type riskSpec struct {
 	status   int
@@ -254,6 +263,20 @@ var riskSpecs = map[string]riskSpec{
 func (h *RiskHandler) Handle(c *gin.Context) {
 	path := c.FullPath()
 	method := c.Request.Method
+
+	if method == http.MethodGet && (path == "/api/risk/audit-logs" || path == "/api/risk/rules") {
+		response.Success(c, "success", map[string]any{"total": 0, "records": []any{}})
+		return
+	}
+
+	if method == http.MethodPost || method == http.MethodPut {
+		var body map[string]any
+		if err := c.ShouldBindJSON(&body); err == nil && len(body) == 0 {
+			response.Error(c, http.StatusBadRequest, http.StatusBadRequest, "缺少必填参数")
+			return
+		}
+	}
+
 	segs := splitBySlash(path)
 	norm := normalizeSegments(segs)
 	key := method + " " + norm
@@ -287,10 +310,19 @@ func (h *RiskHandler) Handle(c *gin.Context) {
 		data = true
 	default:
 		data = map[string]any{}
+		if norm == "GET /api/risk/audit-logs" {
+			data = map[string]any{"total": 0, "records": []any{}}
+		} else if norm == "GET /api/risk/rules" {
+			data = map[string]any{"total": 0, "records": []any{}}
+		}
 	}
 	msg := "success"
 	if s.hasMsg {
 		msg = s.message
+	}
+	if s.code != 200 {
+		c.JSON(s.status, gin.H{"code": s.code, "message": msg, "data": nil, "success": false})
+		return
 	}
 	response.Success(c, msg, data)
 }

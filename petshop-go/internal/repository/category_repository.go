@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 
 	"petshop-go/internal/model"
 
@@ -16,6 +17,8 @@ type CategoryRepository interface {
 	Update(ctx context.Context, c *model.Category) error
 	Delete(ctx context.Context, id uint) error
 	Toggle(ctx context.Context, id uint) (*model.Category, error)
+	CodeExists(ctx context.Context, code string, exceptID uint) (bool, error)
+	HasChildren(ctx context.Context, id uint) (bool, error)
 }
 
 type gormCategoryRepository struct{ db *gorm.DB }
@@ -47,7 +50,7 @@ func (r *gormCategoryRepository) List(ctx context.Context, enabled *bool, level 
 func (r *gormCategoryRepository) Get(ctx context.Context, id uint) (*model.Category, error) {
 	var out model.Category
 	err := r.db.WithContext(ctx).First(&out, id).Error
-	if err == gorm.ErrRecordNotFound {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil
 	}
 	return &out, err
@@ -80,4 +83,23 @@ func (r *gormCategoryRepository) Toggle(ctx context.Context, id uint) (*model.Ca
 		return nil, err
 	}
 	return c, nil
+}
+
+func (r *gormCategoryRepository) CodeExists(ctx context.Context, code string, exceptID uint) (bool, error) {
+	if code == "" {
+		return false, nil
+	}
+	var count int64
+	q := r.db.WithContext(ctx).Model(&model.Category{}).Where("code = ?", code)
+	if exceptID != 0 {
+		q = q.Where("id <> ?", exceptID)
+	}
+	err := q.Count(&count).Error
+	return count > 0, err
+}
+
+func (r *gormCategoryRepository) HasChildren(ctx context.Context, id uint) (bool, error) {
+	var count int64
+	err := r.db.WithContext(ctx).Model(&model.Category{}).Where("parent_id = ?", id).Count(&count).Error
+	return count > 0, err
 }

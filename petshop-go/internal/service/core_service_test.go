@@ -72,7 +72,7 @@ func (f *fakeCoreRepo) UpdateAppointment(ctx context.Context, a *model.Appointme
 func TestCoreServiceCreateAndListPet(t *testing.T) {
 	repo := &fakeCoreRepo{}
 	svc := NewCoreService(repo, nil)
-	pet := &model.Pet{Name: "mimi", UserID: 1}
+	pet := &model.Pet{Name: "mimi", UserID: 1, Type: "cat"}
 	if err := svc.CreatePet(context.Background(), pet); err != nil {
 		t.Fatalf("create: %v", err)
 	}
@@ -82,5 +82,30 @@ func TestCoreServiceCreateAndListPet(t *testing.T) {
 	}
 	if len(list) != 1 {
 		t.Fatalf("expected 1 pet, got %d", len(list))
+	}
+}
+
+func TestCoreServiceCreateValidation(t *testing.T) {
+	svc := NewCoreService(&fakeCoreRepo{}, nil)
+
+	tests := []struct {
+		name string
+		run  func() error
+	}{
+		{"pet missing user", func() error { return svc.CreatePet(context.Background(), &model.Pet{Name: "mimi", Type: "cat"}) }},
+		{"pet missing name", func() error { return svc.CreatePet(context.Background(), &model.Pet{UserID: 1, Type: "cat"}) }},
+		{"product missing merchant", func() error { return svc.CreateProduct(context.Background(), &model.Product{Name: "food"}) }},
+		{"order missing user", func() error { return svc.CreateOrder(context.Background(), &model.Order{MerchantID: 1}) }},
+		{"appointment missing time", func() error {
+			return svc.CreateAppointment(context.Background(), &model.Appointment{UserID: 1, MerchantID: 1, PetID: 1})
+		}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := tt.run(); err == nil {
+				t.Fatal("expected validation error")
+			}
+		})
 	}
 }
