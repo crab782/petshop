@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted, watch } from '@/migration/compat'
 import { toast } from 'sonner'
 import messageApi, { type MessagePreference } from '@/api/message'
-import { useUserStore } from '@/stores/user'
+import { getUserStore } from '@/migration/compat/stores'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label'
 export const Preference = PreferencePage
 export default function PreferencePage() {
   const __vm = useCompatSetup(() => {
-const userStore = useUserStore()
+const userStore = getUserStore()
 const userId = computed(() => userStore.userInfo?.id || 1)
 
 const loading = ref(false)

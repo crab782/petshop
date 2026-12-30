@@ -22,7 +22,7 @@ import {
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { useToast } from '@/hooks/useToast'
+import { useToast } from '@/migration/compat/composables'
 import { Shield, CreditCard, HandCoins, AlertTriangle, Bell } from '@/migration/compat/icons'
 import { DynamicComponent } from '@/migration/compat/jsx'
 

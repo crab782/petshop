@@ -90,7 +90,7 @@ const calendarOptions: any = {
 const fetchTechnicians = async () => {
   try {
     const res = await getTechnicianList({})
-    technicianList.value = Array.isArray(res) ? res : (res as any)?.data || []
+    technicianList.value = res.data || []
   } catch (error) {
     toast.error('获取技师列表失败')
   }
@@ -103,7 +103,7 @@ const fetchSchedules = async () => {
       params.technicianId = filterForm.technicianId
     }
     const res = await getSchedules(params)
-    schedules.value = Array.isArray(res) ? res : (res as any)?.data || []
+    schedules.value = res.data || []
     
     calendarOptions.events = schedules.value.map(schedule => ({
       id: schedule.id.toString(),

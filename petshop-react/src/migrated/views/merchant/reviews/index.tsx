@@ -16,9 +16,9 @@ import {
   type ReviewListResponse,
   type ReviewStatistics
 } from '@/api/merchant'
-import { useAsync } from '@/hooks/useAsync'
-import { usePagination } from '@/hooks/usePagination'
-import { useSearch } from '@/hooks/useSearch'
+import { useAsync } from '@/migration/compat/composables'
+import { usePagination } from '@/migration/compat/composables'
+import { useSearch } from '@/migration/compat/composables'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CardHeader } from '@/components/ui/card'

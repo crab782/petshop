@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useToast } from '@/hooks/useToast'
+import { useToast } from '@/migration/compat/composables'
 import { ArrowLeft, Play, Square, User, Settings, GitBranch, Grid3X3, ZoomIn, ZoomOut, RefreshCw, Layout } from '@/migration/compat/icons'
 import './index.migrated.css'
 

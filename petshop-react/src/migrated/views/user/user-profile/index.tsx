@@ -8,7 +8,7 @@ import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Upload, Edit, Box, Ticket, Star, Lock, User, Eye, EyeOff, AlertCircle } from '@/migration/compat/icons'
 import { getUserInfo as getUserInfoApi, updateUserInfo } from '@/api/auth'
-import { useUserStore } from '@/stores/user'
+import { getUserStore } from '@/migration/compat/stores'
 import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,7 +29,7 @@ interface UserProfile {
 }
 
 const router = useRouter()
-const userStore = useUserStore()
+const userStore = getUserStore()
 
 const isEditing = ref(false)
 const loading = ref(false)

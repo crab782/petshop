@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Store, Clock, Info, AlertTriangle } from '@/migration/compat/icons'
-import { useAsync } from '@/hooks'
+import { useAsync } from '@/migration/compat/composables'
 import {
   getMerchantShopStatus,
   updateMerchantShopStatus,

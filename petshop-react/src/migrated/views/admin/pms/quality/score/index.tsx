@@ -11,7 +11,7 @@ import {
   getScoreStatistics,
   type ScoreRecord
 } from '@/api/pms/quality-control'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/migration/compat/composables'
 import {
   Search,
   RefreshCw,
@@ -44,7 +44,6 @@ import { Label } from '@/components/ui/label'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -52,7 +51,7 @@ const loading = ref(false)
 const scoreList = ref<ScoreRecord[]>([])
 const searchQuery = ref('')
 
-const { page, pageSize, total, setPage, setPageSize, setTotal } = createPagination(1, 10)
+const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const levelFilter = ref('')
 const trendFilter = ref('')
@@ -256,8 +255,26 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left font-medium"}>趋势</th>
 <th className={"px-4 py-3 text-left font-medium"}>评分时间</th>
 <th className={"px-4 py-3 text-left font-medium"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>
-null
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>) : ((paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3"}>{item.serviceName}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Progress className={"w-20 h-2"} modelValue={item.score} />
+<span className={cn("font-bold", getScoreColor(item.score))}>{item.score}</span></div></td>
+<td className={"px-4 py-3"}><Badge variant={getLevelBadgeVariant(item.level)}>{getLevelText(item.level)}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-1"}><DynamicComponent is={getTrendIcon(item.trend)} size={16} className={cn("", getTrendColor(item.trend))} /></div></td>
+<td className={"px-4 py-3"}>{item.scoreTime}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))))}
+{paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3"}>{item.serviceName}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Progress className={"w-20 h-2"} modelValue={item.score} />
+<span className={cn("font-bold", getScoreColor(item.score))}>{item.score}</span></div></td>
+<td className={"px-4 py-3"}><Badge variant={getLevelBadgeVariant(item.level)}>{getLevelText(item.level)}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-1"}><DynamicComponent is={getTrendIcon(item.trend)} size={16} className={cn("", getTrendColor(item.trend))} /></div></td>
+<td className={"px-4 py-3"}>{item.scoreTime}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))}
 {(paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
 <td className={"px-4 py-3"}>{item.merchantName}</td>
 <td className={"px-4 py-3"}>{item.serviceName}</td>
@@ -280,7 +297,7 @@ null
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >评分详情</DialogTitle></DialogHeader>
-<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>评分 ID</Label>
+{currentScore.value ? (<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>评分 ID</Label>
 <div >{currentScore.value?.id}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>商家名称</Label>
 <div >{currentScore.value?.merchantName}</div></div>
@@ -297,12 +314,12 @@ null
 <div >{currentScore.value?.scoreTime}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>评分人</Label>
 <div >{currentScore.value?.scorerName || '-'}</div></div>
-<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>维度评分</Label>
+{currentScore.value?.dimensions ? (<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>维度评分</Label>
 <div className={"grid grid-cols-2 gap-2"}>{(currentScore.value?.dimensions)?.map((value, key) => (<div className={"flex justify-between"} key={key}><span >{key}
 :</span>
-<span className={cn("", getScoreColor(value))}>{value}</span></div>))}</div></div>
-<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>评语</Label>
-<div className={"whitespace-pre-wrap"}>{currentScore.value?.comment}</div></div></div></DialogContent></Dialog></div>
+<span className={cn("", getScoreColor(value))}>{value}</span></div>))}</div></div>) : null}
+{currentScore.value?.comment ? (<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>评语</Label>
+<div className={"whitespace-pre-wrap"}>{currentScore.value?.comment}</div></div>) : null}</div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

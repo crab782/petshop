@@ -11,7 +11,7 @@ import {
   getQualityMonitorStatistics,
   type QualityMonitorRecord
 } from '@/api/pms/service-control'
-import { usePagination } from '@/hooks/usePagination'
+import { usePagination } from '@/migration/compat/composables'
 import {
   Search,
   RefreshCw,

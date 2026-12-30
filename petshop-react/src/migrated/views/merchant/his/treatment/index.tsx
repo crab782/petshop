@@ -19,7 +19,7 @@ import { SelectContent } from '@/components/ui/select'
 import { SelectItem } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { getMerchantTreatmentOrders } from '@/api/merchant-medical'
-import { useAsync } from '@/hooks'
+import { useAsync } from '@/migration/compat/composables'
 import { computed } from '@/migration/compat'
 
 

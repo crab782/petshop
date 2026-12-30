@@ -7,7 +7,7 @@ import { ref, onMounted, nextTick } from '@/migration/compat'
 import { toast } from 'sonner'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
-import { useMemberStore } from '@/stores/member'
+import { getMemberStore } from '@/migration/compat/stores'
 import type {
   MemberStats,
   MemberTrend,
@@ -21,7 +21,7 @@ import './statistics.migrated.css'
 export const Statistics = StatisticsPage
 export default function StatisticsPage() {
   const __vm = useCompatSetup(() => {
-const memberStore = useMemberStore()
+const memberStore = getMemberStore()
 
 const loading = ref(false)
 const memberStats = ref<MemberStats | null>(null)

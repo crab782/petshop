@@ -5,6 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { computed } from '@/migration/compat'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '@/lib/utils'
 import { SlotCompat } from '@/migration/compat/jsx'
 import { withDefaults, defineProps } from '@/migration/compat'
 const type: any = undefined

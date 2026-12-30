@@ -11,7 +11,7 @@ import {
   getReviewSummaryStatistics,
   type ReviewSummary
 } from '@/api/pms/quality-control'
-import { usePagination } from '@/hooks/usePagination'
+import { usePagination } from '@/migration/compat/composables'
 import {
   Search,
   RefreshCw,

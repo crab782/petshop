@@ -11,7 +11,7 @@ import {
   getProjectMonitorSummary,
   type ProjectMonitor
 } from '@/api/pms/project-control'
-import { usePagination } from '@/hooks/usePagination'
+import { usePagination } from '@/migration/compat/composables'
 import {
   Search,
   RefreshCw,

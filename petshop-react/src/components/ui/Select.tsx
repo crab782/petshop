@@ -3,7 +3,30 @@ import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-const Select = SelectPrimitive.Root
+/**
+ * Vue el-select 允许 value=""（“全部”选项），Radix Select 禁止空字符串 value（保留用于清除）。
+ * 在包装层做哨兵互转：渲染时空串映射为哨兵，回调时映射回空串，业务语义不变。
+ */
+export const SELECT_EMPTY_SENTINEL = "__select_empty__"
+
+const Select = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>
+>(({ value, onValueChange, ...props }, ref) => {
+  const mappedValue = value === "" ? SELECT_EMPTY_SENTINEL : value
+  const mappedChange = onValueChange
+    ? (v: string) => onValueChange(v === SELECT_EMPTY_SENTINEL ? "" : v)
+    : undefined
+  return (
+    <SelectPrimitive.Root
+      ref={ref}
+      value={mappedValue as any}
+      onValueChange={mappedChange as any}
+      {...props}
+    />
+  )
+})
+Select.displayName = "Select"
 
 const SelectGroup = SelectPrimitive.Group
 
@@ -111,9 +134,10 @@ SelectLabel.displayName = SelectPrimitive.Label.displayName
 const SelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, value, ...props }, ref) => (
   <SelectPrimitive.Item
     ref={ref}
+    value={value === "" || value === undefined ? SELECT_EMPTY_SENTINEL : value}
     className={cn(
       "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className

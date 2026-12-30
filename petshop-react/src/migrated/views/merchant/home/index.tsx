@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
 import { RefreshCw, AlertCircle } from '@/migration/compat/icons'
-import { useAsync } from '@/hooks'
+import { useAsync } from '@/migration/compat/composables'
 import {
   getMerchantDashboard,
   getRecentOrders,

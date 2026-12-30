@@ -6,7 +6,7 @@ import { ElAside, ElBreadcrumb, ElBreadcrumbItem, ElButton, ElContainer, ElDropd
 import { ref, computed, onMounted, onUnmounted, watch } from '@/migration/compat'
 import { useRouter, useRoute } from '@/migration/compat/router'
 import { ElementPlusIcons } from '@/migration/compat/vue-packages'
-import { useAdminStore } from '@/stores/admin'
+import { getAdminStore } from '@/migration/compat/stores'
 import './BILayout.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
@@ -18,7 +18,7 @@ const { DataBoard, Collection, DataAnalysis, Files, Notebook, Bell, Setting, Lis
 
 const router = useRouter()
 const route = useRoute()
-const adminStore = useAdminStore()
+const adminStore = getAdminStore()
 
 const isCollapse = ref(false)
 const routePath = ref(route.path)
