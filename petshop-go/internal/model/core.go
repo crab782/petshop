@@ -66,8 +66,7 @@ type Appointment struct {
 	UpdatedAt       time.Time `json:"updatedAt"`
 }
 
-<<<<<<< HEAD
-func (Appointment) TableName() string { return "appointments" }
+func (Appointment) TableName() string { return "appointment" }
 
 type Address struct {
 	ID            uint      `gorm:"primaryKey" json:"id"`
@@ -84,6 +83,3 @@ type Address struct {
 }
 
 func (Address) TableName() string { return "address" }
-=======
-func (Appointment) TableName() string { return "appointment" }
->>>>>>> origin2
