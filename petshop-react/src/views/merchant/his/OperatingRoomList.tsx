@@ -91,7 +91,7 @@ const OperatingRoomList = () => {
               <label className="text-sm font-medium">状态</label>
               <select
                 value={searchForm.status}
-                onChange={(e) => setSearchForm({ ...searchForm, status: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, status: e.target.value }))}
                 className="px-3 py-2 border rounded-md text-sm w-32"
               >
                 <option value="">全部</option>

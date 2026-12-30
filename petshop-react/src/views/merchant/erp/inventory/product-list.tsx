@@ -83,7 +83,7 @@ const ProductList = () => {
   const handleSelectionChange = (row: InventoryProduct, checked: boolean) => {
     if (checked) {
       if (!selectedRows.find(r => r.id === row.id)) {
-        setSelectedRows([...selectedRows, row])
+        setSelectedRows(prev => ([...prev, row]))
       }
     } else {
       setSelectedRows(selectedRows.filter(r => r.id !== row.id))
@@ -171,7 +171,7 @@ const ProductList = () => {
               <label className="text-sm font-medium">商品名称</label>
               <Input
                 value={queryParams.name}
-                onChange={(e) => setQueryParams({ ...queryParams, name: e.target.value })}
+                onChange={(e) => setQueryParams(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="请输入商品名称"
                 className="w-[200px]"
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -179,7 +179,7 @@ const ProductList = () => {
             </div>
             <div className="flex items-center gap-2">
               <label className="text-sm font-medium">商品分类</label>
-              <Select value={queryParams.categoryId} onValueChange={(v) => setQueryParams({ ...queryParams, categoryId: v })}>
+              <Select value={queryParams.categoryId} onValueChange={(v) => setQueryParams(prev => ({ ...prev, categoryId: v }))}>
                 <SelectTrigger className="w-[150px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -195,7 +195,7 @@ const ProductList = () => {
             </div>
             <div className="flex items-center gap-2">
               <label className="text-sm font-medium">仓库</label>
-              <Select value={queryParams.warehouseId} onValueChange={(v) => setQueryParams({ ...queryParams, warehouseId: v })}>
+              <Select value={queryParams.warehouseId} onValueChange={(v) => setQueryParams(prev => ({ ...prev, warehouseId: v }))}>
                 <SelectTrigger className="w-[150px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -209,7 +209,7 @@ const ProductList = () => {
             </div>
             <div className="flex items-center gap-2">
               <label className="text-sm font-medium">库存状态</label>
-              <Select value={queryParams.stockStatus} onValueChange={(v) => setQueryParams({ ...queryParams, stockStatus: v })}>
+              <Select value={queryParams.stockStatus} onValueChange={(v) => setQueryParams(prev => ({ ...prev, stockStatus: v }))}>
                 <SelectTrigger className="w-[150px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -307,7 +307,7 @@ const ProductList = () => {
                   <SelectItem value="100">100 条/页</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => setCurrentPage(currentPage - 1)}>
+              <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => setCurrentPage(prev => prev - 1)}>
                 上一页
               </Button>
               {visiblePages.map((page) => (
@@ -320,7 +320,7 @@ const ProductList = () => {
                   {page}
                 </Button>
               ))}
-              <Button variant="outline" size="sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage(currentPage + 1)}>
+              <Button variant="outline" size="sm" disabled={currentPage === totalPages} onClick={() => setCurrentPage(prev => prev + 1)}>
                 下一页
               </Button>
             </div>

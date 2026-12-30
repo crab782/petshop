@@ -169,7 +169,7 @@ const LevelList = () => {
               <label className="text-sm font-medium mb-1 block">等级名称</label>
               <Input
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="请输入等级名称"
               />
             </div>
@@ -179,7 +179,7 @@ const LevelList = () => {
                 <Input
                   type="number"
                   value={formData.minPoints}
-                  onChange={(e) => setFormData({ ...formData, minPoints: Number(e.target.value) })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, minPoints: Number(e.target.value) }))}
                 />
               </div>
               <div>
@@ -187,7 +187,7 @@ const LevelList = () => {
                 <Input
                   type="number"
                   value={formData.minConsumption}
-                  onChange={(e) => setFormData({ ...formData, minConsumption: Number(e.target.value) })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, minConsumption: Number(e.target.value) }))}
                 />
               </div>
             </div>
@@ -196,14 +196,14 @@ const LevelList = () => {
               <Input
                 type="number"
                 value={formData.discount}
-                onChange={(e) => setFormData({ ...formData, discount: Number(e.target.value) })}
+                onChange={(e) => setFormData(prev => ({ ...prev, discount: Number(e.target.value) }))}
               />
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">权益说明</label>
               <textarea
                 value={formData.benefits}
-                onChange={(e) => setFormData({ ...formData, benefits: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, benefits: e.target.value }))}
                 rows={3}
                 className="w-full px-3 py-2 border rounded-md resize-none"
                 placeholder="请输入权益说明"
@@ -213,7 +213,7 @@ const LevelList = () => {
               <label className="text-sm font-medium mb-1 block">状态</label>
               <select
                 value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value as 'enabled' | 'disabled' })}
+                onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value as 'enabled' | 'disabled' }))}
                 className="w-full px-3 py-2 border rounded-md"
               >
                 <option value="enabled">启用</option>

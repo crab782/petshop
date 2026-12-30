@@ -216,7 +216,7 @@ const PointsList = () => {
               <label className="text-sm font-medium mb-1 block">调整类型</label>
               <select
                 value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value as 'earn' | 'spend' | 'adjust' })}
+                onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value as 'earn' | 'spend' | 'adjust' }))}
                 className="w-full px-3 py-2 border rounded-md"
               >
                 <option value="earn">增加积分</option>
@@ -229,7 +229,7 @@ const PointsList = () => {
               <Input
                 type="number"
                 value={formData.points}
-                onChange={(e) => setFormData({ ...formData, points: Number(e.target.value) })}
+                onChange={(e) => setFormData(prev => ({ ...prev, points: Number(e.target.value) }))}
                 placeholder="请输入积分数量"
               />
             </div>
@@ -237,7 +237,7 @@ const PointsList = () => {
               <label className="text-sm font-medium mb-1 block">来源</label>
               <Input
                 value={formData.source}
-                onChange={(e) => setFormData({ ...formData, source: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, source: e.target.value }))}
                 placeholder="请输入来源"
               />
             </div>
@@ -245,7 +245,7 @@ const PointsList = () => {
               <label className="text-sm font-medium mb-1 block">说明</label>
               <textarea
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 rows={3}
                 className="w-full px-3 py-2 border rounded-md resize-none"
                 placeholder="请输入说明"

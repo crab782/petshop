@@ -59,7 +59,7 @@ const ChainApplication: React.FC = () => {
             <Label>品牌名称 <span className="text-red-500">*</span></Label>
             <Input
               value={form.brandName}
-              onChange={(e) => setForm({ ...form, brandName: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, brandName: e.target.value }))}
               placeholder="请输入品牌名称"
             />
           </div>
@@ -67,7 +67,7 @@ const ChainApplication: React.FC = () => {
             <Label>公司名称 <span className="text-red-500">*</span></Label>
             <Input
               value={form.companyName}
-              onChange={(e) => setForm({ ...form, companyName: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, companyName: e.target.value }))}
               placeholder="请输入公司名称"
             />
           </div>
@@ -75,7 +75,7 @@ const ChainApplication: React.FC = () => {
             <Label>统一社会信用代码</Label>
             <Input
               value={form.unifiedSocialCreditCode}
-              onChange={(e) => setForm({ ...form, unifiedSocialCreditCode: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, unifiedSocialCreditCode: e.target.value }))}
               placeholder="请输入统一社会信用代码"
             />
           </div>
@@ -83,7 +83,7 @@ const ChainApplication: React.FC = () => {
             <Label>法人代表</Label>
             <Input
               value={form.legalPerson}
-              onChange={(e) => setForm({ ...form, legalPerson: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, legalPerson: e.target.value }))}
               placeholder="请输入法人代表"
             />
           </div>
@@ -91,7 +91,7 @@ const ChainApplication: React.FC = () => {
             <Label>联系电话</Label>
             <Input
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
               placeholder="请输入联系电话"
             />
           </div>
@@ -100,7 +100,7 @@ const ChainApplication: React.FC = () => {
             <Input
               type="number"
               value={form.storeCount}
-              onChange={(e) => setForm({ ...form, storeCount: parseInt(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, storeCount: parseInt(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
@@ -108,14 +108,14 @@ const ChainApplication: React.FC = () => {
             <Input
               type="number"
               value={form.establishmentYears}
-              onChange={(e) => setForm({ ...form, establishmentYears: parseInt(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, establishmentYears: parseInt(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
             <Label>经营范围</Label>
             <textarea
               value={form.businessScope}
-              onChange={(e) => setForm({ ...form, businessScope: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, businessScope: e.target.value }))}
               className="w-full border rounded p-2 min-h-[100px]"
               placeholder="请输入经营范围"
             />

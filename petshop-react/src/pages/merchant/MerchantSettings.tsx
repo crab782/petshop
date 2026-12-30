@@ -60,14 +60,14 @@ const MerchantSettings: React.FC = () => {
 
   useEffect(() => {
     if (phoneCountdown > 0) {
-      const timer = setTimeout(() => setPhoneCountdown(phoneCountdown - 1), 1000)
+      const timer = setTimeout(() => setPhoneCountdown(prev => prev - 1), 1000)
       return () => clearTimeout(timer)
     }
   }, [phoneCountdown])
 
   useEffect(() => {
     if (emailCountdown > 0) {
-      const timer = setTimeout(() => setEmailCountdown(emailCountdown - 1), 1000)
+      const timer = setTimeout(() => setEmailCountdown(prev => prev - 1), 1000)
       return () => clearTimeout(timer)
     }
   }, [emailCountdown])

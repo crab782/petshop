@@ -401,13 +401,13 @@ const QualityTraining: React.FC = () => {
               <Label>Training Name *</Label>
               <Input
                 value={formData.trainingName}
-                onChange={(e) => setFormData({ ...formData, trainingName: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, trainingName: e.target.value }))}
                 placeholder="Enter training name"
               />
             </div>
             <div className="space-y-2">
               <Label>Category *</Label>
-              <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}>
+              <Select value={formData.category} onValueChange={(v) => setFormData(prev => ({ ...prev, category: v }))}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
@@ -423,7 +423,7 @@ const QualityTraining: React.FC = () => {
               <Label>Instructor *</Label>
               <Input
                 value={formData.instructor}
-                onChange={(e) => setFormData({ ...formData, instructor: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, instructor: e.target.value }))}
                 placeholder="Enter instructor name"
               />
             </div>
@@ -433,7 +433,7 @@ const QualityTraining: React.FC = () => {
                 <Input
                   type="date"
                   value={formData.startDate}
-                  onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, startDate: e.target.value }))}
                 />
               </div>
               <div className="space-y-2">
@@ -441,7 +441,7 @@ const QualityTraining: React.FC = () => {
                 <Input
                   type="date"
                   value={formData.endDate}
-                  onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, endDate: e.target.value }))}
                 />
               </div>
             </div>
@@ -452,7 +452,7 @@ const QualityTraining: React.FC = () => {
                   type="number"
                   min="0"
                   value={formData.duration}
-                  onChange={(e) => setFormData({ ...formData, duration: Number(e.target.value) })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, duration: Number(e.target.value) }))}
                 />
               </div>
               <div className="space-y-2">
@@ -461,7 +461,7 @@ const QualityTraining: React.FC = () => {
                   type="number"
                   min="0"
                   value={formData.maxParticipants}
-                  onChange={(e) => setFormData({ ...formData, maxParticipants: Number(e.target.value) })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, maxParticipants: Number(e.target.value) }))}
                 />
               </div>
             </div>
@@ -469,7 +469,7 @@ const QualityTraining: React.FC = () => {
               <Label>Description</Label>
               <textarea
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 placeholder="Enter description"
               />

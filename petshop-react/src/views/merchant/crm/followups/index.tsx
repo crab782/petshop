@@ -131,14 +131,14 @@ const FollowupList = () => {
           <div className="flex flex-wrap gap-3 mb-4 p-4 bg-gray-50 rounded-lg">
             <Input
               value={searchForm.keyword}
-              onChange={(e) => setSearchForm({ ...searchForm, keyword: e.target.value })}
+              onChange={(e) => setSearchForm(prev => ({ ...prev, keyword: e.target.value }))}
               placeholder="搜索客户名称"
               className="max-w-xs"
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
             <select
               value={searchForm.status}
-              onChange={(e) => setSearchForm({ ...searchForm, status: e.target.value })}
+              onChange={(e) => setSearchForm(prev => ({ ...prev, status: e.target.value }))}
               className="px-3 py-2 border rounded-md text-sm"
             >
               <option value="">全部状态</option>
@@ -203,11 +203,11 @@ const FollowupList = () => {
           {total > 0 && (
             <div className="flex justify-end items-center gap-2 mt-4">
               <span className="text-sm text-gray-500">共 {total} 条</span>
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(prev => prev - 1)}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               <span className="text-sm">第 {page} 页</span>
-              <Button variant="outline" size="sm" disabled={page * pageSize >= total} onClick={() => setPage(page + 1)}>
+              <Button variant="outline" size="sm" disabled={page * pageSize >= total} onClick={() => setPage(prev => prev + 1)}>
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -225,7 +225,7 @@ const FollowupList = () => {
               <label className="text-sm font-medium mb-1 block">客户名称</label>
               <Input
                 value={formData.customerName}
-                onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, customerName: e.target.value }))}
                 placeholder="请输入客户名称"
               />
             </div>
@@ -233,7 +233,7 @@ const FollowupList = () => {
               <label className="text-sm font-medium mb-1 block">回访方式</label>
               <select
                 value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value as 'phone' | 'visit' | 'wechat' | 'email' })}
+                onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value as 'phone' | 'visit' | 'wechat' | 'email' }))}
                 className="w-full px-3 py-2 border rounded-md"
               >
                 <option value="phone">电话回访</option>
@@ -247,7 +247,7 @@ const FollowupList = () => {
               <input
                 type="datetime-local"
                 value={formData.followUpTime}
-                onChange={(e) => setFormData({ ...formData, followUpTime: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, followUpTime: e.target.value }))}
                 className="w-full px-3 py-2 border rounded-md"
               />
             </div>
@@ -256,7 +256,7 @@ const FollowupList = () => {
               <input
                 type="datetime-local"
                 value={formData.nextFollowUpTime}
-                onChange={(e) => setFormData({ ...formData, nextFollowUpTime: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, nextFollowUpTime: e.target.value }))}
                 className="w-full px-3 py-2 border rounded-md"
               />
             </div>
@@ -264,7 +264,7 @@ const FollowupList = () => {
               <label className="text-sm font-medium mb-1 block">回访内容</label>
               <textarea
                 value={formData.content}
-                onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
                 rows={4}
                 className="w-full px-3 py-2 border rounded-md resize-none"
                 placeholder="请输入回访内容"

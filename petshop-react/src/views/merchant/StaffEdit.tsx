@@ -29,7 +29,7 @@ const StaffEdit: React.FC = () => {
             <Label>姓名</Label>
             <Input
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
               placeholder="请输入姓名"
             />
           </div>
@@ -37,7 +37,7 @@ const StaffEdit: React.FC = () => {
             <Label>角色</Label>
             <select
               value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, role: e.target.value }))}
               className="w-full border rounded p-2"
             >
               <option value="">请选择</option>
@@ -50,7 +50,7 @@ const StaffEdit: React.FC = () => {
             <Label>电话</Label>
             <Input
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
               placeholder="请输入电话"
             />
           </div>
@@ -59,7 +59,7 @@ const StaffEdit: React.FC = () => {
             <Input
               type="email"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, email: e.target.value }))}
               placeholder="请输入邮箱"
             />
           </div>
@@ -68,7 +68,7 @@ const StaffEdit: React.FC = () => {
             <Input
               type="number"
               value={form.baseSalary}
-              onChange={(e) => setForm({ ...form, baseSalary: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, baseSalary: parseFloat(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
@@ -76,7 +76,7 @@ const StaffEdit: React.FC = () => {
             <Input
               type="number"
               value={form.commission}
-              onChange={(e) => setForm({ ...form, commission: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, commission: parseFloat(e.target.value) || 0 }))}
               step={0.01}
             />
           </div>

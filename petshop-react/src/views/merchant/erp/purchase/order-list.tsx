@@ -403,11 +403,11 @@ const PurchaseOrderList = () => {
                 <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === 1} onClick={() => setPage(1)}>
                   <ChevronLeft className="h-4 w-4 rotate-180" />
                 </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === 1} onClick={() => setPage(page - 1)}>
+                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === 1} onClick={() => setPage(prev => prev - 1)}>
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <span className="px-3 text-sm">{page} / {totalPages}</span>
-                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === totalPages} onClick={() => setPage(page + 1)}>
+                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === totalPages} onClick={() => setPage(prev => prev + 1)}>
                   <ChevronLeft className="h-4 w-4 rotate-180" />
                 </Button>
                 <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === totalPages} onClick={() => setPage(totalPages)}>
@@ -429,7 +429,7 @@ const PurchaseOrderList = () => {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>供应商 <span className="text-red-500">*</span></Label>
-                <Select value={orderForm.supplierId} onValueChange={(v) => setOrderForm({ ...orderForm, supplierId: v })}>
+                <Select value={orderForm.supplierId} onValueChange={(v) => setOrderForm(prev => ({ ...prev, supplierId: v }))}>
                   <SelectTrigger>
                     <SelectValue placeholder="请选择供应商" />
                   </SelectTrigger>
@@ -444,7 +444,7 @@ const PurchaseOrderList = () => {
               </div>
               <div className="space-y-2">
                 <Label>预计到货日期</Label>
-                <Input type="date" value={orderForm.expectedDate} onChange={(e) => setOrderForm({ ...orderForm, expectedDate: e.target.value })} />
+                <Input type="date" value={orderForm.expectedDate} onChange={(e) => setOrderForm(prev => ({ ...prev, expectedDate: e.target.value }))} />
               </div>
             </div>
 
@@ -474,28 +474,28 @@ const PurchaseOrderList = () => {
                         <Input value={item.productName} onChange={(e) => {
                           const newItems = [...orderForm.items]
                           newItems[index].productName = e.target.value
-                          setOrderForm({ ...orderForm, items: newItems })
+                          setOrderForm(prev => ({ ...prev, items: newItems }))
                         }} placeholder="商品名称" />
                       </TableCell>
                       <TableCell>
                         <Input type="number" value={item.quantity} onChange={(e) => {
                           const newItems = [...orderForm.items]
                           newItems[index].quantity = parseInt(e.target.value) || 0
-                          setOrderForm({ ...orderForm, items: newItems })
+                          setOrderForm(prev => ({ ...prev, items: newItems }))
                         }} />
                       </TableCell>
                       <TableCell>
                         <Input value={item.unit} onChange={(e) => {
                           const newItems = [...orderForm.items]
                           newItems[index].unit = e.target.value
-                          setOrderForm({ ...orderForm, items: newItems })
+                          setOrderForm(prev => ({ ...prev, items: newItems }))
                         }} placeholder="单位" />
                       </TableCell>
                       <TableCell>
                         <Input type="number" value={item.price} onChange={(e) => {
                           const newItems = [...orderForm.items]
                           newItems[index].price = parseInt(e.target.value) || 0
-                          setOrderForm({ ...orderForm, items: newItems })
+                          setOrderForm(prev => ({ ...prev, items: newItems }))
                         }} />
                       </TableCell>
                       <TableCell className="font-medium text-red-600">
@@ -531,7 +531,7 @@ const PurchaseOrderList = () => {
               <Label>备注</Label>
               <textarea 
                 value={orderForm.remark}
-                onChange={(e) => setOrderForm({ ...orderForm, remark: e.target.value })}
+                onChange={(e) => setOrderForm(prev => ({ ...prev, remark: e.target.value }))}
                 className="w-full min-h-[80px] px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mt-2"
                 placeholder="请输入备注"
               />

@@ -179,7 +179,7 @@ const ServiceProcessPage: React.FC = () => {
           serviceItemId: serviceItemId,
           ...formData
         }
-        setProcesses([...processes, newProcess])
+        setProcesses(prev => ([...prev, newProcess]))
 
         await addServiceProcess(serviceItemId, formData)
         toast.success('流程步骤添加成功')

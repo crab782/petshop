@@ -120,7 +120,7 @@ const StaffManagement: React.FC = () => {
           id: Math.max(0, ...staffs.map((s) => s.id)) + 1,
           ...values,
         }
-        setStaffs([...staffs, newStaff])
+        setStaffs(prev => ([...prev, newStaff]))
         message.success('添加成功')
       }
       setModalVisible(false)

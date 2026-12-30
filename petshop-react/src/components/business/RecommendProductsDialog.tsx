@@ -71,9 +71,11 @@ const RecommendProductsDialog = ({
     [onOpenChange]
   )
 
-  React.useEffect(() => {
+  const [prevVisible, setPrevVisible] = React.useState(visible)
+  if (visible !== prevVisible) {
+    setPrevVisible(visible)
     if (visible) setSelectedProducts([])
-  }, [visible])
+  }
 
   const toggleSelection = (productId: number) => {
     setSelectedProducts((prev) =>

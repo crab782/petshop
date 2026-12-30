@@ -245,9 +245,11 @@ export const MapDisplay = React.forwardRef<MapDisplayHandle, MapDisplayProps>(
       }
     }, [currentProvider, addMarkers, clearMarkers])
 
-    React.useEffect(() => {
+    const [prevProvider, setPrevProvider] = React.useState(provider)
+    if (provider !== prevProvider) {
+      setPrevProvider(provider)
       setCurrentProvider(provider)
-    }, [provider])
+    }
 
     React.useEffect(() => {
       addMarkers()

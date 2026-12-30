@@ -225,7 +225,7 @@ export default function TechnicianSchedule() {
               <Label>技师</Label>
               <Select
                 value={scheduleForm.technicianId?.toString()}
-                onValueChange={(value) => setScheduleForm({ ...scheduleForm, technicianId: Number(value) })}
+                onValueChange={(value) => setScheduleForm(prev => ({ ...prev, technicianId: Number(value) }))}
                 disabled={isEdit}
               >
                 <SelectTrigger><SelectValue placeholder="选择技师" /></SelectTrigger>
@@ -243,7 +243,7 @@ export default function TechnicianSchedule() {
               <Input
                 type="date"
                 value={scheduleForm.workDate}
-                onChange={(e) => setScheduleForm({ ...scheduleForm, workDate: e.target.value })}
+                onChange={(e) => setScheduleForm(prev => ({ ...prev, workDate: e.target.value }))}
               />
             </div>
             <div className="space-y-2">
@@ -251,7 +251,7 @@ export default function TechnicianSchedule() {
               <Input
                 type="time"
                 value={scheduleForm.startTime}
-                onChange={(e) => setScheduleForm({ ...scheduleForm, startTime: e.target.value })}
+                onChange={(e) => setScheduleForm(prev => ({ ...prev, startTime: e.target.value }))}
               />
             </div>
             <div className="space-y-2">
@@ -259,14 +259,14 @@ export default function TechnicianSchedule() {
               <Input
                 type="time"
                 value={scheduleForm.endTime}
-                onChange={(e) => setScheduleForm({ ...scheduleForm, endTime: e.target.value })}
+                onChange={(e) => setScheduleForm(prev => ({ ...prev, endTime: e.target.value }))}
               />
             </div>
             <div className="space-y-2">
               <Label>排班类型</Label>
               <Select
                 value={scheduleForm.scheduleType}
-                onValueChange={(value) => setScheduleForm({ ...scheduleForm, scheduleType: value })}
+                onValueChange={(value) => setScheduleForm(prev => ({ ...prev, scheduleType: value }))}
               >
                 <SelectTrigger><SelectValue placeholder="选择排班类型" /></SelectTrigger>
                 <SelectContent>

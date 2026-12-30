@@ -115,7 +115,7 @@ const MerchantLoanProducts: React.FC = () => {
               <Input
                 type="number"
                 value={filterForm.amount}
-                onChange={(e) => setFilterForm({ ...filterForm, amount: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => setFilterForm(prev => ({ ...prev, amount: parseFloat(e.target.value) || 0 }))}
                 className="w-[200px]"
               />
             </div>
@@ -124,7 +124,7 @@ const MerchantLoanProducts: React.FC = () => {
               <Input
                 type="number"
                 value={filterForm.period}
-                onChange={(e) => setFilterForm({ ...filterForm, period: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => setFilterForm(prev => ({ ...prev, period: parseFloat(e.target.value) || 0 }))}
                 className="w-[200px]"
               />
             </div>

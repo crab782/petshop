@@ -175,14 +175,14 @@ const CouponList = () => {
           <div className="flex flex-wrap gap-3 mb-4 p-4 bg-gray-50 rounded-lg">
             <Input
               value={searchForm.keyword}
-              onChange={(e) => setSearchForm({ ...searchForm, keyword: e.target.value })}
+              onChange={(e) => setSearchForm(prev => ({ ...prev, keyword: e.target.value }))}
               placeholder="搜索优惠券名称"
               className="max-w-xs"
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
             <select
               value={searchForm.type}
-              onChange={(e) => setSearchForm({ ...searchForm, type: e.target.value })}
+              onChange={(e) => setSearchForm(prev => ({ ...prev, type: e.target.value }))}
               className="px-3 py-2 border rounded-md text-sm"
             >
               <option value="">全部类型</option>
@@ -260,11 +260,11 @@ const CouponList = () => {
           {total > 0 && (
             <div className="flex justify-end items-center gap-2 mt-4">
               <span className="text-sm text-gray-500">共 {total} 条</span>
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(prev => prev - 1)}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               <span className="text-sm">第 {page} 页</span>
-              <Button variant="outline" size="sm" disabled={page * pageSize >= total} onClick={() => setPage(page + 1)}>
+              <Button variant="outline" size="sm" disabled={page * pageSize >= total} onClick={() => setPage(prev => prev + 1)}>
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -282,7 +282,7 @@ const CouponList = () => {
               <label className="text-sm font-medium mb-1 block">优惠券名称</label>
               <Input
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="请输入优惠券名称"
               />
             </div>
@@ -291,7 +291,7 @@ const CouponList = () => {
                 <label className="text-sm font-medium mb-1 block">类型</label>
                 <select
                   value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value as 'discount' | 'reduction' | 'shipping' })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value as 'discount' | 'reduction' | 'shipping' }))}
                   className="w-full px-3 py-2 border rounded-md"
                 >
                   <option value="discount">折扣券</option>
@@ -306,7 +306,7 @@ const CouponList = () => {
                 <Input
                   type="number"
                   value={formData.value}
-                  onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, value: Number(e.target.value) }))}
                 />
               </div>
             </div>
@@ -316,7 +316,7 @@ const CouponList = () => {
                 <Input
                   type="number"
                   value={formData.minPurchase}
-                  onChange={(e) => setFormData({ ...formData, minPurchase: Number(e.target.value) })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, minPurchase: Number(e.target.value) }))}
                 />
               </div>
               <div>
@@ -324,7 +324,7 @@ const CouponList = () => {
                 <Input
                   type="number"
                   value={formData.totalQuantity}
-                  onChange={(e) => setFormData({ ...formData, totalQuantity: Number(e.target.value) })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, totalQuantity: Number(e.target.value) }))}
                 />
               </div>
             </div>
@@ -334,7 +334,7 @@ const CouponList = () => {
                 <Input
                   type="number"
                   value={formData.perLimit}
-                  onChange={(e) => setFormData({ ...formData, perLimit: Number(e.target.value) })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, perLimit: Number(e.target.value) }))}
                 />
               </div>
               <div>
@@ -342,7 +342,7 @@ const CouponList = () => {
                 <Input
                   type="number"
                   value={formData.validDays}
-                  onChange={(e) => setFormData({ ...formData, validDays: Number(e.target.value) })}
+                  onChange={(e) => setFormData(prev => ({ ...prev, validDays: Number(e.target.value) }))}
                 />
               </div>
             </div>
@@ -350,7 +350,7 @@ const CouponList = () => {
               <label className="text-sm font-medium mb-1 block">状态</label>
               <select
                 value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value as 'draft' | 'active' | 'ended' | 'disabled' })}
+                onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value as 'draft' | 'active' | 'ended' | 'disabled' }))}
                 className="w-full px-3 py-2 border rounded-md"
               >
                 <option value="draft">草稿</option>

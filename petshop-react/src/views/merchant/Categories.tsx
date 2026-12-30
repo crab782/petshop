@@ -229,7 +229,7 @@ const Categories: React.FC = () => {
               <Label>分类名称 <span className="text-red-500">*</span></Label>
               <Input
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="请输入分类名称"
               />
             </div>
@@ -237,7 +237,7 @@ const Categories: React.FC = () => {
               <Label>描述</Label>
               <textarea
                 value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, description: e.target.value }))}
                 className="w-full border rounded p-2 min-h-[80px]"
                 placeholder="请输入分类描述"
               />
@@ -246,7 +246,7 @@ const Categories: React.FC = () => {
               <Label>图标</Label>
               <Input
                 value={form.icon}
-                onChange={(e) => setForm({ ...form, icon: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, icon: e.target.value }))}
                 placeholder="请输入图标名称"
               />
             </div>
@@ -255,7 +255,7 @@ const Categories: React.FC = () => {
               <Input
                 type="number"
                 value={form.sort}
-                onChange={(e) => setForm({ ...form, sort: parseInt(e.target.value) || 0 })}
+                onChange={(e) => setForm(prev => ({ ...prev, sort: parseInt(e.target.value) || 0 }))}
               />
             </div>
           </div>
@@ -276,7 +276,7 @@ const Categories: React.FC = () => {
               <Label>分类名称 <span className="text-red-500">*</span></Label>
               <Input
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="请输入分类名称"
               />
             </div>
@@ -284,7 +284,7 @@ const Categories: React.FC = () => {
               <Label>描述</Label>
               <textarea
                 value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, description: e.target.value }))}
                 className="w-full border rounded p-2 min-h-[80px]"
                 placeholder="请输入分类描述"
               />
@@ -293,7 +293,7 @@ const Categories: React.FC = () => {
               <Label>图标</Label>
               <Input
                 value={form.icon}
-                onChange={(e) => setForm({ ...form, icon: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, icon: e.target.value }))}
                 placeholder="请输入图标名称"
               />
             </div>
@@ -302,7 +302,7 @@ const Categories: React.FC = () => {
               <Input
                 type="number"
                 value={form.sort}
-                onChange={(e) => setForm({ ...form, sort: parseInt(e.target.value) || 0 })}
+                onChange={(e) => setForm(prev => ({ ...prev, sort: parseInt(e.target.value) || 0 }))}
               />
             </div>
           </div>

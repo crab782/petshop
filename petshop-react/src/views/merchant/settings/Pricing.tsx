@@ -43,7 +43,7 @@ const Pricing: React.FC = () => {
             <Label>服务项目</Label>
             <select 
               value={form.serviceId}
-              onChange={(e) => setForm({ ...form, serviceId: e.target.value, serviceName: e.target.options[e.target.selectedIndex]?.text || '' })}
+              onChange={(e) => setForm(prev => ({ ...prev, serviceId: e.target.value, serviceName: e.target.options[e.target.selectedIndex]?.text || '' }))}
               className="w-full border rounded p-2"
             >
               <option value="">请选择服务项目</option>
@@ -57,7 +57,7 @@ const Pricing: React.FC = () => {
             <Input
               type="number"
               value={form.originalPrice}
-              onChange={(e) => setForm({ ...form, originalPrice: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, originalPrice: parseFloat(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
@@ -65,7 +65,7 @@ const Pricing: React.FC = () => {
             <Input
               type="number"
               value={form.currentPrice}
-              onChange={(e) => setForm({ ...form, currentPrice: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, currentPrice: parseFloat(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
@@ -73,7 +73,7 @@ const Pricing: React.FC = () => {
             <Input
               type="number"
               value={form.memberPrice}
-              onChange={(e) => setForm({ ...form, memberPrice: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, memberPrice: parseFloat(e.target.value) || 0 }))}
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -82,7 +82,7 @@ const Pricing: React.FC = () => {
               <Input
                 type="date"
                 value={form.validFrom}
-                onChange={(e) => setForm({ ...form, validFrom: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, validFrom: e.target.value }))}
               />
             </div>
             <div className="space-y-2">
@@ -90,7 +90,7 @@ const Pricing: React.FC = () => {
               <Input
                 type="date"
                 value={form.validTo}
-                onChange={(e) => setForm({ ...form, validTo: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, validTo: e.target.value }))}
               />
             </div>
           </div>

@@ -191,7 +191,7 @@ const ProjectList: React.FC = () => {
 
   const handleSelectionChange = (id: number, checked: boolean) => {
     if (checked) {
-      setSelectedIds([...selectedIds, id]);
+      setSelectedIds(prev => ([...prev, id]));
     } else {
       setSelectedIds(selectedIds.filter((i) => i !== id));
     }
@@ -210,7 +210,7 @@ const ProjectList: React.FC = () => {
               <Label>Keyword</Label>
               <Input
                 value={searchForm.keyword}
-                onChange={(e) => setSearchForm({ ...searchForm, keyword: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, keyword: e.target.value }))}
                 placeholder="Enter project name"
                 className="w-[200px]"
               />
@@ -219,7 +219,7 @@ const ProjectList: React.FC = () => {
               <Label>Project Type</Label>
               <Select
                 value={searchForm.projectType}
-                onValueChange={(v) => setSearchForm({ ...searchForm, projectType: v })}
+                onValueChange={(v) => setSearchForm(prev => ({ ...prev, projectType: v }))}
               >
                 <SelectTrigger className="w-[150px]">
                   <SelectValue placeholder="Select" />
@@ -235,7 +235,7 @@ const ProjectList: React.FC = () => {
               <Label>Project Status</Label>
               <Select
                 value={searchForm.status}
-                onValueChange={(v) => setSearchForm({ ...searchForm, status: v })}
+                onValueChange={(v) => setSearchForm(prev => ({ ...prev, status: v }))}
               >
                 <SelectTrigger className="w-[120px]">
                   <SelectValue placeholder="Select" />
@@ -253,7 +253,7 @@ const ProjectList: React.FC = () => {
               <Input
                 type="date"
                 value={searchForm.dateRange[0]}
-                onChange={(e) => setSearchForm({ ...searchForm, dateRange: [e.target.value, searchForm.dateRange[1]] })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, dateRange: [e.target.value, searchForm.dateRange[1]] }))}
                 className="w-[120px]"
               />
             </div>
@@ -262,7 +262,7 @@ const ProjectList: React.FC = () => {
               <Input
                 type="date"
                 value={searchForm.dateRange[1]}
-                onChange={(e) => setSearchForm({ ...searchForm, dateRange: [searchForm.dateRange[0], e.target.value] })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, dateRange: [searchForm.dateRange[0], e.target.value] }))}
                 className="w-[120px]"
               />
             </div>

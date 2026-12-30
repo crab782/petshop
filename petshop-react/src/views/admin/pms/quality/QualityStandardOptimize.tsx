@@ -329,13 +329,13 @@ const QualityStandardOptimize: React.FC = () => {
               <Label>Standard Name *</Label>
               <Input
                 value={formData.standardName}
-                onChange={(e) => setFormData({ ...formData, standardName: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, standardName: e.target.value }))}
                 placeholder="Enter standard name"
               />
             </div>
             <div className="space-y-2">
               <Label>Category *</Label>
-              <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}>
+              <Select value={formData.category} onValueChange={(v) => setFormData(prev => ({ ...prev, category: v }))}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
@@ -350,7 +350,7 @@ const QualityStandardOptimize: React.FC = () => {
               <Label>Description</Label>
               <textarea
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 placeholder="Enter description"
               />
@@ -359,7 +359,7 @@ const QualityStandardOptimize: React.FC = () => {
               <Label>Requirements (one per line)</Label>
               <textarea
                 value={formData.requirements}
-                onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, requirements: e.target.value }))}
                 className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 placeholder="Enter requirements"
               />
@@ -371,12 +371,12 @@ const QualityStandardOptimize: React.FC = () => {
                 min="0"
                 max="100"
                 value={formData.score}
-                onChange={(e) => setFormData({ ...formData, score: Number(e.target.value) })}
+                onChange={(e) => setFormData(prev => ({ ...prev, score: Number(e.target.value) }))}
               />
             </div>
             <div className="space-y-2">
               <Label>Status</Label>
-              <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v as 'active' | 'inactive' })}>
+              <Select value={formData.status} onValueChange={(v) => setFormData(prev => ({ ...prev, status: v as 'active' | 'inactive' }))}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>

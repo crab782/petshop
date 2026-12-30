@@ -141,9 +141,12 @@ export default function MerchantOrdersPage() {
     return result
   }, [orders, statusFilter, orderTypeFilter, debouncedKeyword, dateRange])
 
-  useEffect(() => {
+  const filterKey = `${statusFilter}|${orderTypeFilter}|${debouncedKeyword}|${dateRange.start}|${dateRange.end}`
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey)
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey)
     setPage(1)
-  }, [statusFilter, orderTypeFilter, debouncedKeyword, dateRange])
+  }
 
   const paginatedOrders = useMemo(
     () => filteredOrders.slice((page - 1) * pageSize, page * pageSize),

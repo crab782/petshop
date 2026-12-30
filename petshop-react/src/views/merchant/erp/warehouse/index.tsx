@@ -117,11 +117,11 @@ const WarehouseIndex = () => {
 
               {total > 0 && (
                 <div className="flex justify-end items-center gap-2 mt-4">
-                  <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                  <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(prev => prev - 1)}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
                   <span className="text-sm">第 {page} 页</span>
-                  <Button variant="outline" size="sm" disabled={page * 10 >= total} onClick={() => setPage(page + 1)}>
+                  <Button variant="outline" size="sm" disabled={page * 10 >= total} onClick={() => setPage(prev => prev + 1)}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
