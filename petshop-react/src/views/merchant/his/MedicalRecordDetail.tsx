@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Printer, Download, ArrowLeft, Edit } from 'lucide-react'
 import { getMedicalRecordDetail, type MedicalRecord } from '@/api/his'
+import { exportMerchantMedicalRecord } from '@/api/merchant-medical'
 import { toast } from 'sonner'
 
 const MedicalRecordDetail = () => {
@@ -97,8 +98,23 @@ const MedicalRecordDetail = () => {
     printWindow.document.close()
   }
 
-  const handleExport = () => {
-    toast.info('PDF 导出功能开发中...')
+  const handleExport = async () => {
+    try {
+      const response = await exportMerchantMedicalRecord(recordId)
+      const blob = response as unknown as Blob
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `病历_${record?.petName || recordId}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+      toast.success('导出成功')
+    } catch (error) {
+      console.error('导出失败:', error)
+      toast.error('导出失败，请重试')
+    }
   }
 
   const handleEdit = () => {
