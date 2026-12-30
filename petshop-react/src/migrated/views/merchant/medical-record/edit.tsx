@@ -92,10 +92,16 @@ const uploading = ref(false)
 const fetchDepartments = async () => {
   loadingDepartments.value = true
   try {
+<<<<<<< HEAD
     const res = await getDepartmentList()
     departments.value = res || []
+=======
+    const res = await getDepartmentList({ status: 'enabled' })
+    departments.value = Array.isArray(res) ? res : []
+>>>>>>> c271976efdbb8bfc83f0dccf586b60607afae6a0
   } catch (error) {
     console.error('获取科室列表失败:', error)
+    departments.value = []
   } finally {
     loadingDepartments.value = false
   }

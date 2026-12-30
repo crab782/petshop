@@ -1,21 +1,21 @@
 package com.petshop.service.audit.impl;
 
 import com.petshop.service.audit.AuditLoginLogService;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.audit.*;
 import com.petshop.entity.audit.AuditLoginLog;
-import java.util.List;
+import com.petshop.mapper.AuditLoginLogMapper;
 import org.springframework.stereotype.Service;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
-@Service("auditLoginLogServiceImpl_com_petshop_service_audit_impl")
-public class AuditLoginLogServiceImpl extends ServiceImpl<BaseMapper<AuditLoginLog>, AuditLoginLog> implements AuditLoginLogService {
+import java.time.LocalDateTime;
+import java.util.List;
 
-    public AuditLoginLogServiceImpl() { super(); }
+@Service("auditLoginLogServiceImpl")
+public class AuditLoginLogServiceImpl extends ServiceImpl<AuditLoginLogMapper, AuditLoginLog> implements AuditLoginLogService {
 
     @Override
     public List<AuditLoginLogDTO> pageQuery(AuditLoginLogQuery query) {
+        // For simplicity, return empty list - needs implementation
         return List.of();
     }
 
@@ -26,7 +26,7 @@ public class AuditLoginLogServiceImpl extends ServiceImpl<BaseMapper<AuditLoginL
 
     @Override
     public AuditLoginStatsDTO getStats(AuditLoginLogQuery query) {
-        return null;
+        return new AuditLoginStatsDTO();
     }
 
     @Override
@@ -36,12 +36,13 @@ public class AuditLoginLogServiceImpl extends ServiceImpl<BaseMapper<AuditLoginL
 
     @Override
     public void logLogin(AuditLoginLog log) {
-        // TODO
+        log.setLoginTime(LocalDateTime.now());
+        baseMapper.insert(log);
     }
 
     @Override
     public boolean detectAbnormalLocation(Integer userId, String currentIp) {
+        // TODO: Implement abnormal location detection logic
         return false;
     }
-
 }
