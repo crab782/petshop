@@ -2,37 +2,38 @@ import request from '../request'
 
 export interface PlatformInfo {
   id: number
-  name: string
+  siteName: string
   logo: string
-  description: string
-  status: 'operating' | 'maintenance'
-  operatingHours: string
-  createdAt: string
-  updatedAt: string
+  contactEmail: string
+  contactPhone: string
+  icpNumber: string
+  siteDescription: string
+  siteKeywords: string
+  footerText: string
+  platformStatus: string
 }
 
 export interface PlatformRule {
   id: number
-  type: 'platform_rule' | 'privacy_policy' | 'user_agreement'
+  ruleType: string
+  ruleName: string
   title: string
   content: string
+  description: string
   version: string
-  status: 'draft' | 'published'
-  publishedAt: string | null
-  createdAt: string
-  updatedAt: string
+  status: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface PlatformAnnouncement {
   id: number
   title: string
   content: string
-  type: 'system' | 'activity' | 'notice' | 'update'
-  status: 'published' | 'draft' | 'archived'
-  isTop: boolean
-  publishTime: string | null
-  createdAt: string
-  updatedAt: string
+  status: string
+  publishTime?: string | null
+  createdAt?: string
+  updatedAt?: string
 }
 
 export const getPlatformInfo = () => {
@@ -43,72 +44,55 @@ export const updatePlatformInfo = (data: Partial<PlatformInfo>) => {
   return request.put<PlatformInfo>('/api/admin/platform/info', data)
 }
 
-export const updatePlatformStatus = (status: 'operating' | 'maintenance') => {
-  return request.put<PlatformInfo>('/api/admin/platform/status', { status })
+export const updatePlatformStatus = (platformStatus: string) => {
+  return request.put<boolean>('/api/admin/platform/status', { platformStatus })
 }
 
 export const uploadPlatformLogo = (file: File) => {
   const formData = new FormData()
   formData.append('file', file)
-  return request.post<{ url: string }>('/api/admin/platform/logo/upload', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+  return request.post<{ logoUrl: string }>('/api/admin/platform/logo/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
   })
+}
+
+export const getPlatformAnnouncements = (params?: { status?: string }) => {
+  return request.get<PlatformAnnouncement[]>('/api/admin/platform/announcements', { params })
+}
+
+export const addPlatformAnnouncement = (data: { title: string; content: string; status?: string }) => {
+  return request.post<PlatformAnnouncement>('/api/admin/platform/announcements', data)
+}
+
+export const updatePlatformAnnouncement = (id: number, data: { title?: string; content?: string }) => {
+  return request.put<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}`, data)
+}
+
+export const deletePlatformAnnouncement = (id: number) => {
+  return request.delete(`/api/admin/platform/announcements/${id}`)
+}
+
+export const pinPlatformAnnouncement = (id: number) => {
+  return request.put<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}/pin`)
+}
+
+export const togglePlatformAnnouncementTop = pinPlatformAnnouncement
+
+export const publishPlatformAnnouncement = (id: number) => {
+  return request.put<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}/publish`)
 }
 
 export const getPlatformRules = () => {
   return request.get<PlatformRule[]>('/api/admin/platform/rules')
 }
 
-export const getPlatformRuleByType = (type: string) => {
-  return request.get<PlatformRule>(`/api/admin/platform/rules/${type}`)
+export const updatePlatformRule = (
+  type: string,
+  data: { title?: string; content?: string; description?: string },
+) => {
+  return request.put<PlatformRule>(`/api/admin/platform/rules/${type}`, data)
 }
 
-export const updatePlatformRule = (data: Partial<PlatformRule>) => {
-  return request.put<PlatformRule>(`/api/admin/platform/rules/${data.id}`, data)
-}
-
-export const publishPlatformRule = (id: number) => {
-  return request.put<PlatformRule>(`/api/admin/platform/rules/${id}/publish`, {})
-}
-
-export const getPlatformAnnouncements = (params?: any) => {
-  return request.get<PlatformAnnouncement[]>('/api/admin/platform/announcements', { params })
-}
-
-export const getPlatformAnnouncementById = (id: number) => {
-  return request.get<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}`)
-}
-
-export const addPlatformAnnouncement = (data: Partial<PlatformAnnouncement>) => {
-  return request.post<PlatformAnnouncement>('/api/admin/platform/announcements', data)
-}
-
-export const updatePlatformAnnouncement = (id: number, data: Partial<PlatformAnnouncement>) => {
-  return request.put<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}`, data)
-}
-
-export const deletePlatformAnnouncement = (id: number) => {
-  return request.delete<void>(`/api/admin/platform/announcements/${id}`)
-}
-
-export const togglePlatformAnnouncementTop = (id: number) => {
-  return request.put<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}/top`, {})
-}
-
-export const publishPlatformAnnouncement = (id: number) => {
-  return request.put<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}/publish`, {})
-}
-
-export const archivePlatformAnnouncement = (id: number) => {
-  return request.put<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}/archive`, {})
-}
-
-export const getPlatformInfos = (params?: any) => {
-  return request.get<{ total: number; data: PlatformInfo[]; page: number; pageSize: number; totalPages: number }>('/api/admin/platform/infos', { params })
-}
-
-export const getPlatformInfoById = (id: number) => {
-  return request.get<PlatformInfo>(`/api/admin/platform/infos/${id}`)
+export const publishPlatformRule = (type: string) => {
+  return request.put<PlatformRule>(`/api/admin/platform/rules/${type}/publish`)
 }
