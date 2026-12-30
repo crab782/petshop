@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Plus, Edit, Trash2, Clock, Coins, Banknote } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Clock, Banknote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -46,7 +46,7 @@ const AuctionManage: React.FC = () => {
   const [auctionList, setAuctionList] = useState<AuctionItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
   const [total, setTotal] = useState(0);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'active' | 'ended'>('all');

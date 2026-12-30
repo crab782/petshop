@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
-import { Search, RefreshCw, Plus, Download, DollarSign, Coins, TrendingUp } from 'lucide-react';
+import { Search, RefreshCw, Download, DollarSign, Coins, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +10,6 @@ import { toast } from 'sonner';
 const StaffSalary: React.FC = () => {
   const [activeTab, setActiveTab] = useState('salary');
   const [salaryList, setSalaryList] = useState<any[]>([]);
-  const [performanceList, setPerformanceList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [statsMonth, setStatsMonth] = useState(new Date().toISOString().slice(0, 7));
 

@@ -1,17 +1,10 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { ArrowLeft } from 'lucide-react'
-import { toast } from 'sonner'
 
 const HospitalizationAdmit = () => {
   const navigate = useNavigate()
-
-  const handleSubmit = () => {
-    toast.success('住院登记成功')
-    navigate('/merchant/his/hospitalization')
-  }
 
   return (
     <div className="p-6">

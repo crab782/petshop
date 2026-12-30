@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
-import { Search, RefreshCw, Eye, FileText, AlertTriangle, CheckCircle, Clock, Shield } from 'lucide-react';
+import { Search, RefreshCw, Eye, FileText, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
 import { usePagination } from '@/hooks/usePagination';
 

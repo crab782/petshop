@@ -18,8 +18,7 @@ import { toast } from 'sonner';
 const StaffAttendance: React.FC = () => {
   const [activeTab, setActiveTab] = useState('attendance');
   const [attendanceList, setAttendanceList] = useState<any[]>([]);
-  const [leaveList, setLeaveList] = useState<any[]>([]);
-  const [scheduleList, setScheduleList] = useState<any[]>([]);
+  const [leaveList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [leaveDialogVisible, setLeaveDialogVisible] = useState(false);
 

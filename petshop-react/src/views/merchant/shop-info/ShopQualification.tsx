@@ -5,7 +5,6 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 
 const ShopQualification: React.FC = () => {
-  const [qualifications, setQualifications] = React.useState<any[]>([]);
 
   const handleUpload = async () => {
     toast.info('上传资质功能');
