@@ -134,6 +134,7 @@
 | [petshop-react/docs/BUILD_FIX_REPORT_2026-12-30.md](./petshop-react/docs/BUILD_FIX_REPORT_2026-12-30.md) | 一次性报告 | 2026-12-30：修复根 .gitignore `reports/` 规则吞掉 BI 报表源码导致新克隆构建失败等问题；含当天 build/test 验证结果 |
 | [petshop-android/README.md](./petshop-android/README.md) | 专题参考 | Android 工程说明 |
 | [petshop-android/docs/APK构建指南.md](./petshop-android/docs/APK构建指南.md) | 专题参考 | APK 命令行构建链路、工具链安装与 2026-12-30 修复记录（含存量类型错误等已知问题） |
+| [petshop-uniapp/docs/BUILD_EVAL_REPORT_2026-12-30.md](./petshop-uniapp/docs/BUILD_EVAL_REPORT_2026-12-30.md) | 一次性报告 | 2026-12-30：移动端三候选盘点与 uni-app H5 构建修复；含 Vant 多端限制与 UI 选型建议 |
 | [petshop-uniapp/docs/](./petshop-uniapp/docs/) | 专题参考 | uni-app 部署、测试和安全文档 |
 | [petshop-rust/tests/README.md](./petshop-rust/tests/README.md) | 待核验 | Rust 测试说明需结合当前构建和依赖验证 |
 | [tests/performance/README.md](./tests/performance/README.md) | 专题参考 | 性能测试入口；根测试入口还包括 unit、fixtures、testdata 和 report |

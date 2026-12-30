@@ -48,9 +48,9 @@ petshop/
 | Go 迁移后端 | `petshop-go/` | Gin 路由、认证、配置、数据库、handler、service、repository 和迁移审计 | 活跃迁移；大量模块仍是路由或占位实现 |
 | Vue 主前端 | `petshop-vue/` | 用户端、商家端、平台端页面、API、Pinia、路由和测试 | 迁移期间保留为可运行基线 |
 | React 前端 | `petshop-react/` | React/Vite 替代工程；主体经全量生成迁移完成（719 TSX，路由 302/302），build/test 验证通过（2026-12-30） | 已完成主体迁移；尚未切换为生产入口 |
-| uni-app 前端 | `petshop-uniapp/` | H5、小程序和 App 前端 | 专题维护 |
-| Android 前端 | `petshop-android/` | Capacitor/Android 包装与移动页面；APK 命令行构建链路已打通（2026-12-30） | 专题维护 |
-| 移动端工程 | `petshop-mobile/` | 另一套移动端页面或旧实现 | 待核验，与 uni-app 的职责需合并或明确 |
+| uni-app 前端 | `petshop-uniapp/` | H5、小程序和 App 前端；127 页，H5 构建已验证通过（2026-12-30），小程序端受 Vant 依赖限制见其评估报告 | 移动端主攻工程；H5 可用 |
+| Android 前端 | `petshop-android/` | Capacitor/Android 包装与移动页面；APK 命令行构建链路已打通（2026-12-30） | 冻结不投入；App 能力由 uni-app 承接后可归档 |
+| 移动端工程 | `petshop-mobile/` | 另一套 uni-app 脚手架，17 页、无测试无文档 | 已核验（2026-12-30）：git 未跟踪（0 文件入库），不投入开发；保留历史不删除 |
 | Rust 后端 | `petshop-rust/` | Actix/Diesel 后端实验实现 | 待核验，不是当前迁移主线 |
 | 早期 Go 审计 | `shop-go/` | Java/Go 功能对照、修复和验收台账 | 历史或重复审计，以 `petshop-go/audit/` 为准 |
 
