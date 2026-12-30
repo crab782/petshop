@@ -39,7 +39,7 @@
 | `shop-go/` | 早期 Go 迁移审计和修复台账 | 重复/冲突；结论应与 `petshop-go/audit/` 对齐 |
 | `docs/` | API、迁移、数据库、测试和专题文档 | 混合状态；入口和报告需按本文档区分 |
 | `migrations/` | 模块化数据库迁移说明和初始化脚本资料 | 专题参考；活跃 Flyway 以根目录规则为准 |
-| `src/main/resources/db/migration/` | 当前有效 Flyway 迁移脚本 | 现行；旧脚本在 `db/migration-legacy/` |
+| `src/main/resources/db/migration/` | 当前有效 Flyway 迁移脚本 | 现行；旧脚本在 `src/main/resources/db/migration-legacy/` |
 | `tests/` | 根目录测试脚本、报告和性能测试资料 | 混合状态；以可执行脚本和测试结果为准 |
 | `tests-api/` | Python API 测试与模块契约 | 专题参考；运行前需启动对应后端和测试数据库 |
 | `security-tools/` | Sonar、ZAP 和安全扫描工具 | 专题参考 |
@@ -55,7 +55,7 @@
 | [README.md](./README.md) | 现行 | 根项目运行说明；部分环境版本和容器目标应在代码变更后复核 |
 | [AGENTS.md](./AGENTS.md) | 现行 | 仓库提交、后端迁移和 Flyway 约束 |
 | [DOCUMENTATION_INDEX.md](./DOCUMENTATION_INDEX.md) | 现行 | 本索引 |
-| [测试账号.md](./测试账号.md) | 专题参考 | 测试账号和环境说明，使用前核对是否仍随库存在 |
+| [测试账号.md](./测试账号.md) | 专题参考 | 测试账号和环境说明（2026-12-30 已移除旧 `d:\j\cg\cg` 路径），使用前核对是否仍随库存在 |
 
 ### 迁移与前端专项
 
@@ -74,7 +74,7 @@
 
 | 文档 | 状态 | 说明 |
 |---|---|---|
-| [QUICK_START_GUIDE.md](./QUICK_START_GUIDE.md) | 待核验 | 与根 `README.md` 对照后仍需核对端口和启动命令 |
+| [QUICK_START_GUIDE.md](./QUICK_START_GUIDE.md) | 专题参考 | 2026-04-26 监控与索引专题；端口已核对（Prometheus 9090、Grafana 3000、Alertmanager 9093），Actuator 访问需显式开启 `MANAGEMENT_SERVER_PORT=8080` |
 | [STARTUP-SCRIPT-README.md](./STARTUP-SCRIPT-README.md) | 专题参考 | 启动脚本说明，以脚本实际行为为准 |
 | [INVENTORY_TESTING_GUIDE.md](./INVENTORY_TESTING_GUIDE.md) | 专题参考 | 库存测试专题 |
 | [PROXY_CONFIG_REPORT.md](./PROXY_CONFIG_REPORT.md) | 历史快照 | 曾经的代理端口调整记录；开发代理以配置文件为准 |

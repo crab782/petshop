@@ -1,5 +1,7 @@
 # 库存管控功能测试指南
 
+> 表名核对（2026-12-30）：第 115 行的 `inventory_out_record` 应为 `erp_inventory_out_record`，实际建表见 `src/main/resources/db/migration/V3__create_entity_tables.sql`。其余 `erp_inventory*` 表名与当前 Flyway 脚本一致。
+
 ## 测试准备
 
 ### 1. 数据库准备

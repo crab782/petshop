@@ -1,5 +1,7 @@
 # 最终验收报告
 
+> **当前状态（2026-12-30）**：本文是 2026-04-20 针对 Hibernate → MyBatis-Plus 迁移的一次性历史快照，**不代表当前代码编译或验收状态**。文中「27 个实体类 / 27 个 Mapper」仅为当时核心子集（当前约 590 个实体、501 个 Mapper），引用的 `.trae/specs/*-api-audit/audit-report.md` 目录在当前仓库不存在。当前验收入口见 `DOCUMENTATION_INDEX.md` 与 `petshop-go/audit/`。
+
 **验收日期**: 2026-04-20  
 **项目名称**: 宠物管理系统 (Pet Management System)  
 **验收类型**: Hibernate 到 MyBatis-Plus 迁移验收

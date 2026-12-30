@@ -1,5 +1,7 @@
 # 商品库存管控功能实现总结
 
+> 表名核对（2026-12-30）：本文第 59–63 行列出的 `inventory_in_record`、`inventory_out_record`、`inventory_ledger`、`inventory_check`、`inventory_transfer` 缺少 `erp_` 前缀；当前 Flyway 脚本 `src/main/resources/db/migration/V3__create_entity_tables.sql` 中的实际表名为 `erp_inventory*`。
+
 ## 概述
 
 本次实现了完整的商品库存管控系统，包括库存预警、库存操作记录、库存锁定机制和库存统计报表四大核心功能模块。

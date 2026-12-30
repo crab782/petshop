@@ -1,5 +1,7 @@
 # Hibernate 到 MyBatis-Plus 迁移报告
 
+> **当前状态（2026-12-30）**：本文是 2026-04-20 的历史快照，仅覆盖当时约 27 个核心实体与 Mapper。当前 Java 后端已扩展至 `/home/user/t/petshop/src/main/java/com/petshop/entity/` 下约 590 个实体、`mapper/` 下约 501 个 Mapper，前端目录为 `petshop-vue/`（非 `cg-vue/`），配置入口为 `src/main/resources/application.yml`。文中 `file:///d:/j/cg/cg/...` 链接为当时本机路径，当前仓库已不适用；后端新工作请转向 `petshop-go/`。
+
 **迁移日期**: 2026-04-20  
 **项目名称**: 宠物管理系统 (Pet Management System)  
 **迁移类型**: ORM 框架迁移 (JPA/Hibernate → MyBatis-Plus)
@@ -230,11 +232,11 @@ appointmentMapper.selectPage(page, wrapper);
 
 ### 1.5 配置类创建
 
-#### MyBatisPlusConfig.java
+#### MybatisPlusConfig.java
 ```java
 @Configuration
 @MapperScan("com.petshop.mapper")
-public class MyBatisConfig {
+public class MybatisPlusConfig {
 
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
@@ -436,9 +438,9 @@ public class MyBatisConfig {
 
 ### 6.1 相关文件
 
-- [MybatisPlusConfig.java](file:///d:/j/cg/cg/src/main/java/com/petshop/config/MybatisPlusConfig.java)
-- [tasks.md](file:///d:/j/cg/cg/tasks.md)
-- [ADMIN_API_AUDIT_REPORT.md](file:///d:/j/cg/cg/ADMIN_API_AUDIT_REPORT.md)
+- [MybatisPlusConfig.java](./src/main/java/com/petshop/config/MybatisPlusConfig.java)
+- [tasks.md](./tasks.md)
+- [ADMIN_API_AUDIT_REPORT.md](./ADMIN_API_AUDIT_REPORT.md)
 
 ### 6.2 参考文档
 

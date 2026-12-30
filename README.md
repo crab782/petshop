@@ -3,7 +3,8 @@
 ## 后端说明
 
 - 根目录的 Java（Spring Boot）项目是遗留后端，当前仍保留在仓库中。
-- `petshop-go/` 是 Go 后端，为项目的迁移方向，目标是逐步取代 Java 后端。
+- `petshop-go/` 是 Go 后端，为当前活跃迁移主线，目标是逐步取代 Java 后端；大量模块仍为路由骨架或占位实现，验收状态见 `petshop-go/audit/`。
+- `petshop-vue/` 是迁移期间保留的主前端；`petshop-react/` 为 React 替代工程，尚在迁移验收中（见 `petshop-react/MIGRATION_PLAN.md`）。
 
 ## 文档导航
 
@@ -89,7 +90,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml down
 ```
 
-注意：首次启动 MySQL 会导入 `docker/mysql/init/petshop-dev-dump.sql` 作为开发基础数据。正式上线前请替换为正式备份或清空初始化脚本。
+注意：两套 Compose 的 MySQL 首次初始化都会导入 `docker/mysql/init/petshop-dev-dump.sql` 作为开发基础数据（仅在数据卷为空时执行）。正式上线前请替换该初始化脚本或清空开发数据。
 
 ### Docker 文件说明
 
@@ -123,47 +124,6 @@ cd petshop-vue
 npm install
 npm run dev
 ```
-
-## 运行后端接口测试（Python）
-
-测试位于 `tests-api/`，默认访问 `http://localhost:8080`，依赖 MySQL 测试库 `cg_test`。
-
-```bash
-pip install -r tests-api/requirements.txt
-cd tests-api
-python scripts/setup_test_data.py   # 可选：初始化测试数据
-```
-
-运行单个模块：
-
-```bash
-cd tests-api
-python scripts/run_module.py analytics
-python scripts/run_module.py bi
-python scripts/run_module.py <模块名>
-```
-
-运行全部 32 个模块：
-
-```bash
-cd tests-api
-python - <<'PY'
-import subprocess, sys, os
-mods=["analytics","audit","bi","category","compliance","content","core","crm","cs","currency-i18n-region-operations","erp","event","exception","finance","his","integration","market","marketing","merchant","monitor","oa","open-api","orderhub","platform","pms","prediction","promotion","risk","scheduled-tasks","security","shared","workflow"]
-for m in mods:
-    subprocess.run([sys.executable,"scripts/run_module.py",m], cwd=os.getcwd())
-PY
-```
-
-直接使用 pytest：
-
-```bash
-cd tests-api
-pytest tests/ -v
-pytest tests/<模块名> -v
-```
-
-测试报告输出到 `tests-api/reports/modules/<模块名>.{json,xml}`。`event`、`market`、`scheduled-tasks`、`shared` 无 HTTP 接口，测试为占位跳过，属正常结果。
 
 ## 前端 E2E 测试（可选）
 
@@ -204,7 +164,7 @@ npx playwright test
 - 主类：`com.petshop.PetManagementSystemApplication`，包根 `com.petshop`。
 - 后端安全配置在 `src/main/java/com/petshop/config/SecurityConfig.java`，JWT 过滤器在 `com.petshop.security`。
 - 统一使用 MyBatis-Plus；Mapper 接口在 `com.petshop.mapper`，XML 在 `src/main/resources/mapper/`。新增 Mapper 包时需在 `@MapperScan` 中登记。
-- 配置入口：`src/main/resources/application.yml`（默认数据源为 PostgreSQL `localhost:5432/petshop`），另有 `application-mysql.yml`、`application-postgresql.yml`、`application-prod.yml`。敏感配置用环境变量（如 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME`、`SPRING_DATASOURCE_PASSWORD`、`JWT_SECRET`）。
+- 配置入口：`src/main/resources/application.yml`（默认数据源为 MySQL `localhost:3307/cg`，Redis `localhost:6380`；`server.port=8080`，`management.server.port=-1` 即默认关闭 Actuator Web 端点），另有 `application-mysql.yml`、`application-postgresql.yml`、`application-prod.yml` 等非默认 profile。敏感配置用环境变量（如 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME`、`SPRING_DATASOURCE_PASSWORD`、`JWT_SECRET`）。
 
 ## 前端：petshop-vue
 
@@ -221,14 +181,14 @@ npm run test:e2e       # playwright e2e
 ```
 
 - 三端页面在 `src/views/`（`admin`、`merchant`、`home` 等），API 封装在 `src/api/`，状态管理用 Pinia（`src/stores/`）。
-- 后端 CORS 白名单默认允许 `http://localhost:5173` 与 `http://localhost:3000`。
+- 后端 CORS 白名单默认包含 `http://localhost:5173`、`http://localhost:3000` 及对应 `127.0.0.1` 地址，另配 `allowed-origin-patterns: *`（见 `src/main/resources/application.yml` 的 `cors` 段）。
 
 `petshop-react/`：`npm run dev` / `npm run build` / `npm run lint`。
 `petshop-uniapp/`：`npm run dev:h5` / `npm run build:h5` / `npm run test:run`（uni-app，Vue 3）。
 
 ## Python 测试（tests-api/）
 
-接口测试位于 `tests-api/`，默认访问运行中的后端 `http://localhost:8080`，依赖 MySQL 测试库 `cg_test`（见 `pytest.ini` 与 `.env.test`）。
+接口测试位于 `tests-api/`，默认访问运行中的后端 `http://localhost:8080`（见 `tests-api/config/settings.py` 的 `BASE_URL`，可用 `tests-api/.env` 覆盖）；根 `pytest.ini` 与 `.env.test` 中的 `cg_test` 是根目录 `tests/` 的测试数据库配置，不要与 `tests-api/` 混淆。
 
 ### 1. 准备环境
 
@@ -262,17 +222,21 @@ python scripts/run_module.py <模块名>
 
 报告输出到 `tests-api/reports/modules/<模块名>.{json,xml}`。
 
-### 5. 运行全部 32 个模块测试
+### 5. 运行全部模块测试
+
+`tests-api/tests/` 下共 37 个模块目录（含 `auth`、`contract`、`order`、`payment`、`user`）。逐个运行：
 
 ```bash
 cd tests-api
 python - <<'PY'
 import subprocess, sys, os
-mods=["analytics","audit","bi","category","compliance","content","core","crm","cs","currency-i18n-region-operations","erp","event","exception","finance","his","integration","market","marketing","merchant","monitor","oa","open-api","orderhub","platform","pms","prediction","promotion","risk","scheduled-tasks","security","shared","workflow"]
+mods = sorted(p.name for p in os.scandir("tests") if p.is_dir() and not p.name.startswith("__"))
 for m in mods:
-    subprocess.run([sys.executable,"scripts/run_module.py",m], cwd=os.getcwd())
+    subprocess.run([sys.executable, "scripts/run_module.py", m], cwd=os.getcwd())
 PY
 ```
+
+测试报告输出到 `tests-api/reports/modules/<模块名>.{json,xml}`。`event`、`market`、`scheduled-tasks`、`shared` 无 HTTP 接口，测试为占位跳过，属正常结果。
 
 ### 6. 直接用 pytest 运行
 

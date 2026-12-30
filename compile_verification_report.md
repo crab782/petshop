@@ -1,5 +1,7 @@
 # 编译验证报告
 
+> **当前状态（2026-12-30）**：本文为 2026-05-02 的历史快照，不代表当前编译状态。文中列出的 `SessionInfoDTO` 缺 setter、`SessionMonitorServiceImpl` 类型转换等错误在当前代码中已不存在（`SessionInfoDTO` 使用 Lombok `@Data` 且包含相关字段，`SessionMonitorServiceImpl` 现为 42 行存根）。当前编译错误记录见根目录 `compile_errors_full.txt`，实际编译结果以 `./mvnw compile` 为准。
+
 ## 任务概述
 修复宠物服务平台后端项目的编译错误并验证编译成功
 

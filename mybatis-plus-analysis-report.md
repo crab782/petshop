@@ -1,5 +1,7 @@
 # MyBatis-Plus 集成分析报告
 
+> **当前状态（2026-12-30）**：本文是 2026-04-20 前后 Hibernate/JPA → MyBatis-Plus 迁移前的历史快照。当前前端目录为 `petshop-vue/`（非 `cg-vue/`），`pom.xml` 已移除 `spring-boot-starter-data-jpa` 并引入 `mybatis-plus-spring-boot3-starter`，实体使用 `@TableName`、Mapper 在 `com.petshop.mapper`（XML 在 `src/main/resources/mapper/`），默认数据源为 MySQL `localhost:3307/cg`。本文第 1.2 节等描述的 JPA `JpaRepository` / `@Entity` 现状仅代表迁移前状态。
+
 ## 1. 项目结构分析
 
 ### 1.1 整体架构

@@ -2,7 +2,7 @@
 
 **审计日期**: 2026-04-20  
 **审计范围**: AdminApiController 所有接口  
-**审计文件**: [AdminApiController.java](file:///d:/j/cg/cg/src/main/java/com/petshop/controller/api/AdminApiController.java)
+**审计文件**: [AdminApiController.java](./src/main/java/com/petshop/controller/api/AdminApiController.java)（原 `file:///d:/j/cg/cg/...` 为本机绝对路径，已改为仓库相对路径）
 
 ---
 
