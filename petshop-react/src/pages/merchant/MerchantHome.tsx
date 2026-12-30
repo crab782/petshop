@@ -9,8 +9,6 @@ import {
   RiseOutlined,
   FallOutlined,
   ClockCircleOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
 } from '@ant-design/icons'
 import {
   getMerchantDashboard,

@@ -152,7 +152,7 @@ const StaffManagement: React.FC = () => {
       dataIndex: 'avatar',
       key: 'avatar',
       width: 80,
-      render: (avatar, record) => (
+      render: (avatar) => (
         <Avatar
           src={avatar}
           icon={<UserOutlined />}
