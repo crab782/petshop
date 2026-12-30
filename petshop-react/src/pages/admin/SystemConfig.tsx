@@ -14,7 +14,6 @@ import {
   InputNumber,
   Divider,
   Upload,
-  Image,
   Modal,
   Tabs,
   List,

@@ -3,10 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
-import { Input } from '@/components/ui/Input'
-import { Label } from '@/components/ui/Label'
 import { Percent, Plus, Edit, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
 
 interface DiscountRule {
   id: number

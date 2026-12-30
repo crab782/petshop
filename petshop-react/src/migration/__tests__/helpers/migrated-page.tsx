@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import React from 'react'
 import { vi } from 'vitest'
 
 /** 与 generated-pages-smoke 相同口径的后端 mock，供模板 ref 功能测试复用 */

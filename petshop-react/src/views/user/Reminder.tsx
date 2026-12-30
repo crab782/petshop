@@ -2,8 +2,6 @@ import { useState, useEffect, useMemo , useRef } from 'react'
 import { message, Card, Table, Button, Input, Select, Tag, Space, Modal, Form, Avatar, Popconfirm } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
-  Bell,
-  Clock,
   Calendar,
   Edit,
   Trash2,
@@ -30,7 +28,7 @@ interface Reminder {
 
 const Reminder: React.FC = () => {
   const [loading, setLoading] = useState(false)
-  const [reminders, setReminders] = useState<Reminder[]>([])
+  const [, setReminders] = useState<Reminder[]>([])
   const [allReminders, setAllReminders] = useState<Reminder[]>([])
   const [pets, setPets] = useState<Pet[]>([])
   const [modalVisible, setModalVisible] = useState(false)

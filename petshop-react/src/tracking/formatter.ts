@@ -1,4 +1,4 @@
-import type { TrackingEvent, EventProperty } from './types'
+import type { TrackingEvent } from './types'
 
 export function formatEvent(event: Partial<TrackingEvent>): TrackingEvent {
   return {

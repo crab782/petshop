@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { message, Card, Row, Col, Image, Tag, Button, Input, Select, Checkbox, Tabs, Skeleton } from 'antd'
+import { message, Card, Row, Col, Button, Input, Select, Checkbox, Tabs } from 'antd'
 import { Upload } from 'lucide-react'
 import { submitApplication } from '../../api/user'
 

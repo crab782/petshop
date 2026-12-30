@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import {
-  Card,
   Table,
   Button,
   Space,
@@ -52,7 +51,7 @@ const ServiceManagement: React.FC = () => {
   const [viewingService, setViewingService] = useState<MerchantService | null>(null)
   const [services, setServices] = useState<MerchantService[]>([])
   const [loading, setLoading] = useState(false)
-  const [categories, setCategories] = useState<ServiceCategory[]>([])
+  const [, setCategories] = useState<ServiceCategory[]>([])
   const [categoryTree, setCategoryTree] = useState<{ label: string; value: number; children?: any[] }[]>([])
 
   const pagination = usePagination(1, 10)

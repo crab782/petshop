@@ -22,10 +22,7 @@ import {
   UserOutlined,
   ShopOutlined,
   FileTextOutlined,
-  DollarOutlined,
   ArrowUpOutlined,
-  ArrowDownOutlined,
-  RiseOutlined,
 } from '@ant-design/icons'
 import type { RangePickerProps } from 'antd/es/date-picker'
 import dayjs from 'dayjs'
@@ -63,7 +60,6 @@ interface MerchantStats {
 }
 
 const DataStatistics: React.FC = () => {
-  const [loading, setLoading] = useState(false)
   const [dateRange, setDateRange] = useState<RangePickerProps['value']>()
   const [timeDimension, setTimeDimension] = useState<'day' | 'week' | 'month'>('day')
   const [activeTab, setActiveTab] = useState('overview')
@@ -98,7 +94,6 @@ const DataStatistics: React.FC = () => {
 
   const fetchStatistics = async () => {
     try {
-      setLoading(true)
       
       setUserStats({
         totalUsers: 12580,
@@ -142,8 +137,6 @@ const DataStatistics: React.FC = () => {
       setDailyData(mockDailyData)
     } catch (error) {
       message.error('获取统计数据失败')
-    } finally {
-      setLoading(false)
     }
   }
   fetchStatisticsRef.current = fetchStatistics

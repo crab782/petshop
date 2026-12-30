@@ -34,6 +34,7 @@ export function StatCard({
   onButtonClick,
   className,
 }: StatCardProps) {
+  void buttonLink
   const palette = iconColorStyles[iconColor]
   const cardClass = variant === 'admin' ? 'admin-card' : 'merchant-card'
 

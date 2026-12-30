@@ -14,7 +14,7 @@ interface Deposit {
 }
 
 const DepositManagement = () => {
-  const [statistics, setStatistics] = useState({ totalAmount: 0, refundAmount: 0, deductAmount: 0, merchantCount: 0 })
+  const [statistics] = useState({ totalAmount: 0, refundAmount: 0, deductAmount: 0, merchantCount: 0 })
   const [searchForm, setSearchForm] = useState({ merchantName: '', status: '' })
   const [tableData, setTableData] = useState<Deposit[]>([])
   const [loading, setLoading] = useState(false)

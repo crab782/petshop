@@ -95,10 +95,11 @@ const UrgentTransferList: React.FC = () => {
       case 'price_desc':
         list.sort((a, b) => b.transferPrice - a.transferPrice)
         break
-      case 'urgency':
+      case 'urgency': {
         const urgencyOrder: Record<string, number> = { very_urgent: 3, urgent: 2, normal: 1 }
         list.sort((a, b) => urgencyOrder[b.urgency] - urgencyOrder[a.urgency])
         break
+      }
       case 'latest':
         list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         break

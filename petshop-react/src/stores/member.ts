@@ -30,6 +30,7 @@ export const useMemberStore = create<MemberManagementState>()((set, get) => ({
   memberLevels: [],
   loadingLevels: false,
   getMemberLevels: async (params?: any) => {
+    void params
     set({ loadingLevels: true })
     try {
       const response = await getMemberLevelsApi()

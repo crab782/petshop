@@ -1,6 +1,6 @@
 import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
-import { AlertTriangle, Search, RefreshCw } from 'lucide-react'
+import { Search, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
 import { Badge } from '@/components/ui/Badge'
 
@@ -18,7 +18,7 @@ interface ExpiringItem {
 const ExpiringInventory = () => {
   const [tableData, setTableData] = useState<ExpiringItem[]>([])
   const [loading, setLoading] = useState(false)
-  const [pagination, setPagination] = useState({ page: 1, size: 10, total: 0 })
+  const [, setPagination] = useState({ page: 1, size: 10, total: 0 })
   const [searchForm, setSearchForm] = useState({ productName: '', daysThreshold: '30' })
 
   const fetchData = async () => {

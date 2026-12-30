@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Plus, Edit, Trash2, Search, RefreshCw, AlertCircle, ImageOff } from 'lucide-react'
@@ -240,7 +240,6 @@ export default function MerchantProductsPage() {
     })
   }
 
-  const totalPages = Math.ceil(total / pageSize)
 
   return (
     <div className="merchant-products">

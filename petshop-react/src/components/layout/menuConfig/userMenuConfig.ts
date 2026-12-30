@@ -1,5 +1,4 @@
 import {
-  User,
   Maximize2,
   Calendar,
   Settings,

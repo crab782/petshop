@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Button, Row, Col, Tag, Skeleton, Empty, Tabs } from 'antd'
-import { Heart, Shield, CheckCircle } from 'lucide-react'
+import { Heart, Shield } from 'lucide-react'
 import { getHealthPackages, HealthPackage as HealthPackageType } from '../../api/user'
 
 const HealthPackagePage: React.FC = () => {

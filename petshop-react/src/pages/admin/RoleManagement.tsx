@@ -17,7 +17,6 @@ import {
   Tree,
   Drawer,
   Descriptions,
-  Switch,
   Divider,
 } from 'antd'
 import {
@@ -29,13 +28,11 @@ import {
   EyeOutlined,
   TeamOutlined,
   SafetyOutlined,
-  CheckSquareOutlined,
 } from '@ant-design/icons'
 import type { DataNode } from 'antd/es/tree'
-import { getRoles, getPermissions, addRole, updateRole, deleteRole, Role, Permission } from '../../api/admin'
+import { getRoles, addRole, updateRole, deleteRole, Role, Permission } from '../../api/admin'
 
 const { Title, Text } = Typography
-const { TextArea } = Input
 
 interface RoleWithCount extends Role {
   userCount?: number
@@ -89,7 +86,6 @@ const RoleManagement: React.FC = () => {
 
   const fetchPermissions = async () => {
     try {
-      const data = await getPermissions()
       const mockPermissions: Permission[] = [
         {
           id: 1,

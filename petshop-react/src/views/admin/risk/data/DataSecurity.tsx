@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Search, RefreshCw, Eye, Database, AlertTriangle, Shield, Activity } from 'lucide-react';
-import { Card, CardContent, Button, Badge, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
+import { Card, CardContent, Button, Badge, Input, Label, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
 import { usePagination } from '@/hooks/usePagination';
 
 interface DataSecurity {

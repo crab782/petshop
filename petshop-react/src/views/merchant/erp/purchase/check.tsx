@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/Label'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { Alert, AlertDescription } from '@/components/ui/Alert'
-import { Search, Eye, Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Eye, Check, ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface PurchaseOrder {
@@ -48,7 +48,6 @@ interface CheckItem {
 const PurchaseCheck = () => {
   const [orders, setOrders] = useState<PurchaseOrder[]>([])
   const [dialogVisible, setDialogVisible] = useState(false)
-  const [detailVisible, setDetailVisible] = useState(false)
   const [currentOrder, setCurrentOrder] = useState<PurchaseOrder | null>(null)
   const [searchKeyword, setSearchKeyword] = useState('')
   const [searchSupplier, setSearchSupplier] = useState('')
@@ -150,7 +149,6 @@ const PurchaseCheck = () => {
 
   const handleView = (row: PurchaseOrder) => {
     setCurrentOrder(row)
-    setDetailVisible(true)
   }
 
   const handleSubmitCheck = async () => {

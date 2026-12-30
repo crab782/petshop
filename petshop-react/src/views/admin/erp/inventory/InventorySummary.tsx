@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
 import { ShoppingBag, Wallet, AlertTriangle, XCircle, Search, RefreshCw, Download } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle, Button, Input, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
+import { Card, CardContent, CardHeader, Button, Input, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
 import { Badge } from '@/components/ui/Badge'
 
 interface InventoryItem {

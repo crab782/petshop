@@ -3,15 +3,6 @@ import { Plus, MoreHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { toast } from 'sonner'
-
-interface Task {
-  id: number
-  title: string
-  assignee: string
-  priority: string
-  status: string
-}
 
 export default function TaskKanban() {
   const [columns] = useState({

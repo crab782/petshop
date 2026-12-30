@@ -2,13 +2,6 @@ import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function AnalysisRevenue() {
-  const revenueData = [
-    { month: '1 月', revenue: 85000 },
-    { month: '2 月', revenue: 92000 },
-    { month: '3 月', revenue: 78000 },
-    { month: '4 月', revenue: 105000 }
-  ]
-
   return (
     <div className="p-6">
       <Card>

@@ -25,7 +25,6 @@ import {
   StarOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
-import type { Dayjs } from 'dayjs'
 import {
   getUserAppointments,
   cancelAppointment,

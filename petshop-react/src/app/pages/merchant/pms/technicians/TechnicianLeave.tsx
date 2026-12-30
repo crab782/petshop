@@ -73,7 +73,7 @@ const getStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destr
 }
 
 export default function TechnicianLeave() {
-  const [loading, setLoading] = useState(false)
+  const [, setLoading] = useState(false)
   const [tableData, setTableData] = useState<Leave[]>([])
   const [technicianList, setTechnicianList] = useState<Technician[]>([])
   const [leaveDialogVisible, setLeaveDialogVisible] = useState(false)

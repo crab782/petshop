@@ -45,8 +45,8 @@ const formatTime = (dateString: string): string => {
 /** 对应 Vue MessageCenter/index.vue：v-model:visible → visible + onOpenChange，轮询 timer 纳入 useEffect 清理 */
 export function MessageCenter({ visible, onOpenChange }: MessageCenterProps) {
   const [reminders, setReminders] = React.useState<Reminder[]>([])
+  const [, setLoading] = React.useState(false)
   const [unreadCount, setUnreadCount] = React.useState(0)
-  const [loading, setLoading] = React.useState(false)
   const [activeTab, setActiveTab] = React.useState('all')
   const lastReminderIdRef = React.useRef<number | null>(null)
   const remindersRef = React.useRef<Reminder[]>([])
@@ -196,7 +196,6 @@ export function MessageCenter({ visible, onOpenChange }: MessageCenterProps) {
           <TabsList className="w-full mb-4">
             <TabsTrigger value="all" className="flex-1">全部</TabsTrigger>
             {(Object.keys(typeMap) as Array<keyof typeof typeMap>).map((type) => {
-              const IconComp = typeMap[type].icon
               return (
                 <TabsTrigger key={type} value={type} className="flex-1 relative">
                   {typeMap[type].label}

@@ -186,10 +186,6 @@ const PetTypeConfig = () => {
     setPagination((prev) => ({ ...prev, current: 1 }))
   }
 
-  const handleSelectionChange = (ids: number[]) => {
-    setSelectedIds(ids)
-  }
-
   const handleAdd = () => {
     setEditMode(false)
     setFormData(initialForm)

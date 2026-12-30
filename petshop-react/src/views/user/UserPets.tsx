@@ -4,8 +4,7 @@ import type { ColumnsType } from 'antd/es/table'
 import {
   PlusOutlined,
   EditOutlined,
-  DeleteOutlined,
-  UserOutlined
+  DeleteOutlined
 } from '@ant-design/icons'
 import {
   getUserPets,
@@ -14,7 +13,6 @@ import {
   deletePet,
   type Pet
 } from '../../api/user'
-import { useAsync } from '../../hooks'
 
 const UserPets: React.FC = () => {
   const [pets, setPets] = useState<Pet[]>([])

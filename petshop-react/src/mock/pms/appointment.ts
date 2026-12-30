@@ -279,6 +279,7 @@ export async function mockGetAppointmentDetail(id: number) {
  * Mock API - 获取日历数据
  */
 export async function mockGetCalendarData(params?: any) {
+  void params
   await delay()
   return mockCalendarAppointments
 }
@@ -295,6 +296,7 @@ export async function mockGetAppointmentQueue() {
  * Mock API - 获取统计数据
  */
 export async function mockGetAppointmentStats(params?: any) {
+  void params
   await delay()
   return mockAppointmentStats
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, Input, Select, Button, Avatar, Badge, Space, message, Spin, Pagination, Rate } from 'antd'
+import { Card, Input, Select, Button, Avatar, message, Spin, Pagination, Rate } from 'antd'
 import { Search, Star, MapPin, Phone, Wrench } from 'lucide-react'
 import { getMerchantList, addFavorite, removeFavorite } from '../../api/user'
 

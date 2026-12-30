@@ -450,22 +450,25 @@ export const getMerchantRevenueStats = (query: RevenueQuery) => {
         startDate = now.toISOString().split('T')[0]
         endDate = now.toISOString().split('T')[0]
         break
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now)
         weekStart.setDate(now.getDate() - now.getDay())
         startDate = weekStart.toISOString().split('T')[0]
         endDate = now.toISOString().split('T')[0]
         break
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
         startDate = monthStart.toISOString().split('T')[0]
         endDate = now.toISOString().split('T')[0]
         break
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1)
         startDate = yearStart.toISOString().split('T')[0]
         endDate = now.toISOString().split('T')[0]
         break
+      }
     }
   }
 
@@ -496,22 +499,25 @@ export const getMerchantAppointmentStats = (timeRange: string, startDate?: strin
         actualStartDate = now.toISOString().split('T')[0]
         actualEndDate = now.toISOString().split('T')[0]
         break
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now)
         weekStart.setDate(now.getDate() - now.getDay())
         actualStartDate = weekStart.toISOString().split('T')[0]
         actualEndDate = now.toISOString().split('T')[0]
         break
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
         actualStartDate = monthStart.toISOString().split('T')[0]
         actualEndDate = now.toISOString().split('T')[0]
         break
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1)
         actualStartDate = yearStart.toISOString().split('T')[0]
         actualEndDate = now.toISOString().split('T')[0]
         break
+      }
     }
   }
 
@@ -967,22 +973,25 @@ export const exportAppointmentStats = (timeRange: string, startDate?: string, en
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -1004,22 +1013,25 @@ export const exportRevenueStats = (query: RevenueQuery) => {
         startDate = now.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         startDate = weekStart.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         startDate = monthStart.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         startDate = yearStart.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 

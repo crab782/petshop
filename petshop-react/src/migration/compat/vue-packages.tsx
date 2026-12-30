@@ -1,3 +1,5 @@
+/* eslint-disable react-refresh/only-export-components */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import * as React from 'react'
 import * as lucide from 'lucide-react'
 import { BaseChart } from '@/components/charts/BaseChart'

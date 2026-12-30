@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
 import {
-  Card,
   Table,
   Button,
   Space,
@@ -21,7 +20,6 @@ import {
   Row,
   Col,
   Upload,
-  Checkbox,
 } from 'antd'
 import {
   ShoppingOutlined,
@@ -57,7 +55,7 @@ const ProductManagement: React.FC = () => {
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null)
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(false)
-  const [categories, setCategories] = useState<Category[]>([])
+  const [, setCategories] = useState<Category[]>([])
   const [petTypes, setPetTypes] = useState<PetType[]>([])
   const [categoryTree, setCategoryTree] = useState<{ label: string; value: number; children?: any[] }[]>([])
   const [imageFiles, setImageFiles] = useState<UploadFile[]>([])

@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { message, Card, Button, Tag, Row, Col, Image, Divider, Skeleton, Empty, InputNumber, Timeline, Avatar, List } from 'antd'
-import { ArrowLeft, Clock, User, Gavel, TrendingUp, Loader2 } from 'lucide-react'
+import { message, Card, Button, Tag, Row, Col, Image, Divider, Skeleton, Empty, InputNumber, Avatar, List } from 'antd'
+import { ArrowLeft, Clock, Gavel } from 'lucide-react'
 import { getAuctionDetail, placeBid, type AuctionItem } from '../../api/user'
 
 const AuctionDetail: React.FC = () => {
@@ -250,7 +250,7 @@ const AuctionDetail: React.FC = () => {
                       min={item.currentPrice + item.bidIncrement}
                       step={item.bidIncrement}
                       formatter={value => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                      parser={value => value!.replace(/\¥\s?|(,*)/g, '') as any}
+                      parser={value => value!.replace(/¥\s?|(,*)/g, '') as any}
                     />
                     <Button
                       type="primary"

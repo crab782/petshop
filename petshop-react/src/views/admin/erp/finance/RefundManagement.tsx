@@ -15,7 +15,7 @@ interface Refund {
 }
 
 const RefundManagement = () => {
-  const [statistics, setStatistics] = useState({ pendingCount: 0, totalAmount: 0, monthCount: 0, successRate: 0 })
+  const [statistics] = useState({ pendingCount: 0, totalAmount: 0, monthCount: 0, successRate: 0 })
   const [tableData, setTableData] = useState<Refund[]>([])
   const [loading, setLoading] = useState(false)
   const [pagination, setPagination] = useState({ page: 1, size: 10, total: 0 })

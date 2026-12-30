@@ -1,14 +1,12 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, Row, Col, Carousel, Statistic, Timeline, Button, Tag, theme, Skeleton } from 'antd'
+import { Card, Row, Col, Carousel, Statistic, Timeline, Button, Tag, Skeleton } from 'antd'
 import {
-  ShopOutlined,
   CalendarOutlined,
   FileTextOutlined,
   RightOutlined,
   FireOutlined,
   BellOutlined,
-  CheckCircleOutlined,
   ClockCircleOutlined,
   StarOutlined
 } from '@ant-design/icons'
@@ -30,7 +28,6 @@ const UserHome: React.FC = () => {
   const [activities, setActivities] = useState<Activity[]>([])
   const [recommendedServices, setRecommendedServices] = useState<Service[]>([])
   const [todayAppointment, setTodayAppointment] = useState<AppointmentDetail | null>(null)
-  const { token } = theme.useToken()
 
   const loadHomeDataRef = useRef<any>(undefined)
   useEffect(() => {

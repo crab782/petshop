@@ -179,6 +179,7 @@ function SearchExample() {
     })
     const response = await fetch(`/api/search?${params}`)
     const data = await response.json()
+    void data
     // Handle results
   }
   const loadResultsRef = useRef(loadResults)

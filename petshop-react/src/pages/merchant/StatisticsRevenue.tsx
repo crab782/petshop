@@ -27,8 +27,6 @@ import {
   getMerchantRevenueStats,
   RevenueStats,
   RevenueQuery,
-  TopServiceItem,
-  TopProductItem,
 } from '../../api/merchant'
 import dayjs, { Dayjs } from 'dayjs'
 

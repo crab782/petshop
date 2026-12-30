@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/Input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select'
 import { Label } from '@/components/ui/Label'
-import { Plus, Edit, Trash2, Eye, Printer, Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Plus, Edit, Trash2, Eye, Printer, Check, ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface PurchaseOrder {
@@ -37,7 +37,6 @@ interface OrderItem {
 const PurchaseOrderList = () => {
   const [orders, setOrders] = useState<PurchaseOrder[]>([])
   const [dialogVisible, setDialogVisible] = useState(false)
-  const [detailVisible, setDetailVisible] = useState(false)
   const [currentOrder, setCurrentOrder] = useState<PurchaseOrder | null>(null)
   const [searchKeyword, setSearchKeyword] = useState('')
   const [searchSupplier, setSearchSupplier] = useState('')
@@ -146,7 +145,6 @@ const PurchaseOrderList = () => {
 
   const handleView = (row: PurchaseOrder) => {
     setCurrentOrder(row)
-    setDetailVisible(true)
   }
 
   const handleDelete = (row: PurchaseOrder) => {

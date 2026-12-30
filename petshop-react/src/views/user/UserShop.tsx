@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Card, Button, Tabs, Avatar, Rate, message, Spin, Empty, Image, Badge } from 'antd'
-import { Star, Phone, MapPin, Package, Wrench, MessageSquare, ShoppingCart, Clock } from 'lucide-react'
+import { Card, Button, Tabs, Avatar, Rate, message, Spin, Empty, Image } from 'antd'
+import { Star, Phone, MapPin, Package, Wrench, MessageSquare, Clock } from 'lucide-react'
 import {
   getMerchantInfoById,
   getMerchantServicesById,

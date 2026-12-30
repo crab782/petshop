@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 const MerchantHome: React.FC = () => {
   const navigate = useNavigate();
-  const [stats, setStats] = useState({
+  const [stats] = useState({
     todayRevenue: 0,
     todayOrders: 0,
     todayCustomers: 0,

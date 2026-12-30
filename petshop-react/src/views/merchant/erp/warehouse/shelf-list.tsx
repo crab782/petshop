@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { Box, Plus, Edit, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
 
 interface Shelf {
   id: number

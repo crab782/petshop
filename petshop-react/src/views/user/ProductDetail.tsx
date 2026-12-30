@@ -9,7 +9,6 @@ import {
   Button,
   Space,
   InputNumber,
-  Tabs,
   Rate,
   Avatar,
   Tag,
@@ -19,7 +18,6 @@ import {
 import {
   ShoppingCartOutlined,
   ThunderboltOutlined,
-  StarOutlined,
   ShopOutlined,
   HeartOutlined,
   HeartFilled,
@@ -38,8 +36,6 @@ import {
   type MerchantInfo,
   type Review
 } from '../../api/user'
-
-const { TabPane } = Tabs
 
 const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>()

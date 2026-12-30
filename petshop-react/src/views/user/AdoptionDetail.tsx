@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Row, Col, Image, Divider, Skeleton, Empty } from 'antd'
-import { ArrowLeft, MapPin, Calendar, Heart, Phone, Mail, User, Loader2 } from 'lucide-react'
+import { ArrowLeft, MapPin, Calendar, Heart, Phone, Mail, User } from 'lucide-react'
 import { getAdoptionDetail, type AdoptionPet } from '../../api/user'
 
 const AdoptionDetail: React.FC = () => {

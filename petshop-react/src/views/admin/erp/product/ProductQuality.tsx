@@ -1,6 +1,6 @@
 import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
-import { ShieldCheck, Search, RefreshCw } from 'lucide-react'
+import { Search, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui'
 import { Badge } from '@/components/ui/Badge'
 

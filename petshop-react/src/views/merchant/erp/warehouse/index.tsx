@@ -6,9 +6,8 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/Dialog'
 import { Input } from '@/components/ui/Input'
 import { Warehouse, Plus, Edit, ChevronLeft, ChevronRight } from 'lucide-react'
-import { getWarehouses, createWarehouse, Warehouse as WarehouseType } from '@/api/erp'
+import { getWarehouses, Warehouse as WarehouseType } from '@/api/erp'
 import { toast } from 'sonner'
-import dayjs from 'dayjs'
 
 const WarehouseIndex = () => {
   const [warehouseList, setWarehouseList] = useState<WarehouseType[]>([])

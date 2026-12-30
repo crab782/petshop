@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { toast } from 'sonner'
-import { AlertTriangle, Search, RefreshCw } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
+import { Search, RefreshCw } from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle, Button, Input } from '@/components/ui'
 import { Badge } from '@/components/ui/Badge'
 
 interface WarningItem {

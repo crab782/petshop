@@ -1,6 +1,6 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, Input, Select, Badge, List, message, Spin, Button } from 'antd'
+import { Card, Input, Select, Badge, List, message, Spin } from 'antd'
 import { Search, Clock, Check } from 'lucide-react'
 
 interface Announcement {
@@ -66,10 +66,6 @@ const UserAnnouncements: React.FC = () => {
   }
   const loadReadStatusRef = useRef(loadReadStatus)
   loadReadStatusRef.current = loadReadStatus
-
-  const saveReadStatus = (ids: number[]) => {
-    localStorage.setItem('readAnnouncements', JSON.stringify(ids))
-  }
 
   const handleViewDetail = (item: Announcement) => {
     navigate(`/user/announcements/${item.id}`)

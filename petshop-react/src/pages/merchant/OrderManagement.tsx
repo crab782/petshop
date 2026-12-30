@@ -24,7 +24,6 @@ import {
   SearchOutlined,
   EyeOutlined,
   TruckOutlined,
-  CheckCircleOutlined,
 } from '@ant-design/icons'
 import {
   getMerchantOrders,
@@ -33,7 +32,6 @@ import {
   getOrderStats,
   MerchantOrder,
   OrderStats,
-  OrderQuery,
 } from '../../api/merchant'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs, { Dayjs } from 'dayjs'

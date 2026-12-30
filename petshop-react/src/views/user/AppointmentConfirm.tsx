@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Card, Button, Form, Input, Select, DatePicker, TimePicker, message, Spin, Divider, Radio } from 'antd'
-import { ArrowLeft, Clock, Coins, User, Phone, MapPin, Calendar, CreditCard } from 'lucide-react'
+import { Card, Button, Form, Input, Select, DatePicker, message, Spin, Divider, Radio } from 'antd'
+import { ArrowLeft, Clock, Phone, MapPin } from 'lucide-react'
 import { getUserPets, getServiceById, getMerchantInfoById } from '../../api/user'
 import type { Pet, Service, MerchantInfo } from '../../api/user'
 import dayjs from 'dayjs'
@@ -9,7 +9,7 @@ import dayjs from 'dayjs'
 const AppointmentConfirm: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const [loading, setLoading] = useState(false)
+  const [loading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [form] = Form.useForm()
   
@@ -19,7 +19,6 @@ const AppointmentConfirm: React.FC = () => {
   
   const [selectedDate, setSelectedDate] = useState<string>('')
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('')
-  const [notes, setNotes] = useState('')
 
   const fetchPetsRef = useRef<any>(undefined)
   useEffect(() => {

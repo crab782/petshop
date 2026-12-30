@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Card, Button, Badge, Descriptions, message, Spin, Typography, Divider } from 'antd'
-import { ArrowLeft, Calendar, User, Eye, Tag } from 'lucide-react'
+import { Card, Button, Badge, message, Spin, Typography, Divider } from 'antd'
+import { ArrowLeft, Calendar, User, Eye } from 'lucide-react'
 
 const { Title, Paragraph } = Typography
 

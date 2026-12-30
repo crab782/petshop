@@ -12,18 +12,15 @@ import {
   Col,
   Typography,
   Spin,
-  Divider,
   Switch,
   TimePicker,
   Checkbox,
   ConfigProvider,
-  Modal,
 } from 'antd'
 import {
   ShopOutlined,
   UploadOutlined,
   SaveOutlined,
-  EditOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
 } from '@ant-design/icons'
@@ -36,7 +33,6 @@ import {
   updateMerchantShopStatus,
 } from '../../api/merchant'
 import type { UploadFile } from 'antd/es/upload/interface'
-import dayjs from 'dayjs'
 
 const { Title, Text } = Typography
 
@@ -44,7 +40,7 @@ const ShopManagement: React.FC = () => {
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [shopInfo, setShopInfo] = useState<MerchantShopInfo | null>(null)
+  const [, setShopInfo] = useState<MerchantShopInfo | null>(null)
   const [shopStatus, setShopStatus] = useState({ isOpen: false, status: 'closed' as 'open' | 'closed' | 'paused' })
   const [logoFile, setLogoFile] = useState<UploadFile | null>(null)
   const [logoPreview, setLogoPreview] = useState<string>('')

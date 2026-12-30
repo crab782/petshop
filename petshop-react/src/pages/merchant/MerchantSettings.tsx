@@ -46,7 +46,7 @@ const MerchantSettings: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [settings, setSettings] = useState<MerchantSettingsType | null>(null)
-  const { merchantInfo } = useMerchantStore()
+  useMerchantStore()
 
   const [phoneVerifySent, setPhoneVerifySent] = useState(false)
   const [phoneCountdown, setPhoneCountdown] = useState(0)

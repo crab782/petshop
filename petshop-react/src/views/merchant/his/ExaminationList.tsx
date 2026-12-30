@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { RefreshCw, Plus, Eye, Edit, FileInput } from 'lucide-react'
-import { getExaminationList, updateExamination, type Examination } from '@/api/his'
+import { getExaminationList, type Examination } from '@/api/his'
 import { toast } from 'sonner'
 
 const ExaminationList = () => {

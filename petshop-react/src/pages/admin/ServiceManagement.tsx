@@ -18,7 +18,6 @@ import {
   InputNumber,
   Image,
   Switch,
-  Divider,
 } from 'antd'
 import {
   PlusOutlined,
@@ -26,7 +25,6 @@ import {
   DeleteOutlined,
   SearchOutlined,
   ReloadOutlined,
-  EyeOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
 } from '@ant-design/icons'
@@ -37,7 +35,6 @@ import {
   AdminService,
 } from '../../api/admin'
 import { usePagination } from '../../hooks/usePagination'
-import dayjs from 'dayjs'
 
 const { Title, Text } = Typography
 const { TextArea } = Input
@@ -133,7 +130,7 @@ const ServiceManagement: React.FC = () => {
 
   const handleSubmit = async () => {
     try {
-      const values = await form.validateFields()
+      await form.validateFields()
       if (currentService) {
         message.success('更新成功')
       } else {

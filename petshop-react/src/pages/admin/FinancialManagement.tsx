@@ -17,7 +17,6 @@ import {
   Statistic,
   Descriptions,
   Drawer,
-  Progress,
   InputNumber,
 } from 'antd'
 import {

@@ -13,7 +13,6 @@ import {
   Avatar,
   message,
   Skeleton,
-  Divider,
   Timeline,
   Modal,
   Form,
@@ -21,7 +20,6 @@ import {
   DatePicker,
   Input
 } from 'antd'
-import type { Dayjs } from 'dayjs'
 import {
   ShopOutlined,
   EnvironmentOutlined,
@@ -30,7 +28,6 @@ import {
   PhoneOutlined,
   LeftOutlined,
   CalendarOutlined,
-  UserOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import {

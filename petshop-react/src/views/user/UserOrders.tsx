@@ -13,8 +13,7 @@ import {
   Col,
   message,
   Modal,
-  Form,
-  Rate
+  Form
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -23,8 +22,7 @@ import {
   CloseCircleOutlined,
   CheckCircleOutlined,
   UndoOutlined,
-  DeleteOutlined,
-  EditOutlined
+  DeleteOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import {
