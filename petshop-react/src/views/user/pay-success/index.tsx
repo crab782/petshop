@@ -93,7 +93,14 @@ const PaySuccessPage = () => {
   const { orderId: paramOrderId } = useParams<{ orderId?: string }>()
   const [searchParams] = useSearchParams()
 
-  const orderId = Number(searchParams.get('orderId')) || Number(paramOrderId) || 0
+  const queryOrderId = Number(searchParams.get('orderId'))
+  const paramParsedOrderId = Number(paramOrderId)
+  const orderId =
+    Number.isFinite(queryOrderId) && queryOrderId > 0
+      ? queryOrderId
+      : Number.isFinite(paramParsedOrderId) && paramParsedOrderId > 0
+        ? paramParsedOrderId
+        : 0
   const timers = useRef<number[]>([])
 
   const [loading, setLoading] = useState(false)
@@ -131,8 +138,10 @@ const PaySuccessPage = () => {
 
     if (!orderId) {
       toast.error('订单号不存在')
+      setOrderDetail(null)
     } else {
       setLoading(true)
+      setOrderDetail(null)
       getOrderDetail(orderId)
         .then((res) => {
           if (!active) return

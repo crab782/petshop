@@ -9,9 +9,15 @@ const ExaminationDetail = () => {
   const [examination, setExamination] = useState<Examination | null>(null)
 
   useEffect(() => {
-    if (!id) return
+    const examinationId = Number(id)
+    if (!Number.isFinite(examinationId) || examinationId <= 0) {
+      toast.error('无效的检查 ID')
+      setExamination(null)
+      return
+    }
     let active = true
-    getExaminationDetail(Number(id))
+    setExamination(null)
+    getExaminationDetail(examinationId)
       .then(res => {
         if (active) setExamination((res as any).data)
       })

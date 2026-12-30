@@ -95,9 +95,14 @@ const PointsList = () => {
   }
 
   useEffect(() => {
-    if (memberId) {
+    if (memberId > 0) {
+      setMember(null)
+      setPointLogs([])
       fetchMemberDetailRef.current()
       fetchPointLogsRef.current()
+    } else {
+      setMember(null)
+      setPointLogs([])
     }
   }, [memberId, fetchMemberDetailRef])
 

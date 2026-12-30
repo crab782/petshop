@@ -258,6 +258,7 @@ const AppointmentConfirmPage = () => {
 
     try {
       const parsed = JSON.parse(serviceData) as Service
+      if (!parsed || typeof parsed !== 'object' || !parsed.id) throw new Error('invalid service')
       setService(parsed)
       setServiceType(typeFromQuery || parsed.serviceType || parsed.category || '')
       if (parsed?.merchantId) {
