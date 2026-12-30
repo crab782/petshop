@@ -10,10 +10,8 @@
     @click-left="handleBack"
     @click-right="emit('rightClick')"
   >
-    <template v-if="$slots.right">
-      <template #right>
-        <slot name="right" />
-      </template>
+    <template #right>
+      <slot name="right" />
     </template>
   </van-nav-bar>
 </template>

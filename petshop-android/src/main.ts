@@ -1,8 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
-import 'vant/lib/index.css'
-import Lazyload from 'vant/lazyload'
+import { Lazyload } from 'vant'
 
 const app = createApp(App)
 
