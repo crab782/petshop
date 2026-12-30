@@ -281,7 +281,9 @@ const resizeCharts = () => {
 onMounted(() => {
   fetchStats()
     const __compatWindowListener1 = resizeCharts
+    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 

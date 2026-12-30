@@ -11,8 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { PaymentMethod, PaymentType } from '@/api/payment'
-import { DynamicComponent } from '@/migration/compat/jsx'
 import { defineProps, defineEmits } from '@/migration/compat'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 
 
 

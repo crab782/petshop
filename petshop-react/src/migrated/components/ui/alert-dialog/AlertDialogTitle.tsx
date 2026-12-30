@@ -5,6 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
 
 
+
 export const AlertDialogTitle = AlertDialogTitlePage
 export default function AlertDialogTitlePage() {
   const __vm = useCompatSetup(() => {

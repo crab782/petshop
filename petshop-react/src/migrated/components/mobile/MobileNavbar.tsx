@@ -7,8 +7,9 @@ import { computed } from '@/migration/compat'
 import { useRouter } from '@/migration/compat/router'
 import { cn } from '@/lib/utils'
 import { ChevronLeft, MoreVertical } from '@/migration/compat/icons'
-import { SlotCompat } from '@/migration/compat/jsx'
 import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
 const showBack: any = undefined
 const backText: any = undefined
 const title: any = undefined

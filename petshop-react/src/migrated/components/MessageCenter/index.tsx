@@ -10,8 +10,9 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { DynamicComponent } from '@/migration/compat/jsx'
 import { defineProps, defineEmits } from '@/migration/compat'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 const visible: any = undefined
 
 

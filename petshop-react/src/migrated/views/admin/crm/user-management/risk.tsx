@@ -46,6 +46,7 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Risk = RiskPage
 export default function RiskPage() {
   const __vm = useCompatSetup(() => {
@@ -257,7 +258,9 @@ const initRiskChart = () => {
     const __compatWindowListener1 = () => {
       riskChart?.resize()
     }
+    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 

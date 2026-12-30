@@ -18,6 +18,7 @@ import { FileUpload } from '@/components/ui/file-upload'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Create = CreatePage
 export default function CreatePage() {
   const __vm = useCompatSetup(() => {

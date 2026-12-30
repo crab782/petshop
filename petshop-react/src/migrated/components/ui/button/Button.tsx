@@ -6,8 +6,9 @@ import { cn } from '@/lib/utils'
 import { computed } from '@/migration/compat'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
-import { SlotCompat } from '@/migration/compat/jsx'
 import { withDefaults, defineProps } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
 const type: any = undefined
 const disabled: any = undefined
 const loading: any = undefined

@@ -137,7 +137,9 @@ const initAgentBarChart = () => {
   
   chartRefs.接待量.setOption(option)
     const __compatWindowListener6 = () => chartRefs.接待量?.resize()
+    const __compatWindowListener6 = __compatWindowListener6
   window.addEventListener('resize', __compatWindowListener6)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener6))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener6))
 }
 
@@ -191,7 +193,9 @@ const initResponseTimeLineChart = () => {
   
   chartRefs.responseTime.setOption(option)
     const __compatWindowListener5 = () => chartRefs.responseTime?.resize()
+    const __compatWindowListener5 = __compatWindowListener5
   window.addEventListener('resize', __compatWindowListener5)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener5))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener5))
 }
 
@@ -237,7 +241,9 @@ const initSatisfactionRadarChart = () => {
   
   chartRefs.satisfaction.setOption(option)
     const __compatWindowListener4 = () => chartRefs.satisfaction?.resize()
+    const __compatWindowListener4 = __compatWindowListener4
   window.addEventListener('resize', __compatWindowListener4)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener4))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener4))
 }
 
@@ -288,7 +294,9 @@ const initResolutionPieChart = () => {
   
   chartRefs.resolution.setOption(option)
     const __compatWindowListener3 = () => chartRefs.resolution?.resize()
+    const __compatWindowListener3 = __compatWindowListener3
   window.addEventListener('resize', __compatWindowListener3)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener3))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener3))
 }
 
@@ -365,7 +373,9 @@ const initTrendLineChart = () => {
   
   chartRefs.trend.setOption(option)
     const __compatWindowListener2 = () => chartRefs.trend?.resize()
+    const __compatWindowListener2 = __compatWindowListener2
   window.addEventListener('resize', __compatWindowListener2)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener2))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener2))
 }
 
@@ -419,7 +429,9 @@ onMounted(() => {
     const __compatWindowListener1 = () => {
       Object.values(chartRefs).forEach(chart => chart?.dispose())
     }
+    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('beforeunload', __compatWindowListener1)
+  onUnmounted(() => window.removeEventListener('beforeunload', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('beforeunload', __compatWindowListener1))
 })
 
