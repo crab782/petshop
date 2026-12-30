@@ -127,7 +127,7 @@ onMounted(async () => {
  返回 </Button>
 <CardTitle className={"text-xl"}>{isEdit.value ? '编辑会议' : '创建会议'}</CardTitle></CardHeader>
 <CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>会议主题</label>
-<Input placeholder={"请输入会议主题"} maxLength={"200"} />
+<Input placeholder={"请输入会议主题"} maxLength={200} />
 <p className={"text-xs text-muted-foreground"}>{formData.theme.length}
 /200</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px] align-top pt-2"}>会议内容</label>

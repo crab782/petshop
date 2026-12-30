@@ -88,6 +88,7 @@ const FieldRow = ({ label, children, span2 = false }: { label: string; children:
 
 export default function MerchantProductOrdersPage() {
   const [orders, setOrders] = useState<MerchantProductOrder[]>([])
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -119,50 +120,37 @@ export default function MerchantProductOrdersPage() {
     setLoading(true)
     setError(null)
     try {
-      const data = await getMerchantProductOrders()
-      setOrders(data || [])
+      const data: any = await getMerchantProductOrders({
+        status: statusFilter === 'all' ? undefined : statusFilter,
+        keyword: debouncedKeyword || undefined,
+        startDate: dateRange.start ? `${dateRange.start}T00:00:00` : undefined,
+        endDate: dateRange.end ? `${dateRange.end}T23:59:59` : undefined,
+        page,
+        pageSize
+      })
+      const list = Array.isArray(data)
+        ? data
+        : data?.data || data?.list || data?.records || data?.content || []
+      setOrders(list)
+      setTotal(Number(data?.total ?? data?.totalElements ?? list.length))
     } catch {
       setError('加载失败，请重试')
       toast.error('获取商品订单列表失败')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [page, pageSize, statusFilter, debouncedKeyword, dateRange])
 
   useEffect(() => { void fetchOrders() }, [fetchOrders])
 
-  const filteredOrders = useMemo(() => {
-    let result = orders
-    if (statusFilter !== 'all') result = result.filter((order) => order.status === statusFilter)
-    if (orderTypeFilter !== 'all') result = result.filter((order) => (order.orderType || 'regular') === orderTypeFilter)
-    if (debouncedKeyword) {
-      const kw = debouncedKeyword.toLowerCase()
-      result = result.filter((order) =>
-        order.id.toString().includes(kw) ||
-        order.userName?.toLowerCase().includes(kw) ||
-        order.productName?.toLowerCase().includes(kw) ||
-        (order.breedName || '').toLowerCase().includes(kw)
-      )
-    }
-    if (dateRange.start && dateRange.end) {
-      const startDate = new Date(dateRange.start)
-      startDate.setHours(0, 0, 0, 0)
-      const endDate = new Date(dateRange.end)
-      endDate.setHours(23, 59, 59, 999)
-      result = result.filter((order) => {
-        const orderDate = new Date(order.createTime)
-        return orderDate >= startDate && orderDate <= endDate
-      })
-    }
-    return result
-  }, [orders, statusFilter, orderTypeFilter, debouncedKeyword, dateRange])
-
   useEffect(() => { setPage(1) }, [statusFilter, orderTypeFilter, debouncedKeyword, dateRange])
 
-  const paginatedOrders = useMemo(
-    () => filteredOrders.slice((page - 1) * pageSize, page * pageSize),
-    [filteredOrders, page, pageSize]
-  )
+  const filteredOrders = useMemo(() => {
+    if (orderTypeFilter === 'all') return orders
+    return orders.filter((order) => (order.orderType || 'regular') === orderTypeFilter)
+  }, [orders, orderTypeFilter])
+
+  const paginatedOrders = filteredOrders
 
   const showConfirm = (title: string, message: string, onConfirm: () => Promise<void>) =>
     setConfirmDialog({ title, message, onConfirm })
@@ -347,7 +335,7 @@ export default function MerchantProductOrdersPage() {
           <DataPagination
             currentPage={page}
             pageSize={pageSize}
-            total={filteredOrders.length}
+            total={orderTypeFilter === 'all' ? total : filteredOrders.length}
             pageSizes={[10, 20, 50, 100]}
             onPageChange={setPage}
             onSizeChange={(size) => { setPageSize(size); setPage(1) }}

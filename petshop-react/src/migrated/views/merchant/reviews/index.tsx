@@ -352,7 +352,7 @@ null
 <div ><div className={"flex items-center gap-2 mb-3 font-semibold"}><FileText className={"h-4 w-4"} />
  快捷回复模板 </div>
 <div className={"flex flex-wrap gap-2"}>{(replyTemplates.value)?.map((template) => (<Button key={template.id} variant={"outline"} size={"sm"} onClick={(e) => { useTemplate(template) }}>{template.name}</Button>))}</div></div>
-<div ><textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} rows={"5"} placeholder={"请输入回复内容，也可选择上方快捷模板..."} maxLength={"500"} />
+<div ><textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} rows={5} placeholder={"请输入回复内容，也可选择上方快捷模板..."} maxLength={500} />
 <div className={"text-xs text-muted-foreground text-right mt-1"}>{replyContent.value?.length}
 /500</div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={closeReplyDialog}>取消</Button>

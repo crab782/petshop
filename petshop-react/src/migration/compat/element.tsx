@@ -634,7 +634,7 @@ export const ElMessage = {
   info: (message: string) => toast.info(message),
 }
 export const ElMessageBox = {
-  confirm: (message: string, title?: string) => new Promise<void>((resolve, reject) => {
+  confirm: (message: string, title?: string, _options?: any) => new Promise<void>((resolve, reject) => {
     if (typeof window !== 'undefined' && window.confirm(`${title ? `${title}\n` : ''}${message}`)) resolve()
     else reject(new Error('cancelled'))
   }),

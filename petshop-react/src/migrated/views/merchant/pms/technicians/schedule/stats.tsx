@@ -311,7 +311,7 @@ onUnmounted(() => {
 <div className={"flex items-center gap-1 text-sm"}><span className={cn("", trendClass(totalWorkHoursTrend.value))}>{formatTrend(totalWorkHoursTrend.value)}</span>
 <span className={"text-gray-500"}>较上期</span></div></CardContent></Card>
 <Card ><CardContent className={"p-4"}><div className={"flex justify-between items-center mb-3"}><span className={"text-sm text-gray-500"}>人均工时</span>
-<Badge variant={"warning"}>小时</Badge></div>
+<Badge variant={"default"}>小时</Badge></div>
 <div className={"text-3xl font-bold text-gray-800 mb-2"}>{stats.value?.avgWorkHours}</div>
 <div className={"flex items-center gap-1 text-sm"}><span className={cn("", trendClass(avgWorkHoursTrend.value))}>{formatTrend(avgWorkHoursTrend.value)}</span>
 <span className={"text-gray-500"}>较上期</span></div></CardContent></Card>

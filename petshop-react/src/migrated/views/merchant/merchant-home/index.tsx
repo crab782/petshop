@@ -107,7 +107,7 @@ null</div>
 <div className={"text-sm text-muted-foreground"}>{order.customerName}</div></div></div>
 <div className={"text-right"}><div className={"text-sm font-medium"}>¥
 {order.amount}</div>
-<Badge className={"mt-1"} variant={"warning"}>{order.status}</Badge></div></div>))}</div>)}
+<Badge className={"mt-1"} variant={"default"}>{order.status}</Badge></div></div>))}</div>)}
 null</div></div>
 <div className={"space-y-6"}><div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4 flex items-center gap-2"}><Stethoscope className={"w-5 h-5"} />
  快捷操作 </h3>

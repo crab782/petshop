@@ -36,7 +36,7 @@ const handleSubmit = () => {
 <ElFormItem label={"床位号"}><ElSelect placeholder={"请选择床位"}><ElOption label={"01"} value={"01"} />
 <ElOption label={"02"} value={"02"} /></ElSelect></ElFormItem>
 <ElFormItem label={"入院日期"}><ElDatePicker type={"date"} placeholder={"选择日期"} /></ElFormItem>
-<ElFormItem label={"备注"}><ElInput type={"textarea"} rows={"3"} /></ElFormItem>
+<ElFormItem label={"备注"}><ElInput type={"textarea"} rows={3} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmit}>办理住院</ElButton>
 <ElButton onClick={(e) => { $router.back() }}>取消</ElButton></ElFormItem></ElForm></ElCard></div>
     ) }

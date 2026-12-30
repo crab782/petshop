@@ -231,7 +231,7 @@ onMounted(() => {
 <Input id={"ownerPhone"} placeholder={"请输入联系电话"} /></div></div></div>
 <div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>诊断信息</h3>
 <div className={"space-y-4"}><div className={"grid gap-2"}><Label htmlFor={"diagnosis"}>诊断结果</Label>
-<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"diagnosis"} placeholder={"请输入诊断结果"} rows={"2"} /></div>
+<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"diagnosis"} placeholder={"请输入诊断结果"} rows={2} /></div>
 <div className={"grid gap-2"}><Label >开方医生</Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择开方医生"} /></SelectTrigger>
 <SelectContent >{(doctors.value)?.map((doctor) => (<SelectItem key={doctor.id} value={doctor.id}>{doctor.name}</SelectItem>))}</SelectContent></Select></div></div></div>
@@ -250,7 +250,7 @@ onMounted(() => {
 <div className={"grid grid-cols-3 gap-3"}><div className={"grid gap-2"}><Label >规格</Label>
 <Input placeholder={"规格"} /></div>
 <div className={"grid gap-2"}><Label >数量</Label>
-<Input type={"number"} min={"1"} placeholder={"数量"} /></div>
+<Input type={"number"} min={1} placeholder={"数量"} /></div>
 <div className={"grid gap-2"}><Label >单位</Label>
 <Input placeholder={"单位"} /></div></div>
 <div className={"grid grid-cols-3 gap-3"}><div className={"grid gap-2"}><Label >用法</Label>
@@ -263,7 +263,7 @@ onMounted(() => {
 <Input placeholder={"备注信息"} /></div></div></div>))}</div>)}
 null</div>
 <div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>备注</h3>
-<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入备注信息"} rows={"2"} /></div>
+<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入备注信息"} rows={2} /></div>
 <div className={"flex gap-3"}><Button variant={"outline"} onClick={goBack}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}><Save className={"w-4 h-4 mr-1"} />
  保存 </Button></div></div>

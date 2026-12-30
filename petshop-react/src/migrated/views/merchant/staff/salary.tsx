@@ -433,7 +433,7 @@ onMounted(() => {
 <Button variant={"link"} size={"sm"} onClick={(e) => { handleEditSalary(row) }}>编辑</Button>
 {row.status === 'pending' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleApproveSalary(row) }}>审批</Button>) : null}
 {row.status === 'approved' ? (<Button className={"text-orange-600"} variant={"link"} size={"sm"} onClick={(e) => { handlePaySalary(row) }}>发放</Button>) : null}</div></TableCell></TableRow>))}
-{salaryList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"12"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{salaryList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={12}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
 {salaryPagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {salaryPagination.total}
@@ -484,7 +484,7 @@ null
 <TableCell ><Badge variant={row.confirmed ? 'success' : 'warning'}>{row.confirmed ? '已确认' : '待确认'}</Badge></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewPerformance(row) }}>详情</Button>
 {!row.confirmed ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleConfirmPerformance(row) }}>确认</Button>) : null}</div></TableCell></TableRow>))}
-{performanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"13"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{performanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={13}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
 {performancePagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {performancePagination.total}
@@ -533,7 +533,7 @@ null
 <TableCell className={"font-medium"}>¥
 {row.actualSalary}</TableCell>
 <TableCell ><Badge variant={row.paymentStatus === 'paid' ? 'success' : 'warning'}>{row.paymentStatus === 'paid' ? '已发放' : '未发放'}</Badge></TableCell></TableRow>))}
-{salaryStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"8"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{salaryStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={8}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</CardContent></Card></TabsContent></Tabs>
 <Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >绩效考核</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>员工</label>
@@ -542,17 +542,17 @@ null</CardContent></Card></TabsContent></Tabs>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>考核月份</label>
 <Input className={"col-span-3"} type={"month"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>KPI 得分</label>
-<Input className={"col-span-3"} type={"number"} min={"0"} max={"100"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>工作质量</label>
-<Input className={"col-span-3"} type={"number"} min={"0"} max={"100"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>工作效率</label>
-<Input className={"col-span-3"} type={"number"} min={"0"} max={"100"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>工作态度</label>
-<Input className={"col-span-3"} type={"number"} min={"0"} max={"100"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>团队协作</label>
-<Input className={"col-span-3"} type={"number"} min={"0"} max={"100"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>客户满意度</label>
-<Input className={"col-span-3"} type={"number"} min={"0"} max={"100"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>评语</label>
 <textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入评语"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>改进计划</label>

@@ -145,12 +145,12 @@ onMounted(() => {
 <Select ><SelectTrigger ><SelectValue placeholder={"选择结束时间"} /></SelectTrigger>
 <SelectContent >{(timeSlots.value)?.map((slot) => (<SelectItem key={slot} value={slot}>{slot}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid gap-2"}><Label htmlFor={"maxAppointments"}>最大预约数</Label>
-<Input id={"maxAppointments"} type={"number"} min={"1"} max={"100"} /></div>
+<Input id={"maxAppointments"} type={"number"} min={1} max={100} /></div>
 <div className={"flex items-center justify-between"}><Label >启用状态</Label>
 <div className={"flex items-center gap-2"}><Switch checked={form.value?.status === 1} onCheckedChange={(e) => { form.value.status = e ? 1 : 0 }} />
 <span className={"text-sm text-muted-foreground"}>{form.value?.status === 1 ? '启用' : '禁用'}</span></div></div>
 <div className={"grid gap-2"}><Label htmlFor={"notes"}>备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} placeholder={"请输入备注信息"} rows={"3"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} placeholder={"请输入备注信息"} rows={3} /></div></div>
 <div className={"flex gap-3 mt-6 pt-4 border-t"}><Button variant={"outline"} onClick={goBack}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}><Save className={"w-4 h-4 mr-1"} />
  保存 </Button></div></div></div>

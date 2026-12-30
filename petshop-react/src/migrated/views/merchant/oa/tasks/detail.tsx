@@ -179,7 +179,7 @@ onMounted(() => {
 <Card className={"text-center"}><CardContent className={"pt-6"}><div className={"text-sm text-muted-foreground mb-2"}>剩余天数</div>
 <div className={cn("text-2xl font-bold", remainingDays <= 3 ? 'text-red-500' : 'text-green-500')}>{remainingDays > 0 ? remainingDays + '天' : '已到期'}</div></CardContent></Card></div></div>) : null}
 {task.value?.status !== 'completed' && task.value?.status !== 'cancelled' ? (<div ><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>更新进度</CardTitle>
-<div className={"flex items-center gap-5 p-5 bg-muted rounded-lg"}><input className={"flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"} type={"range"} min={"0"} max={"100"} step={"5"} />
+<div className={"flex items-center gap-5 p-5 bg-muted rounded-lg"}><input className={"flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"} type={"range"} min={0} max={100} step={5} />
 <span className={"text-sm font-medium w-12 text-center"}>{progress.value}
 %</span>
 <Button className={"flex items-center gap-2"} onClick={updateProgress} loading={submitting.value}><RefreshCw className={"w-4 h-4"} />

@@ -381,8 +381,8 @@ export interface MerchantProductOrder {
   specialNotes?: string
 }
 
-export const getMerchantProductOrders = () => {
-  return api.get<MerchantProductOrder[]>('/api/merchant/product-orders')
+export const getMerchantProductOrders = (params?: any) => {
+  return api.get<any>('/api/merchant/product-orders', { params })
 }
 
 export const updateProductOrderStatus = (id: number, status: string) => {

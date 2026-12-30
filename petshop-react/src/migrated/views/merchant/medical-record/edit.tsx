@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/medical-record/edit.vue */
 import * as React from 'react'
 import { useCompatSetup, __bindRef, __compatRefs } from '@/migration/compat'
@@ -93,7 +92,7 @@ const uploading = ref(false)
 const fetchDepartments = async () => {
   loadingDepartments.value = true
   try {
-    const res = await getDepartmentList({ status: 'enabled' })
+    const res = await getDepartmentList()
     departments.value = res || []
   } catch (error) {
     console.error('获取科室列表失败:', error)
@@ -121,24 +120,24 @@ const fetchMedicalRecord = async () => {
     const result = await getMerchantMedicalRecordDetail(recordId.value)
     if (result) {
       resetForm({
-        petId: result.petId,
-        departmentId: result.departmentId,
-        chiefComplaint: result.symptoms || '',
-        subjective: result.symptoms || '',
-        objective: result.treatment || '',
-        assessment: result.diagnosis || '',
-        plan: result.treatment || '',
-        diagnosis: result.diagnosis || '',
-        symptoms: result.symptoms || '',
-        treatment: result.treatment || '',
-        doctorName: result.doctorName || '',
-        visitDate: result.visitDate.split('T')[0],
-        followUpDate: result.followUpDate ? result.followUpDate.split('T')[0] : undefined,
-        status: result.status
+        petId: (result as any).petId,
+        departmentId: (result as any).departmentId,
+        chiefComplaint: (result as any).symptoms || '',
+        subjective: (result as any).symptoms || '',
+        objective: (result as any).treatment || '',
+        assessment: (result as any).diagnosis || '',
+        plan: (result as any).treatment || '',
+        diagnosis: (result as any).diagnosis || '',
+        symptoms: (result as any).symptoms || '',
+        treatment: (result as any).treatment || '',
+        doctorName: (result as any).doctorName || '',
+        visitDate: (result as any).visitDate.split('T')[0],
+        followUpDate: (result as any).followUpDate ? (result as any).followUpDate.split('T')[0] : undefined,
+        status: (result as any).status
       })
 
-      if (result.attachments && result.attachments.length > 0) {
-        fileList.value = result.attachments.map(att => ({
+      if ((result as any).attachments && (result as any).attachments.length > 0) {
+        fileList.value = (result as any).attachments.map(att => ({
           name: att.fileName,
           url: att.fileUrl
         }))
@@ -189,7 +188,7 @@ const handleFileChange = async (event: Event) => {
       const fd = new FormData()
       fd.append('file', file)
 
-      const result = await uploadMedicalRecordAttachment(recordId.value, fd)
+      const result = await uploadMedicalRecordAttachment(recordId.value, file)
       if (result) {
         toast.success('上传成功')
       }
@@ -311,47 +310,47 @@ onMounted(() => {
 <form className={"max-w-[900px]"} onSubmit={(e) => { e.preventDefault();  }}><div className={"border-b pb-4 mb-6"}><h2 className={"text-lg font-semibold"}>基本信息</h2></div>
 <div className={"grid grid-cols-2 gap-4 mb-4"}><div ><label className={"block text-sm font-medium mb-1"}>选择宠物 
 <span className={"text-red-500"}>*</span></label>
-<select value={formData.value?.petId ?? ''} onChange={(e) => { formData.value.petId = e.target.value }} disabled={isSubmitting.value} className={cn("w-[300px] px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.petId })}><option value={"0"} disabled={true}>请选择宠物</option>
+<select value={formData.petId ?? ''} onChange={(e) => { formData.petId = Number(e.target.value) }} disabled={isSubmitting.value} className={cn("w-[300px] px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.petId })}><option value={"0"} disabled={true}>请选择宠物</option>
 <option value={1}>宠物 1</option>
 <option value={2}>宠物 2</option></select>
 {formErrors.value?.petId ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.petId}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>选择科室 
 <span className={"text-red-500"}>*</span></label>
-<select value={formData.value?.departmentId ?? ''} onChange={(e) => { formData.value.departmentId = e.target.value }} disabled={isSubmitting.value} className={cn("w-[300px] px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.departmentId })}><option value={"0"} disabled={true}>请选择科室</option>
+<select value={formData.departmentId ?? ''} onChange={(e) => { formData.departmentId = Number(e.target.value) }} disabled={isSubmitting.value} className={cn("w-[300px] px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.departmentId })}><option value={"0"} disabled={true}>请选择科室</option>
 {(departments.value)?.map((dept) => (<option key={dept.id} value={dept.id}>{dept.name}</option>))}</select>
 {formErrors.value?.departmentId ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.departmentId}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>就诊日期 
 <span className={"text-red-500"}>*</span></label>
-<input value={formData.value?.visitDate ?? ''} onChange={(e) => { formData.value.visitDate = e.target.value }} type={"date"} disabled={isSubmitting.value} className={cn("w-[300px] px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.visitDate })} />
+<input value={formData.visitDate ?? ''} onChange={(e) => { formData.visitDate = e.target.value }} type={"date"} disabled={isSubmitting.value} className={cn("w-[300px] px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.visitDate })} />
 {formErrors.value?.visitDate ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.visitDate}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>复诊日期</label>
-<input className={"w-[300px] px-3 py-2 border rounded-md"} value={formData.value?.followUpDate ?? ''} onChange={(e) => { formData.value.followUpDate = e.target.value }} type={"date"} disabled={isSubmitting.value} /></div>
+<input className={"w-[300px] px-3 py-2 border rounded-md"} value={formData.followUpDate ?? ''} onChange={(e) => { formData.followUpDate = e.target.value }} type={"date"} disabled={isSubmitting.value} /></div>
 <div ><label className={"block text-sm font-medium mb-1"}>医生姓名</label>
-<input className={"w-[300px] px-3 py-2 border rounded-md"} value={formData.value?.doctorName ?? ''} onChange={(e) => { formData.value.doctorName = e.target.value }} type={"text"} placeholder={"请输入医生姓名"} disabled={isSubmitting.value} /></div></div>
+<input className={"w-[300px] px-3 py-2 border rounded-md"} value={formData.doctorName ?? ''} onChange={(e) => { formData.doctorName = e.target.value }} type={"text"} placeholder={"请输入医生姓名"} disabled={isSubmitting.value} /></div></div>
 <div className={"border-b pb-4 mb-6 flex items-center justify-between"}><h2 className={"text-lg font-semibold"}>SOAP 病历</h2>
 <Button variant={"link"} size={"sm"} onClick={handleOpenTemplateDialog}><Plus className={"w-4 h-4 mr-1"} />
  选择模板 </Button></div>
 <div className={"space-y-4 mb-6"}><div ><label className={"block text-sm font-medium mb-1"}>主诉 (Chief Complaint) 
 <span className={"text-red-500"}>*</span></label>
-<textarea value={formData.value?.chiefComplaint ?? ''} onChange={(e) => { formData.value.chiefComplaint = e.target.value }} rows={"3"} placeholder={"宠物主人的主要诉求"} disabled={isSubmitting.value} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.chiefComplaint })} />
+<textarea value={formData.chiefComplaint ?? ''} onChange={(e) => { formData.chiefComplaint = e.target.value }} rows={3} placeholder={"宠物主人的主要诉求"} disabled={isSubmitting.value} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.chiefComplaint })} />
 {formErrors.value?.chiefComplaint ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.chiefComplaint}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>主观症状 (Subjective)</label>
-<textarea className={"w-full px-3 py-2 border rounded-md"} value={formData.value?.subjective ?? ''} onChange={(e) => { formData.value.subjective = e.target.value }} rows={"4"} placeholder={"病史、症状描述、行为变化等"} disabled={isSubmitting.value} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md"} value={formData.subjective ?? ''} onChange={(e) => { formData.subjective = e.target.value }} rows={4} placeholder={"病史、症状描述、行为变化等"} disabled={isSubmitting.value} /></div>
 <div ><label className={"block text-sm font-medium mb-1"}>客观检查 (Objective)</label>
-<textarea className={"w-full px-3 py-2 border rounded-md"} value={formData.value?.objective ?? ''} onChange={(e) => { formData.value.objective = e.target.value }} rows={"4"} placeholder={"体格检查、实验室检查结果等"} disabled={isSubmitting.value} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md"} value={formData.objective ?? ''} onChange={(e) => { formData.objective = e.target.value }} rows={4} placeholder={"体格检查、实验室检查结果等"} disabled={isSubmitting.value} /></div>
 <div ><label className={"block text-sm font-medium mb-1"}>评估诊断 (Assessment) 
 <span className={"text-red-500"}>*</span></label>
-<textarea value={formData.value?.assessment ?? ''} onChange={(e) => { formData.value.assessment = e.target.value }} rows={"4"} placeholder={"诊断结果、鉴别诊断等"} disabled={isSubmitting.value} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.assessment })} />
+<textarea value={formData.assessment ?? ''} onChange={(e) => { formData.assessment = e.target.value }} rows={4} placeholder={"诊断结果、鉴别诊断等"} disabled={isSubmitting.value} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.assessment })} />
 {formErrors.value?.assessment ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.assessment}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>治疗计划 (Plan)</label>
-<textarea className={"w-full px-3 py-2 border rounded-md"} value={formData.value?.plan ?? ''} onChange={(e) => { formData.value.plan = e.target.value }} rows={"4"} placeholder={"治疗方案、用药指导、随访计划等"} disabled={isSubmitting.value} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md"} value={formData.plan ?? ''} onChange={(e) => { formData.plan = e.target.value }} rows={4} placeholder={"治疗方案、用药指导、随访计划等"} disabled={isSubmitting.value} /></div></div>
 <div className={"border-b pb-4 mb-6"}><h2 className={"text-lg font-semibold"}>附件</h2></div>
 <div className={"mb-6"}><label className={"block text-sm font-medium mb-1"}>检查报告</label>
 <div onClick={(e) => { !isSubmitting.value && recordId.value && $refs.fileInput?.click() }} className={cn("border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-blue-500 transition-colors", { 'opacity-50 cursor-not-allowed': isSubmitting.value || !recordId.value })}><Upload className={"w-16 h-16 mx-auto text-gray-400 mb-4"} />
 <p className={"text-gray-600"}> 将文件拖到此处，或
 <em className={"text-blue-500 font-semibold"}>点击上传</em></p>
 <p className={"text-gray-400 text-sm mt-2"}> 支持 jpg/png/pdf 等格式文件，文件大小不超过 10MB </p>
-<input className={"hidden"} ref={__bindRef(fileInput)} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileChange} disabled={isSubmitting.value || !recordId.value} /></div>
+<input className={"hidden"} ref={__bindRef(fileInput)} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileChange as any} disabled={isSubmitting.value || !recordId.value} /></div>
 {fileList.value?.length > 0 ? (<div className={"mt-4 space-y-2"}>{(fileList.value)?.map((file, index) => (<div className={"flex items-center justify-between p-2 bg-gray-50 rounded"} key={index}><span className={"text-sm"}>{file.name}</span>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveFile(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}</div>) : null}</div>
 <div className={"flex justify-end gap-3 mt-8"}><Button variant={"outline"} onClick={handleCancel} disabled={isSubmitting.value}> 取消 </Button>

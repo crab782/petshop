@@ -194,7 +194,7 @@ null</td>
 null
  
 {row.summary ? '编辑纪要' : '录入纪要'}</Button></td></tr>))}
-{meetingList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : null}</tbody></table>)}
+{meetingList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={9}>暂无数据</td></tr>) : null}</tbody></table>)}
 null</div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}

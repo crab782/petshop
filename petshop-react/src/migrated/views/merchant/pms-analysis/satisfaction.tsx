@@ -210,7 +210,7 @@ null</CardContent></Card></div>
 <td className={"px-4 py-3 text-sm"}>{row.reviewCount}</td>
 <td className={"px-4 py-3"}><span className={cn("inline-block px-2 py-1 rounded text-xs text-white", row.satisfactionRate >= 90 ? 'bg-green-500' : row.satisfactionRate >= 80 ? 'bg-yellow-500' : 'bg-red-500')}>{row.satisfactionRate.toFixed(1)}
 % </span></td></tr>))}
-{!statsData.value?.technicianBreakdown?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
+{!statsData.value?.technicianBreakdown?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={5}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"feedback-card mb-4"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><CheckCircle className={"w-5 h-5 text-green-500"} />
 <span >客户反馈</span></div></CardHeader>
 <CardContent className={"p-0"}><div className={"overflow-x-auto"}><table className={"w-full"}><thead className={"bg-gray-50"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>客户</th>
@@ -223,7 +223,7 @@ null</CardContent></Card></div>
 <td className={"px-4 py-3 text-sm max-w-[200px]"}>{row.content}</td>
 <td className={"px-4 py-3"}><span className={cn("inline-block px-2 py-1 rounded text-xs text-white", getFeedbackStatusColor(row.status))}>{getFeedbackStatusLabel(row.status)}</span></td>
 <td className={"px-4 py-3 text-sm"}>{dayjs(row.createdAt).format('YYYY-MM-DD HH:mm')}</td></tr>))}
-{!statsData.value?.recentFeedback?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>暂无反馈数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
+{!statsData.value?.recentFeedback?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={5}>暂无反馈数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"update-card"}><CardContent className={"p-4"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><Calendar className={"w-4 h-4 text-green-500"} />
 <span >数据更新时间：
 {dayjs().format('YYYY-MM-DD HH:mm:ss')}</span></div></CardContent></Card></div>

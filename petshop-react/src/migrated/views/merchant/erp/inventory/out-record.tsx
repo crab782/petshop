@@ -160,7 +160,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>用途</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-44"}>出库时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-40"}>操作</th></tr></thead>
-<tbody >{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"8"}>暂无出库记录</td></tr>) : null}
+<tbody >{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={8}>暂无出库记录</td></tr>) : null}
 {(paginatedList.value)?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm text-gray-500"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm font-medium text-orange-600"}>{row.quantity}</td>
@@ -190,7 +190,7 @@ onMounted(() => {
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>用途</label>
 <Input placeholder={"请输入用途"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>备注</label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} placeholder={"请输入备注"} rows={"3"} /></div></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} placeholder={"请输入备注"} rows={3} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={closeDialog}>取消</Button>
 <Button variant={"default"} onClick={submitForm}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

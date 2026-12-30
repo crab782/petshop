@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/kyc/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'

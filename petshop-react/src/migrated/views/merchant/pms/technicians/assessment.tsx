@@ -381,13 +381,13 @@ onMounted(() => {
 <SelectItem value={"comprehensive"}>综合考核</SelectItem>
 <SelectItem value={"performance"}>绩效考核</SelectItem></SelectContent></Select></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label className={"mb-1 block"}>考核分数</Label>
-<Input type={"number"} min={"0"} max={"100"} /></div>
+<Input type={"number"} min={0} max={100} /></div>
 <div ><Label className={"mb-1 block"}>考核日期</Label>
 <Input type={"date"} /></div></div>
 <div ><Label className={"mb-1 block"}>考核人</Label>
 <Input placeholder={"请输入考核人"} /></div>
 <div ><Label className={"mb-1 block"}>备注</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} rows={"3"} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} rows={3} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { assessmentDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleAssessmentSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >考核详情</DialogTitle></DialogHeader>

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/kyc/operator.vue */
 import * as React from 'react'
 import { useCompatSetup, __bindRef } from '@/migration/compat'
@@ -16,7 +15,7 @@ export default function OperatorPage() {
 const { Plus, Camera } = ElementPlusIcons
 
 const router = useRouter()
-const formRef = ref()
+const formRef = ref<any>()
 const submitting = ref(false)
 
 const form = reactive({
@@ -109,7 +108,7 @@ const handleFaceRecognition = async () => {
 }
 
 const handleSubmit = async () => {
-  await formRef.value?.validate()
+  await (formRef.value as any)?.validate?.()
   submitting.value = true
 
   try {
@@ -132,7 +131,7 @@ null</ElUpload></ElFormItem></ElCol></ElRow>
 <ElFormItem label={"OCR 识别"}><ElButton type={"primary"} onClick={handleOCR}>自动识别</ElButton></ElFormItem>
 <ElDivider content-position={"left"}>基本信息</ElDivider>
 <ElFormItem label={"姓名"} prop={"legalName"}><ElInput modelValue={form.legalName} onUpdate={(v) => { form.legalName = v }} placeholder={"请输入姓名"} /></ElFormItem>
-<ElFormItem label={"身份证号"} prop={"idCardNumber"}><ElInput modelValue={form.idCardNumber} onUpdate={(v) => { form.idCardNumber = v }} placeholder={"请输入身份证号码"} maxLength={"18"} /></ElFormItem>
+<ElFormItem label={"身份证号"} prop={"idCardNumber"}><ElInput modelValue={form.idCardNumber} onUpdate={(v) => { form.idCardNumber = v }} placeholder={"请输入身份证号码"} maxLength={18} /></ElFormItem>
 <ElDivider content-position={"left"}>人脸识别</ElDivider>
 <ElFormItem label={"人脸照片"} prop={"facePhoto"}><ElUpload className={"face-uploader"} action={"#"} autoUpload={false} onChange={handleFaceChange} showFileList={false}>{form.facePhoto ? (<img className={"face-image"} src={form.facePhoto} />) : (<ElIcon className={"face-uploader-icon"}><Camera  /></ElIcon>)}
 null</ElUpload>
