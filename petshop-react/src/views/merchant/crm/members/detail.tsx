@@ -246,7 +246,7 @@ const MemberDetail = () => {
             <TabsContent value="orders">
               <Card className="rounded-xl">
                 <CardContent className="p-6">
-                  <p className="text-gray-500 text-center py-8">订单记录功能开发中...</p>
+                  <p className="text-gray-500 text-center py-8">暂无订单数据</p>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -254,7 +254,7 @@ const MemberDetail = () => {
             <TabsContent value="followups">
               <Card className="rounded-xl">
                 <CardContent className="p-6">
-                  <p className="text-gray-500 text-center py-8">回访记录功能开发中...</p>
+                  <p className="text-gray-500 text-center py-8">暂无回访数据</p>
                 </CardContent>
               </Card>
             </TabsContent>
