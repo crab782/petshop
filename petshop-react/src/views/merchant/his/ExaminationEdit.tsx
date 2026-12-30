@@ -8,7 +8,8 @@ import { toast } from 'sonner'
 const ExaminationEdit = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const isEdit = !!id
+  const examinationId = Number(id)
+  const isEdit = Number.isFinite(examinationId) && examinationId > 0
 
   const [formData, setFormData] = useState({
     examinationType: '',

@@ -73,16 +73,18 @@ const UserMedicalRecordDetail = () => {
   const [medicalRecord, setMedicalRecord] = useState<UserMedicalRecordView | null>(null)
 
   useEffect(() => {
-    const id = Number(rawId)
-    if (!id) {
+    const recordId = Number(rawId)
+    if (!Number.isFinite(recordId) || recordId <= 0) {
       toast.error('无效的医疗记录 ID')
+      setMedicalRecord(null)
       navigate(-1)
       return
     }
 
     let active = true
     setLoading(true)
-    getUserMedicalRecordDetail(id)
+    setMedicalRecord(null)
+    getUserMedicalRecordDetail(recordId)
       .then((res: any) => {
         if (!active) return
         const data = res?.code === 200 ? res.data : res

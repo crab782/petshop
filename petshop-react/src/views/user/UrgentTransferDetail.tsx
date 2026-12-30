@@ -52,11 +52,17 @@ const UrgentTransferDetail: React.FC = () => {
   }, [id])
 
   const fetchTransfer = async () => {
-    if (!id) return
+    const transferId = Number(id)
+    if (!Number.isFinite(transferId) || transferId <= 0) {
+      message.error('无效的转让 ID')
+      setTransfer(null)
+      return
+    }
 
     setLoading(true)
+    setTransfer(null)
     try {
-      const response = await fetch(`/api/urgent-transfers/${id}`)
+      const response = await fetch(`/api/urgent-transfers/${transferId}`)
       const data = await response.json()
       setTransfer(data.data || data)
     } catch {

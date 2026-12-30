@@ -85,7 +85,12 @@ const CustomerEdit = () => {
 
   useEffect(() => {
     if (hasValidMemberId) {
+      setMember(null)
+      setFormData({ username: '', phone: '', email: '', levelId: 0, birthday: '', remark: '' })
       fetchMemberDetailRef.current()
+    } else {
+      setMember(null)
+      setFormData({ username: '', phone: '', email: '', levelId: 0, birthday: '', remark: '' })
     }
   }, [memberId, hasValidMemberId, fetchMemberDetailRef])
 

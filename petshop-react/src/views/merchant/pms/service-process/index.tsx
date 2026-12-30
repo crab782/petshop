@@ -23,7 +23,9 @@ import {
 const ServiceProcessPage: React.FC = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const serviceItemId = parseInt(searchParams.get('serviceItemId') || '0')
+  const rawServiceItemId = searchParams.get('serviceItemId')
+  const parsedServiceItemId = Number(rawServiceItemId)
+  const serviceItemId = Number.isFinite(parsedServiceItemId) && parsedServiceItemId > 0 ? parsedServiceItemId : 0
 
   const [processes, setProcesses] = useState<PmsServiceProcess[]>([])
   const [loading, setLoading] = useState(false)
@@ -81,6 +83,8 @@ const ServiceProcessPage: React.FC = () => {
   loadServiceItemRef.current = loadServiceItem
 
   useEffect(() => {
+    setServiceItem(null)
+    setProcesses([])
     loadServiceItemRef.current()
     fetchProcessesRef.current()
   }, [serviceItemId, fetchProcessesRef, loadServiceItemRef])
@@ -158,6 +162,10 @@ const ServiceProcessPage: React.FC = () => {
   }
 
   const handleSave = async () => {
+    if (!serviceItemId) {
+      toast.error('未指定服务项目')
+      return
+    }
     if (!formData.stepName) {
       toast.error('请输入步骤名称')
       return

@@ -87,6 +87,7 @@ const CustomerDetail = () => {
 
   useEffect(() => {
     if (hasValidMemberId) {
+      setMember(null)
       fetchMemberDetailRef.current()
     } else {
       setMember(null)

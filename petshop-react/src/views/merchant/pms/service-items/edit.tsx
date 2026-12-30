@@ -195,10 +195,15 @@ const ServiceItemEditPage: React.FC = () => {
   loadServiceItemDetailRef.current = loadServiceItemDetail
 
   useEffect(() => {
-    if (editId) {
+    if (hasValidEditId) {
+      setFormData({ name: '', code: '', description: '', type: 'other', duration: 60, price: 0, costPrice: 0, unit: '次', categoryId: undefined, icon: '', images: '', isPopular: 0, sortOrder: 0, status: 1 })
+      setImageUrl('')
       loadServiceItemDetailRef.current()
+    } else {
+      setFormData({ name: '', code: '', description: '', type: 'other', duration: 60, price: 0, costPrice: 0, unit: '次', categoryId: undefined, icon: '', images: '', isPopular: 0, sortOrder: 0, status: 1 })
+      setImageUrl('')
     }
-  }, [editId, loadServiceItemDetailRef])
+  }, [editId, hasValidEditId, loadServiceItemDetailRef])
 
   return (
     <div className="pms-service-item-edit p-6">

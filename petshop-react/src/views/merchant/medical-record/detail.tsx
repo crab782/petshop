@@ -25,15 +25,18 @@ const MerchantMedicalRecordDetail = () => {
   const [record, setRecord] = useState<MedicalRecordDetail | null>(null)
 
   useEffect(() => {
-    if (!id) {
+    const recordId = Number(id)
+    if (!Number.isFinite(recordId) || recordId <= 0) {
       toast.error('病历ID不存在')
+      setRecord(null)
       navigate(-1)
       return
     }
 
     let active = true
     setLoading(true)
-    getMedicalRecordDetail(parseInt(id, 10))
+    setRecord(null)
+    getMedicalRecordDetail(recordId)
       .then((data: any) => {
         if (active) setRecord(data?.code === 200 ? data.data : data)
       })

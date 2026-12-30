@@ -33,6 +33,12 @@ const SearchPage: React.FC = () => {
   const [searchHistory, setSearchHistory] = useState<string[]>([])
   const [refreshToken, setRefreshToken] = useState(0)
 
+  useEffect(() => {
+    const nextKeyword = searchParams.get('q') || ''
+    setKeyword(nextKeyword)
+    setPage(1)
+  }, [searchParams])
+
   const formatMoney = (amount: number) => {
     return new Intl.NumberFormat('zh-CN', {
       style: 'currency',

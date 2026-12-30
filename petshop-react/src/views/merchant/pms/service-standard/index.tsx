@@ -31,7 +31,9 @@ const standardTypes = [
 const ServiceStandardPage: React.FC = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const serviceItemId = parseInt(searchParams.get('serviceItemId') || '0')
+  const rawServiceItemId = searchParams.get('serviceItemId')
+  const parsedServiceItemId = Number(rawServiceItemId)
+  const serviceItemId = Number.isFinite(parsedServiceItemId) && parsedServiceItemId > 0 ? parsedServiceItemId : 0
 
   const [standard, setStandard] = useState<PmsServiceStandard | null>(null)
   const [loading, setLoading] = useState(false)
@@ -68,6 +70,8 @@ const ServiceStandardPage: React.FC = () => {
   loadServiceItemRef.current = loadServiceItem
 
   useEffect(() => {
+    setServiceItem(null)
+    setStandard(null)
     loadServiceItemRef.current()
   }, [serviceItemId, loadServiceItemRef])
 
@@ -92,6 +96,10 @@ const ServiceStandardPage: React.FC = () => {
   }
 
   const handleSave = async () => {
+    if (!serviceItemId) {
+      toast.error('未指定服务项目')
+      return
+    }
     if (!formData.standardName) {
       toast.error('请输入标准名称')
       return
