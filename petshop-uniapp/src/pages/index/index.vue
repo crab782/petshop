@@ -7,11 +7,11 @@
       @search="handleSearch"
     />
 
-    <van-swiper class="banner" :autoplay="3000" indicator-color="white">
-      <van-swiper-item v-for="(banner, index) in banners" :key="index">
+    <van-swipe class="banner" :autoplay="3000" indicator-color="white">
+      <van-swipe-item v-for="(banner, index) in banners" :key="index">
         <image class="banner-image" :src="banner.image" mode="aspectFill" />
-      </van-swiper-item>
-    </van-swiper>
+      </van-swipe-item>
+    </van-swipe>
 
     <view class="quick-nav">
       <van-grid :column-num="4" :border="false">

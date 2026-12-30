@@ -57,8 +57,8 @@
     </van-popup>
 
     <van-popup v-model:show="showTimePicker" position="bottom">
-      <van-datetime-picker
-        type="datetime"
+      <van-date-picker
+        :columns-type="['year', 'month', 'day', 'hour', 'minute']"
         :min-date="minDate"
         @confirm="onTimeConfirm"
         @cancel="showTimePicker = false"

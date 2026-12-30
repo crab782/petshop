@@ -823,14 +823,6 @@
           }
         },
         {
-          "path": "loan/apply",
-          "style": {
-            "navigationBarTitleText": "申请贷款",
-            "navigationBarBackgroundColor": "#4CAF50",
-            "navigationBarTextStyle": "white"
-          }
-        },
-        {
           "path": "stats/appointment",
           "style": {
             "navigationBarTitleText": "预约统计",
@@ -1064,14 +1056,6 @@
           }
         },
         {
-          "path": "prescription/edit",
-          "style": {
-            "navigationBarTitleText": "处方编辑",
-            "navigationBarBackgroundColor": "#4CAF50",
-            "navigationBarTextStyle": "white"
-          }
-        },
-        {
           "path": "medicine/list",
           "style": {
             "navigationBarTitleText": "药品管理",
@@ -1084,14 +1068,6 @@
           "path": "medicine/stock",
           "style": {
             "navigationBarTitleText": "库存管理",
-            "navigationBarBackgroundColor": "#4CAF50",
-            "navigationBarTextStyle": "white"
-          }
-        },
-        {
-          "path": "medicine/edit",
-          "style": {
-            "navigationBarTitleText": "药品编辑",
             "navigationBarBackgroundColor": "#4CAF50",
             "navigationBarTextStyle": "white"
           }
