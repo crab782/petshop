@@ -54,10 +54,8 @@ const MerchantMyLoans: React.FC = () => {
   const [loans, setLoans] = useState<MerchantLoan[]>([]);
   const [applications, setApplications] = useState<MerchantLoanApplication[]>([]);
   const [currentLoan, setCurrentLoan] = useState<MerchantLoan | null>(null);
-  const [loansPage, setLoansPage] = useState(1);
-  const [loansTotal, setLoansTotal] = useState(0);
-  const [applicationsPage, setApplicationsPage] = useState(1);
-  const [applicationsTotal, setApplicationsTotal] = useState(0);
+  const [loansPage] = useState(1);
+  const [applicationsPage] = useState(1);
   const [loanStats, setLoanStats] = useState<LoanStats>({
     totalLoans: 0,
     activeLoans: 0,
@@ -123,7 +121,7 @@ const MerchantMyLoans: React.FC = () => {
       const res = await fetch(`/api/merchant/loan/my-loans?page=${loansPage - 1}&size=10`);
       const data = await res.json();
       setLoans(data.data?.content || []);
-      setLoansTotal(data.data?.totalElements || 0);
+
     } catch (error) {
       toast.error('加载贷款列表失败');
     } finally {
@@ -139,7 +137,7 @@ const MerchantMyLoans: React.FC = () => {
       const res = await fetch(`/api/merchant/loan/my-applications?page=${applicationsPage - 1}&size=10`);
       const data = await res.json();
       setApplications(data.data?.content || []);
-      setApplicationsTotal(data.data?.totalElements || 0);
+
     } catch (error) {
       toast.error('加载申请列表失败');
     } finally {

@@ -1,10 +1,10 @@
 import { useRef } from 'react'
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { TrendingUp, TrendingDown, FileText, Users, Calendar, CheckCircle, Clock, BarChart3, RefreshCw } from 'lucide-react'
+import { TrendingUp, TrendingDown, FileText, Calendar, CheckCircle, Clock, BarChart3, RefreshCw } from 'lucide-react'
 
 interface StatisticsData {
   approvals: {
