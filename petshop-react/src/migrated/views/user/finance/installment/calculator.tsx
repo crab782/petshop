@@ -102,12 +102,12 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-igoipt installment-calculator p-5"}><Card ><CardHeader ><span className={"font-medium"}>分期计算器</span></CardHeader>
 <CardContent className={"p-6"}><div className={"space-y-4 max-w-[600px]"}><div className={"flex items-center gap-4"}><label className={"w-[100px] text-sm text-gray-600"}>选择方案</label>
-<Select className={"flex-1"} onValueChange={(v) => { onPlanChange }}><SelectTrigger ><SelectValue placeholder={"请选择分期方案"} /></SelectTrigger>
+<Select className={"flex-1"} value={form.value?.planId} onValueChange={(v) => { form.value.planId = v }} onValueChange={(v) => { onPlanChange }}><SelectTrigger ><SelectValue placeholder={"请选择分期方案"} /></SelectTrigger>
 <SelectContent >{(plans.value)?.map((plan) => (<SelectItem key={plan.id} value={String(plan.id)}>{plan.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-center gap-4"}><label className={"w-[100px] text-sm text-gray-600"}>订单金额</label>
-<Input className={"flex-1"} type={"number"} min={100} max={1000000} step={100} /></div>
+<Input className={"flex-1"} value={form.value?.amount ?? ''} onChange={(e) => { form.value.amount = e.target?.value ?? e }} type={"number"} min={100} max={1000000} step={100} /></div>
 <div className={"flex items-center gap-4"}><label className={"w-[100px] text-sm text-gray-600"}>分期期数</label>
-<div className={"flex gap-3 flex-1"}>{(availablePeriods.value)?.map((period) => (<label className={"flex items-center gap-2 cursor-pointer"} key={period}><input className={"w-4 h-4 text-green-500"} type={"radio"} value={period} />
+<div className={"flex gap-3 flex-1"}>{(availablePeriods.value)?.map((period) => (<label className={"flex items-center gap-2 cursor-pointer"} key={period}><input className={"w-4 h-4 text-green-500"} type={"radio"} value={period} value={form.value?.periods ?? ''} onChange={(e) => { form.value.periods = e.target.value }} />
 <span className={"text-sm"}>{period}
 期</span></label>))}</div></div>
 <div className={"flex gap-3 pt-4"}><Button loading={loading.value} onClick={calculate}> 计算分期详情 </Button></div></div></CardContent></Card>

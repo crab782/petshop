@@ -195,7 +195,7 @@ onMounted(() => {
 <Button onClick={showCreateDialog}><Plus className={"w-4 h-4 mr-1"} />
  新建流程 </Button></div></CardHeader>
 <CardContent ><div className={"flex items-center space-x-4 mb-5"}><div className={"flex items-center space-x-2"}><Label >流程分类</Label>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
+<Select value={searchForm.value?.category} onValueChange={(v) => { searchForm.value.category = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"approval"}>审批流程</SelectItem>
 <SelectItem value={"business"}>业务流程</SelectItem>
@@ -229,21 +229,21 @@ null</td>
 <Dialog open={createDialogVisible.value} onOpenChange={(e) => { createDialogVisible.value = e }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >新建流程定义</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div ><Label >流程标识 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入流程标识"} className={cn("mt-1", { 'border-red-500': createErrors.value?.processKey })} />
+<Input value={createForm.value?.processKey ?? ''} onChange={(e) => { createForm.value.processKey = e.target?.value ?? e }} placeholder={"请输入流程标识"} className={cn("mt-1", { 'border-red-500': createErrors.value?.processKey })} />
 {createErrors.value?.processKey ? (<p className={"text-red-500 text-xs mt-1"}>{createErrors.value?.processKey}</p>) : null}</div>
 <div ><Label >流程名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入流程名称"} className={cn("mt-1", { 'border-red-500': createErrors.value?.processName })} />
+<Input value={createForm.value?.processName ?? ''} onChange={(e) => { createForm.value.processName = e.target?.value ?? e }} placeholder={"请输入流程名称"} className={cn("mt-1", { 'border-red-500': createErrors.value?.processName })} />
 {createErrors.value?.processName ? (<p className={"text-red-500 text-xs mt-1"}>{createErrors.value?.processName}</p>) : null}</div>
 <div ><Label >流程分类 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger className={cn("mt-1", { 'border-red-500': createErrors.value?.category })}><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
+<Select value={createForm.value?.category} onValueChange={(v) => { createForm.value.category = v }}><SelectTrigger className={cn("mt-1", { 'border-red-500': createErrors.value?.category })}><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"approval"}>审批流程</SelectItem>
 <SelectItem value={"business"}>业务流程</SelectItem>
 <SelectItem value={"management"}>管理流程</SelectItem></SelectContent></Select>
 {createErrors.value?.category ? (<p className={"text-red-500 text-xs mt-1"}>{createErrors.value?.category}</p>) : null}</div>
 <div ><Label >流程描述</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入流程描述"} /></div></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={createForm.value?.description ?? ''} onChange={(e) => { createForm.value.description = e.target.value }} rows={"3"} placeholder={"请输入流程描述"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { createDialogVisible.value = false }}>取消</Button>
 <Button disabled={createLoading.value} onClick={createProcess}>{createLoading.value ? '创建中...' : '创建并设计'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={confirmDialogVisible.value} onOpenChange={(e) => { confirmDialogVisible.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >{confirmTitle.value}</DialogTitle></DialogHeader>

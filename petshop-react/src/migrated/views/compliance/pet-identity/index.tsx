@@ -212,18 +212,18 @@ onMounted(() => {
 <Button onClick={handleCreate}><Plus className={"w-4 h-4 mr-2"} />
  录入宠物身份 </Button></div>
 <Card className={"mb-6"}><CardHeader ><div className={"flex flex-wrap gap-4 items-end"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>宠物名称</label>
-<Input className={"w-[200px]"} placeholder={"请输入宠物名称"} /></div>
+<Input className={"w-[200px]"} value={searchForm.name ?? ''} onChange={(e) => { searchForm.name = e.target?.value ?? e }} placeholder={"请输入宠物名称"} /></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>宠物类型</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"猫"}>猫</SelectItem>
 <SelectItem value={"狗"}>狗</SelectItem>
 <SelectItem value={"其他"}>其他</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>性别</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择性别"} /></SelectTrigger>
+<Select value={searchForm.gender} onValueChange={(v) => { searchForm.gender = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择性别"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"male"}>雄性</SelectItem>
 <SelectItem value={"female"}>雌性</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>健康状态</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.healthStatus} onValueChange={(v) => { searchForm.healthStatus = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"healthy"}>健康</SelectItem>
 <SelectItem value={"sick"}>患病</SelectItem>
 <SelectItem value={"recovering"}>康复中</SelectItem></SelectContent></Select></div>

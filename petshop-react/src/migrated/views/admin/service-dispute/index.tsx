@@ -421,8 +421,8 @@ null
 <Card ><CardContent className={"pt-6"}><div className={"text-center"}>{statsLoading.value ? (<div className={"animate-pulse h-10 bg-gray-200 rounded mb-2"} />) : (<div className={"text-3xl font-bold text-green-600"}>{disputeStats.value?.resolved || 0}</div>)}
 null
 <p className={"text-sm text-muted-foreground"}>已解决</p></div></CardContent></Card></div>
-<Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-3 items-center"}><Input className={"max-w-[300px]"} placeholder={"搜索纠纷编号、用户或商家"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
-<Select ><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"处理状态"} /></SelectTrigger>
+<Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-3 items-center"}><Input className={"max-w-[300px]"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索纠纷编号、用户或商家"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"处理状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部状态</SelectItem>
 <SelectItem value={"pending"}>待处理</SelectItem>
 <SelectItem value={"accepted"}>已受理</SelectItem>
@@ -431,13 +431,13 @@ null
 <SelectItem value={"arbitrating"}>仲裁中</SelectItem>
 <SelectItem value={"resolved"}>已解决</SelectItem>
 <SelectItem value={"closed"}>已关闭</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"纠纷类型"} /></SelectTrigger>
+<Select value={typeFilter.value} onValueChange={(v) => { typeFilter.value = v }}><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"纠纷类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部类型</SelectItem>
 <SelectItem value={"service_quality"}>服务质量</SelectItem>
 <SelectItem value={"refund"}>退款纠纷</SelectItem>
 <SelectItem value={"no_show"}>未履约</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"优先级"} /></SelectTrigger>
+<Select value={priorityFilter.value} onValueChange={(v) => { priorityFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"优先级"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部级别</SelectItem>
 <SelectItem value={"low"}>低</SelectItem>
 <SelectItem value={"medium"}>中</SelectItem>
@@ -481,7 +481,7 @@ null
 {total.value > 0 ? (<div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-muted-foreground"}>共 
 {total.value}
  条</span>
-<select className={"border rounded px-2 py-1"} onChange={(e) => { handleSizeChange(Number(pageSize.value)) }}><option value={10}>10条/页</option>
+<select className={"border rounded px-2 py-1"} value={pageSize.value ?? ''} onChange={(e) => { pageSize.value = Number(e.target.value) }} onChange={(e) => { handleSizeChange(Number(pageSize.value)) }}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option></select>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={currentPage.value <= 1} onClick={(e) => { handlePageChange(currentPage.value - 1) }}>上一页</Button>
@@ -539,7 +539,7 @@ null
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={handlerDialogVisible.value} onOpenChange={(e) => { handlerDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >分配处理人</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >选择处理人</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择处理人"} /></SelectTrigger>
+<Select value={selectedHandlerId.value} onValueChange={(v) => { selectedHandlerId.value = v }}><SelectTrigger ><SelectValue placeholder={"请选择处理人"} /></SelectTrigger>
 <SelectContent ><SelectItem value={1}>管理员 A</SelectItem>
 <SelectItem value={2}>管理员 B</SelectItem>
 <SelectItem value={3}>客服主管</SelectItem></SelectContent></Select></div></div>
@@ -547,27 +547,27 @@ null
 <Button onClick={handleConfirmAssign} loading={handlerLoading.value}>确认分配</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={auditDialogVisible.value} onOpenChange={(e) => { auditDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >审核纠纷</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >审核结果</Label>
-<textarea className={"w-full border rounded p-2"} rows={"4"} placeholder={"请输入审核结果"} /></div></div>
+<textarea className={"w-full border rounded p-2"} value={auditResult.value ?? ''} onChange={(e) => { auditResult.value = e.target.value }} rows={"4"} placeholder={"请输入审核结果"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirmAudit} loading={auditLoading.value}>确认审核</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={mediateDialogVisible.value} onOpenChange={(e) => { mediateDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >协调纠纷</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >协调结果</Label>
-<textarea className={"w-full border rounded p-2"} rows={"4"} placeholder={"请输入协调结果"} /></div></div>
+<textarea className={"w-full border rounded p-2"} value={mediationResult.value ?? ''} onChange={(e) => { mediationResult.value = e.target.value }} rows={"4"} placeholder={"请输入协调结果"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { mediateDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirmMediate} loading={mediateLoading.value}>确认协调</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={arbitrateDialogVisible.value} onOpenChange={(e) => { arbitrateDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >仲裁纠纷</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >仲裁结果</Label>
-<textarea className={"w-full border rounded p-2"} rows={"4"} placeholder={"请输入仲裁结果"} /></div></div>
+<textarea className={"w-full border rounded p-2"} value={arbitrationResult.value ?? ''} onChange={(e) => { arbitrationResult.value = e.target.value }} rows={"4"} placeholder={"请输入仲裁结果"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { arbitrateDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirmArbitrate} loading={arbitrateLoading.value}>确认仲裁</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={merchantResponseDialogVisible.value} onOpenChange={(e) => { merchantResponseDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >商家回应</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >回应内容</Label>
-<textarea className={"w-full border rounded p-2"} rows={"4"} placeholder={"请输入回应内容"} /></div></div>
+<textarea className={"w-full border rounded p-2"} value={merchantResponseText.value ?? ''} onChange={(e) => { merchantResponseText.value = e.target.value }} rows={"4"} placeholder={"请输入回应内容"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { merchantResponseDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirmMerchantResponse} loading={merchantResponseLoading.value}>确认回应</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={closeDialogVisible.value} onOpenChange={(e) => { closeDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >关闭纠纷</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >关闭说明</Label>
-<textarea className={"w-full border rounded p-2"} rows={"3"} placeholder={"请输入关闭说明（可选）"} /></div></div>
+<textarea className={"w-full border rounded p-2"} value={closeComment.value ?? ''} onChange={(e) => { closeComment.value = e.target.value }} rows={"3"} placeholder={"请输入关闭说明（可选）"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { closeDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={handleConfirmClose} loading={closeLoading.value}>确认关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

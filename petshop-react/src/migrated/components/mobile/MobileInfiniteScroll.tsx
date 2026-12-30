@@ -4,9 +4,8 @@ import * as React from 'react'
 import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, onMounted, onUnmounted, watch } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
-
+import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
 const MobileInfiniteScrollPage: any = undefined
 const loading: any = undefined
 const finished: any = undefined

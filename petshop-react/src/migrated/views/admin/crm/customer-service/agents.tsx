@@ -36,7 +36,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Agents = AgentsPage
 export default function AgentsPage() {
   const __vm = useCompatSetup(() => {
@@ -220,9 +219,9 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"客服名称/邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"客服名称/邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-end gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
@@ -260,7 +259,7 @@ onMounted(() => {
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -272,20 +271,20 @@ onMounted(() => {
 {totalPages()}</span>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑客服' : '新增客服'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑客服' : '新增客服'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >客服名称</Label>
-<Input placeholder={"请输入客服名称"} /></div>
+<Input value={agentForm.name ?? ''} onChange={(e) => { agentForm.name = e.target?.value ?? e }} placeholder={"请输入客服名称"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >邮箱</Label>
-<Input type={"email"} placeholder={"请输入邮箱"} /></div>
+<Input value={agentForm.email ?? ''} onChange={(e) => { agentForm.email = e.target?.value ?? e }} type={"email"} placeholder={"请输入邮箱"} /></div>
 <div className={"space-y-2"}><Label >电话</Label>
-<Input placeholder={"请输入电话"} /></div></div>
+<Input value={agentForm.phone ?? ''} onChange={(e) => { agentForm.phone = e.target?.value ?? e }} placeholder={"请输入电话"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={agentForm.status} onValueChange={(v) => { agentForm.status = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >最大工单数</Label>
-<Input type={"number"} placeholder={"最大工单数"} /></div></div>
+<Input value={agentForm.maxTickets ?? ''} onChange={(e) => { agentForm.maxTickets = e.target?.value ?? e }} type={"number"} placeholder={"最大工单数"} /></div></div>
 <div className={"space-y-2"}><Label >技能标签</Label>
-<div className={"flex gap-2"}><Input placeholder={"输入技能后回车添加"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddSkill)(e) }} />
+<div className={"flex gap-2"}><Input value={skillInput.value ?? ''} onChange={(e) => { skillInput.value = e.target?.value ?? e }} placeholder={"输入技能后回车添加"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddSkill)(e) }} />
 <Button variant={"outline"} onClick={handleAddSkill}>添加</Button></div>
 <div className={"flex flex-wrap gap-2 mt-2"}>{(agentForm.skills)?.map((skill, index) => (<Badge className={"cursor-pointer"} key={index} variant={"secondary"} onClick={(e) => { handleRemoveSkill(index) }}>{skill}
  × </Badge>))}</div></div></div>

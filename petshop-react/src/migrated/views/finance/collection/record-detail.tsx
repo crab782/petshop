@@ -272,22 +272,22 @@ onMounted(() => {
 <Button className={"bg-green-600 hover:bg-green-700 text-white"} variant={"secondary"} onClick={handleSendReminder}><Bell className={"w-4 h-4 mr-2"} />
  发送提醒 </Button></div></div></div>) : (<div className={"text-center py-10 text-muted-foreground"}> 催收记录不存在 </div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >更新催收状态</DialogTitle></DialogHeader>
+<Dialog open={statusDialogVisible.value} onOpenChange={(v) => { statusDialogVisible.value = v }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >更新催收状态</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >催收状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={statusForm.status} onValueChange={(v) => { statusForm.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(COLLECTION_STATUS)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入备注"} rows={3} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={statusForm.note ?? ''} onChange={(e) => { statusForm.note = e.target.value }} placeholder={"请输入备注"} rows={3} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { statusDialogVisible.value = false }}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmitStatus}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >设置承诺还款日</DialogTitle></DialogHeader>
+<Dialog open={promisedDateDialogVisible.value} onOpenChange={(v) => { promisedDateDialogVisible.value = v }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >设置承诺还款日</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >承诺还款日期</Label>
-<Input type={"date"} /></div></div>
+<Input value={promisedDateForm.promisedDate ?? ''} onChange={(e) => { promisedDateForm.promisedDate = e.target?.value ?? e }} type={"date"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { promisedDateDialogVisible.value = false }}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmitPromisedDate}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >分配催收员</DialogTitle></DialogHeader>
+<Dialog open={collectorDialogVisible.value} onOpenChange={(v) => { collectorDialogVisible.value = v }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >分配催收员</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >催收员ID</Label>
-<Input type={"number"} placeholder={"请输入催收员ID"} /></div></div>
+<Input value={collectorForm.collectorId ?? ''} onChange={(e) => { collectorForm.collectorId = e.target?.value ?? e }} type={"number"} placeholder={"请输入催收员ID"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { collectorDialogVisible.value = false }}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmitCollector}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

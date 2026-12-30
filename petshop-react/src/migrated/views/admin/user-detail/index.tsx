@@ -15,7 +15,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -129,7 +128,7 @@ null</div></div></CardHeader>
  禁用 </Badge>)}
 null</div></div></CardContent></Card>
 <Card ><CardHeader className={"pb-3"}><CardTitle className={"text-base"}>用户行为记录</CardTitle></CardHeader>
-<CardContent ><Tabs ><TabsList ><TabsTrigger value={"orders"}>最近订单</TabsTrigger>
+<CardContent ><Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList ><TabsTrigger value={"orders"}>最近订单</TabsTrigger>
 <TabsTrigger value={"appointments"}>最近预约</TabsTrigger>
 <TabsTrigger value={"reviews"}>评价记录</TabsTrigger></TabsList>
 <TabsContent className={"mt-4"} value={"orders"}><div className={"rounded-md border"}><table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium"}>订单编号</th>
@@ -190,7 +189,7 @@ null</div></div></CardHeader>
  禁用 </Badge>)}
 null</div></div></CardContent></Card>
 <Card ><CardHeader className={"pb-3"}><CardTitle className={"text-base"}>用户行为记录</CardTitle></CardHeader>
-<CardContent ><Tabs ><TabsList ><TabsTrigger value={"orders"}>最近订单</TabsTrigger>
+<CardContent ><Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList ><TabsTrigger value={"orders"}>最近订单</TabsTrigger>
 <TabsTrigger value={"appointments"}>最近预约</TabsTrigger>
 <TabsTrigger value={"reviews"}>评价记录</TabsTrigger></TabsList>
 <TabsContent className={"mt-4"} value={"orders"}><div className={"rounded-md border"}><table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium"}>订单编号</th>

@@ -108,8 +108,8 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-l9qaer app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >{isEdit.value ? '编辑订阅' : '创建订阅'}</span>
-<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"所属应用"} prop={"applicationId"}><ElSelect placeholder={"请选择应用"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"事件类型"} prop={"eventTypes"}><ElSelect multiple={true} placeholder={"请选择要订阅的事件类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"订单创建"} value={"order.created"} />
+<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"所属应用"} prop={"applicationId"}><ElSelect modelValue={form.applicationId} onUpdate={(v) => { form.applicationId = v }} placeholder={"请选择应用"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"事件类型"} prop={"eventTypes"}><ElSelect modelValue={form.eventTypes} onUpdate={(v) => { form.eventTypes = v }} multiple={true} placeholder={"请选择要订阅的事件类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"订单创建"} value={"order.created"} />
 <ElOption label={"订单支付"} value={"order.paid"} />
 <ElOption label={"订单完成"} value={"order.completed"} />
 <ElOption label={"订单取消"} value={"order.cancelled"} />
@@ -122,9 +122,9 @@ onMounted(() => {
 <ElOption label={"用户注册"} value={"user.registered"} />
 <ElOption label={"用户登录"} value={"user.logged_in"} /></ElSelect>
 <div style={["margin-top: 5px; color: #999; font-size: 12px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}> 可多选，选择要订阅的事件类型 </div></ElFormItem>
-<ElFormItem label={"回调 URL"} prop={"callbackUrl"}><ElInput placeholder={"请输入接收 Webhook 的回调 URL"} />
+<ElFormItem label={"回调 URL"} prop={"callbackUrl"}><ElInput modelValue={form.callbackUrl} onUpdate={(v) => { form.callbackUrl = v }} placeholder={"请输入接收 Webhook 的回调 URL"} />
 <div style={["margin-top: 5px; color: #999; font-size: 12px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}> 确保该 URL 可以接收 POST 请求 </div></ElFormItem>
-<ElFormItem label={"签名密钥"} prop={"secretKey"}><ElInput placeholder={"请输入签名密钥（可选，用于验证 Webhook 来源）"} />
+<ElFormItem label={"签名密钥"} prop={"secretKey"}><ElInput modelValue={form.secretKey} onUpdate={(v) => { form.secretKey = v }} placeholder={"请输入签名密钥（可选，用于验证 Webhook 来源）"} />
 <div style={["margin-top: 5px; color: #999; font-size: 12px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}> 建议使用随机字符串，用于验证 Webhook 请求的签名 </div></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmit} loading={submitting.value}>{isEdit.value ? '更新' : '创建'}</ElButton>
 <ElButton onClick={handleBack}>取消</ElButton></ElFormItem></ElForm></ElCard></div>

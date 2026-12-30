@@ -11,7 +11,6 @@ import { Badge } from '@/components/ui/badge'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const VirtualScrollDemo = VirtualScrollDemoPage
 export default function VirtualScrollDemoPage() {
   const __vm = useCompatSetup(() => {

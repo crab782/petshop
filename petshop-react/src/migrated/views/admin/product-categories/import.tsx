@@ -164,7 +164,7 @@ null</div>
 <p className={"text-sm text-yellow-700 dark:text-yellow-300"}>导入操作不可撤销，请谨慎操作</p></div>
 <div className={"flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg"}><AlertCircle className={"h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5"} />
 <p className={"text-sm text-blue-700 dark:text-blue-300"}>建议先导出现有数据进行备份</p></div></div></CardContent></Card></div></div>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >导入结果</DialogTitle></DialogHeader>
+<Dialog open={resultDialogVisible.value} onOpenChange={(v) => { resultDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >导入结果</DialogTitle></DialogHeader>
 {importResult.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-3 gap-4"}><div className={"text-center p-4 bg-muted rounded-lg"}><div className={"text-2xl font-bold"}>{importResult.value?.total}</div>
 <div className={"text-sm text-muted-foreground"}>总记录数</div></div>
 <div className={"text-center p-4 bg-green-50 dark:bg-green-950 rounded-lg"}><div className={"text-2xl font-bold text-green-600"}>{importResult.value?.success}</div>

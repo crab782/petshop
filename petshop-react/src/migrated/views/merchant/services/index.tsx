@@ -197,13 +197,13 @@ onMounted(() => {
 <div className={"header-actions"}><Button variant={"outline"} onClick={handleAddService}><Plus className={"w-4 h-4 mr-1"} />
  添加服务 </Button></div></div>
 <div className={"filter-section mb-4 p-4 rounded-lg border bg-gray-50/50"}><div className={"grid grid-cols-1 md:grid-cols-4 gap-4"}><div ><label className={"text-sm font-medium mb-1 block"}>服务状态</label>
-<select className={"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"}>{(statusOptions)?.map((opt) => (<option key={opt.value} value={opt.value}>{opt.label}</option>))}</select></div>
+<select className={"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={searchParams.value?.status ?? ''} onChange={(e) => { searchParams.value.status = e.target.value }}>{(statusOptions)?.map((opt) => (<option key={opt.value} value={opt.value}>{opt.label}</option>))}</select></div>
 <div ><label className={"text-sm font-medium mb-1 block"}>分类</label>
-<select className={"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"}>{(categoryIdOptions)?.map((opt) => (<option key={opt.id} value={opt.id}>{opt.name}</option>))}</select></div>
+<select className={"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={searchParams.value?.categoryId ?? ''} onChange={(e) => { searchParams.value.categoryId = e.target.value }}>{(categoryIdOptions)?.map((opt) => (<option key={opt.id} value={opt.id}>{opt.name}</option>))}</select></div>
 <div ><label className={"text-sm font-medium mb-1 block"}>排序</label>
-<select className={"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"}>{(sortOptions)?.map((opt) => (<option key={opt.value} value={opt.value}>{opt.label}</option>))}</select></div>
+<select className={"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={searchParams.value?.sort ?? ''} onChange={(e) => { searchParams.value.sort = e.target.value }}>{(sortOptions)?.map((opt) => (<option key={opt.value} value={opt.value}>{opt.label}</option>))}</select></div>
 <div ><label className={"text-sm font-medium mb-1 block"}>关键词</label>
-<Input placeholder={"搜索服务名称/描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input value={searchParams.value?.keyword ?? ''} onChange={(e) => { searchParams.value.keyword = e.target?.value ?? e }} placeholder={"搜索服务名称/描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"mt-4 flex gap-2"}><Button variant={"default"} onClick={handleSearch}> 搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}> 重置 </Button></div></div>
 {selectedIds.value?.length > 0 ? (<div className={"mb-4 p-3 rounded-lg border bg-blue-50"}><span className={"text-sm"}>已选择 
@@ -217,7 +217,7 @@ onMounted(() => {
 <th className={"h-10 px-4 text-left font-medium text-gray-500"}>状态</th>
 <th className={"h-10 px-4 text-left font-medium text-gray-500"}>创建时间</th>
 <th className={"h-10 px-4 text-right font-medium text-gray-500"}>操作</th></tr></thead>
-<tbody >{services.value?.length === 0 ? (<tr ><td className={"h-24 text-center text-gray-500"} colSpan={7}> 暂无服务数据 </td></tr>) : null}
+<tbody >{services.value?.length === 0 ? (<tr ><td className={"h-24 text-center text-gray-500"} colSpan={"7"}> 暂无服务数据 </td></tr>) : null}
 {(services.value)?.map((service) => (<tr className={"border-b transition-colors hover:bg-gray-50/30"} key={service.id}><td className={"px-4 py-3"}><input className={"h-4 w-4 rounded border-gray-300"} type={"checkbox"} checked={selectedIds.value?.includes(service.id)} onChange={(e) => { handleSelectRow(service.id) }} /></td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-3"}><div className={"w-10 h-10 rounded bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0"}>{service.coverImage ? (<img className={"w-full h-full object-cover"} src={service.coverImage} />) : null}</div>
 <div ><p className={"font-medium"}>{service.name}</p>
@@ -240,7 +240,7 @@ null</Button>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={page.value === 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button variant={"outline"} size={"sm"} disabled={page.value * size.value >= total.value} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div>)}
 null
-<AlertDialog ><AlertDialogContent ><AlertDialogHeader ><AlertDialogTitle >确认删除</AlertDialogTitle>
+<AlertDialog open={deleteDialogVisible.value} onOpenChange={(v) => { deleteDialogVisible.value = v }}><AlertDialogContent ><AlertDialogHeader ><AlertDialogTitle >确认删除</AlertDialogTitle>
 <AlertDialogDescription ><> 确定要删除服务 "
 {currentService.value?.name}
 " 吗？此操作不可恢复。 </>

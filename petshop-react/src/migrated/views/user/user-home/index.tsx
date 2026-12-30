@@ -43,7 +43,6 @@ import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -290,7 +289,7 @@ onUnmounted(() => {
     return { __jsx: () => (
 <><MobileContainer className={"vs-yezybk"} maxWidth={'max-w-full'} padding={'p-0'} fullHeight={true}><div className={"mobile-home flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900"}><MobileNavbar className={"bg-white dark:bg-gray-800"} title={'宠物服务平台'} showBack={false} fixed={true} vSlotRight={() => (<><button className={"flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"} onClick={(e) => { router.push('/user/messages') }}><MessageSquare className={"w-5 h-5 text-gray-600 dark:text-gray-300"} /></button></>)} />
 <div className={"flex-1 pt-14 pb-16 overflow-y-auto"}><MobilePullRefresh onRefresh={handleRefresh}><div className={"mobile-content"}><div className={"search-section px-4 py-3 bg-white dark:bg-gray-800"}><div className={"search-box flex items-center gap-2 px-4 py-3 bg-gray-100 dark:bg-gray-700 rounded-full"} onClick={(e) => { router.push('/user/search') }}><Search className={"w-5 h-5 text-gray-400"} />
-<input className={"flex-1 bg-transparent outline-none text-sm text-gray-600 dark:text-gray-300"} type={"text"} placeholder={"搜索宠物服务、商品..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<input className={"flex-1 bg-transparent outline-none text-sm text-gray-600 dark:text-gray-300"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target.value }} type={"text"} placeholder={"搜索宠物服务、商品..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"carousel-section relative overflow-hidden bg-white dark:bg-gray-800"} onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}><div className={"carousel-track flex transition-transform duration-300 ease-out"} style={[{ transform: `translateX(-${currentSlide * 100}%)` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(banners)?.map((banner) => (<div className={"carousel-slide flex-shrink-0 w-full"} key={banner.id}><img className={"w-full h-40 object-cover"} src={banner.image} alt={banner.title} /></div>))}</div>
 <button className={"absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-white/80 dark:bg-gray-800/80 rounded-full shadow-md"} onClick={prevSlide}><ChevronLeft className={"w-5 h-5 text-gray-700 dark:text-gray-300"} /></button>
 <button className={"absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-white/80 dark:bg-gray-800/80 rounded-full shadow-md"} onClick={nextSlide}><ChevronRight className={"w-5 h-5 text-gray-700 dark:text-gray-300"} /></button>
@@ -319,7 +318,7 @@ null</div>
 {product.price.toFixed(2)}</span>
 <button className={"w-8 h-8 flex items-center justify-center bg-green-500 rounded-full"} onClick={(e) => { e.stopPropagation(); return (handleViewRecommendProducts)(e) }}><ShoppingCart className={"w-4 h-4 text-white"} /></button></div></div></button>))}</div></MobileInfiniteScroll></div></div></MobilePullRefresh></div>
 <MobileTabBar items={tabbarItems} fixed={true} onChange={handleTabChange} /></div></MobileContainer>
-<RecommendProductsDialog className={"vs-yezybk"} trigger-type={"payment_success"} products={recommendProducts.value} onAddToCart={handleAddToCart} /></>
+<RecommendProductsDialog className={"vs-yezybk"} modelValue={recommendDialogVisible.value} onUpdate={(v) => { recommendDialogVisible.value = v }} trigger-type={"payment_success"} products={recommendProducts.value} onAddToCart={handleAddToCart} /></>
     ) }
   })
   return __vm.__jsx()

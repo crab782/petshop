@@ -420,9 +420,7 @@ const handleResize = () => {
 onMounted(() => {
   loadUserAnalysis()
     const __compatWindowListener1 = handleResize
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -437,8 +435,8 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-vcnhow user-analysis-page"}><div className={"page-header"}><h2 className={"page-title"}>用户行为分析</h2>
-<div className={"header-actions"}><ElDatePicker type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={loadUserAnalysis} style={["width: 240px; margin-right: 12px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
-<ElSelect onChange={handleTimeDimensionChange} style={["width: 120px; margin-right: 12px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(timeOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect>
+<div className={"header-actions"}><ElDatePicker modelValue={dateRange.value} onUpdate={(v) => { dateRange.value = v }} type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={loadUserAnalysis} style={["width: 240px; margin-right: 12px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<ElSelect modelValue={timeDimension.value} onUpdate={(v) => { timeDimension.value = v }} onChange={handleTimeDimensionChange} style={["width: 120px; margin-right: 12px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(timeOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect>
 <ElButton type={"primary"} icon={Refresh} onClick={loadUserAnalysis} loading={loading.value}> 刷新 </ElButton>
 <ElButton type={"success"} icon={Download} onClick={handleExport}> 导出 </ElButton></div></div>
 <ElRow className={"statistics-row"} gutter={20}>{(statisticsCards.value)?.map((stat, index) => (<ElCol span={4} key={index}><ElCard className={"statistic-card"} shadow={"hover"}><div className={"statistic-content"}><div className={"statistic-label"}>{stat.title}</div>

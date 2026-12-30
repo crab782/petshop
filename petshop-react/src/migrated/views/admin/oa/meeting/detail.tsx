@@ -214,7 +214,7 @@ onMounted(() => {
 <ElCard className={"header-card"} shadow={"hover"}><div className={"header-content"}><ElButton icon={ArrowLeft} onClick={handleBack}> 返回列表 </ElButton>
 <div className={"meeting-title"}><h1 >{meeting.value?.theme || '会议详情'}</h1>
 <ElTag type={meeting.value?.status === 'completed' ? 'success' : meeting.value?.status === 'cancelled' ? 'danger' : 'primary'}>{meeting.value?.statusName || ''}</ElTag></div></div></ElCard>
-<ElCard className={"content-card"} shadow={"hover"} loading={loading.value}><ElTabs tab-position={"left"}><ElTabPane label={"会议信息"} name={"info"}><div className={"info-section"}><ElDescriptions title={"基本信息"} column={2} border={true}><ElDescriptionsItem label={"会议 ID"}>{meeting.value?.id}</ElDescriptionsItem>
+<ElCard className={"content-card"} shadow={"hover"} loading={loading.value}><ElTabs modelValue={activeTab.value} onUpdate={(v) => { activeTab.value = v }} tab-position={"left"}><ElTabPane label={"会议信息"} name={"info"}><div className={"info-section"}><ElDescriptions title={"基本信息"} column={2} border={true}><ElDescriptionsItem label={"会议 ID"}>{meeting.value?.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"会议类型"}><ElTag size={"small"} type={"info"}>{getTypeLabel(meeting.value?.type || '')}</ElTag></ElDescriptionsItem>
 <ElDescriptionsItem label={"会议室"}>{meeting.value?.roomName}</ElDescriptionsItem>
 <ElDescriptionsItem label={"组织者"}>{meeting.value?.organizerName}</ElDescriptionsItem>
@@ -239,7 +239,7 @@ null</div>
 <div className={"stat-value warning"}>{checkInStats.value?.late}</div></div></ElCard>
 <ElCard className={"stat-card"} shadow={"hover"}><div className={"stat-item"}><div className={"stat-label"}>缺席人数</div>
 <div className={"stat-value danger"}>{checkInStats.value?.absent}</div></div></ElCard></div>
-<div className={"toolbar"}><ElCheckboxGroup >{(participantCheckInStatus.value)?.map((p) => (<>{p.status === 'absent' ? (<ElCheckbox label={p.id} disabled={meeting.value?.status === 'completed' || meeting.value?.status === 'cancelled'}>{p.name}</ElCheckbox>) : null}</>))}</ElCheckboxGroup>
+<div className={"toolbar"}><ElCheckboxGroup modelValue={selectedParticipants.value} onUpdate={(v) => { selectedParticipants.value = v }}>{(participantCheckInStatus.value)?.map((p) => (<>{p.status === 'absent' ? (<ElCheckbox label={p.id} disabled={meeting.value?.status === 'completed' || meeting.value?.status === 'cancelled'}>{p.name}</ElCheckbox>) : null}</>))}</ElCheckboxGroup>
 <ElButton type={"primary"} icon={Check} onClick={handleBatchCheckIn} disabled={selectedParticipants.value?.length === 0}> 批量签到 </ElButton></div>
 <ElTable data={participantCheckInStatus.value} stripe={true} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"name"} label={"姓名"} width={"120"} />
 <ElTableColumn prop={"department"} label={"部门"} width={"150"} />
@@ -252,7 +252,7 @@ null</>)} /></ElTable></div></ElTabPane>
 <ElButton icon={ArrowLeft} onClick={handleCancelEdit}> 取消 </ElButton></>)}
 <><ElButton type={"success"} icon={Save} onClick={handleSaveSummary} loading={saving.value}> 保存 </ElButton>
 <ElButton icon={ArrowLeft} onClick={handleCancelEdit}> 取消 </ElButton></></div></div>
-<div className={"summary-content"}>{summaryEditing.value ? (<ElInput type={"textarea"} rows={15} placeholder={"请输入会议纪要内容..."} />) : ((!meeting.value?.summary ? (<ElEmpty description={"暂无会议纪要"} imageSize={100}><ElButton type={"primary"} onClick={handleEditSummary}> 添加纪要 </ElButton></ElEmpty>) : (<div className={"summary-text"}>{meeting.value?.summary}</div>)))}
+<div className={"summary-content"}>{summaryEditing.value ? (<ElInput modelValue={summaryText.value} onUpdate={(v) => { summaryText.value = v }} type={"textarea"} rows={15} placeholder={"请输入会议纪要内容..."} />) : ((!meeting.value?.summary ? (<ElEmpty description={"暂无会议纪要"} imageSize={100}><ElButton type={"primary"} onClick={handleEditSummary}> 添加纪要 </ElButton></ElEmpty>) : (<div className={"summary-text"}>{meeting.value?.summary}</div>)))}
 {!meeting.value?.summary ? (<ElEmpty description={"暂无会议纪要"} imageSize={100}><ElButton type={"primary"} onClick={handleEditSummary}> 添加纪要 </ElButton></ElEmpty>) : (<div className={"summary-text"}>{meeting.value?.summary}</div>)}
 null</div></div></ElTabPane>
 <ElTabPane label={"签到记录"} name={"checkin"}><div className={"checkin-section"}><div className={"toolbar"}><ElButton type={"success"} icon={Download} onClick={handleExport}> 导出记录 </ElButton></div>

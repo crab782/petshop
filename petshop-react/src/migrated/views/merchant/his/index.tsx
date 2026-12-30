@@ -27,7 +27,6 @@ import { getHISDashboard, type HISDashboardData } from '@/api/his'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {

@@ -301,12 +301,12 @@ onMounted(() => {
 <div className={"vs-ngc6oo p-5 space-y-5"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><Bell className={"w-5 h-5"} />
  预警配置管理 </CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end mb-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>预警名称</label>
-<Input className={"w-48"} placeholder={"请输入预警名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-48"} value={queryForm.keyword ?? ''} onChange={(e) => { queryForm.keyword = e.target?.value ?? e }} placeholder={"请输入预警名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>预警类型</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.warningType} onValueChange={(v) => { queryForm.warningType = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(warningTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.status} onValueChange={(v) => { queryForm.status = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>启用</SelectItem>
 <SelectItem value={"inactive"}>禁用</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
@@ -343,31 +343,31 @@ onMounted(() => {
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>预警名称 
 <span className={"text-destructive"}>*</span></label>
-<Input placeholder={"请输入预警名称"} /></div>
+<Input value={form.name ?? ''} onChange={(e) => { form.name = e.target?.value ?? e }} placeholder={"请输入预警名称"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>预警类型 
 <span className={"text-destructive"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择预警类型"} /></SelectTrigger>
+<Select value={form.warningType} onValueChange={(v) => { form.warningType = v }}><SelectTrigger ><SelectValue placeholder={"请选择预警类型"} /></SelectTrigger>
 <SelectContent >{(warningTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>预警级别 
 <span className={"text-destructive"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择预警级别"} /></SelectTrigger>
+<Select value={form.warningLevel} onValueChange={(v) => { form.warningLevel = v }}><SelectTrigger ><SelectValue placeholder={"请选择预警级别"} /></SelectTrigger>
 <SelectContent >{(warningLevelOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>阈值 
 <span className={"text-destructive"}>*</span></label>
-<Input type={"number"} placeholder={"请输入阈值"} /></div>
+<Input value={form.threshold ?? ''} onChange={(e) => { form.threshold = e.target?.value ?? e }} type={"number"} placeholder={"请输入阈值"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>检测频率 
 <span className={"text-destructive"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择检测频率"} /></SelectTrigger>
+<Select value={form.checkFrequency} onValueChange={(v) => { form.checkFrequency = v }}><SelectTrigger ><SelectValue placeholder={"请选择检测频率"} /></SelectTrigger>
 <SelectContent >{(checkFrequencyOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={form.status} onValueChange={(v) => { form.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>启用</SelectItem>
 <SelectItem value={"inactive"}>禁用</SelectItem></SelectContent></Select></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>描述</label>
-<textarea className={"w-full h-20 p-2 border rounded-md resize-none"} placeholder={"请输入描述"} /></div>
+<textarea className={"w-full h-20 p-2 border rounded-md resize-none"} value={form.description ?? ''} onChange={(e) => { form.description = e.target.value }} placeholder={"请输入描述"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>通知方式</label>
 <div className={"flex flex-wrap gap-2"}>{(notifyMethodOptions)?.map((item) => (<Button key={item.value} variant={form.notifyMethods.includes(item.value) ? 'default' : 'outline'} size={"sm"} onClick={(e) => { toggleNotifyMethod(item.value) }}>{form.notifyMethods.includes(item.value) ? (<Check className={"w-4 h-4 mr-1"} />) : null}
  

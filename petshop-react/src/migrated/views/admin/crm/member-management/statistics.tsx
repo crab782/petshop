@@ -90,9 +90,7 @@ const initLevelDistributionChart = () => {
     const __compatWindowListener6 = () => {
       chart.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener6)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener6))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener6))
 }
 
@@ -162,9 +160,7 @@ const initTrendChart = () => {
     const __compatWindowListener5 = () => {
       chart.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener5)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener5))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener5))
 }
 
@@ -227,9 +223,7 @@ const initRepurchaseChart = () => {
     const __compatWindowListener4 = () => {
       chart.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener4)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener4))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener4))
 }
 
@@ -289,9 +283,7 @@ const initConsumptionChart = () => {
     const __compatWindowListener3 = () => {
       chart.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener3)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener3))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener3))
 }
 
@@ -351,9 +343,7 @@ const initPointsChart = () => {
     const __compatWindowListener2 = () => {
       chart.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener2)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener2))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener2))
 }
 
@@ -400,9 +390,7 @@ const initActivityChart = () => {
     const __compatWindowListener1 = () => {
       chart.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 
@@ -465,7 +453,7 @@ onMounted(() => {
 <ElBreadcrumbItem >会员管理</ElBreadcrumbItem>
 <ElBreadcrumbItem >会员统计</ElBreadcrumbItem></ElBreadcrumb>
 <ElCard className={"stats-card"} shadow={"hover"} loading={loading.value} vSlotHeader={() => (<><div className={"card-header"}><h2 className={"card-title"}>会员概览</h2>
-<ElDatePicker type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={handleDateRangeChange} style={["width: 240px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></>)}><div className={"stats-grid"}><ElCard className={"stat-item"} shadow={"hover"}><div className={"stat-content"}><div className={"stat-value"}>{memberStats.value?.totalMembers || 0}</div>
+<ElDatePicker modelValue={dateRange.value} onUpdate={(v) => { dateRange.value = v }} type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={handleDateRangeChange} style={["width: 240px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></>)}><div className={"stats-grid"}><ElCard className={"stat-item"} shadow={"hover"}><div className={"stat-content"}><div className={"stat-value"}>{memberStats.value?.totalMembers || 0}</div>
 <div className={"stat-label"}>总会员数</div></div></ElCard>
 <ElCard className={"stat-item"} shadow={"hover"}><div className={"stat-content"}><div className={"stat-value"}>{memberStats.value?.activeMembers || 0}</div>
 <div className={"stat-label"}>活跃会员</div></div></ElCard>

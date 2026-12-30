@@ -275,9 +275,7 @@ const initTrendChart = () => {
     const __compatWindowListener1 = () => {
       trendChart?.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 
@@ -511,7 +509,7 @@ null
 <td className={"px-4 py-3 text-center"}><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
 <td className={"px-4 py-3 text-sm text-muted-foreground"}>{formatTime(row.createdAt)}</td></tr>))}</tbody></table>
 {realtimeOrders.value?.length === 0 ? (<div className={"py-12 text-center text-muted-foreground"}> 暂无数据 </div>) : null}</div></CardContent></Card></div>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >预警信息</DialogTitle></DialogHeader>
+<Dialog open={alertDialogVisible.value} onOpenChange={(v) => { alertDialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >预警信息</DialogTitle></DialogHeader>
 <div className={"space-y-3 max-h-[400px] overflow-y-auto"}>{(alerts.value)?.map((alert) => (<Alert key={alert.id} variant={getAlertVariant(alert.level)}><AlertDescription ><strong >{alert.title}</strong>
 <p className={"text-sm mt-1"}>{alert.message}</p></AlertDescription></Alert>))}
 {alerts.value?.length === 0 ? (<div className={"py-8 text-center text-muted-foreground"}> 暂无预警信息 </div>) : null}</div></DialogContent></Dialog></div>

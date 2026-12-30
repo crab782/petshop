@@ -389,12 +389,12 @@ onMounted(() => {
  批量删除 </Button></div></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4 mb-6"}><div className={"flex-1 min-w-[200px]"}><Label className={"text-sm font-medium mb-2 block"}>关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-10"} placeholder={"请输入敏感词"} /></div></div>
+<Input className={"pl-10"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"请输入敏感词"} /></div></div>
 <div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"w-[150px]"}><Label className={"text-sm font-medium mb-2 block"}>级别</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择级别"} /></SelectTrigger>
+<Select value={searchForm.level} onValueChange={(v) => { searchForm.level = v }}><SelectTrigger ><SelectValue placeholder={"请选择级别"} /></SelectTrigger>
 <SelectContent >{(levelOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
@@ -428,7 +428,7 @@ onMounted(() => {
 {pagination.total}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={pagination.pageSize ?? ''} onChange={(e) => { pagination.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -440,31 +440,31 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>{totalPages.value}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{editMode.value ? '编辑敏感词' : '添加敏感词'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{editMode.value ? '编辑敏感词' : '添加敏感词'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label htmlFor={"word"}>敏感词</Label>
-<Input id={"word"} placeholder={"请输入敏感词"} /></div>
+<Input id={"word"} value={formData.word ?? ''} onChange={(e) => { formData.word = e.target?.value ?? e }} placeholder={"请输入敏感词"} /></div>
 <div className={"space-y-2"}><Label >类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={formData.type} onValueChange={(v) => { formData.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >级别</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择级别"} /></SelectTrigger>
+<Select value={formData.level} onValueChange={(v) => { formData.level = v }}><SelectTrigger ><SelectValue placeholder={"请选择级别"} /></SelectTrigger>
 <SelectContent >{(levelOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label htmlFor={"priority"}>优先级 (0-100)</Label>
-<Input id={"priority"} type={"number"} min={0} max={100} /></div>
+<Input id={"priority"} value={formData.priority ?? ''} onChange={(e) => { formData.priority = e.target?.value ?? e }} type={"number"} min={0} max={100} /></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={"enabled"} />
+<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={formData.status ?? ''} onChange={(e) => { formData.status = e.target.value }} value={"enabled"} />
 <span >启用</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={"disabled"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={formData.status ?? ''} onChange={(e) => { formData.status = e.target.value }} value={"disabled"} />
 <span >禁用</span></label></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >批量导入敏感词</DialogTitle></DialogHeader>
+<Dialog open={importDialogVisible.value} onOpenChange={(v) => { importDialogVisible.value = v }}><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >批量导入敏感词</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"border-2 border-dashed rounded-lg p-8 text-center"}><Upload className={"h-12 w-12 mx-auto text-muted-foreground mb-4"} />
 <p className={"text-sm text-muted-foreground mb-2"}> 将文件拖到此处，或
 <em className={"text-primary cursor-pointer"}>点击上传</em></p>
 <p className={"text-xs text-muted-foreground"}> 只能上传 xlsx/xls/csv 文件 </p></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { importDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
+<Dialog open={confirmDialog.value?.visible} onOpenChange={(v) => { confirmDialog.value.visible = v }}><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialog.value.visible = false }}> 取消 </Button>
 <Button variant={"destructive"} onClick={handleConfirm}> 确定 </Button></DialogFooter></DialogContent></Dialog></div>

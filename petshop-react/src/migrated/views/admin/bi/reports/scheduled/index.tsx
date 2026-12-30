@@ -307,7 +307,7 @@ null</td>
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-gray-500"}>共 
 {total.value}
  条</span>
-<div className={"flex gap-2 items-center"}><Select onValueChange={(v) => { fetchReports }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex gap-2 items-center"}><Select value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }} onValueChange={(v) => { fetchReports }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -315,7 +315,7 @@ null</td>
 <span className={"text-sm text-gray-500"}>条/页</span>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { pagination.page--; fetchReports() }}>上一页</Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= total.value} onClick={(e) => { pagination.page++; fetchReports() }}>下一页</Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >报表历史</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >报表历史</DialogTitle></DialogHeader>
 <div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-20"}>实例 ID</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-44"}>统计周期</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-24"}>状态</th>
@@ -333,11 +333,11 @@ null</td>
  下载 </Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDeleteInstance({ id: row.reportId } as Report, row) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div></td></tr>))}</tbody></table></div></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >定期报表配置</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"enabled"} />
+<Dialog open={configDialogVisible.value} onOpenChange={(v) => { configDialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >定期报表配置</DialogTitle></DialogHeader>
+<div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"enabled"} modelValue={configForm.enabled} onUpdate={(v) => { configForm.enabled = v }} />
 <Label className={"cursor-pointer"} htmlFor={"enabled"}>启用定时生成</Label></div>
 {configForm.enabled ? (<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"cron"}>生成时间</Label>
-<Input id={"cron"} placeholder={"Cron 表达式，如：0 9 * * * (每天 9 点)"} />
+<Input id={"cron"} value={configForm.cron ?? ''} onChange={(e) => { configForm.cron = e.target?.value ?? e }} placeholder={"Cron 表达式，如：0 9 * * * (每天 9 点)"} />
 <div className={"text-xs text-gray-500"}> 常用表达式：
 <br  />
  每天 9 点：0 9 * * *
@@ -345,14 +345,14 @@ null</td>
  每周一 9 点：0 9 * * 1
 <br  />
  每月 1 日 9 点：0 9 1 * * </div></div>
-<div className={"flex items-center space-x-2"}><Checkbox id={"emailEnabled"} />
+<div className={"flex items-center space-x-2"}><Checkbox id={"emailEnabled"} modelValue={configForm.emailEnabled} onUpdate={(v) => { configForm.emailEnabled = v }} />
 <Label className={"cursor-pointer"} htmlFor={"emailEnabled"}>邮件通知</Label></div>
 {configForm.emailEnabled ? (<div className={"space-y-2"}><Label htmlFor={"emails"}>接收邮箱</Label>
-<Input id={"emails"} placeholder={"多个邮箱用逗号分隔"} /></div>) : null}
-<div className={"flex items-center space-x-2"}><Checkbox id={"smsEnabled"} />
+<Input id={"emails"} value={configForm.recipientEmails ?? ''} onChange={(e) => { configForm.recipientEmails = e.target?.value ?? e }} placeholder={"多个邮箱用逗号分隔"} /></div>) : null}
+<div className={"flex items-center space-x-2"}><Checkbox id={"smsEnabled"} modelValue={configForm.smsEnabled} onUpdate={(v) => { configForm.smsEnabled = v }} />
 <Label className={"cursor-pointer"} htmlFor={"smsEnabled"}>短信通知</Label></div>
 {configForm.smsEnabled ? (<div className={"space-y-2"}><Label htmlFor={"phones"}>接收手机</Label>
-<Input id={"phones"} placeholder={"多个手机号用逗号分隔"} /></div>) : null}</div>) : null}</div>
+<Input id={"phones"} value={configForm.recipientPhones ?? ''} onChange={(e) => { configForm.recipientPhones = e.target?.value ?? e }} placeholder={"多个手机号用逗号分隔"} /></div>) : null}</div>) : null}</div>
 <div className={"flex justify-end gap-3 mt-6"}><Button variant={"outline"} onClick={(e) => { configDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSaveConfig}>保存</Button></div></DialogContent></Dialog></div>
     ) }

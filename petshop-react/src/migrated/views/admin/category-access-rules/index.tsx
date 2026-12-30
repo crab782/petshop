@@ -166,12 +166,12 @@ onMounted(() => {
 <Button variant={"outline"} onClick={handleValidate}><Eye className={"h-4 w-4 mr-2"} />
  资质校验 </Button></div></div>
 <Card className={"mb-4"}><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>关键字搜索</label>
-<Input className={"w-48"} placeholder={"请输入规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-48"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"请输入规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>规则类型</label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择规则类型"} /></SelectTrigger>
+<Select value={selectedRuleType.value} onValueChange={(v) => { selectedRuleType.value = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择规则类型"} /></SelectTrigger>
 <SelectContent >{(ruleTypeMap)?.map((label, value) => (<SelectItem key={value} value={value}>{label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>状态</label>
-<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={selectedStatus.value} onValueChange={(v) => { selectedStatus.value = v }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"true"}>启用</SelectItem>
 <SelectItem value={"false"}>禁用</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />

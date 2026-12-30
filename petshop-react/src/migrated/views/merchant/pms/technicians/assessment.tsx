@@ -309,9 +309,7 @@ onMounted(() => {
       pieChart?.resize()
       lineChart?.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -324,19 +322,19 @@ onMounted(() => {
 <Card ><CardContent className={"p-4"}><div className={"text-center"}><div className={"text-3xl font-bold text-gray-800 mb-1"}>{stats.total}</div>
 <div className={"text-sm text-gray-500"}>总考核数</div></div></CardContent></Card></div>
 <Card className={"mb-6"}><CardContent className={"p-4"}><div className={"flex flex-wrap gap-4 items-end"}><div ><Label className={"mb-1 block text-sm"}>技师</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<Select value={filterForm.technicianId} onValueChange={(v) => { filterForm.technicianId = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicianList.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div>
 <div ><Label className={"mb-1 block text-sm"}>考核类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择类型"} /></SelectTrigger>
+<Select value={filterForm.assessmentType} onValueChange={(v) => { filterForm.assessmentType = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"skill"}>技能考核</SelectItem>
 <SelectItem value={"theory"}>理论考核</SelectItem>
 <SelectItem value={"practical"}>实操考核</SelectItem>
 <SelectItem value={"comprehensive"}>综合考核</SelectItem>
 <SelectItem value={"performance"}>绩效考核</SelectItem></SelectContent></Select></div>
 <div ><Label className={"mb-1 block text-sm"}>日期范围</Label>
-<div className={"flex gap-2"}><Input className={"w-[140px]"} type={"date"} />
+<div className={"flex gap-2"}><Input className={"w-[140px]"} value={filterForm.startDate ?? ''} onChange={(e) => { filterForm.startDate = e.target?.value ?? e }} type={"date"} />
 <span className={"text-gray-400 self-center"}>至</span>
-<Input className={"w-[140px]"} type={"date"} /></div></div>
+<Input className={"w-[140px]"} value={filterForm.endDate ?? ''} onChange={(e) => { filterForm.endDate = e.target?.value ?? e }} type={"date"} /></div></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-1"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-1"} />
@@ -370,28 +368,28 @@ onMounted(() => {
 <CardContent ><div className={"h-[300px] w-full"} ref={__bindRef(pieChartRef)} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >考核趋势</CardTitle></CardHeader>
 <CardContent ><div className={"h-[300px] w-full"} ref={__bindRef(lineChartRef)} /></CardContent></Card></div></div>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >添加考核记录</DialogTitle></DialogHeader>
+<Dialog open={assessmentDialogVisible.value} onOpenChange={(v) => { assessmentDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >添加考核记录</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div ><Label className={"mb-1 block"}>技师</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<Select value={assessmentForm.technicianId} onValueChange={(v) => { assessmentForm.technicianId = v }}><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicianList.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div>
 <div ><Label className={"mb-1 block"}>考核类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择考核类型"} /></SelectTrigger>
+<Select value={assessmentForm.assessmentType} onValueChange={(v) => { assessmentForm.assessmentType = v }}><SelectTrigger ><SelectValue placeholder={"选择考核类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"skill"}>技能考核</SelectItem>
 <SelectItem value={"theory"}>理论考核</SelectItem>
 <SelectItem value={"practical"}>实操考核</SelectItem>
 <SelectItem value={"comprehensive"}>综合考核</SelectItem>
 <SelectItem value={"performance"}>绩效考核</SelectItem></SelectContent></Select></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label className={"mb-1 block"}>考核分数</Label>
-<Input type={"number"} min={0} max={100} /></div>
+<Input value={assessmentForm.score ?? ''} onChange={(e) => { assessmentForm.score = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} /></div>
 <div ><Label className={"mb-1 block"}>考核日期</Label>
-<Input type={"date"} /></div></div>
+<Input value={assessmentForm.assessmentDate ?? ''} onChange={(e) => { assessmentForm.assessmentDate = e.target?.value ?? e }} type={"date"} /></div></div>
 <div ><Label className={"mb-1 block"}>考核人</Label>
-<Input placeholder={"请输入考核人"} /></div>
+<Input value={assessmentForm.assessor ?? ''} onChange={(e) => { assessmentForm.assessor = e.target?.value ?? e }} placeholder={"请输入考核人"} /></div>
 <div ><Label className={"mb-1 block"}>备注</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} rows={3} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} value={assessmentForm.remark ?? ''} onChange={(e) => { assessmentForm.remark = e.target.value }} rows={"3"} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { assessmentDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleAssessmentSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >考核详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >考核详情</DialogTitle></DialogHeader>
 {currentAssessment.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>技师</span>
 <span >{currentAssessment.value?.technicianName}</span></div>
 <div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>考核类型</span>

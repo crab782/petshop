@@ -261,22 +261,22 @@ onMounted(() => {
 <Card ><CardContent className={"p-4"}><div className={"text-center"}><div className={"text-3xl font-bold text-red-600"}>{stats.rejected}</div>
 <div className={"text-sm text-gray-500 mt-1"}>已拒绝</div></div></CardContent></Card></div>
 <Card ><CardHeader ><CardTitle >请假管理</CardTitle></CardHeader>
-<CardContent ><div className={"flex flex-wrap gap-3 mb-6"}><Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<CardContent ><div className={"flex flex-wrap gap-3 mb-6"}><Select value={filterForm.technicianId} onValueChange={(v) => { filterForm.technicianId = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicianList.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"选择状态"} /></SelectTrigger>
+<Select value={filterForm.approveStatus} onValueChange={(v) => { filterForm.approveStatus = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待审批</SelectItem>
 <SelectItem value={"approved"}>已通过</SelectItem>
 <SelectItem value={"rejected"}>已拒绝</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"选择类型"} /></SelectTrigger>
+<Select value={filterForm.leaveType} onValueChange={(v) => { filterForm.leaveType = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"选择类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"personal"}>事假</SelectItem>
 <SelectItem value={"sick"}>病假</SelectItem>
 <SelectItem value={"annual"}>年假</SelectItem>
 <SelectItem value={"compensatory"}>调休</SelectItem>
 <SelectItem value={"marriage"}>婚假</SelectItem>
 <SelectItem value={"maternity"}>产假</SelectItem></SelectContent></Select>
-<div className={"flex items-center gap-2"}><Input className={"w-[120px]"} type={"date"} placeholder={"开始日期"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[120px]"} value={filterForm.dateRange[0] ?? ''} onChange={(e) => { filterForm.dateRange[0] = e.target?.value ?? e }} type={"date"} placeholder={"开始日期"} />
 <span className={"text-gray-500"}>至</span>
-<Input className={"w-[120px]"} type={"date"} placeholder={"结束日期"} /></div>
+<Input className={"w-[120px]"} value={filterForm.dateRange[1] ?? ''} onChange={(e) => { filterForm.dateRange[1] = e.target?.value ?? e }} type={"date"} placeholder={"结束日期"} /></div>
 <Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-2"} />
@@ -308,11 +308,11 @@ onMounted(() => {
  详情 </Button>
 <Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div></TableCell></TableRow>))}
-{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={9}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"9"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}>共 
 {pagination.total}
  条记录</div>
-<div className={"flex items-center gap-2"}><Select onValueChange={(v) => { fetchData }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }} onValueChange={(v) => { fetchData }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10条/页</SelectItem>
 <SelectItem value={20}>20条/页</SelectItem>
 <SelectItem value={50}>50条/页</SelectItem>
@@ -322,12 +322,12 @@ onMounted(() => {
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= totalPages()} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑请假' : '添加请假'}</DialogTitle></DialogHeader>
+<Dialog open={leaveDialogVisible.value} onOpenChange={(v) => { leaveDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑请假' : '添加请假'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >技师</Label>
-<Select disabled={isEdit.value}><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<Select value={leaveForm.technicianId} onValueChange={(v) => { leaveForm.technicianId = v }} disabled={isEdit.value}><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicianList.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >请假类型</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={leaveForm.leaveType} onValueChange={(v) => { leaveForm.leaveType = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"personal"}>事假</SelectItem>
 <SelectItem value={"sick"}>病假</SelectItem>
 <SelectItem value={"annual"}>年假</SelectItem>
@@ -335,18 +335,18 @@ onMounted(() => {
 <SelectItem value={"marriage"}>婚假</SelectItem>
 <SelectItem value={"maternity"}>产假</SelectItem></SelectContent></Select></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >开始日期</Label>
-<Input type={"date"} /></div>
+<Input value={leaveForm.startDate ?? ''} onChange={(e) => { leaveForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"space-y-2"}><Label >结束日期</Label>
-<Input type={"date"} /></div></div>
+<Input value={leaveForm.endDate ?? ''} onChange={(e) => { leaveForm.endDate = e.target?.value ?? e }} type={"date"} /></div></div>
 <div className={"space-y-2"}><Label >请假天数</Label>
-<Input type={"number"} min={1} max={30} /></div>
+<Input value={leaveForm.days ?? ''} onChange={(e) => { leaveForm.days = e.target?.value ?? e }} type={"number"} min={"1"} max={"30"} /></div>
 <div className={"space-y-2"}><Label >请假事由</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={3} placeholder={"请输入请假事由"} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} value={leaveForm.reason ?? ''} onChange={(e) => { leaveForm.reason = e.target.value }} rows={"3"} placeholder={"请输入请假事由"} /></div>
 <div className={"space-y-2"}><Label >备注</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={2} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} value={leaveForm.remark ?? ''} onChange={(e) => { leaveForm.remark = e.target.value }} rows={"2"} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { leaveDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleLeaveSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >请假详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >请假详情</DialogTitle></DialogHeader>
 {currentLeave.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div ><div className={"text-sm text-gray-500"}>技师</div>
 <div className={"font-medium"}>{currentLeave.value?.technicianName}</div></div>
 <div ><div className={"text-sm text-gray-500"}>请假类型</div>

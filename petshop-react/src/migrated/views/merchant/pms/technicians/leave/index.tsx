@@ -180,8 +180,8 @@ onMounted(() => {
 <div className={"text-3xl font-bold text-green-600"}>{leaveList.value?.filter(r => r.status === 'approved').length}</div></div>
 <div ><div className={"text-sm text-gray-500 mb-1"}>已拒绝</div>
 <div className={"text-3xl font-bold text-red-600"}>{leaveList.value?.filter(r => r.status === 'rejected').length}</div></div></div>
-<div className={"flex flex-wrap gap-3 mb-6"}><Input className={"w-48"} placeholder={"搜索技师/原因"} />
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"状态"} /></SelectTrigger>
+<div className={"flex flex-wrap gap-3 mb-6"}><Input className={"w-48"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索技师/原因"} />
+<Select value={searchStatus.value} onValueChange={(v) => { searchStatus.value = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>
 <Button variant={"outline"} onClick={resetFilters}><RefreshCw className={"w-4 h-4 mr-2"} />
  重置 </Button></div>
@@ -201,7 +201,7 @@ onMounted(() => {
 <TableCell >{row.leaveDays}</TableCell>
 <TableCell ><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></TableCell>
 <TableCell className={"max-w-32 truncate"}>{row.reason}</TableCell></TableRow>))}
-{paginatedLeaves.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={8}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
+{paginatedLeaves.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"8"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}>共 
 {totalCount.value}
  条记录</div>
@@ -210,22 +210,22 @@ onMounted(() => {
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= Math.ceil(totalCount.value / pagination.pageSize)} onClick={(e) => { pagination.page++ }}><ChevronRight className={"w-4 h-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >添加请假记录</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >添加请假记录</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >技师</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<Select value={leaveForm.technicianId} onValueChange={(v) => { leaveForm.technicianId = v }}><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicianList.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >请假类型</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={leaveForm.leaveType} onValueChange={(v) => { leaveForm.leaveType = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"personal"}>事假</SelectItem>
 <SelectItem value={"sick"}>病假</SelectItem>
 <SelectItem value={"annual"}>年假</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >开始日期</Label>
-<Input type={"date"} /></div>
+<Input value={leaveForm.startDate ?? ''} onChange={(e) => { leaveForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"space-y-2"}><Label >结束日期</Label>
-<Input type={"date"} /></div></div>
+<Input value={leaveForm.endDate ?? ''} onChange={(e) => { leaveForm.endDate = e.target?.value ?? e }} type={"date"} /></div></div>
 <div className={"space-y-2"}><Label >原因</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={3} placeholder={"请输入请假原因"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} value={leaveForm.reason ?? ''} onChange={(e) => { leaveForm.reason = e.target.value }} rows={"3"} placeholder={"请输入请假原因"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

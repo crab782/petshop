@@ -235,17 +235,17 @@ onMounted(() => {
 <Button variant={"outline"} onClick={handleExport}><Download className={"h-4 w-4 mr-2"} />
  导出 </Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4 mb-6"}><div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>模块</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择模块"} /></SelectTrigger>
+<Select value={searchForm.module} onValueChange={(v) => { searchForm.module = v }}><SelectTrigger ><SelectValue placeholder={"请选择模块"} /></SelectTrigger>
 <SelectContent >{(moduleOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>操作类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={searchForm.action} onValueChange={(v) => { searchForm.action = v }}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(actionOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex-1 min-w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>操作人</Label>
-<Input placeholder={"请输入操作人"} /></div>
+<Input value={searchForm.operator ?? ''} onChange={(e) => { searchForm.operator = e.target?.value ?? e }} placeholder={"请输入操作人"} /></div>
 <div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>开始时间</Label>
-<Input type={"datetime-local"} /></div>
+<Input value={searchForm.startTime ?? ''} onChange={(e) => { searchForm.startTime = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>结束时间</Label>
-<Input type={"datetime-local"} /></div>
+<Input value={searchForm.endTime ?? ''} onChange={(e) => { searchForm.endTime = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
@@ -276,7 +276,7 @@ onMounted(() => {
 {pagination.total}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={pagination.pageSize ?? ''} onChange={(e) => { pagination.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -288,7 +288,7 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>{totalPages.value}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >日志详情</DialogTitle></DialogHeader>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >日志详情</DialogTitle></DialogHeader>
 {currentLog.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>模块</Label>
 <div className={"font-medium"}>{getModuleLabel(currentLog.value?.module)}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>操作类型</Label>

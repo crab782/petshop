@@ -11,7 +11,6 @@ import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -103,7 +102,7 @@ onMounted(() => {
 <ElLink className={"nav-link"} href={"/user/services"}>服务</ElLink>
 <ElLink className={"nav-link"} href={"/user/shop"}>宠物商店</ElLink>
 <ElLink className={"nav-link"} href={"/about"}>关于我们</ElLink></nav>
-<div className={"search-area"}><ElInput className={"search-input"} placeholder={"搜索服务或商品"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (goToSearch)(e) }} vSlotAppend={() => (<><ElButton icon={Search} onClick={goToSearch} /></>)} /></div>
+<div className={"search-area"}><ElInput className={"search-input"} modelValue={searchKeyword.value} onUpdate={(v) => { searchKeyword.value = v }} placeholder={"搜索服务或商品"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (goToSearch)(e) }} vSlotAppend={() => (<><ElButton icon={Search} onClick={goToSearch} /></>)} /></div>
 <div className={"user-area"}><ElButton type={"primary"} onClick={goToLogin}><ElIcon ><User  /></ElIcon>
  登录 </ElButton></div></div></header>
 <section className={"banner-section"}><ElCarousel interval={4000} type={"card"} height={"320px"} indicator-position={"outside"}>{(bannerImages)?.map((banner, index) => (<ElCarouselItem key={index}><div className={"banner-item"}><img className={"banner-image"} src={banner.src} alt={banner.title} />

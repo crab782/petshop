@@ -241,66 +241,66 @@ onMounted(() => {
 <Card ><CardHeader ><h3 className={"text-lg font-semibold"}>基本信息</h3></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><div className={"flex flex-col gap-1.5"}><Label >宠物名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入宠物名称"} maxLength={"50"} className={cn("", { 'border-red-500': formErrors.name })} />
+<Input value={formData.name ?? ''} onChange={(e) => { formData.name = e.target?.value ?? e }} placeholder={"请输入宠物名称"} maxLength={"50"} className={cn("", { 'border-red-500': formErrors.name })} />
 {formErrors.name ? (<span className={"text-sm text-red-500"}>{formErrors.name}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger className={cn("", { 'border-red-500': formErrors.type })}><SelectValue placeholder={"请选择宠物类型"} /></SelectTrigger>
+<Select value={formData.type} onValueChange={(v) => { formData.type = v }}><SelectTrigger className={cn("", { 'border-red-500': formErrors.type })}><SelectValue placeholder={"请选择宠物类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"猫"}>猫</SelectItem>
 <SelectItem value={"狗"}>狗</SelectItem>
 <SelectItem value={"其他"}>其他</SelectItem></SelectContent></Select>
 {formErrors.type ? (<span className={"text-sm text-red-500"}>{formErrors.type}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物品种 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入宠物品种"} maxLength={"50"} className={cn("", { 'border-red-500': formErrors.breed })} />
+<Input value={formData.breed ?? ''} onChange={(e) => { formData.breed = e.target?.value ?? e }} placeholder={"请输入宠物品种"} maxLength={"50"} className={cn("", { 'border-red-500': formErrors.breed })} />
 {formErrors.breed ? (<span className={"text-sm text-red-500"}>{formErrors.breed}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物年龄 
 <span className={"text-red-500"}>*</span></Label>
-<div className={"flex items-center gap-2"}><Input type={"number"} placeholder={"请输入年龄"} min={"0"} max={"50"} className={cn("", { 'border-red-500': formErrors.age })} />
+<div className={"flex items-center gap-2"}><Input type={"number"} value={formData.age ?? ''} onChange={(e) => { formData.age = e.target?.value ?? e }} placeholder={"请输入年龄"} min={"0"} max={"50"} className={cn("", { 'border-red-500': formErrors.age })} />
 <span className={"text-sm text-muted-foreground"}>岁</span></div>
 {formErrors.age ? (<span className={"text-sm text-red-500"}>{formErrors.age}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物性别 
 <span className={"text-red-500"}>*</span></Label>
-<div className={"flex gap-4 pt-2"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"gender"} value={"male"} />
+<div className={"flex gap-4 pt-2"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"gender"} value={"male"} value={formData.gender ?? ''} onChange={(e) => { formData.gender = e.target.value }} />
 <span >雄性</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"gender"} value={"female"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"gender"} value={"female"} value={formData.gender ?? ''} onChange={(e) => { formData.gender = e.target.value }} />
 <span >雌性</span></label></div>
 {formErrors.gender ? (<span className={"text-sm text-red-500"}>{formErrors.gender}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物颜色 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入宠物颜色"} maxLength={"50"} className={cn("", { 'border-red-500': formErrors.color })} />
+<Input value={formData.color ?? ''} onChange={(e) => { formData.color = e.target?.value ?? e }} placeholder={"请输入宠物颜色"} maxLength={"50"} className={cn("", { 'border-red-500': formErrors.color })} />
 {formErrors.color ? (<span className={"text-sm text-red-500"}>{formErrors.color}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物体重 
 <span className={"text-red-500"}>*</span></Label>
-<div className={"flex items-center gap-2"}><Input type={"number"} placeholder={"请输入体重"} min={"0"} max={"200"} step={"0.1"} className={cn("", { 'border-red-500': formErrors.weight })} />
+<div className={"flex items-center gap-2"}><Input type={"number"} value={formData.weight ?? ''} onChange={(e) => { formData.weight = e.target?.value ?? e }} placeholder={"请输入体重"} min={"0"} max={"200"} step={"0.1"} className={cn("", { 'border-red-500': formErrors.weight })} />
 <span className={"text-sm text-muted-foreground"}>kg</span></div>
 {formErrors.weight ? (<span className={"text-sm text-red-500"}>{formErrors.weight}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >健康状态 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger className={cn("", { 'border-red-500': formErrors.healthStatus })}><SelectValue placeholder={"请选择健康状态"} /></SelectTrigger>
+<Select value={formData.healthStatus} onValueChange={(v) => { formData.healthStatus = v }}><SelectTrigger className={cn("", { 'border-red-500': formErrors.healthStatus })}><SelectValue placeholder={"请选择健康状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"healthy"}>健康</SelectItem>
 <SelectItem value={"sick"}>患病</SelectItem>
 <SelectItem value={"recovering"}>康复中</SelectItem></SelectContent></Select>
 {formErrors.healthStatus ? (<span className={"text-sm text-red-500"}>{formErrors.healthStatus}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >是否绝育</Label>
-<div className={"flex gap-4 pt-2"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"neutered"} value={true} />
+<div className={"flex gap-4 pt-2"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"neutered"} value={true} value={formData.neutered ?? ''} onChange={(e) => { formData.neutered = e.target.value }} />
 <span >是</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"neutered"} value={false} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"neutered"} value={false} value={formData.neutered ?? ''} onChange={(e) => { formData.neutered = e.target.value }} />
 <span >否</span></label></div></div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物头像</Label>
 <div className={"relative"}><label className={"w-[178px] h-[178px] border-2 border-dashed rounded-lg cursor-pointer flex items-center justify-center overflow-hidden hover:border-primary transition-colors"}>{formData.avatar ? (<img className={"w-full h-full object-cover"} src={formData.avatar} />) : (<ImagePlus className={"w-7 h-7 text-muted-foreground"} />)}
 null</label>
 <input className={"hidden"} type={"file"} accept={"image/*"} onChange={handleAvatarChange} /></div></div>
 <div className={"col-span-2 flex flex-col gap-1.5"}><Label >宠物描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} placeholder={"请输入宠物描述（可选）"} maxLength={"500"} rows={"4"} />
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} value={formData.description ?? ''} onChange={(e) => { formData.description = e.target.value }} placeholder={"请输入宠物描述（可选）"} maxLength={"500"} rows={"4"} />
 <span className={"text-sm text-muted-foreground"}>{formData.description.length}
 /500</span></div></div>
 <div className={"mt-8 pt-6 border-t"}><h3 className={"text-lg font-semibold mb-6"}>芯片信息（可选）</h3>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><div className={"flex flex-col gap-1.5"}><Label >芯片编码</Label>
-<Input placeholder={"请输入15位芯片编码"} maxLength={"15"} className={cn("", { 'border-red-500': formErrors.chipCode })} />
+<Input value={formData.chipCode ?? ''} onChange={(e) => { formData.chipCode = e.target?.value ?? e }} placeholder={"请输入15位芯片编码"} maxLength={"15"} className={cn("", { 'border-red-500': formErrors.chipCode })} />
 {formErrors.chipCode ? (<span className={"text-sm text-red-500"}>{formErrors.chipCode}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >芯片品牌</Label>
-<Input placeholder={"请输入芯片品牌"} maxLength={"50"} /></div></div></div>
+<Input value={formData.chipBrand ?? ''} onChange={(e) => { formData.chipBrand = e.target?.value ?? e }} placeholder={"请输入芯片品牌"} maxLength={"50"} /></div></div></div>
 <div className={"flex gap-4 mt-8 pt-6 border-t"}><Button loading={submitLoading.value} onClick={handleSubmit}>{isEdit.value ? '保存修改' : '立即创建'}</Button>
 <Button variant={"outline"} onClick={handleBack}>取消</Button></div></CardContent></Card></div>
     ) }

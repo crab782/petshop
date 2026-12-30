@@ -144,9 +144,9 @@ onMounted(() => {
  住院登记 </Button></div></div>
 <div className={"p-4 rounded-lg border bg-card mb-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"flex-1 min-w-[200px]"}><label className={"text-sm font-medium mb-2 block"}>搜索</label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"搜索宠物名、主人名、笼位号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-9"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索宠物名、主人名、笼位号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"w-[160px]"}><label className={"text-sm font-medium mb-2 block"}>状态筛选</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger ><SelectValue placeholder={"选择状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-1"} />
  重置 </Button></div></div>
@@ -205,12 +205,12 @@ onMounted(() => {
 {record.status === 'hospitalized' ? (<Button variant={"ghost"} size={"sm"} onClick={(e) => { openDischargeDialog(record) }}><LogOut className={"w-4 h-4 mr-1"} />
  出院 </Button>) : null}</div></td></tr>))}</tbody></table></div>)}
 null</div>
-<Dialog ><DialogContent className={"sm:max-w-[400px]"}><DialogHeader ><DialogTitle >办理出院</DialogTitle>
+<Dialog open={dischargeDialogVisible.value} onOpenChange={(v) => { dischargeDialogVisible.value = v }}><DialogContent className={"sm:max-w-[400px]"}><DialogHeader ><DialogTitle >办理出院</DialogTitle>
 <DialogDescription > 确认为 
 {selectedRecord.value?.petName}
  办理出院手续 </DialogDescription></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid gap-2"}><Label htmlFor={"dischargeNotes"}>出院备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"dischargeNotes"} placeholder={"请输入出院备注（可选）"} rows={3} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"dischargeNotes"} value={dischargeNotes.value ?? ''} onChange={(e) => { dischargeNotes.value = e.target.value }} placeholder={"请输入出院备注（可选）"} rows={"3"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dischargeDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleDischarge}>确认出院</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

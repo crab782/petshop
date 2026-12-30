@@ -177,24 +177,24 @@ onMounted(() => {
  返回 </Button>
 <h2 className={"text-xl font-semibold"}>{isEdit.value ? '编辑属性' : '新建属性'}</h2></div>
 <Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex items-center justify-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"space-y-6 max-w-[800px]"}><div className={"grid grid-cols-2 gap-6"}><div className={"space-y-2"}><Label required={true}>属性名称</Label>
-<Input placeholder={"请输入属性名称"} maxLength={"50"} /></div>
+<Input value={formData.name ?? ''} onChange={(e) => { formData.name = e.target?.value ?? e }} placeholder={"请输入属性名称"} maxLength={"50"} /></div>
 <div className={"space-y-2"}><Label required={true}>所属类目</Label>
 <Input modelValue={formData.categoryName} disabled={true} placeholder={"请选择所属类目"} /></div></div>
 <div className={"grid grid-cols-2 gap-6"}><div className={"space-y-2"}><Label required={true}>属性类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择属性类型"} /></SelectTrigger>
+<Select value={formData.type} onValueChange={(v) => { formData.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择属性类型"} /></SelectTrigger>
 <SelectContent >{(attributeTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >排序</Label>
-<Input type={"number"} placeholder={"请输入排序值"} min={"0"} /></div></div>
+<Input value={formData.sort ?? ''} onChange={(e) => { formData.sort = e.target?.value ?? e }} type={"number"} placeholder={"请输入排序值"} min={"0"} /></div></div>
 <div className={"grid grid-cols-4 gap-4"}><div className={"flex items-center justify-between p-4 border rounded-lg"}><Label className={"cursor-pointer"}>是否必填</Label>
-<Switch  /></div>
+<Switch modelValue={formData.required} onUpdate={(v) => { formData.required = v }} /></div>
 <div className={"flex items-center justify-between p-4 border rounded-lg"}><Label className={"cursor-pointer"}>可搜索</Label>
-<Switch  /></div>
+<Switch modelValue={formData.searchable} onUpdate={(v) => { formData.searchable = v }} /></div>
 <div className={"flex items-center justify-between p-4 border rounded-lg"}><Label className={"cursor-pointer"}>可排序</Label>
-<Switch  /></div>
+<Switch modelValue={formData.sortable} onUpdate={(v) => { formData.sortable = v }} /></div>
 <div className={"flex items-center justify-between p-4 border rounded-lg"}><Label className={"cursor-pointer"}>可筛选</Label>
-<Switch  /></div></div>
+<Switch modelValue={formData.filterable} onUpdate={(v) => { formData.filterable = v }} /></div></div>
 <div className={"flex items-center justify-between p-4 border rounded-lg w-48"}><Label className={"cursor-pointer"}>启用状态</Label>
-<Switch  /></div>
+<Switch modelValue={formData.status} onUpdate={(v) => { formData.status = v }} /></div>
 {formData.type === 'select' || formData.type === 'multi_select' ? (<div ><div className={"flex justify-between items-center mb-4"}><Label className={"text-base"}>属性值列表</Label>
 <Button type={"button"} size={"sm"} onClick={handleAddValue}><Plus className={"h-4 w-4 mr-2"} />
  添加属性值 </Button></div>
@@ -202,7 +202,7 @@ onMounted(() => {
 <th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>属性值</th>
 <th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>操作</th></tr></thead>
 <tbody >{(formData.values)?.map((value, index) => (<tr className={"border-b last:border-0"} key={index}><td className={"py-3 px-4 text-sm text-center"}>{index + 1}</td>
-<td className={"py-3 px-4"}><Input placeholder={"请输入属性值"} /></td>
+<td className={"py-3 px-4"}><Input value={value.value ?? ''} onChange={(e) => { value.value = e.target?.value ?? e }} placeholder={"请输入属性值"} /></td>
 <td className={"py-3 px-4 text-center"}><Button className={"text-destructive hover:text-destructive"} type={"button"} variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveValue(index) }}><Trash2 className={"h-4 w-4"} /></Button></td></tr>))}</tbody></table></div>) : (<div className={"py-8 text-center text-muted-foreground border rounded-lg"}> 暂无属性值，请点击上方按钮添加 </div>)}
 null</div>) : null}
 <hr className={"border-border"} />

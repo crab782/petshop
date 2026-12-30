@@ -241,23 +241,23 @@ onMounted(() => {
 <Card ><CardContent className={"p-4"}><div className={"text-center"}><div className={"text-2xl font-bold text-gray-800 mb-1"}>{stats.totalServices}</div>
 <div className={"text-sm text-gray-500"}>服务次数</div></div></CardContent></Card></div>
 <Card className={"mb-6"}><CardContent className={"p-4"}><div className={"flex flex-wrap gap-4 items-end"}><div ><Label className={"mb-1 block text-sm"}>技师</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<Select value={filterForm.technicianId} onValueChange={(v) => { filterForm.technicianId = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicianList.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div>
 <div ><Label className={"mb-1 block text-sm"}>结算周期</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择周期"} /></SelectTrigger>
+<Select value={filterForm.settlementCycle} onValueChange={(v) => { filterForm.settlementCycle = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择周期"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"weekly"}>周结</SelectItem>
 <SelectItem value={"monthly"}>月结</SelectItem>
 <SelectItem value={"quarterly"}>季结</SelectItem>
 <SelectItem value={"yearly"}>年结</SelectItem></SelectContent></Select></div>
 <div ><Label className={"mb-1 block text-sm"}>状态</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"选择状态"} /></SelectTrigger>
+<Select value={filterForm.status} onValueChange={(v) => { filterForm.status = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待结算</SelectItem>
 <SelectItem value={"settled"}>已结算</SelectItem>
 <SelectItem value={"cancelled"}>已取消</SelectItem></SelectContent></Select></div>
 <div ><Label className={"mb-1 block text-sm"}>日期范围</Label>
-<div className={"flex gap-2"}><Input className={"w-[140px]"} type={"date"} />
+<div className={"flex gap-2"}><Input className={"w-[140px]"} value={filterForm.startDate ?? ''} onChange={(e) => { filterForm.startDate = e.target?.value ?? e }} type={"date"} />
 <span className={"text-gray-400 self-center"}>至</span>
-<Input className={"w-[140px]"} type={"date"} /></div></div>
+<Input className={"w-[140px]"} value={filterForm.endDate ?? ''} onChange={(e) => { filterForm.endDate = e.target?.value ?? e }} type={"date"} /></div></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-1"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-1"} />
@@ -299,31 +299,31 @@ onMounted(() => {
  条</span>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchData() }}> 上一页 </Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >创建佣金结算</DialogTitle></DialogHeader>
+<Dialog open={commissionDialogVisible.value} onOpenChange={(v) => { commissionDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >创建佣金结算</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div ><Label className={"mb-1 block"}>技师</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<Select value={commissionForm.technicianId} onValueChange={(v) => { commissionForm.technicianId = v }}><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicianList.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div>
 <div ><Label className={"mb-1 block"}>结算周期</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择结算周期"} /></SelectTrigger>
+<Select value={commissionForm.settlementCycle} onValueChange={(v) => { commissionForm.settlementCycle = v }}><SelectTrigger ><SelectValue placeholder={"选择结算周期"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"weekly"}>周结</SelectItem>
 <SelectItem value={"monthly"}>月结</SelectItem>
 <SelectItem value={"quarterly"}>季结</SelectItem>
 <SelectItem value={"yearly"}>年结</SelectItem></SelectContent></Select></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label className={"mb-1 block"}>周期开始</Label>
-<Input type={"date"} /></div>
+<Input value={commissionForm.startDate ?? ''} onChange={(e) => { commissionForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div ><Label className={"mb-1 block"}>周期结束</Label>
-<Input type={"date"} /></div></div>
+<Input value={commissionForm.endDate ?? ''} onChange={(e) => { commissionForm.endDate = e.target?.value ?? e }} type={"date"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label className={"mb-1 block"}>服务次数</Label>
-<Input type={"number"} min={0} /></div>
+<Input value={commissionForm.serviceCount ?? ''} onChange={(e) => { commissionForm.serviceCount = e.target?.value ?? e }} type={"number"} min={"0"} /></div>
 <div ><Label className={"mb-1 block"}>总收入</Label>
-<Input type={"number"} min={0} step={100} /></div></div>
+<Input value={commissionForm.totalRevenue ?? ''} onChange={(e) => { commissionForm.totalRevenue = e.target?.value ?? e }} type={"number"} min={"0"} step={"100"} /></div></div>
 <div ><Label className={"mb-1 block"}>佣金比例 (%)</Label>
-<Input type={"number"} min={0} max={100} step={1} /></div>
+<Input value={commissionForm.commissionRate ?? ''} onChange={(e) => { commissionForm.commissionRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} step={"1"} /></div>
 <div ><Label className={"mb-1 block"}>备注</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} rows={3} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} value={commissionForm.remark ?? ''} onChange={(e) => { commissionForm.remark = e.target.value }} rows={"3"} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { commissionDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleCommissionSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >佣金结算详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >佣金结算详情</DialogTitle></DialogHeader>
 {currentCommission.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>技师</span>
 <span >{currentCommission.value?.technicianName}</span></div>
 <div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>结算周期</span>

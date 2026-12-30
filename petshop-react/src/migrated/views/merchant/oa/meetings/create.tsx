@@ -127,19 +127,19 @@ onMounted(async () => {
  返回 </Button>
 <CardTitle className={"text-xl"}>{isEdit.value ? '编辑会议' : '创建会议'}</CardTitle></CardHeader>
 <CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>会议主题</label>
-<Input placeholder={"请输入会议主题"} maxLength={200} />
+<Input value={formData.theme ?? ''} onChange={(e) => { formData.theme = e.target?.value ?? e }} placeholder={"请输入会议主题"} maxLength={"200"} />
 <p className={"text-xs text-muted-foreground"}>{formData.theme.length}
 /200</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px] align-top pt-2"}>会议内容</label>
-<textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入会议内容（选填）"} /></div>
+<textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.content ?? ''} onChange={(e) => { formData.content = e.target.value }} placeholder={"请输入会议内容（选填）"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>会议地点</label>
-<Input placeholder={"请输入会议地点"} /></div>
+<Input value={formData.location ?? ''} onChange={(e) => { formData.location = e.target?.value ?? e }} placeholder={"请输入会议地点"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>开始时间</label>
-<Input className={"w-full"} type={"datetime-local"} /></div>
+<Input className={"w-full"} value={formData.startTime ?? ''} onChange={(e) => { formData.startTime = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>结束时间</label>
-<Input className={"w-full"} type={"datetime-local"} /></div>
+<Input className={"w-full"} value={formData.endTime ?? ''} onChange={(e) => { formData.endTime = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>参会人员</label>
-<Select ><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择参会人员"} /></SelectTrigger>
+<Select value={(formData.participantIds)} onValueChange={(v) => { (formData.participantIds) = v }}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择参会人员"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={(staff.id as any)}>{staff.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-3"}><Button type={"button"} variant={"default"} loading={submitting.value} onClick={submitForm}>{isEdit.value ? '保存' : '创建'}</Button>
 <Button type={"button"} variant={"outline"} onClick={goBack}>取消</Button></div></form></CardContent></Card>) : (<div className={"flex items-center justify-center h-64"}><div className={"text-muted-foreground"}>加载中...</div></div>)}

@@ -318,14 +318,14 @@ onMounted(() => {
 <div className={"text-sm text-muted-foreground"}>已忽略</div></div></div></CardContent></Card></div>
 <Card ><CardHeader className={"pb-4"}><CardTitle className={"text-xl"}>刷单监控</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4 mb-6"}><div className={"flex-1 min-w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>订单号</Label>
-<Input placeholder={"请输入订单号"} /></div>
+<Input value={searchForm.orderNo ?? ''} onChange={(e) => { searchForm.orderNo = e.target?.value ?? e }} placeholder={"请输入订单号"} /></div>
 <div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>用户名</Label>
-<Input placeholder={"请输入用户名"} /></div>
+<Input value={searchForm.userName ?? ''} onChange={(e) => { searchForm.userName = e.target?.value ?? e }} placeholder={"请输入用户名"} /></div>
 <div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>风险类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={searchForm.riskType} onValueChange={(v) => { searchForm.riskType = v }}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(riskTypeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"w-[150px]"}><Label className={"text-sm font-medium mb-2 block"}>状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
@@ -363,7 +363,7 @@ onMounted(() => {
 {pagination.total}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={pagination.pageSize ?? ''} onChange={(e) => { pagination.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -375,7 +375,7 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>{totalPages.value}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
+<Dialog open={confirmDialog.value?.visible} onOpenChange={(v) => { confirmDialog.value.visible = v }}><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialog.value.visible = false }}> 取消 </Button>
 <Button variant={confirmDialog.value?.type === 'warning' ? 'destructive' : 'default'} onClick={handleConfirm}> 确定 </Button></DialogFooter></DialogContent></Dialog></div>

@@ -164,28 +164,28 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-69sv8w staff-edit"}><h1 className={"page-title"}>{isEdit.value ? '编辑员工' : '添加员工'}</h1>
-<Card ><CardContent >{fetchLoading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"space-y-6 max-w-[600px]"} onSubmit={(e) => { e.preventDefault(); return handleSubmit() }}><div className={"space-y-2"}><Label htmlFor={"name"}>员工姓名 
+<Card ><CardContent >{fetchLoading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"space-y-6 max-w-[600px]"} onSubmit={(e) => { e.preventDefault(); return (handleSubmit)(e) }}><div className={"space-y-2"}><Label htmlFor={"name"}>员工姓名 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"name"} placeholder={"请输入员工姓名"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.name })} />
+<Input id={"name"} value={formData.value?.name ?? ''} onChange={(e) => { formData.value.name = e.target?.value ?? e }} placeholder={"请输入员工姓名"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.name })} />
 {formErrors.value?.name ? (<p className={"text-sm text-red-500"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"phone"}>手机号 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"phone"} placeholder={"请输入手机号"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.phone })} />
+<Input id={"phone"} value={formData.value?.phone ?? ''} onChange={(e) => { formData.value.phone = e.target?.value ?? e }} placeholder={"请输入手机号"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.phone })} />
 {formErrors.value?.phone ? (<p className={"text-sm text-red-500"}>{formErrors.value?.phone}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"position"}>职位 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"position"} placeholder={"请输入职位"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.position })} />
+<Input id={"position"} value={formData.value?.position ?? ''} onChange={(e) => { formData.value.position = e.target?.value ?? e }} placeholder={"请输入职位"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.position })} />
 {formErrors.value?.position ? (<p className={"text-sm text-red-500"}>{formErrors.value?.position}</p>) : null}</div>
 <div className={"space-y-2"}><Label >技能 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex flex-wrap gap-2 mb-3"}>{(skillOptions)?.map((skill) => (<button key={skill} type={"button"} onClick={(e) => { formData.value?.skills.includes(skill) ? removeSkill(formData.value?.skills.indexOf(skill)) : formData.value?.skills.push(skill) }} className={cn("px-3 py-1.5 rounded-md text-xs border transition-colors", formData.value?.skills.includes(skill) ? 'bg-primary text-primary-foreground border-primary' : 'border-gray-200 hover:border-gray-300')}>{skillLabels[skill]}</button>))}</div>
-<div className={"flex gap-2"}><Input placeholder={"输入自定义技能并按回车添加"} onKeyUp={(e) => { e.preventDefault(); if (e.key !== "Enter") return; return (addSkill)(e) }} />
+<div className={"flex gap-2"}><Input value={skillText.value ?? ''} onChange={(e) => { skillText.value = e.target?.value ?? e }} placeholder={"输入自定义技能并按回车添加"} onKeyUp={(e) => { e.preventDefault(); if (e.key !== "Enter") return; return (addSkill)(e) }} />
 <Button type={"button"} variant={"outline"} onClick={addSkill}>添加</Button></div>
 {formErrors.value?.skills ? (<p className={"text-sm text-red-500"}>{formErrors.value?.skills}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"experience"}>工作经验</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"experience"} placeholder={"请输入工作经验"} rows={3} disabled={loading.value} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"experience"} value={formData.value?.experience ?? ''} onChange={(e) => { formData.value.experience = e.target.value }} placeholder={"请输入工作经验"} rows={"3"} disabled={loading.value} /></div>
 <div className={"space-y-2"}><Label htmlFor={"description"}>描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} placeholder={"请输入员工描述"} rows={3} disabled={loading.value} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} value={formData.value?.description ?? ''} onChange={(e) => { formData.value.description = e.target.value }} placeholder={"请输入员工描述"} rows={"3"} disabled={loading.value} /></div>
 <div className={"flex gap-2 pt-4"}><Button type={"button"} variant={"outline"} disabled={loading.value} onClick={handleBack}> 取消 </Button>
 <Button type={"submit"} variant={"default"} loading={submitLoading.value} disabled={loading.value}>{isEdit.value ? '更新' : '保存'}</Button></div></form>)}
 null</CardContent></Card></div>

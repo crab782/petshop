@@ -7,10 +7,9 @@ import { ref, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Plus, Edit, Trash2, Grid3X3, List, Upload, Download, Filter } from '@/migration/compat/icons'
 import './index.migrated.css'
+import { DynamicComponent } from '@/migration/compat/jsx'
 import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 import { Delete } from '@/migration/compat/icons'
-import { DynamicComponent } from '@/migration/compat/jsx'
-
 
 
 
@@ -598,8 +597,8 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-pln13b service-category-management"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/admin/dashboard' }}>首页</ElBreadcrumbItem>
 <ElBreadcrumbItem >服务分类管理</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入分类名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
-<ElFormItem label={"服务类型"}><ElSelect placeholder={"全部类型"} clearable={true} onChange={loadCategories} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
+<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput modelValue={searchQuery.value} onUpdate={(v) => { searchQuery.value = v }} placeholder={"请输入分类名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"服务类型"}><ElSelect modelValue={serviceTypeFilter.value} onUpdate={(v) => { serviceTypeFilter.value = v }} placeholder={"全部类型"} clearable={true} onChange={loadCategories} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"美容洗护"} value={"grooming"} />
 <ElOption label={"医疗服务"} value={"medical"} />
 <ElOption label={"寄养服务"} value={"boarding"} />
@@ -607,7 +606,7 @@ onMounted(() => {
 <ElOption label={"出行服务"} value={"transportation"} />
 <ElOption label={"殡葬服务"} value={"funeral"} />
 <ElOption label={"其他服务"} value={"other"} /></ElSelect></ElFormItem>
-<ElFormItem label={"状态筛选"}><ElSelect placeholder={"全部状态"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
+<ElFormItem label={"状态筛选"}><ElSelect modelValue={statusFilter.value} onUpdate={(v) => { statusFilter.value = v }} placeholder={"全部状态"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"启用"} value={"enabled"} />
 <ElOption label={"禁用"} value={"disabled"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSearch}><ElIcon ><Search  /></ElIcon>
@@ -648,21 +647,21 @@ null</span>
 <span ><ElButton type={"primary"} size={"small"} icon={Edit} onClick={(e) => { handleEdit(data) }} />
 <ElButton type={"danger"} size={"small"} icon={Delete} onClick={(e) => { handleDelete(data) }} /></span></span></>)} />)}
 null
-{viewMode.value === 'table' ? (<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div>) : null}</ElCard>
-<ElDialog title={editMode.value ? '编辑分类' : '添加分类'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"100px"}><ElFormItem label={"分类名称"} prop={"name"}><ElInput placeholder={"请输入分类名称"} /></ElFormItem>
-<ElFormItem label={"服务类型"} prop={"serviceType"}><ElSelect placeholder={"请选择服务类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"美容洗护"} value={"grooming"} />
+{viewMode.value === 'table' ? (<div className={"pagination-wrapper"}><ElPagination currentPage={pagination.value?.current} onUpdateCurrentPage={(v) => { pagination.value.current = v }} pageSize={pagination.value?.pageSize} onUpdatePageSize={(v) => { pagination.value.pageSize = v }} pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div>) : null}</ElCard>
+<ElDialog modelValue={dialogVisible.value} onUpdate={(v) => { dialogVisible.value = v }} title={editMode.value ? '编辑分类' : '添加分类'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"100px"}><ElFormItem label={"分类名称"} prop={"name"}><ElInput modelValue={formData.value?.name} onUpdate={(v) => { formData.value.name = v }} placeholder={"请输入分类名称"} /></ElFormItem>
+<ElFormItem label={"服务类型"} prop={"serviceType"}><ElSelect modelValue={formData.value?.serviceType} onUpdate={(v) => { formData.value.serviceType = v }} placeholder={"请选择服务类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"美容洗护"} value={"grooming"} />
 <ElOption label={"医疗服务"} value={"medical"} />
 <ElOption label={"寄养服务"} value={"boarding"} />
 <ElOption label={"训练服务"} value={"training"} />
 <ElOption label={"出行服务"} value={"transportation"} />
 <ElOption label={"殡葬服务"} value={"funeral"} />
 <ElOption label={"其他服务"} value={"other"} /></ElSelect></ElFormItem>
-<ElFormItem label={"图标"} prop={"icon"}><ElInput placeholder={"请输入图标名称（如：User, Home 等）"} /></ElFormItem>
-<ElFormItem label={"父级分类"} prop={"parentId"}><ElSelect placeholder={"请选择父级分类"} clearable={true} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(parentCategories.value)?.map((cat) => (<ElOption key={cat.id} label={cat.name} value={cat.id} disabled={editMode.value && formData.value?.id === cat.id} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"排序"} prop={"sort"}><ElInputNumber min={0} max={999} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"状态"} prop={"status"}><ElSwitch active-value={"enabled"} inactive-value={"disabled"} active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog>
-<ElDialog title={"批量导入分类"} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { importDialogVisible.value = false }}>取消</ElButton>
+<ElFormItem label={"图标"} prop={"icon"}><ElInput modelValue={formData.value?.icon} onUpdate={(v) => { formData.value.icon = v }} placeholder={"请输入图标名称（如：User, Home 等）"} /></ElFormItem>
+<ElFormItem label={"父级分类"} prop={"parentId"}><ElSelect modelValue={formData.value?.parentId} onUpdate={(v) => { formData.value.parentId = v }} placeholder={"请选择父级分类"} clearable={true} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(parentCategories.value)?.map((cat) => (<ElOption key={cat.id} label={cat.name} value={cat.id} disabled={editMode.value && formData.value?.id === cat.id} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"排序"} prop={"sort"}><ElInputNumber modelValue={formData.value?.sort} onUpdate={(v) => { formData.value.sort = v }} min={0} max={999} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"状态"} prop={"status"}><ElSwitch modelValue={formData.value?.status} onUpdate={(v) => { formData.value.status = v }} active-value={"enabled"} inactive-value={"disabled"} active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog>
+<ElDialog modelValue={importDialogVisible.value} onUpdate={(v) => { importDialogVisible.value = v }} title={"批量导入分类"} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { importDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={handleBatchImport} loading={loading.value}>导入</ElButton></>)}><ElAlert title={"导入说明"} type={"info"} closable={false} style={["margin-bottom: 16px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><p >请按照以下 JSON 格式输入分类数据：</p>
 <pre style={["background: #f5f7fa; padding: 12px; border-radius: 4px; overflow-x: auto;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>[
   &#123;
@@ -676,7 +675,7 @@ null
 ]
         </pre>
 <p >服务类型可选值：grooming, medical, boarding, training, transportation, funeral, other</p></ElAlert>
-<ElForm label-width={"100px"}><ElFormItem label={"JSON 数据"}><ElInput type={"textarea"} rows={10} placeholder={"请输入 JSON 数组，例如：[{\"name\": \"分类名称\", \"serviceType\": \"grooming\"}]"} /></ElFormItem></ElForm>
+<ElForm label-width={"100px"}><ElFormItem label={"JSON 数据"}><ElInput modelValue={importData.value} onUpdate={(v) => { importData.value = v }} type={"textarea"} rows={10} placeholder={"请输入 JSON 数组，例如：[{\"name\": \"分类名称\", \"serviceType\": \"grooming\"}]"} /></ElFormItem></ElForm>
 {importResults.value?.length > 0 ? (<div style={["margin-top: 16px; max-height: 300px; overflow-y: auto;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTable data={importResults.value} stripe={true} size={"small"}><ElTableColumn prop={"name"} label={"名称"} width={"200"} />
 <ElTableColumn prop={"status"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={row.status === 'success' ? 'success' : 'danger'} size={"small"}>{row.status === 'success' ? '成功' : '失败'}</ElTag></>)} />
 <ElTableColumn prop={"error"} label={"错误信息"} /></ElTable></div>) : null}</ElDialog></div>

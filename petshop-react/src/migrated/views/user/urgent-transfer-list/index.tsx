@@ -237,26 +237,26 @@ onMounted(() => {
  
 {showFilterPanel.value ? '收起筛选' : '高级筛选'}</Button></div>
 {showFilterPanel.value ? (<Card className={"mb-6"}><CardContent className={"p-6"}><div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"}><div ><label className={"block text-sm font-medium text-gray-700 mb-1"}>关键词</label>
-<div className={"flex"}><Input placeholder={"搜索转让标题、描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<div className={"flex"}><Input value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索转让标题、描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Button className={"ml-2"} variant={"outline"} onClick={handleSearch}><Search className={"w-4 h-4"} /></Button></div></div>
 <div ><label className={"block text-sm font-medium text-gray-700 mb-1"}>类型</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={typeFilter.value} onValueChange={(v) => { typeFilter.value = v }}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions.value)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div ><label className={"block text-sm font-medium text-gray-700 mb-1"}>紧急度</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择紧急度"} /></SelectTrigger>
+<Select value={urgencyFilter.value} onValueChange={(v) => { urgencyFilter.value = v }}><SelectTrigger ><SelectValue placeholder={"请选择紧急度"} /></SelectTrigger>
 <SelectContent >{(urgencyOptions.value)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div ><label className={"block text-sm font-medium text-gray-700 mb-1"}>价格区间</label>
-<div className={"flex items-center gap-2 px-2 py-3"}><Input className={"w-full"} type={"number"} min={"0"} />
+<div className={"flex items-center gap-2 px-2 py-3"}><Input className={"w-full"} type={"number"} value={priceRange.value[0] ?? ''} onChange={(e) => { priceRange.value[0] = e.target?.value ?? e }} min={"0"} />
 <span className={"text-gray-500"}>-</span>
-<Input className={"w-full"} type={"number"} min={"0"} /></div></div>
+<Input className={"w-full"} type={"number"} value={priceRange.value[1] ?? ''} onChange={(e) => { priceRange.value[1] = e.target?.value ?? e }} min={"0"} /></div></div>
 <div ><label className={"block text-sm font-medium text-gray-700 mb-1"}>排序</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择排序"} /></SelectTrigger>
+<Select value={sortBy.value} onValueChange={(v) => { sortBy.value = v }}><SelectTrigger ><SelectValue placeholder={"请选择排序"} /></SelectTrigger>
 <SelectContent >{(sortOptions.value)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-end"}><Button variant={"outline"} onClick={resetFilters}>重置筛选</Button></div></div></CardContent></Card>) : null}
 <div className={"flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4"}><span className={"text-sm text-gray-600"}>共找到 
 <strong className={"text-primary"}>{total.value}</strong>
  个转让信息</span>
-<Select className={"w-40"}><SelectTrigger ><SelectValue placeholder={"排序"} /></SelectTrigger>
+<Select className={"w-40"} value={sortBy.value} onValueChange={(v) => { sortBy.value = v }}><SelectTrigger ><SelectValue placeholder={"排序"} /></SelectTrigger>
 <SelectContent >{(sortOptions.value)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 {loading.value ? (<div className={"flex justify-center py-20"}><div className={"animate-spin rounded-full h-12 w-12 border-b-2 border-primary"} /></div>) : ((paginatedList.value?.length === 0 ? (<div className={"flex flex-col items-center justify-center py-20"}><p className={"text-gray-500"}>暂无转让信息</p></div>) : (<div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"}>{(paginatedList.value)?.map((item) => (<Card className={"overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 cursor-pointer"} key={item.id} onClick={(e) => { handleViewDetail(item.id) }}><div className={"relative h-48 overflow-hidden"}><img className={"w-full h-full object-cover"} src={item.image || 'https://placeholder.com/300x300'} alt={"转让图片"} />
 <div className={"absolute top-2 left-2 text-2xl bg-white/90 px-2 py-1 rounded"}>{getTypeIcon(item.type)}</div>

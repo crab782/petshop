@@ -46,9 +46,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -320,9 +319,9 @@ onMounted(() => {
 <span >/</span>
 <span className={"text-foreground font-medium"}>店铺关闭管理</span></div>
 <Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><Label >关键词搜索</Label>
-<Input className={"w-[250px]"} placeholder={"请输入店铺名称/商家名称/关闭原因"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotPrefix={() => (<><Search className={"h-4 w-4 text-muted-foreground"} /></>)} /></div>
+<Input className={"w-[250px]"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"请输入店铺名称/商家名称/关闭原因"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotPrefix={() => (<><Search className={"h-4 w-4 text-muted-foreground"} /></>)} /></div>
 <div className={"space-y-2"}><Label >状态筛选</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"approved"}>已通过</SelectItem>
@@ -383,21 +382,21 @@ onMounted(() => {
  / 
 {totalPages()}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >关店申请</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >关店申请</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >店铺名称</Label>
-<Input placeholder={"请输入店铺名称"} /></div>
+<Input value={form.value?.shopName ?? ''} onChange={(e) => { form.value.shopName = e.target?.value ?? e }} placeholder={"请输入店铺名称"} /></div>
 <div className={"space-y-2"}><Label >商家名称</Label>
-<Input placeholder={"请输入商家名称"} /></div>
+<Input value={form.value?.merchantName ?? ''} onChange={(e) => { form.value.merchantName = e.target?.value ?? e }} placeholder={"请输入商家名称"} /></div>
 <div className={"space-y-2"}><Label >关闭类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择关闭类型"} /></SelectTrigger>
+<Select value={form.value?.closureType} onValueChange={(v) => { form.value.closureType = v }}><SelectTrigger ><SelectValue placeholder={"请选择关闭类型"} /></SelectTrigger>
 <SelectContent >{(closureTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >关闭原因</Label>
-<Input placeholder={"请输入关闭原因"} /></div>
+<Input value={form.value?.reason ?? ''} onChange={(e) => { form.value.reason = e.target?.value ?? e }} placeholder={"请输入关闭原因"} /></div>
 <div className={"space-y-2"}><Label >补充说明</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入补充说明（选填）"} rows={"4"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={form.value?.description ?? ''} onChange={(e) => { form.value.description = e.target.value }} placeholder={"请输入补充说明（选填）"} rows={"4"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>提交申请</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >关店详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >关店详情</DialogTitle></DialogHeader>
 {selectedClosure.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >申请 ID</Label>
 <div className={"text-sm"}>{selectedClosure.value?.id}</div></div>
 <div className={"space-y-1"}><Label >店铺名称</Label>
@@ -429,19 +428,19 @@ onMounted(() => {
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
 {selectedClosure.value?.status === 'pending' ? (<Button variant={"success"} onClick={(e) => { handleAudit(selectedClosure.value!) }}> 审核通过 </Button>) : null}
 {selectedClosure.value?.status === 'pending' ? (<Button variant={"destructive"} onClick={(e) => { handleAudit(selectedClosure.value!) }}> 审核拒绝 </Button>) : null}</DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >审核关店申请</DialogTitle></DialogHeader>
+<Dialog open={auditDialogVisible.value} onOpenChange={(v) => { auditDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >审核关店申请</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >审核结果</Label>
-<div className={"flex flex-col gap-3"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4 text-primary"} type={"radio"} value={"approved"} />
+<div className={"flex flex-col gap-3"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4 text-primary"} type={"radio"} value={auditForm.value?.status ?? ''} onChange={(e) => { auditForm.value.status = e.target.value }} value={"approved"} />
 <span className={"text-sm"}>通过</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4 text-primary"} type={"radio"} value={"rejected"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4 text-primary"} type={"radio"} value={auditForm.value?.status ?? ''} onChange={(e) => { auditForm.value.status = e.target.value }} value={"rejected"} />
 <span className={"text-sm"}>拒绝</span></label></div></div>
 {auditForm.value?.status === 'rejected' ? (<div className={"space-y-2"}><Label required={true}>拒绝原因</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入拒绝原因"} rows={"4"} /></div>) : null}
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={auditForm.value?.reason ?? ''} onChange={(e) => { auditForm.value.reason = e.target.value }} placeholder={"请输入拒绝原因"} rows={"4"} /></div>) : null}
 {auditForm.value?.status === 'approved' ? (<div className={"space-y-2"}><Label >审核备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入审核备注（选填）"} rows={"4"} /></div>) : null}</div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={auditForm.value?.reason ?? ''} onChange={(e) => { auditForm.value.reason = e.target.value }} placeholder={"请输入审核备注（选填）"} rows={"4"} /></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button onClick={confirmAudit}>确认审核</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >关店历史</DialogTitle></DialogHeader>
+<Dialog open={historyDialogVisible.value} onOpenChange={(v) => { historyDialogVisible.value = v }}><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >关店历史</DialogTitle></DialogHeader>
 {selectedClosure.value ? (<div className={"space-y-4"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>申请 ID</TableHead>
 <TableHead >关闭原因</TableHead>
 <TableHead className={"w-[100px]"}>状态</TableHead>

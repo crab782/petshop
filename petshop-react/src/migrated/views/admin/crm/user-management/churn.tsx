@@ -38,7 +38,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Churn = ChurnPage
 export default function ChurnPage() {
   const __vm = useCompatSetup(() => {
@@ -233,9 +232,7 @@ const initChurnChart = () => {
     const __compatWindowListener1 = () => {
       churnChart?.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 
@@ -355,12 +352,12 @@ onBeforeUnmount(() => {
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-4 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"用户名/手机号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"用户名/手机号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >流失风险</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.churnRisk} onValueChange={(v) => { searchForm.churnRisk = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(churnRiskOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >未活跃时间</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.lastActiveDays} onValueChange={(v) => { searchForm.lastActiveDays = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(lastActiveOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-end gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
@@ -402,7 +399,7 @@ onBeforeUnmount(() => {
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -414,32 +411,32 @@ onBeforeUnmount(() => {
 {totalPages()}</span>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >发送关怀消息</DialogTitle>
+<Dialog open={messageDialogVisible.value} onOpenChange={(v) => { messageDialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >发送关怀消息</DialogTitle>
 <DialogDescription > 将向 
 {selectedUsers.value?.length}
  位用户发送消息 </DialogDescription></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >消息标题</Label>
-<Input placeholder={"请输入消息标题"} /></div>
+<Input value={messageForm.title ?? ''} onChange={(e) => { messageForm.title = e.target?.value ?? e }} placeholder={"请输入消息标题"} /></div>
 <div className={"space-y-2"}><Label >消息内容</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} placeholder={"请输入消息内容"} /></div></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} value={messageForm.content ?? ''} onChange={(e) => { messageForm.content = e.target.value }} placeholder={"请输入消息内容"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { messageDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSendMessage}>发送</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >发放优惠券</DialogTitle>
+<Dialog open={couponDialogVisible.value} onOpenChange={(v) => { couponDialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >发放优惠券</DialogTitle>
 <DialogDescription > 将向 
 {selectedUsers.value?.length}
  位用户发放优惠券 </DialogDescription></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >优惠券名称</Label>
-<Input placeholder={"请输入优惠券名称"} /></div>
+<Input value={couponForm.name ?? ''} onChange={(e) => { couponForm.name = e.target?.value ?? e }} placeholder={"请输入优惠券名称"} /></div>
 <div className={"space-y-2"}><Label >优惠类型</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={couponForm.discountType} onValueChange={(v) => { couponForm.discountType = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"fixed"}>固定金额</SelectItem>
 <SelectItem value={"percent"}>百分比折扣</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >{couponForm.discountType === 'fixed' ? '优惠金额 (元)' : '折扣比例 (%)'}</Label>
-<Input type={"number"} placeholder={couponForm.discountType === 'fixed' ? '请输入优惠金额' : '请输入折扣比例'} /></div>
+<Input value={couponForm.discountValue ?? ''} onChange={(e) => { couponForm.discountValue = e.target?.value ?? e }} type={"number"} placeholder={couponForm.discountType === 'fixed' ? '请输入优惠金额' : '请输入折扣比例'} /></div>
 <div className={"space-y-2"}><Label >最低消费金额 (元)</Label>
-<Input type={"number"} placeholder={"请输入最低消费金额"} /></div>
+<Input value={couponForm.minAmount ?? ''} onChange={(e) => { couponForm.minAmount = e.target?.value ?? e }} type={"number"} placeholder={"请输入最低消费金额"} /></div>
 <div className={"space-y-2"}><Label >有效天数</Label>
-<Input type={"number"} placeholder={"请输入有效天数"} /></div></div>
+<Input value={couponForm.validDays ?? ''} onChange={(e) => { couponForm.validDays = e.target?.value ?? e }} type={"number"} placeholder={"请输入有效天数"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { couponDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSendCoupon}>发放</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

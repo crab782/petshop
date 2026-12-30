@@ -147,14 +147,14 @@ const goBack = () => {
  返回 </Button>
 <CardTitle className={"text-xl"}>上传资料</CardTitle></CardHeader>
 <CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>资料标题</label>
-<Input placeholder={"请输入资料标题"} maxLength={200} />
+<Input value={formData.title ?? ''} onChange={(e) => { formData.title = e.target?.value ?? e }} placeholder={"请输入资料标题"} maxLength={"200"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.title || '').length}
 /200</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>资料分类</label>
-<Select ><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择资料分类"} /></SelectTrigger>
+<Select value={formData.category} onValueChange={(v) => { formData.category = v }}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择资料分类"} /></SelectTrigger>
 <SelectContent >{(categoryOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>权限设置</label>
-<Select ><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择权限"} /></SelectTrigger>
+<Select value={formData.permission} onValueChange={(v) => { formData.permission = v }}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择权限"} /></SelectTrigger>
 <SelectContent >{(permissionOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>
 <div className={"mt-3 rounded-md border bg-muted p-4"}><p className={"text-sm font-medium mb-2"}>权限说明</p>
 <p className={"text-xs text-muted-foreground"}>公开：所有人可见</p>

@@ -250,42 +250,42 @@ onMounted(() => {
 <Button variant={"default"} onClick={saveReport}>保存</Button>
 <Button variant={"secondary"} onClick={generateAndExport}>生成并导出</Button></div></div></CardHeader>
 <CardContent ><div className={"space-y-4"}><div className={"grid grid-cols-2 gap-5"}><div className={"space-y-2"}><Label >报表名称</Label>
-<Input placeholder={"请输入报表名称"} /></div>
+<Input value={reportForm.value?.reportName ?? ''} onChange={(e) => { reportForm.value.reportName = e.target?.value ?? e }} placeholder={"请输入报表名称"} /></div>
 <div className={"space-y-2"}><Label >报表类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择报表类型"} /></SelectTrigger>
+<Select value={reportForm.value?.reportType} onValueChange={(v) => { reportForm.value.reportType = v }}><SelectTrigger ><SelectValue placeholder={"请选择报表类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"order"}>订单报表</SelectItem>
 <SelectItem value={"revenue"}>收入报表</SelectItem>
 <SelectItem value={"user"}>用户报表</SelectItem>
 <SelectItem value={"service"}>服务报表</SelectItem>
 <SelectItem value={"product"}>商品报表</SelectItem></SelectContent></Select></div></div>
 <div className={"grid grid-cols-2 gap-5"}><div className={"space-y-2"}><Label >业务域</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择业务域"} /></SelectTrigger>
+<Select value={reportForm.value?.businessDomain} onValueChange={(v) => { reportForm.value.businessDomain = v }}><SelectTrigger ><SelectValue placeholder={"请选择业务域"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"ecommerce"}>电商</SelectItem>
 <SelectItem value={"service"}>服务</SelectItem>
 <SelectItem value={"user"}>用户</SelectItem>
 <SelectItem value={"finance"}>财务</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >图表类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择图表类型"} /></SelectTrigger>
+<Select value={reportForm.value?.chartType} onValueChange={(v) => { reportForm.value.chartType = v }}><SelectTrigger ><SelectValue placeholder={"请选择图表类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"line"}>折线图</SelectItem>
 <SelectItem value={"bar"}>柱状图</SelectItem>
 <SelectItem value={"pie"}>饼图</SelectItem>
 <SelectItem value={"table"}>表格</SelectItem>
 <SelectItem value={"funnel"}>漏斗图</SelectItem></SelectContent></Select></div></div>
 <div className={"space-y-2"}><Label >描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入报表描述"} rows={2} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={reportForm.value?.description ?? ''} onChange={(e) => { reportForm.value.description = e.target.value }} placeholder={"请输入报表描述"} rows={2} /></div>
 <div className={"border-t pt-4"}><h4 className={"text-sm font-medium mb-3 text-gray-600"}>维度配置</h4>
-<div className={"bg-gray-50 rounded-md p-3 space-y-2"}>{(reportForm.value?.dimensions)?.map((dim, index) => (<div className={"flex gap-2 items-center"} key={index}><Input className={"w-[150px]"} placeholder={"字段名"} />
-<Input className={"w-[150px]"} placeholder={"字段标签"} />
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"数据类型"} /></SelectTrigger>
+<div className={"bg-gray-50 rounded-md p-3 space-y-2"}>{(reportForm.value?.dimensions)?.map((dim, index) => (<div className={"flex gap-2 items-center"} key={index}><Input className={"w-[150px]"} value={dim.fieldName ?? ''} onChange={(e) => { dim.fieldName = e.target?.value ?? e }} placeholder={"字段名"} />
+<Input className={"w-[150px]"} value={dim.fieldLabel ?? ''} onChange={(e) => { dim.fieldLabel = e.target?.value ?? e }} placeholder={"字段标签"} />
+<Select value={dim.dataType} onValueChange={(v) => { dim.dataType = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"数据类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"string"}>字符串</SelectItem>
 <SelectItem value={"number"}>数字</SelectItem>
 <SelectItem value={"date"}>日期</SelectItem></SelectContent></Select>
 <Button variant={"destructive"} size={"icon"} onClick={(e) => { removeDimension(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}
 <Button variant={"ghost"} size={"sm"} onClick={addDimension}>+ 添加维度</Button></div></div>
 <div className={"border-t pt-4"}><h4 className={"text-sm font-medium mb-3 text-gray-600"}>指标配置</h4>
-<div className={"bg-gray-50 rounded-md p-3 space-y-2"}>{(reportForm.value?.metrics)?.map((metric, index) => (<div className={"flex gap-2 items-center"} key={index}><Input className={"w-[150px]"} placeholder={"字段名"} />
-<Input className={"w-[150px]"} placeholder={"字段标签"} />
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"聚合类型"} /></SelectTrigger>
+<div className={"bg-gray-50 rounded-md p-3 space-y-2"}>{(reportForm.value?.metrics)?.map((metric, index) => (<div className={"flex gap-2 items-center"} key={index}><Input className={"w-[150px]"} value={metric.fieldName ?? ''} onChange={(e) => { metric.fieldName = e.target?.value ?? e }} placeholder={"字段名"} />
+<Input className={"w-[150px]"} value={metric.fieldLabel ?? ''} onChange={(e) => { metric.fieldLabel = e.target?.value ?? e }} placeholder={"字段标签"} />
+<Select value={metric.aggregationType} onValueChange={(v) => { metric.aggregationType = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"聚合类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"sum"}>求和</SelectItem>
 <SelectItem value={"avg"}>平均</SelectItem>
 <SelectItem value={"count"}>计数</SelectItem>
@@ -294,8 +294,8 @@ onMounted(() => {
 <Button variant={"destructive"} size={"icon"} onClick={(e) => { removeMetric(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}
 <Button variant={"ghost"} size={"sm"} onClick={addMetric}>+ 添加指标</Button></div></div>
 <div className={"border-t pt-4"}><h4 className={"text-sm font-medium mb-3 text-gray-600"}>筛选条件</h4>
-<div className={"bg-gray-50 rounded-md p-3 space-y-2"}>{(reportForm.value?.filters)?.map((filter, index) => (<div className={"flex gap-2 items-center"} key={index}><Input className={"w-[150px]"} placeholder={"字段名"} />
-<Select ><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"操作符"} /></SelectTrigger>
+<div className={"bg-gray-50 rounded-md p-3 space-y-2"}>{(reportForm.value?.filters)?.map((filter, index) => (<div className={"flex gap-2 items-center"} key={index}><Input className={"w-[150px]"} value={filter.fieldName ?? ''} onChange={(e) => { filter.fieldName = e.target?.value ?? e }} placeholder={"字段名"} />
+<Select value={filter.operator} onValueChange={(v) => { filter.operator = v }}><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"操作符"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"eq"}>=</SelectItem>
 <SelectItem value={"ne"}>!=</SelectItem>
 <SelectItem value={"gt"}>&#62;</SelectItem>
@@ -303,7 +303,7 @@ onMounted(() => {
 <SelectItem value={"gte"}>&#62;=</SelectItem>
 <SelectItem value={"lte"}>&#60;=</SelectItem>
 <SelectItem value={"like"}>包含</SelectItem></SelectContent></Select>
-<Input className={"w-[150px]"} placeholder={"值"} />
+<Input className={"w-[150px]"} value={filter.value ?? ''} onChange={(e) => { filter.value = e.target?.value ?? e }} placeholder={"值"} />
 <Button variant={"destructive"} size={"icon"} onClick={(e) => { removeFilter(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}
 <Button variant={"ghost"} size={"sm"} onClick={addFilter}>+ 添加筛选条件</Button></div></div></div></CardContent></Card>) : null}
 {previewData.value ? (<Card className={"mt-5"}><CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"text-lg"}>报表预览</CardTitle>

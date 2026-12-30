@@ -100,13 +100,13 @@ onMounted(() => {
 <div className={"vs-am393m p-5"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >保险产品列表</CardTitle>
 <Button onClick={handleSearch}>刷新</Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end mb-5"}><div className={"space-y-2"}><Label >产品名称</Label>
-<Input className={"w-[180px]"} placeholder={"请输入产品名称"} /></div>
+<Input className={"w-[180px]"} value={searchForm.name ?? ''} onChange={(e) => { searchForm.name = e.target?.value ?? e }} placeholder={"请输入产品名称"} /></div>
 <div className={"space-y-2"}><Label >保险类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pet_medical"}>宠物医疗</SelectItem>
 <SelectItem value={"live_quality"}>活体质保</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >保险公司</Label>
-<Input className={"w-[180px]"} placeholder={"请输入保险公司"} /></div>
+<Input className={"w-[180px]"} value={searchForm.insuranceCompany ?? ''} onChange={(e) => { searchForm.insuranceCompany = e.target?.value ?? e }} placeholder={"请输入保险公司"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>查询</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></div>
 {loading.value ? (<div className={"flex justify-center items-center py-10"}><svg className={"animate-spin h-8 w-8 text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
@@ -147,7 +147,7 @@ null
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={handleNextPage}>下一页</Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >产品详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >产品详情</DialogTitle></DialogHeader>
 {currentProduct.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>产品名称</div>
 <div className={"px-4 py-3 text-sm flex-1"}>{currentProduct.value?.name}</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>保险类型</div>

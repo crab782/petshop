@@ -7,10 +7,9 @@ import { ref, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Plus, Edit, Trash2, Eye } from '@/migration/compat/icons'
 import './index.migrated.css'
+import { DynamicComponent } from '@/migration/compat/jsx'
 import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 import { Delete } from '@/migration/compat/icons'
-import { DynamicComponent } from '@/migration/compat/jsx'
-
 
 
 
@@ -391,13 +390,13 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-edfkl1 department-management"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/admin/dashboard' }}>首页</ElBreadcrumbItem>
 <ElBreadcrumbItem >科室管理</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入科室名称或描述"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
-<ElFormItem label={"宠物类型"}><ElSelect placeholder={"全部类型"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
+<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput modelValue={searchQuery.value} onUpdate={(v) => { searchQuery.value = v }} placeholder={"请输入科室名称或描述"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"宠物类型"}><ElSelect modelValue={petTypeFilter.value} onUpdate={(v) => { petTypeFilter.value = v }} placeholder={"全部类型"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"猫"} value={"cat"} />
 <ElOption label={"狗"} value={"dog"} />
 <ElOption label={"异宠"} value={"exotic"} />
 <ElOption label={"通用"} value={"all"} /></ElSelect></ElFormItem>
-<ElFormItem label={"状态筛选"}><ElSelect placeholder={"全部状态"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
+<ElFormItem label={"状态筛选"}><ElSelect modelValue={statusFilter.value} onUpdate={(v) => { statusFilter.value = v }} placeholder={"全部状态"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"启用"} value={"enabled"} />
 <ElOption label={"禁用"} value={"disabled"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSearch}><ElIcon ><Search  /></ElIcon>
@@ -422,16 +421,16 @@ null</>)} />
 {row.status === 'enabled' ? (<ElButton type={"warning"} size={"small"} onClick={(e) => { handleStatusChange(row) }}> 禁用 </ElButton>) : (<ElButton type={"success"} size={"small"} onClick={(e) => { handleStatusChange(row) }}> 启用 </ElButton>)}
 null
 <ElPopconfirm title={"确定要删除该科室吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={() => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
-<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
-<ElDialog title={editMode.value ? '编辑科室' : '添加科室'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"100px"}><ElFormItem label={"科室名称"} prop={"name"}><ElInput placeholder={"请输入科室名称"} /></ElFormItem>
-<ElFormItem label={"图标"} prop={"icon"}><ElInput placeholder={"请输入图标名称（如：User, Home 等）"} /></ElFormItem>
-<ElFormItem label={"宠物类型"} prop={"petType"}><ElSelect placeholder={"请选择宠物类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"猫"} value={"cat"} />
+<div className={"pagination-wrapper"}><ElPagination currentPage={pagination.value?.current} onUpdateCurrentPage={(v) => { pagination.value.current = v }} pageSize={pagination.value?.pageSize} onUpdatePageSize={(v) => { pagination.value.pageSize = v }} pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
+<ElDialog modelValue={dialogVisible.value} onUpdate={(v) => { dialogVisible.value = v }} title={editMode.value ? '编辑科室' : '添加科室'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"100px"}><ElFormItem label={"科室名称"} prop={"name"}><ElInput modelValue={formData.value?.name} onUpdate={(v) => { formData.value.name = v }} placeholder={"请输入科室名称"} /></ElFormItem>
+<ElFormItem label={"图标"} prop={"icon"}><ElInput modelValue={formData.value?.icon} onUpdate={(v) => { formData.value.icon = v }} placeholder={"请输入图标名称（如：User, Home 等）"} /></ElFormItem>
+<ElFormItem label={"宠物类型"} prop={"petType"}><ElSelect modelValue={formData.value?.petType} onUpdate={(v) => { formData.value.petType = v }} placeholder={"请选择宠物类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"猫"} value={"cat"} />
 <ElOption label={"狗"} value={"dog"} />
 <ElOption label={"异宠"} value={"exotic"} />
 <ElOption label={"通用"} value={"all"} /></ElSelect></ElFormItem>
-<ElFormItem label={"描述"} prop={"description"}><ElInput type={"textarea"} rows={3} placeholder={"请输入科室描述"} /></ElFormItem>
-<ElFormItem label={"状态"} prop={"status"}><ElSwitch active-value={"enabled"} inactive-value={"disabled"} active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog></div>
+<ElFormItem label={"描述"} prop={"description"}><ElInput modelValue={formData.value?.description} onUpdate={(v) => { formData.value.description = v }} type={"textarea"} rows={3} placeholder={"请输入科室描述"} /></ElFormItem>
+<ElFormItem label={"状态"} prop={"status"}><ElSwitch modelValue={formData.value?.status} onUpdate={(v) => { formData.value.status = v }} active-value={"enabled"} inactive-value={"disabled"} active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

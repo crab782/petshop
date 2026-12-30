@@ -22,7 +22,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
@@ -145,7 +144,7 @@ onMounted(() => {
 <div className={"flex gap-2"}>{document.value?.status === 'draft' ? (<Button variant={"default"} onClick={handleEdit}> 编辑 </Button>) : null}
 <Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} onClick={handleDownload}><Download className={"w-4 h-4 mr-2"} />
  下载 </Button></div></div></CardHeader>
-<CardContent >{loading.value ? (<div className={"text-center py-10 text-gray-500"}>加载中...</div>) : ((document.value ? (<Tabs ><TabsList className={"mb-4"}><TabsTrigger value={"info"}>公文信息</TabsTrigger>
+<CardContent >{loading.value ? (<div className={"text-center py-10 text-gray-500"}>加载中...</div>) : ((document.value ? (<Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList className={"mb-4"}><TabsTrigger value={"info"}>公文信息</TabsTrigger>
 <TabsTrigger value={"stats"}>阅读统计</TabsTrigger>
 <TabsTrigger value={"records"}>阅读记录</TabsTrigger></TabsList>
 <TabsContent value={"info"}><div className={"grid grid-cols-2 gap-4"}><div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500 mb-1"}>公文标题</div>
@@ -215,7 +214,7 @@ onMounted(() => {
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{record.readerDepartment}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{record.readAt}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{record.readDuration ? record.readDuration + '秒' : '-'}</td></tr>))}</tbody></table></div></TabsContent></Tabs>) : null))}
-{document.value ? (<Tabs ><TabsList className={"mb-4"}><TabsTrigger value={"info"}>公文信息</TabsTrigger>
+{document.value ? (<Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList className={"mb-4"}><TabsTrigger value={"info"}>公文信息</TabsTrigger>
 <TabsTrigger value={"stats"}>阅读统计</TabsTrigger>
 <TabsTrigger value={"records"}>阅读记录</TabsTrigger></TabsList>
 <TabsContent value={"info"}><div className={"grid grid-cols-2 gap-4"}><div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500 mb-1"}>公文标题</div>

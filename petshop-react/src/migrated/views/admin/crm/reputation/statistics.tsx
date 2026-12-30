@@ -20,7 +20,6 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Statistics = StatisticsPage
 export default function StatisticsPage() {
   const __vm = useCompatSetup(() => {
@@ -130,7 +129,6 @@ const initCharts = () => {
     }
   window.addEventListener('resize', __compatWindowListener1)
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 
 onMounted(() => {
@@ -149,7 +147,7 @@ onBeforeUnmount(() => {
 <span >/</span>
 <span className={"text-foreground"}>口碑统计</span></nav>
 <div className={"flex items-center justify-between"}><h1 className={"text-2xl font-bold"}>口碑统计</h1>
-<Select onValueChange={(v) => { loadStats }}><SelectTrigger className={"w-40"}><SelectValue  /></SelectTrigger>
+<Select value={timeRange.value} onValueChange={(v) => { timeRange.value = v }} onValueChange={(v) => { loadStats }}><SelectTrigger className={"w-40"}><SelectValue  /></SelectTrigger>
 <SelectContent >{(timeRangeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-1 md:grid-cols-4 gap-4"}><Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><div className={"p-3 rounded-full bg-yellow-100"}><Star className={"h-6 w-6 text-yellow-600"} /></div>
 <div ><p className={"text-2xl font-bold"}>{(stats.value?.avgRating || 0).toFixed(1)}</p>

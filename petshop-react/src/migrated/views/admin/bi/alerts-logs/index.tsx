@@ -240,9 +240,7 @@ const handleResize = () => {
 onMounted(() => {
   loadHistory()
     const __compatWindowListener1 = handleResize
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -267,23 +265,23 @@ onUnmounted(() => {
 <div className={"text-2xl font-bold text-gray-900"}>{statistics.value?.avgResolutionTime.toFixed(2)}</div></div></div></CardContent></Card>
 <Card className={"mb-6"}><CardContent className={"pt-6"}><div className={"w-full h-[400px]"} ref={__bindRef(chartRef)} /></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><div className={"flex justify-between items-start mb-4 flex-wrap gap-4"}><div className={"flex flex-wrap gap-3 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>告警 ID</label>
-<Input className={"w-40"} placeholder={"请输入告警 ID"} /></div>
+<Input className={"w-40"} value={searchForm.alertId ?? ''} onChange={(e) => { searchForm.alertId = e.target?.value ?? e }} placeholder={"请输入告警 ID"} /></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>级别</label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.level} onValueChange={(v) => { searchForm.level = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"critical"}>严重</SelectItem>
 <SelectItem value={"high"}>高</SelectItem>
 <SelectItem value={"medium"}>中</SelectItem>
 <SelectItem value={"low"}>低</SelectItem></SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>处理状态</label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"unhandled"}>未处理</SelectItem>
 <SelectItem value={"handled"}>已处理</SelectItem>
 <SelectItem value={"ignored"}>已忽略</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>开始日期</label>
-<Input className={"w-40"} type={"date"} /></div>
+<Input className={"w-40"} type={"date"} value={searchForm.startDate ?? ''} onChange={(e) => { searchForm.startDate = e.target?.value ?? e }} /></div>
 <span className={"text-gray-500 pb-2"}>至</span>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>结束日期</label>
-<Input className={"w-40"} type={"date"} /></div></div>
+<Input className={"w-40"} type={"date"} value={searchForm.endDate ?? ''} onChange={(e) => { searchForm.endDate = e.target?.value ?? e }} /></div></div>
 <Button onClick={loadHistory}>查询</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div>
 <div className={"flex gap-2"}><Button variant={"outline"} onClick={handleExport}><Download className={"w-4 h-4 mr-2"} />
@@ -310,7 +308,7 @@ onUnmounted(() => {
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-gray-500"}>共 
 {pagination.total}
  条</span>
-<div className={"flex gap-2 items-center"}><Select onValueChange={(v) => { loadHistory }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex gap-2 items-center"}><Select value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }} onValueChange={(v) => { loadHistory }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -318,7 +316,7 @@ onUnmounted(() => {
 <span className={"text-sm text-gray-500"}>条/页</span>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { pagination.page--; loadHistory() }}>上一页</Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; loadHistory() }}>下一页</Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >告警日志详情</DialogTitle></DialogHeader>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >告警日志详情</DialogTitle></DialogHeader>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>日志 ID</label>
 <div className={"text-sm font-medium"}>{currentAlert.value?.id}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>告警 ID</label>

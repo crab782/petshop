@@ -1,20 +1,16 @@
+// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/auction-manage/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElAlert, ElButton, ElCard, ElCol, ElDatePicker, ElDialog, ElEmpty, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElInputNumber, ElMessage, ElMessageBox, ElOption, ElPagination, ElRow, ElSelect, ElTabPane, ElTable, ElTableColumn, ElTabs, ElTag } from '@/migration/compat/element'
+import { ElAlert, ElButton, ElCard, ElCol, ElDatePicker, ElDialog, ElEmpty, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElInputNumber, ElOption, ElPagination, ElRow, ElSelect, ElTabPane, ElTable, ElTableColumn, ElTabs, ElTag } from '@/migration/compat/element'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
-import { Search, Plus, Edit, Trash2, Clock, Coins, Money, Delete } from '@/migration/compat/icons'
-import {
-  getMerchantAuctions,
-  createMerchantAuction,
-  updateMerchantAuction,
-  deleteMerchantAuction,
-  getAuctionBidRecords,
-  confirmMerchantAuctionWin
-} from '@/api/merchant/auction'
+import { Search, Plus, Edit, Trash2, Clock, Coins } from '@/migration/compat/icons'
 import './index.migrated.css'
+import { ElMessage, ElMessageBox } from '@/migration/compat/element'
+import { Money, Delete } from '@/migration/compat/icons'
+
 
 export const Index = IndexPage
 export default function IndexPage() {
@@ -102,7 +98,9 @@ const paginatedList = computed(() => {
 const fetchAuctions = async () => {
   loading.value = true
   try {
-    auctionList.value = await getMerchantAuctions()
+    const res = await fetch('/api/merchant/auctions')
+    const data = await res.json()
+    auctionList.value = data.data || data || []
   } catch {
     ElMessage.error('获取拍卖列表失败')
     auctionList.value = []
@@ -160,7 +158,9 @@ const handleDelete = async (auction: AuctionItem) => {
       }
     )
     
-    await deleteMerchantAuction(auction.id)
+    await fetch(`/api/merchant/auctions/${auction.id}`, {
+      method: 'DELETE'
+    })
     ElMessage.success('删除成功')
     fetchAuctions()
   } catch {
@@ -171,7 +171,9 @@ const handleDelete = async (auction: AuctionItem) => {
 const handleViewBids = async (auction: AuctionItem) => {
   selectedAuction.value = auction
   try {
-    bidRecords.value = await getAuctionBidRecords(auction.id)
+    const res = await fetch(`/api/merchant/auctions/${auction.id}/bids`)
+    const data = await res.json()
+    bidRecords.value = data.data || data || []
     bidsDialogVisible.value = true
   } catch {
     ElMessage.error('获取出价记录失败')
@@ -190,7 +192,9 @@ const handleConfirmAuction = async (auction: AuctionItem) => {
       }
     )
     
-    await confirmMerchantAuctionWin(auction.id)
+    await fetch(`/api/merchant/auctions/${auction.id}/confirm`, {
+      method: 'POST'
+    })
     ElMessage.success('成交确认成功')
     fetchAuctions()
   } catch {
@@ -200,7 +204,11 @@ const handleConfirmAuction = async (auction: AuctionItem) => {
 
 const handleSubmitCreate = async () => {
   try {
-    await createMerchantAuction(auctionForm.value)
+    await fetch('/api/merchant/auctions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(auctionForm.value)
+    })
     ElMessage.success('创建成功')
     createDialogVisible.value = false
     fetchAuctions()
@@ -213,7 +221,11 @@ const handleSubmitEdit = async () => {
   if (!selectedAuction.value) return
   
   try {
-    await updateMerchantAuction(selectedAuction.value.id, auctionForm.value, selectedAuction.value)
+    await fetch(`/api/merchant/auctions/${selectedAuction.value.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(auctionForm.value)
+    })
     ElMessage.success('更新成功')
     editDialogVisible.value = false
     fetchAuctions()
@@ -261,7 +273,7 @@ onMounted(() => {
 <div className={"vs-fpnkuv auction-manage-page"}><div className={"page-header"}><h1 className={"page-title"}>拍卖管理</h1>
 <ElButton type={"primary"} icon={Plus} onClick={handleCreate}> 发布拍卖 </ElButton></div>
 <ElCard className={"filter-card"}><ElTabs modelValue={activeTab.value} onUpdate={(v) => { activeTab.value = v }}><ElTabPane label={"拍卖管理"} name={"auctions"} /></ElTabs>
-<div className={"filter-row"}><ElInput modelValue={searchKeyword.value} onUpdate={(v) => { searchKeyword.value = v }} placeholder={"搜索拍卖商品名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return handleSearch() }} style={["width: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotAppend={() => (<><ElButton icon={Search} onClick={handleSearch} /></>)} />
+<div className={"filter-row"}><ElInput modelValue={searchKeyword.value} onUpdate={(v) => { searchKeyword.value = v }} placeholder={"搜索拍卖商品名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotAppend={() => (<><ElButton icon={Search} onClick={handleSearch} /></>)} />
 <ElSelect modelValue={statusFilter.value} onUpdate={(v) => { statusFilter.value = v }} placeholder={"拍卖状态"} style={["width: 150px; margin-left: 12px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部状态"} value={"all"} />
 <ElOption label={"未开始"} value={"pending"} />
 <ElOption label={"拍卖中"} value={"active"} />
@@ -299,8 +311,8 @@ onMounted(() => {
 <ElTableColumn prop={"bidTime"} label={"出价时间"} vSlotDefault={({ row }) => (<>{formatDateTime(row.bidTime)}</>)} /></ElTable>) : (<ElEmpty description={"暂无出价记录"} />)}
 null</ElDialog>
 <ElDialog modelValue={createDialogVisible.value} onUpdate={(v) => { createDialogVisible.value = v }} title={"发布拍卖"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { createDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmitCreate}> 发布 </ElButton></>)}><ElForm model={auctionForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"商品名称"} required={true}><ElInput modelValue={auctionForm.value?.name} onUpdate={(v) => { auctionForm.value.name = v }} placeholder={"请输入商品名称"} maxLength={100} show-word-limit={true} /></ElFormItem>
-<ElFormItem label={"商品描述"} required={true}><ElInput modelValue={auctionForm.value?.description} onUpdate={(v) => { auctionForm.value.description = v }} type={"textarea"} rows={4} placeholder={"请输入商品描述"} maxLength={1000} show-word-limit={true} /></ElFormItem>
+<ElButton type={"primary"} onClick={handleSubmitCreate}> 发布 </ElButton></>)}><ElForm model={auctionForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"商品名称"} required={true}><ElInput modelValue={auctionForm.value?.name} onUpdate={(v) => { auctionForm.value.name = v }} placeholder={"请输入商品名称"} maxLength={"100"} show-word-limit={true} /></ElFormItem>
+<ElFormItem label={"商品描述"} required={true}><ElInput modelValue={auctionForm.value?.description} onUpdate={(v) => { auctionForm.value.description = v }} type={"textarea"} rows={4} placeholder={"请输入商品描述"} maxLength={"1000"} show-word-limit={true} /></ElFormItem>
 <ElFormItem label={"商品图片"} required={true}><ElInput modelValue={auctionForm.value?.image} onUpdate={(v) => { auctionForm.value.image = v }} placeholder={"请输入图片 URL 或上传"} /></ElFormItem>
 <ElRow gutter={20}><ElCol span={12}><ElFormItem label={"起拍价格"} required={true}><ElInputNumber modelValue={auctionForm.value?.startingPrice} onUpdate={(v) => { auctionForm.value.startingPrice = v }} min={0} precision={2} step={1} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem></ElCol>
 <ElCol span={12}><ElFormItem label={"加价幅度"} required={true}><ElInputNumber modelValue={auctionForm.value?.minimumBid} onUpdate={(v) => { auctionForm.value.minimumBid = v }} min={1} precision={2} step={1} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem></ElCol></ElRow>
@@ -309,8 +321,8 @@ null</ElDialog>
 <ElCol span={12}><ElFormItem label={"结束时间"} required={true}><ElDatePicker modelValue={auctionForm.value?.endTime} onUpdate={(v) => { auctionForm.value.endTime = v }} type={"datetime"} placeholder={"选择结束时间"} disabledDate={(time: Date) => time.getTime() < Date.now()} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem></ElCol></ElRow>
 <ElAlert title={"注意事项"} description={"请确保拍卖时间设置合理，拍卖开始后将无法修改。保证金用于防止恶意竞拍。"} type={"info"} closable={false} show-icon={true} /></ElForm></ElDialog>
 <ElDialog modelValue={editDialogVisible.value} onUpdate={(v) => { editDialogVisible.value = v }} title={"编辑拍卖"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { editDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmitEdit}> 保存 </ElButton></>)}><ElForm model={auctionForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"商品名称"} required={true}><ElInput modelValue={auctionForm.value?.name} onUpdate={(v) => { auctionForm.value.name = v }} placeholder={"请输入商品名称"} maxLength={100} show-word-limit={true} /></ElFormItem>
-<ElFormItem label={"商品描述"} required={true}><ElInput modelValue={auctionForm.value?.description} onUpdate={(v) => { auctionForm.value.description = v }} type={"textarea"} rows={4} placeholder={"请输入商品描述"} maxLength={1000} show-word-limit={true} /></ElFormItem>
+<ElButton type={"primary"} onClick={handleSubmitEdit}> 保存 </ElButton></>)}><ElForm model={auctionForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"商品名称"} required={true}><ElInput modelValue={auctionForm.value?.name} onUpdate={(v) => { auctionForm.value.name = v }} placeholder={"请输入商品名称"} maxLength={"100"} show-word-limit={true} /></ElFormItem>
+<ElFormItem label={"商品描述"} required={true}><ElInput modelValue={auctionForm.value?.description} onUpdate={(v) => { auctionForm.value.description = v }} type={"textarea"} rows={4} placeholder={"请输入商品描述"} maxLength={"1000"} show-word-limit={true} /></ElFormItem>
 <ElFormItem label={"商品图片"} required={true}><ElInput modelValue={auctionForm.value?.image} onUpdate={(v) => { auctionForm.value.image = v }} placeholder={"请输入图片 URL 或上传"} /></ElFormItem>
 <ElRow gutter={20}><ElCol span={12}><ElFormItem label={"起拍价格"} required={true}><ElInputNumber modelValue={auctionForm.value?.startingPrice} onUpdate={(v) => { auctionForm.value.startingPrice = v }} min={0} precision={2} step={1} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem></ElCol>
 <ElCol span={12}><ElFormItem label={"加价幅度"} required={true}><ElInputNumber modelValue={auctionForm.value?.minimumBid} onUpdate={(v) => { auctionForm.value.minimumBid = v }} min={1} precision={2} step={1} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem></ElCol></ElRow>

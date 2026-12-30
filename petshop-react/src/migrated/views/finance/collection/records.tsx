@@ -248,15 +248,15 @@ onMounted(() => {
 <div className={"text-sm text-muted-foreground"}>已完成</div></div></div>)}
 null</CardContent></Card>
 <Card className={"mb-5"}><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><Label >催收状态</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.status} onValueChange={(v) => { queryParams.status = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(COLLECTION_STATUS)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >催收方式</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.method} onValueChange={(v) => { queryParams.method = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(COLLECTION_METHODS)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >用户ID</Label>
-<Input className={"w-[150px]"} placeholder={"请输入用户ID"} /></div>
+<Input className={"w-[150px]"} value={queryParams.userId ?? ''} onChange={(e) => { queryParams.userId = e.target?.value ?? e }} placeholder={"请输入用户ID"} /></div>
 <div className={"space-y-2"}><Label >商家ID</Label>
-<Input className={"w-[150px]"} placeholder={"请输入商家ID"} /></div>
+<Input className={"w-[150px]"} value={queryParams.merchantId ?? ''} onChange={(e) => { queryParams.merchantId = e.target?.value ?? e }} placeholder={"请输入商家ID"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-2"} />
@@ -296,40 +296,40 @@ null</CardContent></Card>
 <Button className={"p-0 h-auto text-yellow-600"} variant={"link"} onClick={(e) => { handleUpdateStatus(row) }}>更新状态</Button>
 <Button className={"p-0 h-auto text-red-600"} variant={"link"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></td></tr>))}</tbody></table></div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >新增催收记录</DialogTitle></DialogHeader>
+<Dialog open={createDialogVisible.value} onOpenChange={(v) => { createDialogVisible.value = v }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >新增催收记录</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >贷款类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={createForm.loanType} onValueChange={(v) => { createForm.loanType = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(LOAN_TYPES)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >贷款ID 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} placeholder={"请输入贷款ID"} /></div>
+<Input value={createForm.loanId ?? ''} onChange={(e) => { createForm.loanId = e.target?.value ?? e }} type={"number"} placeholder={"请输入贷款ID"} /></div>
 <div className={"space-y-2"}><Label >用户ID 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} placeholder={"请输入用户ID"} /></div>
+<Input value={createForm.userId ?? ''} onChange={(e) => { createForm.userId = e.target?.value ?? e }} type={"number"} placeholder={"请输入用户ID"} /></div>
 <div className={"space-y-2"}><Label >商家ID 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} placeholder={"请输入商家ID"} /></div>
+<Input value={createForm.merchantId ?? ''} onChange={(e) => { createForm.merchantId = e.target?.value ?? e }} type={"number"} placeholder={"请输入商家ID"} /></div>
 <div className={"space-y-2"}><Label >逾期金额 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} step={"0.01"} placeholder={"请输入逾期金额"} /></div>
+<Input value={createForm.overdueAmount ?? ''} onChange={(e) => { createForm.overdueAmount = e.target?.value ?? e }} type={"number"} step={"0.01"} placeholder={"请输入逾期金额"} /></div>
 <div className={"space-y-2"}><Label >逾期天数 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} placeholder={"请输入逾期天数"} /></div>
+<Input value={createForm.overdueDays ?? ''} onChange={(e) => { createForm.overdueDays = e.target?.value ?? e }} type={"number"} placeholder={"请输入逾期天数"} /></div>
 <div className={"space-y-2"}><Label >催收方式 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={createForm.collectionMethod} onValueChange={(v) => { createForm.collectionMethod = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(COLLECTION_METHODS)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"space-y-2"}><Label >催收备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入备注"} rows={3} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={createForm.collectionNote ?? ''} onChange={(e) => { createForm.collectionNote = e.target.value }} placeholder={"请输入备注"} rows={3} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { createDialogVisible.value = false }}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmitCreate}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >更新催收状态</DialogTitle></DialogHeader>
+<Dialog open={statusDialogVisible.value} onOpenChange={(v) => { statusDialogVisible.value = v }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >更新催收状态</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >催收状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={statusForm.status} onValueChange={(v) => { statusForm.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(COLLECTION_STATUS)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入备注"} rows={3} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={statusForm.note ?? ''} onChange={(e) => { statusForm.note = e.target.value }} placeholder={"请输入备注"} rows={3} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { statusDialogVisible.value = false }}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmitStatus}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

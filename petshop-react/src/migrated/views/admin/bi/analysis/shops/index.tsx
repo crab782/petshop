@@ -411,9 +411,7 @@ const handleResize = () => {
 onMounted(() => {
   loadMerchantAnalysis()
     const __compatWindowListener1 = handleResize
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -427,15 +425,15 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-szr8h1 shop-analysis-page"}><div className={"page-header"}><h2 className={"page-title"}>店铺运营分析</h2>
-<div className={"header-actions"}><ElDatePicker type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={loadMerchantAnalysis} style={["width: 240px; margin-right: 12px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div className={"header-actions"}><ElDatePicker modelValue={dateRange.value} onUpdate={(v) => { dateRange.value = v }} type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={loadMerchantAnalysis} style={["width: 240px; margin-right: 12px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <ElButton type={"primary"} icon={Refresh} onClick={loadMerchantAnalysis} loading={loading.value}> 刷新 </ElButton>
 <ElButton type={"success"} icon={Download} onClick={handleExport}> 导出 </ElButton></div></div>
-<ElCard className={"filter-card"} shadow={"hover"} style={["margin-bottom: 24px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElForm className={"filter-form"} inline={true} model={searchForm}><ElFormItem label={"店铺名称"}><ElInput placeholder={"请输入店铺名称"} clearable={true} style={["width: 200px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true} style={["width: 120px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"营业中"} value={"active"} />
+<ElCard className={"filter-card"} shadow={"hover"} style={["margin-bottom: 24px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElForm className={"filter-form"} inline={true} model={searchForm}><ElFormItem label={"店铺名称"}><ElInput modelValue={searchForm.merchantName} onUpdate={(v) => { searchForm.merchantName = v }} placeholder={"请输入店铺名称"} clearable={true} style={["width: 200px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.status} onUpdate={(v) => { searchForm.status = v }} placeholder={"请选择状态"} clearable={true} style={["width: 120px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"营业中"} value={"active"} />
 <ElOption label={"休息中"} value={"inactive"} />
 <ElOption label={"已禁用"} value={"disabled"} /></ElSelect></ElFormItem>
-<ElFormItem label={"最低评分"}><ElInputNumber min={0} max={5} precision={1} controls-position={"right"} style={["width: 100px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"最高评分"}><ElInputNumber min={0} max={5} precision={1} controls-position={"right"} style={["width: 100px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"最低评分"}><ElInputNumber modelValue={searchForm.minRating} onUpdate={(v) => { searchForm.minRating = v }} min={0} max={5} precision={1} controls-position={"right"} style={["width: 100px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"最高评分"}><ElInputNumber modelValue={searchForm.maxRating} onUpdate={(v) => { searchForm.maxRating = v }} min={0} max={5} precision={1} controls-position={"right"} style={["width: 100px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>搜索</ElButton>
 <ElButton onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
 <ElRow className={"statistics-row"} gutter={20}>{(statisticsCards.value)?.map((stat, index) => (<ElCol span={4} key={index}><ElCard className={"statistic-card"} shadow={"hover"}><div className={"statistic-content"}><div className={"statistic-label"}>{stat.title}</div>
@@ -457,7 +455,7 @@ onUnmounted(() => {
 <ElTableColumn prop={"name"} label={"店铺名称"} />
 <ElTableColumn prop={"revenue"} label={"营收 (元)"} align={"right"} vSlotDefault={({ row }) => (<>{row.revenue.toLocaleString()}</>)} />
 <ElTableColumn prop={"orders"} label={"订单量"} align={"right"} />
-<ElTableColumn prop={"rating"} label={"评分"} align={"center"} vSlotDefault={({ row }) => (<><ElRate disabled={true} text-color={"#ff9900"} size={"small"} /></>)} />
+<ElTableColumn prop={"rating"} label={"评分"} align={"center"} vSlotDefault={({ row }) => (<><ElRate modelValue={row.rating} onUpdate={(v) => { row.rating = v }} disabled={true} text-color={"#ff9900"} size={"small"} /></>)} />
 <ElTableColumn prop={"growth"} label={"增长率"} align={"right"} vSlotDefault={({ row }) => (<><span className={cn("", { 'text-success': row.growth > 0, 'text-danger': row.growth < 0 })}>{row.growth > 0 ? '+' : ''}
 {row.growth}
 % </span></>)} /></ElTable></ElCard></ElCol></ElRow>

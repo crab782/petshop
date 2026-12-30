@@ -509,9 +509,7 @@ onMounted(() => {
       typeChart?.resize()
       responseTimeChart?.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -530,9 +528,9 @@ onMounted(() => {
 %</div>
 <div className={"text-sm text-muted-foreground"}>处理率</div></div></div></CardContent></Card></div>
 <Card ><CardContent className={"p-4"}><div className={"flex flex-wrap gap-4 items-end mb-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>预警名称</label>
-<Input className={"w-48"} placeholder={"请输入预警名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-48"} value={queryForm.keyword ?? ''} onChange={(e) => { queryForm.keyword = e.target?.value ?? e }} placeholder={"请输入预警名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>预警类型</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.warningType} onValueChange={(v) => { queryForm.warningType = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"transaction"}>交易预警</SelectItem>
 <SelectItem value={"content"}>内容预警</SelectItem>
 <SelectItem value={"qualification"}>资质预警</SelectItem>
@@ -542,13 +540,13 @@ onMounted(() => {
 <SelectItem value={"merchant"}>商家预警</SelectItem>
 <SelectItem value={"system"}>系统预警</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>预警级别</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.warningLevel} onValueChange={(v) => { queryForm.warningLevel = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"low"}>低</SelectItem>
 <SelectItem value={"medium"}>中</SelectItem>
 <SelectItem value={"high"}>高</SelectItem>
 <SelectItem value={"critical"}>严重</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.status} onValueChange={(v) => { queryForm.status = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待处理</SelectItem>
 <SelectItem value={"notified"}>已通知</SelectItem>
 <SelectItem value={"processing"}>处理中</SelectItem>
@@ -602,7 +600,7 @@ onMounted(() => {
 <CardContent ><div ref={__bindRef(typeChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >响应时间统计</CardTitle></CardHeader>
 <CardContent ><div ref={__bindRef(responseTimeChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
-<Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >预警详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >预警详情</DialogTitle></DialogHeader>
 {currentRecord.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警名称</label>
 <div className={"font-medium"}>{currentRecord.value?.warningConfigName}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警类型</label>
@@ -625,12 +623,12 @@ onMounted(() => {
 <div className={"font-medium"}>{currentRecord.value?.processResult || '-'}</div></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>触发数据</label>
 <textarea className={"w-full h-36 p-2 border rounded-md bg-muted text-sm font-mono"} value={formatTriggerData(currentRecord.value?.triggerData)} readOnly={true} /></div></div></div>) : null}</DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >处理预警</DialogTitle></DialogHeader>
+<Dialog open={processDialogVisible.value} onOpenChange={(v) => { processDialogVisible.value = v }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >处理预警</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>预警名称</label>
 <Input modelValue={currentRecord.value?.warningConfigName} disabled={true} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>处理结果 
 <span className={"text-destructive"}>*</span></label>
-<textarea className={"w-full h-36 p-2 border rounded-md resize-none"} placeholder={"请输入处理结果"} /></div></div>
+<textarea className={"w-full h-36 p-2 border rounded-md resize-none"} value={processForm.processResult ?? ''} onChange={(e) => { processForm.processResult = e.target.value }} placeholder={"请输入处理结果"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { processDialogVisible.value = false }}>取消</Button>
 <Button loading={processLoading.value} onClick={handleSubmitProcess}>提交</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

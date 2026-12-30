@@ -32,7 +32,6 @@ import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -269,7 +268,7 @@ onMounted(() => {
 <button onClick={(e) => { handleTabChange('order') }} className={cn("px-4 py-2 text-sm font-medium transition-colors relative", activeTab.value === 'order' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700')}> 订单通知 </button>
 <button onClick={(e) => { handleTabChange('appointment') }} className={cn("px-4 py-2 text-sm font-medium transition-colors relative", activeTab.value === 'appointment' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700')}> 预约通知 </button>
 <button onClick={(e) => { handleTabChange('review') }} className={cn("px-4 py-2 text-sm font-medium transition-colors relative", activeTab.value === 'review' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700')}> 评价通知 </button></div>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"阅读状态"} /></SelectTrigger>
+<Select value={readFilter.value} onValueChange={(v) => { readFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"阅读状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"all"}>全部</SelectItem>
 <SelectItem value={"unread"}>未读</SelectItem>
 <SelectItem value={"read"}>已读</SelectItem></SelectContent></Select></div>
@@ -307,7 +306,7 @@ onMounted(() => {
 {!row.isRead ? (<Button className={"text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleMarkAsRead(row) }}> 标记已读 </Button>) : null}
 <Button className={"text-red-500 hover:text-red-600 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}> 删除 </Button></div></div></div>))}</div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >通知详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >通知详情</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"flex items-start gap-4 mb-4"}><div className={"detail-icon flex items-center justify-center w-14 h-14 rounded-xl flex-shrink-0"} style={[{ backgroundColor: getNotificationIconColor(currentNotification.type) + '20', color: getNotificationIconColor(currentNotification.type) }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><DynamicComponent className={"h-8 w-8"} is={getNotificationIcon(currentNotification.type)} /></div>
 <div className={"flex-1"}><h2 className={"text-xl font-bold text-gray-800 mb-2"}>{currentNotification.title}</h2>
 <div className={"flex items-center gap-3"}><span className={cn("", ['px-2 py-1 rounded-full text-xs font-medium', getTypeBadgeColor(currentNotification.type)])}>{getTypeLabel(currentNotification.type)}</span>
@@ -315,7 +314,7 @@ null</CardContent></Card>
 <hr className={"border-gray-200 my-4"} />
 <div className={"text-sm text-gray-600 leading-relaxed whitespace-pre-wrap"}>{currentNotification.content}</div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >{confirmDialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={confirmDialogVisible.value} onOpenChange={(v) => { confirmDialogVisible.value = v }}><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >{confirmDialogTitle.value}</DialogTitle></DialogHeader>
 <p className={"text-gray-600"}>{confirmDialogMessage.value}</p>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirmAction}>确定</Button></DialogFooter></DialogContent></Dialog></div>

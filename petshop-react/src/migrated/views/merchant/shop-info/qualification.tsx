@@ -273,7 +273,7 @@ null</CardContent></Card>
 <TableCell >{formatDate(row.uploadedAt)}</TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handlePreview(row.imageUrl) }}><ZoomIn className={"h-4 w-4"} /></Button>
 {row.status !== 'deleted' ? (<Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button>) : null}</div></TableCell></TableRow>))}
-{otherQualifications.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={5}> 暂无其他资质 </TableCell></TableRow>) : null}</TableBody></Table></div>)}
+{otherQualifications.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"5"}> 暂无其他资质 </TableCell></TableRow>) : null}</TableBody></Table></div>)}
 null</CardContent></Card></div>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><FileText className={"h-5 w-5"} />
  资质审核状态 </CardTitle></CardHeader>
@@ -287,9 +287,9 @@ null</CardContent></Card></div>
 <div className={"border rounded-lg p-4"}><div className={"text-sm text-muted-foreground"}>审核中数量</div>
 <div className={"text-2xl font-bold mt-1 text-orange-600"}>{otherQualifications.value?.filter(q => q.status === 'pending').length}</div></div></div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >图片预览</DialogTitle></DialogHeader>
+<Dialog open={previewVisible.value} onOpenChange={(v) => { previewVisible.value = v }}><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >图片预览</DialogTitle></DialogHeader>
 <div className={"flex justify-center"}><img className={"max-w-full max-h-[600px] object-contain"} src={currentImage.value} alt={"预览"} /></div></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >裁剪图片</DialogTitle></DialogHeader>
+<Dialog open={cropDialogVisible.value} onOpenChange={(v) => { cropDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >裁剪图片</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><img className={"max-w-full max-h-[400px] object-contain mx-auto"} src={currentImage.value} alt={"裁剪预览"} />
 <p className={"text-sm text-muted-foreground text-center"}> 图片裁剪功能占位符 </p>
 <p className={"text-sm text-muted-foreground text-center"}> 实际项目中可使用 vue-cropper 等库实现 </p></div>

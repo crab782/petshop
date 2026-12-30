@@ -184,7 +184,7 @@ onMounted(() => {
 <h2 className={"text-xl font-semibold"}>{isEdit.value ? '编辑检查' : '新建检查'}</h2></div></div>
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2 space-y-6"}><div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>宠物信息</h3>
 {!selectedPet.value && !isEdit.value ? (<div className={"mb-6"}><div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"搜索宠物名称或主人姓名"} onFocus={(e) => { showPetSearch.value = true }} onInput={searchPetsList} /></div>
+<Input className={"pl-9"} value={petSearchKeyword.value ?? ''} onChange={(e) => { petSearchKeyword.value = e.target?.value ?? e }} placeholder={"搜索宠物名称或主人姓名"} onFocus={(e) => { showPetSearch.value = true }} onInput={searchPetsList} /></div>
 {showPetSearch.value && pets.value?.length > 0 ? (<div className={"mt-2 border rounded-lg overflow-hidden"}>{(pets.value)?.map((pet) => (<div className={"p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"} key={pet.id} onClick={(e) => { selectPet(pet) }}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
 <span className={"font-medium"}>{pet.name}</span>
 <span className={"text-muted-foreground text-sm"}>{pet.species}</span></div>
@@ -200,16 +200,16 @@ onMounted(() => {
 <div ><div className={"font-semibold"}>{selectedPet.value?.name}</div>
 <div className={"text-sm text-muted-foreground"}>{selectedPet.value?.species}</div></div></div></div>) : null}
 <div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label htmlFor={"ownerName"}>主人姓名</Label>
-<Input id={"ownerName"} placeholder={"请输入主人姓名"} /></div>
+<Input id={"ownerName"} value={form.value?.ownerName ?? ''} onChange={(e) => { form.value.ownerName = e.target?.value ?? e }} placeholder={"请输入主人姓名"} /></div>
 <div className={"grid gap-2"}><Label htmlFor={"ownerPhone"}>联系电话</Label>
-<Input id={"ownerPhone"} placeholder={"请输入联系电话"} /></div></div></div>
+<Input id={"ownerPhone"} value={form.value?.ownerPhone ?? ''} onChange={(e) => { form.value.ownerPhone = e.target?.value ?? e }} placeholder={"请输入联系电话"} /></div></div></div>
 <div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>问诊信息</h3>
 <div className={"space-y-4"}><div className={"grid gap-2"}><Label htmlFor={"chiefComplaint"}>主诉</Label>
-<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"chiefComplaint"} placeholder={"请输入主诉内容"} rows={2} /></div>
+<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"chiefComplaint"} value={form.value?.chiefComplaint ?? ''} onChange={(e) => { form.value.chiefComplaint = e.target.value }} placeholder={"请输入主诉内容"} rows={"2"} /></div>
 <div className={"grid gap-2"}><Label htmlFor={"presentIllness"}>现病史</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"presentIllness"} placeholder={"请输入现病史"} rows={3} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"presentIllness"} value={form.value?.presentIllness ?? ''} onChange={(e) => { form.value.presentIllness = e.target.value }} placeholder={"请输入现病史"} rows={"3"} /></div>
 <div className={"grid gap-2"}><Label >检查医生</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择检查医生"} /></SelectTrigger>
+<Select value={form.value?.doctorId} onValueChange={(v) => { form.value.doctorId = v }}><SelectTrigger ><SelectValue placeholder={"请选择检查医生"} /></SelectTrigger>
 <SelectContent >{(doctors.value)?.map((doctor) => (<SelectItem key={doctor.id} value={doctor.id}>{doctor.name}</SelectItem>))}</SelectContent></Select></div></div></div>
 <div className={"p-6 rounded-lg border bg-card"}><div className={"flex items-center justify-between mb-4"}><h3 className={"text-base font-semibold"}>检查项目</h3>
 <Button variant={"outline"} size={"sm"} onClick={addExamItem}><Plus className={"w-4 h-4 mr-1"} />
@@ -218,20 +218,20 @@ onMounted(() => {
 {index + 1}</span>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { removeExamItem(index) }}><Trash2 className={"w-4 h-4 text-destructive"} /></Button></div>
 <div className={"grid gap-3"}><div className={"grid gap-2"}><Label >检查项目</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择检查项目"} /></SelectTrigger>
+<Select value={item.itemName} onValueChange={(v) => { item.itemName = v }}><SelectTrigger ><SelectValue placeholder={"请选择检查项目"} /></SelectTrigger>
 <SelectContent >{(examItemOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid gap-2"}><Label >检查结果</Label>
-<Input placeholder={"请输入检查结果"} /></div>
+<Input value={item.result ?? ''} onChange={(e) => { item.result = e.target?.value ?? e }} placeholder={"请输入检查结果"} /></div>
 <div className={"grid gap-2"}><Label >参考范围</Label>
-<Input placeholder={"请输入参考范围"} /></div>
+<Input value={item.reference ?? ''} onChange={(e) => { item.reference = e.target?.value ?? e }} placeholder={"请输入参考范围"} /></div>
 <div className={"grid gap-2"}><Label >备注</Label>
-<Input placeholder={"请输入备注"} /></div></div></div>))}</div>)}
+<Input value={item.notes ?? ''} onChange={(e) => { item.notes = e.target?.value ?? e }} placeholder={"请输入备注"} /></div></div></div>))}</div>)}
 null</div>
 <div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>诊断与建议</h3>
 <div className={"space-y-4"}><div className={"grid gap-2"}><Label htmlFor={"diagnosis"}>诊断结果</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"diagnosis"} placeholder={"请输入诊断结果"} rows={3} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"diagnosis"} value={form.value?.diagnosis ?? ''} onChange={(e) => { form.value.diagnosis = e.target.value }} placeholder={"请输入诊断结果"} rows={"3"} /></div>
 <div className={"grid gap-2"}><Label htmlFor={"treatmentAdvice"}>治疗建议</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"treatmentAdvice"} placeholder={"请输入治疗建议"} rows={3} /></div></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"treatmentAdvice"} value={form.value?.treatmentAdvice ?? ''} onChange={(e) => { form.value.treatmentAdvice = e.target.value }} placeholder={"请输入治疗建议"} rows={"3"} /></div></div></div>
 <div className={"flex gap-3"}><Button variant={"outline"} onClick={goBack}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}><Save className={"w-4 h-4 mr-1"} />
  保存 </Button></div></div>

@@ -42,7 +42,7 @@ const handleEventClick = (event: any) => {
     return { __jsx: () => (
 <div className={"vs-bjolyf pms-appointments-calendar"}><ElCard shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><span className={"title"}>预约日历</span>
 <ElButton type={"primary"} size={"small"}><ElIcon ><Calendar  /></ElIcon>
- 今天 </ElButton></div></>)}><ElCalendar vSlotDateCell={({ data }) => (<><div className={cn("calendar-cell", { 'is-today': data.isSelected })}><div className={"date-number"}>{data.day.split('-').pop()}</div>
+ 今天 </ElButton></div></>)}><ElCalendar modelValue={currentDate.value} onUpdate={(v) => { currentDate.value = v }} vSlotDateCell={({ data }) => (<><div className={cn("calendar-cell", { 'is-today': data.isSelected })}><div className={"date-number"}>{data.day.split('-').pop()}</div>
 {data.events && data.events.length > 0 ? (<div className={"events-container"}>{(data.events.slice(0, 2))?.map((event, index) => (<div className={"event-item"} key={index} style={[{ backgroundColor: event.color }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{event.title}</div>))}
 {data.events.length > 2 ? (<div className={"more-events"}> +
 {data.events.length - 2}

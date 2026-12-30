@@ -35,7 +35,6 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -204,7 +203,7 @@ onMounted(() => {
 <Card ><CardHeader className={"pb-4"}><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"flex-1 min-w-[280px]"}><label className={"text-sm font-medium mb-2 block"}>关键词搜索</label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-10"} placeholder={"服务名称/商家名称/用户名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-10"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"服务名称/商家名称/用户名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
@@ -235,7 +234,7 @@ onMounted(() => {
 {filteredList.value?.length}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handleSizeChange(pageSize.value) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={pageSize.value ?? ''} onChange={(e) => { pageSize.value = e.target.value }} onChange={(e) => { handleSizeChange(pageSize.value) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -247,7 +246,7 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>{totalPages.value}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={currentPage.value >= totalPages.value} onClick={(e) => { handlePageChange(currentPage.value + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={currentPage.value >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >评价详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >评价详情</DialogTitle></DialogHeader>
 {currentReview.value ? (<div className={"py-4"}><dl className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><dt className={"text-sm text-muted-foreground"}>评价ID</dt>
 <dd className={"font-medium"}>{currentReview.value?.id}</dd></div>
 <div className={"space-y-1"}><dt className={"text-sm text-muted-foreground"}>评分</dt>
@@ -265,7 +264,7 @@ onMounted(() => {
 <div className={"col-span-2 space-y-1"}><dt className={"text-sm text-muted-foreground"}>评价内容</dt>
 <dd className={"bg-muted/50 p-3 rounded-lg whitespace-pre-wrap break-words"}>{currentReview.value?.comment || '暂无评价内容'}</dd></div></dl></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
+<Dialog open={confirmDialog.value?.visible} onOpenChange={(v) => { confirmDialog.value.visible = v }}><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialog.value.visible = false }}> 取消 </Button>
 <Button variant={"destructive"} onClick={handleConfirm}> 确定删除 </Button></DialogFooter></DialogContent></Dialog></div>

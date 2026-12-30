@@ -288,18 +288,18 @@ onMounted(() => {
 <div className={"stat-content flex-1"}><div className={"stat-value text-3xl font-bold text-gray-800"}>{stats.value?.avgRiskScore}</div>
 <div className={"stat-label text-sm text-gray-500 mt-1"}>平均风险评分</div></div></div></div></div>
 <Card className={"abnormal-login-card mb-5"}><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >异常登录监控</CardTitle>
-<div className={"flex items-center gap-2"}><Select className={"w-[150px]"} placeholder={"异常类型"}><SelectContent ><SelectItem value={"different_location"}>异地登录</SelectItem>
+<div className={"flex items-center gap-2"}><Select className={"w-[150px]"} value={filter.abnormalType} onValueChange={(v) => { filter.abnormalType = v }} placeholder={"异常类型"}><SelectContent ><SelectItem value={"different_location"}>异地登录</SelectItem>
 <SelectItem value={"frequent_failure"}>频繁登录失败</SelectItem>
 <SelectItem value={"abnormal_device"}>异常设备</SelectItem>
 <SelectItem value={"abnormal_ip"}>异常 IP</SelectItem></SelectContent></Select>
-<Select className={"w-[120px]"} placeholder={"风险等级"}><SelectContent ><SelectItem value={"low"}>低</SelectItem>
+<Select className={"w-[120px]"} value={filter.riskLevel} onValueChange={(v) => { filter.riskLevel = v }} placeholder={"风险等级"}><SelectContent ><SelectItem value={"low"}>低</SelectItem>
 <SelectItem value={"medium"}>中</SelectItem>
 <SelectItem value={"high"}>高</SelectItem></SelectContent></Select>
 <Button onClick={loadAbnormalLogins}><Icon className={"mr-1 h-4 w-4"} name={"search"} />
  搜索 </Button>
 <Button variant={"destructive"} onClick={batchForceOffline}><Icon className={"mr-1 h-4 w-4"} name={"log-out"} />
  批量强制下线 </Button></div></div></CardHeader>
-<CardContent ><div className={"overflow-x-auto"}>{abnormalLogins.value?.length > 0 ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"}><Checkbox  /></TableHead>
+<CardContent ><div className={"overflow-x-auto"}>{abnormalLogins.value?.length > 0 ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"}><Checkbox modelValue={selectAll.value} onUpdate={(v) => { selectAll.value = v }} /></TableHead>
 <TableHead className={"w-[120px]"}>用户名</TableHead>
 <TableHead className={"w-[140px]"}>异常类型</TableHead>
 <TableHead className={"w-[100px]"}>风险等级</TableHead>
@@ -309,7 +309,7 @@ onMounted(() => {
 <TableHead className={"w-[150px]"}>浏览器</TableHead>
 <TableHead className={"w-[180px]"}>登录时间</TableHead>
 <TableHead className={"w-[220px] text-right"}>操作</TableHead></TableRow></TableHeader>
-<TableBody >{(abnormalLogins.value)?.map((item) => (<TableRow key={item.id}><TableCell ><Checkbox  /></TableCell>
+<TableBody >{(abnormalLogins.value)?.map((item) => (<TableRow key={item.id}><TableCell ><Checkbox modelValue={item.selected} onUpdate={(v) => { item.selected = v }} /></TableCell>
 <TableCell className={"font-medium"}>{item.username}</TableCell>
 <TableCell ><Badge variant={getAbnormalTypeBadgeVariant(item.abnormalType)}>{getAbnormalTypeText(item.abnormalType)}</Badge></TableCell>
 <TableCell ><Badge variant={getRiskLevelBadgeVariant(item.riskLevel)}>{getRiskLevelText(item.riskLevel)}</Badge></TableCell>
@@ -325,7 +325,7 @@ null</div>
 <div className={"pagination-container flex justify-end mt-5"}><div className={"flex items-center gap-2"}><span className={"text-sm text-gray-600"}>共 
 {pagination.total}
  条</span>
-<Select className={"w-[100px]"}><SelectContent ><SelectItem value={"10"}>10</SelectItem>
+<Select className={"w-[100px]"} value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }}><SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>
 <SelectItem value={"100"}>100</SelectItem></SelectContent></Select>
@@ -365,7 +365,7 @@ null</div>
 <TableCell className={"text-sm"}>{item.suggestion}</TableCell>
 <TableCell className={"text-right"}><Button variant={"link"} size={"sm"} onClick={(e) => { viewRiskDetail(item) }}>详情</Button>
 <Button variant={"link"} size={"sm"} onClick={(e) => { sendSuggestion(item) }}>发送建议</Button></TableCell></TableRow>))}</TableBody></Table></div></CardContent></Card>
-<Dialog ><DialogContent ><DialogHeader ><DialogTitle >登录日志详情</DialogTitle>
+<Dialog open={loginLogDialog.value} onOpenChange={(v) => { loginLogDialog.value = v }}><DialogContent ><DialogHeader ><DialogTitle >登录日志详情</DialogTitle>
 {currentRow.value ? (<DialogDescription ><div className={"space-y-2 text-sm"}><p ><strong >用户名：</strong>
 {currentRow.value?.username}</p>
 <p ><strong >最近登录时间：</strong>
@@ -381,7 +381,7 @@ null</div>
 <p ><strong >异常类型：</strong>
 {getAbnormalTypeText(currentRow.value?.abnormalType)}</p></div></DialogDescription>) : null}</DialogHeader>
 <DialogFooter ><Button onClick={(e) => { loginLogDialog.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent ><DialogHeader ><DialogTitle >账号风险评估</DialogTitle>
+<Dialog open={riskAssessmentDialog.value} onOpenChange={(v) => { riskAssessmentDialog.value = v }}><DialogContent ><DialogHeader ><DialogTitle >账号风险评估</DialogTitle>
 {currentRow.value ? (<DialogDescription ><div className={"space-y-2 text-sm"}><p ><strong >用户名：</strong>
 {currentRow.value?.username}</p>
 <p ><strong >风险等级：</strong>
@@ -391,7 +391,7 @@ null</div>
 <p ><strong >建议措施：</strong>
 启用双重验证、修改强密码、定期更换密码</p></div></DialogDescription>) : null}</DialogHeader>
 <DialogFooter ><Button onClick={(e) => { riskAssessmentDialog.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent ><DialogHeader ><DialogTitle >风险详情</DialogTitle>
+<Dialog open={riskDetailDialog.value} onOpenChange={(v) => { riskDetailDialog.value = v }}><DialogContent ><DialogHeader ><DialogTitle >风险详情</DialogTitle>
 {currentRiskItem.value ? (<DialogDescription ><div className={"space-y-2 text-sm"}><p ><strong >用户名：</strong>
 {currentRiskItem.value?.username}</p>
 <p ><strong >风险评分：</strong>

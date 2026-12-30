@@ -35,7 +35,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Coupons = CouponsPage
 export default function CouponsPage() {
   const __vm = useCompatSetup(() => {
@@ -220,12 +219,12 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-4 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"优惠券名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"优惠券名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-end gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
@@ -265,7 +264,7 @@ onMounted(() => {
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -277,26 +276,26 @@ onMounted(() => {
 {totalPages()}</span>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑优惠券' : '新建优惠券'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑优惠券' : '新建优惠券'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >优惠券名称</Label>
-<Input placeholder={"请输入优惠券名称"} /></div>
+<Input value={couponForm.name ?? ''} onChange={(e) => { couponForm.name = e.target?.value ?? e }} placeholder={"请输入优惠券名称"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >优惠类型</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={couponForm.type} onValueChange={(v) => { couponForm.type = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >{couponForm.type === 'fixed' ? '优惠金额 (元)' : '折扣比例 (%)'}</Label>
-<Input type={"number"} placeholder={"优惠值"} /></div></div>
+<Input value={couponForm.value ?? ''} onChange={(e) => { couponForm.value = e.target?.value ?? e }} type={"number"} placeholder={"优惠值"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >最低消费金额 (元)</Label>
-<Input type={"number"} placeholder={"最低消费金额"} /></div>
+<Input value={couponForm.minAmount ?? ''} onChange={(e) => { couponForm.minAmount = e.target?.value ?? e }} type={"number"} placeholder={"最低消费金额"} /></div>
 <div className={"space-y-2"}><Label >发放总量</Label>
-<Input type={"number"} placeholder={"发放总量"} /></div></div>
+<Input value={couponForm.totalCount ?? ''} onChange={(e) => { couponForm.totalCount = e.target?.value ?? e }} type={"number"} placeholder={"发放总量"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >开始时间</Label>
-<Input type={"datetime-local"} /></div>
+<Input value={couponForm.startTime ?? ''} onChange={(e) => { couponForm.startTime = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"space-y-2"}><Label >结束时间</Label>
-<Input type={"datetime-local"} /></div></div>
+<Input value={couponForm.endTime ?? ''} onChange={(e) => { couponForm.endTime = e.target?.value ?? e }} type={"datetime-local"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >每人限领</Label>
-<Input type={"number"} placeholder={"每人限领数量"} /></div>
+<Input value={couponForm.perUserLimit ?? ''} onChange={(e) => { couponForm.perUserLimit = e.target?.value ?? e }} type={"number"} placeholder={"每人限领数量"} /></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={couponForm.status} onValueChange={(v) => { couponForm.status = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>

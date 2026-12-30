@@ -36,9 +36,8 @@ import {
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Checkbox } from '@/components/ui/checkbox'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -342,10 +341,10 @@ onMounted(() => {
 <Button onClick={handleAdd}><Plus className={"mr-2 h-4 w-4"} />
 添加优惠规则</Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end mb-6"}><div className={"space-y-2"}><div className={"relative w-[200px]"}><Search className={"absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-8"} placeholder={"请输入规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"优惠类型"} /></SelectTrigger>
+<Input className={"pl-8"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"请输入规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"优惠类型"} /></SelectTrigger>
 <SelectContent >{(ruleTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"状态"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"enabled"}>启用</SelectItem>
 <SelectItem value={"disabled"}>禁用</SelectItem></SelectContent></Select>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>搜索</Button>
@@ -419,42 +418,42 @@ null</TableCell>
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; loadTableData() }}>下一页</Button></div></CardContent></Card>
-<Dialog onOpenChange={(e) => { !e && resetForm() }}><DialogContent className={"max-w-3xl max-h-[90vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }} onOpenChange={(e) => { !e && resetForm() }}><DialogContent className={"max-w-3xl max-h-[90vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-6 py-4"}><div className={"space-y-2"}><Label >规则名称 
 <span className={"text-destructive"}>*</span></Label>
-<Input placeholder={"请输入规则名称"} maxLength={"100"} />
+<Input value={formData.name ?? ''} onChange={(e) => { formData.name = e.target?.value ?? e }} placeholder={"请输入规则名称"} maxLength={"100"} />
 {formErrors.value?.name ? (<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label >描述</Label>
-<Input type={"textarea"} placeholder={"请输入规则描述"} /></div>
+<Input value={formData.description ?? ''} onChange={(e) => { formData.description = e.target?.value ?? e }} type={"textarea"} placeholder={"请输入规则描述"} /></div>
 <div className={"space-y-2"}><Label >优惠类型 
 <span className={"text-destructive"}>*</span></Label>
-<Select onValueChange={(v) => { handleTypeChange }}><SelectTrigger ><SelectValue placeholder={"请选择优惠类型"} /></SelectTrigger>
+<Select value={formData.type} onValueChange={(v) => { formData.type = v }} onValueChange={(v) => { handleTypeChange }}><SelectTrigger ><SelectValue placeholder={"请选择优惠类型"} /></SelectTrigger>
 <SelectContent >{(ruleTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
 {formErrors.value?.type ? (<p className={"text-sm text-destructive"}>{formErrors.value?.type}</p>) : null}</div>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-4"}>优惠条件</h4>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >最低金额</Label>
-<div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"最低消费金额"} min={0} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"flex-1"} value={formData.condition.minAmount ?? ''} onChange={(e) => { formData.condition.minAmount = e.target?.value ?? e }} type={"number"} placeholder={"最低消费金额"} min={0} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>元</span></div></div>
 <div className={"space-y-2"}><Label >最低数量</Label>
-<div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"最低购买数量"} min={1} />
+<div className={"flex items-center gap-2"}><Input className={"flex-1"} value={formData.condition.minQuantity ?? ''} onChange={(e) => { formData.condition.minQuantity = e.target?.value ?? e }} type={"number"} placeholder={"最低购买数量"} min={1} />
 <span className={"text-sm text-muted-foreground"}>件</span></div></div>
-<div className={"flex items-center gap-2"}><Switch  />
+<div className={"flex items-center gap-2"}><Switch modelValue={formData.condition.firstOrderOnly} onUpdate={(v) => { formData.condition.firstOrderOnly = v }} />
 <Label >首单限制</Label>
 <span className={"text-xs text-muted-foreground"}>仅首单用户可用</span></div>
 <div className={"space-y-2"}><Label >用户等级</Label>
-<Input type={"number"} placeholder={"最低用户等级要求"} min={1} /></div></div></div>
+<Input value={formData.condition.userLevelLimit ?? ''} onChange={(e) => { formData.condition.userLevelLimit = e.target?.value ?? e }} type={"number"} placeholder={"最低用户等级要求"} min={1} /></div></div></div>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-4"}>优惠配置</h4>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >优惠方式</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择优惠方式"} /></SelectTrigger>
+<Select value={formData.discount.type} onValueChange={(v) => { formData.discount.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择优惠方式"} /></SelectTrigger>
 <SelectContent >{(discountTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >{formData.discount.type === 'discount' ? '折扣率' : '优惠金额'}</Label>
-<div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"请输入数值"} min={0} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"flex-1"} value={formData.discount.value ?? ''} onChange={(e) => { formData.discount.value = e.target?.value ?? e }} type={"number"} placeholder={"请输入数值"} min={0} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>{formData.discount.type === 'discount' ? '折' : '元'}</span></div></div>
 {formData.discount.type === 'reduction' || formData.discount.type === 'discount' ? (<div className={"space-y-2"}><Label >最高优惠</Label>
-<div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"最高优惠金额"} min={0} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"flex-1"} value={formData.discount.maxDiscount ?? ''} onChange={(e) => { formData.discount.maxDiscount = e.target?.value ?? e }} type={"number"} placeholder={"最高优惠金额"} min={0} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>元</span></div></div>) : null}
 {formData.discount.type === 'coupon' ? (<div className={"space-y-2"}><Label >券面额</Label>
-<div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"优惠券面额"} min={0} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"flex-1"} value={formData.discount.couponAmount ?? ''} onChange={(e) => { formData.discount.couponAmount = e.target?.value ?? e }} type={"number"} placeholder={"优惠券面额"} min={0} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>元</span></div></div>) : null}</div></div>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-4"}>适用范围</h4>
 <div className={"space-y-2"}><Label >适用类目</Label>
@@ -465,19 +464,19 @@ null</TableCell>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-4"}>使用时间</h4>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >开始时间 
 <span className={"text-destructive"}>*</span></Label>
-<Input type={"datetime-local"} />
+<Input value={formData.startTime ?? ''} onChange={(e) => { formData.startTime = e.target?.value ?? e }} type={"datetime-local"} />
 {formErrors.value?.startTime ? (<p className={"text-sm text-destructive"}>{formErrors.value?.startTime}</p>) : null}</div>
 <div className={"space-y-2"}><Label >结束时间 
 <span className={"text-destructive"}>*</span></Label>
-<Input type={"datetime-local"} />
+<Input value={formData.endTime ?? ''} onChange={(e) => { formData.endTime = e.target?.value ?? e }} type={"datetime-local"} />
 {formErrors.value?.endTime ? (<p className={"text-sm text-destructive"}>{formErrors.value?.endTime}</p>) : null}</div></div></div>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-4"}>使用限制</h4>
 <div className={"space-y-2"}><Label >使用次数限制</Label>
-<Input type={"number"} placeholder={"总使用次数限制 (不填为无限制)"} min={1} /></div></div>
+<Input value={formData.usageLimit ?? ''} onChange={(e) => { formData.usageLimit = e.target?.value ?? e }} type={"number"} placeholder={"总使用次数限制 (不填为无限制)"} min={1} /></div></div>
 <div className={"flex items-center gap-2"}><Label >状态:</Label>
-<div className={"flex gap-4"}><div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={'enabled'} id={"status-enabled"} />
+<div className={"flex gap-4"}><div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={'enabled'} value={formData.status ?? ''} onChange={(e) => { formData.status = e.target.value }} id={"status-enabled"} />
 <Label htmlFor={"status-enabled"}>启用</Label></div>
-<div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={'disabled'} id={"status-disabled"} />
+<div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={'disabled'} value={formData.status ?? ''} onChange={(e) => { formData.status = e.target.value }} id={"status-disabled"} />
 <Label htmlFor={"status-disabled"}>禁用</Label></div></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>

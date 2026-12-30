@@ -248,21 +248,21 @@ onMounted(() => {
 <Button className={"rounded-none border-l"} variant={editorMode.value === 'image' ? 'default' : 'ghost'} onClick={(e) => { switchMode('image') }}> 图片编辑 </Button></div>
 <Button disabled={saving.value} onClick={saveDocument}>{saving.value ? '保存中...' : '保存'}</Button>
 <Button variant={"outline"} onClick={exportDocument}>导出</Button></div></CardHeader>
-<CardContent >{editorMode.value === 'document' ? (<div className={"space-y-4"}><Input placeholder={"请输入文档标题"} />
-<Select ><SelectTrigger className={"w-48"}><SelectValue placeholder={"选择文档类型"} /></SelectTrigger>
+<CardContent >{editorMode.value === 'document' ? (<div className={"space-y-4"}><Input value={documentTitle.value ?? ''} onChange={(e) => { documentTitle.value = e.target?.value ?? e }} placeholder={"请输入文档标题"} />
+<Select value={documentType.value} onValueChange={(v) => { documentType.value = v }}><SelectTrigger className={"w-48"}><SelectValue placeholder={"选择文档类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"txt"}>文本文档</SelectItem>
 <SelectItem value={"docx"}>Word文档</SelectItem>
 <SelectItem value={"pdf"}>PDF文档</SelectItem></SelectContent></Select>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} rows={"20"} placeholder={"请输入文档内容"} /></div>) : (<div className={"space-y-4"}><div className={"border-2 border-dashed rounded-lg h-[400px] flex items-center justify-center cursor-pointer hover:border-primary transition-colors overflow-hidden"} onClick={(e) => { $refs.imageInput?.click() }}>{imageUrl.value ? (<img className={"w-full h-full object-contain"} src={imageUrl.value} />) : (<div className={"text-center text-muted-foreground"}><Plus className={"h-8 w-8 mx-auto mb-2"} />
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} value={documentContent.value ?? ''} onChange={(e) => { documentContent.value = e.target.value }} rows={"20"} placeholder={"请输入文档内容"} /></div>) : (<div className={"space-y-4"}><div className={"border-2 border-dashed rounded-lg h-[400px] flex items-center justify-center cursor-pointer hover:border-primary transition-colors overflow-hidden"} onClick={(e) => { $refs.imageInput?.click() }}>{imageUrl.value ? (<img className={"w-full h-full object-contain"} src={imageUrl.value} />) : (<div className={"text-center text-muted-foreground"}><Plus className={"h-8 w-8 mx-auto mb-2"} />
 <p >点击上传图片</p></div>)}
 null
 <input className={"hidden"} ref={__bindRef(imageInput)} type={"file"} accept={"image/*"} onChange={handleImageSelect} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >宽度</Label>
-<Input type={"number"} min={100} max={4000} /></div>
+<Input type={"number"} value={imageWidth.value ?? ''} onChange={(e) => { imageWidth.value = e.target?.value ?? e }} min={100} max={4000} /></div>
 <div className={"space-y-2"}><Label >高度</Label>
-<Input type={"number"} min={100} max={4000} /></div>
+<Input type={"number"} value={imageHeight.value ?? ''} onChange={(e) => { imageHeight.value = e.target?.value ?? e }} min={100} max={4000} /></div>
 <div className={"space-y-2"}><Label >滤镜</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择滤镜"} /></SelectTrigger>
+<Select value={imageFilter.value} onValueChange={(v) => { imageFilter.value = v }}><SelectTrigger ><SelectValue placeholder={"选择滤镜"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"none"}>无</SelectItem>
 <SelectItem value={"grayscale"}>黑白</SelectItem>
 <SelectItem value={"sepia"}>复古</SelectItem>
@@ -271,7 +271,7 @@ null
 <div className={"space-y-2"}><Label >透明度: 
 {imageOpacity.value}
 %</Label>
-<input className={"w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer"} type={"range"} min={"0"} max={"100"} /></div></div>
+<input className={"w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer"} type={"range"} value={imageOpacity.value ?? ''} onChange={(e) => { imageOpacity.value = e.target.value }} min={"0"} max={"100"} /></div></div>
 <Button onClick={applyImageEdits}>应用修改</Button></div>)}
 null
 <div className={"mt-8 pt-6 border-t"}><h4 className={"text-sm font-medium mb-4 text-center text-muted-foreground"}>编辑历史</h4>

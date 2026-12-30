@@ -202,7 +202,6 @@ onMounted(() => {
     }
   window.addEventListener('resize', __compatWindowListener1)
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
 onUnmounted(() => {

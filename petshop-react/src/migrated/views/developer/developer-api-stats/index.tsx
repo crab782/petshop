@@ -260,18 +260,16 @@ onMounted(() => {
         echarts.getInstanceByDom(endpointChartRef.value)?.resize()
       }
     }
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
     return { __jsx: () => (
 <div className={"vs-j244jb app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >API 调用统计</span>
 <ElButton type={"primary"} onClick={handleExport}><ElIcon ><Download  /></ElIcon>
- 导出数据 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"应用"}><ElSelect placeholder={"选择应用"} clearable={true}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"时间范围"}><ElDatePicker type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={handleDateChange} /></ElFormItem>
-<ElFormItem label={"粒度"}><ElSelect placeholder={"选择统计粒度"}><ElOption label={"小时"} value={"hour"} />
+ 导出数据 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"应用"}><ElSelect modelValue={searchForm.applicationId} onUpdate={(v) => { searchForm.applicationId = v }} placeholder={"选择应用"} clearable={true}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"时间范围"}><ElDatePicker modelValue={dateRange.value} onUpdate={(v) => { dateRange.value = v }} type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={handleDateChange} /></ElFormItem>
+<ElFormItem label={"粒度"}><ElSelect modelValue={searchForm.granularity} onUpdate={(v) => { searchForm.granularity = v }} placeholder={"选择统计粒度"}><ElOption label={"小时"} value={"hour"} />
 <ElOption label={"天"} value={"day"} />
 <ElOption label={"周"} value={"week"} />
 <ElOption label={"月"} value={"month"} /></ElSelect></ElFormItem>

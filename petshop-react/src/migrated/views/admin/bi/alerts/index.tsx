@@ -267,21 +267,21 @@ onMounted(() => {
 <div className={"flex gap-4 mb-6 border-b border-gray-200"}><button onClick={(e) => { activeTab.value = 'alerts' }} className={cn("pb-3 px-1 text-sm font-medium transition-colors", activeTab.value === 'alerts' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700')}> 告警列表 </button>
 <button onClick={(e) => { activeTab.value = 'rules' }} className={cn("pb-3 px-1 text-sm font-medium transition-colors", activeTab.value === 'rules' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700')}> 告警规则 </button></div>
 {activeTab.value === 'alerts' ? (<Card ><CardContent className={"pt-6"}><div className={"flex justify-between items-start mb-4 flex-wrap gap-4"}><div className={"flex flex-wrap gap-3 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>关键字</label>
-<Input className={"w-48"} placeholder={"告警标题/内容"} /></div>
+<Input className={"w-48"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"告警标题/内容"} /></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>级别</label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.level} onValueChange={(v) => { searchForm.level = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"critical"}>严重</SelectItem>
 <SelectItem value={"high"}>高</SelectItem>
 <SelectItem value={"medium"}>中</SelectItem>
 <SelectItem value={"low"}>低</SelectItem></SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>状态</label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>活跃</SelectItem>
 <SelectItem value={"acknowledged"}>已确认</SelectItem>
 <SelectItem value={"resolved"}>已解决</SelectItem>
 <SelectItem value={"suppressed"}>已抑制</SelectItem></SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>类型</label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"revenue"}>营收</SelectItem>
 <SelectItem value={"order"}>订单</SelectItem>
 <SelectItem value={"inventory"}>库存</SelectItem>
@@ -290,10 +290,10 @@ onMounted(() => {
 <SelectItem value={"system"}>系统</SelectItem>
 <SelectItem value={"security"}>安全</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>开始日期</label>
-<Input className={"w-40"} type={"date"} /></div>
+<Input className={"w-40"} type={"date"} value={searchForm.startDate ?? ''} onChange={(e) => { searchForm.startDate = e.target?.value ?? e }} /></div>
 <span className={"text-gray-500 pb-2"}>至</span>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>结束日期</label>
-<Input className={"w-40"} type={"date"} /></div></div>
+<Input className={"w-40"} type={"date"} value={searchForm.endDate ?? ''} onChange={(e) => { searchForm.endDate = e.target?.value ?? e }} /></div></div>
 <Button onClick={loadAlerts}><Search className={"w-4 h-4 mr-2"} />
  查询 </Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div>
@@ -320,7 +320,7 @@ onMounted(() => {
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-gray-500"}>共 
 {pagination.total}
  条</span>
-<div className={"flex gap-2 items-center"}><Select onValueChange={(v) => { loadAlerts }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex gap-2 items-center"}><Select value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }} onValueChange={(v) => { loadAlerts }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -363,7 +363,7 @@ onMounted(() => {
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-gray-500"}>共 
 {pagination.total}
  条</span>
-<div className={"flex gap-2 items-center"}><Select onValueChange={(v) => { loadRules }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex gap-2 items-center"}><Select value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }} onValueChange={(v) => { loadRules }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>

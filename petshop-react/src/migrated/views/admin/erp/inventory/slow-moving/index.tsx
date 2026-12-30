@@ -132,11 +132,11 @@ onMounted(() => { fetchData() })
 {Math.ceil(pagination.total / pagination.size)}
  页 </span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= Math.ceil(pagination.total / pagination.size)} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button>
-<select className={"border border-input rounded-md px-2 py-1 text-sm"} onChange={fetchData}><option value={10}>10 条/页</option>
+<select className={"border border-input rounded-md px-2 py-1 text-sm"} value={pagination.size ?? ''} onChange={(e) => { pagination.size = e.target.value }} onChange={fetchData}><option value={10}>10 条/页</option>
 <option value={20}>20 条/页</option>
 <option value={50}>50 条/页</option>
 <option value={100}>100 条/页</option></select></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >滞销品详情</DialogTitle>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >滞销品详情</DialogTitle>
 <DialogDescription > 查看滞销品的详细信息 </DialogDescription></DialogHeader>
 <div className={"grid grid-cols-2 gap-4 py-4"}><div className={"flex justify-between p-2 border rounded"}><Label className={"font-medium"}>商品编码</Label>
 <span >{currentProduct.value?.productCode}</span></div>

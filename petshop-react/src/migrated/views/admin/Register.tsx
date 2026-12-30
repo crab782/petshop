@@ -167,24 +167,24 @@ const showTermsDialog = () => {
 <p className={"text-sm text-muted-foreground mt-2"}>创建您的管理员账号，开始管理平台</p></CardHeader>
 <CardContent ><form className={"space-y-4"} onSubmit={(e) => { e.preventDefault(); return (handleRegister)(e) }}><div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>邮箱</label>
 <div className={"relative"}><Mail className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input placeholder={"请输入邮箱"} className={cn("pl-10", formErrors.value?.email ? 'border-red-500' : '')} /></div>
+<Input value={formData.value?.email ?? ''} onChange={(e) => { formData.value.email = e.target?.value ?? e }} placeholder={"请输入邮箱"} className={cn("pl-10", formErrors.value?.email ? 'border-red-500' : '')} /></div>
 {formErrors.value?.email ? (<p className={"text-xs text-red-500"}>{formErrors.value?.email}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>联系电话</label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input placeholder={"请输入联系电话"} className={cn("pl-10", formErrors.value?.phone ? 'border-red-500' : '')} /></div>
+<Input value={formData.value?.phone ?? ''} onChange={(e) => { formData.value.phone = e.target?.value ?? e }} placeholder={"请输入联系电话"} className={cn("pl-10", formErrors.value?.phone ? 'border-red-500' : '')} /></div>
 {formErrors.value?.phone ? (<p className={"text-xs text-red-500"}>{formErrors.value?.phone}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>用户名</label>
 <div className={"relative"}><User className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-10"} placeholder={"请输入用户名"} /></div></div>
+<Input className={"pl-10"} value={formData.value?.username ?? ''} onChange={(e) => { formData.value.username = e.target?.value ?? e }} placeholder={"请输入用户名"} /></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input type={"password"} placeholder={"请输入密码"} className={cn("pl-10", formErrors.value?.password ? 'border-red-500' : '')} /></div>
+<Input value={formData.value?.password ?? ''} onChange={(e) => { formData.value.password = e.target?.value ?? e }} type={"password"} placeholder={"请输入密码"} className={cn("pl-10", formErrors.value?.password ? 'border-red-500' : '')} /></div>
 {formErrors.value?.password ? (<p className={"text-xs text-red-500"}>{formErrors.value?.password}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>确认密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input type={"password"} placeholder={"请再次输入密码"} className={cn("pl-10", formErrors.value?.confirmPassword ? 'border-red-500' : '')} /></div>
+<Input value={formData.value?.confirmPassword ?? ''} onChange={(e) => { formData.value.confirmPassword = e.target?.value ?? e }} type={"password"} placeholder={"请再次输入密码"} className={cn("pl-10", formErrors.value?.confirmPassword ? 'border-red-500' : '')} /></div>
 {formErrors.value?.confirmPassword ? (<p className={"text-xs text-red-500"}>{formErrors.value?.confirmPassword}</p>) : null}</div>
-<div className={"space-y-2"}><div className={"flex items-center gap-2"}><Checkbox id={"terms"} />
+<div className={"space-y-2"}><div className={"flex items-center gap-2"}><Checkbox id={"terms"} modelValue={formData.value?.agreeToTerms} onUpdate={(v) => { formData.value.agreeToTerms = v }} />
 <label className={"text-sm"} htmlFor={"terms"}> 我已阅读并同意 
 <button className={"text-green-600 hover:text-green-700 hover:underline"} type={"button"} onClick={(e) => { e.preventDefault(); return (showTermsDialog)(e) }}>《平台管理员注册协议》</button></label></div>
 {formErrors.value?.agreeToTerms ? (<p className={"text-xs text-red-500"}>{formErrors.value?.agreeToTerms}</p>) : null}</div>
@@ -201,7 +201,7 @@ const showTermsDialog = () => {
 <span className={"text-xs text-muted-foreground"}>商家管理</span></div>
 <div className={"flex flex-col items-center gap-1"}><span className={"text-xl"}>⚙️</span>
 <span className={"text-xs text-muted-foreground"}>系统设置</span></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >平台管理员注册协议</DialogTitle></DialogHeader>
+<Dialog open={termsDialogVisible.value} onOpenChange={(v) => { termsDialogVisible.value = v }}><DialogContent className={"max-w-[600px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >平台管理员注册协议</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><h3 className={"text-base font-semibold"}>第一章 总则</h3>
 <p className={"text-sm text-muted-foreground leading-relaxed"}>本协议是您与本平台之间就平台管理员注册相关事宜所订立的契约，请您仔细阅读本注册协议，您点击"同意并继续"按钮后，本协议即构成对双方有约束力的法律文件。</p>
 <h3 className={"text-base font-semibold"}>第二章 管理员注册</h3>

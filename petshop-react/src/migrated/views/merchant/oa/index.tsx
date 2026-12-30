@@ -26,7 +26,6 @@ import { Progress } from '@/components/ui/progress'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -300,9 +299,7 @@ const handleResize = () => {
 onMounted(() => {
   loadStats()
     const __compatWindowListener1 = handleResize
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 

@@ -111,7 +111,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-axi4ay material-category-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"分类名称"}><ElInput placeholder={"请输入分类名称"} clearable={true} /></ElFormItem>
+<div className={"vs-axi4ay material-category-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"分类名称"}><ElInput modelValue={searchForm.value?.name} onUpdate={(v) => { searchForm.value.name = v }} placeholder={"请输入分类名称"} clearable={true} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Search} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
 <ElCard className={"table-card"} vSlotHeader={() => (<><div className={"card-header"}><span >资料分类列表</span>

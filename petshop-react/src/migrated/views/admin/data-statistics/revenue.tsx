@@ -307,9 +307,7 @@ onMounted(() => {
   
   loadData()
     const __compatWindowListener1 = handleResize
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -327,11 +325,11 @@ onBeforeUnmount(() => {
 <Button variant={"outline"} onClick={(e) => { $router.back() }}><ArrowLeft className={"w-4 h-4 mr-2"} />
  返回 </Button></div></Card>
 <Card className={"mb-5"}><div className={"flex flex-wrap gap-3 p-4"}><div className={"flex items-center gap-2"}><Label className={"text-sm font-medium"}>日期范围</Label>
-<input className={"border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"} type={"date"} onChange={loadData} />
+<input className={"border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"} type={"date"} value={startDate.value ?? ''} onChange={(e) => { startDate.value = e.target.value }} onChange={loadData} />
 <span className={"text-sm text-gray-500"}>至</span>
-<input className={"border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"} type={"date"} onChange={loadData} /></div>
+<input className={"border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"} type={"date"} value={endDate.value ?? ''} onChange={(e) => { endDate.value = e.target.value }} onChange={loadData} /></div>
 <div className={"flex items-center gap-2"}><Label className={"text-sm font-medium"}>统计维度</Label>
-<Select className={"w-40"} placeholder={"按日统计"} onChange={loadData}><SelectItem value={"day"}>按日统计</SelectItem>
+<Select className={"w-40"} value={dimension.value} onValueChange={(v) => { dimension.value = v }} placeholder={"按日统计"} onChange={loadData}><SelectItem value={"day"}>按日统计</SelectItem>
 <SelectItem value={"week"}>按周统计</SelectItem>
 <SelectItem value={"month"}>按月统计</SelectItem></Select></div>
 <div className={"flex items-center gap-2"}><Button onClick={loadData}><Search className={"w-4 h-4 mr-2"} />

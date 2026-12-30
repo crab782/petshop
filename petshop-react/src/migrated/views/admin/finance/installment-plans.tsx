@@ -182,9 +182,9 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-5z3utr p-5"}><div className={"mb-5"}><h1 className={"text-2xl font-bold text-gray-800"}>分期方案管理</h1></div>
 <Card className={"mb-5"}><CardContent className={"p-4"}><div className={"flex items-center gap-4"}><div className={"flex items-center gap-2"}><Label >方案名称</Label>
-<Input className={"w-48"} placeholder={"请输入方案名称"} /></div>
+<Input className={"w-48"} value={searchForm.name ?? ''} onChange={(e) => { searchForm.name = e.target?.value ?? e }} placeholder={"请输入方案名称"} /></div>
 <div className={"flex items-center gap-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></CardContent></Card>
@@ -224,7 +224,7 @@ onMounted(() => {
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {total.value}
  条记录 </div>
-<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} onChange={fetchData}><option value={10}>10条/页</option>
+<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} value={pageSize.value ?? ''} onChange={(e) => { pageSize.value = e.target.value }} onChange={fetchData}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
@@ -236,25 +236,25 @@ onMounted(() => {
 <Dialog open={dialogVisible.value} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div ><Label >方案名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input className={"mt-1"} placeholder={"请输入方案名称"} /></div>
+<Input className={"mt-1"} value={planForm.name ?? ''} onChange={(e) => { planForm.name = e.target?.value ?? e }} placeholder={"请输入方案名称"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label >最小金额</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} step={"1000"} /></div>
+<Input className={"mt-1"} value={planForm.minAmount ?? ''} onChange={(e) => { planForm.minAmount = e.target?.value ?? e }} type={"number"} min={"0"} step={"1000"} /></div>
 <div ><Label >最大金额</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} step={"1000"} /></div></div>
+<Input className={"mt-1"} value={planForm.maxAmount ?? ''} onChange={(e) => { planForm.maxAmount = e.target?.value ?? e }} type={"number"} min={"0"} step={"1000"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label >最小期数</Label>
-<Input className={"mt-1"} type={"number"} min={"1"} /></div>
+<Input className={"mt-1"} value={planForm.minPeriod ?? ''} onChange={(e) => { planForm.minPeriod = e.target?.value ?? e }} type={"number"} min={"1"} /></div>
 <div ><Label >最大期数</Label>
-<Input className={"mt-1"} type={"number"} min={"1"} /></div></div>
+<Input className={"mt-1"} value={planForm.maxPeriod ?? ''} onChange={(e) => { planForm.maxPeriod = e.target?.value ?? e }} type={"number"} min={"1"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label >利率</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} max={"1"} step={"0.001"} /></div>
+<Input className={"mt-1"} value={planForm.interestRate ?? ''} onChange={(e) => { planForm.interestRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"1"} step={"0.001"} /></div>
 <div ><Label >手续费率</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} max={"1"} step={"0.001"} /></div></div>
+<Input className={"mt-1"} value={planForm.serviceFeeRate ?? ''} onChange={(e) => { planForm.serviceFeeRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"1"} step={"0.001"} /></div></div>
 <div ><Label >方案描述</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入方案描述"} /></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={planForm.description ?? ''} onChange={(e) => { planForm.description = e.target.value }} rows={"3"} placeholder={"请输入方案描述"} /></div>
 <div ><Label >状态</Label>
-<div className={"flex gap-4 mt-2"}><label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={"active"} />
+<div className={"flex gap-4 mt-2"}><label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={planForm.status ?? ''} onChange={(e) => { planForm.status = e.target.value }} value={"active"} />
  启用 </label>
-<label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={"inactive"} />
+<label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={planForm.status ?? ''} onChange={(e) => { planForm.status = e.target.value }} value={"inactive"} />
  禁用 </label></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button disabled={formLoading.value} onClick={handleSubmit}>{formLoading.value ? '保存中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog></div>

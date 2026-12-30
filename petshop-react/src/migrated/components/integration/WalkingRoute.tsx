@@ -313,12 +313,12 @@ const formatDuration = (duration: number) => {
 <div className={"space-y-2"}><Label >路线时长: 
 {config.value?.duration}
 分钟</Label>
-<input className={"w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"} type={"range"} min={"15"} max={"120"} step={"15"} />
+<input className={"w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"} type={"range"} value={config.value?.duration ?? ''} onChange={(e) => { config.value.duration = e.target.value }} min={"15"} max={"120"} step={"15"} />
 <div className={"flex justify-between text-xs text-gray-500"}><span >15分钟</span>
 <span >1小时</span>
 <span >2小时</span></div></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 mb-4"}><div className={"space-y-2"}><Label >宠物类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={config.value?.petType} onValueChange={(v) => { config.value.petType = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"small"}>小型犬</SelectItem>
 <SelectItem value={"medium"}>中型犬</SelectItem>
 <SelectItem value={"large"}>大型犬</SelectItem>
@@ -360,7 +360,7 @@ null
  收藏路线 </Button>
 <Button variant={"outline"} onClick={shareRoute}><Share2 className={"h-4 w-4 mr-2"} />
  分享路线 </Button></div></div>) : null}
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >选择起始位置</DialogTitle></DialogHeader>
+<Dialog open={locationDialogVisible.value} onOpenChange={(v) => { locationDialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >选择起始位置</DialogTitle></DialogHeader>
 <MapDisplay center={mapCenter.value} zoom={14} showSearch={true} onMapClick={handleLocationSelect} onPlaceSelect={handlePlaceSelect} /></DialogContent></Dialog></div>
     ) }
   })

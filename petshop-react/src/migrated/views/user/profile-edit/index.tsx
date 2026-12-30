@@ -170,7 +170,7 @@ null
 <Card ><CardHeader ><span className={"font-semibold"}>个人资料</span></CardHeader>
 <CardContent ><div className={"profile-form max-w-[400px] space-y-5"}><div className={"form-item"}><Label className={"mb-2"}>昵称 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入昵称"} maxLength={"20"} onBlur={(e) => { validateField('nickname', profileForm.nickname) }} className={cn("", { 'border-red-500': formErrors.value?.nickname })} />
+<Input value={profileForm.nickname ?? ''} onChange={(e) => { profileForm.nickname = e.target?.value ?? e }} placeholder={"请输入昵称"} maxLength={"20"} onBlur={(e) => { validateField('nickname', profileForm.nickname) }} className={cn("", { 'border-red-500': formErrors.value?.nickname })} />
 {formErrors.value?.nickname ? (<p className={"text-xs text-red-500 mt-1"}>{formErrors.value?.nickname}</p>) : null}</div>
 <div className={"form-item"}><Label className={"mb-2"}>性别</Label>
 <div className={"flex gap-4"}>{(genderOptions)?.map((item) => (<button key={item.value} type={"button"} onClick={(e) => { profileForm.gender = item.value }} className={cn("", [
@@ -181,16 +181,16 @@ null
                 ])}>{item.label}</button>))}</div></div>
 <div className={"form-item"}><Label className={"mb-2"}>生日</Label>
 <div className={"relative"}><Calendar className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-9"} type={"date"} /></div></div>
+<Input className={"pl-9"} value={profileForm.birthday ?? ''} onChange={(e) => { profileForm.birthday = e.target?.value ?? e }} type={"date"} /></div></div>
 <div className={"form-item"}><Label className={"mb-2"}>手机号 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input placeholder={"请输入手机号"} maxLength={"11"} onBlur={(e) => { validateField('phone', profileForm.phone) }} className={cn("pl-9", { 'border-red-500': formErrors.value?.phone })} /></div>
+<Input value={profileForm.phone ?? ''} onChange={(e) => { profileForm.phone = e.target?.value ?? e }} placeholder={"请输入手机号"} maxLength={"11"} onBlur={(e) => { validateField('phone', profileForm.phone) }} className={cn("pl-9", { 'border-red-500': formErrors.value?.phone })} /></div>
 {formErrors.value?.phone ? (<p className={"text-xs text-red-500 mt-1"}>{formErrors.value?.phone}</p>) : null}</div>
 <div className={"form-item"}><Label className={"mb-2"}>邮箱 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"relative"}><Mail className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input placeholder={"请输入邮箱"} maxLength={"100"} onBlur={(e) => { validateField('email', profileForm.email) }} className={cn("pl-9", { 'border-red-500': formErrors.value?.email })} /></div>
+<Input value={profileForm.email ?? ''} onChange={(e) => { profileForm.email = e.target?.value ?? e }} placeholder={"请输入邮箱"} maxLength={"100"} onBlur={(e) => { validateField('email', profileForm.email) }} className={cn("pl-9", { 'border-red-500': formErrors.value?.email })} /></div>
 {formErrors.value?.email ? (<p className={"text-xs text-red-500 mt-1"}>{formErrors.value?.email}</p>) : null}</div>
 <div className={"flex gap-3 pt-4"}><Button loading={loading.value} onClick={handleSave}>保存</Button>
 <Button variant={"outline"} onClick={handleCancel}>取消</Button></div></div></CardContent></Card></div>

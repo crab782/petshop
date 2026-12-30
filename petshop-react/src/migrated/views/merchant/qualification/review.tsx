@@ -133,9 +133,9 @@ onMounted(() => {
 <ElInput type={"textarea"} value={qualification.value?.ocrData} rows={4} readOnly={true} /></div>) : null}
 <ElDivider  />
 <h4 className={"mb-4"}>审核操作</h4>
-<ElForm ref={__bindRef(formRef)} model={reviewForm} rules={reviewRules} label-width={"100px"} style={["max-width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"审核结果"} prop={"reviewResult"}><ElRadioGroup ><ElRadio label={"approved"}><ElTag type={"success"}>通过</ElTag></ElRadio>
+<ElForm ref={__bindRef(formRef)} model={reviewForm} rules={reviewRules} label-width={"100px"} style={["max-width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"审核结果"} prop={"reviewResult"}><ElRadioGroup modelValue={reviewForm.reviewResult} onUpdate={(v) => { reviewForm.reviewResult = v }}><ElRadio label={"approved"}><ElTag type={"success"}>通过</ElTag></ElRadio>
 <ElRadio label={"rejected"}><ElTag type={"danger"}>拒绝</ElTag></ElRadio></ElRadioGroup></ElFormItem>
-<ElFormItem label={"审核备注"} prop={"reviewComment"}><ElInput type={"textarea"} rows={4} placeholder={"请输入审核备注（拒绝时必填）"} /></ElFormItem>
+<ElFormItem label={"审核备注"} prop={"reviewComment"}><ElInput modelValue={reviewForm.reviewComment} onUpdate={(v) => { reviewForm.reviewComment = v }} type={"textarea"} rows={4} placeholder={"请输入审核备注（拒绝时必填）"} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmit} loading={submitLoading.value}> 提交审核 </ElButton>
 <ElButton onClick={(e) => { $router.back() }}>取消</ElButton></ElFormItem></ElForm></div></ElCard></div>
     ) }

@@ -124,10 +124,10 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-uv8rdt meeting-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"会议标题"}><ElInput placeholder={"请输入标题"} clearable={true} /></ElFormItem>
-<ElFormItem label={"会议室"}><ElInput placeholder={"请输入会议室"} clearable={true} /></ElFormItem>
-<ElFormItem label={"组织者"}><ElInput placeholder={"请输入组织者"} clearable={true} /></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"已安排"} value={"scheduled"} />
+<div className={"vs-uv8rdt meeting-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"会议标题"}><ElInput modelValue={searchForm.value?.title} onUpdate={(v) => { searchForm.value.title = v }} placeholder={"请输入标题"} clearable={true} /></ElFormItem>
+<ElFormItem label={"会议室"}><ElInput modelValue={searchForm.value?.roomName} onUpdate={(v) => { searchForm.value.roomName = v }} placeholder={"请输入会议室"} clearable={true} /></ElFormItem>
+<ElFormItem label={"组织者"}><ElInput modelValue={searchForm.value?.organizer} onUpdate={(v) => { searchForm.value.organizer = v }} placeholder={"请输入组织者"} clearable={true} /></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.value?.status} onUpdate={(v) => { searchForm.value.status = v }} placeholder={"请选择状态"} clearable={true}><ElOption label={"已安排"} value={"scheduled"} />
 <ElOption label={"进行中"} value={"ongoing"} />
 <ElOption label={"已结束"} value={"completed"} />
 <ElOption label={"已取消"} value={"cancelled"} /></ElSelect></ElFormItem>
@@ -149,7 +149,7 @@ onMounted(() => {
 <ElTableColumn label={"操作"} width={"220"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} icon={View} size={"small"} text={true} onClick={(e) => { handleView(row) }}>查看</ElButton>
 <ElButton type={"primary"} icon={Edit} size={"small"} text={true} onClick={(e) => { handleEdit(row) }}>编辑</ElButton>
 <ElButton type={"danger"} icon={Delete} size={"small"} text={true} onClick={(e) => { handleDelete(row) }}>删除</ElButton></>)} /></ElTable>
-<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} /></div></ElCard></div>
+<div className={"pagination-wrapper"}><ElPagination currentPage={pagination.value?.current} onUpdateCurrentPage={(v) => { pagination.value.current = v }} pageSize={pagination.value?.pageSize} onUpdatePageSize={(v) => { pagination.value.pageSize = v }} pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} /></div></ElCard></div>
     ) }
   })
   return __vm.__jsx()

@@ -285,7 +285,7 @@ onUnmounted(() => {
 null</div>
 {isWinner.value ? (<div className={"winner-notice"}><ElAlert title={"恭喜您赢得拍卖"} description={"请尽快完成支付，联系商家安排发货"} type={"success"} closable={false} show-icon={true} /></div>) : null}</div></ElCol></ElRow></div>) : (<ElEmpty description={"拍卖不存在"} />)}
 null</ElCard>
-<ElCard className={"detail-tabs"}><ElTabs ><ElTabPane label={"拍卖详情"} name={"details"}><div className={"detail-section"}><h3 >拍品介绍</h3>
+<ElCard className={"detail-tabs"}><ElTabs modelValue={activeTab.value} onUpdate={(v) => { activeTab.value = v }}><ElTabPane label={"拍卖详情"} name={"details"}><div className={"detail-section"}><h3 >拍品介绍</h3>
 <p >{auction.value?.description || '暂无介绍'}</p></div>
 {merchant.value ? (<div className={"merchant-section"}><h3 >商家信息</h3>
 <div className={"merchant-info"}><div className={"merchant-item"}><ElIcon ><User  /></ElIcon>
@@ -298,14 +298,14 @@ null</ElCard>
 <ElTableColumn label={"出价金额"} width={"150"} vSlotDefault={({ row }) => (<><span className={"bid-price"}>{formatCurrency(row.bidPrice)}</span></>)} />
 <ElTableColumn prop={"bidTime"} label={"出价时间"} /></ElTable></div>) : (<ElEmpty description={"暂无出价记录"} />)}
 null</ElTabPane></ElTabs></ElCard>
-<ElDialog title={"支付保证金"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { depositDialogVisible.value = false }}>取消</ElButton>
+<ElDialog modelValue={depositDialogVisible.value} onUpdate={(v) => { depositDialogVisible.value = v }} title={"支付保证金"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { depositDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} loading={depositLoading.value} onClick={handlePayDeposit}> 立即支付 </ElButton></>)}><div className={"deposit-info"}><ElAlert title={"保证金说明"} description={"参与拍卖需要支付保证金，拍卖结束后保证金将原路退回。如成功竞拍后违约，保证金将不予退还。"} type={"info"} closable={false} show-icon={true} />
 <div className={"deposit-amount"}><span >保证金金额：</span>
 <span className={"amount"}>{formatCurrency(auction.value?.depositAmount || 0)}</span></div></div></ElDialog>
-<ElDialog title={"确认出价"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { bidDialogVisible.value = false }}>取消</ElButton>
+<ElDialog modelValue={bidDialogVisible.value} onUpdate={(v) => { bidDialogVisible.value = v }} title={"确认出价"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { bidDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} loading={bidLoading.value} disabled={!canBid.value} onClick={handlePlaceBid}> 确认出价 </ElButton></>)}><ElForm label-width={"100px"}><ElFormItem label={"当前价格"}><span className={"current-price"}>{formatCurrency(auction.value?.currentPrice || 0)}</span></ElFormItem>
 <ElFormItem label={"最小加价"}><span >{formatCurrency(auction.value?.minimumBid || 0)}</span></ElFormItem>
-<ElFormItem label={"您的出价"} required={true}><ElInputNumber min={minimumBidAmount.value} step={auction.value?.minimumBid || 1} precision={2} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"您的出价"} required={true}><ElInputNumber modelValue={bidAmount.value} onUpdate={(v) => { bidAmount.value = v }} min={minimumBidAmount.value} step={auction.value?.minimumBid || 1} precision={2} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"保证金"}><span >已支付</span></ElFormItem></ElForm></ElDialog></div>
     ) }
   })

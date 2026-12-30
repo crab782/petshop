@@ -203,9 +203,7 @@ const initChart = () => {
     const __compatWindowListener1 = () => {
       chartInstance.value?.resize()
     }
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 
@@ -401,9 +399,9 @@ null</div></ElCard>
 <ElCard shadow={"never"} vSlotHeader={() => (<><span className={"font-bold"}>相关建议</span></>)}><div className={"related-recommendations"}><ElEmpty description={"暂无相关建议"} imageSize={60} /></div></ElCard>
 <ElCard className={"mt-6"} shadow={"never"} vSlotHeader={() => (<><span className={"font-bold"}>反馈评价</span></>)}><div className={"feedback-section"}><p className={"feedback-text"}>这条建议对您有帮助吗？</p>
 <ElButton type={"primary"} icon={ChatDotSquare} onClick={handleFeedback} block={true}> 提交反馈 </ElButton></div></ElCard></ElCol></ElRow></div>) : null}
-<ElDialog title={"提交反馈"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { showFeedbackDialog.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={submitFeedback}>提交</ElButton></>)}><ElForm model={feedbackForm} label-width={"80px"}><ElFormItem label={"满意度"}><ElRate colors={['#99A9BF', '#F7BA2A', '#FF9900']} /></ElFormItem>
-<ElFormItem label={"评价内容"}><ElInput type={"textarea"} rows={4} placeholder={"请输入您的评价（可选）"} /></ElFormItem></ElForm></ElDialog></div>
+<ElDialog modelValue={showFeedbackDialog.value} onUpdate={(v) => { showFeedbackDialog.value = v }} title={"提交反馈"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { showFeedbackDialog.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={submitFeedback}>提交</ElButton></>)}><ElForm model={feedbackForm} label-width={"80px"}><ElFormItem label={"满意度"}><ElRate modelValue={feedbackForm.rating} onUpdate={(v) => { feedbackForm.rating = v }} colors={['#99A9BF', '#F7BA2A', '#FF9900']} /></ElFormItem>
+<ElFormItem label={"评价内容"}><ElInput modelValue={feedbackForm.comment} onUpdate={(v) => { feedbackForm.comment = v }} type={"textarea"} rows={4} placeholder={"请输入您的评价（可选）"} /></ElFormItem></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

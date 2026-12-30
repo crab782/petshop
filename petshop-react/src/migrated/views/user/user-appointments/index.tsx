@@ -270,12 +270,12 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-11212j user-appointments p-5 max-w-6xl mx-auto"}><div className={"page-header mb-6 text-center"}><h1 className={"page-title text-2xl font-bold text-gray-800"}>我的预约</h1></div>
-<div className={"appointments-content"}><Card className={"filter-card mb-6"}><CardContent className={"pt-6"}><div className={"filter-section flex flex-wrap items-center gap-4"}><div className={"search-box flex-1 min-w-[300px]"}><div className={"relative"}><Input className={"pl-9"} placeholder={"搜索预约编号、服务名称或商家"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<div className={"appointments-content"}><Card className={"filter-card mb-6"}><CardContent className={"pt-6"}><div className={"filter-section flex flex-wrap items-center gap-4"}><div className={"search-box flex-1 min-w-[300px]"}><div className={"relative"}><Input className={"pl-9"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索预约编号、服务名称或商家"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} /></div></div>
 <div className={"date-filter flex items-center gap-2"}><Calendar className={"h-4 w-4 text-gray-400"} />
-<Input className={"w-[150px]"} type={"date"} />
+<Input className={"w-[150px]"} value={dateRange ?? ''} onChange={(e) => { dateRange = e.target?.value ?? e }} type={"date"} />
 <span className={"text-gray-400"}>至</span>
-<Input className={"w-[150px]"} type={"date"} /></div>
+<Input className={"w-[150px]"} value={dateRangeEnd.value ?? ''} onChange={(e) => { dateRangeEnd.value = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"status-filter flex items-center gap-2"}><span className={"filter-label text-sm font-medium text-gray-600"}>状态：</span>
 <div className={"filter-buttons flex flex-wrap gap-2"}>{(statusOptions)?.map((option) => (<button key={option.value} onClick={(e) => { statusFilter.value = option.value }} className={cn("", [
                     'px-4 py-2 text-sm rounded-full transition-all border',
@@ -330,7 +330,7 @@ null</td>
 <Button className={"rounded-full"} variant={"outline"} size={"sm"} onClick={(e) => { handleDetail(row) }}> 详情 </Button>
 {canCancel(row.status) ? (<Button className={"text-red-500 border-red-300 hover:bg-red-50 rounded-full"} variant={"outline"} size={"sm"} onClick={(e) => { handleCancel(row) }}> 取消 </Button>) : null}</div></td></tr>))}</tbody>)}
 null</table></div></CardContent></Card></div>
-<Dialog ><DialogContent className={"max-w-[450px]"}><DialogHeader ><DialogTitle >确认取消预约</DialogTitle></DialogHeader>
+<Dialog open={cancelDialogVisible.value} onOpenChange={(v) => { cancelDialogVisible.value = v }}><DialogContent className={"max-w-[450px]"}><DialogHeader ><DialogTitle >确认取消预约</DialogTitle></DialogHeader>
 <div className={"py-4"}><p className={"cancel-warning text-base text-gray-800 mb-4"}>确定要取消该预约吗？</p>
 <Alert className={"mb-4"} variant={"warning"}><AlertTriangle className={"h-4 w-4"} />
 <AlertDescription >{getRefundPolicy(appointments.value?.find(a => a.id === currentCancelId.value)!)}</AlertDescription></Alert>

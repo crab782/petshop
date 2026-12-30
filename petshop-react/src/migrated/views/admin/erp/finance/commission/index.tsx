@@ -174,16 +174,16 @@ onMounted(() => {
 % 
 <Percent className={"inline ml-2 h-4 w-4 text-muted-foreground"} /></div></CardHeader></Card></div>
 <div className={"flex flex-wrap items-end gap-4 mb-6"}><div className={"flex flex-col gap-1"}><label className={"text-sm font-medium"}>商家名称</label>
-<Input className={"w-[200px]"} placeholder={"请输入商家名称"} /></div>
+<Input className={"w-[200px]"} value={searchForm.merchantName ?? ''} onChange={(e) => { searchForm.merchantName = e.target?.value ?? e }} placeholder={"请输入商家名称"} /></div>
 <div className={"flex flex-col gap-1"}><label className={"text-sm font-medium"}>结算状态</label>
-<Select className={"w-[150px]"} placeholder={"请选择状态"}><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select className={"w-[150px]"} value={searchForm.status} onValueChange={(v) => { searchForm.status = v }} placeholder={"请选择状态"}><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待结算</SelectItem>
 <SelectItem value={"settled"}>已结算</SelectItem>
 <SelectItem value={"cancelled"}>已取消</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-1"}><label className={"text-sm font-medium"}>日期范围</label>
-<Input className={"w-[150px]"} type={"date"} />
+<Input className={"w-[150px]"} type={"date"} value={searchForm.dateRange[0] ?? ''} onChange={(e) => { searchForm.dateRange[0] = e.target?.value ?? e }} />
 <span className={"text-center"}>至</span>
-<Input className={"w-[150px]"} type={"date"} /></div>
+<Input className={"w-[150px]"} type={"date"} value={searchForm.dateRange[1] ?? ''} onChange={(e) => { searchForm.dateRange[1] = e.target?.value ?? e }} /></div>
 <div className={"flex gap-2"}><Button variant={"default"} onClick={handleSearch}><Search className={"mr-2 h-4 w-4"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"mr-2 h-4 w-4"} />
@@ -202,7 +202,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-center font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left font-medium"}>结算日期</th>
 <th className={"px-4 py-3 text-right font-medium"}>操作</th></tr></thead>
-<tbody >{(tableData.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.settlementNo}><td className={"px-4 py-3"}><input type={"checkbox"} value={row} /></td>
+<tbody >{(tableData.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.settlementNo}><td className={"px-4 py-3"}><input type={"checkbox"} value={row} value={selectedRows.value ?? ''} onChange={(e) => { selectedRows.value = e.target.checked }} /></td>
 <td className={"px-4 py-3"}>{row.settlementNo}</td>
 <td className={"px-4 py-3"}>{row.merchantName}</td>
 <td className={"px-4 py-3 text-center"}>{row.orderCount}</td>
@@ -223,7 +223,7 @@ null</td>
 <div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条 </div>
-<div className={"flex gap-2"}><Select className={"w-[100px]"}><SelectTrigger ><SelectValue >{pagination.size}
+<div className={"flex gap-2"}><Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectTrigger ><SelectValue >{pagination.size}
  条/页</SelectValue></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10 条/页</SelectItem>
 <SelectItem value={20}>20 条/页</SelectItem>
@@ -246,7 +246,7 @@ null</td>
 <th className={"px-4 py-3 text-center font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left font-medium"}>结算日期</th>
 <th className={"px-4 py-3 text-right font-medium"}>操作</th></tr></thead>
-<tbody >{(tableData.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.settlementNo}><td className={"px-4 py-3"}><input type={"checkbox"} value={row} /></td>
+<tbody >{(tableData.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.settlementNo}><td className={"px-4 py-3"}><input type={"checkbox"} value={row} value={selectedRows.value ?? ''} onChange={(e) => { selectedRows.value = e.target.checked }} /></td>
 <td className={"px-4 py-3"}>{row.settlementNo}</td>
 <td className={"px-4 py-3"}>{row.merchantName}</td>
 <td className={"px-4 py-3 text-center"}>{row.orderCount}</td>
@@ -267,7 +267,7 @@ null</td>
 <div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条 </div>
-<div className={"flex gap-2"}><Select className={"w-[100px]"}><SelectTrigger ><SelectValue >{pagination.size}
+<div className={"flex gap-2"}><Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectTrigger ><SelectValue >{pagination.size}
  条/页</SelectValue></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10 条/页</SelectItem>
 <SelectItem value={20}>20 条/页</SelectItem>
@@ -279,7 +279,7 @@ null</td>
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= Math.ceil(pagination.total / pagination.size)} onClick={(e) => { handlePageChange(pagination.page + 1) }}> 下一页 </Button></div></div></div></div>)}
 null</CardContent></Card>
-<Dialog onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-[900px]"}><DialogHeader ><DialogTitle >佣金结算详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-[900px]"}><DialogHeader ><DialogTitle >佣金结算详情</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>结算单号</label>
 <p className={"text-sm"}>{currentSettlement.value?.settlementNo}</p></div>
 <div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家名称</label>

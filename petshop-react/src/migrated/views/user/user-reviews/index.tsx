@@ -288,15 +288,15 @@ onMounted(() => {
  评价 </Button></td></tr>))}</tbody>)}
 null</table></div></div>
 <div ><div className={"filter-section mb-5 pb-4 border-b border-gray-200"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>关键词</label>
-<div className={"relative"}><Input className={"w-[200px] pl-9"} placeholder={"搜索服务/商家/评价"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<div className={"relative"}><Input className={"w-[200px] pl-9"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索服务/商家/评价"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} /></div></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>评分</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部评分"} /></SelectTrigger>
+<Select value={ratingFilter.value} onValueChange={(v) => { ratingFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部评分"} /></SelectTrigger>
 <SelectContent >{(ratingOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>开始日期</label>
-<Input className={"w-[150px]"} type={"date"} /></div>
+<Input className={"w-[150px]"} value={startDate.value ?? ''} onChange={(e) => { startDate.value = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>结束日期</label>
-<Input className={"w-[150px]"} type={"date"} /></div>
+<Input className={"w-[150px]"} value={endDate.value ?? ''} onChange={(e) => { endDate.value = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></div></div>
 <div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-gray-50 border-b border-gray-200"}><th className={"px-3 py-3 text-left text-sm font-medium text-gray-600 min-w-[150px]"}>服务名称</th>
@@ -327,7 +327,7 @@ null</table></div></div>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDeleteReview(row) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}</tbody>)}
 null</table></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >评价服务</DialogTitle></DialogHeader>
+<Dialog open={reviewDialogVisible.value} onOpenChange={(v) => { reviewDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >评价服务</DialogTitle></DialogHeader>
 {currentAppointment.value ? (<div className={"flex flex-col gap-3 py-4"}><div className={"flex items-start"}><span className={"text-sm text-gray-500 w-20 flex-shrink-0"}>服务名称：</span>
 <span className={"text-sm text-gray-800"}>{currentAppointment.value?.serviceName}</span></div>
 <div className={"flex items-start"}><span className={"text-sm text-gray-500 w-20 flex-shrink-0"}>商家名称：</span>
@@ -341,12 +341,12 @@ null</table></div></div></CardContent></Card>
 <span className={"text-sm text-gray-500"}>{['极差', '失望', '一般', '满意', '非常满意'][reviewForm.value?.rating - 1]}</span></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>评价内容 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} placeholder={"请输入您的评价..."} maxLength={"500"} rows={"4"} />
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} value={reviewForm.value?.comment ?? ''} onChange={(e) => { reviewForm.value.comment = e.target.value }} placeholder={"请输入您的评价..."} maxLength={"500"} rows={"4"} />
 <span className={"text-xs text-gray-400 text-right"}>{reviewForm.value?.comment.length}
 /500</span></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { reviewDialogVisible.value = false }}>取消</Button>
 <Button disabled={reviewLoading.value} onClick={submitReview}> 提交评价 </Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >评价详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >评价详情</DialogTitle></DialogHeader>
 {currentReview.value ? (<div className={"flex flex-col gap-4 py-4"}><div className={"flex items-start"}><span className={"text-sm text-gray-400 w-20 flex-shrink-0"}>服务名称：</span>
 <span className={"text-sm text-gray-800"}>{currentReview.value?.serviceName}</span></div>
 <div className={"flex items-start"}><span className={"text-sm text-gray-400 w-20 flex-shrink-0"}>商家名称：</span>

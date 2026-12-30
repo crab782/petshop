@@ -282,15 +282,15 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-ysycaz shop-content-audit p-5"}><Card className={"filter-card mb-4"}><form className={"flex flex-wrap gap-4 p-4"} onSubmit={(e) => { e.preventDefault(); return (handleSearch)(e) }}><div className={"flex items-center gap-2"}><label className={"text-sm font-medium whitespace-nowrap"}>店铺名称</label>
-<Input className={"w-[200px]"} placeholder={"搜索店铺名称"} /></div>
+<Input className={"w-[200px]"} value={filterForm.shopName ?? ''} onChange={(e) => { filterForm.shopName = e.target?.value ?? e }} placeholder={"搜索店铺名称"} /></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm font-medium whitespace-nowrap"}>状态</label>
-<Select className={"w-[150px]"}><SelectValue placeholder={"全部"} />
+<Select className={"w-[150px]"} value={filterForm.status} onValueChange={(v) => { filterForm.status = v }}><SelectValue placeholder={"全部"} />
 <SelectContent ><SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"approved"}>已通过</SelectItem>
 <SelectItem value={"rejected"}>已拒绝</SelectItem>
 <SelectItem value={"needs_revision"}>需修改</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm font-medium whitespace-nowrap"}>违规类型</label>
-<Select className={"w-[150px]"}><SelectValue placeholder={"全部"} />
+<Select className={"w-[150px]"} value={filterForm.violationType} onValueChange={(v) => { filterForm.violationType = v }}><SelectValue placeholder={"全部"} />
 <SelectContent ><SelectItem value={"image_violation"}>图片违规</SelectItem>
 <SelectItem value={"false_advertising"}>虚假宣传</SelectItem>
 <SelectItem value={"exaggerated"}>夸大宣传</SelectItem>
@@ -343,12 +343,12 @@ null
 {Math.ceil(pagination.total / pagination.size)}
  页 </span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= Math.ceil(pagination.total / pagination.size)} onClick={(e) => { pagination.page < Math.ceil(pagination.total / pagination.size) && pagination.page++ }}> 下一页 </Button>
-<Select className={"w-[100px]"}><SelectValue  />
+<Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectValue  />
 <SelectContent ><SelectItem value={"10"}>10 条/页</SelectItem>
 <SelectItem value={"20"}>20 条/页</SelectItem>
 <SelectItem value={"50"}>50 条/页</SelectItem>
 <SelectItem value={"100"}>100 条/页</SelectItem></SelectContent></Select></div></div></Card>
-<Dialog ><DialogContent className={"max-w-[900px]"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"max-w-[900px]"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle></DialogHeader>
 {detailLoading.value ? (<div className={"flex justify-center items-center py-12"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"detail-content"}><div className={"border rounded-md mb-4"}><div className={"grid grid-cols-2 gap-3 p-3"}><div className={"font-medium"}>店铺名称</div>
 <div >{currentDetail.value?.shopName}</div>
 <div className={"font-medium"}>联系人</div>
@@ -385,14 +385,14 @@ null
 <p className={"text-sm"}>未检测到违规行为</p></div>) : null}</div>
 <div className={"my-4 border-t pt-4"}><h4 className={"font-semibold mb-3"}>审核操作</h4>
 <div className={"space-y-4"}><div className={"flex items-center gap-4"}><label className={"font-medium"}>审核结果</label>
-<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"approved"} />
+<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={auditForm.result ?? ''} onChange={(e) => { auditForm.result = e.target.value }} value={"approved"} />
 <span >通过</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"needs_revision"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={auditForm.result ?? ''} onChange={(e) => { auditForm.result = e.target.value }} value={"needs_revision"} />
 <span >要求修改</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"rejected"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={auditForm.result ?? ''} onChange={(e) => { auditForm.result = e.target.value }} value={"rejected"} />
 <span >拒绝</span></label></div></div>
 {auditForm.result !== 'approved' ? (<div className={"flex items-start gap-4"}><label className={"font-medium mt-2"}>原因说明</label>
-<textarea className={"flex-1 min-h-[100px] p-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} placeholder={"请详细说明需要修改或拒绝的原因"} /></div>) : null}</div></div></div>)}
+<textarea className={"flex-1 min-h-[100px] p-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} value={auditForm.reason ?? ''} onChange={(e) => { auditForm.reason = e.target.value }} placeholder={"请详细说明需要修改或拒绝的原因"} /></div>) : null}</div></div></div>)}
 null
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>取消</Button>
 <Button onClick={submitAudit}>提交审核</Button></DialogFooter></DialogContent></Dialog></div>

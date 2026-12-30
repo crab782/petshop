@@ -212,43 +212,43 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-315e6p pricing-settings p-6 space-y-6"}><div className={"page-header"}><h2 className={"text-2xl font-semibold"}>定价设置</h2></div>
 <Card >{loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Tabs className={"w-full"}><TabsList className={"grid w-full grid-cols-2"}><TabsTrigger value={"general"}>通用定价设置</TabsTrigger>
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Tabs className={"w-full"} value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList className={"grid w-full grid-cols-2"}><TabsTrigger value={"general"}>通用定价设置</TabsTrigger>
 <TabsTrigger value={"service"}>服务定价管理</TabsTrigger></TabsList>
 <TabsContent className={"p-6 space-y-6"} value={"general"}><div className={"grid gap-6"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>默认定价类型</Label>
-<div className={"flex items-center gap-2"}><Select ><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择定价类型"} /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pricingSettings.value?.defaultPricingType} onValueChange={(v) => { pricingSettings.value.defaultPricingType = v }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择定价类型"} /></SelectTrigger>
 <SelectContent >{(pricingTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>启用动态定价</Label>
-<div className={"flex items-center gap-2"}><Switch  />
+<div className={"flex items-center gap-2"}><Switch modelValue={pricingSettings.value?.enableDynamicPricing} onUpdate={(v) => { pricingSettings.value.enableDynamicPricing = v }} />
 <span className={"text-sm text-muted-foreground"}>根据时段自动调整价格</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>高峰时段加价倍数</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={1} max={3} step={"0.1"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={pricingSettings.value?.peakHoursMultiplier ?? ''} onChange={(e) => { pricingSettings.value.peakHoursMultiplier = e.target?.value ?? e }} type={"number"} min={"1"} max={"3"} step={"0.1"} />
 <span className={"text-sm text-muted-foreground"}>例如：1.2 表示加价 20%</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>低谷时段折扣</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={1} step={"0.05"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={pricingSettings.value?.offPeakDiscount ?? ''} onChange={(e) => { pricingSettings.value.offPeakDiscount = e.target?.value ?? e }} type={"number"} min={"0.5"} max={"1"} step={"0.05"} />
 <span className={"text-sm text-muted-foreground"}>例如：0.8 表示打 8 折</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>周末加价倍数</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={1} max={3} step={"0.1"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={pricingSettings.value?.weekendMultiplier ?? ''} onChange={(e) => { pricingSettings.value.weekendMultiplier = e.target?.value ?? e }} type={"number"} min={"1"} max={"3"} step={"0.1"} />
 <span className={"text-sm text-muted-foreground"}>周末服务价格倍数</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>节假日加价倍数</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={1} max={3} step={"0.1"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={pricingSettings.value?.holidayMultiplier ?? ''} onChange={(e) => { pricingSettings.value.holidayMultiplier = e.target?.value ?? e }} type={"number"} min={"1"} max={"3"} step={"0.1"} />
 <span className={"text-sm text-muted-foreground"}>节假日服务价格倍数</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>会员折扣</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={1} step={"0.05"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={pricingSettings.value?.memberDiscount ?? ''} onChange={(e) => { pricingSettings.value.memberDiscount = e.target?.value ?? e }} type={"number"} min={"0.5"} max={"1"} step={"0.05"} />
 <span className={"text-sm text-muted-foreground"}>会员享受的折扣比例</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>新客折扣</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={1} step={"0.05"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={pricingSettings.value?.newCustomerDiscount ?? ''} onChange={(e) => { pricingSettings.value.newCustomerDiscount = e.target?.value ?? e }} type={"number"} min={"0.5"} max={"1"} step={"0.05"} />
 <span className={"text-sm text-muted-foreground"}>新客户首次消费折扣</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>最低服务价格</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={pricingSettings.value?.minServicePrice ?? ''} onChange={(e) => { pricingSettings.value.minServicePrice = e.target?.value ?? e }} type={"number"} min={"0"} />
 <span className={"text-sm text-muted-foreground"}>元，服务最低价格限制</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>最高服务价格</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={pricingSettings.value?.maxServicePrice ?? ''} onChange={(e) => { pricingSettings.value.maxServicePrice = e.target?.value ?? e }} type={"number"} min={"0"} />
 <span className={"text-sm text-muted-foreground"}>元，服务最高价格限制</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>价格取整方式</Label>
-<div className={"flex items-center gap-2"}><Select ><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择取整方式"} /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pricingSettings.value?.priceRounding} onValueChange={(v) => { pricingSettings.value.priceRounding = v }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择取整方式"} /></SelectTrigger>
 <SelectContent >{(priceRoundingOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"flex justify-end pt-4"}><Button disabled={saving.value} onClick={handleSaveSettings}><Save className={"mr-1 h-4 w-4"} />
  保存设置 </Button></div></div></TabsContent>
@@ -282,28 +282,28 @@ onMounted(() => {
 <TableCell ><Badge variant={row.isActive ? 'success' : 'secondary'}>{row.isActive ? '启用' : '禁用'}</Badge></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEditPricing(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDeletePricing(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{servicePricingList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={10}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>)}
+{servicePricingList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>)}
 null</Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{pricingDialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={pricingDialogVisible.value} onOpenChange={(v) => { pricingDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{pricingDialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>服务名称</Label>
-<Input className={"col-span-3"} placeholder={"请输入服务名称"} /></div>
+<Input className={"col-span-3"} value={servicePricingForm.serviceName ?? ''} onChange={(e) => { servicePricingForm.serviceName = e.target?.value ?? e }} placeholder={"请输入服务名称"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>基础价格</Label>
-<Input className={"col-span-3"} type={"number"} min={0} placeholder={"请输入基础价格"} /></div>
+<Input className={"col-span-3"} value={servicePricingForm.basePrice ?? ''} onChange={(e) => { servicePricingForm.basePrice = e.target?.value ?? e }} type={"number"} min={"0"} placeholder={"请输入基础价格"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>小型犬价格</Label>
-<Input className={"col-span-3"} type={"number"} min={0} placeholder={"0 表示不区分"} /></div>
+<Input className={"col-span-3"} value={servicePricingForm.smallDogPrice ?? ''} onChange={(e) => { servicePricingForm.smallDogPrice = e.target?.value ?? e }} type={"number"} min={"0"} placeholder={"0 表示不区分"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>中型犬价格</Label>
-<Input className={"col-span-3"} type={"number"} min={0} placeholder={"0 表示不区分"} /></div>
+<Input className={"col-span-3"} value={servicePricingForm.mediumDogPrice ?? ''} onChange={(e) => { servicePricingForm.mediumDogPrice = e.target?.value ?? e }} type={"number"} min={"0"} placeholder={"0 表示不区分"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>大型犬价格</Label>
-<Input className={"col-span-3"} type={"number"} min={0} placeholder={"0 表示不区分"} /></div>
+<Input className={"col-span-3"} value={servicePricingForm.largeDogPrice ?? ''} onChange={(e) => { servicePricingForm.largeDogPrice = e.target?.value ?? e }} type={"number"} min={"0"} placeholder={"0 表示不区分"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>猫咪价格</Label>
-<Input className={"col-span-3"} type={"number"} min={0} placeholder={"0 表示不区分"} /></div>
+<Input className={"col-span-3"} value={servicePricingForm.catPrice ?? ''} onChange={(e) => { servicePricingForm.catPrice = e.target?.value ?? e }} type={"number"} min={"0"} placeholder={"0 表示不区分"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>服务时长</Label>
-<div className={"col-span-3 flex items-center gap-2"}><Input className={"w-[150px]"} type={"number"} min={5} step={5} />
+<div className={"col-span-3 flex items-center gap-2"}><Input className={"w-[150px]"} value={servicePricingForm.duration ?? ''} onChange={(e) => { servicePricingForm.duration = e.target?.value ?? e }} type={"number"} min={"5"} step={"5"} />
 <span className={"text-sm text-muted-foreground"}>分钟</span></div></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>服务描述</Label>
-<textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入服务描述"} /></div>
+<textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={servicePricingForm.description ?? ''} onChange={(e) => { servicePricingForm.description = e.target.value }} placeholder={"请输入服务描述"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>启用状态</Label>
-<div className={"col-span-3 flex items-center gap-2"}><Switch  />
+<div className={"col-span-3 flex items-center gap-2"}><Switch modelValue={servicePricingForm.isActive} onUpdate={(v) => { servicePricingForm.isActive = v }} />
 <span className={"text-sm text-muted-foreground"}>{servicePricingForm.isActive ? '已启用' : '已禁用'}</span></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { pricingDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmitPricing}>确定</Button></DialogFooter></DialogContent></Dialog></div>

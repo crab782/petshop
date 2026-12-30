@@ -281,12 +281,12 @@ onMounted(() => {
  新增公告 </Button></div>
 <Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>公告标题</label>
-<Input className={"w-[200px]"} placeholder={"请输入公告标题"} /></div>
+<Input className={"w-[200px]"} value={searchForm.title ?? ''} onChange={(e) => { searchForm.title = e.target?.value ?? e }} placeholder={"请输入公告标题"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>公告类型</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>发布状态</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"mr-1 h-4 w-4"} />
  搜索 </Button>
@@ -313,7 +313,7 @@ onMounted(() => {
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleView(row) }}><Eye className={"h-4 w-4"} /></Button>
 <Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{announcementList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{announcementList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
 {pagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.total}
@@ -321,23 +321,23 @@ null
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchAnnouncements() }}> 上一页 </Button>
 <span className={"flex items-center px-3 text-sm"}>{pagination.page}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; fetchAnnouncements() }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>公告标题</Label>
-<Input className={"col-span-3"} placeholder={"请输入公告标题"} /></div>
+<Input className={"col-span-3"} value={announcementForm.title ?? ''} onChange={(e) => { announcementForm.title = e.target?.value ?? e }} placeholder={"请输入公告标题"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>公告类型</Label>
-<Select ><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={announcementForm.type} onValueChange={(v) => { announcementForm.type = v }}><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions.filter(o => o.value))?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>优先级</Label>
-<Select ><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择优先级"} /></SelectTrigger>
+<Select value={announcementForm.priority} onValueChange={(v) => { announcementForm.priority = v }}><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择优先级"} /></SelectTrigger>
 <SelectContent >{(priorityOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>公告内容</Label>
-<textarea className={"col-span-3 flex min-h-[150px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入公告内容"} /></div>
+<textarea className={"col-span-3 flex min-h-[150px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={announcementForm.content ?? ''} onChange={(e) => { announcementForm.content = e.target.value }} placeholder={"请输入公告内容"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>开始时间</Label>
-<Input className={"col-span-3"} type={"datetime-local"} /></div>
+<Input className={"col-span-3"} value={announcementForm.startDate ?? ''} onChange={(e) => { announcementForm.startDate = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>结束时间</Label>
-<Input className={"col-span-3"} type={"datetime-local"} /></div>
+<Input className={"col-span-3"} value={announcementForm.endDate ?? ''} onChange={(e) => { announcementForm.endDate = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>立即发布</Label>
-<div className={"col-span-3 flex items-center gap-2"}><Switch  />
+<div className={"col-span-3 flex items-center gap-2"}><Switch modelValue={announcementForm.isActive} onUpdate={(v) => { announcementForm.isActive = v }} />
 <span className={"text-sm text-muted-foreground"}>{announcementForm.isActive ? '已发布' : '保存为草稿'}</span></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>

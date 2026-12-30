@@ -178,7 +178,7 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-vp8go0 p-5 bg-gray-50 dark:bg-gray-800 rounded-lg mt-5"}><div className={"mb-5"}><h4 className={"mb-3 font-medium"}>选择规格</h4>
-<Select multiple={true}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择规格"} /></SelectTrigger>
+<Select value={selectedSpecs.value} onValueChange={(v) => { selectedSpecs.value = v }} multiple={true}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择规格"} /></SelectTrigger>
 <SelectContent >{(specs.value)?.map((spec) => (<SelectItem key={spec.id} value={spec.id} onClick={(e) => { loadSpecValues(spec.id) }}>{spec.name}</SelectItem>))}</SelectContent></Select></div>
 {selectedSpecs.value?.length > 0 ? (<div className={"mb-5"}><h4 className={"mb-3 font-medium"}>选择规格值</h4>
 {(selectedSpecs.value)?.map((specId) => (<div className={"mb-4"} key={specId}><label className={"inline-block w-[100px] font-medium"}>{specs.value?.find(s => s.id === specId)?.name}
@@ -196,10 +196,10 @@ onMounted(() => {
 <span className={"text-sm"}>{value.value}</span></label>))}</div></div>))}</div>) : null}
 <div className={"mt-5"}><Button variant={"primary"} disabled={loading.value} onClick={handleGenerateSkus}>{loading.value ? (<RefreshCw className={"w-4 h-4 mr-2 animate-spin"} />) : null}
  生成 SKU 组合 </Button></div>
-<Dialog ><DialogContent className={"max-w-[90vw]"}><DialogHeader ><DialogTitle >SKU 列表</DialogTitle></DialogHeader>
-<div className={"flex flex-wrap items-center gap-4 mb-4"}><Input className={"w-[150px]"} type={"number"} min={"0"} step={"0.01"} placeholder={"批量价格"} />
+<Dialog open={skuDialogVisible.value} onOpenChange={(v) => { skuDialogVisible.value = v }}><DialogContent className={"max-w-[90vw]"}><DialogHeader ><DialogTitle >SKU 列表</DialogTitle></DialogHeader>
+<div className={"flex flex-wrap items-center gap-4 mb-4"}><Input className={"w-[150px]"} value={batchSetPrice.value ?? ''} onChange={(e) => { batchSetPrice.value = e.target?.value ?? e }} type={"number"} min={"0"} step={"0.01"} placeholder={"批量价格"} />
 <Button variant={"outline"} onClick={handleBatchSetPrice}>批量设置价格</Button>
-<Input className={"w-[150px]"} type={"number"} min={"0"} step={"1"} placeholder={"批量库存"} />
+<Input className={"w-[150px]"} value={batchSetStock.value ?? ''} onChange={(e) => { batchSetStock.value = e.target?.value ?? e }} type={"number"} min={"0"} step={"1"} placeholder={"批量库存"} />
 <Button variant={"outline"} onClick={handleBatchSetStock}>批量设置库存</Button></div>
 <div className={"overflow-x-auto max-h-[60vh] overflow-y-auto"}><table className={"w-full"}><thead ><tr className={"border-b bg-gray-50 dark:bg-gray-800"}><th className={"text-left p-3 text-sm font-medium"}>规格</th>
 <th className={"text-left p-3 text-sm font-medium"}>价格</th>
@@ -207,9 +207,9 @@ onMounted(() => {
 <th className={"text-left p-3 text-sm font-medium"}>SKU 编码</th>
 <th className={"text-left p-3 text-sm font-medium"}>操作</th></tr></thead>
 <tbody >{(generatedSkus.value)?.map((row, index) => (<tr className={"border-b hover:bg-gray-50 dark:hover:bg-gray-800"} key={index}><td className={"p-3"}><div className={"flex flex-wrap gap-1"}>{(row.specs)?.map((value, key) => (<Badge key={key} variant={"secondary"}>{value.value}</Badge>))}</div></td>
-<td className={"p-3"}><Input className={"w-full"} type={"number"} min={"0"} step={"0.01"} /></td>
-<td className={"p-3"}><Input className={"w-full"} type={"number"} min={"0"} step={"1"} /></td>
-<td className={"p-3"}><Input placeholder={"可选"} /></td>
+<td className={"p-3"}><Input className={"w-full"} value={row.price ?? ''} onChange={(e) => { row.price = e.target?.value ?? e }} type={"number"} min={"0"} step={"0.01"} /></td>
+<td className={"p-3"}><Input className={"w-full"} value={row.stock ?? ''} onChange={(e) => { row.stock = e.target?.value ?? e }} type={"number"} min={"0"} step={"1"} /></td>
+<td className={"p-3"}><Input value={row.skuCode ?? ''} onChange={(e) => { row.skuCode = e.target?.value ?? e }} placeholder={"可选"} /></td>
 <td className={"p-3"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleDeleteSku(index) }}><Delete className={"w-4 h-4 text-destructive"} /></Button></td></tr>))}
 {generatedSkus.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"5"}> 暂无 SKU 数据 </td></tr>) : null}</tbody></table></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { skuDialogVisible.value = false }}>取消</Button>

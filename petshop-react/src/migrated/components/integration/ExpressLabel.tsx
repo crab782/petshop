@@ -146,10 +146,10 @@ defineExpose({ get generateLabel() { return generateLabel }, get downloadLabel()
  生成电子面单 </Button>
 <Dialog open={dialogVisible.value} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"sm:max-w-xl"}><DialogHeader ><DialogTitle >电子面单</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >面单格式</Label>
-<div className={"flex gap-2"}>{(['PDF', 'PNG', 'JPG'])?.map((fmt) => (<label className={"flex items-center gap-2 cursor-pointer"} key={fmt}><input className={"h-4 w-4"} type={"radio"} value={fmt} />
+<div className={"flex gap-2"}>{(['PDF', 'PNG', 'JPG'])?.map((fmt) => (<label className={"flex items-center gap-2 cursor-pointer"} key={fmt}><input className={"h-4 w-4"} type={"radio"} value={fmt} value={labelForm.format ?? ''} onChange={(e) => { labelForm.format = e.target.value }} />
 <span className={"text-sm"}>{fmt}</span></label>))}</div></div>
 <div className={"space-y-2"}><Label >面单尺寸</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择面单尺寸"} /></SelectTrigger>
+<Select value={labelForm.size} onValueChange={(v) => { labelForm.size = v }}><SelectTrigger ><SelectValue placeholder={"请选择面单尺寸"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"100x150"}>100x150mm</SelectItem>
 <SelectItem value={"100x180"}>100x180mm</SelectItem>
 <SelectItem value={"100x100"}>100x100mm</SelectItem></SelectContent></Select></div></div>

@@ -282,8 +282,8 @@ onMounted(() => {
 <Button onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  添加预约规则 </Button></div></Card>
 <Card ><div className={"p-4"}><div className={"flex flex-wrap gap-3 mb-4"}><div className={"flex items-center gap-2"}><Search className={"w-4 h-4 text-gray-400"} />
-<Input className={"w-50"} placeholder={"请输入规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
-<Select className={"w-30"} placeholder={"状态"}><SelectItem value={"enabled"}>启用</SelectItem>
+<Input className={"w-50"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"请输入规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Select className={"w-30"} value={searchForm.status} onValueChange={(v) => { searchForm.status = v }} placeholder={"状态"}><SelectItem value={"enabled"}>启用</SelectItem>
 <SelectItem value={"disabled"}>禁用</SelectItem></Select>
 <Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div>
@@ -332,7 +332,7 @@ onMounted(() => {
 <div className={"flex justify-between items-center mt-4 pt-4 border-t"}><span className={"text-sm text-gray-500"}>共 
 {pagination.total}
  条</span>
-<div className={"flex gap-2"}><Select className={"w-20"} onChange={loadTableData}><SelectItem value={"10"}>10/页</SelectItem>
+<div className={"flex gap-2"}><Select className={"w-20"} value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }} onChange={loadTableData}><SelectItem value={"10"}>10/页</SelectItem>
 <SelectItem value={"20"}>20/页</SelectItem>
 <SelectItem value={"50"}>50/页</SelectItem>
 <SelectItem value={"100"}>100/页</SelectItem></Select>
@@ -341,40 +341,40 @@ onMounted(() => {
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { () => { pagination.page++; loadTableData() } }}> 下一页 </Button></div></div></div></Card></div>
-<Dialog onClose={resetForm}><div className={"fixed inset-0 z-50 flex items-center justify-center bg-black/50"}><div className={"bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto"}><div className={"p-6 border-b"}><h3 className={"text-lg font-semibold text-gray-900"}>{dialogTitle.value}</h3></div>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }} onClose={resetForm}><div className={"fixed inset-0 z-50 flex items-center justify-center bg-black/50"}><div className={"bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto"}><div className={"p-6 border-b"}><h3 className={"text-lg font-semibold text-gray-900"}>{dialogTitle.value}</h3></div>
 <div className={"p-6 space-y-4"}><div ><Label >规则名称</Label>
-<Input placeholder={"请输入规则名称"} maxLength={"100"} className={cn("", formErrors.name ? 'border-red-500' : '')} />
+<Input value={formData.name ?? ''} onChange={(e) => { formData.name = e.target?.value ?? e }} placeholder={"请输入规则名称"} maxLength={"100"} className={cn("", formErrors.name ? 'border-red-500' : '')} />
 {formErrors.name ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.name}</p>) : null}</div>
 <div ><Label >描述</Label>
-<textarea className={"w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"} placeholder={"请输入规则描述"} rows={"3"} maxLength={"500"} /></div>
+<textarea className={"w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"} value={formData.description ?? ''} onChange={(e) => { formData.description = e.target.value }} placeholder={"请输入规则描述"} rows={"3"} maxLength={"500"} /></div>
 <div className={"border-t pt-4"}><div className={"flex items-center gap-2 mb-4"}><Calendar className={"w-4 h-4"} />
 <h4 className={"text-base font-semibold text-gray-900"}>预约设置</h4></div>
 <div className={"space-y-3"}><div ><Label >提前预约天数</Label>
-<div className={"flex items-center gap-2"}><input type={"number"} min={0} max={30} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.advanceBookingDays ? 'border-red-500' : 'border')} />
+<div className={"flex items-center gap-2"}><input type={"number"} value={formData.advanceBookingDays ?? ''} onChange={(e) => { formData.advanceBookingDays = e.target.value }} min={0} max={30} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.advanceBookingDays ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>天</span></div>
 {formErrors.advanceBookingDays ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.advanceBookingDays}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>用户需要提前多少天预约</p></div>
 <div ><Label >取消截止时间</Label>
-<div className={"flex items-center gap-2"}><input type={"number"} min={0} max={72} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.cancelDeadlineHours ? 'border-red-500' : 'border')} />
+<div className={"flex items-center gap-2"}><input type={"number"} value={formData.cancelDeadlineHours ?? ''} onChange={(e) => { formData.cancelDeadlineHours = e.target.value }} min={0} max={72} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.cancelDeadlineHours ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>小时</span></div>
 {formErrors.cancelDeadlineHours ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.cancelDeadlineHours}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>预约开始前多少小时可以取消</p></div>
 <div ><Label >每日最大预约数</Label>
-<div className={"flex items-center gap-2"}><input type={"number"} min={1} max={100} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.maxAppointmentsPerDay ? 'border-red-500' : 'border')} />
+<div className={"flex items-center gap-2"}><input type={"number"} value={formData.maxAppointmentsPerDay ?? ''} onChange={(e) => { formData.maxAppointmentsPerDay = e.target.value }} min={1} max={100} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.maxAppointmentsPerDay ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>次</span></div>
 {formErrors.maxAppointmentsPerDay ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.maxAppointmentsPerDay}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>每天最多允许的预约次数</p></div>
 <div ><Label >最小预约间隔</Label>
-<div className={"flex items-center gap-2"}><input type={"number"} min={15} max={240} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.minAppointmentInterval ? 'border-red-500' : 'border')} />
+<div className={"flex items-center gap-2"}><input type={"number"} value={formData.minAppointmentInterval ?? ''} onChange={(e) => { formData.minAppointmentInterval = e.target.value }} min={15} max={240} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.minAppointmentInterval ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>分钟</span></div>
 {formErrors.minAppointmentInterval ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.minAppointmentInterval}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>两次预约之间的最小时间间隔</p></div>
-<div className={"flex items-center gap-2"}><Switch  />
+<div className={"flex items-center gap-2"}><Switch modelValue={formData.allowSameDayBooking} onUpdate={(v) => { formData.allowSameDayBooking = v }} />
 <Label >允许当日预约</Label>
 <span className={"text-xs text-gray-500"}>允许用户预约当天的服务</span></div></div></div>
 <div className={"border-t pt-4"}><div className={"flex items-center gap-2 mb-4"}><h4 className={"text-base font-semibold text-gray-900"}>其他设置</h4></div>
 <div className={"flex items-center gap-2"}><Label >状态</Label>
-<Select className={"w-30"}><SelectItem value={"enabled"}>启用</SelectItem>
+<Select className={"w-30"} value={formData.status} onValueChange={(v) => { formData.status = v }}><SelectItem value={"enabled"}>启用</SelectItem>
 <SelectItem value={"disabled"}>禁用</SelectItem></Select></div></div></div>
 <div className={"p-6 border-t flex justify-end gap-2"}><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></div></div></div></Dialog></div>

@@ -135,11 +135,11 @@ onMounted(() => {
 {statistics.value?.growthRate > 0 ? (<ArrowUp className={"inline ml-2 h-4 w-4 text-green-600"} />) : (<ArrowDown className={"inline ml-2 h-4 w-4 text-red-600"} />)}
 null</div></CardHeader></Card></div>
 <div className={"flex flex-wrap items-end gap-4 mb-6"}><div className={"flex flex-col gap-1"}><label className={"text-sm font-medium"}>日期范围</label>
-<div className={"flex items-center gap-2"}><Input className={"w-[150px]"} type={"date"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[150px]"} type={"date"} value={searchForm.dateRange[0] ?? ''} onChange={(e) => { searchForm.dateRange[0] = e.target?.value ?? e }} />
 <span >至</span>
-<Input className={"w-[150px]"} type={"date"} /></div></div>
+<Input className={"w-[150px]"} type={"date"} value={searchForm.dateRange[1] ?? ''} onChange={(e) => { searchForm.dateRange[1] = e.target?.value ?? e }} /></div></div>
 <div className={"flex flex-col gap-1"}><label className={"text-sm font-medium"}>收入类型</label>
-<Select className={"w-[150px]"} placeholder={"请选择类型"}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select className={"w-[150px]"} value={searchForm.revenueType} onValueChange={(v) => { searchForm.revenueType = v }} placeholder={"请选择类型"}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"service"}>服务收入</SelectItem>
 <SelectItem value={"product"}>商品收入</SelectItem></SelectContent></Select></div>
@@ -179,7 +179,7 @@ null</div></CardHeader></Card></div>
 <div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条 </div>
-<div className={"flex gap-2"}><Select className={"w-[100px]"}><SelectTrigger ><SelectValue >{pagination.size}
+<div className={"flex gap-2"}><Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectTrigger ><SelectValue >{pagination.size}
  条/页</SelectValue></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10 条/页</SelectItem>
 <SelectItem value={20}>20 条/页</SelectItem>
@@ -214,7 +214,7 @@ null</div></CardHeader></Card></div>
 <div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条 </div>
-<div className={"flex gap-2"}><Select className={"w-[100px]"}><SelectTrigger ><SelectValue >{pagination.size}
+<div className={"flex gap-2"}><Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectTrigger ><SelectValue >{pagination.size}
  条/页</SelectValue></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10 条/页</SelectItem>
 <SelectItem value={20}>20 条/页</SelectItem>

@@ -240,10 +240,10 @@ null</span>
 <span className={"node-count"}>(
 {data.materialCount || 0}
 )</span></span></>)} /></ElScrollbar></ElCard></ElCol>
-<ElCol span={19}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"90px"}><ElFormItem label={"关键词"}><ElInput placeholder={"请输入素材名称"} clearable={true} style={["width: 180px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"素材类型"}><ElSelect placeholder={"请选择类型"} clearable={true} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(materialTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"访问权限"}><ElSelect placeholder={"请选择权限"} clearable={true} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(permissionTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(statusOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
+<ElCol span={19}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"90px"}><ElFormItem label={"关键词"}><ElInput modelValue={searchForm.value?.keyword} onUpdate={(v) => { searchForm.value.keyword = v }} placeholder={"请输入素材名称"} clearable={true} style={["width: 180px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"素材类型"}><ElSelect modelValue={searchForm.value?.type} onUpdate={(v) => { searchForm.value.type = v }} placeholder={"请选择类型"} clearable={true} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(materialTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"访问权限"}><ElSelect modelValue={searchForm.value?.permission} onUpdate={(v) => { searchForm.value.permission = v }} placeholder={"请选择权限"} clearable={true} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(permissionTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.value?.status} onUpdate={(v) => { searchForm.value.status = v }} placeholder={"请选择状态"} clearable={true} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(statusOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Search} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
 <ElCard className={"table-card"} vSlotHeader={() => (<><div className={"card-header"}><span >素材列表</span>
@@ -273,7 +273,7 @@ null</div>
  编辑 </ElDropdownItem>
 <ElDropdownItem divided={true} onClick={(e) => { handleDelete(row) }}><ElIcon ><ElCompat __tag="Delete"></ElCompat></ElIcon>
  删除 </ElDropdownItem></ElDropdownMenu></>)}><ElButton icon={More} size={"small"} text={true} /></ElDropdown></>)} /></ElTable>
-<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handleSizeChange} /></div></ElCard></ElCol></ElRow></div>
+<div className={"pagination-wrapper"}><ElPagination currentPage={pagination.value?.current} onUpdateCurrentPage={(v) => { pagination.value.current = v }} pageSize={pagination.value?.pageSize} onUpdatePageSize={(v) => { pagination.value.pageSize = v }} pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handleSizeChange} /></div></ElCard></ElCol></ElRow></div>
     ) }
   })
   return __vm.__jsx()

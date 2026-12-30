@@ -160,28 +160,28 @@ onMounted(() => {
  返回 </Button>
 <h2 className={"text-xl font-semibold"}>申请贷款</h2></div></div>
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2"}><div className={"p-6 rounded-lg border bg-card"}>{loading.value ? (<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"space-y-6"}><div className={"grid gap-2"}><Label >选择产品</Label>
-<Select onValueChange={(v) => { onProductChange }}><SelectTrigger ><SelectValue placeholder={"请选择贷款产品"} /></SelectTrigger>
+<Select value={form.value?.productId} onValueChange={(v) => { form.value.productId = v }} onValueChange={(v) => { onProductChange }}><SelectTrigger ><SelectValue placeholder={"请选择贷款产品"} /></SelectTrigger>
 <SelectContent >{(products.value)?.map((product) => (<SelectItem key={product.id} value={product.id}><div className={"flex justify-between items-center w-full"}><span >{product.name}</span>
 <span className={"text-muted-foreground text-xs ml-4"}>{formatMoney(product.minAmount)}
 -
 {formatMoney(product.maxAmount)}</span></div></SelectItem>))}</SelectContent></Select></div>
 <div className={"grid gap-2"}><Label >申请金额</Label>
-<Input type={"number"} min={minAmount.value} max={maxAmount.value} step={1000} />
+<Input value={form.value?.applyAmount ?? ''} onChange={(e) => { form.value.applyAmount = e.target?.value ?? e }} type={"number"} min={minAmount.value} max={maxAmount.value} step={"1000"} />
 <p className={"text-xs text-muted-foreground"}> 可申请额度：
 {formatMoney(minAmount.value)}
  - 
 {formatMoney(maxAmount.value)}</p></div>
 <div className={"grid gap-2"}><Label >申请期限</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择贷款期限"} /></SelectTrigger>
+<Select value={form.value?.applyPeriod} onValueChange={(v) => { form.value.applyPeriod = v }}><SelectTrigger ><SelectValue placeholder={"请选择贷款期限"} /></SelectTrigger>
 <SelectContent >{(periodOptions.value)?.map((n) => (<SelectItem key={n} value={n}>{n}
 个月 </SelectItem>))}</SelectContent></Select></div>
 <div className={"border-t pt-6"}><h3 className={"text-base font-semibold mb-4"}>经营信息</h3>
 <div className={"grid gap-4"}><div className={"grid gap-2"}><Label >年营业额</Label>
-<Input type={"number"} min={0} step={10000} /></div>
+<Input value={form.value?.annualRevenue ?? ''} onChange={(e) => { form.value.annualRevenue = e.target?.value ?? e }} type={"number"} min={0} step={"10000"} /></div>
 <div className={"grid gap-2"}><Label >月均流水</Label>
-<Input type={"number"} min={0} step={1000} /></div>
+<Input value={form.value?.monthlyAvgRevenue ?? ''} onChange={(e) => { form.value.monthlyAvgRevenue = e.target?.value ?? e }} type={"number"} min={0} step={"1000"} /></div>
 <div className={"grid gap-2"}><Label >信用评分</Label>
-<Input type={"number"} min={300} max={850} />
+<Input value={form.value?.creditScore ?? ''} onChange={(e) => { form.value.creditScore = e.target?.value ?? e }} type={"number"} min={300} max={850} />
 <p className={"text-xs text-muted-foreground"}>信用评分范围：300-850，评分越高利率越低</p></div></div></div>
 <div className={"flex gap-3 pt-4"}><Button variant={"outline"} onClick={goBack}>取消</Button>
 <Button loading={submitting.value} onClick={submitForm}><Check className={"w-4 h-4 mr-1"} />

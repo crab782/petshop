@@ -202,9 +202,7 @@ const __compatWindowListener1 = () => {
   trendChart?.resize()
   alertChart?.resize()
 }
-
 window.addEventListener('resize', __compatWindowListener1)
-onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 
 onMounted(() => {
@@ -215,9 +213,9 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-2o6urt p-5"}><Card className={"mb-4"}><div className={"flex justify-between items-center p-4"}><h2 className={"text-xl font-bold"}>安全审计概览</h2>
-<div className={"w-64"}><input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} />
+<div className={"w-64"}><input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} value={startDate.value ?? ''} onChange={(e) => { startDate.value = e.target.value }} />
 <span className={"mx-2"}>至</span>
-<input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} /></div></div></Card>
+<input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} value={endDate.value ?? ''} onChange={(e) => { endDate.value = e.target.value }} /></div></div></Card>
 <div className={"grid grid-cols-4 gap-5 mb-6"}><Card ><CardContent className={"p-4"}><div className={"flex items-center justify-between"}><div ><p className={"text-gray-500 text-sm"}>操作日志总数</p>
 <p className={"text-3xl font-bold text-blue-600 mt-2"}>{overview.operationLog?.totalCount || 0}</p>
 <p className={"text-xs text-gray-400 mt-1"}> 成功率：
@@ -263,7 +261,7 @@ ms </p></div>
 <TableCell ><Button size={"sm"} variant={"outline"} onClick={(e) => { handleAlert(row) }}>处理</Button></TableCell></TableRow>))}</TableBody></Table></div></CardContent></Card>
 <Dialog open={alertDialogOpen.value} onOpenChange={(e) => { alertDialogOpen.value = e }}><DialogContent ><DialogHeader ><DialogTitle >处理安全告警</DialogTitle>
 <DialogDescription >请输入处理结果</DialogDescription></DialogHeader>
-<textarea className={"w-full h-24 p-2 border rounded-md resize-none"} placeholder={"请输入处理结果..."} />
+<textarea className={"w-full h-24 p-2 border rounded-md resize-none"} value={alertResult.value ?? ''} onChange={(e) => { alertResult.value = e.target.value }} placeholder={"请输入处理结果..."} />
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { alertDialogOpen.value = false }}>取消</Button>
 <Button onClick={confirmHandleAlert}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

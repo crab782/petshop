@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/operation-attendance/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
@@ -34,7 +33,6 @@ import {
   TableCell
 } from '@/components/ui/table'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
 
 
 export const Index = IndexPage
@@ -95,7 +93,7 @@ const paginatedAttendance = computed(() => {
 
 const userOptions = computed(() => {
   return userList.value.map(user => ({
-    label: user.name,
+    label: user.realName,
     value: user.id.toString()
   }))
 })
@@ -137,7 +135,7 @@ const handleViewStats = async () => {
       params.month = `${dateRange.value[0].getFullYear()}-${String(dateRange.value[0].getMonth() + 1).padStart(2, '0')}`
     }
     const data = await getAttendanceStats(params)
-    attendanceStats.value = data
+    attendanceStats.value = [data]
   } catch (error) {
     toast.error('加载考勤统计失败')
   } finally {
@@ -154,8 +152,8 @@ const loadAttendance = async () => {
       params.endDate = dateRange.value[1].toISOString().split('T')[0]
     }
     const data = await getAttendance(params)
-    attendanceList.value = data
-    pagination.value.total = data.length
+    attendanceList.value = data.content
+    pagination.value.total = data.totalElements
   } catch (error) {
     toast.error('加载考勤记录失败')
   } finally {
@@ -166,7 +164,7 @@ const loadAttendance = async () => {
 const loadUsers = async () => {
   try {
     const data = await getOperationUsers()
-    userList.value = data
+    userList.value = data.content
   } catch (error) {
     toast.error('加载用户列表失败')
   }
@@ -184,20 +182,24 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle >筛选搜索</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>关键词搜索</label>
 <div className={"relative w-[200px]"}><Search className={"absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-8"} placeholder={"请输入人员姓名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<<<<<<< HEAD
+<Input className={"pl-8"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入人员姓名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+=======
+<Input className={"pl-8"} placeholder={"请输入人员姓名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return handleSearch() }} /></div></div>
+>>>>>>> origin/main
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>人员筛选</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部人员"} /></SelectTrigger>
+<Select value={userFilter.value} onValueChange={(v) => { userFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部人员"} /></SelectTrigger>
 <SelectContent >{(userOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态筛选</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"normal"}>正常</SelectItem>
 <SelectItem value={"late"}>迟到</SelectItem>
 <SelectItem value={"early_leave"}>早退</SelectItem>
 <SelectItem value={"absent"}>缺勤</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>日期范围</label>
-<div className={"flex gap-2"}><Input className={"w-[120px]"} type={"date"} onChange={handleSearch} />
+<div className={"flex gap-2"}><Input className={"w-[120px]"} type={"date"} value={dateRange.value ?? ''} onChange={(e) => { dateRange.value = e.target?.value ?? e }} onChange={handleSearch} />
 <span className={"self-center text-sm text-muted-foreground"}>至</span>
-<Input className={"w-[120px]"} type={"date"} onChange={handleSearch} /></div></div>
+<Input className={"w-[120px]"} type={"date"} value={dateRange.value ?? ''} onChange={(e) => { dateRange.value = e.target?.value ?? e }} onChange={handleSearch} /></div></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"mr-2 h-4 w-4"} />
 搜索</Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"mr-2 h-4 w-4"} />
@@ -224,12 +226,12 @@ null</TableCell>
 null</TableCell>
 <TableCell >{row.workHours ? `${row.workHours}小时` : '-'}</TableCell>
 <TableCell ><Badge variant={statusMap[row.status]?.variant || 'outline'}>{statusMap[row.status]?.label || row.status}</Badge></TableCell></TableRow>))}
-{paginatedAttendance.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"7"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
+{paginatedAttendance.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={7}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div>
 <div className={"flex items-center justify-end mt-4 gap-2"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.value?.total}
  条</span>
-<Select modelValue={pagination.value?.pageSize.toString()} onValueChange={(v) => { handlePageSizeChange(parseInt(v)) }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
+<Select value={pagination.value?.pageSize.toString()} onValueChange={(v) => { handlePageSizeChange(parseInt(v)) }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>
@@ -239,7 +241,7 @@ null</div>
 {pagination.value?.current}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}>下一页</Button></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >考勤统计</DialogTitle></DialogHeader>
+<Dialog open={statsVisible.value} onOpenChange={(v) => { statsVisible.value = v }}><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >考勤统计</DialogTitle></DialogHeader>
 <div className={"rounded-md border"}>{!loading.value ? (<Table ><TableHeader ><TableRow ><TableHead >人员</TableHead>
 <TableHead className={"w-[120px]"}>月份</TableHead>
 <TableHead className={"w-[100px]"}>出勤天数</TableHead>
@@ -255,7 +257,7 @@ null</div>
 <TableCell ><Badge variant={"destructive"}>{row.absentDays}</Badge></TableCell>
 <TableCell >{row.totalWorkHours}
 小时</TableCell></TableRow>))}
-{attendanceStats.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"7"}>暂无统计数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
+{attendanceStats.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={7}>暂无统计数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div></DialogContent></Dialog></div>
     ) }
   })

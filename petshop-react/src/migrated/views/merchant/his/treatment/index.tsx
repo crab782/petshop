@@ -138,23 +138,23 @@ onMounted(() => {
 <Button onClick={handleCreate}><Plus className={"h-4 w-4 mr-2"} />
  新建诊疗 </Button></div>
 <Card className={"mb-6"}><CardContent className={"p-4"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><Label >关键字</Label>
-<Input className={"w-48"} placeholder={"宠物名称/诊断"} /></div>
+<Input className={"w-48"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"宠物名称/诊断"} /></div>
 <div className={"space-y-2"}><Label >治疗类型</Label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.treatmentType} onValueChange={(v) => { searchForm.treatmentType = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"internal"}>内科治疗</SelectItem>
 <SelectItem value={"surgical"}>外科治疗</SelectItem>
 <SelectItem value={"rehabilitation"}>康复治疗</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待接诊</SelectItem>
 <SelectItem value={"in_progress"}>治疗中</SelectItem>
 <SelectItem value={"completed"}>已完成</SelectItem>
 <SelectItem value={"cancelled"}>已取消</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >开始日期</Label>
-<Input className={"w-36"} type={"date"} /></div>
+<Input className={"w-36"} value={searchForm.startDate ?? ''} onChange={(e) => { searchForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"space-y-2"}><Label >结束日期</Label>
-<Input className={"w-36"} type={"date"} /></div>
+<Input className={"w-36"} value={searchForm.endDate ?? ''} onChange={(e) => { searchForm.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
@@ -188,7 +188,7 @@ onMounted(() => {
  完成 </Button>) : null}
 {row.status !== 'completed' && row.status !== 'cancelled' ? (<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleCancel(row) }}><X className={"h-3 w-3 mr-1"} />
  取消 </Button>) : null}</div></td></tr>))}
-{!treatmentsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={9}> 暂无数据 </td></tr>) : null}</tbody></table>)}
+{!treatmentsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table>)}
 null
 <div className={"flex items-center justify-between px-4 py-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}

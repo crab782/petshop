@@ -143,90 +143,90 @@ onMounted(() => {
 <span className={"mx-2"}>/</span>
 <span className={"text-foreground font-medium"}>平台设置</span></nav>
 <Card loading={loading.value}><CardHeader ><CardTitle >平台设置管理</CardTitle></CardHeader>
-<CardContent ><Tabs ><TabsList >{(tabConfig)?.map((tab) => (<TabsTrigger key={tab.key} value={tab.key}><DynamicComponent className={"mr-2 h-4 w-4"} is={tab.icon} />
+<CardContent ><Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList >{(tabConfig)?.map((tab) => (<TabsTrigger key={tab.key} value={tab.key}><DynamicComponent className={"mr-2 h-4 w-4"} is={tab.icon} />
  
 {tab.label}</TabsTrigger>))}</TabsList>
 <TabsContent className={"mt-6"} value={"base"}><div className={"space-y-6"}><div className={"space-y-2"}><Label >平台名称</Label>
-<Input placeholder={"请输入平台名称"} maxLength={"100"} />
+<Input value={settingFormData['platform_name']!.value ?? ''} onChange={(e) => { settingFormData['platform_name']!.value = e.target?.value ?? e }} placeholder={"请输入平台名称"} maxLength={"100"} />
 {formErrors.value['platform_name'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['platform_name']}</p>) : null}</div>
 <div className={"space-y-2"}><Label >平台描述</Label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入平台描述"} rows={"3"} /></div>
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={settingFormData['platform_description']!.value ?? ''} onChange={(e) => { settingFormData['platform_description']!.value = e.target.value }} placeholder={"请输入平台描述"} rows={"3"} /></div>
 <div className={"space-y-2"}><Label >平台 Logo</Label>
-<Input placeholder={"请输入平台 Logo URL"} maxLength={"500"} /></div>
+<Input value={settingFormData['platform_logo']!.value ?? ''} onChange={(e) => { settingFormData['platform_logo']!.value = e.target?.value ?? e }} placeholder={"请输入平台 Logo URL"} maxLength={"500"} /></div>
 <div className={"space-y-2"}><Label >官方网站</Label>
-<Input placeholder={"请输入平台官网地址"} maxLength={"500"} /></div>
+<Input value={settingFormData['platform_website']!.value ?? ''} onChange={(e) => { settingFormData['platform_website']!.value = e.target?.value ?? e }} placeholder={"请输入平台官网地址"} maxLength={"500"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >联系邮箱</Label>
-<Input placeholder={"请输入联系邮箱"} type={"email"} maxLength={"100"} />
+<Input value={settingFormData['contact_email']!.value ?? ''} onChange={(e) => { settingFormData['contact_email']!.value = e.target?.value ?? e }} placeholder={"请输入联系邮箱"} type={"email"} maxLength={"100"} />
 {formErrors.value['contact_email'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['contact_email']}</p>) : null}</div>
 <div className={"space-y-2"}><Label >联系电话</Label>
-<Input placeholder={"请输入联系电话"} maxLength={"20"} /></div></div>
+<Input value={settingFormData['contact_phone']!.value ?? ''} onChange={(e) => { settingFormData['contact_phone']!.value = e.target?.value ?? e }} placeholder={"请输入联系电话"} maxLength={"20"} /></div></div>
 <div className={"flex justify-end gap-4 pt-6 border-t"}><Button variant={"outline"} onClick={(e) => { handleReset(settingFieldMap['base']) }} disabled={submitting.value}>重置默认</Button>
 <Button onClick={(e) => { handleSubmit(settingFieldMap['base']) }} disabled={submitting.value}>保存设置</Button></div></div></TabsContent>
 <TabsContent className={"mt-6"} value={"security"}><div className={"space-y-6"}><div className={"grid grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >最大登录尝试次数</Label>
-<Input type={"number"} placeholder={"例如：5"} min={1} max={10} />
+<Input value={settingFormData['max_login_attempts']!.value ?? ''} onChange={(e) => { settingFormData['max_login_attempts']!.value = e.target?.value ?? e }} type={"number"} placeholder={"例如：5"} min={1} max={10} />
 {formErrors.value['max_login_attempts'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['max_login_attempts']}</p>) : null}</div>
 <div className={"space-y-2"}><Label >会话超时时间（分钟）</Label>
-<Input type={"number"} placeholder={"例如：30"} min={1} />
+<Input value={settingFormData['session_timeout']!.value ?? ''} onChange={(e) => { settingFormData['session_timeout']!.value = e.target?.value ?? e }} type={"number"} placeholder={"例如：30"} min={1} />
 {formErrors.value['session_timeout'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['session_timeout']}</p>) : null}</div>
 <div className={"space-y-2"}><Label >密码最小长度</Label>
-<Input type={"number"} placeholder={"例如：8"} min={6} max={32} />
+<Input value={settingFormData['password_min_length']!.value ?? ''} onChange={(e) => { settingFormData['password_min_length']!.value = e.target?.value ?? e }} type={"number"} placeholder={"例如：8"} min={6} max={32} />
 {formErrors.value['password_min_length'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['password_min_length']}</p>) : null}</div></div>
 <div className={"space-y-4"}><div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>双重认证</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后用户登录时需要输入验证码</p></div>
-<Switch  /></div>
+<Switch modelValue={settingFormData['require_two_factor']!.value} onUpdate={(v) => { settingFormData['require_two_factor']!.value = v }} /></div>
 <div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>IP 白名单</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后仅允许白名单内的 IP 访问后台</p></div>
-<Switch  /></div></div>
+<Switch modelValue={settingFormData['enable_ip_whitelist']!.value} onUpdate={(v) => { settingFormData['enable_ip_whitelist']!.value = v }} /></div></div>
 <div className={"space-y-2"}><Label >允许的 IP 列表</Label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"} placeholder={"每行一个 IP 地址，例如：\n192.168.1.100\n192.168.1.101"} rows={"4"} /></div>
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"} value={settingFormData['allowed_ips']!.value ?? ''} onChange={(e) => { settingFormData['allowed_ips']!.value = e.target.value }} placeholder={"每行一个 IP 地址，例如：\n192.168.1.100\n192.168.1.101"} rows={"4"} /></div>
 <div className={"flex justify-end gap-4 pt-6 border-t"}><Button variant={"outline"} onClick={(e) => { handleReset(settingFieldMap['security']) }} disabled={submitting.value}>重置默认</Button>
 <Button onClick={(e) => { handleSubmit(settingFieldMap['security']) }} disabled={submitting.value}>保存设置</Button></div></div></TabsContent>
 <TabsContent className={"mt-6"} value={"notification"}><div className={"space-y-6"}><div className={"space-y-4"}><div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>邮件通知</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后系统将通过邮件发送通知</p></div>
-<Switch  /></div>
+<Switch modelValue={settingFormData['enable_email_notification']!.value} onUpdate={(v) => { settingFormData['enable_email_notification']!.value = v }} /></div>
 <div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>短信通知</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后系统将通过短信发送通知</p></div>
-<Switch  /></div>
+<Switch modelValue={settingFormData['enable_sms_notification']!.value} onUpdate={(v) => { settingFormData['enable_sms_notification']!.value = v }} /></div>
 <div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>系统通知</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后系统将在站内发送通知</p></div>
-<Switch  /></div></div>
+<Switch modelValue={settingFormData['enable_system_notification']!.value} onUpdate={(v) => { settingFormData['enable_system_notification']!.value = v }} /></div></div>
 <div className={"space-y-2"}><Label >通知邮箱</Label>
-<Input placeholder={"请输入通知邮箱"} type={"email"} maxLength={"100"} /></div>
+<Input value={settingFormData['notification_email']!.value ?? ''} onChange={(e) => { settingFormData['notification_email']!.value = e.target?.value ?? e }} placeholder={"请输入通知邮箱"} type={"email"} maxLength={"100"} /></div>
 <div className={"space-y-2"}><Label >通知手机号</Label>
-<Input placeholder={"请输入通知手机号"} maxLength={"20"} /></div>
+<Input value={settingFormData['notification_sms']!.value ?? ''} onChange={(e) => { settingFormData['notification_sms']!.value = e.target?.value ?? e }} placeholder={"请输入通知手机号"} maxLength={"20"} /></div>
 <div className={"flex justify-end gap-4 pt-6 border-t"}><Button variant={"outline"} onClick={(e) => { handleReset(settingFieldMap['notification']) }} disabled={submitting.value}>重置默认</Button>
 <Button onClick={(e) => { handleSubmit(settingFieldMap['notification']) }} disabled={submitting.value}>保存设置</Button></div></div></TabsContent>
 <TabsContent className={"mt-6"} value={"payment"}><div className={"space-y-6"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >支付超时时间（分钟）</Label>
-<Input type={"number"} placeholder={"例如：30"} min={1} /></div>
+<Input value={settingFormData['payment_timeout']!.value ?? ''} onChange={(e) => { settingFormData['payment_timeout']!.value = e.target?.value ?? e }} type={"number"} placeholder={"例如：30"} min={1} /></div>
 <div className={"space-y-2"}><Label >最小提现金额</Label>
-<div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"例如：10"} min={0} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"flex-1"} value={settingFormData['min_withdraw_amount']!.value ?? ''} onChange={(e) => { settingFormData['min_withdraw_amount']!.value = e.target?.value ?? e }} type={"number"} placeholder={"例如：10"} min={0} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>元</span></div></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >最大提现金额</Label>
-<div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"例如：10000"} min={0} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"flex-1"} value={settingFormData['max_withdraw_amount']!.value ?? ''} onChange={(e) => { settingFormData['max_withdraw_amount']!.value = e.target?.value ?? e }} type={"number"} placeholder={"例如：10000"} min={0} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>元</span></div></div>
 <div className={"space-y-2"}><Label >提现手续费率</Label>
-<div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"例如：0.01"} min={0} max={1} step={"0.001"} />
+<div className={"flex items-center gap-2"}><Input className={"flex-1"} value={settingFormData['withdraw_fee_rate']!.value ?? ''} onChange={(e) => { settingFormData['withdraw_fee_rate']!.value = e.target?.value ?? e }} type={"number"} placeholder={"例如：0.01"} min={0} max={1} step={"0.001"} />
 <span className={"text-sm text-muted-foreground"}>（1% = 0.01）</span></div></div></div>
 <div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>自动退款</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后订单取消将自动退款</p></div>
-<Switch  /></div>
+<Switch modelValue={settingFormData['enable_auto_refund']!.value} onUpdate={(v) => { settingFormData['enable_auto_refund']!.value = v }} /></div>
 <div className={"flex justify-end gap-4 pt-6 border-t"}><Button variant={"outline"} onClick={(e) => { handleReset(settingFieldMap['payment']) }} disabled={submitting.value}>重置默认</Button>
 <Button onClick={(e) => { handleSubmit(settingFieldMap['payment']) }} disabled={submitting.value}>保存设置</Button></div></div></TabsContent>
 <TabsContent className={"mt-6"} value={"user"}><div className={"space-y-6"}><div className={"space-y-4"}><div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>用户注册</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后允许新用户注册</p></div>
-<Switch  /></div>
+<Switch modelValue={settingFormData['enable_user_register']!.value} onUpdate={(v) => { settingFormData['enable_user_register']!.value = v }} /></div>
 <div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>邮箱验证</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后注册时需要验证邮箱</p></div>
-<Switch  /></div>
+<Switch modelValue={settingFormData['require_email_verify']!.value} onUpdate={(v) => { settingFormData['require_email_verify']!.value = v }} /></div>
 <div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>手机验证</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后注册时需要验证手机</p></div>
-<Switch  /></div></div>
+<Switch modelValue={settingFormData['require_phone_verify']!.value} onUpdate={(v) => { settingFormData['require_phone_verify']!.value = v }} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >默认用户状态</Label>
-<Input placeholder={"例如：active"} maxLength={"20"} /></div>
+<Input value={settingFormData['default_user_status']!.value ?? ''} onChange={(e) => { settingFormData['default_user_status']!.value = e.target?.value ?? e }} placeholder={"例如：active"} maxLength={"20"} /></div>
 <div className={"space-y-2"}><Label >最大登录设备数</Label>
-<Input type={"number"} placeholder={"例如：3"} min={1} max={10} /></div></div>
+<Input value={settingFormData['max_login_devices']!.value ?? ''} onChange={(e) => { settingFormData['max_login_devices']!.value = e.target?.value ?? e }} type={"number"} placeholder={"例如：3"} min={1} max={10} /></div></div>
 <div className={"space-y-2"}><Label >用户协议地址</Label>
-<Input placeholder={"请输入用户协议 URL"} maxLength={"500"} /></div>
+<Input value={settingFormData['user_agreement_url']!.value ?? ''} onChange={(e) => { settingFormData['user_agreement_url']!.value = e.target?.value ?? e }} placeholder={"请输入用户协议 URL"} maxLength={"500"} /></div>
 <div className={"flex justify-end gap-4 pt-6 border-t"}><Button variant={"outline"} onClick={(e) => { handleReset(settingFieldMap['user']) }} disabled={submitting.value}>重置默认</Button>
 <Button onClick={(e) => { handleSubmit(settingFieldMap['user']) }} disabled={submitting.value}>保存设置</Button></div></div></TabsContent></Tabs></CardContent></Card></div>
     ) }

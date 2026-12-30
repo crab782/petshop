@@ -117,7 +117,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-k8zz5g p-6 space-y-6"}><Card ><CardContent className={"pt-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>技师分配</h3>
 <div className={"flex gap-4 mb-4"}><div className={"relative flex-1"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10"} placeholder={"搜索技师姓名或技能..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"pl-10"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"搜索技师姓名或技能..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <Button variant={"default"} onClick={handleSearch}>搜索</Button></div>
 <div className={"border rounded-lg overflow-hidden"}><table className={"w-full"}><thead className={"bg-gray-50 border-b"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-16"}>选择</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-32"}>技师名称</th>
@@ -126,7 +126,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-24"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-24"}>评分</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-24"}>操作</th></tr></thead>
-<tbody >{filteredTechnicians.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={7}>暂无技师数据</td></tr>) : null}
+<tbody >{filteredTechnicians.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}>暂无技师数据</td></tr>) : null}
 {(filteredTechnicians.value)?.map((tech) => (<tr className={"border-b hover:bg-gray-50"} key={tech.id}><td className={"px-4 py-3"}><input className={"h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"} type={"radio"} checked={selectedTechnician.value === tech.id} onChange={(e) => { selectedTechnician.value = tech.id }} /></td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-3"}><div className={"h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center"}><User className={"h-5 w-5 text-blue-500"} /></div>
 <span className={"font-medium text-sm"}>{tech.name}</span></div></td>
@@ -145,7 +145,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>服务项目</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-44"}>预约时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-24"}>状态</th></tr></thead>
-<tbody >{appointmentList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={6}>暂无待分配预约</td></tr>) : null}
+<tbody >{appointmentList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"6"}>暂无待分配预约</td></tr>) : null}
 {(appointmentList.value)?.map((apt) => (<tr className={"border-b hover:bg-gray-50"} key={apt.appointmentId}><td className={"px-4 py-3"}><input className={"h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"} type={"radio"} checked={selectedAppointment.value === apt.appointmentId} onChange={(e) => { selectedAppointment.value = apt.appointmentId }} /></td>
 <td className={"px-4 py-3 text-sm"}>{apt.userName}</td>
 <td className={"px-4 py-3 text-sm"}>{apt.petName}</td>

@@ -164,37 +164,37 @@ const showTermsDialog = () => {
 <p className={"text-sm text-gray-600 mb-5"}>创建您的店铺账号，开始您的宠物服务之旅</p></div>
 <form className={"mb-5"} onSubmit={(e) => { e.preventDefault(); return (handleRegister)(e) }}><div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>邮箱</label>
 <div className={"relative"}><Mail className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<input type={"email"} placeholder={"请输入邮箱"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.email })} /></div>
+<input value={formData.value?.email ?? ''} onChange={(e) => { formData.value.email = e.target.value }} type={"email"} placeholder={"请输入邮箱"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.email })} /></div>
 {errors.value?.email ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.email}</p>) : null}</div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>联系电话</label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<input type={"text"} placeholder={"请输入联系电话"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.phone })} /></div>
+<input value={formData.value?.phone ?? ''} onChange={(e) => { formData.value.phone = e.target.value }} type={"text"} placeholder={"请输入联系电话"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.phone })} /></div>
 {errors.value?.phone ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.phone}</p>) : null}</div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>联系人</label>
-<input className={"w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"} type={"text"} placeholder={"请输入联系人姓名"} /></div>
+<input className={"w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"} value={formData.value?.contactPerson ?? ''} onChange={(e) => { formData.value.contactPerson = e.target.value }} type={"text"} placeholder={"请输入联系人姓名"} /></div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>商家名称</label>
 <div className={"relative"}><Store className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<input className={"w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"} type={"text"} placeholder={"请输入商家名称"} /></div></div>
+<input className={"w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"} value={formData.value?.name ?? ''} onChange={(e) => { formData.value.name = e.target.value }} type={"text"} placeholder={"请输入商家名称"} /></div></div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>商家Logo</label>
 <div className={"w-full"}><div className={"flex gap-4 mb-3"}><button type={"button"} onClick={(e) => { logoInputMethod.value = 'url' }} className={cn("px-3 py-1.5 text-sm rounded-md border transition-colors", logoInputMethod.value === 'url' ? 'bg-green-500 text-white border-green-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50')}> URL输入 </button>
 <button type={"button"} onClick={(e) => { logoInputMethod.value = 'upload' }} className={cn("px-3 py-1.5 text-sm rounded-md border transition-colors", logoInputMethod.value === 'upload' ? 'bg-green-500 text-white border-green-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50')}> 本地上传 </button></div>
-<div className={"flex items-start gap-4"}><div className={"flex-1"}>{logoInputMethod.value === 'url' ? (<div ><input className={"w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all text-sm"} type={"text"} placeholder={"请输入Logo图片URL"} onInput={(e) => { (e: any) => handleLogoUrlInput(e.target.value) }} /></div>) : (<div ><label className={"cursor-pointer inline-block px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm"}><Upload className={"w-4 h-4 inline-block mr-1"} />
+<div className={"flex items-start gap-4"}><div className={"flex-1"}>{logoInputMethod.value === 'url' ? (<div ><input className={"w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all text-sm"} value={formData.value?.logo ?? ''} onChange={(e) => { formData.value.logo = e.target.value }} type={"text"} placeholder={"请输入Logo图片URL"} onInput={(e) => { (e: any) => handleLogoUrlInput(e.target.value) }} /></div>) : (<div ><label className={"cursor-pointer inline-block px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm"}><Upload className={"w-4 h-4 inline-block mr-1"} />
  选择图片 
 <input className={"hidden"} type={"file"} accept={"image/*"} onChange={handleLogoUploadChange} /></label></div>)}
 null</div>
 <div className={"flex flex-col items-center gap-1"}><div className={"w-[60px] h-[60px] rounded-full overflow-hidden bg-gray-100 flex items-center justify-center"}>{logoUrl.value ? (<img className={"w-full h-full object-cover"} src={logoUrl.value} />) : (<Store className={"w-6 h-6 text-gray-400"} />)}
 null</div></div></div></div></div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>地址</label>
-<input className={"w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"} type={"text"} placeholder={"请输入地址"} /></div>
+<input className={"w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"} value={formData.value?.address ?? ''} onChange={(e) => { formData.value.address = e.target.value }} type={"text"} placeholder={"请输入地址"} /></div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<input type={"password"} placeholder={"请输入密码"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.password })} /></div>
+<input value={formData.value?.password ?? ''} onChange={(e) => { formData.value.password = e.target.value }} type={"password"} placeholder={"请输入密码"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.password })} /></div>
 {errors.value?.password ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.password}</p>) : null}</div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>确认密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<input type={"password"} placeholder={"请再次输入密码"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.confirmPassword })} /></div>
+<input value={formData.value?.confirmPassword ?? ''} onChange={(e) => { formData.value.confirmPassword = e.target.value }} type={"password"} placeholder={"请再次输入密码"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.confirmPassword })} /></div>
 {errors.value?.confirmPassword ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.confirmPassword}</p>) : null}</div>
-<div className={"mb-5"}><div className={"flex items-center"}><input className={"w-4 h-4 text-green-500 border-gray-300 rounded focus:ring-green-500"} type={"checkbox"} id={"agreeToTerms"} />
+<div className={"mb-5"}><div className={"flex items-center"}><input className={"w-4 h-4 text-green-500 border-gray-300 rounded focus:ring-green-500"} type={"checkbox"} id={"agreeToTerms"} value={formData.value?.agreeToTerms ?? ''} onChange={(e) => { formData.value.agreeToTerms = e.target.checked }} />
 <label className={"ml-2 text-sm text-gray-600"} htmlFor={"agreeToTerms"}> 我已阅读并同意 
 <button className={"text-green-500 hover:underline"} type={"button"} onClick={(e) => { e.preventDefault(); return (showTermsDialog)(e) }}>《商家注册协议》</button></label></div>
 {errors.value?.agreeToTerms ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.agreeToTerms}</p>) : null}</div>
@@ -211,7 +211,7 @@ null</div></div></div></div></div>
 <span className={"text-xs text-gray-600"}>服务管理</span></div>
 <div className={"flex flex-col items-center gap-1"}><span className={"text-xl"}>💳</span>
 <span className={"text-xs text-gray-600"}>订单处理</span></div></div></div>
-<Dialog ><DialogContent className={"max-w-[600px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >商家注册协议</DialogTitle></DialogHeader>
+<Dialog open={termsDialogVisible.value} onOpenChange={(v) => { termsDialogVisible.value = v }}><DialogContent className={"max-w-[600px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >商家注册协议</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"max-h-[400px] overflow-y-auto px-2.5"}><h3 className={"text-base text-gray-800 my-4"}>第一章 总则</h3>
 <p className={"text-sm text-gray-600 leading-relaxed my-2"}>本协议是您与本平台之间就商家入驻相关事宜所订立的契约，请您仔细阅读本注册协议，您点击"同意并继续"按钮后，本协议即构成对双方有约束力的法律文件。</p>
 <h3 className={"text-base text-gray-800 my-4"}>第二章 商家入驻</h3>

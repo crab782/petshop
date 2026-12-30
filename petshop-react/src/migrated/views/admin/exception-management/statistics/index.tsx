@@ -25,7 +25,6 @@ import { Search, RefreshCw, AlertTriangle, Clock, Loader2, CheckCircle, Trending
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -392,9 +391,7 @@ onMounted(() => {
   initCharts()
   fetchAllData()
     const __compatWindowListener1 = resizeCharts
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -408,9 +405,9 @@ onUnmounted(() => {
     return { __jsx: () => (
 <div className={"vs-lpw5h8 exception-statistics-page space-y-6"}><Card ><CardHeader className={"pb-4"}><CardTitle className={"text-lg"}>数据筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>开始日期</label>
-<Input className={"w-[180px]"} type={"date"} /></div>
+<Input className={"w-[180px]"} value={dateRange.startDate ?? ''} onChange={(e) => { dateRange.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>结束日期</label>
-<Input className={"w-[180px]"} type={"date"} /></div>
+<Input className={"w-[180px]"} value={dateRange.endDate ?? ''} onChange={(e) => { dateRange.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>时间维度</label>
 <div className={"flex rounded-lg border overflow-hidden"}>{([{ value: 'day', label: '按天', icon: Calendar }, { value: 'week', label: '按周', icon: CalendarDays }, { value: 'month', label: '按月', icon: CalendarRange }])?.map((opt) => (<button key={opt.value} onClick={(e) => { timeDimension.value = opt.value as 'day' | 'week' | 'month' }} className={cn("px-4 py-2 text-sm transition-colors", timeDimension.value === opt.value ? 'bg-primary text-primary-foreground' : 'bg-background hover:bg-muted')}>{opt.label}</button>))}</div></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />

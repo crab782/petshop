@@ -154,7 +154,7 @@ onMounted(() => {
 <Button variant={"outline"} onClick={handleExport}><Download className={"h-4 w-4 mr-2"} />
  导出 </Button></div></div>
 <Card className={"mb-4"}><CardContent className={"pt-6"}><div className={"flex gap-4 items-end"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>关键字搜索</label>
-<Input className={"w-64"} placeholder={"请输入类目名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-64"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"请输入类目名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />

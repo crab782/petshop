@@ -236,7 +236,7 @@ const homeTypes = [
 ]
 
     return { __jsx: () => (
-<div className={"vs-vtmsq8 min-h-screen bg-gray-50 px-4 py-8"}><div className={"max-w-5xl mx-auto"}><Tabs ><div className={"flex items-center gap-4 mb-6"}><CardTitle className={"text-2xl flex-shrink-0"}>领养申请</CardTitle>
+<div className={"vs-vtmsq8 min-h-screen bg-gray-50 px-4 py-8"}><div className={"max-w-5xl mx-auto"}><Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><div className={"flex items-center gap-4 mb-6"}><CardTitle className={"text-2xl flex-shrink-0"}>领养申请</CardTitle>
 <TabsList ><TabsTrigger value={"guide"}>领养须知</TabsTrigger>
 <TabsTrigger value={"form"}>填写申请</TabsTrigger></TabsList></div>
 <TabsContent value={"guide"}><Card ><CardContent className={"p-8 space-y-6"}><div ><h3 className={"text-xl font-bold text-gray-900 mb-4"}>领养条件</h3>
@@ -257,20 +257,20 @@ null
 <p className={"text-sm text-gray-500"}>选择其他宠物</p></CardContent></Card></div></div>
 <div className={"border-t pt-6 space-y-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>宠物信息</h3>
 <div className={"grid grid-cols-1 sm:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label htmlFor={"petName"}>宠物名称</Label>
-<Input id={"petName"} placeholder={"请输入宠物名称"} maxLength={"50"} /></div>
+<Input id={"petName"} value={form.value?.petName ?? ''} onChange={(e) => { form.value.petName = e.target?.value ?? e }} placeholder={"请输入宠物名称"} maxLength={"50"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"petAge"}>宠物年龄</Label>
-<Input id={"petAge"} placeholder={"请输入宠物年龄"} maxLength={"10"} /></div>
+<Input id={"petAge"} value={form.value?.petAge ?? ''} onChange={(e) => { form.value.petAge = e.target?.value ?? e }} placeholder={"请输入宠物年龄"} maxLength={"10"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"petType"}>宠物类型</Label>
-<Input id={"petType"} placeholder={"请输入宠物类型"} maxLength={"20"} /></div>
+<Input id={"petType"} value={form.value?.petType ?? ''} onChange={(e) => { form.value.petType = e.target?.value ?? e }} placeholder={"请输入宠物类型"} maxLength={"20"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"petBreed"}>宠物品种</Label>
-<Input id={"petBreed"} placeholder={"请输入宠物品种"} maxLength={"50"} /></div></div>
+<Input id={"petBreed"} value={form.value?.petBreed ?? ''} onChange={(e) => { form.value.petBreed = e.target?.value ?? e }} placeholder={"请输入宠物品种"} maxLength={"50"} /></div></div>
 <div className={"space-y-2"}><Label htmlFor={"health"}>健康状况</Label>
-<Input className={"min-h-24"} id={"health"} type={"textarea"} placeholder={"请描述宠物的健康状况"} maxLength={"500"} /></div></div>
+<Input className={"min-h-24"} id={"health"} value={form.value?.health ?? ''} onChange={(e) => { form.value.health = e.target?.value ?? e }} type={"textarea"} placeholder={"请描述宠物的健康状况"} maxLength={"500"} /></div></div>
 <div className={"border-t pt-6 space-y-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>个人情况</h3>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"reason"}>领养原因</Label>
-<Input className={"min-h-24"} id={"reason"} type={"textarea"} placeholder={"请说明您想领养的原因"} maxLength={"1000"} /></div>
+<Input className={"min-h-24"} id={"reason"} value={form.value?.reason ?? ''} onChange={(e) => { form.value.reason = e.target?.value ?? e }} type={"textarea"} placeholder={"请说明您想领养的原因"} maxLength={"1000"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"experience"}>饲养经验</Label>
-<Input className={"min-h-24"} id={"experience"} type={"textarea"} placeholder={"请描述您的饲养经验"} maxLength={"1000"} /></div></div></div>
+<Input className={"min-h-24"} id={"experience"} value={form.value?.experience ?? ''} onChange={(e) => { form.value.experience = e.target?.value ?? e }} type={"textarea"} placeholder={"请描述您的饲养经验"} maxLength={"1000"} /></div></div></div>
 <div className={"border-t pt-6 space-y-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>居住环境</h3>
 <div className={"grid grid-cols-1 sm:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >是否有其他宠物</Label>
 <div className={"flex gap-4"}><Button variant={form.value?.hasOtherPets ? 'default' : 'outline'} onClick={(e) => { form.value.hasOtherPets = true }}>是</Button>
@@ -279,7 +279,7 @@ null
 <div className={"flex gap-4"}><Button variant={form.value?.hasChildren ? 'default' : 'outline'} onClick={(e) => { form.value.hasChildren = true }}>是</Button>
 <Button variant={!form.value.hasChildren ? 'outline' : 'ghost'} onClick={(e) => { form.value.hasChildren = false }}>否</Button></div></div>
 <div className={"space-y-2"}><Label htmlFor={"homeType"}>住房类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={form.value?.homeType} onValueChange={(v) => { form.value.homeType = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(homeTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >是否有院子</Label>
 <div className={"flex gap-4"}><Button variant={form.value?.hasYard ? 'default' : 'outline'} onClick={(e) => { form.value.hasYard = true }}>是</Button>
@@ -293,9 +293,9 @@ null
 {form.value?.images.length > 0 ? (<div className={"grid grid-cols-4 gap-4"}>{(form.value?.images)?.map((img, index) => (<div className={"relative"} key={index}><img className={"w-full h-24 object-cover rounded"} src={img} />
 <button className={"absolute top-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center"} onClick={(e) => { form.value?.images.splice(index, 1) }}> × </button></div>))}</div>) : null}</div>
 <div className={"border-t pt-6 space-y-4"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>同意条款</h3>
-<div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"checkbox"} />
+<div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"checkbox"} value={form.value?.familyAgreement ?? ''} onChange={(e) => { form.value.familyAgreement = e.target.checked }} />
 <span className={"text-gray-700"}>我已获得所有家庭成员的同意</span></div>
-<div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"checkbox"} />
+<div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"checkbox"} value={form.value?.agreeToVisit ?? ''} onChange={(e) => { form.value.agreeToVisit = e.target.checked }} />
 <span className={"text-gray-700"}>我同意接受定期回访</span></div></div>
 <div className={"flex justify-end gap-3 pt-4"}><Button variant={"outline"} onClick={(e) => { $router.back() }}>取消</Button>
 <Button loading={loading.value} onClick={handleSubmit}>提交申请</Button></div></CardContent></Card></TabsContent></Tabs></div></div>

@@ -137,9 +137,7 @@ const initAgentBarChart = () => {
   
   chartRefs.接待量.setOption(option)
     const __compatWindowListener6 = () => chartRefs.接待量?.resize()
-
   window.addEventListener('resize', __compatWindowListener6)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener6))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener6))
 }
 
@@ -193,9 +191,7 @@ const initResponseTimeLineChart = () => {
   
   chartRefs.responseTime.setOption(option)
     const __compatWindowListener5 = () => chartRefs.responseTime?.resize()
-
   window.addEventListener('resize', __compatWindowListener5)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener5))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener5))
 }
 
@@ -241,9 +237,7 @@ const initSatisfactionRadarChart = () => {
   
   chartRefs.satisfaction.setOption(option)
     const __compatWindowListener4 = () => chartRefs.satisfaction?.resize()
-
   window.addEventListener('resize', __compatWindowListener4)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener4))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener4))
 }
 
@@ -294,9 +288,7 @@ const initResolutionPieChart = () => {
   
   chartRefs.resolution.setOption(option)
     const __compatWindowListener3 = () => chartRefs.resolution?.resize()
-
   window.addEventListener('resize', __compatWindowListener3)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener3))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener3))
 }
 
@@ -373,9 +365,7 @@ const initTrendLineChart = () => {
   
   chartRefs.trend.setOption(option)
     const __compatWindowListener2 = () => chartRefs.trend?.resize()
-
   window.addEventListener('resize', __compatWindowListener2)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener2))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener2))
 }
 
@@ -429,15 +419,13 @@ onMounted(() => {
     const __compatWindowListener1 = () => {
       Object.values(chartRefs).forEach(chart => chart?.dispose())
     }
-
   window.addEventListener('beforeunload', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('beforeunload', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('beforeunload', __compatWindowListener1))
 })
 
     return { __jsx: () => (
 <div className={"vs-rnb72w customer-service-performance"} loading={loading.value}><div className={"header-section"}><div className={"header-title"}><h2 >客服绩效分析</h2></div>
-<div className={"header-actions"}><ElSelect onChange={handlePeriodChange} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(periodOptions)?.map((option) => (<ElOption key={option.value} label={option.label} value={option.value} />))}</ElSelect>
+<div className={"header-actions"}><ElSelect modelValue={dateRange.value} onUpdate={(v) => { dateRange.value = v }} onChange={handlePeriodChange} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(periodOptions)?.map((option) => (<ElOption key={option.value} label={option.label} value={option.value} />))}</ElSelect>
 <ElButton loading={exportLoading.value} type={"primary"} onClick={handleExport}><i className={"fas fa-download"} />
  导出报表 </ElButton></div></div>
 <div className={"stats-section"}><ElRow gutter={16}><ElCol span={4}><ElCard className={"stat-card"} shadow={"hover"}><div className={"stat-content"}><div className={"stat-icon bg-blue-500/20"}><i className={"fas fa-ticket-alt text-blue-500"} /></div>

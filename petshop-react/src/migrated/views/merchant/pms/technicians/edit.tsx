@@ -250,40 +250,40 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-wyhehm p-6"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >{isEdit.value ? '编辑技师' : '添加技师'}</CardTitle>
 <Button variant={"outline"} onClick={handleBack}>返回</Button></div></CardHeader>
-<CardContent ><form className={"space-y-6"} onSubmit={(e) => { e.preventDefault(); return handleSubmit() }}><div ><Label className={"mb-2 block"}>技师类型 
+<CardContent ><form className={"space-y-6"} onSubmit={(e) => { e.preventDefault(); return (handleSubmit)(e) }}><div ><Label className={"mb-2 block"}>技师类型 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex gap-2"}><Button type={"button"} variant={form.technicianType === 'technician' ? 'default' : 'outline'} onClick={(e) => { form.technicianType = 'technician' }}> 技师 </Button>
 <Button type={"button"} variant={form.technicianType === 'veterinarian' ? 'default' : 'outline'} onClick={(e) => { form.technicianType = 'veterinarian' }}> 兽医 </Button>
 <Button type={"button"} variant={form.technicianType === 'nurse' ? 'default' : 'outline'} onClick={(e) => { form.technicianType = 'nurse' }}> 护士 </Button></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"} htmlFor={"employeeNo"}>工号 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"employeeNo"} placeholder={"请输入工号"} className={cn("", { 'border-red-500': errors.employeeNo })} />
+<Input id={"employeeNo"} value={form.employeeNo ?? ''} onChange={(e) => { form.employeeNo = e.target?.value ?? e }} placeholder={"请输入工号"} className={cn("", { 'border-red-500': errors.employeeNo })} />
 {errors.employeeNo ? (<p className={"text-red-500 text-sm mt-1"}>{errors.employeeNo}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"name"}>姓名 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"name"} placeholder={"请输入姓名"} className={cn("", { 'border-red-500': errors.name })} />
+<Input id={"name"} value={form.name ?? ''} onChange={(e) => { form.name = e.target?.value ?? e }} placeholder={"请输入姓名"} className={cn("", { 'border-red-500': errors.name })} />
 {errors.name ? (<p className={"text-red-500 text-sm mt-1"}>{errors.name}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"}>性别 
 <span className={"text-red-500"}>*</span></Label>
-<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"male"} />
+<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={form.gender ?? ''} onChange={(e) => { form.gender = e.target.value }} value={"male"} />
 <span >男</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"female"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={form.gender ?? ''} onChange={(e) => { form.gender = e.target.value }} value={"female"} />
 <span >女</span></label></div></div>
 <div ><Label className={"mb-2 block"} htmlFor={"phone"}>联系电话 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"phone"} placeholder={"请输入联系电话"} className={cn("", { 'border-red-500': errors.phone })} />
+<Input id={"phone"} value={form.phone ?? ''} onChange={(e) => { form.phone = e.target?.value ?? e }} placeholder={"请输入联系电话"} className={cn("", { 'border-red-500': errors.phone })} />
 {errors.phone ? (<p className={"text-red-500 text-sm mt-1"}>{errors.phone}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"} htmlFor={"email"}>邮箱 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"email"} placeholder={"请输入邮箱"} className={cn("", { 'border-red-500': errors.email })} />
+<Input id={"email"} value={form.email ?? ''} onChange={(e) => { form.email = e.target?.value ?? e }} placeholder={"请输入邮箱"} className={cn("", { 'border-red-500': errors.email })} />
 {errors.email ? (<p className={"text-red-500 text-sm mt-1"}>{errors.email}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"hireDate"}>入职日期 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"hireDate"} type={"date"} className={cn("", { 'border-red-500': errors.hireDate })} />
+<Input id={"hireDate"} value={form.hireDate ?? ''} onChange={(e) => { form.hireDate = e.target?.value ?? e }} type={"date"} className={cn("", { 'border-red-500': errors.hireDate })} />
 {errors.hireDate ? (<p className={"text-red-500 text-sm mt-1"}>{errors.hireDate}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"} htmlFor={"level"}>技能等级 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择技能等级"} /></SelectTrigger>
+<Select value={form.level} onValueChange={(v) => { form.level = v }}><SelectTrigger ><SelectValue placeholder={"请选择技能等级"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"junior"}>初级</SelectItem>
 <SelectItem value={"intermediate"}>中级</SelectItem>
 <SelectItem value={"senior"}>高级</SelectItem>
@@ -291,15 +291,15 @@ onMounted(() => {
 {errors.level ? (<p className={"text-red-500 text-sm mt-1"}>{errors.level}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"commissionRate"}>佣金比例 (%) 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"commissionRate"} type={"number"} min={0} max={100} step={1} className={cn("", { 'border-red-500': errors.commissionRate })} />
+<Input id={"commissionRate"} value={form.commissionRate ?? ''} onChange={(e) => { form.commissionRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} step={"1"} className={cn("", { 'border-red-500': errors.commissionRate })} />
 {errors.commissionRate ? (<p className={"text-red-500 text-sm mt-1"}>{errors.commissionRate}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"} htmlFor={"baseSalary"}>基本工资 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"baseSalary"} type={"number"} min={0} step={100} className={cn("", { 'border-red-500': errors.baseSalary })} />
+<Input id={"baseSalary"} value={form.baseSalary ?? ''} onChange={(e) => { form.baseSalary = e.target?.value ?? e }} type={"number"} min={"0"} step={"100"} className={cn("", { 'border-red-500': errors.baseSalary })} />
 {errors.baseSalary ? (<p className={"text-red-500 text-sm mt-1"}>{errors.baseSalary}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"workStatus"}>状态 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={form.workStatus} onValueChange={(v) => { form.workStatus = v }}><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>在职</SelectItem>
 <SelectItem value={"on_leave"}>休假</SelectItem>
 <SelectItem value={"resigned"}>离职</SelectItem></SelectContent></Select>
@@ -311,7 +311,7 @@ onMounted(() => {
 <div className={"flex flex-wrap gap-2"}>{(certificateOptions)?.map((option) => (<label key={option.value} className={cn("flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50", { 'border-blue-500 bg-blue-50': form.certificates.includes(option.value) })}><input className={"w-4 h-4"} type={"checkbox"} checked={form.certificates.includes(option.value)} onChange={(e) => { toggleCertificate(option.value) }} />
 <span >{option.label}</span></label>))}</div></div>
 <div ><Label className={"mb-2 block"} htmlFor={"bio"}>个人简介</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} id={"bio"} rows={4} placeholder={"请输入个人简介"} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} id={"bio"} value={form.bio ?? ''} onChange={(e) => { form.bio = e.target.value }} rows={"4"} placeholder={"请输入个人简介"} /></div>
 <div ><Label className={"mb-2 block"}>头像</Label>
 <div className={"flex items-center gap-4"}><div className={"w-40 h-40 border-2 border-dashed rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors"} onClick={triggerAvatarUpload}>{avatarUrl.value ? (<img className={"w-full h-full object-cover rounded-lg"} src={avatarUrl.value} />) : (<Plus className={"w-8 h-8 text-gray-400"} />)}
 null</div>

@@ -126,7 +126,7 @@ onMounted(() => {
 <CardTitle >病历记录</CardTitle></div>
 <Button onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  添加记录 </Button></div></CardHeader>
-<CardContent className={"space-y-6"}><Tabs ><div className={"bg-white rounded-lg p-2 inline-flex"}><TabsList ><TabsTrigger value={"all"}>全部 (
+<CardContent className={"space-y-6"}><Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><div className={"bg-white rounded-lg p-2 inline-flex"}><TabsList ><TabsTrigger value={"all"}>全部 (
 {recordCount.value?.all}
 )</TabsTrigger>
 <TabsTrigger value={"prescription"}>处方 (
@@ -138,12 +138,12 @@ onMounted(() => {
 <TabsTrigger value={"checkup"}>体检 (
 {recordCount.value?.checkup}
 )</TabsTrigger></TabsList></div>
-<div className={"flex flex-col sm:flex-row gap-4 mt-6"}><div className={"flex-1"}><Select ><SelectTrigger ><SelectValue placeholder={"记录类型"} /></SelectTrigger>
+<div className={"flex flex-col sm:flex-row gap-4 mt-6"}><div className={"flex-1"}><Select value={filterType.value} onValueChange={(v) => { filterType.value = v }}><SelectTrigger ><SelectValue placeholder={"记录类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部类型</SelectItem>
 <SelectItem value={"prescription"}>处方</SelectItem>
 <SelectItem value={"vaccine"}>疫苗</SelectItem>
 <SelectItem value={"checkup"}>体检</SelectItem></SelectContent></Select></div>
-<div className={"flex-1"}><Select ><SelectTrigger ><SelectValue placeholder={"状态"} /></SelectTrigger>
+<div className={"flex-1"}><Select value={filterStatus.value} onValueChange={(v) => { filterStatus.value = v }}><SelectTrigger ><SelectValue placeholder={"状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部状态</SelectItem>
 <SelectItem value={"completed"}>已完成</SelectItem>
 <SelectItem value={"pending"}>进行中</SelectItem>

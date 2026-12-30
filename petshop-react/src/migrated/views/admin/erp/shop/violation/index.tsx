@@ -317,19 +317,19 @@ onMounted(() => {
 <div className={"grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"}>{(statsCards.value)?.map((stat, index) => (<Card key={index}><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><div className={cn("", cn('w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0', stat.bgColor))}><DynamicComponent is={stat.icon} className={cn("", cn('h-7 w-7', stat.iconColor))} /></div>
 <div className={"flex-1"}><div className={"text-2xl font-bold"}>{stat.value}</div>
 <div className={"text-sm text-muted-foreground"}>{stat.title}</div></div></div></CardContent></Card>))}</div>
-<Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap items-center gap-3"}><Input className={"max-w-[300px]"} placeholder={"搜索店铺名称或违规描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
-<Select ><SelectTrigger className={"max-w-[150px]"}><SelectValue placeholder={"违规类型"} /></SelectTrigger>
+<Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap items-center gap-3"}><Input className={"max-w-[300px]"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索店铺名称或违规描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<Select value={violationTypeFilter.value} onValueChange={(v) => { violationTypeFilter.value = v }}><SelectTrigger className={"max-w-[150px]"}><SelectValue placeholder={"违规类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"false_advertising"}>虚假宣传</SelectItem>
 <SelectItem value={"counterfeit"}>售假</SelectItem>
 <SelectItem value={"service_violation"}>服务违规</SelectItem>
 <SelectItem value={"price_violation"}>价格违规</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"max-w-[120px]"}><SelectValue placeholder={"违规等级"} /></SelectTrigger>
+<Select value={violationLevelFilter.value} onValueChange={(v) => { violationLevelFilter.value = v }}><SelectTrigger className={"max-w-[120px]"}><SelectValue placeholder={"违规等级"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"minor"}>轻微</SelectItem>
 <SelectItem value={"moderate"}>一般</SelectItem>
 <SelectItem value={"serious"}>严重</SelectItem>
 <SelectItem value={"critical"}>危急</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"max-w-[120px]"}><SelectValue placeholder={"状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"max-w-[120px]"}><SelectValue placeholder={"状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待处理</SelectItem>
 <SelectItem value={"processing"}>处理中</SelectItem>
 <SelectItem value={"completed"}>已完成</SelectItem>
@@ -367,7 +367,7 @@ onMounted(() => {
 {total.value > 0 ? (<div className={"flex items-center justify-end gap-2 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条 </div>
-<Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
+<Select value={pageSize.value} onValueChange={(v) => { pageSize.value = v }} onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>
@@ -377,7 +377,7 @@ onMounted(() => {
  / 
 {Math.ceil(total.value / pageSize.value)}</span>
 <Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >违规详情</DialogTitle>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >违规详情</DialogTitle>
 <DialogDescription >查看店铺违规的详细信息</DialogDescription></DialogHeader>
 {selectedViolation.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >违规 ID</Label>
 <div className={"text-sm font-mono"}>{selectedViolation.value?.id}</div></div>
@@ -412,7 +412,7 @@ onMounted(() => {
 {selectedViolation.value?.evidence && selectedViolation.value?.evidence.length > 0 ? (<div className={"space-y-2"}><Label >证据材料</Label>
 <div className={"flex flex-wrap gap-2"}>{(selectedViolation.value?.evidence)?.map((img, index) => (<img className={"w-[150px] h-[150px] object-cover rounded-md cursor-pointer hover:opacity-80"} key={index} src={img} />))}</div></div>) : null}</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >处理违规</DialogTitle>
+<Dialog open={handleDialogVisible.value} onOpenChange={(v) => { handleDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >处理违规</DialogTitle>
 <DialogDescription >对店铺违规进行处理</DialogDescription></DialogHeader>
 {selectedViolation.value ? (<div className={"space-y-4"}><div className={"rounded-md bg-amber-50 border border-amber-200 p-4 space-y-2"}><p className={"text-sm"}><strong >店铺：</strong>
 {selectedViolation.value?.shopName}</p>
@@ -424,22 +424,22 @@ onMounted(() => {
 {selectedViolation.value?.violationDescription}</p></div>
 <div className={"space-y-2"}><Label htmlFor={"penaltyType"}>处罚类型 
 <span className={"text-destructive"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择处罚类型"} /></SelectTrigger>
+<Select value={handleForm.value?.penaltyType} onValueChange={(v) => { handleForm.value.penaltyType = v }}><SelectTrigger ><SelectValue placeholder={"请选择处罚类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"warning"}>警告</SelectItem>
 <SelectItem value={"fine"}>罚款</SelectItem>
 <SelectItem value={"point_deduction"}>扣分</SelectItem>
 <SelectItem value={"suspension"}>停业整顿</SelectItem>
 <SelectItem value={"closure"}>关闭店铺</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label htmlFor={"penaltyAmount"}>处罚金额</Label>
-<Input id={"penaltyAmount"} type={"number"} min={"0"} step={"0.01"} /></div>
+<Input id={"penaltyAmount"} value={handleForm.value?.penaltyAmount ?? ''} onChange={(e) => { handleForm.value.penaltyAmount = e.target?.value ?? e }} type={"number"} min={"0"} step={"0.01"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"penaltyPoints"}>扣分 
 <span className={"text-destructive"}>*</span></Label>
-<Input id={"penaltyPoints"} type={"number"} min={"0"} max={"100"} /></div>
+<Input id={"penaltyPoints"} value={handleForm.value?.penaltyPoints ?? ''} onChange={(e) => { handleForm.value.penaltyPoints = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"remark"}>处理备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"remark"} placeholder={"请输入处理备注"} /></div></div>) : null}
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"remark"} value={handleForm.value?.remark ?? ''} onChange={(e) => { handleForm.value.remark = e.target.value }} placeholder={"请输入处理备注"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { handleDialogVisible.value = false }}>取消</Button>
 <Button loading={loading.value} onClick={handleSaveHandle}> 保存 </Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >查看申诉</DialogTitle>
+<Dialog open={appealDialogVisible.value} onOpenChange={(v) => { appealDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >查看申诉</DialogTitle>
 <DialogDescription >查看店铺的申诉信息</DialogDescription></DialogHeader>
 {selectedViolation.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >店铺名称</Label>
 <div className={"text-sm"}>{selectedViolation.value?.shopName}</div></div>

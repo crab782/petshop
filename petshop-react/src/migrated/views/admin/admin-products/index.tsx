@@ -22,7 +22,6 @@ import { getAllProducts, updateProductStatus, deleteProduct, batchUpdateProductS
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -315,21 +314,21 @@ onMounted(() => {
 <span className={"mx-2"}>/</span>
 <span className={"text-gray-900"}>商品管理</span></nav>
 <Card className={"mb-4"}><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>关键词搜索</label>
-<Input className={"w-48"} placeholder={"请输入商品名称或商家名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-48"} value={searchForm.value?.keyword ?? ''} onChange={(e) => { searchForm.value.keyword = e.target?.value ?? e }} placeholder={"请输入商品名称或商家名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>商家名称</label>
-<Select ><SelectTrigger className={"w-44"}><SelectValue placeholder={"请选择商家"} /></SelectTrigger>
+<Select value={searchForm.value?.merchantId} onValueChange={(v) => { searchForm.value.merchantId = v }}><SelectTrigger className={"w-44"}><SelectValue placeholder={"请选择商家"} /></SelectTrigger>
 <SelectContent >{(merchantList.value)?.map((merchant) => (<SelectItem key={merchant.id} value={merchant.id}>{merchant.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>价格区间</label>
-<div className={"flex gap-2 items-center"}><Input className={"w-24"} placeholder={"最低价"} type={"number"} />
+<div className={"flex gap-2 items-center"}><Input className={"w-24"} value={searchForm.value?.minPrice ?? ''} onChange={(e) => { searchForm.value.minPrice = e.target?.value ?? e }} placeholder={"最低价"} type={"number"} />
 <span className={"text-gray-500"}>-</span>
-<Input className={"w-24"} placeholder={"最高价"} type={"number"} /></div></div>
+<Input className={"w-24"} value={searchForm.value?.maxPrice ?? ''} onChange={(e) => { searchForm.value.maxPrice = e.target?.value ?? e }} placeholder={"最高价"} type={"number"} /></div></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>库存状态</label>
-<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.value?.stockStatus} onValueChange={(v) => { searchForm.value.stockStatus = v }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"in_stock"}>有货</SelectItem>
 <SelectItem value={"out_of_stock"}>缺货</SelectItem></SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>状态</label>
-<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.value?.status} onValueChange={(v) => { searchForm.value.status = v }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"active"}>上架</SelectItem>
 <SelectItem value={"inactive"}>下架</SelectItem></SelectContent></Select></div>

@@ -268,8 +268,8 @@ onMounted(() => {
 <div className={"grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"}>{(statsCards.value)?.map((stat, index) => (<Card key={index}><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><div className={cn("", cn('w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0', stat.bgColor))}><DynamicComponent is={stat.icon} className={cn("", cn('h-7 w-7', stat.iconColor))} /></div>
 <div className={"flex-1"}><div className={"text-2xl font-bold"}>{stat.value}</div>
 <div className={"text-sm text-muted-foreground"}>{stat.title}</div></div></div></CardContent></Card>))}</div>
-<Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap items-center gap-3"}><Input className={"max-w-[300px]"} placeholder={"搜索等级名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
-<Select ><SelectTrigger className={"max-w-[120px]"}><SelectValue placeholder={"状态"} /></SelectTrigger>
+<Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap items-center gap-3"}><Input className={"max-w-[300px]"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索等级名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"max-w-[120px]"}><SelectValue placeholder={"状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"enabled"}>启用</SelectItem>
 <SelectItem value={"disabled"}>禁用</SelectItem></SelectContent></Select>
 <div className={"flex items-center gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
@@ -306,7 +306,7 @@ onMounted(() => {
 {total.value > 0 ? (<div className={"flex items-center justify-end gap-2 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条 </div>
-<Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
+<Select value={pageSize.value} onValueChange={(v) => { pageSize.value = v }} onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>
@@ -316,7 +316,7 @@ onMounted(() => {
  / 
 {Math.ceil(total.value / pageSize.value)}</span>
 <Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >等级详情</DialogTitle>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >等级详情</DialogTitle>
 <DialogDescription >查看店铺等级的详细信息</DialogDescription></DialogHeader>
 {selectedLevel.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >等级 ID</Label>
 <div className={"text-sm font-mono"}>{selectedLevel.value?.id}</div></div>
@@ -338,27 +338,27 @@ onMounted(() => {
 <div className={"col-span-2 space-y-1"}><Label >描述</Label>
 <div className={"text-sm"}>{selectedLevel.value?.description || '-'}</div></div></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >调整等级</DialogTitle>
+<Dialog open={adjustDialogVisible.value} onOpenChange={(v) => { adjustDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >调整等级</DialogTitle>
 <DialogDescription >修改店铺等级的参数配置</DialogDescription></DialogHeader>
 {selectedLevel.value ? (<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"levelName"}>等级名称</Label>
-<Input id={"levelName"} /></div>
+<Input id={"levelName"} value={selectedLevel.value?.levelName ?? ''} onChange={(e) => { selectedLevel.value.levelName = e.target?.value ?? e }} /></div>
 <div className={"space-y-2"}><Label htmlFor={"minScore"}>最低评分</Label>
-<Input id={"minScore"} type={"number"} min={"0"} max={"100"} /></div>
+<Input id={"minScore"} value={selectedLevel.value?.minScore ?? ''} onChange={(e) => { selectedLevel.value.minScore = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"minTransactionAmount"}>最低交易额</Label>
-<Input id={"minTransactionAmount"} type={"number"} min={"0"} /></div>
+<Input id={"minTransactionAmount"} value={selectedLevel.value?.minTransactionAmount ?? ''} onChange={(e) => { selectedLevel.value.minTransactionAmount = e.target?.value ?? e }} type={"number"} min={"0"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"minOrderCount"}>最低订单数</Label>
-<Input id={"minOrderCount"} type={"number"} min={"0"} /></div>
+<Input id={"minOrderCount"} value={selectedLevel.value?.minOrderCount ?? ''} onChange={(e) => { selectedLevel.value.minOrderCount = e.target?.value ?? e }} type={"number"} min={"0"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"sortOrder"}>排序</Label>
-<Input id={"sortOrder"} type={"number"} min={"0"} /></div>
+<Input id={"sortOrder"} value={selectedLevel.value?.sortOrder ?? ''} onChange={(e) => { selectedLevel.value.sortOrder = e.target?.value ?? e }} type={"number"} min={"0"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"status"}>状态</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={selectedLevel.value?.status} onValueChange={(v) => { selectedLevel.value.status = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"enabled"}>启用</SelectItem>
 <SelectItem value={"disabled"}>禁用</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label htmlFor={"description"}>描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"description"} /></div></div>) : null}
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"description"} value={selectedLevel.value?.description ?? ''} onChange={(e) => { selectedLevel.value.description = e.target.value }} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { adjustDialogVisible.value = false }}>取消</Button>
 <Button loading={loading.value} onClick={handleSaveAdjustment}> 保存 </Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >等级权益</DialogTitle>
+<Dialog open={benefitsDialogVisible.value} onOpenChange={(v) => { benefitsDialogVisible.value = v }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >等级权益</DialogTitle>
 <DialogDescription >查看该等级享有的权益和特权</DialogDescription></DialogHeader>
 {selectedLevel.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >等级名称</Label>
 <div className={"text-sm"}>{selectedLevel.value?.levelName}</div></div>

@@ -146,9 +146,9 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-ifmg2z approval-process-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"流程名称"}><ElInput placeholder={"请输入流程名称"} clearable={true} /></ElFormItem>
-<ElFormItem label={"流程类型"}><ElSelect placeholder={"请选择流程类型"} clearable={true}>{(processTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"启用"} value={"active"} />
+<div className={"vs-ifmg2z approval-process-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"流程名称"}><ElInput modelValue={searchForm.value?.name} onUpdate={(v) => { searchForm.value.name = v }} placeholder={"请输入流程名称"} clearable={true} /></ElFormItem>
+<ElFormItem label={"流程类型"}><ElSelect modelValue={searchForm.value?.type} onUpdate={(v) => { searchForm.value.type = v }} placeholder={"请选择流程类型"} clearable={true}>{(processTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.value?.status} onUpdate={(v) => { searchForm.value.status = v }} placeholder={"请选择状态"} clearable={true}><ElOption label={"启用"} value={"active"} />
 <ElOption label={"禁用"} value={"inactive"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Search} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
@@ -163,14 +163,14 @@ onMounted(() => {
 <ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} icon={View} size={"small"} text={true}>查看</ElButton>
 <ElButton type={"primary"} icon={Edit} size={"small"} text={true} onClick={(e) => { handleEdit(row) }}>编辑</ElButton>
 <ElButton type={"danger"} icon={Delete} size={"small"} text={true} onClick={(e) => { handleDelete(row) }}>删除</ElButton></>)} /></ElTable>
-<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} /></div></ElCard>
-<ElDialog title={editMode.value ? '编辑审批流程' : '新增审批流程'} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm model={currentForm.value} label-width={"100px"}><ElFormItem label={"流程名称"} required={true}><ElInput placeholder={"请输入流程名称"} /></ElFormItem>
-<ElFormItem label={"流程类型"} required={true}><ElSelect placeholder={"请选择流程类型"}>{(processTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"状态"} required={true}><ElRadioGroup ><ElRadio label={"active"}>启用</ElRadio>
+<div className={"pagination-wrapper"}><ElPagination currentPage={pagination.value?.current} onUpdateCurrentPage={(v) => { pagination.value.current = v }} pageSize={pagination.value?.pageSize} onUpdatePageSize={(v) => { pagination.value.pageSize = v }} pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} /></div></ElCard>
+<ElDialog modelValue={dialogVisible.value} onUpdate={(v) => { dialogVisible.value = v }} title={editMode.value ? '编辑审批流程' : '新增审批流程'} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm model={currentForm.value} label-width={"100px"}><ElFormItem label={"流程名称"} required={true}><ElInput modelValue={currentForm.value?.name} onUpdate={(v) => { currentForm.value.name = v }} placeholder={"请输入流程名称"} /></ElFormItem>
+<ElFormItem label={"流程类型"} required={true}><ElSelect modelValue={currentForm.value?.type} onUpdate={(v) => { currentForm.value.type = v }} placeholder={"请选择流程类型"}>{(processTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"状态"} required={true}><ElRadioGroup modelValue={currentForm.value?.status} onUpdate={(v) => { currentForm.value.status = v }}><ElRadio label={"active"}>启用</ElRadio>
 <ElRadio label={"inactive"}>禁用</ElRadio></ElRadioGroup></ElFormItem>
-<ElFormItem label={"审批步骤"} required={true}><ElInputNumber min={1} max={10} /></ElFormItem>
-<ElFormItem label={"描述"}><ElInput type={"textarea"} rows={3} placeholder={"请输入流程描述"} /></ElFormItem></ElForm></ElDialog></div>
+<ElFormItem label={"审批步骤"} required={true}><ElInputNumber modelValue={currentForm.value?.steps} onUpdate={(v) => { currentForm.value.steps = v }} min={1} max={10} /></ElFormItem>
+<ElFormItem label={"描述"}><ElInput modelValue={currentForm.value?.description} onUpdate={(v) => { currentForm.value.description = v }} type={"textarea"} rows={3} placeholder={"请输入流程描述"} /></ElFormItem></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

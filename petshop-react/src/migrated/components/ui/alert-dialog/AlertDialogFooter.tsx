@@ -6,7 +6,6 @@ import { DialogFooter } from '@/components/ui/dialog'
 import { SlotCompat } from '@/migration/compat/jsx'
 
 
-
 export const AlertDialogFooter = AlertDialogFooterPage
 export default function AlertDialogFooterPage() {
   const __vm = useCompatSetup(() => {

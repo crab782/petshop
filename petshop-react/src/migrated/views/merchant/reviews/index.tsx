@@ -288,9 +288,9 @@ onMounted(() => {
 {([5, 4, 3, 2, 1])?.map((rating) => (<Button key={rating} variant={"outline"} size={"sm"} onClick={(e) => { handleRatingFilter(rating) }} className={cn("", filters.value?.rating === rating ? 'bg-primary text-primary-foreground hover:bg-primary/90' : '')}>{rating}
 星 </Button>))}</div></div>
 <div className={"flex items-center gap-2"}><span className={"text-sm font-medium"}>日期范围：</span>
-<input className={"flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"} type={"date"} onChange={handleDateRangeChange} /></div>
+<input className={"flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"} type={"date"} value={dateRange.value ?? ''} onChange={(e) => { dateRange.value = e.target.value }} onChange={handleDateRangeChange} /></div>
 <div className={"flex items-center gap-2"}><span className={"text-sm font-medium"}>关键字搜索：</span>
-<Input className={"w-[250px]"} placeholder={"搜索评价内容、用户名"} /></div></div></CardContent></Card>
+<Input className={"w-[250px]"} value={keyword.value ?? ''} onChange={(e) => { keyword.value = e.target?.value ?? e }} placeholder={"搜索评价内容、用户名"} /></div></div></CardContent></Card>
 {loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
 <span className={"ml-3 text-muted-foreground"}>加载中...</span></div>) : ((error.value ? (<div className={"flex flex-col items-center justify-center py-12 border rounded-lg"}><AlertCircle className={"h-10 w-10 text-destructive mb-3"} />
@@ -335,7 +335,7 @@ null
 {total.value > 0 ? (<div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条，每页 
-<select className={"border rounded px-2 py-1 text-sm mx-1"} onChange={(e) => { handleSizeChange(Number(pageSize.value)) }}><option value={10}>10</option>
+<select className={"border rounded px-2 py-1 text-sm mx-1"} value={pageSize.value ?? ''} onChange={(e) => { pageSize.value = Number(e.target.value) }} onChange={(e) => { handleSizeChange(Number(pageSize.value)) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option></select>
  条 </div>
@@ -344,7 +344,7 @@ null
 {page.value}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handleCurrentChange(page.value + 1) }}> 下一页 </Button></div></div>) : null}
-<Dialog onOpenChange={closeReplyDialog}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >回复评价</DialogTitle></DialogHeader>
+<Dialog open={replyDialogVisible.value} onOpenChange={(v) => { replyDialogVisible.value = v }} onOpenChange={closeReplyDialog}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >回复评价</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}>{currentReview.value ? (<div className={"bg-muted/50 p-4 rounded-lg"}><div className={"font-semibold mb-2"}>{currentReview.value?.userName}</div>
 <div className={"flex mb-2"}>{(5)?.map((i) => (<Star key={i} className={cn("h-4 w-4", i <= currentReview.value?.rating ? 'fill-orange-500 text-orange-500' : 'text-gray-300')} />))}</div>
 <div className={"text-sm text-gray-700"}>{currentReview.value?.content}</div>
@@ -352,7 +352,7 @@ null
 <div ><div className={"flex items-center gap-2 mb-3 font-semibold"}><FileText className={"h-4 w-4"} />
  快捷回复模板 </div>
 <div className={"flex flex-wrap gap-2"}>{(replyTemplates.value)?.map((template) => (<Button key={template.id} variant={"outline"} size={"sm"} onClick={(e) => { useTemplate(template) }}>{template.name}</Button>))}</div></div>
-<div ><textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} rows={5} placeholder={"请输入回复内容，也可选择上方快捷模板..."} maxLength={500} />
+<div ><textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={replyContent.value ?? ''} onChange={(e) => { replyContent.value = e.target.value }} rows={"5"} placeholder={"请输入回复内容，也可选择上方快捷模板..."} maxLength={"500"} />
 <div className={"text-xs text-muted-foreground text-right mt-1"}>{replyContent.value?.length}
 /500</div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={closeReplyDialog}>取消</Button>

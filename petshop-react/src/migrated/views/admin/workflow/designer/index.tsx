@@ -269,24 +269,24 @@ onBeforeUnmount(() => {
 <div className={"flex-1 overflow-auto bg-white"}><div className={"w-full h-full min-h-96"} ref={__bindRef(canvasRef)} /></div>
 {selectedNode.value ? (<div className={"w-72 border-l overflow-y-auto"}><Card className={"border-0 rounded-none"}><CardHeader ><CardTitle className={"text-base"}>节点属性</CardTitle></CardHeader>
 <CardContent className={"space-y-4"}><div ><Label className={"text-xs text-gray-500"}>节点ID</Label>
-<Input className={"mt-1"} disabled={true} /></div>
+<Input className={"mt-1"} value={nodeForm.value?.id ?? ''} onChange={(e) => { nodeForm.value.id = e.target?.value ?? e }} disabled={true} /></div>
 <div ><Label className={"text-xs text-gray-500"}>节点名称</Label>
-<Input className={"mt-1"} /></div>
+<Input className={"mt-1"} value={nodeForm.value?.name ?? ''} onChange={(e) => { nodeForm.value.name = e.target?.value ?? e }} /></div>
 <div ><Label className={"text-xs text-gray-500"}>节点类型</Label>
 <Input className={"mt-1"} value={getNodeTypeLabel(nodeForm.value?.type)} disabled={true} /></div>
 <><div ><Label className={"text-xs text-gray-500"}>办理人</Label>
-<Input className={"mt-1"} placeholder={"${userId}"} /></div>
+<Input className={"mt-1"} value={nodeForm.value?.assignee ?? ''} onChange={(e) => { nodeForm.value.assignee = e.target?.value ?? e }} placeholder={"${userId}"} /></div>
 <div ><Label className={"text-xs text-gray-500"}>候选组</Label>
-<Select multiple={true}><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={nodeForm.value?.candidateGroups} onValueChange={(v) => { nodeForm.value.candidateGroups = v }} multiple={true}><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"manager"}>经理</SelectItem>
 <SelectItem value={"finance"}>财务</SelectItem>
 <SelectItem value={"service"}>客服</SelectItem></SelectContent></Select></div></>
 <><div ><Label className={"text-xs text-gray-500"}>实现类</Label>
-<Input className={"mt-1"} placeholder={"com.example.Service"} /></div></>
+<Input className={"mt-1"} value={nodeForm.value?.class ?? ''} onChange={(e) => { nodeForm.value.class = e.target?.value ?? e }} placeholder={"com.example.Service"} /></div></>
 <div ><Label className={"text-xs text-gray-500"}>描述</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"2"} /></div></CardContent></Card></div>) : null}</div></Card>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={nodeForm.value?.documentation ?? ''} onChange={(e) => { nodeForm.value.documentation = e.target.value }} rows={"2"} /></div></CardContent></Card></div>) : null}</div></Card>
 <Dialog open={xmlDialogVisible.value} onOpenChange={(e) => { xmlDialogVisible.value = e }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >BPMN XML</DialogTitle></DialogHeader>
-<textarea className={"w-full border rounded-lg p-2 font-mono text-sm"} rows={"20"} readOnly={true} /></DialogContent></Dialog></div>
+<textarea className={"w-full border rounded-lg p-2 font-mono text-sm"} value={bpmnXml.value ?? ''} onChange={(e) => { bpmnXml.value = e.target.value }} rows={"20"} readOnly={true} /></DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

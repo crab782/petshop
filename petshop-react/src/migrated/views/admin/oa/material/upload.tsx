@@ -10,10 +10,9 @@ import { toast } from 'sonner'
 import { ArrowLeft, Upload, Plus, FileText, Image, Video, Headphones, Folder } from '@/migration/compat/icons'
 import { uploadMaterial, getCategoryTree, type MaterialCategory } from '@/api/admin/oa/material'
 import './upload.migrated.css'
+import { DynamicComponent } from '@/migration/compat/jsx'
 import { ElMessage } from '@/migration/compat/element'
 import { Picture, VideoCamera, Headset } from '@/migration/compat/icons'
-import { DynamicComponent } from '@/migration/compat/jsx'
-
 
 
 
@@ -257,19 +256,19 @@ onMounted(() => {
 <span >{node.label}</span></span></>)} /></ElScrollbar>
 {selectedCategory.value ? (<div className={"selected-category"}> 已选择：
 {selectedCategory.value?.name}</div>) : null}</ElFormItem>
-<ElFormItem label={"素材标题"} prop={"title"}><ElInput placeholder={"请输入素材标题"} maxLength={"100"} show-word-limit={true} /></ElFormItem>
-<ElFormItem label={"素材描述"} prop={"description"}><ElInput type={"textarea"} rows={4} placeholder={"请输入素材描述（可选）"} maxLength={"500"} show-word-limit={true} /></ElFormItem>
+<ElFormItem label={"素材标题"} prop={"title"}><ElInput modelValue={form.value?.title} onUpdate={(v) => { form.value.title = v }} placeholder={"请输入素材标题"} maxLength={"100"} show-word-limit={true} /></ElFormItem>
+<ElFormItem label={"素材描述"} prop={"description"}><ElInput modelValue={form.value?.description} onUpdate={(v) => { form.value.description = v }} type={"textarea"} rows={4} placeholder={"请输入素材描述（可选）"} maxLength={"500"} show-word-limit={true} /></ElFormItem>
 <ElFormItem label={"素材类型"} prop={"type"}><div className={"type-grid"}>{(materialTypes)?.map((item) => (<div key={item.value} onClick={(e) => { handleTypeSelect(item.value) }} className={cn("type-item", { selected: form.value?.type === item.value })}><ElIcon size={32}><DynamicComponent is={item.icon} /></ElIcon>
 <span >{item.label}</span></div>))}</div></ElFormItem>
 <ElFormItem label={"访问权限"} prop={"permission"}><div className={"permission-grid"}>{(permissionOptions)?.map((item) => (<div key={item.value} onClick={(e) => { handlePermissionSelect(item.value) }} className={cn("permission-item", { selected: form.value?.permission === item.value })}><div className={"permission-header"}><span className={"permission-label"}>{item.label}</span>
 <ElRadio modelValue={form.value?.permission} label={item.value} /></div>
 <div className={"permission-tip"}>{item.tip}</div></div>))}</div></ElFormItem>
-{form.value?.permission === 'department' ? (<ElFormItem label={"可见部门"} prop={"visibleDepartments"}><ElSelect multiple={true} placeholder={"请选择可见部门"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"行政部"} value={"1"} />
+{form.value?.permission === 'department' ? (<ElFormItem label={"可见部门"} prop={"visibleDepartments"}><ElSelect modelValue={form.value?.visibleDepartments} onUpdate={(v) => { form.value.visibleDepartments = v }} multiple={true} placeholder={"请选择可见部门"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"行政部"} value={"1"} />
 <ElOption label={"技术部"} value={"2"} />
 <ElOption label={"市场部"} value={"3"} />
 <ElOption label={"运营部"} value={"4"} /></ElSelect></ElFormItem>) : null}
 <ElFormItem label={"标签"} prop={"tags"}><div className={"tags-container"}>{(form.value?.tags)?.map((tag) => (<ElTag key={tag} closable={true} onClose={(e) => { handleRemoveTag(tag) }} style={["margin-right: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{tag}</ElTag>))}
-<ElInput className={"tag-input"} placeholder={"输入标签后按回车"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddTag)(e) }} /></div></ElFormItem></ElForm></ElCard></ElCol>
+<ElInput className={"tag-input"} modelValue={form.value?.tagInput} onUpdate={(v) => { form.value.tagInput = v }} placeholder={"输入标签后按回车"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddTag)(e) }} /></div></ElFormItem></ElForm></ElCard></ElCol>
 <ElCol span={12}><ElCard className={"upload-card"} vSlotHeader={() => (<><span >文件上传</span></>)}><div className={"upload-area"}><ElUpload ref={__bindRef(uploadRef)} autoUpload={false} onChange={handleFileChange} onRemove={handleRemove} beforeUpload={handleBeforeUpload} limit={1} drag={true} vSlotTip={() => (<><div className={"el-upload__tip"}> 支持单个文件上传，最大 500MB </div></>)}><ElIcon className={"el-icon--upload"}><Upload  /></ElIcon>
 <div className={"el-upload__text"}> 将文件拖到此处，或
 <em >点击上传</em></div></ElUpload></div>
@@ -291,7 +290,7 @@ null</ElIcon>
 <ElAlert title={"上传完成后不可修改文件"} type={"error"} closable={false} show-icon={true} /></div></ElCard></ElCol></ElRow>
 <div className={"footer-actions"}><ElButton onClick={handleBack}>取消</ElButton>
 <ElButton type={"primary"} loading={uploading.value} disabled={fileList.value?.length === 0} onClick={handleSubmit}>{uploading.value ? '上传中...' : '开始上传'}</ElButton></div>
-<ElDialog title={"确认上传"} width={"500px"} closeOnClickModal={false} vSlotFooter={() => (<>{!uploading.value ? (<ElButton onClick={handleCancel}>取消</ElButton>) : null}
+<ElDialog modelValue={uploadDialogVisible.value} onUpdate={(v) => { uploadDialogVisible.value = v }} title={"确认上传"} width={"500px"} closeOnClickModal={false} vSlotFooter={() => (<>{!uploading.value ? (<ElButton onClick={handleCancel}>取消</ElButton>) : null}
 {!uploading.value ? (<ElButton type={"primary"} loading={uploading.value} onClick={handleUpload}> 确定 </ElButton>) : null}</>)}>{uploading.value ? (<div className={"upload-progress"}><ElProgress type={"circle"} percentage={uploadProgress.value} status={uploadProgress.value === 100 ? 'success' : undefined} />
 <div className={"progress-text"}>{uploadProgress.value === 100 ? '上传完成' : '正在上传...'}</div></div>) : (<div ><p >确定要上传该文件吗？</p>
 <p className={"file-notice"}>文件：

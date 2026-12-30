@@ -164,10 +164,10 @@ onMounted(() => {
  返回 </Button>
 <CardTitle className={"text-xl"}>会议纪要录入</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 mb-6"}><div className={"flex items-center gap-2"}><label className={"text-sm font-medium"}>会议状态</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.status} onValueChange={(v) => { queryParams.status = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"completed"}>已完成</SelectItem>
 <SelectItem value={"in_progress"}>进行中</SelectItem></SelectContent></Select></div>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} placeholder={"搜索会议主题"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (getMeetingListData)(e) }} /></div>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={queryParams.keyword ?? ''} onChange={(e) => { queryParams.keyword = e.target?.value ?? e }} placeholder={"搜索会议主题"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (getMeetingListData)(e) }} /></div>
 <div className={"flex gap-2"}><Button variant={"default"} onClick={getMeetingListData}><Search className={"w-4 h-4 mr-2"} />
  查询 </Button>
 <Button variant={"outline"} onClick={resetQuery}><RefreshCw className={"w-4 h-4 mr-2"} />
@@ -194,12 +194,12 @@ null</td>
 null
  
 {row.summary ? '编辑纪要' : '录入纪要'}</Button></td></tr>))}
-{meetingList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={9}>暂无数据</td></tr>) : null}</tbody></table>)}
+{meetingList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : null}</tbody></table>)}
 null</div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录，每页 
-<Select ><SelectTrigger className={"w-[80px] mx-1"}><SelectValue  /></SelectTrigger>
+<Select value={queryParams.pageSize} onValueChange={(v) => { queryParams.pageSize = v }}><SelectTrigger className={"w-[80px] mx-1"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>
@@ -216,7 +216,7 @@ null</div>
 <form className={"space-y-4"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium"}>会议主题</label>
 <Input value={currentMeetingTheme.value} disabled={true} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>会议纪要</label>
-<textarea className={"flex min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入会议纪要内容，包括会议决议、待办事项等"} /></div>
+<textarea className={"flex min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.summary ?? ''} onChange={(e) => { formData.summary = e.target.value }} placeholder={"请输入会议纪要内容，包括会议决议、待办事项等"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>附件上传</label>
 <FileUpload multiple={true} maxSize={10 * 1024 * 1024} onChange={handleFileUpload} />
 <p className={"text-xs text-muted-foreground"}>支持图片、文档等格式，单个文件不超过 10MB</p></div></form>

@@ -160,7 +160,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-ukl5ln p-5"}><div className={"mb-5"}><h1 className={"text-2xl font-bold text-gray-800"}>理赔审核</h1></div>
 <Card className={"mb-5"}><CardContent className={"p-4"}><div className={"flex items-center gap-4"}><div className={"flex items-center gap-2"}><Label >理赔状态</Label>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></CardContent></Card>
@@ -190,7 +190,7 @@ null</td></tr>))}</tbody></table></div>
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {total.value}
  条记录 </div>
-<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} onChange={fetchData}><option value={10}>10条/页</option>
+<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} value={pageSize.value ?? ''} onChange={(e) => { pageSize.value = e.target.value }} onChange={fetchData}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
@@ -201,10 +201,10 @@ null</td></tr>))}</tbody></table></div>
 <Button variant={"outline"} size={"sm"} disabled={currentPage.value * pageSize.value >= total.value} onClick={(e) => { currentPage.value++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog open={auditDialogVisible.value} onOpenChange={(e) => { auditDialogVisible.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >{auditForm.type === 'approve' ? '批准理赔申请' : '拒绝理赔申请'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><><div ><Label >批准金额</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} step={"100"} /></div></>
+<Input className={"mt-1"} value={auditForm.approvedAmount ?? ''} onChange={(e) => { auditForm.approvedAmount = e.target?.value ?? e }} type={"number"} min={"0"} step={"100"} /></div></>
 <div ><Label >审核意见 
 <span className={"text-red-500"}>*</span></Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入审核意见"} /></div></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={auditForm.reviewComment ?? ''} onChange={(e) => { auditForm.reviewComment = e.target.value }} rows={"3"} placeholder={"请输入审核意见"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button variant={auditForm.type === 'approve' ? 'default' : 'destructive'} disabled={auditLoading.value} onClick={handleAuditSubmit}>{auditLoading.value ? '处理中...' : (auditForm.type === 'approve' ? '批准' : '拒绝')}</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

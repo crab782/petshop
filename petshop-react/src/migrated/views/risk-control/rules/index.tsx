@@ -334,12 +334,12 @@ onMounted(() => {
  添加规则 </Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4 mb-6"}><div className={"flex-1 min-w-[200px]"}><Label className={"text-sm font-medium mb-2 block"}>规则名称</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-10"} placeholder={"请输入规则名称"} /></div></div>
+<Input className={"pl-10"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"请输入规则名称"} /></div></div>
 <div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>规则类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"w-[150px]"}><Label className={"text-sm font-medium mb-2 block"}>状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
@@ -377,7 +377,7 @@ onMounted(() => {
 {pagination.total}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={pagination.pageSize ?? ''} onChange={(e) => { pagination.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -389,35 +389,35 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>{totalPages.value}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[700px]"}><DialogHeader ><DialogTitle >{editMode.value ? '编辑规则' : '添加规则'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"sm:max-w-[700px]"}><DialogHeader ><DialogTitle >{editMode.value ? '编辑规则' : '添加规则'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4 max-h-[60vh] overflow-y-auto"}><div className={"space-y-2"}><Label htmlFor={"name"}>规则名称</Label>
-<Input id={"name"} placeholder={"请输入规则名称"} /></div>
+<Input id={"name"} value={formData.name ?? ''} onChange={(e) => { formData.name = e.target?.value ?? e }} placeholder={"请输入规则名称"} /></div>
 <div className={"space-y-2"}><Label >规则类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择规则类型"} /></SelectTrigger>
+<Select value={formData.type} onValueChange={(v) => { formData.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择规则类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label htmlFor={"description"}>规则描述</Label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} rows={"3"} placeholder={"请输入规则描述"} /></div>
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} value={formData.description ?? ''} onChange={(e) => { formData.description = e.target.value }} rows={"3"} placeholder={"请输入规则描述"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"priority"}>优先级 (0-100)</Label>
-<Input id={"priority"} type={"number"} min={0} max={100} /></div>
+<Input id={"priority"} value={formData.priority ?? ''} onChange={(e) => { formData.priority = e.target?.value ?? e }} type={"number"} min={0} max={100} /></div>
 <div className={"space-y-2"}><Label htmlFor={"expression"}>规则表达式</Label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"} id={"expression"} rows={"8"} placeholder={"请输入 JSON 格式的规则表达式"} />
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"} id={"expression"} value={formData.expression ?? ''} onChange={(e) => { formData.expression = e.target.value }} rows={"8"} placeholder={"请输入 JSON 格式的规则表达式"} />
 <p className={"text-xs text-muted-foreground"}> 提示：规则表达式使用 JSON 格式，定义风控规则的判断条件和动作 </p></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={"enabled"} />
+<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={formData.status ?? ''} onChange={(e) => { formData.status = e.target.value }} value={"enabled"} />
 <span >启用</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={"disabled"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={formData.status ?? ''} onChange={(e) => { formData.status = e.target.value }} value={"disabled"} />
 <span >禁用</span></label></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[800px]"}><DialogHeader ><DialogTitle >规则测试</DialogTitle></DialogHeader>
+<Dialog open={testDialogVisible.value} onOpenChange={(v) => { testDialogVisible.value = v }}><DialogContent className={"sm:max-w-[800px]"}><DialogHeader ><DialogTitle >规则测试</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4 max-h-[60vh] overflow-y-auto"}><div className={"space-y-2"}><Label htmlFor={"testData"}>测试数据</Label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"} id={"testData"} rows={"8"} placeholder={"请输入 JSON 格式的测试数据"} /></div>
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"} id={"testData"} value={testFormData.inputData ?? ''} onChange={(e) => { testFormData.inputData = e.target.value }} rows={"8"} placeholder={"请输入 JSON 格式的测试数据"} /></div>
 {testResult.value ? (<div className={"space-y-2"}><Label >测试结果</Label>
 <pre className={"bg-muted p-4 rounded-md text-sm font-mono overflow-auto max-h-[300px]"}>{JSON.stringify(testResult.value, null, 2)}</pre></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { testDialogVisible.value = false }}>关闭</Button>
 <Button onClick={handleRunTest} disabled={testLoading.value}><FlaskConical className={"h-4 w-4 mr-2"} />
  运行测试 </Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
+<Dialog open={confirmDialog.value?.visible} onOpenChange={(v) => { confirmDialog.value.visible = v }}><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialog.value.visible = false }}> 取消 </Button>
 <Button variant={"destructive"} onClick={handleConfirm}> 确定 </Button></DialogFooter></DialogContent></Dialog></div>

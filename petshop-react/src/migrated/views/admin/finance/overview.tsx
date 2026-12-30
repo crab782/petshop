@@ -27,7 +27,6 @@ import { Shield, CreditCard, HandCoins, AlertTriangle, Bell } from '@/migration/
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Overview = OverviewPage
 export default function OverviewPage() {
   const __vm = useCompatSetup(() => {
@@ -364,9 +363,7 @@ const handleResize = () => {
 onMounted(() => {
   fetchData()
     const __compatWindowListener1 = handleResize
-
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 

@@ -339,9 +339,9 @@ onMounted(() => {
  创建活动 </Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4 mb-4"}><div className={"space-y-2"}><Label >活动名称</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<Input className={"pl-10 w-[200px]"} placeholder={"请输入活动名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-10 w-[200px]"} value={searchForm.value?.keyword ?? ''} onChange={(e) => { searchForm.value.keyword = e.target?.value ?? e }} placeholder={"请输入活动名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >活动状态</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.value?.status} onValueChange={(v) => { searchForm.value.status = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>未开始</SelectItem>
 <SelectItem value={"active"}>进行中</SelectItem>
 <SelectItem value={"completed"}>已结束</SelectItem>
@@ -403,36 +403,36 @@ null
 <div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.page === 1} onClick={(e) => { handlePageChange(pagination.value?.page - 1) }}> 上一页 </Button>
 <span className={"text-sm"}>{pagination.value?.page}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.page * pagination.value?.size >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.page + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{currentActivity.value?.id ? '编辑活动' : '创建活动'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{currentActivity.value?.id ? '编辑活动' : '创建活动'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >活动标题 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入活动标题"} /></div>
+<Input value={currentActivity.value?.title ?? ''} onChange={(e) => { currentActivity.value.title = e.target?.value ?? e }} placeholder={"请输入活动标题"} /></div>
 <div className={"space-y-2"}><Label >活动描述</Label>
-<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} rows={"3"} placeholder={"请输入活动描述"} /></div>
+<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} value={currentActivity.value?.description ?? ''} onChange={(e) => { currentActivity.value.description = e.target.value }} rows={"3"} placeholder={"请输入活动描述"} /></div>
 <div className={"space-y-2"}><Label >原价 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} min={0} step={0.01} /></div>
+<Input value={currentActivity.value?.originalPrice ?? ''} onChange={(e) => { currentActivity.value.originalPrice = e.target?.value ?? e }} type={"number"} min={0} step={0.01} /></div>
 <><div className={"space-y-2"}><Label >拼团价格 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} min={0} step={0.01} /></div>
+<Input value={currentActivity.value?.groupPrice ?? ''} onChange={(e) => { currentActivity.value.groupPrice = e.target?.value ?? e }} type={"number"} min={0} step={0.01} /></div>
 <div className={"space-y-2"}><Label >成团人数 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} min={2} /></div></>
+<Input value={currentActivity.value?.groupSize ?? ''} onChange={(e) => { currentActivity.value.groupSize = e.target?.value ?? e }} type={"number"} min={2} /></div></>
 <><div className={"space-y-2"}><Label >秒杀价格 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} min={0} step={0.01} /></div>
+<Input value={currentActivity.value?.flashPrice ?? ''} onChange={(e) => { currentActivity.value.flashPrice = e.target?.value ?? e }} type={"number"} min={0} step={0.01} /></div>
 <div className={"space-y-2"}><Label >库存数量 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} min={0} /></div></>
+<Input value={currentActivity.value?.stock ?? ''} onChange={(e) => { currentActivity.value.stock = e.target?.value ?? e }} type={"number"} min={0} /></div></>
 <div className={"space-y-2"}><Label >开始时间 
 <span className={"text-red-500"}>*</span></Label>
-<input className={"w-full p-2 border rounded-md"} type={"datetime-local"} /></div>
+<input className={"w-full p-2 border rounded-md"} type={"datetime-local"} value={currentActivity.value?.startDate ?? ''} onChange={(e) => { currentActivity.value.startDate = e.target.value }} /></div>
 <div className={"space-y-2"}><Label >结束时间 
 <span className={"text-red-500"}>*</span></Label>
-<input className={"w-full p-2 border rounded-md"} type={"datetime-local"} /></div></div>
+<input className={"w-full p-2 border rounded-md"} type={"datetime-local"} value={currentActivity.value?.endDate ?? ''} onChange={(e) => { currentActivity.value.endDate = e.target.value }} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >活动效果统计</DialogTitle></DialogHeader>
+<Dialog open={statsDialogVisible.value} onOpenChange={(v) => { statsDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >活动效果统计</DialogTitle></DialogHeader>
 {currentStats.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>活动名称</span>
 <p className={"font-medium"}>{currentStats.value?.title}</p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>活动状态</span>

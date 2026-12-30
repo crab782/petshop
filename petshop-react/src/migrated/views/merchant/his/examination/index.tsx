@@ -124,24 +124,24 @@ onMounted(() => {
 <Button onClick={handleCreate}><Plus className={"h-4 w-4 mr-2"} />
  新建检查 </Button></div>
 <Card className={"mb-6"}><CardContent className={"p-4"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><Label >关键字</Label>
-<Input className={"w-48"} placeholder={"宠物名称/检查项目"} /></div>
+<Input className={"w-48"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"宠物名称/检查项目"} /></div>
 <div className={"space-y-2"}><Label >检查类型</Label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.examinationType} onValueChange={(v) => { searchForm.examinationType = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"blood"}>血液检查</SelectItem>
 <SelectItem value={"xray"}>X 光</SelectItem>
 <SelectItem value={"ultrasound"}>B 超</SelectItem>
 <SelectItem value={"biochemistry"}>生化检查</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待检查</SelectItem>
 <SelectItem value={"in_progress"}>检查中</SelectItem>
 <SelectItem value={"completed"}>已完成</SelectItem>
 <SelectItem value={"cancelled"}>已取消</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >开始日期</Label>
-<Input className={"w-36"} type={"date"} /></div>
+<Input className={"w-36"} value={searchForm.startDate ?? ''} onChange={(e) => { searchForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"space-y-2"}><Label >结束日期</Label>
-<Input className={"w-36"} type={"date"} /></div>
+<Input className={"w-36"} value={searchForm.endDate ?? ''} onChange={(e) => { searchForm.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
@@ -169,7 +169,7 @@ onMounted(() => {
  编辑 </Button>
 {row.status === 'pending' || row.status === 'in_progress' ? (<Button size={"sm"} variant={"secondary"} onClick={(e) => { handleRecord(row) }}><FileInput className={"h-3 w-3 mr-1"} />
  录入结果 </Button>) : null}</div></td></tr>))}
-{!examinationsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={9}> 暂无数据 </td></tr>) : null}</tbody></table>)}
+{!examinationsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table>)}
 null
 <div className={"flex items-center justify-between px-4 py-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}

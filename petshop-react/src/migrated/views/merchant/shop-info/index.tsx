@@ -33,9 +33,8 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import './index.migrated.css'
-import { Shop } from '@/migration/compat/icons'
 import { DynamicComponent } from '@/migration/compat/jsx'
-
+import { Shop } from '@/migration/compat/icons'
 
 
 
@@ -223,7 +222,7 @@ onMounted(() => {
  店铺基本信息 </CardTitle></CardHeader>
 <CardContent >{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"space-y-4"} onSubmit={(e) => { e.preventDefault(); return (handleSaveBasic)(e) }}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label htmlFor={"name"}>店铺名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"name"} placeholder={"请输入店铺名称"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.name })} />
+<Input id={"name"} value={formData.value?.name ?? ''} onChange={(e) => { formData.value.name = e.target?.value ?? e }} placeholder={"请输入店铺名称"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.name })} />
 {formErrors.value?.name ? (<p className={"text-sm text-red-500"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label >店铺 Logo</Label>
 <div className={"flex flex-col items-center gap-3"}><div className={"w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden"}>{formData.value?.logo ? (<img className={"w-full h-full object-cover"} src={formData.value?.logo} />) : (<ElCompat __tag="Shop"></ElCompat>)}
@@ -232,26 +231,26 @@ null</div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label htmlFor={"contactPerson"}>联系人 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"relative"}><User className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input id={"contactPerson"} placeholder={"请输入联系人姓名"} disabled={loading.value} className={cn("pl-9", { 'border-red-500': formErrors.value?.contactPerson })} /></div>
+<Input id={"contactPerson"} value={formData.value?.contactPerson ?? ''} onChange={(e) => { formData.value.contactPerson = e.target?.value ?? e }} placeholder={"请输入联系人姓名"} disabled={loading.value} className={cn("pl-9", { 'border-red-500': formErrors.value?.contactPerson })} /></div>
 {formErrors.value?.contactPerson ? (<p className={"text-sm text-red-500"}>{formErrors.value?.contactPerson}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"phone"}>联系电话 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input id={"phone"} placeholder={"请输入联系电话"} disabled={loading.value} className={cn("pl-9", { 'border-red-500': formErrors.value?.phone })} /></div>
+<Input id={"phone"} value={formData.value?.phone ?? ''} onChange={(e) => { formData.value.phone = e.target?.value ?? e }} placeholder={"请输入联系电话"} disabled={loading.value} className={cn("pl-9", { 'border-red-500': formErrors.value?.phone })} /></div>
 {formErrors.value?.phone ? (<p className={"text-sm text-red-500"}>{formErrors.value?.phone}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label htmlFor={"email"}>邮箱 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"relative"}><Mail className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input id={"email"} placeholder={"请输入邮箱"} disabled={loading.value} className={cn("pl-9", { 'border-red-500': formErrors.value?.email })} /></div>
+<Input id={"email"} value={formData.value?.email ?? ''} onChange={(e) => { formData.value.email = e.target?.value ?? e }} placeholder={"请输入邮箱"} disabled={loading.value} className={cn("pl-9", { 'border-red-500': formErrors.value?.email })} /></div>
 {formErrors.value?.email ? (<p className={"text-sm text-red-500"}>{formErrors.value?.email}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"address"}>店铺地址 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex gap-2"}><div className={"relative flex-1"}><MapPin className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input id={"address"} placeholder={"请输入店铺地址"} disabled={loading.value} className={cn("pl-9", { 'border-red-500': formErrors.value?.address })} /></div>
+<Input id={"address"} value={formData.value?.address ?? ''} onChange={(e) => { formData.value.address = e.target?.value ?? e }} placeholder={"请输入店铺地址"} disabled={loading.value} className={cn("pl-9", { 'border-red-500': formErrors.value?.address })} /></div>
 <Button type={"button"} variant={"default"} onClick={openMapDialog}> 地图选择 </Button></div>
 {formErrors.value?.address ? (<p className={"text-sm text-red-500"}>{formErrors.value?.address}</p>) : null}</div></div>
 <div className={"space-y-2"}><Label htmlFor={"description"}>店铺描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} placeholder={"请输入店铺描述"} disabled={loading.value} maxLength={500} />
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} value={formData.value?.description ?? ''} onChange={(e) => { formData.value.description = e.target.value }} placeholder={"请输入店铺描述"} disabled={loading.value} maxLength={"500"} />
 <p className={"text-xs text-gray-500 text-right"}>{formData.value?.description?.length || 0}
 /500</p></div>
 <div className={"flex gap-2 pt-4"}><Button type={"submit"} variant={"default"} loading={loading.value}> 保存基本信息 </Button>
@@ -271,16 +270,16 @@ null</CardContent></Card></div>) : ((activeTab.value === 'business' ? (<div ><Ca
                     } }} />
 <span className={"text-sm"}>{day.label}</span></label>))}</div></div>
 <div className={"space-y-3"}><Label >每日营业时间</Label>
-<div className={"flex items-center gap-3"}><Input className={"w-[150px]"} type={"time"} />
+<div className={"flex items-center gap-3"}><Input className={"w-[150px]"} value={businessHoursForm.value?.startTime ?? ''} onChange={(e) => { businessHoursForm.value.startTime = e.target?.value ?? e }} type={"time"} />
 <span className={"text-gray-500"}>至</span>
-<Input className={"w-[150px]"} type={"time"} /></div></div>
+<Input className={"w-[150px]"} value={businessHoursForm.value?.endTime ?? ''} onChange={(e) => { businessHoursForm.value.endTime = e.target?.value ?? e }} type={"time"} /></div></div>
 <div className={"border-t pt-6 space-y-3"}><Label >休息时间段</Label>
-<div className={"flex items-center gap-3"}><Input className={"w-[150px]"} type={"time"} placeholder={"休息开始"} />
+<div className={"flex items-center gap-3"}><Input className={"w-[150px]"} value={businessHoursForm.value?.breakStartTime ?? ''} onChange={(e) => { businessHoursForm.value.breakStartTime = e.target?.value ?? e }} type={"time"} placeholder={"休息开始"} />
 <span className={"text-gray-500"}>至</span>
-<Input className={"w-[150px]"} type={"time"} placeholder={"休息结束"} /></div>
+<Input className={"w-[150px]"} value={businessHoursForm.value?.breakEndTime ?? ''} onChange={(e) => { businessHoursForm.value.breakEndTime = e.target?.value ?? e }} type={"time"} placeholder={"休息结束"} /></div>
 <p className={"text-xs text-gray-500"}>可选，如午休时间 12:00-13:00</p></div>
 <div className={"space-y-3"}><Label >节假日营业</Label>
-<select className={"flex h-10 w-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"}><option value={null}>请选择</option>
+<select className={"flex h-10 w-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={businessHoursForm.value?.holidayHours ?? ''} onChange={(e) => { businessHoursForm.value.holidayHours = e.target.value }}><option value={null}>请选择</option>
 <option value={true}>正常营业</option>
 <option value={false}>休息</option></select>
 <p className={"text-xs text-gray-500"}>设置国家法定节假日是否营业</p></div>
@@ -322,16 +321,16 @@ null</CardContent></Card></div>) : null))))}
                     } }} />
 <span className={"text-sm"}>{day.label}</span></label>))}</div></div>
 <div className={"space-y-3"}><Label >每日营业时间</Label>
-<div className={"flex items-center gap-3"}><Input className={"w-[150px]"} type={"time"} />
+<div className={"flex items-center gap-3"}><Input className={"w-[150px]"} value={businessHoursForm.value?.startTime ?? ''} onChange={(e) => { businessHoursForm.value.startTime = e.target?.value ?? e }} type={"time"} />
 <span className={"text-gray-500"}>至</span>
-<Input className={"w-[150px]"} type={"time"} /></div></div>
+<Input className={"w-[150px]"} value={businessHoursForm.value?.endTime ?? ''} onChange={(e) => { businessHoursForm.value.endTime = e.target?.value ?? e }} type={"time"} /></div></div>
 <div className={"border-t pt-6 space-y-3"}><Label >休息时间段</Label>
-<div className={"flex items-center gap-3"}><Input className={"w-[150px]"} type={"time"} placeholder={"休息开始"} />
+<div className={"flex items-center gap-3"}><Input className={"w-[150px]"} value={businessHoursForm.value?.breakStartTime ?? ''} onChange={(e) => { businessHoursForm.value.breakStartTime = e.target?.value ?? e }} type={"time"} placeholder={"休息开始"} />
 <span className={"text-gray-500"}>至</span>
-<Input className={"w-[150px]"} type={"time"} placeholder={"休息结束"} /></div>
+<Input className={"w-[150px]"} value={businessHoursForm.value?.breakEndTime ?? ''} onChange={(e) => { businessHoursForm.value.breakEndTime = e.target?.value ?? e }} type={"time"} placeholder={"休息结束"} /></div>
 <p className={"text-xs text-gray-500"}>可选，如午休时间 12:00-13:00</p></div>
 <div className={"space-y-3"}><Label >节假日营业</Label>
-<select className={"flex h-10 w-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"}><option value={null}>请选择</option>
+<select className={"flex h-10 w-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={businessHoursForm.value?.holidayHours ?? ''} onChange={(e) => { businessHoursForm.value.holidayHours = e.target.value }}><option value={null}>请选择</option>
 <option value={true}>正常营业</option>
 <option value={false}>休息</option></select>
 <p className={"text-xs text-gray-500"}>设置国家法定节假日是否营业</p></div>
@@ -380,7 +379,7 @@ null</span></div>
 <span className={"text-sm"}>{formatDate(shopInfoData.value?.updatedAt || '')}</span></div></div></div>
 <div className={"flex justify-end gap-2"}><Button type={"button"} variant={"default"} onClick={(e) => { activeTab.value = 'basic' }}> 编辑信息 </Button></div></div>)}
 null</CardContent></Card></div>) : null}
-<Dialog ><DialogContent className={"sm:max-w-[800px]"}><DialogHeader ><DialogTitle >选择店铺位置</DialogTitle></DialogHeader>
+<Dialog open={mapDialogVisible.value} onOpenChange={(v) => { mapDialogVisible.value = v }}><DialogContent className={"sm:max-w-[800px]"}><DialogHeader ><DialogTitle >选择店铺位置</DialogTitle></DialogHeader>
 <div className={"h-[400px] border rounded-lg"}><div className={"h-full flex flex-col items-center justify-center gap-4 text-gray-400"}><MapPin className={"w-[60px] h-[60px]"} />
 <p >地图组件占位符</p>
 <p className={"text-xs text-gray-300"}>实际项目中可集成高德地图/百度地图 SDK</p></div></div>

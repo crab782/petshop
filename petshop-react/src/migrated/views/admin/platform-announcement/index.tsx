@@ -28,7 +28,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -258,13 +257,13 @@ onMounted(() => {
 <span className={"text-foreground font-medium"}>公告管理</span></nav>
 <Card ><CardHeader ><CardTitle >筛选搜索</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"relative w-[200px]"}><Search className={"absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-8"} placeholder={"请输入公告标题"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
+<Input className={"pl-8"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入公告标题"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Select value={typeFilter.value} onValueChange={(v) => { typeFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"system"}>系统公告</SelectItem>
 <SelectItem value={"activity"}>活动公告</SelectItem>
 <SelectItem value={"notice"}>普通通知</SelectItem>
 <SelectItem value={"update"}>更新公告</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"published"}>已发布</SelectItem>
 <SelectItem value={"draft"}>草稿</SelectItem>
 <SelectItem value={"archived"}>已归档</SelectItem></SelectContent></Select>
@@ -316,24 +315,24 @@ null</div>
 {pagination.value?.current}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}>下一页</Button></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >标题</Label>
-<Input placeholder={"请输入公告标题"} maxLength={"100"} /></div>
+<Input value={formData.value?.title ?? ''} onChange={(e) => { formData.value.title = e.target?.value ?? e }} placeholder={"请输入公告标题"} maxLength={"100"} /></div>
 <div className={"space-y-2"}><Label >类型</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={formData.value?.type} onValueChange={(v) => { formData.value.type = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"system"}>系统公告</SelectItem>
 <SelectItem value={"activity"}>活动公告</SelectItem>
 <SelectItem value={"notice"}>普通通知</SelectItem>
 <SelectItem value={"update"}>更新公告</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={formData.value?.status} onValueChange={(v) => { formData.value.status = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"draft"}>草稿</SelectItem>
 <SelectItem value={"published"}>已发布</SelectItem>
 <SelectItem value={"archived"}>已归档</SelectItem></SelectContent></Select></div>
-<div className={"flex items-center gap-2"}><Switch  />
+<div className={"flex items-center gap-2"}><Switch modelValue={formData.value?.isTop} onUpdate={(v) => { formData.value.isTop = v }} />
 <Label >置顶</Label></div>
 <div className={"space-y-2"}><Label >内容</Label>
-<Input type={"textarea"} placeholder={"请输入公告内容（支持 HTML 格式）"} maxLength={"5000"} /></div></div>
+<Input value={formData.value?.content ?? ''} onChange={(e) => { formData.value.content = e.target?.value ?? e }} type={"textarea"} placeholder={"请输入公告内容（支持 HTML 格式）"} maxLength={"5000"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSave}>保存</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

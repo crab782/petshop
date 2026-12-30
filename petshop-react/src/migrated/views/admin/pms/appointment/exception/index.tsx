@@ -373,15 +373,15 @@ onMounted(() => {
 % </div></CardContent></Card></div>
 <Card className={"filter-card"}><CardHeader className={"pb-3"}><CardTitle className={"text-base"}>筛选条件</CardTitle></CardHeader>
 <CardContent ><div className={"filter-form"}><div className={"filter-item"}><Label >异常类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryParams.exceptionType} onValueChange={(v) => { queryParams.exceptionType = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(exceptionTypeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"filter-item"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryParams.status} onValueChange={(v) => { queryParams.status = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"filter-item"}><Label >开始日期</Label>
-<Input className={"w-[150px]"} type={"date"} /></div>
+<Input className={"w-[150px]"} value={queryParams.startDate ?? ''} onChange={(e) => { queryParams.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"filter-item"}><Label >结束日期</Label>
-<Input className={"w-[150px]"} type={"date"} /></div>
+<Input className={"w-[150px]"} value={queryParams.endDate ?? ''} onChange={(e) => { queryParams.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"filter-actions"}><Button variant={"default"} onClick={handleSearch}><Search className={"w-4 h-4 mr-1"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={resetFilter}><RefreshCw className={"w-4 h-4 mr-1"} />
@@ -417,7 +417,7 @@ onMounted(() => {
 <div className={"pagination-controls"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { handleCurrentChange(pagination.page - 1) }}><ChevronUp className={"w-4 h-4"} /></Button>
 <span className={"page-number"}>{pagination.page}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= pagination.total} onClick={(e) => { handleCurrentChange(pagination.page + 1) }}><ChevronDown className={"w-4 h-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >异常详情</DialogTitle>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >异常详情</DialogTitle>
 <DialogDescription > 查看异常记录的详细信息 </DialogDescription></DialogHeader>
 {currentException.value ? (<div className={"detail-content"}><div className={"detail-row"}><Label className={"detail-label"}>异常 ID</Label>
 <span >{currentException.value?.id}</span></div>
@@ -445,18 +445,18 @@ onMounted(() => {
 <span >{new Date(currentException.value?.updatedAt).toLocaleString('zh-CN')}</span></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
 {currentException.value?.status === 'pending' || currentException.value?.status === 'handling' ? (<Button onClick={(e) => { openHandleDialog(currentException.value) }}> 处理 </Button>) : null}</DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >处理异常</DialogTitle>
+<Dialog open={handleDialogVisible.value} onOpenChange={(v) => { handleDialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >处理异常</DialogTitle>
 <DialogDescription > 填写处理结果和状态 </DialogDescription></DialogHeader>
 <div className={"handle-form"}><div className={"form-item"}><Label >处理状态</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={handleForm.status} onValueChange={(v) => { handleForm.status = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"handling"}>处理中</SelectItem>
 <SelectItem value={"resolved"}>已解决</SelectItem>
 <SelectItem value={"ignored"}>已忽略</SelectItem></SelectContent></Select></div>
 <div className={"form-item"}><Label >处理结果</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} placeholder={"请输入处理结果说明"} /></div></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} value={handleForm.handleResult ?? ''} onChange={(e) => { handleForm.handleResult = e.target.value }} placeholder={"请输入处理结果说明"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { handleDialogVisible.value = false }}>取消</Button>
 <Button onClick={submitHandle}>提交</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >处理记录</DialogTitle>
+<Dialog open={historyDialogVisible.value} onOpenChange={(v) => { historyDialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >处理记录</DialogTitle>
 <DialogDescription > 查看异常处理的历史记录 </DialogDescription></DialogHeader>
 <div className={"history-timeline"}>{(handleHistory.value)?.map((record, index) => (<div className={"history-item"} key={index}><div className={"history-time"}>{record.time}</div>
 <div className={"history-content"}><div className={"history-action"}>{record.action}</div>

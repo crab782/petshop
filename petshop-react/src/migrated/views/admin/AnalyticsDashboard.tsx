@@ -142,9 +142,9 @@ onUnmounted(() => {
 <div className={"vs-e0a64y analytics-dashboard"}><ElRow gutter={20}><ElCol span={24}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >分析追踪仪表板</span>
 <div className={"header-controls"}><span className={"last-update"}>上次更新: 
 {timeSinceUpdate.value}</span>
-<ElSwitch active-text={"自动刷新"} inactive-text={true} onChange={toggleAutoRefresh} style={["margin-left: 15px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<ElSwitch modelValue={autoRefresh.value} onUpdate={(v) => { autoRefresh.value = v }} active-text={"自动刷新"} inactive-text={true} onChange={toggleAutoRefresh} style={["margin-left: 15px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <ElButton type={"primary"} icon={"Refresh"} loading={loading.value} onClick={manualRefresh} style={["margin-left: 15px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}> 手动刷新 </ElButton>
-<ElDatePicker type={"datetimerange"} range-separator={"至"} start-placeholder={"开始时间"} end-placeholder={"结束时间"} onChange={fetchData} style={["margin-left: 15px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></div></>)} /></ElCol></ElRow>
+<ElDatePicker modelValue={dateRange.value} onUpdate={(v) => { dateRange.value = v }} type={"datetimerange"} range-separator={"至"} start-placeholder={"开始时间"} end-placeholder={"结束时间"} onChange={fetchData} style={["margin-left: 15px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></div></>)} /></ElCol></ElRow>
 <ElRow gutter={20} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCol span={6}><ElCard ><ElStatistic title={"总事件数"} value={stats.value?.totalEvents || 0} /></ElCard></ElCol>
 <ElCol span={6}><ElCard ><ElStatistic title={"独立用户数"} value={stats.value?.uniqueUsers || 0} /></ElCard></ElCol>
 <ElCol span={6}><ElCard ><ElStatistic title={"会话数"} value={stats.value?.uniqueSessions || 0} /></ElCard></ElCol>
@@ -152,7 +152,7 @@ onUnmounted(() => {
 <ElRow gutter={20} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCol span={12}><ElCard vSlotHeader={() => (<><span >事件趋势</span></>)}><EventTrendChart data={trends.value} /></ElCard></ElCol>
 <ElCol span={12}><ElCard vSlotHeader={() => (<><span >事件分布</span></>)}><EventDistributionChart data={distribution.value} /></ElCard></ElCol></ElRow>
 <ElRow gutter={20} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCol span={24}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >事件列表</span>
-<ElInput placeholder={"搜索事件名称"} clearable={true} onClear={fetchEvents} onKeyUp={(e) => { if (e.key !== "Enter") return; return (fetchEvents)(e) }} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotAppend={() => (<><ElButton icon={"Search"} onClick={fetchEvents} /></>)} /></div></>)}><EventTable events={events.value} loading={loading.value} onRefresh={fetchEvents} /></ElCard></ElCol></ElRow></div>
+<ElInput modelValue={searchEventName.value} onUpdate={(v) => { searchEventName.value = v }} placeholder={"搜索事件名称"} clearable={true} onClear={fetchEvents} onKeyUp={(e) => { if (e.key !== "Enter") return; return (fetchEvents)(e) }} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotAppend={() => (<><ElButton icon={"Search"} onClick={fetchEvents} /></>)} /></div></>)}><EventTable events={events.value} loading={loading.value} onRefresh={fetchEvents} /></ElCard></ElCol></ElRow></div>
     ) }
   })
   return __vm.__jsx()

@@ -46,7 +46,6 @@ import { Minus } from '@/migration/compat/icons'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -222,15 +221,15 @@ onMounted(() => {
 %</div></div></CardContent></Card></div>
 <Card className={"search-card mb-5"}><CardContent className={"p-4"}><div className={"flex flex-wrap items-center gap-4"}><div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>关键词搜索</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"w-64 pl-9"} placeholder={"请输入商家或服务名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"w-64 pl-9"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入商家或服务名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>情感倾向</Label>
-<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={sentimentFilter.value} onValueChange={(v) => { sentimentFilter.value = v }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"positive"}>正面</SelectItem>
 <SelectItem value={"neutral"}>中性</SelectItem>
 <SelectItem value={"negative"}>负面</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>评分</Label>
-<Select ><SelectTrigger className={"w-24"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={ratingFilter.value} onValueChange={(v) => { ratingFilter.value = v }}><SelectTrigger className={"w-24"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"5"}>5星</SelectItem>
 <SelectItem value={"4"}>4星</SelectItem>
@@ -299,7 +298,7 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>条/页</span>
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >评价汇总详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >评价汇总详情</DialogTitle></DialogHeader>
 {currentSummary.value ? (<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>汇总 ID</Label>
 <div >{currentSummary.value?.id}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>商家名称</Label>

@@ -169,7 +169,7 @@ onMounted(() => {
 <h2 className={"text-xl font-semibold"}>手术排期</h2></div></div>
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2 space-y-6"}><div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>宠物信息</h3>
 {!selectedPet.value ? (<div className={"mb-6"}><div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"搜索宠物名称或主人姓名"} onFocus={(e) => { showPetSearch.value = true }} onInput={searchPetsList} /></div>
+<Input className={"pl-9"} value={petSearchKeyword.value ?? ''} onChange={(e) => { petSearchKeyword.value = e.target?.value ?? e }} placeholder={"搜索宠物名称或主人姓名"} onFocus={(e) => { showPetSearch.value = true }} onInput={searchPetsList} /></div>
 {showPetSearch.value && pets.value?.length > 0 ? (<div className={"mt-2 border rounded-lg overflow-hidden"}>{(pets.value)?.map((pet) => (<div className={"p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"} key={pet.id} onClick={(e) => { selectPet(pet) }}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
 <span className={"font-medium"}>{pet.name}</span>
 <span className={"text-muted-foreground text-sm"}>{pet.species}</span></div>
@@ -186,36 +186,36 @@ onMounted(() => {
 <Button variant={"outline"} size={"sm"} onClick={(e) => { selectedPet.value = null; form.value.petId = 0 }}> 更换 </Button></div></div>)}
 null
 <div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label htmlFor={"ownerName"}>主人姓名</Label>
-<Input id={"ownerName"} placeholder={"请输入主人姓名"} /></div>
+<Input id={"ownerName"} value={form.value?.ownerName ?? ''} onChange={(e) => { form.value.ownerName = e.target?.value ?? e }} placeholder={"请输入主人姓名"} /></div>
 <div className={"grid gap-2"}><Label htmlFor={"ownerPhone"}>联系电话</Label>
-<Input id={"ownerPhone"} placeholder={"请输入联系电话"} /></div></div></div>
+<Input id={"ownerPhone"} value={form.value?.ownerPhone ?? ''} onChange={(e) => { form.value.ownerPhone = e.target?.value ?? e }} placeholder={"请输入联系电话"} /></div></div></div>
 <div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>手术信息</h3>
 <div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label htmlFor={"surgeryName"}>手术名称</Label>
-<Input id={"surgeryName"} placeholder={"请输入手术名称"} /></div>
+<Input id={"surgeryName"} value={form.value?.surgeryName ?? ''} onChange={(e) => { form.value.surgeryName = e.target?.value ?? e }} placeholder={"请输入手术名称"} /></div>
 <div className={"grid gap-2"}><Label >手术类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择手术类型"} /></SelectTrigger>
+<Select value={form.value?.surgeryType} onValueChange={(v) => { form.value.surgeryType = v }}><SelectTrigger ><SelectValue placeholder={"请选择手术类型"} /></SelectTrigger>
 <SelectContent >{(surgeryTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid grid-cols-3 gap-4"}><div className={"grid gap-2"}><Label htmlFor={"scheduledDate"}>手术日期</Label>
-<Input id={"scheduledDate"} type={"date"} /></div>
+<Input id={"scheduledDate"} value={form.value?.scheduledDate ?? ''} onChange={(e) => { form.value.scheduledDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"grid gap-2"}><Label >手术时间</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择时间"} /></SelectTrigger>
+<Select value={form.value?.scheduledTime} onValueChange={(v) => { form.value.scheduledTime = v }}><SelectTrigger ><SelectValue placeholder={"选择时间"} /></SelectTrigger>
 <SelectContent >{(timeSlots.value)?.map((slot) => (<SelectItem key={slot} value={slot}>{slot}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid gap-2"}><Label >手术室</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择手术室"} /></SelectTrigger>
+<Select value={form.value?.roomId} onValueChange={(v) => { form.value.roomId = v }}><SelectTrigger ><SelectValue placeholder={"选择手术室"} /></SelectTrigger>
 <SelectContent >{(roomOptions)?.map((room) => (<SelectItem key={room.id} value={room.id}>{room.name}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label >主刀医生</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择主刀医生"} /></SelectTrigger>
+<Select value={form.value?.surgeonId} onValueChange={(v) => { form.value.surgeonId = v }}><SelectTrigger ><SelectValue placeholder={"请选择主刀医生"} /></SelectTrigger>
 <SelectContent >{(doctors.value)?.map((doctor) => (<SelectItem key={doctor.id} value={doctor.id}>{doctor.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid gap-2"}><Label >麻醉方式</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择麻醉方式"} /></SelectTrigger>
+<Select value={form.value?.anesthesiaType} onValueChange={(v) => { form.value.anesthesiaType = v }}><SelectTrigger ><SelectValue placeholder={"请选择麻醉方式"} /></SelectTrigger>
 <SelectContent >{(anesthesiaTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid gap-2"}><Label htmlFor={"estimatedDuration"}>预计时长（分钟）</Label>
-<Input id={"estimatedDuration"} type={"number"} min={15} step={15} /></div></div></div>
+<Input id={"estimatedDuration"} value={form.value?.estimatedDuration ?? ''} onChange={(e) => { form.value.estimatedDuration = e.target?.value ?? e }} type={"number"} min={"15"} step={"15"} /></div></div></div>
 <div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>备注信息</h3>
 <div className={"space-y-4"}><div className={"grid gap-2"}><Label htmlFor={"preoperativeNotes"}>术前准备</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"preoperativeNotes"} placeholder={"请输入术前准备事项"} rows={3} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"preoperativeNotes"} value={form.value?.preoperativeNotes ?? ''} onChange={(e) => { form.value.preoperativeNotes = e.target.value }} placeholder={"请输入术前准备事项"} rows={"3"} /></div>
 <div className={"grid gap-2"}><Label htmlFor={"notes"}>备注</Label>
-<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} placeholder={"请输入备注信息"} rows={2} /></div></div></div>
+<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} value={form.value?.notes ?? ''} onChange={(e) => { form.value.notes = e.target.value }} placeholder={"请输入备注信息"} rows={"2"} /></div></div></div>
 <div className={"flex gap-3"}><Button variant={"outline"} onClick={goBack}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}><Save className={"w-4 h-4 mr-1"} />
  提交排期 </Button></div></div>

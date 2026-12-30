@@ -244,17 +244,17 @@ onMounted(() => {
 <div className={"vs-pibu74 p-5 space-y-5"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><FileText className={"w-5 h-5 text-amber-500"} />
  用户内容管理 </CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end mb-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>内容ID</label>
-<Input className={"w-48"} placeholder={"请输入内容ID"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-48"} value={queryForm.contentId ?? ''} onChange={(e) => { queryForm.contentId = e.target?.value ?? e }} placeholder={"请输入内容ID"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>用户名</label>
-<Input className={"w-36"} placeholder={"请输入用户名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-36"} value={queryForm.userName ?? ''} onChange={(e) => { queryForm.userName = e.target?.value ?? e }} placeholder={"请输入用户名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>内容类型</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.contentType} onValueChange={(v) => { queryForm.contentType = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(contentTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>风险级别</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.riskLevel} onValueChange={(v) => { queryForm.riskLevel = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(riskLevelOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.status} onValueChange={(v) => { queryForm.status = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
  查询 </Button>
@@ -291,7 +291,7 @@ onMounted(() => {
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >内容详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >内容详情</DialogTitle></DialogHeader>
 {currentContent.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>内容ID</label>
 <div className={"font-mono"}>{currentContent.value?.contentId}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>用户</label>
@@ -317,16 +317,16 @@ onMounted(() => {
 <div >{currentContent.value?.handleTime}</div></div>) : null}
 {currentContent.value?.handleResult ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
 <div >{currentContent.value?.handleResult}</div></div>) : null}</div></div>) : null}</DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >审核内容</DialogTitle></DialogHeader>
+<Dialog open={handleDialogVisible.value} onOpenChange={(v) => { handleDialogVisible.value = v }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >审核内容</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>内容ID</label>
 <Input modelValue={currentContent.value?.contentId} disabled={true} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>处理状态</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择处理状态"} /></SelectTrigger>
+<Select value={handleForm.status} onValueChange={(v) => { handleForm.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择处理状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"approved"}>通过</SelectItem>
 <SelectItem value={"rejected"}>拒绝</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>处理结果 
 <span className={"text-destructive"}>*</span></label>
-<textarea className={"w-full h-28 p-2 border rounded-md resize-none"} placeholder={"请输入处理结果"} /></div></div>
+<textarea className={"w-full h-28 p-2 border rounded-md resize-none"} value={handleForm.handleResult ?? ''} onChange={(e) => { handleForm.handleResult = e.target.value }} placeholder={"请输入处理结果"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { handleDialogVisible.value = false }}>取消</Button>
 <Button loading={handleLoading.value} onClick={handleSubmitHandle}>提交</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
