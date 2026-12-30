@@ -124,7 +124,7 @@ const handleFilter = () => {
 /**
  * 重置筛选
  */
-const handleReset = () => {
+const handleFilterReset = () => {
   filterForm.value = {
     applicationId: '',
     status: ''
@@ -251,7 +251,7 @@ const handleDelete = async (key: ApiKey) => {
 /**
  * 重置密钥
  */
-const handleReset = async (key: ApiKey) => {
+const handleResetKey = async (key: ApiKey) => {
   uni.showModal({
     title: '确认重置',
     content: `确定要重置密钥"${key.name}"吗？原密钥将立即失效!`,
@@ -351,7 +351,7 @@ onMounted(() => {
         </view>
         <view class="filter-actions">
           <Button type="primary" @click="handleFilter">查询</Button>
-          <Button type="default" @click="handleReset">重置</Button>
+          <Button type="default" @click="handleFilterReset">重置</Button>
         </view>
       </view>
     </Card>
@@ -418,7 +418,7 @@ onMounted(() => {
           >
             启用
           </Button>
-          <Button type="danger" size="small" @click="handleReset(key)">
+          <Button type="danger" size="small" @click="handleResetKey(key)">
             重置
           </Button>
           <Button type="danger" size="small" @click="handleDelete(key)">

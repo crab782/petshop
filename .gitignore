@@ -46,7 +46,9 @@ uploads/
 .freebuff/
 
 coverage-reports/
-reports/
+/reports/
+tests/reports/
+tests-api/reports/
 node_modules/
 test-reports/
 __pycache__/

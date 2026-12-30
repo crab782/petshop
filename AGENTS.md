@@ -1,6 +1,6 @@
 ## 提交与提交信息规范
-- 提交信息不要包含 Codebuff、Codebuddy 等 AI 生成署名；除非用户明确要求，否则只做本地提交，不执行 `git push`。
 
+- 每次修改代码后，都执行git add .和git commit -m "详细的提交消息"，并执行git fetch origin和git merge origin拉取远程仓库的更新
 
 ## 后端方向
 
