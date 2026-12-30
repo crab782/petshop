@@ -2,6 +2,8 @@ import { lazy } from 'react'
 
 /** Vue 视图路径 → React 组件映射（含手工迁移与自动迁移页面，零遗漏） */
 export const reactViewMap: Record<string, ReturnType<typeof lazy>> = {
+  '../views/error/Forbidden.vue': lazy(() => import('@/views/error/Forbidden')),
+  '../views/error/NotFound.vue': lazy(() => import('@/views/error/NotFound')),
   '../views/user/UserLayout.vue': lazy(() => import('@/views/user/UserLayout')),
   '../views/merchant/MerchantLayout.vue': lazy(() => import('@/components/layout/MerchantLayout')),
   '../views/admin/AdminLayout.vue': lazy(() => import('@/components/layout/AdminLayout')),

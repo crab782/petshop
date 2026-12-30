@@ -103,7 +103,6 @@ const PaySuccessPage = () => {
         : 0
   const timers = useRef<number[]>([])
 
-  const [loading, setLoading] = useState(false)
   const [orderDetail, setOrderDetail] = useState<OrderDetail | null>(null)
   const [recommendDialogVisible, setRecommendDialogVisible] = useState(false)
   const [recommendProducts, setRecommendProducts] = useState<Product[]>([])
@@ -140,7 +139,6 @@ const PaySuccessPage = () => {
       toast.error('订单号不存在')
       setOrderDetail(null)
     } else {
-      setLoading(true)
       setOrderDetail(null)
       getOrderDetail(orderId)
         .then((res) => {
@@ -155,9 +153,6 @@ const PaySuccessPage = () => {
           if (!active) return
           console.error('获取订单详情失败:', error)
           toast.error('获取订单详情失败')
-        })
-        .finally(() => {
-          if (active) setLoading(false)
         })
     }
 

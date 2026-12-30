@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { RouterProvider } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { useAppStore } from './stores/useAppStore'
@@ -26,6 +26,8 @@ function App() {
     return () => setAuthExpiredHandler(null)
   }, [])
 
+  const lastPathname = useRef(router.state.location.pathname)
+
   useEffect(() => {
     const authState = {
       isAuthenticated: !!token,
@@ -48,7 +50,10 @@ function App() {
       })
 
       document.title = meta.title ? `${meta.title} - ${appEnv.appTitle}` : appEnv.appTitle
-      window.scrollTo(0, 0)
+      if (router.state.location.pathname !== lastPathname.current) {
+        window.scrollTo(0, 0)
+        lastPathname.current = router.state.location.pathname
+      }
     }
 
     syncRouteEffects()

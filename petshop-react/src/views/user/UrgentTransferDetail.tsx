@@ -1,6 +1,6 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Card, Button, Badge, Descriptions, Tabs, message, Spin, Alert, Tag, Avatar } from 'antd'
+import { Card, Button, Badge, Tabs, message, Spin, Alert, Tag, Avatar } from 'antd'
 import { ArrowLeft, User, Phone, MapPin, Clock, AlertTriangle, Flame, AlertCircle } from 'lucide-react'
 
 interface UrgentTransfer {
@@ -38,13 +38,6 @@ const UrgentTransferDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const [loading, setLoading] = useState(false)
   const [transfer, setTransfer] = useState<UrgentTransfer | null>(null)
-  const [contactDialogVisible, setContactDialogVisible] = useState(false)
-  const [contactLoading, setContactLoading] = useState(false)
-  const [contactForm, setContactForm] = useState({
-    name: '',
-    phone: '',
-    message: ''
-  })
 
   const fetchTransferRef = useRef<any>(undefined)
   useEffect(() => {
@@ -81,33 +74,7 @@ const UrgentTransferDetail: React.FC = () => {
       return
     }
 
-    setContactDialogVisible(true)
-  }
-
-  const handleSubmitContact = async () => {
-    if (!transfer || !contactForm.phone.trim()) {
-      message.warning('请填写联系电话')
-      return
-    }
-
-    setContactLoading(true)
-    try {
-      await fetch(`/api/urgent-transfers/${transfer.id}/contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(contactForm)
-      })
-      message.success('联系信息已发送，卖家会尽快与您联系')
-      setContactDialogVisible(false)
-
-      if (transfer.contactPhone) {
-        window.location.href = `tel:${transfer.contactPhone}`
-      }
-    } catch {
-      message.error('发送失败')
-    } finally {
-      setContactLoading(false)
-    }
+    handleDirectCall()
   }
 
   const handleDirectCall = () => {
@@ -127,17 +94,6 @@ const UrgentTransferDetail: React.FC = () => {
       other: '其他'
     }
     return labels[transfer.type] || transfer.type
-  }
-
-  const getTypeIcon = () => {
-    if (!transfer) return '🐾'
-    const icons: Record<string, string> = {
-      cat: '🐱',
-      dog: '🐶',
-      supplies: '🛍️',
-      other: '📦'
-    }
-    return icons[transfer.type] || '🐾'
   }
 
   const getUrgencyLabel = () => {

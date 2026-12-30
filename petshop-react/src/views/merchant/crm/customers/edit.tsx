@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ArrowLeft } from 'lucide-react'
-import { getMemberDetail, Member } from '@/api/crm'
+import { getMemberDetail } from '@/api/crm'
 import { toast } from 'sonner'
 
 const CustomerEdit = () => {
@@ -15,8 +15,6 @@ const CustomerEdit = () => {
 
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [member, setMember] = useState<Member | null>(null)
-
   const [formData, setFormData] = useState({
     username: '',
     phone: '',
@@ -38,7 +36,6 @@ const CustomerEdit = () => {
     setLoading(true)
     try {
       const res = await getMemberDetail(memberId)
-      setMember(res)
       setFormData({
         username: res.username || '',
         phone: res.phone || '',
@@ -85,11 +82,9 @@ const CustomerEdit = () => {
 
   useEffect(() => {
     if (hasValidMemberId) {
-      setMember(null)
       setFormData({ username: '', phone: '', email: '', levelId: 0, birthday: '', remark: '' })
       fetchMemberDetailRef.current()
     } else {
-      setMember(null)
       setFormData({ username: '', phone: '', email: '', levelId: 0, birthday: '', remark: '' })
     }
   }, [memberId, hasValidMemberId, fetchMemberDetailRef])

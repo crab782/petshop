@@ -32,27 +32,6 @@ const MemberDetail = () => {
     frozen: { text: '冻结', className: 'bg-red-100 text-red-700' }
   }
 
-  const fetchMemberDetail = async (targetId: number) => {
-    setLoading(true)
-    try {
-      const res = await getMemberDetail(targetId)
-      setMember(res)
-      setStats({
-        totalPoints: res.totalPoints || 0,
-        availablePoints: res.points || 0,
-        consumedPoints: (res.totalPoints || 0) - (res.points || 0),
-        consumedAmount: res.consumedAmount || 0,
-        orderCount: res.orderCount || 0
-      })
-    } catch (error) {
-      console.error('获取会员详情失败:', error)
-      toast.error('获取会员详情失败')
-      setMember(null)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const formatDate = (date: string | undefined) => {
     if (!date) return '-'
     return dayjs(date).format('YYYY-MM-DD')
