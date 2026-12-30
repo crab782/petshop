@@ -321,7 +321,7 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle >定时设置</CardTitle></CardHeader>
 <CardContent ><div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"schedule-enabled"} />
 <Label className={"cursor-pointer"} htmlFor={"schedule-enabled"}>启用定时生成</Label></div>
-<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"cron"}>生成时间 (Cron 表达式)</Label>
+{reportForm.schedule?.enabled ? (<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"cron"}>生成时间 (Cron 表达式)</Label>
 <Input id={"cron"} placeholder={"0 9 * * * (每天 9 点)"} />
 <div className={"text-xs text-gray-500"}> 常用表达式：
 <br  />
@@ -329,7 +329,7 @@ onMounted(() => {
 <br  />
  每周一 9 点：0 9 * * 1
 <br  />
- 每月 1 日 9 点：0 9 1 * * </div></div></div></div></CardContent></Card>
+ 每月 1 日 9 点：0 9 1 * * </div></div></div>) : null}</div></CardContent></Card>
 <div className={"flex justify-between mt-6"}><Button variant={"outline"} onClick={handlePrevStep} disabled={activeStep.value === 0}> 上一步 </Button>
 <Button onClick={handleNextStep} disabled={activeStep.value === steps.length - 1}> 下一步 </Button></div></div></div>
 <Dialog ><DialogContent className={"max-w-4xl max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >报表预览</DialogTitle></DialogHeader>

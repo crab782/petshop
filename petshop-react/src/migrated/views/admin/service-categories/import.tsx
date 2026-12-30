@@ -6,7 +6,7 @@ import { ref } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Upload, Download, ArrowLeft } from '@/migration/compat/icons'
 import { importServiceCategories, exportServiceCategories } from '@/api/serviceCategory'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -26,7 +26,7 @@ interface ImportRecord {
   message?: string
 }
 
-const router = getRouter()
+const router = useRouter()
 
 const uploading = ref(false)
 const fileList = ref<File[]>([])
@@ -264,14 +264,29 @@ const getStatusText = (status: string) => {
 <p className={"text-sm text-muted-foreground"}> 将文件拖到此处，或
 <em className={"text-primary font-medium"}>点击上传</em></p>
 <p className={"text-xs text-muted-foreground mt-2"}> 只能上传 xlsx/xls 文件，且不超过 2MB </p></label></div>
-<div className={"mt-4 text-center"}><p className={"text-sm mb-2"}>已选择: 
+{fileList.value?.length > 0 ? (<div className={"mt-4 text-center"}><p className={"text-sm mb-2"}>已选择: 
 {fileList.value[0]?.name}</p>
-<Button loading={uploading.value} onClick={handleUpload}> 开始导入 </Button></div></CardContent></Card>
-<Card ><CardHeader ><CardTitle >数据预览（共 
+<Button loading={uploading.value} onClick={handleUpload}> 开始导入 </Button></div>) : null}</CardContent></Card>
+{showPreview.value ? (<Card ><CardHeader ><CardTitle >数据预览（共 
 {importData.value?.length}
  条）</CardTitle></CardHeader>
-<CardContent ><div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
-null</CardContent></Card>
+<CardContent >{previewLoading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full"}><thead className={"bg-muted/50"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium"}>类目名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>类目编码</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>图标</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>父级类目 ID</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>层级</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>排序</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>状态</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>错误信息</th></tr></thead>
+<tbody >{(importData.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.code}><td className={"px-4 py-3 text-sm"}>{row.name}</td>
+<td className={"px-4 py-3 text-sm"}>{row.code}</td>
+<td className={"px-4 py-3 text-sm"}>{row.icon || '-'}</td>
+<td className={"px-4 py-3 text-sm"}>{row.parentId || '-'}</td>
+<td className={"px-4 py-3 text-sm"}>{row.level}</td>
+<td className={"px-4 py-3 text-sm"}>{row.sort}</td>
+<td className={"px-4 py-3 text-sm"}><Badge variant={getStatusVariant(row.status || 'pending')}>{getStatusText(row.status || 'pending')}</Badge></td>
+<td className={"px-4 py-3 text-sm max-w-[200px] truncate"}>{row.message || '-'}</td></tr>))}</tbody></table></div>)}
+null</CardContent></Card>) : null}
 <Card ><CardHeader ><CardTitle >导入说明</CardTitle></CardHeader>
 <CardContent ><div className={"space-y-4 text-sm"}><div ><h4 className={"font-semibold mb-2"}>文件格式要求：</h4>
 <ul className={"list-disc list-inside space-y-1 text-muted-foreground"}><li >支持 Excel 文件格式（.xlsx 或 .xls）</li>

@@ -49,7 +49,7 @@ const handleAllocate = (appointment: Appointment, technicianId: number) => {
 }
 
     return { __jsx: () => (
-<div className={"vs-9128cb pms-appointments-allocation"}><ElCard shadow={"never"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span className={"title"}>预约分配</span></div></>)}><div className={"allocation-container"}><div className={"appointments-panel"}><h3 >待分配预约</h3>
+<div className={"vs-9128cb pms-appointments-allocation"}><ElCard shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><span className={"title"}>预约分配</span></div></>)}><div className={"allocation-container"}><div className={"appointments-panel"}><h3 >待分配预约</h3>
 <ElTable data={appointments.value} border={true} stripe={true}><ElTableColumn prop={"appointmentNo"} label={"预约编号"} width={"150"} />
 <ElTableColumn label={"用户信息"} width={"150"} vSlotDefault={({ row }) => (<>{row.userName}
  (

@@ -1,20 +1,21 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/kyc/vet.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElDivider, ElForm, ElFormItem, ElIcon, ElInput, ElPageHeader, ElRow, ElUpload } from '@/migration/compat/element'
 import { ref, reactive } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { ElMessage } from '@/migration/compat/element'
-const { Plus, Camera, Document } = ElementPlusIcons
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { idCardOCR, faceRecognition, submitKYC } from '@/api/merchant/merchant-kyc'
 import './vet.migrated.css'
 
 export const Vet = VetPage
 export default function VetPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const { Plus, Camera, Document } = ElementPlusIcons
+
+const router = useRouter()
 const formRef = ref()
 const submitting = ref(false)
 const vetCertificate = ref('')
@@ -131,17 +132,17 @@ const handleSubmit = async () => {
 }
 
     return { __jsx: () => (
-<div className={"vs-eaumsk kyc-vet-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><ElPageHeader onBack={goBack} title={"返回"} content={"兽医认证"} /></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 800px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElDivider content-position={"left"}>身份证信息</ElDivider>
-<ElRow gutter={20}><ElCol span={12}><ElFormItem label={"身份证正面"}><ElUpload className={"idcard-uploader"} action={"#"} autoUpload={false} onChange={handleFrontChange} showFileList={false}><img className={"idcard-image"} src={form.idCardFront} />
+<div className={"vs-eaumsk kyc-vet-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><ElPageHeader onBack={goBack} title={"返回"} content={"兽医认证"} /></div></>)}><ElForm model={form} rules={rules} ref={__bindRef(formRef)} label-width={"120px"} style={["max-width: 800px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElDivider content-position={"left"}>身份证信息</ElDivider>
+<ElRow gutter={20}><ElCol span={12}><ElFormItem label={"身份证正面"}><ElUpload className={"idcard-uploader"} action={"#"} autoUpload={false} onChange={handleFrontChange} showFileList={false}>{form.idCardFront ? (<img className={"idcard-image"} src={form.idCardFront} />) : (<ElIcon className={"idcard-uploader-icon"}><Plus  /></ElIcon>)}
 null</ElUpload></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"身份证反面"}><ElUpload className={"idcard-uploader"} action={"#"} autoUpload={false} onChange={handleBackChange} showFileList={false}><img className={"idcard-image"} src={form.idCardBack} />
+<ElCol span={12}><ElFormItem label={"身份证反面"}><ElUpload className={"idcard-uploader"} action={"#"} autoUpload={false} onChange={handleBackChange} showFileList={false}>{form.idCardBack ? (<img className={"idcard-image"} src={form.idCardBack} />) : (<ElIcon className={"idcard-uploader-icon"}><Plus  /></ElIcon>)}
 null</ElUpload></ElFormItem></ElCol></ElRow>
 <ElFormItem label={"OCR 识别"}><ElButton type={"primary"} onClick={handleOCR}>自动识别</ElButton></ElFormItem>
 <ElDivider content-position={"left"}>基本信息</ElDivider>
 <ElFormItem label={"姓名"} prop={"legalName"}><ElInput placeholder={"请输入姓名"} /></ElFormItem>
 <ElFormItem label={"身份证号"} prop={"idCardNumber"}><ElInput placeholder={"请输入身份证号码"} maxLength={"18"} /></ElFormItem>
 <ElDivider content-position={"left"}>人脸识别</ElDivider>
-<ElFormItem label={"人脸照片"} prop={"facePhoto"}><ElUpload className={"face-uploader"} action={"#"} autoUpload={false} onChange={handleFaceChange} showFileList={false}><img className={"face-image"} src={form.facePhoto} />
+<ElFormItem label={"人脸照片"} prop={"facePhoto"}><ElUpload className={"face-uploader"} action={"#"} autoUpload={false} onChange={handleFaceChange} showFileList={false}>{form.facePhoto ? (<img className={"face-image"} src={form.facePhoto} />) : (<ElIcon className={"face-uploader-icon"}><Camera  /></ElIcon>)}
 null</ElUpload>
 <ElButton type={"primary"} onClick={handleFaceRecognition}>人脸比对</ElButton></ElFormItem>
 <ElDivider content-position={"left"}>银行账户信息</ElDivider>
@@ -150,7 +151,7 @@ null</ElUpload>
 <ElFormItem label={"账户名称"} prop={"bankAccountName"}><ElInput placeholder={"请输入银行账户名称"} /></ElFormItem>
 <ElDivider content-position={"left"}>执业资格信息</ElDivider>
 <ElFormItem label={"执业证书编号"}><ElInput placeholder={"请输入执业兽医资格证书编号"} /></ElFormItem>
-<ElFormItem label={"资格证书"}><ElUpload className={"certificate-uploader"} action={"#"} autoUpload={false} onChange={handleCertificateChange} showFileList={false}><img className={"certificate-image"} src={certificateUrl.value} />
+<ElFormItem label={"资格证书"}><ElUpload className={"certificate-uploader"} action={"#"} autoUpload={false} onChange={handleCertificateChange} showFileList={false}>{certificateUrl.value ? (<img className={"certificate-image"} src={certificateUrl.value} />) : (<ElIcon className={"certificate-uploader-icon"}><Document  /></ElIcon>)}
 null</ElUpload></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmit} loading={submitting.value}>提交认证</ElButton>
 <ElButton onClick={goBack}>取消</ElButton></ElFormItem></ElForm></ElCard></div>

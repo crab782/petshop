@@ -3,11 +3,10 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Plus, Pencil, Trash2, Eye, CheckCircle, XCircle } from '@/migration/compat/icons'
-import { createPagination } from '@/migration/compat/hooks'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync, usePagination } from '@/hooks'
 import {
   getServiceList,
   deleteService,
@@ -34,7 +33,7 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const statusOptions = [
   { label: '全部', value: '' },
@@ -67,7 +66,7 @@ const {
   loadData,
   setPage,
   resetParams
-} = createPagination<ServiceListParams, Service>({
+} = usePagination<ServiceListParams, Service>({
   fetchData: async (params) => {
     const mergedParams: ServiceListParams = {
       page: params.page,
@@ -207,11 +206,39 @@ onMounted(() => {
 <Input placeholder={"搜索服务名称/描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"mt-4 flex gap-2"}><Button variant={"default"} onClick={handleSearch}> 搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}> 重置 </Button></div></div>
-<div className={"mb-4 p-3 rounded-lg border bg-blue-50"}><span className={"text-sm"}>已选择 
+{selectedIds.value?.length > 0 ? (<div className={"mb-4 p-3 rounded-lg border bg-blue-50"}><span className={"text-sm"}>已选择 
 {selectedIds.value?.length}
  项</span>
-<Button className={"ml-3"} variant={"destructive"} size={"sm"} onClick={(e) => { deleteDialogVisible.value = true }}> 批量删除 </Button></div>
-<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+<Button className={"ml-3"} variant={"destructive"} size={"sm"} onClick={(e) => { deleteDialogVisible.value = true }}> 批量删除 </Button></div>) : null}
+{loading.value ? (<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"rounded-md border"}><div className={"overflow-x-auto"}><table className={"w-full text-sm"}><thead ><tr className={"border-b bg-gray-50/50"}><th className={"h-10 w-10 px-4"}><input className={"h-4 w-4 rounded border-gray-300"} type={"checkbox"} checked={services.value?.length > 0 && selectedIds.value?.length === services.value?.length} onChange={handleSelectAll} /></th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>服务名称</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>价格</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>时长</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>状态</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>创建时间</th>
+<th className={"h-10 px-4 text-right font-medium text-gray-500"}>操作</th></tr></thead>
+<tbody >{services.value?.length === 0 ? (<tr ><td className={"h-24 text-center text-gray-500"} colSpan={"7"}> 暂无服务数据 </td></tr>) : null}
+{(services.value)?.map((service) => (<tr className={"border-b transition-colors hover:bg-gray-50/30"} key={service.id}><td className={"px-4 py-3"}><input className={"h-4 w-4 rounded border-gray-300"} type={"checkbox"} checked={selectedIds.value?.includes(service.id)} onChange={(e) => { handleSelectRow(service.id) }} /></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-3"}><div className={"w-10 h-10 rounded bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0"}>{service.coverImage ? (<img className={"w-full h-full object-cover"} src={service.coverImage} />) : null}</div>
+<div ><p className={"font-medium"}>{service.name}</p>
+<p className={"text-xs text-gray-500 truncate max-w-[200px]"}>{service.description}</p></div></div></td>
+<td className={"px-4 py-3 font-medium text-primary"}>{formatCurrency(service.price)}</td>
+<td className={"px-4 py-3"}>{service.duration}
+分钟 </td>
+<td className={"px-4 py-3"}><Badge variant={service.status === 1 ? 'success' : 'secondary'}>{service.status === 1 ? '上架' : '下架'}</Badge></td>
+<td className={"px-4 py-3"}>{formatDate(service.createdAt)}</td>
+<td className={"px-4 py-3 text-right"}><div className={"flex gap-1 justify-end"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(service) }}>{service.status === 0 ? (<CheckCircle className={"w-4 h-4"} />) : (<XCircle className={"w-4 h-4"} />)}
+null</Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleDetail(service.id) }}><Eye className={"w-4 h-4"} /></Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEditService(service.id) }}><Pencil className={"w-4 h-4"} /></Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { openDeleteDialog(service) }}><Trash2 className={"w-4 h-4"} /></Button></div></td></tr>))}</tbody></table></div>
+<div className={"flex items-center justify-between px-4 py-3 border-t"}><span className={"text-sm text-gray-500"}> 共 
+{total.value}
+ 条数据，每页 
+{size.value}
+ 条 </span>
+<div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={page.value === 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
+<Button variant={"outline"} size={"sm"} disabled={page.value * size.value >= total.value} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div>)}
 null
 <AlertDialog ><AlertDialogContent ><AlertDialogHeader ><AlertDialogTitle >确认删除</AlertDialogTitle>
 <AlertDialogDescription ><> 确定要删除服务 "

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/OnlineEditor.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef, __compatRefs } from '@/migration/compat'
 import { ref, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Plus } from '@/migration/compat/icons'
@@ -15,6 +15,17 @@ import axios from 'axios'
 export const OnlineEditor = OnlineEditorPage
 export default function OnlineEditorPage() {
   const __vm = useCompatSetup(() => {
+const imageInput = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */
+const $refs = __compatRefs({ get imageInput() { return imageInput } })
+
+
+
+
+
+
+
+
+
 const editorMode = ref('document')
 const documentTitle = ref('')
 const documentType = ref('txt')
@@ -237,12 +248,31 @@ onMounted(() => {
 <Button className={"rounded-none border-l"} variant={editorMode.value === 'image' ? 'default' : 'ghost'} onClick={(e) => { switchMode('image') }}> 图片编辑 </Button></div>
 <Button disabled={saving.value} onClick={saveDocument}>{saving.value ? '保存中...' : '保存'}</Button>
 <Button variant={"outline"} onClick={exportDocument}>导出</Button></div></CardHeader>
-<CardContent ><div className={"space-y-4"}><Input placeholder={"请输入文档标题"} />
+<CardContent >{editorMode.value === 'document' ? (<div className={"space-y-4"}><Input placeholder={"请输入文档标题"} />
 <Select ><SelectTrigger className={"w-48"}><SelectValue placeholder={"选择文档类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"txt"}>文本文档</SelectItem>
 <SelectItem value={"docx"}>Word文档</SelectItem>
 <SelectItem value={"pdf"}>PDF文档</SelectItem></SelectContent></Select>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} rows={"20"} placeholder={"请输入文档内容"} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} rows={"20"} placeholder={"请输入文档内容"} /></div>) : (<div className={"space-y-4"}><div className={"border-2 border-dashed rounded-lg h-[400px] flex items-center justify-center cursor-pointer hover:border-primary transition-colors overflow-hidden"} onClick={(e) => { $refs.imageInput?.click() }}>{imageUrl.value ? (<img className={"w-full h-full object-contain"} src={imageUrl.value} />) : (<div className={"text-center text-muted-foreground"}><Plus className={"h-8 w-8 mx-auto mb-2"} />
+<p >点击上传图片</p></div>)}
+null
+<input className={"hidden"} ref={__bindRef(imageInput)} type={"file"} accept={"image/*"} onChange={handleImageSelect} /></div>
+<div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >宽度</Label>
+<Input type={"number"} min={100} max={4000} /></div>
+<div className={"space-y-2"}><Label >高度</Label>
+<Input type={"number"} min={100} max={4000} /></div>
+<div className={"space-y-2"}><Label >滤镜</Label>
+<Select ><SelectTrigger ><SelectValue placeholder={"选择滤镜"} /></SelectTrigger>
+<SelectContent ><SelectItem value={"none"}>无</SelectItem>
+<SelectItem value={"grayscale"}>黑白</SelectItem>
+<SelectItem value={"sepia"}>复古</SelectItem>
+<SelectItem value={"blur"}>模糊</SelectItem>
+<SelectItem value={"brightness"}>亮度</SelectItem></SelectContent></Select></div>
+<div className={"space-y-2"}><Label >透明度: 
+{imageOpacity.value}
+%</Label>
+<input className={"w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer"} type={"range"} min={"0"} max={"100"} /></div></div>
+<Button onClick={applyImageEdits}>应用修改</Button></div>)}
 null
 <div className={"mt-8 pt-6 border-t"}><h4 className={"text-sm font-medium mb-4 text-center text-muted-foreground"}>编辑历史</h4>
 <div className={"space-y-4"}>{(editHistory.value)?.map((history) => (<div className={"relative pl-6 pb-4 border-l-2 border-muted last:border-l-0 last:pb-0"} key={history.version}><div className={"absolute left-[-5px] top-0 w-2 h-2 bg-primary rounded-full"} />

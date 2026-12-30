@@ -11,7 +11,7 @@ import {
   updateCategoryAccessRule,
   getServiceCategories
 } from '@/api/categoryAccessRule'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { Plus, Trash2, Check, X, FolderTree } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -65,8 +65,8 @@ interface CategoryNode {
   children?: CategoryNode[]
 }
 
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 const loading = ref(false)
 const saving = ref(false)
 const ruleForm = ref<CategoryAccessRule>({
@@ -321,10 +321,62 @@ onMounted(async () => {
 
     return { __jsx: () => (
 <div className={"vs-49mkl8 category-access-rule-edit-container p-6 space-y-6"}><div className={"page-header"}><h2 className={"text-xl font-semibold text-foreground"}>{isEdit.value ? '编辑准入规则' : '新建准入规则'}</h2></div>
-<Card ><CardContent className={"pt-6"}><div className={"flex items-center justify-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+<Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex items-center justify-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"space-y-6"}><div className={"grid grid-cols-1 gap-6"}><div className={"space-y-2"}><Label required={true}>规则名称</Label>
+<Input className={"max-w-[400px]"} placeholder={"请输入规则名称"} /></div>
+<div className={"space-y-2"}><Label >规则描述</Label>
+<textarea className={"flex min-h-[80px] w-full max-w-[600px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入规则描述"} rows={"3"} /></div>
+<div className={"space-y-2"}><Label required={true}>适用类目</Label>
+<div className={"flex items-center gap-3"}><Button type={"button"} onClick={handleOpenCategorySelect}><FolderTree className={"h-4 w-4 mr-2"} />
+ 选择类目 </Button>
+{ruleForm.value?.categoryNames.length > 0 ? (<span className={"text-sm text-green-600"}> 已选择：
+{ruleForm.value?.categoryNames.join('、')}</span>) : (<span className={"text-sm text-muted-foreground"}> 未选择类目 </span>)}
+null</div></div>
+<div className={"space-y-2"}><Label required={true}>规则类型</Label>
+<Select ><SelectTrigger className={"max-w-[300px]"}><SelectValue placeholder={"请选择规则类型"} /></SelectTrigger>
+<SelectContent >{(ruleTypeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
+<div className={"space-y-2"}><Label required={true}>条件组合方式</Label>
+<div className={"flex flex-col gap-3"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4 text-primary"} type={"radio"} value={"AND"} />
+<span className={"text-sm"}>并且 (AND) - 所有条件都需满足</span></label>
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4 text-primary"} type={"radio"} value={"OR"} />
+<span className={"text-sm"}>或者 (OR) - 任一条件满足即可</span></label></div></div>
+<hr className={"border-border"} />
+<div className={"space-y-4"}><div className={"flex items-center justify-between"}><Label required={true}>规则条件配置</Label>
+<Button type={"button"} size={"sm"} onClick={addCondition}><Plus className={"h-4 w-4 mr-2"} />
+ 添加条件 </Button></div>
+{(ruleForm.value?.conditions)?.map((condition, index) => (<div className={"bg-muted/50 rounded-lg p-4 space-y-4"} key={index}><div className={"flex items-center justify-between"}><span className={"font-medium text-foreground"}>条件 
+{index + 1}</span>
+<Button className={"text-destructive hover:text-destructive"} type={"button"} variant={"ghost"} size={"sm"} onClick={(e) => { removeCondition(index) }}><Trash2 className={"h-4 w-4 mr-1"} />
+ 删除 </Button></div>
+<div className={"grid grid-cols-1 md:grid-cols-3 gap-4"}><div className={"space-y-2"}><Label required={true}>条件类型</Label>
+<Select ><SelectTrigger ><SelectValue placeholder={"请选择条件类型"} /></SelectTrigger>
+<SelectContent >{(conditionTypeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
+<div className={"space-y-2"}><Label required={true}>操作符</Label>
+<Select ><SelectTrigger ><SelectValue placeholder={"请选择操作符"} /></SelectTrigger>
+<SelectContent >{(operatorOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
+<div className={"space-y-2"}><Label required={true}>条件值</Label>
+{getConditionValueInputType(condition.conditionType) === 'text' ? (<Input placeholder={"请输入条件值"} />) : ((getConditionValueInputType(condition.conditionType) === 'number' ? (<Input type={"number"} placeholder={"请输入数值"} step={"0.01"} min={"0"} />) : ((getConditionValueInputType(condition.conditionType) === 'select' ? (<Select ><SelectTrigger ><SelectValue placeholder={"请选择条件值"} /></SelectTrigger>
+<SelectContent >{(getConditionValueOptions(condition.conditionType))?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>) : null))))}
+{getConditionValueInputType(condition.conditionType) === 'number' ? (<Input type={"number"} placeholder={"请输入数值"} step={"0.01"} min={"0"} />) : ((getConditionValueInputType(condition.conditionType) === 'select' ? (<Select ><SelectTrigger ><SelectValue placeholder={"请选择条件值"} /></SelectTrigger>
+<SelectContent >{(getConditionValueOptions(condition.conditionType))?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>) : null))}
+{getConditionValueInputType(condition.conditionType) === 'select' ? (<Select ><SelectTrigger ><SelectValue placeholder={"请选择条件值"} /></SelectTrigger>
+<SelectContent >{(getConditionValueOptions(condition.conditionType))?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>) : null}</div></div></div>))}
+{ruleForm.value?.conditions.length === 0 ? (<div className={"flex flex-col items-center justify-center py-16 text-muted-foreground"}><div className={"text-4xl mb-4"}>📋</div>
+<p >暂无条件，请点击「添加条件」按钮添加</p></div>) : null}</div>
+<div className={"space-y-2"}><Label >启用状态</Label>
+<div className={"flex items-center gap-3"}><Switch  />
+<span className={"text-sm text-muted-foreground"}>{ruleForm.value?.enabled ? '启用' : '禁用'}</span></div></div>
+<hr className={"border-border"} />
+<div className={"flex items-center gap-3"}><Button type={"button"} disabled={saving.value} onClick={handleSubmit}>{saving.value ? '保存中...' : '保存'}</Button>
+<Button type={"button"} variant={"outline"} onClick={handleCancel}>取消</Button></div></div></form>)}
 null</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >选择适用类目</DialogTitle></DialogHeader>
-<div className={"max-h-[400px] overflow-y-auto"}><div className={"text-center py-8 text-muted-foreground"}> 暂无类目数据 </div>
+<div className={"max-h-[400px] overflow-y-auto"}>{categoryTree.value?.length === 0 ? (<div className={"text-center py-8 text-muted-foreground"}> 暂无类目数据 </div>) : (<div className={"space-y-1"}>{(categoryTree.value)?.map((node) => (<><div className={"flex items-center gap-2 py-2 px-3 rounded hover:bg-muted"}>{node.children && node.children.length > 0 ? (<button className={"w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-foreground"} type={"button"} onClick={(e) => { toggleExpand(node.id) }}><span className={cn("", isCategoryExpanded(node.id) ? 'rotate-90' : '')}>▶</span></button>) : (<span className={"w-5"} />)}
+null
+<input className={"h-4 w-4 rounded border-gray-300"} type={"checkbox"} checked={isCategorySelected(node.id)} onChange={(e) => { toggleCategory(node.id) }} />
+<span className={"text-sm"}>{node.name}</span></div>
+{node.children && node.children.length > 0 && isCategoryExpanded(node.id) ? (<div className={"ml-6"}>{(node.children)?.map((child) => (<div className={"flex items-center gap-2 py-2 px-3 rounded hover:bg-muted"} key={child.id}><span className={"w-5"} />
+<input className={"h-4 w-4 rounded border-gray-300"} type={"checkbox"} checked={isCategorySelected(child.id)} onChange={(e) => { toggleCategory(child.id) }} />
+<span className={"text-sm"}>{child.name}</span></div>))}</div>) : null}</>))}</div>)}
 null</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { categoryDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirmCategories}>确定</Button></DialogFooter></DialogContent></Dialog></div>

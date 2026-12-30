@@ -205,8 +205,12 @@ function resolveVueImport(spec, currentFile) {
   if (spec === 'vue') return { spec: '@/migration/compat' }
   if (spec === 'vue-router') return { spec: '@/migration/compat/router' }
   if (spec === 'pinia') return { spec: '@/migration/compat/pinia' }
-  if (spec === 'lucide-vue-next') return { spec: 'lucide-react' }
+  if (spec === 'lucide-vue-next') return { spec: '@/migration/compat/icons' }
   if (spec === 'element-plus') return { spec: '@/migration/compat/element' }
+  // 图标包：统一收敛为 ElementPlusIcons 兼容对象（与 normalize-migrated 口径一致，
+  // 且不依赖 normalize 的 useCompatSetup 锚点——该锚点已因 __bindRef 合并导入而失效）
+  if (spec === '@element-plus/icons-vue') return { spec: '@/migration/compat/vue-packages', elementPlusIcons: true }
+  if (spec === 'radix-vue') return { spec: '@/migration/compat/vue-packages', radixCompat: true }
   if (/^@\/composables/.test(spec)) return { spec: spec.replace('@/composables', '@/hooks') }
   if (/^@\/directives/.test(spec)) return { spec: '@/migration/compat' }
   if (!spec.endsWith('.vue')) return { spec }
@@ -258,7 +262,20 @@ function rewriteImports(script, currentFile) {
   })
   out = out.replace(/from\s+['"](vue|vue-router|pinia|lucide-vue-next|element-plus|@\/composables[^'"]*|@\/directives[^'"]*)['"]/g,
     (full, spec) => `from '${resolveVueImport(spec, currentFile).spec}'`)
+  // 图标 / radix 兼容包：导入收敛为兼容对象 + 解构别名（与 normalize-migrated 产物一致）
+  out = out.replace(/import\s+\{([^}]+)\}\s+from\s+['"]@element-plus\/icons-vue['"]/g, (_, names) => {
+    return `import { ElementPlusIcons } from '@/migration/compat/vue-packages'\nconst { ${splitImportNames(names)} } = ElementPlusIcons`
+  })
+  out = out.replace(/import\s+\{([^}]+)\}\s+from\s+['"]radix-vue['"]/g, (_, names) => {
+    return `import { RadixVueCompat } from '@/migration/compat/vue-packages'\nconst { ${splitImportNames(names)} } = RadixVueCompat`
+  })
   return out
+}
+
+function splitImportNames(names) {
+  return names.split(',').map((s) => s.trim()).filter(Boolean)
+    .map((n) => { const m = n.match(/^(\w+)\s+as\s+(\w+)$/); return m ? `${m[1]}: ${m[2]}` : n })
+    .join(', ')
 }
 
 /** 将 Vue scoped CSS 转换为带根类前缀的 CSS（使用 PostCSS AST，支持 CSS 嵌套） */
@@ -339,7 +356,7 @@ class TemplateGenerator {
     return children.map((child) => this.gen(child, false, scopeVars)).filter(Boolean).join('\n')
   }
 
-  genElement(node, isRoot, scopeVars) {
+  genElement(node, isRoot, scopeVars, asAlt = false) {
     if (node.tag === 'template') {
       const slotProp = node.props.find((p) => p.type === 7 && (p.name === 'slot' || p.name.startsWith('slot:')))
       if (slotProp) {
@@ -381,15 +398,33 @@ class TemplateGenerator {
     if (elseProp || elseIfProp || ifProp) {
       const siblings = node.__siblings || []
       const idx = siblings.indexOf(node)
-      const next = siblings[idx + 1]
+      // 跳过 v-if 与 v-else 之间的注释节点，避免相邻性误判
+      let next = null
+      for (let k = idx + 1; k < siblings.length; k++) {
+        if (siblings[k].type === NodeTypes.COMMENT) continue
+        next = siblings[k]
+        break
+      }
       const nextIf = next && next.type === NodeTypes.ELEMENT && next.props.some((p) => p.type === 7 && (p.name === 'else' || p.name === 'else-if'))
       if (nextIf) {
         const cond = elseIfProp ? this.expr(elseIfProp.exp.content) : this.expr(ifProp.exp.content)
-        const alt = this.genElement(next, false, scopeVars)
-        result = `{${cond} ? (${result}) : (${alt})}`
-      } else if (elseProp || elseIfProp) {
+        // asAlt=true：else 元素作为前序 if 的分支渲染自身；链式 else-if 继续递归成嵌套三元。
+        // 分支位于表达式上下文（三元括号内），不加 JSX 容器花括号
+        const alt = this.genElement(next, false, scopeVars, true)
+        result = asAlt
+          ? `(${cond} ? (${result}) : (${alt}))`
+          : `{${cond} ? (${result}) : (${alt})}`
+      } else if (ifProp || elseIfProp) {
+        // 独立 v-if / 链尾 v-else-if：必须条件渲染（此前被无条件渲染——缺陷）
+        const cond = elseIfProp ? this.expr(elseIfProp.exp.content) : this.expr(ifProp.exp.content)
+        result = asAlt
+          ? `(${cond} ? (${result}) : null)`
+          : `{${cond} ? (${result}) : null}`
+      } else if (elseProp && !asAlt) {
+        // 直接处理的 v-else：已被前序 if 消费
         result = `null`
       }
+      // elseProp && asAlt：链尾 else 渲染自身
     }
 
     if (forProp) {
@@ -405,7 +440,9 @@ class TemplateGenerator {
         if (indexVar) this.forIndexStack.push(indexVar)
         const item = this.genPlainElement(node, false, nextScope)
         if (indexVar) this.forIndexStack.pop()
-        result = `{(${rhs})?.map((${lhs}) => (${item}))}`
+        result = asAlt
+          ? `(${rhs})?.map((${lhs}) => (${item}))`
+          : `{(${rhs})?.map((${lhs}) => (${item}))}`
       }
     }
     return result
@@ -668,10 +705,21 @@ function generateComponent(vueFile, relFromVue) {
   if (descriptor.template?.content) {
     const ast = parseTemplate(descriptor.template.content, { expressionPlugins: ['typescript'] })
     const children = ast.children || []
-    children.forEach((child, idx) => { child.__siblings = children })
+    // __siblings 递归传播到所有层级：v-if/v-else-if/v-else 链在任意嵌套深度都可用
+    //（此前仅设置顶层，导致嵌套 v-if 被无条件渲染、v-else 分支整体丢失）
+    const propagateSiblings = (nodes) => {
+      if (!Array.isArray(nodes)) return
+      nodes.forEach((child) => {
+        child.__siblings = nodes
+        if (child.children) propagateSiblings(child.children)
+      })
+    }
+    propagateSiblings(children)
     gen = new TemplateGenerator(refNames, scopeClass, importedNames, usedElTags, slotContext)
     const parts = children.map((child) => gen.gen(child, true)).filter(Boolean)
     jsx = parts.length === 1 ? parts[0] : `<>${parts.join('\n')}</>`
+    // 顶层为花括号表达式（如根级 v-if 生成的条件渲染）时，用 Fragment 包裹保证合法
+    if (jsx.startsWith('{')) jsx = `<>${jsx}</>`
     // 复刻原后处理管线对 JSX 的修复，保证重新生成与既有文件一致（含 ref 绑定外零差异）
     jsx = applyHandlerFixes(jsx)
     jsx = applyJsxOptionalGuards(jsx)
@@ -808,6 +856,8 @@ function main() {
 
   let ok = 0
   let fail = 0
+  let skipped = 0
+  const skippedShims = []
   const failures = []
   const mapping = new Map()
   for (const vueFile of vueFiles) {
@@ -818,6 +868,16 @@ function main() {
       const targetTsx = path.join(reactRoot, 'migrated', rel.replace(/\.vue$/, '.tsx'))
       const targetCss = path.join(reactRoot, 'migrated', rel.replace(/\.vue$/, '.migrated.css'))
       if (!dryRun) {
+        // 已被手工迁移接管的目标文件（re-export shim）不可被生成物覆盖
+        if (fs.existsSync(targetTsx)) {
+          const existing = fs.readFileSync(targetTsx, 'utf8')
+          if (existing.includes("export { default } from '@/views/")) {
+            skipped++
+            skippedShims.push(rel)
+            mapping.set('@/' + rel, `@/migrated/${rel.replace(/\.vue$/, '')}`)
+            continue
+          }
+        }
         fs.mkdirSync(path.dirname(targetTsx), { recursive: true })
         if (result.css) fs.writeFileSync(targetCss, result.css)
         fs.writeFileSync(targetTsx, result.tsx)
@@ -829,7 +889,7 @@ function main() {
       failures.push(`${rel}: ${error.message}`)
     }
   }
-  console.log(JSON.stringify({ ok, fail, failures: failures.slice(0, 20) }, null, 2))
+  console.log(JSON.stringify({ ok, fail, skippedShims: skipped, skippedShimFiles: skippedShims.slice(0, 20), failures: failures.slice(0, 20) }, null, 2))
   if (!dryRun && !only) {
     fs.writeFileSync(path.join(root, 'scripts/migrated-view-map.json'),
       JSON.stringify(Object.fromEntries(mapping), null, 2))

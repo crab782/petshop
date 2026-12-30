@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElAside, ElAvatar, ElButton, ElContainer, ElDropdown, ElDropdownItem, ElDropdownMenu, ElHeader, ElIcon, ElMain, ElMenu, ElMenuItem } from '@/migration/compat/element'
 import { ref, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   Monitor,
@@ -22,8 +22,8 @@ import { ElMessageBox, ElMessage } from '@/migration/compat/element'
 export const DeveloperLayout = DeveloperLayoutPage
 export default function DeveloperLayoutPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const isCollapse = ref(false)
 

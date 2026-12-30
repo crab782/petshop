@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElAlert, ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElCol, ElCompat, ElDatePicker, ElDescriptions, ElDescriptionsItem, ElDialog, ElDivider, ElEmpty, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElResult, ElRow, ElStep, ElSteps, ElTabPane, ElTabs, ElTag } from '@/migration/compat/element'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { User, Phone, MapPin, FileCheck, Trophy, Calendar } from '@/migration/compat/icons'
 import './index.migrated.css'
@@ -54,8 +54,8 @@ interface BreedingAppointment {
   createdAt: string
 }
 
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const pet = ref<BreedingPet | null>(null)
@@ -180,7 +180,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-mzm8fj breeding-detail-page"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/user/breeding' }}>宠物配对</ElBreadcrumbItem>
 <ElBreadcrumbItem >配对详情</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"pet-card"} loading={loading.value}><div className={"pet-content"}><ElRow gutter={40}><ElCol xs={24} sm={24} md={12}><ElImage className={"pet-image"} src={pet.value?.image || 'https://placeholder.com/400x400'} fit={"cover"} previewSrcList={[pet.value?.image || 'https://placeholder.com/400x400']} /></ElCol>
+<ElCard className={"pet-card"} loading={loading.value}>{pet.value ? (<div className={"pet-content"}><ElRow gutter={40}><ElCol xs={24} sm={24} md={12}><ElImage className={"pet-image"} src={pet.value?.image || 'https://placeholder.com/400x400'} fit={"cover"} previewSrcList={[pet.value?.image || 'https://placeholder.com/400x400']} /></ElCol>
 <ElCol xs={24} sm={24} md={12}><div className={"pet-info"}><h2 className={"pet-name"}>{pet.value?.name}
  
 <ElTag type={getStatusType()} size={"large"}>{getStatusLabel()}</ElTag></h2>
@@ -195,30 +195,32 @@ onMounted(() => {
 <span className={"info-value"}>{getGenderLabel()}</span></div>
 <div className={"info-item"}><span className={"info-label"}>位置</span>
 <span className={"info-value"}>{pet.value?.location}</span></div></div>
-<div className={"bloodline-info"}><h3 >血统信息</h3>
+{pet.value?.bloodline ? (<div className={"bloodline-info"}><h3 >血统信息</h3>
 <p >{pet.value?.bloodline}</p>
-<ElTag type={"success"}><ElIcon ><ElCompat __tag="FileChecked"></ElCompat></ElIcon>
- 血统证书 </ElTag></div>
+{pet.value?.bloodlineCertificate ? (<ElTag type={"success"}><ElIcon ><ElCompat __tag="FileChecked"></ElCompat></ElIcon>
+ 血统证书 </ElTag>) : null}</div>) : null}
 <div className={"service-info"}><div className={"service-item"}><span className={"service-label"}>配种费用</span>
 <span className={"service-price"}>¥
 {pet.value?.studFee}</span></div>
 <div className={"service-item"}><span className={"service-label"}>后代数量</span>
 <span className={"service-value"}>{pet.value?.offspringCount || 0}
 只</span></div></div>
-<div className={"action-buttons"}><ElButton type={"primary"} size={"large"} onClick={(e) => { appointmentDialogVisible.value = true }}> 预约配对 </ElButton>
+<div className={"action-buttons"}>{canBook.value ? (<ElButton type={"primary"} size={"large"} onClick={(e) => { appointmentDialogVisible.value = true }}> 预约配对 </ElButton>) : ((existingAppointment.value ? (<ElButton type={"info"} size={"large"} disabled={true}> 已预约 
+<ElTag type={existingAppointment.value?.status === 'confirmed' ? 'success' : 'warning'} size={"small"}>{existingAppointment.value?.status === 'confirmed' ? '已确认' : '审核中'}</ElTag></ElButton>) : (<ElButton type={"info"} size={"large"} disabled={true}> 不可预约 </ElButton>)))}
+{existingAppointment.value ? (<ElButton type={"info"} size={"large"} disabled={true}> 已预约 
+<ElTag type={existingAppointment.value?.status === 'confirmed' ? 'success' : 'warning'} size={"small"}>{existingAppointment.value?.status === 'confirmed' ? '已确认' : '审核中'}</ElTag></ElButton>) : (<ElButton type={"info"} size={"large"} disabled={true}> 不可预约 </ElButton>)}
 null
-null
-<ElButton icon={Phone} size={"large"} onClick={handleContact}> 联系商家 </ElButton></div></div></ElCol></ElRow></div>
+<ElButton icon={Phone} size={"large"} onClick={handleContact}> 联系商家 </ElButton></div></div></ElCol></ElRow></div>) : (<ElEmpty description={"宠物不存在"} />)}
 null</ElCard>
 <ElCard className={"detail-tabs"}><ElTabs ><ElTabPane label={"宠物详情"}><div className={"detail-section"}><h3 >基本介绍</h3>
 <p >{pet.value?.description || '暂无介绍'}</p></div>
-<div className={"detail-section"}><h3 >性格特点</h3>
-<p >{pet.value?.personality}</p></div>
-<div className={"detail-section"}><h3 >血统详情</h3>
-<p >{pet.value?.pedigree}</p></div>
+{pet.value?.personality ? (<div className={"detail-section"}><h3 >性格特点</h3>
+<p >{pet.value?.personality}</p></div>) : null}
+{pet.value?.pedigree ? (<div className={"detail-section"}><h3 >血统详情</h3>
+<p >{pet.value?.pedigree}</p></div>) : null}
 <div className={"detail-section"}><h3 >健康检查</h3>
 <div className={"health-checks"}>{(pet.value?.healthChecks)?.map((check, index) => (<ElTag key={index} type={"success"}>{check}</ElTag>))}
-<ElEmpty description={"暂无健康检查记录"} imageSize={80} /></div></div></ElTabPane>
+{!pet.value?.healthChecks || pet.value?.healthChecks.length === 0 ? (<ElEmpty description={"暂无健康检查记录"} imageSize={80} />) : null}</div></div></ElTabPane>
 <ElTabPane label={"服务说明"}><div className={"service-description-section"}><h3 >配种服务说明</h3>
 <p >{pet.value?.serviceDescription || '暂无服务说明'}</p>
 <ElDivider  />
@@ -233,10 +235,10 @@ null</ElCard>
 <li >配对前建议进行健康检查</li>
 <li >具体时间和地点可与商家协商</li>
 <li >配对后请注意观察宠物状态</li></ul></div></ElTabPane>
-<ElTabPane label={"我的预约"}><div className={"appointment-status"}><ElResult icon={existingAppointment.value?.status === 'confirmed' ? 'success' : 'info'} title={existingAppointment.value?.status === 'confirmed' ? '预约已确认' : '审核中'} subTitle={existingAppointment.value?.status === 'confirmed' ? '请按约定时间前往' : '我们会尽快确认您的预约'} vSlotExtra={() => (<><ElDescriptions title={"预约信息"} column={2} border={true}><ElDescriptionsItem label={"预约时间"}>{new Date(existingAppointment.value?.preferredDate).toLocaleDateString()}</ElDescriptionsItem>
+<ElTabPane label={"我的预约"}>{existingAppointment.value ? (<div className={"appointment-status"}><ElResult icon={existingAppointment.value?.status === 'confirmed' ? 'success' : 'info'} title={existingAppointment.value?.status === 'confirmed' ? '预约已确认' : '审核中'} subTitle={existingAppointment.value?.status === 'confirmed' ? '请按约定时间前往' : '我们会尽快确认您的预约'} vSlotExtra={() => (<><ElDescriptions title={"预约信息"} column={2} border={true}><ElDescriptionsItem label={"预约时间"}>{new Date(existingAppointment.value?.preferredDate).toLocaleDateString()}</ElDescriptionsItem>
 <ElDescriptionsItem label={"联系电话"}>{existingAppointment.value?.userPhone}</ElDescriptionsItem>
 <ElDescriptionsItem label={"联系地址"} span={2}>{existingAppointment.value?.contactAddress}</ElDescriptionsItem>
-<ElDescriptionsItem label={"备注"} span={2}>{existingAppointment.value?.notes || '无'}</ElDescriptionsItem></ElDescriptions></>)} /></div>
+<ElDescriptionsItem label={"备注"} span={2}>{existingAppointment.value?.notes || '无'}</ElDescriptionsItem></ElDescriptions></>)} /></div>) : (<ElEmpty description={"您还没有提交预约"} />)}
 null</ElTabPane></ElTabs></ElCard>
 <ElDialog title={"预约配对"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { appointmentDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} loading={appointmentLoading.value} onClick={handleSubmitAppointment}> 提交预约 </ElButton></>)}><ElForm model={appointmentForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"联系电话"} required={true}><ElInput placeholder={"请输入您的联系电话"} maxLength={"20"} /></ElFormItem>

@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElCol, ElCompat, ElDescriptions, ElDescriptionsItem, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElRow, ElTag, ElTimeline, ElTimelineItem } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Check, X, RefreshCw, Download, User, Building2, Clock, FileText } from '@/migration/compat/icons'
 import './detail.migrated.css'
@@ -16,8 +16,8 @@ import { Close } from '@/migration/compat/icons'
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const approvalId = ref<number>(Number(route.params.id))
 
 const loading = ref(false)
@@ -215,11 +215,11 @@ onMounted(() => {
 <div className={"title-section"}><h2 className={"approval-title"}>{approvalDetail.value?.title}</h2>
 <div className={"meta-info"}><span className={"instance-no"}>编号：
 {approvalDetail.value?.instanceNo}</span>
-<ElTag type={statusMap[approvalDetail.value?.status]?.type} size={"large"}>{statusMap[approvalDetail.value?.status]?.label}</ElTag>
-<ElTag type={priorityMap[approvalDetail.value?.priority]?.type}>{priorityMap[approvalDetail.value?.priority]?.label}</ElTag></div></div>
-<div className={"action-section"}><ElButton type={"success"} icon={Check} onClick={handleApprove}> 通过 </ElButton>
+{approvalDetail.value?.status ? (<ElTag type={statusMap[approvalDetail.value?.status]?.type} size={"large"}>{statusMap[approvalDetail.value?.status]?.label}</ElTag>) : null}
+{approvalDetail.value?.priority ? (<ElTag type={priorityMap[approvalDetail.value?.priority]?.type}>{priorityMap[approvalDetail.value?.priority]?.label}</ElTag>) : null}</div></div>
+{canOperate.value ? (<div className={"action-section"}><ElButton type={"success"} icon={Check} onClick={handleApprove}> 通过 </ElButton>
 <ElButton type={"danger"} icon={Close} onClick={handleReject}> 拒绝 </ElButton>
-<ElButton type={"warning"} onClick={handleWithdraw}> 撤回 </ElButton></div></div></ElCard>
+<ElButton type={"warning"} onClick={handleWithdraw}> 撤回 </ElButton></div>) : null}</div></ElCard>
 <ElRow className={"content-row"} gutter={20}><ElCol span={16}><ElCard className={"detail-card"} shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >审批信息</span></div></>)}><ElDescriptions column={2} border={true} loading={loading.value}><ElDescriptionsItem label={"流程类型"}>{approvalDetail.value?.processName}</ElDescriptionsItem>
 <ElDescriptionsItem label={"流程编码"}>{approvalDetail.value?.processCode}</ElDescriptionsItem>
 <ElDescriptionsItem label={"申请人"}><ElIcon ><User  /></ElIcon>
@@ -232,40 +232,40 @@ onMounted(() => {
  
 {approvalDetail.value?.createdAt}</ElDescriptionsItem>
 <ElDescriptionsItem label={"更新时间"}>{approvalDetail.value?.updatedAt}</ElDescriptionsItem>
-<ElDescriptionsItem label={"预期金额"}> ¥
-{approvalDetail.value?.expectedAmount.toFixed(2)}</ElDescriptionsItem>
-<ElDescriptionsItem label={"实际金额"}> ¥
-{approvalDetail.value?.actualAmount.toFixed(2)}</ElDescriptionsItem>
+{approvalDetail.value?.expectedAmount ? (<ElDescriptionsItem label={"预期金额"}> ¥
+{approvalDetail.value?.expectedAmount.toFixed(2)}</ElDescriptionsItem>) : null}
+{approvalDetail.value?.actualAmount ? (<ElDescriptionsItem label={"实际金额"}> ¥
+{approvalDetail.value?.actualAmount.toFixed(2)}</ElDescriptionsItem>) : null}
 <ElDescriptionsItem label={"申请原因"} span={2}>{approvalDetail.value?.reason}</ElDescriptionsItem>
 <ElDescriptionsItem label={"详细内容"} span={2}><div className={"content-text"}>{approvalDetail.value?.content}</div></ElDescriptionsItem>
-<ElDescriptionsItem label={"附件"} span={2}><div className={"attachments"}>{(approvalDetail.value?.attachments)?.map((attachment, index) => (<ElTag className={"attachment-tag"} key={index} type={"info"} onClick={(e) => { downloadAttachment(attachment) }}><ElIcon ><Download  /></ElIcon>
+{approvalDetail.value?.attachments && approvalDetail.value?.attachments.length > 0 ? (<ElDescriptionsItem label={"附件"} span={2}><div className={"attachments"}>{(approvalDetail.value?.attachments)?.map((attachment, index) => (<ElTag className={"attachment-tag"} key={index} type={"info"} onClick={(e) => { downloadAttachment(attachment) }}><ElIcon ><Download  /></ElIcon>
  附件
-{index + 1}</ElTag>))}</div></ElDescriptionsItem>
-<ElDescriptionsItem label={"备注"} span={2}>{approvalDetail.value?.remark}</ElDescriptionsItem></ElDescriptions></ElCard>
+{index + 1}</ElTag>))}</div></ElDescriptionsItem>) : null}
+{approvalDetail.value?.remark ? (<ElDescriptionsItem label={"备注"} span={2}>{approvalDetail.value?.remark}</ElDescriptionsItem>) : null}</ElDescriptions></ElCard>
 <ElCard className={"detail-card"} shadow={"hover"} style={["margin-top: 20px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotHeader={() => (<><div className={"card-header"}><span >审批流程</span></div></>)}><div className={"approval-flow"} loading={loading.value}>{(approvalNodes.value)?.map((node, index) => (<div key={node.id} className={cn("flow-node", {
                 'node-pending': node.status === 'pending',
                 'node-approved': node.status === 'approved',
                 'node-rejected': node.status === 'rejected',
                 'node-current': index === approvalNodes.value?.findIndex(n => n.status === 'pending')
-              })}><div className={"node-icon"}><ElIcon color={"#67C23A"}><Check  /></ElIcon>
-null
+              })}><div className={"node-icon"}>{node.status === 'approved' ? (<ElIcon color={"#67C23A"}><Check  /></ElIcon>) : ((node.status === 'rejected' ? (<ElIcon color={"#F56C6C"}><ElCompat __tag="Close"></ElCompat></ElIcon>) : (<ElIcon color={"#909399"}><User  /></ElIcon>)))}
+{node.status === 'rejected' ? (<ElIcon color={"#F56C6C"}><ElCompat __tag="Close"></ElCompat></ElIcon>) : (<ElIcon color={"#909399"}><User  /></ElIcon>)}
 null</div>
 <div className={"node-info"}><div className={"node-name"}>{node.nodeName}</div>
-<div className={"node-approver"}> 审批人：
-{node.approverName}</div>
-<div className={"node-status"}><ElTag type={statusMap[node.status]?.type} size={"small"}>{statusMap[node.status]?.label}</ElTag></div>
-<div className={"node-opinion"}> 审批意见：
-{node.opinion}</div>
-<div className={"node-time"}>{node.operatedAt}</div></div>
-<div className={"flow-arrow"}> → </div></div>))}</div></ElCard></ElCol>
+{node.approverName ? (<div className={"node-approver"}> 审批人：
+{node.approverName}</div>) : null}
+{node.status ? (<div className={"node-status"}><ElTag type={statusMap[node.status]?.type} size={"small"}>{statusMap[node.status]?.label}</ElTag></div>) : null}
+{node.opinion ? (<div className={"node-opinion"}> 审批意见：
+{node.opinion}</div>) : null}
+{node.operatedAt ? (<div className={"node-time"}>{node.operatedAt}</div>) : null}</div>
+{index < approvalNodes.value?.length - 1 ? (<div className={"flow-arrow"}> → </div>) : null}</div>))}</div></ElCard></ElCol>
 <ElCol span={8}><ElCard className={"detail-card"} shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >审批记录</span></div></>)}><div className={"timeline"} loading={loading.value}><ElTimeline >{(approvalRecords.value)?.map((record) => (<ElTimelineItem key={record.id} type={actionMap[record.action]?.type} icon={actionMap[record.action]?.icon} timestamp={record.approvalTime} placement={"top"}><ElCard ><div className={"record-header"}><span className={"record-node"}>{record.nodeName}</span>
 <ElTag type={actionMap[record.action]?.type} size={"small"}>{actionMap[record.action]?.label}</ElTag></div>
 <div className={"record-approver"}> 审批人：
 {record.approverName}</div>
-<div className={"record-opinion"}> 审批意见：
-{record.opinion}</div>
-<div className={"record-reason"}> 拒绝原因：
-{record.rejectReason}</div></ElCard></ElTimelineItem>))}</ElTimeline></div></ElCard></ElCol></ElRow>
+{record.opinion ? (<div className={"record-opinion"}> 审批意见：
+{record.opinion}</div>) : null}
+{record.rejectReason ? (<div className={"record-reason"}> 拒绝原因：
+{record.rejectReason}</div>) : null}</ElCard></ElTimelineItem>))}</ElTimeline></div></ElCard></ElCol></ElRow>
 <ElDialog title={currentAction.value === 'approve' ? '审批通过' : '拒绝审批'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { showOpinionDialog.value = false }}>取消</ElButton>
 <ElButton type={currentAction.value === 'approve' ? 'success' : 'danger'} onClick={submitOpinion}> 确定 </ElButton></>)}><ElForm ><ElFormItem label={"审批意见"}><ElInput type={"textarea"} rows={4} placeholder={currentAction.value === 'approve' ? '请输入审批意见' : '请输入拒绝原因'} /></ElFormItem></ElForm></ElDialog></div>
     ) }

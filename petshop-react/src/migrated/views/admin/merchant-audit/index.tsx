@@ -28,9 +28,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -336,8 +335,8 @@ onMounted(() => {
 <Card ><CardHeader className={"pb-4"}><div className={"flex items-center justify-between"}><CardTitle className={"text-lg"}>待审核商家列表</CardTitle>
 <Button onClick={fetchPendingMerchants} loading={loading.value}><Search className={"h-4 w-4 mr-2"} />
  刷新列表 </Button></div></CardHeader>
-<CardContent ><div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<CardContent ><div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[55px]"}><Checkbox modelValue={selectedIds.value?.length === paginatedMerchants.value?.length && paginatedMerchants.value?.length > 0} onUpdate={(v) => { toggleSelectAll }} /></th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>商家ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium min-w-[150px]"}>商家名称</th>
@@ -357,8 +356,8 @@ onMounted(() => {
  审核拒绝 </Button>
 <Button variant={"outline"} size={"sm"} onClick={(e) => { handleViewDetail(merchant) }}><Eye className={"h-4 w-4 mr-1"} />
  查看详情 </Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"7"}> 暂无待审核商家 </td></tr></tbody></table></div></div>
-<div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
+{paginatedMerchants.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"7"}> 暂无待审核商家 </td></tr>) : null}</tbody></table></div></div>
+{total.value > 0 ? (<div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {total.value}
  条</span>
 <span >每页</span>
@@ -373,9 +372,9 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>/</span>
 <span className={"text-sm text-muted-foreground"}>{totalPages.value || 1}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={currentPage.value >= totalPages.value} onClick={(e) => { handlePageChange(currentPage.value + 1) }}><ElCompat __tag="ChevronRight"></ElCompat></Button>
-<Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={currentPage.value >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ElCompat __tag="ChevronsRight"></ElCompat></Button></div></div></CardContent></Card>
+<Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={currentPage.value >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ElCompat __tag="ChevronsRight"></ElCompat></Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >商家详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家ID</label>
+{selectedMerchant.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家ID</label>
 <p className={"text-sm"}>{selectedMerchant.value?.id}</p></div>
 <div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家名称</label>
 <p className={"text-sm"}>{selectedMerchant.value?.name}</p></div>
@@ -389,13 +388,13 @@ onMounted(() => {
 <p className={"text-sm"}>{(selectedMerchant.value as any).description || '-'}</p></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm font-medium text-muted-foreground"}>申请时间</label>
 <p className={"text-sm"}>{selectedMerchant.value?.createTime}</p></div></div>
-<div className={"space-y-2"}><h4 className={"text-sm font-medium text-muted-foreground"}>营业执照</h4>
-<img className={"max-w-full max-h-[300px] rounded-md border"} src={(selectedMerchant.value as any).licenseImage} alt={"License"} /></div></div>
+{(selectedMerchant.value as any).licenseImage ? (<div className={"space-y-2"}><h4 className={"text-sm font-medium text-muted-foreground"}>营业执照</h4>
+<img className={"max-w-full max-h-[300px] rounded-md border"} src={(selectedMerchant.value as any).licenseImage} alt={"License"} /></div>) : null}</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
 <Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} loading={auditLoading.value} onClick={handleApprove}> 审核通过 </Button>
 <Button variant={"destructive"} loading={auditLoading.value} onClick={(e) => { handleAudit(selectedMerchant.value!) }}> 审核拒绝 </Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >商家审核</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家ID</label>
+{selectedMerchant.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家ID</label>
 <p className={"text-sm"}>{selectedMerchant.value?.id}</p></div>
 <div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家名称</label>
 <p className={"text-sm"}>{selectedMerchant.value?.name}</p></div>
@@ -407,10 +406,10 @@ onMounted(() => {
 <p className={"text-sm"}>{selectedMerchant.value?.address || '-'}</p></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm font-medium text-muted-foreground"}>描述</label>
 <p className={"text-sm"}>{(selectedMerchant.value as any).description || '-'}</p></div></div>
-<div className={"space-y-2"}><h4 className={"text-sm font-medium text-muted-foreground"}>营业执照</h4>
-<img className={"max-w-full max-h-[300px] rounded-md border"} src={(selectedMerchant.value as any).licenseImage} alt={"License"} /></div>
+{(selectedMerchant.value as any).licenseImage ? (<div className={"space-y-2"}><h4 className={"text-sm font-medium text-muted-foreground"}>营业执照</h4>
+<img className={"max-w-full max-h-[300px] rounded-md border"} src={(selectedMerchant.value as any).licenseImage} alt={"License"} /></div>) : null}
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>拒绝原因</label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} rows={3} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} rows={3} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} loading={auditLoading.value} onClick={handleApprove}> 通过 </Button>
 <Button variant={"destructive"} loading={auditLoading.value} onClick={handleReject}> 拒绝 </Button></DialogFooter></DialogContent></Dialog>

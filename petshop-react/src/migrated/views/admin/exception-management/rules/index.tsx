@@ -210,8 +210,8 @@ onMounted(() => {
 <div className={"vs-qfm5l8 exception-rules-page space-y-6"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"text-lg"}>异常规则配置</CardTitle>
 <Button onClick={handleAdd}><Plus className={"h-4 w-4 mr-2"} />
  新增规则 </Button></div></CardHeader>
-<CardContent ><div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<CardContent ><div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium min-w-[150px]"}>规则名称</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[100px]"}>类型</th>
@@ -230,9 +230,9 @@ onMounted(() => {
 <td className={"p-4 text-muted-foreground"}>{row.module || '-'}</td>
 <td className={"p-4"}>{row.threshold}</td>
 <td className={"p-4"}>{row.timeWindow}</td>
-<td className={"p-4"}><div className={"flex flex-wrap gap-1"}><Badge className={"text-xs"} variant={"outline"}>邮件</Badge>
-<Badge className={"text-xs"} variant={"outline"}>短信</Badge>
-<Badge className={"text-xs"} variant={"outline"}>钉钉</Badge></div></td>
+<td className={"p-4"}><div className={"flex flex-wrap gap-1"}>{row.notifyEmail ? (<Badge className={"text-xs"} variant={"outline"}>邮件</Badge>) : null}
+{row.notifySms ? (<Badge className={"text-xs"} variant={"outline"}>短信</Badge>) : null}
+{row.notifyDingtalk ? (<Badge className={"text-xs"} variant={"outline"}>钉钉</Badge>) : null}</div></td>
 <td className={"p-4"}><Badge variant={row.enabled ? 'default' : 'secondary'} className={cn("", row.enabled ? 'bg-green-100 text-green-800 hover:bg-green-100' : '')}>{row.enabled ? '启用' : '禁用'}</Badge></td>
 <td className={"p-4"}>{row.priority}</td>
 <td className={"p-4"}><div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Pencil className={"h-4 w-4 mr-1"} />
@@ -240,7 +240,7 @@ onMounted(() => {
 <Switch checked={row.enabled} onCheckedChange={(e) => { handleToggle(row) }} />
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"11"}> 暂无数据 </td></tr></tbody></table></div></div></CardContent></Card>
+{rules.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"11"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"sm:max-w-[800px] max-h-[90vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>规则名称 
 <span className={"text-red-500"}>*</span></label>

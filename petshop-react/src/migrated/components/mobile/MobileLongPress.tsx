@@ -1,15 +1,14 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobileLongPress.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElCompat } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, computed, onUnmounted } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 const menuItems: any = undefined
-
 
 
 
@@ -111,8 +110,8 @@ onUnmounted(() => {
       'relative',
       isPressed.value ? 'opacity-80' : '',
     ])}><SlotCompat  />
-<ElCompat __tag="Teleport"><div className={"fixed inset-0 bg-transparent z-40"} onClick={handleMaskClick} />
-<div className={cn("", menuClasses.value)} style={[{
+<ElCompat __tag="Teleport">{showMenu.value ? (<div className={"fixed inset-0 bg-transparent z-40"} onClick={handleMaskClick} />) : null}
+{showMenu.value ? (<div className={cn("", menuClasses.value)} style={[{
           left: `${Math.min(menuPosition.x, window.innerWidth - 160)}px`,
           top: `${Math.min(menuPosition.y, window.innerHeight - 200)}px`,
         }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(menuItems)?.map((item) => (<button key={item.key} onClick={(e) => { handleMenuSelect(item) }} disabled={item.disabled} className={cn("", [
@@ -121,8 +120,8 @@ onUnmounted(() => {
               ? 'opacity-50 cursor-not-allowed'
               : 'hover:bg-accent active:bg-accent/50',
             item.destructive ? 'text-destructive' : 'text-foreground',
-          ])}><span >{item.icon}</span>
-<span >{item.label}</span></button>))}</div></ElCompat></div>
+          ])}>{item.icon ? (<span >{item.icon}</span>) : null}
+<span >{item.label}</span></button>))}</div>) : null}</ElCompat></div>
     ) }
   })
   return __vm.__jsx()

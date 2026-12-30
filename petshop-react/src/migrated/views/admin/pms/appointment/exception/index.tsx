@@ -408,7 +408,7 @@ onMounted(() => {
 <TableCell >{row.handlerName}</TableCell>
 <TableCell >{new Date(row.createdAt).toLocaleString('zh-CN')}</TableCell>
 <TableCell className={"text-right"}><div className={"flex justify-end gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { viewDetail(row.id) }}><Eye className={"w-4 h-4"} /></Button>
-<Button variant={"ghost"} size={"sm"} onClick={(e) => { openHandleDialog(row) }}><Edit2 className={"w-4 h-4"} /></Button>
+{row.status === 'pending' || row.status === 'handling' ? (<Button variant={"ghost"} size={"sm"} onClick={(e) => { openHandleDialog(row) }}><Edit2 className={"w-4 h-4"} /></Button>) : null}
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { viewHistory(row) }}><Clock className={"w-4 h-4"} /></Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { deleteException(row.id) }}><Trash2 className={"w-4 h-4 text-red-500"} /></Button></div></TableCell></TableRow>))}</TableBody></Table></div>
 <div className={"pagination-container"}><div className={"pagination-info"}> 共 
@@ -419,7 +419,7 @@ onMounted(() => {
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= pagination.total} onClick={(e) => { handleCurrentChange(pagination.page + 1) }}><ChevronDown className={"w-4 h-4"} /></Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >异常详情</DialogTitle>
 <DialogDescription > 查看异常记录的详细信息 </DialogDescription></DialogHeader>
-<div className={"detail-content"}><div className={"detail-row"}><Label className={"detail-label"}>异常 ID</Label>
+{currentException.value ? (<div className={"detail-content"}><div className={"detail-row"}><Label className={"detail-label"}>异常 ID</Label>
 <span >{currentException.value?.id}</span></div>
 <div className={"detail-row"}><Label className={"detail-label"}>异常类型</Label>
 <span >{getExceptionTypeLabel(currentException.value?.exceptionType)}</span></div>
@@ -442,9 +442,9 @@ onMounted(() => {
 <div className={"detail-row"}><Label className={"detail-label"}>创建时间</Label>
 <span >{new Date(currentException.value?.createdAt).toLocaleString('zh-CN')}</span></div>
 <div className={"detail-row"}><Label className={"detail-label"}>更新时间</Label>
-<span >{new Date(currentException.value?.updatedAt).toLocaleString('zh-CN')}</span></div></div>
+<span >{new Date(currentException.value?.updatedAt).toLocaleString('zh-CN')}</span></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
-<Button onClick={(e) => { openHandleDialog(currentException.value) }}> 处理 </Button></DialogFooter></DialogContent></Dialog>
+{currentException.value?.status === 'pending' || currentException.value?.status === 'handling' ? (<Button onClick={(e) => { openHandleDialog(currentException.value) }}> 处理 </Button>) : null}</DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >处理异常</DialogTitle>
 <DialogDescription > 填写处理结果和状态 </DialogDescription></DialogHeader>
 <div className={"handle-form"}><div className={"form-item"}><Label >处理状态</Label>

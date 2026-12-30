@@ -23,13 +23,14 @@ import {
 } from '@/components/ui/select'
 import { logisticsApi } from '@/api/logistics'
 import { defineProps, defineExpose } from '@/migration/compat'
+const ExpressLabelPage: any = undefined
 const trackingNumber: any = undefined
 const providerCode: any = undefined
 
 
 
 export const ExpressLabel = ExpressLabelPage
-export default function ExpressLabelPage() {
+export default React.forwardRef(function ExpressLabelPage(_props, __exposeRef) {
   const __vm = useCompatSetup(() => {
 interface Props {
   trackingNumber?: string
@@ -138,11 +139,7 @@ const printLabel = () => {
   }
 }
 
-defineExpose({
-  generateLabel,
-  downloadLabel,
-  printLabel
-})
+defineExpose({ get generateLabel() { return generateLabel }, get downloadLabel() { return downloadLabel }, get printLabel() { return printLabel } })
 
     return { __jsx: () => (
 <div className={"vs-d3xxuf inline-block"}><Button loading={loading.value} disabled={!trackingNumber || !providerCode} onClick={generateLabel}><Printer className={"h-4 w-4 mr-2"} />
@@ -156,11 +153,13 @@ defineExpose({
 <SelectContent ><SelectItem value={"100x150"}>100x150mm</SelectItem>
 <SelectItem value={"100x180"}>100x180mm</SelectItem>
 <SelectItem value={"100x100"}>100x100mm</SelectItem></SelectContent></Select></div></div>
-<div className={"border rounded-lg p-4 bg-muted/30 text-center"}><img className={"max-w-full max-h-80 mx-auto object-contain"} src={labelUrl.value} alt={"电子面单"} /></div></div>
+{labelUrl.value ? (<div className={"border rounded-lg p-4 bg-muted/30 text-center"}><img className={"max-w-full max-h-80 mx-auto object-contain"} src={labelUrl.value} alt={"电子面单"} /></div>) : null}</div>
 <DialogFooter className={"gap-2"}><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>关闭</Button>
 <Button disabled={!labelUrl.value} onClick={downloadLabel}>下载面单</Button>
 <Button variant={"secondary"} disabled={!labelUrl.value} onClick={printLabel}>打印面单</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })
+  // defineExpose 暴露的对象通过 ref 提供给父组件（对应 Vue 组件实例 ref）
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})

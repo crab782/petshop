@@ -1,9 +1,9 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/documents/create.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft } from '@/migration/compat/icons'
 import type { Document, CreateDocumentData, Staff } from '@/api/oa'
@@ -16,8 +16,8 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 export const Create = CreatePage
 export default function CreatePage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const formRef = ref<HTMLFormElement>()
 
 const loading = ref(false)
@@ -128,10 +128,10 @@ onMounted(async () => {
 })
 
     return { __jsx: () => (
-<div className={"vs-saeoa1 p-6 max-w-5xl mx-auto"}><Card className={"shadow-sm"}><CardHeader className={"flex flex-row items-center gap-4 pb-4"}><Button variant={"ghost"} size={"sm"} onClick={goBack}><ArrowLeft className={"w-4 h-4 mr-2"} />
+<div className={"vs-saeoa1 p-6 max-w-5xl mx-auto"}>{!loading.value ? (<Card className={"shadow-sm"}><CardHeader className={"flex flex-row items-center gap-4 pb-4"}><Button variant={"ghost"} size={"sm"} onClick={goBack}><ArrowLeft className={"w-4 h-4 mr-2"} />
  返回 </Button>
 <CardTitle className={"text-xl"}>{isEdit.value ? '编辑公文' : '发布公文'}</CardTitle></CardHeader>
-<CardContent ><form ref={__bindRef(formRef)} className={"space-y-6"}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>公文标题</label>
+<CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>公文标题</label>
 <Input placeholder={"请输入公文标题"} maxLength={"255"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.title || '').length}
 /255</p></div>
@@ -145,7 +145,7 @@ onMounted(async () => {
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={(staff.id as any)}>{staff.name}</SelectItem>))}</SelectContent></Select>
 <p className={"text-xs text-muted-foreground"}>不选择则默认为所有人可见</p></div>
 <div className={"flex gap-3"}><Button type={"button"} variant={"default"} loading={submitting.value} onClick={submitForm}>{isEdit.value ? '保存' : '发布'}</Button>
-<Button type={"button"} variant={"outline"} onClick={goBack}>取消</Button></div></form></CardContent></Card>
+<Button type={"button"} variant={"outline"} onClick={goBack}>取消</Button></div></form></CardContent></Card>) : (<div className={"flex items-center justify-center h-64"}><div className={"text-muted-foreground"}>加载中...</div></div>)}
 null</div>
     ) }
   })

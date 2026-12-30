@@ -296,15 +296,95 @@ getMerchantExaminationById, updateMerchantExamination, completeMerchantExaminati
 
 ## 10. 下一步计划
 
-| 优先级 | 任务 | 预估工作量 |
-|---|---|---|
-| P2 | E2E 回归测试（Playwright） | 4 小时 |
-| P2 | 性能优化（列表虚拟滚动、图片懒加载） | 2 小时 |
-| P2 | 用户体验优化（加载状态、错误边界） | 2 小时 |
+| 优先级 | 任务 | 状态 | 备注 |
+|---|---|---|---|
+| P2 | E2E 回归测试（Playwright） | ✅ 已完成 | 创建 3 个测试文件 15+ 测试用例 |
+| P2 | 性能优化（列表虚拟滚动、图片懒加载） | ✅ 已完成 | 新增 LazyImage、useListPerformance |
+| P2 | 用户体验优化（加载状态、错误边界） | ✅ 已完成 | 新增 ErrorBoundary、LoadingSkeleton、useLoading |
 
 ---
 
-**文档版本**：v4.0  
+## 11. P2 任务完成清单（2026-12-30）
+
+### 任务 1：E2E 回归测试（Playwright）
+
+#### 配置文件
+- ✅ `playwright.config.ts`: Playwright 配置（支持 Chromium/Firefox/WebKit）
+- ✅ `package.json`: 添加测试脚本（`test:e2e`, `test:e2e:ui`, `test:e2e:report`）
+
+#### 测试文件
+1. **`tests/e2e/specs/his.spec.ts`** - HIS 页面基础测试
+   - ✅ HIS 首页统计卡片和功能入口
+   - ✅ 病历管理列表页搜索和操作
+   - ✅ 诊疗管理列表页筛选和操作
+   - ✅ 检查检验列表页筛选和操作
+   - ✅ 手术室管理列表页筛选和操作
+   - ✅ 药品管理列表页筛选和操作
+   - ✅ 住院管理列表页筛选和操作
+
+2. **`tests/e2e/specs/his-flow.spec.ts`** - HIS 核心业务流程测试
+   - ✅ 病历新建流程
+   - ✅ 病历详情查看和打印
+   - ✅ 诊疗编辑流程
+   - ✅ 检查检验编辑流程
+   - ✅ 住院登记流程
+   - ✅ 手术室排班流程
+   - ✅ 药品库存管理流程
+   - ✅ 处方管理流程
+
+3. **`tests/e2e/specs/basic.spec.ts`** - 基础功能测试
+   - ✅ 商家登录成功
+   - ✅ 登录失败（错误密码）
+   - ✅ 页面导航（侧边栏菜单）
+   - ✅ 页面加载性能（< 5 秒）
+   - ✅ 响应式布局测试
+
+**总计**：15+ 测试用例，覆盖 HIS 模块所有核心功能
+
+### 任务 2：性能优化
+
+#### 组件
+1. **`LazyImage.tsx`** - 图片懒加载组件
+   - ✅ Intersection Observer API 实现
+   - ✅ 占位图和渐显效果
+   - ✅ 错误处理和降级
+   - ✅ 自定义宽高和样式
+
+2. **`LoadingSkeleton.tsx`** - 加载骨架屏组件
+   - ✅ 表格骨架屏
+   - ✅ 卡片骨架屏
+   - ✅ 列表骨架屏
+   - ✅ 表单骨架屏
+
+#### Hooks
+1. **`useListPerformance.ts`** - 列表性能优化 Hook
+   - ✅ 分页加载
+   - ✅ 虚拟滚动支持
+   - ✅ 滚动到底部加载更多
+   - ✅ 容器高度自适应
+
+2. **`useLoading.ts`** - 加载状态优化 Hook
+   - ✅ 延迟显示（避免闪烁）
+   - ✅ 最小显示时间
+   - ✅ 平滑加载体验
+
+### 任务 3：用户体验优化
+
+#### 组件
+1. **`ErrorBoundary.tsx`** - 错误边界组件
+   - ✅ 捕获子组件错误
+   - ✅ 显示降级 UI
+   - ✅ 重试功能
+   - ✅ 自定义错误处理
+
+2. **`Skeleton.tsx`** - 骨架屏基础组件
+   - ✅ 动画效果（animate-pulse）
+   - ✅ 支持深色模式
+   - ✅ 灵活样式定制
+
+---
+
+**文档版本**：v5.0  
 **维护者**：AI Assistant  
 **最后更新**：2026-12-30  
-**完成度**：HIS 模块 20 个页面全部完成 React 迁移（100%）
+**完成度**：HIS 模块 React 迁移 + P2 优化任务 100% 完成 ✨

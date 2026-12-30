@@ -19,7 +19,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -179,8 +178,8 @@ onMounted(() => {
 <Badge className={"text-base px-4 py-2"} variant={statusMap[currentRule.value?.status]?.variant || 'outline'}>{statusMap[currentRule.value?.status]?.label || currentRule.value?.status}</Badge></div>
 <div className={"flex items-center gap-4"}><span className={"font-medium"}>版本号：</span>
 <Input className={"w-[150px]"} placeholder={"例如：1.0.0"} maxLength={"20"} onChange={handleVersionChange} />
-<span className={"text-sm text-muted-foreground"}> 发布时间：
-{new Date(currentRule.value?.publishedAt).toLocaleString('zh-CN')}</span></div>
+{currentRule.value?.publishedAt ? (<span className={"text-sm text-muted-foreground"}> 发布时间：
+{new Date(currentRule.value?.publishedAt).toLocaleString('zh-CN')}</span>) : null}</div>
 <div className={"space-y-4"}><div className={"bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-4"}><p className={"font-medium text-blue-900 dark:text-blue-100"}>富文本编辑器集成说明</p>
 <p className={"text-sm text-blue-800 dark:text-blue-200 mt-1"}>此处可集成富文本编辑器（如 WangEditor、TinyMCE、Quill 等）以提供更好的编辑体验。</p>
 <p className={"text-sm text-blue-800 dark:text-blue-200"}>当前使用简单文本域，支持 HTML 格式输入。</p></div>

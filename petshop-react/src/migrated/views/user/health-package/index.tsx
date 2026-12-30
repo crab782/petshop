@@ -155,9 +155,9 @@ onMounted(() => {
 <div className={"container"}><ElTabs className={"package-tabs"}><ElTabPane label={"可选套餐"} name={"available"} />
 <ElTabPane label={"我的套餐"} name={"purchased"} /></ElTabs>
 <div className={"tab-content"} loading={loading.value}><><div className={"packages-grid"}>{(healthPackages.value)?.map((pkg) => (<ElCard className={"package-card"} key={pkg.id} shadow={"hover"}><div className={"package-header"}><h3 className={"package-name"}>{pkg.name}</h3>
-<ElTag type={"danger"} size={"small"}> 省
+{pkg.originalPrice && pkg.originalPrice > pkg.price ? (<ElTag type={"danger"} size={"small"}> 省
 {Math.round((1 - pkg.price / pkg.originalPrice) * 100)}
-% </ElTag></div>
+% </ElTag>) : null}</div>
 <div className={"package-description"}>{pkg.description || '暂无描述'}</div>
 <div className={"package-info"}><div className={"info-item"}><ElIcon ><Clock  /></ElIcon>
 <span >有效期：
@@ -172,13 +172,13 @@ onMounted(() => {
 <ul className={"content-list"}>{(parsePackageContent(pkg.content).slice(0, 3))?.map((item, index) => (<li key={index}><ElIcon color={"#4CAF50"}><Check  /></ElIcon>
  
 {item}</li>))}</ul>
-<ElButton type={"text"} onClick={(e) => { handleViewDetail(pkg) }}> 查看更多 </ElButton></div>
+{parsePackageContent(pkg.content).length > 3 ? (<ElButton type={"text"} onClick={(e) => { handleViewDetail(pkg) }}> 查看更多 </ElButton>) : null}</div>
 <div className={"package-footer"}><div className={"package-price"}><span className={"price-symbol"}>¥</span>
 <span className={"price-value"}>{pkg.price}</span>
-<span className={"original-price"}> ¥
-{pkg.originalPrice}</span></div>
+{pkg.originalPrice && pkg.originalPrice > pkg.price ? (<span className={"original-price"}> ¥
+{pkg.originalPrice}</span>) : null}</div>
 <ElButton type={"primary"} round={true} icon={ShoppingCart} onClick={(e) => { handlePurchase(pkg) }}> 立即购买 </ElButton></div></ElCard>))}
-<ElEmpty description={"暂无可选套餐"} /></div></>
+{healthPackages.value?.length === 0 && !loading.value ? (<ElEmpty description={"暂无可选套餐"} />) : null}</div></>
 <><div className={"purchased-packages"}>{(purchasedPackages.value)?.map((pkg) => (<ElCard className={"purchased-card"} key={pkg.id}><div className={"purchased-header"}><div className={"purchased-info"}><h3 className={"package-name"}>{pkg.packageName}</h3>
 <ElTag type={getStatusTagType(pkg.status)}>{getStatusText(pkg.status)}</ElTag></div>
 <div className={"purchased-dates"}><div className={"date-item"}><span className={"date-label"}>购买日期</span>
@@ -193,18 +193,18 @@ onMounted(() => {
 <ElProgress percentage={getUsageProgress(pkg)} status={pkg.status === 'used' ? 'success' : undefined} /></div>
 <div className={"purchased-actions"}><ElButton type={"primary"} size={"small"} round={true}> 预约使用 </ElButton>
 <ElButton size={"small"} round={true}> 查看详情 </ElButton>
-<ElButton type={"danger"} size={"small"} round={true}> 转赠他人 </ElButton></div></div></ElCard>))}
-<ElEmpty description={"暂无购买的套餐"} /></div></></div></div>
+{pkg.status === 'active' ? (<ElButton type={"danger"} size={"small"} round={true}> 转赠他人 </ElButton>) : null}</div></div></ElCard>))}
+{purchasedPackages.value?.length === 0 ? (<ElEmpty description={"暂无购买的套餐"} />) : null}</div></></div></div>
 <ElDialog title={"购买套餐"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { purchaseDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={confirmPurchase}>确定购买</ElButton></>)}><div className={"purchase-dialog"}><div className={"purchase-info"}><h3 >{selectedPackage.value?.name}</h3>
+<ElButton type={"primary"} onClick={confirmPurchase}>确定购买</ElButton></>)}>{selectedPackage.value ? (<div className={"purchase-dialog"}><div className={"purchase-info"}><h3 >{selectedPackage.value?.name}</h3>
 <p className={"purchase-description"}>{selectedPackage.value?.description}</p>
 <ElDivider  />
 <div className={"purchase-details"}><div className={"detail-item"}><span className={"detail-label"}>套餐价格</span>
 <span className={"detail-value price"}>¥
 {selectedPackage.value?.price}</span></div>
 <div className={"detail-item"}><span className={"detail-label"}>原价</span>
-<span className={"detail-value original"}> ¥
-{selectedPackage.value?.originalPrice}</span></div>
+{selectedPackage.value?.originalPrice ? (<span className={"detail-value original"}> ¥
+{selectedPackage.value?.originalPrice}</span>) : null}</div>
 <div className={"detail-item"}><span className={"detail-label"}>有效期</span>
 <span className={"detail-value"}>{selectedPackage.value?.validDays}
 天</span></div></div>
@@ -212,15 +212,15 @@ onMounted(() => {
 <div className={"purchase-content"}><div className={"content-title"}>套餐内容</div>
 <ul className={"content-list"}>{(parsePackageContent(selectedPackage.value?.content))?.map((item, index) => (<li key={index}><ElIcon color={"#4CAF50"}><Check  /></ElIcon>
  
-{item}</li>))}</ul></div></div></div></ElDialog>
+{item}</li>))}</ul></div></div></div>) : null}</ElDialog>
 <ElDialog title={selectedPackage.value?.name} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { packageDetailVisible.value = false }}>关闭</ElButton>
-<ElButton type={"primary"} onClick={(e) => { handlePurchase(selectedPackage.value!) }}>立即购买</ElButton></>)}><div className={"detail-dialog"}><div className={"detail-header"}><div className={"detail-price"}><span className={"price-symbol"}>¥</span>
+<ElButton type={"primary"} onClick={(e) => { handlePurchase(selectedPackage.value!) }}>立即购买</ElButton></>)}>{selectedPackage.value ? (<div className={"detail-dialog"}><div className={"detail-header"}><div className={"detail-price"}><span className={"price-symbol"}>¥</span>
 <span className={"price-value"}>{selectedPackage.value?.price}</span>
-<span className={"original-price"}> ¥
-{selectedPackage.value?.originalPrice}</span></div>
-<ElTag type={"danger"}> 省
+{selectedPackage.value?.originalPrice && selectedPackage.value?.originalPrice > selectedPackage.value?.price ? (<span className={"original-price"}> ¥
+{selectedPackage.value?.originalPrice}</span>) : null}</div>
+{selectedPackage.value?.originalPrice && selectedPackage.value?.originalPrice > selectedPackage.value?.price ? (<ElTag type={"danger"}> 省
 {Math.round((1 - selectedPackage.value?.price / selectedPackage.value?.originalPrice) * 100)}
-% </ElTag></div>
+% </ElTag>) : null}</div>
 <ElDescriptions column={1} border={true}><ElDescriptionsItem label={"套餐名称"}>{selectedPackage.value?.name}</ElDescriptionsItem>
 <ElDescriptionsItem label={"有效期"}>{selectedPackage.value?.validDays}
 天</ElDescriptionsItem>
@@ -228,7 +228,7 @@ onMounted(() => {
 <div className={"detail-content"}><h4 >套餐内容</h4>
 <ul className={"content-list"}>{(parsePackageContent(selectedPackage.value?.content))?.map((item, index) => (<li key={index}><ElIcon color={"#4CAF50"}><Check  /></ElIcon>
  
-{item}</li>))}</ul></div></div></ElDialog></div>
+{item}</li>))}</ul></div></div>) : null}</ElDialog></div>
     ) }
   })
   return __vm.__jsx()

@@ -2,19 +2,20 @@
 /* 由 petshop-vue 自动迁移生成：views/merchant/kyc/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElButton, ElCard, ElCol, ElDivider, ElIcon, ElRow, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { ElMessage } from '@/migration/compat/element'
-const { User, Avatar, FirstAidKit } = ElementPlusIcons
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { getKYCByMerchantId } from '@/api/merchant/merchant-kyc'
 import './index.migrated.css'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const { User, Avatar, FirstAidKit } = ElementPlusIcons
+
+const router = useRouter()
 const loading = ref(false)
 const kycRecords = ref<any[]>([])
 
@@ -92,7 +93,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-nbqm9b kyc-container"}><ElCard vSlotHeader={({ row }) => (<><div className={"card-header"}><span >KYC 实名认证</span></div></>)}><ElRow className={"kyc-type-cards"} gutter={20}><ElCol span={8}><ElCard className={"kyc-type-card"} shadow={"hover"} onClick={(e) => { goToKYC('legal') }}><div className={"kyc-icon"}><ElIcon size={48}><User  /></ElIcon></div>
+<div className={"vs-nbqm9b kyc-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >KYC 实名认证</span></div></>)}><ElRow className={"kyc-type-cards"} gutter={20}><ElCol span={8}><ElCard className={"kyc-type-card"} shadow={"hover"} onClick={(e) => { goToKYC('legal') }}><div className={"kyc-icon"}><ElIcon size={48}><User  /></ElIcon></div>
 <h3 >法人认证</h3>
 <p >完成企业法人实名认证，解锁全部经营权限</p>
 <ElTag type={getKycStatusType('legal')}>{getKycStatusText('legal')}</ElTag></ElCard></ElCol>

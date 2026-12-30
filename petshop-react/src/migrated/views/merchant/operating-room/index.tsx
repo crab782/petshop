@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, Plus, Eye, RefreshCw, Calendar, User, PawPrint, Clock, Scissors } from '@/migration/compat/icons'
 import { getSurgeries, type Surgery } from '@/api/surgery'
@@ -22,7 +22,7 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const surgeries = ref<Surgery[]>([])
@@ -119,8 +119,60 @@ onMounted(() => {
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-1"} />
  重置 </Button></div></div>
-<div className={"p-4 rounded-lg border bg-card"}><div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
-null
+<div className={"p-4 rounded-lg border bg-card"}>{loading.value ? (<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : ((filteredSurgeries.value?.length === 0 ? (<div className={"text-center py-12 text-muted-foreground"}> 暂无手术记录 </div>) : (<div className={"overflow-x-auto"}><table className={"w-full text-sm"}><thead ><tr className={"border-b bg-gray-50/50"}><th className={"h-10 px-4 text-left font-medium text-gray-500"}>手术号</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>宠物信息</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>主人</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>手术名称</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>主刀医生</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>手术室</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>计划时间</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>状态</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>操作</th></tr></thead>
+<tbody >{(filteredSurgeries.value)?.map((surgery) => (<tr className={"border-b transition-colors hover:bg-gray-50/30"} key={surgery.id}><td className={"px-4 py-3 font-mono text-xs"}>{surgery.surgeryNo}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
+<div ><div className={"font-medium"}>{surgery.petName}</div>
+<div className={"text-xs text-muted-foreground"}>{surgery.petType}</div></div></div></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><User className={"w-4 h-4 text-muted-foreground"} />
+ 
+{surgery.ownerName}</div></td>
+<td className={"px-4 py-3"}>{surgery.surgeryName}</td>
+<td className={"px-4 py-3"}>{surgery.surgeonName}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-1"}><Scissors className={"w-4 h-4 text-muted-foreground"} />
+ 
+{surgery.roomName}</div></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-1 text-muted-foreground"}><Clock className={"w-4 h-4"} />
+ 
+{formatDate(surgery.scheduledTime)}</div></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusConfig(surgery.status).variant}>{getStatusConfig(surgery.status).text}</Badge></td>
+<td className={"px-4 py-3"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { viewDetail(surgery) }}><Eye className={"w-4 h-4 mr-1"} />
+ 查看 </Button></td></tr>))}</tbody></table></div>)))}
+{filteredSurgeries.value?.length === 0 ? (<div className={"text-center py-12 text-muted-foreground"}> 暂无手术记录 </div>) : (<div className={"overflow-x-auto"}><table className={"w-full text-sm"}><thead ><tr className={"border-b bg-gray-50/50"}><th className={"h-10 px-4 text-left font-medium text-gray-500"}>手术号</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>宠物信息</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>主人</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>手术名称</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>主刀医生</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>手术室</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>计划时间</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>状态</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>操作</th></tr></thead>
+<tbody >{(filteredSurgeries.value)?.map((surgery) => (<tr className={"border-b transition-colors hover:bg-gray-50/30"} key={surgery.id}><td className={"px-4 py-3 font-mono text-xs"}>{surgery.surgeryNo}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
+<div ><div className={"font-medium"}>{surgery.petName}</div>
+<div className={"text-xs text-muted-foreground"}>{surgery.petType}</div></div></div></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><User className={"w-4 h-4 text-muted-foreground"} />
+ 
+{surgery.ownerName}</div></td>
+<td className={"px-4 py-3"}>{surgery.surgeryName}</td>
+<td className={"px-4 py-3"}>{surgery.surgeonName}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-1"}><Scissors className={"w-4 h-4 text-muted-foreground"} />
+ 
+{surgery.roomName}</div></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-1 text-muted-foreground"}><Clock className={"w-4 h-4"} />
+ 
+{formatDate(surgery.scheduledTime)}</div></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusConfig(surgery.status).variant}>{getStatusConfig(surgery.status).text}</Badge></td>
+<td className={"px-4 py-3"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { viewDetail(surgery) }}><Eye className={"w-4 h-4 mr-1"} />
+ 查看 </Button></td></tr>))}</tbody></table></div>)}
 null</div></div>
     ) }
   })

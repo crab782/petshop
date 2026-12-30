@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   getAllPlans,
@@ -25,8 +25,8 @@ import {
 export const Calculator = CalculatorPage
 export default function CalculatorPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const plans = ref<InstallmentPlan[]>([])
 const form = ref({
@@ -111,7 +111,7 @@ onMounted(() => {
 <span className={"text-sm"}>{period}
 期</span></label>))}</div></div>
 <div className={"flex gap-3 pt-4"}><Button loading={loading.value} onClick={calculate}> 计算分期详情 </Button></div></div></CardContent></Card>
-<Card className={"mt-5"}><CardHeader ><span className={"font-medium"}>计算结果</span></CardHeader>
+{result.value ? (<Card className={"mt-5"}><CardHeader ><span className={"font-medium"}>计算结果</span></CardHeader>
 <CardContent className={"p-6"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border-b border-gray-100 py-3"}><span className={"w-[100px] text-sm text-gray-500"}>订单总额</span>
 <span className={"flex-1 text-sm text-gray-800 font-medium"}>{formatMoney(result.value?.totalAmount)}</span></div>
 <div className={"flex border-b border-gray-100 py-3"}><span className={"w-[100px] text-sm text-gray-500"}>首付款</span>
@@ -130,7 +130,7 @@ onMounted(() => {
 <span className={"flex-1 text-sm text-red-500 font-bold"}>{formatMoney(result.value?.totalRepayment)}</span></div>
 <div className={"flex border-b border-gray-100 py-3"}><span className={"w-[100px] text-sm text-gray-500"}>每期还款</span>
 <span className={"flex-1 text-sm text-blue-500 font-bold"}>{formatMoney(result.value?.monthlyPayment)}</span></div></div>
-<div className={"mt-5 text-center"}><Button onClick={applyInstallment}> 申请分期 </Button></div></CardContent></Card></div>
+<div className={"mt-5 text-center"}><Button onClick={applyInstallment}> 申请分期 </Button></div></CardContent></Card>) : null}</div>
     ) }
   })
   return __vm.__jsx()

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Users, Building2, ShoppingCart, TrendingUp, Store, Megaphone, Settings } from '@/migration/compat/icons'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,11 +12,10 @@ import { Button } from '@/components/ui/button'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const currentDate = ref('')
 const loading = ref(false)
 
@@ -154,11 +153,33 @@ onMounted(() => {
 <p className={"text-xs text-muted-foreground"}>{stat.subtitle}</p></div></div></CardContent></Card>))}</div>
 <div className={"grid grid-cols-1 xl:grid-cols-3 gap-6"}><div className={"xl:col-span-2 space-y-6"}><Card ><CardHeader className={"pb-3"}><div className={"flex items-center justify-between"}><CardTitle className={"text-base"}>最近注册用户</CardTitle>
 <Button variant={"link"} size={"sm"} onClick={(e) => { handleQuickAction({ path: '/admin/users' }) }}>查看全部</Button></div></CardHeader>
-<CardContent ><div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+<CardContent >{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"border-b bg-muted/50"}><th className={"p-3 text-left w-20"}>用户ID</th>
+<th className={"p-3 text-left"}>用户名</th>
+<th className={"p-3 text-left"}>手机号</th>
+<th className={"p-3 text-left"}>邮箱</th>
+<th className={"p-3 text-left"}>注册时间</th></tr></thead>
+<tbody >{(recentUsers.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"p-3 text-sm"}>{row.id}</td>
+<td className={"p-3 text-sm"}>{row.username}</td>
+<td className={"p-3 text-sm"}>{row.phone}</td>
+<td className={"p-3 text-sm"}>{row.email}</td>
+<td className={"p-3 text-sm"}>{row.registerTime}</td></tr>))}
+{recentUsers.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"5"}>暂无最近注册用户</td></tr>) : null}</tbody></table></div>)}
 null</CardContent></Card>
 <Card ><CardHeader className={"pb-3"}><div className={"flex items-center justify-between"}><CardTitle className={"text-base"}>待审核商家</CardTitle>
 <Button variant={"link"} size={"sm"} onClick={(e) => { handleQuickAction({ path: '/admin/merchants/audit' }) }}>查看全部</Button></div></CardHeader>
-<CardContent ><div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+<CardContent >{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"border-b bg-muted/50"}><th className={"p-3 text-left w-20"}>商家ID</th>
+<th className={"p-3 text-left"}>商家名称</th>
+<th className={"p-3 text-left"}>联系人</th>
+<th className={"p-3 text-left"}>联系电话</th>
+<th className={"p-3 text-left"}>地址</th>
+<th className={"p-3 text-left"}>申请时间</th></tr></thead>
+<tbody >{(pendingMerchants.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"p-3 text-sm"}>{row.id}</td>
+<td className={"p-3 text-sm"}>{row.name}</td>
+<td className={"p-3 text-sm"}>{row.contact}</td>
+<td className={"p-3 text-sm"}>{row.phone}</td>
+<td className={"p-3 text-sm truncate max-w-[150px]"}>{row.address}</td>
+<td className={"p-3 text-sm"}>{row.registerTime}</td></tr>))}
+{pendingMerchants.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"6"}>暂无待审核商家</td></tr>) : null}</tbody></table></div>)}
 null</CardContent></Card></div>
 <div className={"space-y-6"}><Card ><CardHeader className={"pb-3"}><CardTitle className={"text-base"}>快捷操作</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-2 gap-3"}>{(quickActions)?.map((action, index) => (<div className={"flex flex-col items-center p-4 border rounded-lg cursor-pointer hover:shadow-md hover:border-primary transition-all"} key={index} onClick={(e) => { handleQuickAction(action) }}><div className={cn("", `p-3 rounded-full mb-3 ${action.bg}`)}><DynamicComponent is={action.icon} className={cn("", `h-5 w-5 ${action.color}`)} /></div>
@@ -166,7 +187,12 @@ null</CardContent></Card></div>
 <p className={"text-xs text-muted-foreground text-center mt-1"}>{action.description}</p></div>))}</div></CardContent></Card>
 <Card ><CardHeader className={"pb-3"}><div className={"flex items-center justify-between"}><CardTitle className={"text-base"}>系统公告</CardTitle>
 <Button variant={"link"} size={"sm"} onClick={(e) => { handleQuickAction({ path: '/admin/announcements' }) }}>查看全部</Button></div></CardHeader>
-<CardContent ><div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+<CardContent >{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"space-y-3"}>{(announcements.value)?.map((announcement, index) => (<div className={"p-3 border rounded-lg cursor-pointer hover:shadow-md hover:border-primary transition-all"} key={index}><div className={"flex items-center justify-between mb-2"}><span className={"text-sm font-medium truncate flex-1"}>{announcement.title}</span>
+<span className={"text-xs text-muted-foreground whitespace-nowrap ml-2"}>{announcement.publishTime}</span></div>
+<p className={"text-xs text-muted-foreground line-clamp-2"}>{announcement.content}</p>
+<div className={"mt-2 text-xs text-muted-foreground text-right"}>发布人：
+{announcement.publisher}</div></div>))}
+{announcements.value?.length === 0 ? (<div className={"py-8 text-center text-muted-foreground text-sm"}>暂无系统公告</div>) : null}</div>)}
 null</CardContent></Card></div></div></div>
     ) }
   })

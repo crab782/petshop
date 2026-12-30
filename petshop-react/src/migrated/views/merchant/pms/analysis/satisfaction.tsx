@@ -22,7 +22,7 @@ const satisfactionData = ref({
 })
 
     return { __jsx: () => (
-<div className={"vs-2omni9 pms-satisfaction"}><ElCard shadow={"never"} vSlotHeader={({ row }) => (<><span className={"title"}>满意度分析</span></>)}><div className={"satisfaction-overview mb-4"}><div className={"avg-rating"}><div className={"rating-value"}>{satisfactionData.value?.avgRating}</div>
+<div className={"vs-2omni9 pms-satisfaction"}><ElCard shadow={"never"} vSlotHeader={() => (<><span className={"title"}>满意度分析</span></>)}><div className={"satisfaction-overview mb-4"}><div className={"avg-rating"}><div className={"rating-value"}>{satisfactionData.value?.avgRating}</div>
 <div className={"rating-stars"}><ElRate disabled={true} /></div>
 <div className={"rating-count"}>共 
 {satisfactionData.value?.totalReviews}

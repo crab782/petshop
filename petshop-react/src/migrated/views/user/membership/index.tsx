@@ -17,7 +17,6 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -148,9 +147,39 @@ onMounted(() => {
 <div className={"max-w-7xl mx-auto"}><Tabs className={"space-y-6"}><div className={"bg-white rounded-lg p-2 inline-flex"}><TabsList ><TabsTrigger value={"my-membership"}>我的会员</TabsTrigger>
 <TabsTrigger value={"levels"}>会员等级</TabsTrigger>
 <TabsTrigger value={"history"}>会员历史</TabsTrigger></TabsList></div>
-<div className={"flex justify-center py-20"}><div className={"animate-spin rounded-full h-12 w-12 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center py-20"}><div className={"animate-spin rounded-full h-12 w-12 border-b-2 border-primary"} /></div>) : (<TabsContent value={"my-membership"}><div className={"space-y-6"}>{userMembership.value ? (<Card className={"overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-0"}><CardContent className={"p-6"}><div className={"flex flex-col sm:flex-row justify-between items-start gap-4"}><div className={"flex items-center gap-4"}><div className={"w-20 h-20 rounded-full bg-white/20 flex items-center justify-center"}><Gem className={"w-12 h-12"} color={"#FFD700"} /></div>
+<div ><h2 className={"text-2xl font-bold"}>{userMembership.value?.levelName}</h2>
+<p className={"text-white/90"}>尊享
+{userMembership.value?.discount * 100}
+折优惠</p></div></div>
+<Badge className={"text-base px-4 py-1"} variant={userMembership.value?.status === 'active' ? 'success' : 'secondary'}>{userMembership.value?.status === 'active' ? '生效中' : '已过期'}</Badge></div>
+<div className={"mt-6 bg-white/10 rounded-lg p-6 space-y-5"}><div className={"grid grid-cols-3 gap-4"}><div className={"text-center p-4 bg-white/15 rounded-lg"}><div className={"text-sm text-white/80"}>当前积分</div>
+<div className={"text-2xl font-bold mt-2"}>{userMembership.value?.points}</div></div>
+<div className={"text-center p-4 bg-white/15 rounded-lg"}><div className={"text-sm text-white/80"}>折扣率</div>
+<div className={"text-2xl font-bold mt-2"}>{userMembership.value?.discount * 100}
+%</div></div>
+<div className={"text-center p-4 bg-white/15 rounded-lg"}><div className={"text-sm text-white/80"}>剩余天数</div>
+<div className={"text-2xl font-bold mt-2"}>{daysUntilExpiry.value}
+天</div></div></div>
+<div ><div className={"flex justify-between text-sm mb-2"}><span >升级进度</span>
+<span >{Math.round(progressToNextLevel.value)}
+%</span></div>
+<Progress className={"h-3"} modelValue={progressToNextLevel.value} /></div>
+<div className={"flex flex-col sm:flex-row gap-6 text-sm text-white/90"}><div className={"flex items-center gap-2"}><Calendar className={"w-4 h-4"} />
+<span >生效日期：
+{userMembership.value?.startDate}</span></div>
+<div className={"flex items-center gap-2"}><Calendar className={"w-4 h-4"} />
+<span >到期日期：
+{userMembership.value?.endDate}</span></div></div>
+<div className={"flex flex-col sm:flex-row gap-3 justify-center"}><Button size={"lg"} variant={"secondary"} onClick={handleUpgrade}>升级会员</Button>
+<Button className={"bg-transparent border-white text-white hover:bg-white/20"} size={"lg"} variant={"outline"}>查看权益</Button></div></div></CardContent></Card>) : (<div className={"flex flex-col items-center justify-center py-20 bg-white rounded-lg"}><p className={"text-gray-500"}>您还不是会员</p></div>)}
 null
-<TabsContent value={"levels"}><div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"}>{(sortedLevels.value)?.map((level, index) => (<Card key={level.id} className={cn("overflow-hidden hover:shadow-xl transition-all hover:-translate-y-2", { 'ring-2 ring-green-500': userMembership.value?.levelId === level.id })}><div className={"text-center p-6 text-white"} style={[{ backgroundColor: getLevelColor(index) }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"mb-3"}><DynamicComponent className={"w-10 h-10 inline-block"} is={getLevelIcon(index)} /></div>
+<Card ><CardHeader ><CardTitle >会员权益</CardTitle></CardHeader>
+<CardContent ><div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4"}>{(benefits)?.map((benefit, index) => (<div className={"flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:shadow-md transition-all hover:-translate-y-1"} key={index}><div className={"w-12 h-12 rounded-full bg-green-500 flex items-center justify-center text-white"}><DynamicComponent className={"w-6 h-6"} is={benefit.icon} /></div>
+<div ><div className={"font-medium text-gray-900"}>{benefit.title}</div>
+<div className={"text-sm text-gray-500"}>{benefit.description}</div></div></div>))}</div></CardContent></Card></div></TabsContent>)}
+null
+{activeTab.value === 'levels' ? (<TabsContent value={"levels"}><div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"}>{(sortedLevels.value)?.map((level, index) => (<Card key={level.id} className={cn("overflow-hidden hover:shadow-xl transition-all hover:-translate-y-2", { 'ring-2 ring-green-500': userMembership.value?.levelId === level.id })}><div className={"text-center p-6 text-white"} style={[{ backgroundColor: getLevelColor(index) }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"mb-3"}><DynamicComponent className={"w-10 h-10 inline-block"} is={getLevelIcon(index)} /></div>
 <h3 className={"text-xl font-bold"}>{level.name}</h3>
 <div className={"text-3xl font-bold mt-2"}>{level.discount * 100}
 折</div></div>
@@ -161,9 +190,9 @@ null
 <ul className={"space-y-2"}>{(level.benefits)?.map((benefit, i) => (<li className={"flex items-center gap-2 text-sm text-gray-600"} key={i}><Star className={"w-4 h-4 text-green-500"} />
  
 {benefit}</li>))}</ul></div>
-<Button block={true} onClick={(e) => { handlePurchase(level) }}>{userMembership.value && level.minPoints > userMembership.value?.points ? '购买' : '升级'}</Button>
-null</CardContent></Card>))}</div></TabsContent>
-<TabsContent value={"history"}><Card ><CardContent className={"p-6"}><Table ><TableHeader ><TableRow ><TableHead >会员等级</TableHead>
+{userMembership.value?.levelId !== level.id ? (<Button block={true} onClick={(e) => { handlePurchase(level) }}>{userMembership.value && level.minPoints > userMembership.value?.points ? '购买' : '升级'}</Button>) : (<Badge className={"text-center py-2 text-base"} variant={"success"} block={true}> 当前等级 </Badge>)}
+null</CardContent></Card>))}</div></TabsContent>) : null}
+{activeTab.value === 'history' ? (<TabsContent value={"history"}><Card ><CardContent className={"p-6"}>{userMembership.value ? (<Table ><TableHeader ><TableRow ><TableHead >会员等级</TableHead>
 <TableHead >开始日期</TableHead>
 <TableHead >结束日期</TableHead>
 <TableHead >折扣率</TableHead>
@@ -175,10 +204,10 @@ null</CardContent></Card>))}</div></TabsContent>
 <TableCell >{userMembership.value?.discount * 100}
 %</TableCell>
 <TableCell >{userMembership.value?.points}</TableCell>
-<TableCell ><Badge variant={userMembership.value?.status === 'active' ? 'success' : 'secondary'}>{userMembership.value?.status === 'active' ? '生效中' : '已过期'}</Badge></TableCell></TableRow></TableBody></Table>
-null</CardContent></Card></TabsContent></Tabs></div>
+<TableCell ><Badge variant={userMembership.value?.status === 'active' ? 'success' : 'secondary'}>{userMembership.value?.status === 'active' ? '生效中' : '已过期'}</Badge></TableCell></TableRow></TableBody></Table>) : (<div className={"flex flex-col items-center justify-center py-20"}><p className={"text-gray-500"}>暂无会员记录</p></div>)}
+null</CardContent></Card></TabsContent>) : null}</Tabs></div>
 <Dialog ><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >购买会员</DialogTitle></DialogHeader>
-<div className={"space-y-4 py-4"}><div className={"text-center"}><DynamicComponent className={"w-12 h-12 inline-block"} is={getLevelIcon(2)} color={getLevelColor(2)} />
+{selectedLevel.value ? (<div className={"space-y-4 py-4"}><div className={"text-center"}><DynamicComponent className={"w-12 h-12 inline-block"} is={getLevelIcon(2)} color={getLevelColor(2)} />
 <h3 className={"text-xl font-bold text-gray-900 mt-2"}>{selectedLevel.value?.name}</h3></div>
 <div className={"text-center"}><span className={"text-sm text-gray-500 block mb-2"}>价格</span>
 <span className={"text-4xl font-bold text-red-500"}>¥
@@ -186,7 +215,7 @@ null</CardContent></Card></TabsContent></Tabs></div>
 <div className={"border-t pt-4"}><div className={"font-medium text-gray-900 mb-3"}>会员权益</div>
 <ul className={"space-y-2"}>{(selectedLevel.value?.benefits)?.map((benefit, i) => (<li className={"flex items-center gap-2 text-sm text-gray-600"} key={i}><Star className={"w-4 h-4 text-green-500"} />
  
-{benefit}</li>))}</ul></div></div>
+{benefit}</li>))}</ul></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { purchaseDialogVisible.value = false }}>取消</Button>
 <Button onClick={confirmPurchase}>确定购买</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

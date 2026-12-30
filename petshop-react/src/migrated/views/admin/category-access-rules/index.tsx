@@ -10,7 +10,7 @@ import {
   toggleCategoryAccessRule
 } from '@/api/categoryAccessRule'
 import { Search, RefreshCw, Plus, Edit, Trash2, Settings, Eye } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CardContent } from '@/components/ui/card'
@@ -41,7 +41,7 @@ interface CategoryAccessRule {
   updatedAt: string
 }
 
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const rulesList = ref<CategoryAccessRule[]>([])
 const searchKeyword = ref('')
@@ -178,7 +178,30 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+<Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-20"}>规则 ID</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>规则名称</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>适用类目</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-28"}>规则类型</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>条件数量</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>组合方式</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>状态</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-40"}>创建时间</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-64"}>操作</th></tr></thead>
+<tbody >{(rulesList.value)?.map((row) => (<tr className={"border-b last:border-0 hover:bg-muted/50"} key={row.id}><td className={"py-3 px-4 text-sm"}>{row.id}</td>
+<td className={"py-3 px-4 text-sm font-medium"}>{row.ruleName}</td>
+<td className={"py-3 px-4"}><div className={"flex flex-wrap gap-1"}>{(row.categoryNames)?.map((name, index) => (<Badge key={index} variant={"secondary"}>{name}</Badge>))}</div></td>
+<td className={"py-3 px-4 text-sm"}>{ruleTypeMap[row.ruleType] || row.ruleType}</td>
+<td className={"py-3 px-4 text-sm text-center"}>{row.conditionCount}</td>
+<td className={"py-3 px-4 text-center"}><Badge variant={row.conditionCombination === 'AND' ? 'default' : 'warning'}>{row.conditionCombination}</Badge></td>
+<td className={"py-3 px-4 text-center"}><Switch modelValue={row.enabled} onUpdate={(v) => { handleToggleEnabled(row) }} /></td>
+<td className={"py-3 px-4 text-sm text-center"}>{row.createdAt}</td>
+<td className={"py-3 px-4"}><div className={"flex gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-3 w-3 mr-1"} />
+ 编辑 </Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleConfigConditions(row) }}><Settings className={"h-3 w-3 mr-1"} />
+ 配置条件 </Button>
+<Button className={"text-destructive hover:text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-3 w-3 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{rulesList.value?.length === 0 ? (<tr ><td className={"py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : null}</tbody></table></div>)}
 null
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-muted-foreground"}>共 
 {total.value}

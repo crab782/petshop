@@ -13,7 +13,7 @@ import {
   type ReviewListResponse
 } from '@/api/merchant'
 import request from '@/api/request'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 import { toast } from 'sonner'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -34,7 +34,7 @@ const currentReview = ref<Review | null>(null)
 const replyContent = ref('')
 const submitting = ref(false)
 
-const { page, pageSize, total, setTotal, setPage, setPageSize } = createPagination(1, 10)
+const { page, pageSize, total, setTotal, setPage, setPageSize } = usePagination(1, 10)
 
 const queryParams = ref<ReviewQuery>({
   page: 1,
@@ -256,9 +256,9 @@ onMounted(() => {
  
 {row.replyStatus === 'replied' ? '查看' : '回复'}</Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row.id) }}><Trash2 className={"w-4 h-4 mr-1 text-destructive"} /></Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}><MessageSquare className={"w-8 h-8 mx-auto mb-2"} />
- 暂无评价数据 </td></tr></tbody></table></div>
-<div className={"flex items-center justify-between"}><p className={"text-sm text-muted-foreground"}>共 
+{reviews.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}><MessageSquare className={"w-8 h-8 mx-auto mb-2"} />
+ 暂无评价数据 </td></tr>) : null}</tbody></table></div>
+{total.value > 0 ? (<div className={"flex items-center justify-between"}><p className={"text-sm text-muted-foreground"}>共 
 {total.value}
  条</p>
 <div className={"flex items-center gap-2"}><Select modelValue={pageSize.value?.toString()} onValueChange={(v) => { handleSizeChange(Number(v)) }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
@@ -269,9 +269,9 @@ onMounted(() => {
 <span className={"text-sm"}>{page.value}
  / 
 {Math.ceil(total.value / pageSize.value)}</span>
-<Button variant={"outline"} size={"sm"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(page.value + 1) }}> 下一页 </Button></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(page.value + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >回复评价</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg space-y-3"}><h4 className={"text-sm font-medium"}>原始评价</h4>
+{currentReview.value ? (<div className={"space-y-4"}><div className={"p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg space-y-3"}><h4 className={"text-sm font-medium"}>原始评价</h4>
 <div className={"flex items-center justify-between"}><div className={"flex items-center gap-2"}><Avatar className={"w-10 h-10"}><AvatarFallback ><User className={"w-5 h-5"} /></AvatarFallback></Avatar>
 <span className={"font-medium"}>{currentReview.value?.userName}</span></div>
 <Badge variant={getRatingVariant(currentReview.value?.rating)}>{currentReview.value?.rating}
@@ -282,12 +282,15 @@ onMounted(() => {
 {currentReview.value?.serviceName}</span>
 <span >订单号：#
 {currentReview.value?.orderId}</span></div></div>
-<div className={"p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border-l-4 border-green-500 space-y-2"}><h4 className={"text-sm font-medium"}>商家回复</h4>
+{currentReview.value?.replyStatus === 'replied' && currentReview.value?.replyContent ? (<div className={"p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border-l-4 border-green-500 space-y-2"}><h4 className={"text-sm font-medium"}>商家回复</h4>
 <p className={"text-sm"}>{currentReview.value?.replyContent}</p>
-<p className={"text-xs text-muted-foreground"}>{formatDate(currentReview.value?.replyTime)}</p></div>
-null</div>
+{currentReview.value?.replyTime ? (<p className={"text-xs text-muted-foreground"}>{formatDate(currentReview.value?.replyTime)}</p>) : null}</div>) : (<div className={"space-y-2"}><h4 className={"text-sm font-medium"}>回复内容</h4>
+<textarea className={"w-full min-h-[120px] p-3 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary"} placeholder={"请输入回复内容..."} maxLength={"200"} />
+<p className={"text-xs text-muted-foreground text-right"}>{replyContent.value?.length}
+/200</p></div>)}
+null</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
-<Button onClick={handleReply} disabled={submitting.value}> 提交回复 </Button></DialogFooter></DialogContent></Dialog></div>
+{currentReview.value?.replyStatus === 'pending' ? (<Button onClick={handleReply} disabled={submitting.value}> 提交回复 </Button>) : null}</DialogFooter></DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

@@ -434,11 +434,11 @@ onMounted(() => {
 <div className={cn("", ['text-xs flex items-center gap-1', getDaysClass(row.daysToExpiry)])}><Clock className={"w-3 h-3"} />
  
 {getDaysText(row.daysToExpiry)}</div></div></TableCell>
-<TableCell ><div ><div className={"flex flex-wrap gap-1 mb-1"}>{(row.reminderRecords.slice(0, 2))?.map((record, index) => (<Badge className={"mr-1"} key={index} variant={"outline"}>{getReminderTypeLabel(record.type)}</Badge>))}
-<Badge variant={"outline"}> +
-{row.reminderRecords.length - 2}</Badge></div>
+<TableCell >{row.reminderRecords && row.reminderRecords.length > 0 ? (<div ><div className={"flex flex-wrap gap-1 mb-1"}>{(row.reminderRecords.slice(0, 2))?.map((record, index) => (<Badge className={"mr-1"} key={index} variant={"outline"}>{getReminderTypeLabel(record.type)}</Badge>))}
+{row.reminderRecords.length > 2 ? (<Badge variant={"outline"}> +
+{row.reminderRecords.length - 2}</Badge>) : null}</div>
 <div className={"text-xs text-gray-500"}> 最近：
-{formatTime(row.reminderRecords[0].sendTime)}</div></div>
+{formatTime(row.reminderRecords[0].sendTime)}</div></div>) : (<div className={"text-xs text-gray-400"}>未发送提醒</div>)}
 null</TableCell>
 <TableCell ><Badge variant={row.extendStatus === 'pending' ? 'warning' : 'success'}>{row.extendStatus === 'pending' ? '待续期' : '已续期'}</Badge></TableCell>
 <TableCell className={"text-right"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
@@ -472,10 +472,10 @@ null</TableCell>
 <div className={"font-medium"}>{currentDetail.value?.reminderCount || 0}
 次</div></div></div>
 <div className={"border-t pt-4 mb-4"}><h4 className={"font-semibold mb-3"}>提醒记录</h4>
-<div className={"space-y-2"}>{(currentDetail.value?.reminderRecords)?.map((record, index) => (<div className={"p-3 bg-gray-50 rounded-lg"} key={index}><div className={"flex justify-between items-center mb-2"}><Badge size={"sm"}>{getReminderTypeLabel(record.type)}</Badge>
+{currentDetail.value?.reminderRecords && currentDetail.value?.reminderRecords.length > 0 ? (<div className={"space-y-2"}>{(currentDetail.value?.reminderRecords)?.map((record, index) => (<div className={"p-3 bg-gray-50 rounded-lg"} key={index}><div className={"flex justify-between items-center mb-2"}><Badge size={"sm"}>{getReminderTypeLabel(record.type)}</Badge>
 <span className={"text-xs text-gray-500"}>{formatTime(record.sendTime)}</span></div>
 <div className={"text-sm text-gray-600"}>{record.content}</div>
-<div className={"text-xs mt-1"}><Badge variant={record.status === 'sent' ? 'success' : 'destructive'}>{record.status === 'sent' ? '发送成功' : '发送失败'}</Badge></div></div>))}</div>
+<div className={"text-xs mt-1"}><Badge variant={record.status === 'sent' ? 'success' : 'destructive'}>{record.status === 'sent' ? '发送成功' : '发送失败'}</Badge></div></div>))}</div>) : (<div className={"text-sm text-gray-400 py-4 text-center"}>暂无提醒记录</div>)}
 null</div>
 <div className={"border-t pt-4"}><h4 className={"font-semibold mb-3"}>发送提醒</h4>
 <div className={"space-y-4"}><div ><Label className={"mb-2 block"}>提醒方式</Label>

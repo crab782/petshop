@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/oa/meeting/booking.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElDatePicker, ElDescriptions, ElDescriptionsItem, ElEmpty, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElSelect, ElTag } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed } from '@/migration/compat'
@@ -14,7 +14,7 @@ import {
   type TimeSlot
 } from '@/api/admin/oa/meeting'
 import { Search, RefreshCw, Calendar, Clock, User, Check } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import './booking.migrated.css'
 import { ElMessage } from '@/migration/compat/element'
 
@@ -22,7 +22,7 @@ import { ElMessage } from '@/migration/compat/element'
 export const Booking = BookingPage
 export default function BookingPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -248,11 +248,11 @@ onMounted(() => {
 <ElBreadcrumbItem to={{ path: '/admin/oa/meeting' }}>会议管理</ElBreadcrumbItem>
 <ElBreadcrumbItem >预订会议室</ElBreadcrumbItem></ElBreadcrumb>
 <ElCard className={"form-card"} shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><h2 >预订会议室</h2>
-<ElButton onClick={handleCancel}> 返回列表 </ElButton></div></>)}><ElForm ref={__bindRef(formRef)} className={"booking-form"} model={formData.value} rules={rules} label-width={"120px"}><ElFormItem label={"会议主题"} prop={"theme"}><ElInput placeholder={"请输入会议主题"} clearable={true} style={["width: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElButton onClick={handleCancel}> 返回列表 </ElButton></div></>)}><ElForm className={"booking-form"} ref={__bindRef(formRef)} model={formData.value} rules={rules} label-width={"120px"}><ElFormItem label={"会议主题"} prop={"theme"}><ElInput placeholder={"请输入会议主题"} clearable={true} style={["width: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"会议类型"} prop={"type"}><ElSelect placeholder={"请选择会议类型"} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(typeOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
 <ElFormItem label={"会议内容"} prop={"content"}><ElInput type={"textarea"} rows={4} placeholder={"请输入会议内容（可选）"} style={["width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"选择会议室"} required={true}><div className={"room-selector"}>{(filteredRooms.value)?.map((room) => (<ElCard key={room.id} shadow={"hover"} onClick={(e) => { handleRoomSelect(room.id) }} className={cn("", ['room-card', { selected: selectedRoomId.value === room.id }])}><div className={"room-info"}><div className={"room-header"}><h4 >{room.name}</h4>
-<ElTag type={"success"} size={"small"}> 已选择 </ElTag></div>
+{selectedRoomId.value === room.id ? (<ElTag type={"success"} size={"small"}> 已选择 </ElTag>) : null}</div>
 <div className={"room-detail"}><span ><ElIcon ><Calendar  /></ElIcon>
  
 {room.code}</span>
@@ -263,27 +263,27 @@ onMounted(() => {
  容纳：
 {room.capacity}
 人</span></div>
-<div className={"room-facilities"}>{(room.facilities.slice(0, 3))?.map((facility, index) => (<ElTag className={"facility-tag"} key={index} size={"small"}>{facility}</ElTag>))}
-<ElTag className={"facility-tag"} size={"small"}> +
-{room.facilities.length - 3}</ElTag></div></div></ElCard>))}</div></ElFormItem>
+{room.facilities && room.facilities.length > 0 ? (<div className={"room-facilities"}>{(room.facilities.slice(0, 3))?.map((facility, index) => (<ElTag className={"facility-tag"} key={index} size={"small"}>{facility}</ElTag>))}
+{room.facilities.length > 3 ? (<ElTag className={"facility-tag"} size={"small"}> +
+{room.facilities.length - 3}</ElTag>) : null}</div>) : null}</div></ElCard>))}</div></ElFormItem>
 <ElFormItem label={"会议日期"} required={true}><ElDatePicker type={"date"} placeholder={"选择日期"} disabledDate={(date: Date) => date.getTime() < Date.now() - 86400000} onChange={handleDateChange} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"会议时间"} required={true}><div className={"time-slots"} loading={loading.value}><ElEmpty description={"暂无可用时间段"} />
+{selectedRoomId.value && selectedDate.value ? (<ElFormItem label={"会议时间"} required={true}><div className={"time-slots"} loading={loading.value}>{availableTimeSlots.value?.length === 0 ? (<ElEmpty description={"暂无可用时间段"} />) : null}
 {(availableTimeSlots.value)?.map((slot, index) => (<div key={index} onClick={(e) => { handleTimeSlotSelect(slot) }} className={cn("", ['time-slot', { selected: isTimeSlotSelected(slot) }])}><div className={"time-text"}>{formatTime(slot.startTime)}
  - 
 {formatTime(slot.endTime)}</div>
-<ElIcon className={"check-icon"}><Check  /></ElIcon></div>))}</div></ElFormItem>
+{isTimeSlotSelected(slot) ? (<ElIcon className={"check-icon"}><Check  /></ElIcon>) : null}</div>))}</div></ElFormItem>) : null}
 <ElFormItem label={"参会人员"}><div className={"participants-list"}>{(formData.value?.participantNames)?.map((name, index) => (<div className={"participant-item"} key={index}><ElInput placeholder={"请输入参会人员姓名"} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <ElButton type={"danger"} size={"small"} onClick={(e) => { handleRemoveParticipant(index) }}> 移除 </ElButton></div>))}
 <ElButton type={"primary"} plain={true} onClick={handleAddParticipant}> 添加参会人员 </ElButton></div></ElFormItem>
 <ElFormItem ><div className={"form-actions"}><ElButton type={"primary"} onClick={handleSubmit} loading={submitting.value}> 提交预订 </ElButton>
 <ElButton onClick={handleCancel}> 取消 </ElButton></div></ElFormItem></ElForm></ElCard>
-<ElCard className={"info-card"} shadow={"hover"} vSlotHeader={() => (<><h3 >会议室详情</h3></>)}><ElDescriptions column={1} border={true}><ElDescriptionsItem label={"会议室名称"}>{selectedRoomInfo.value?.name}</ElDescriptionsItem>
+{selectedRoomInfo.value ? (<ElCard className={"info-card"} shadow={"hover"} vSlotHeader={() => (<><h3 >会议室详情</h3></>)}><ElDescriptions column={1} border={true}><ElDescriptionsItem label={"会议室名称"}>{selectedRoomInfo.value?.name}</ElDescriptionsItem>
 <ElDescriptionsItem label={"会议室编号"}>{selectedRoomInfo.value?.code}</ElDescriptionsItem>
 <ElDescriptionsItem label={"位置"}>{selectedRoomInfo.value?.location}</ElDescriptionsItem>
 <ElDescriptionsItem label={"容纳人数"}>{selectedRoomInfo.value?.capacity}
 人</ElDescriptionsItem>
 <ElDescriptionsItem label={"设施"}><div className={"facilities-detail"}>{(selectedRoomInfo.value?.facilities)?.map((facility, index) => (<ElTag key={index} size={"small"}>{facility}</ElTag>))}</div></ElDescriptionsItem>
-<ElDescriptionsItem label={"描述"}>{selectedRoomInfo.value?.description || '暂无描述'}</ElDescriptionsItem></ElDescriptions></ElCard></div>
+<ElDescriptionsItem label={"描述"}>{selectedRoomInfo.value?.description || '暂无描述'}</ElDescriptionsItem></ElDescriptions></ElCard>) : null}</div>
     ) }
   })
   return __vm.__jsx()

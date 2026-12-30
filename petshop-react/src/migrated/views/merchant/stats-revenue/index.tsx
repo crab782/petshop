@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, watch } from '@/migration/compat'
 import { Download, TrendingUp, Banknote, ShoppingCart, Package, ArrowUp, ArrowDown, Trophy, Star } from '@/migration/compat/icons'
 import { getMerchantRevenueStats, exportRevenueStats, type RevenueStats, type RevenueQuery, type RevenueOrderItem, type TopServiceItem, type TopProductItem } from '@/api/merchant'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync } from '@/hooks'
 import dayjs from 'dayjs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -43,7 +43,7 @@ const query = computed<RevenueQuery>(() => {
   return { type: timeType.value }
 })
 
-const { data: statsData, loading, error, execute: fetchStats } = createAsync<RevenueStats>(
+const { data: statsData, loading, error, execute: fetchStats } = useAsync<RevenueStats>(
   () => getMerchantRevenueStats(query.value)
 )
 
@@ -157,24 +157,49 @@ onMounted(() => {
                   ? 'bg-blue-500 text-white border-blue-500' 
                   : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
               ])}>{btn.label}</button>))}</div>
-<div className={"flex gap-2"}><input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} onChange={handleCustomDateChange} />
+{timeType.value === 'custom' ? (<div className={"flex gap-2"}><input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} onChange={handleCustomDateChange} />
 <span className={"text-sm text-gray-500"}>至</span>
-<input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} onChange={handleCustomDateChange} /></div></div></CardContent></Card>
-<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>
+<input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} onChange={handleCustomDateChange} /></div>) : null}</div></CardContent></Card>
+{loading.value ? (<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>) : (<div className={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4"}><Card className={"stat-card"}><CardContent className={"p-4 flex items-start gap-4"}><div className={"stat-icon-wrapper revenue-icon"}><Banknote className={"stat-icon"} /></div>
+<div className={"flex-1"}><div className={"stat-label"}>本月总收入</div>
+<div className={"stat-value"}>¥
+{(statsData.value?.totalRevenue || 0).toFixed(2)}</div>
+{statsData.value?.lastPeriodRevenue ? (<div className={"stat-compare flex items-center gap-1.5 mt-1.5 text-xs"}><span className={cn("flex items-center gap-0.5", growthRateDisplay.value?.isPositive ? 'text-green-500' : 'text-red-500')}>{growthRateDisplay.value?.isPositive ? (<ArrowUp className={"w-3 h-3"} />) : (<ArrowDown className={"w-3 h-3"} />)}
+null
+ 
+{growthRateDisplay.value?.value}
+% </span>
+<span className={"text-gray-500"}>较上期</span></div>) : null}</div></CardContent></Card>
+<Card className={"stat-card"}><CardContent className={"p-4 flex items-start gap-4"}><div className={"stat-icon-wrapper order-icon"}><ShoppingCart className={"stat-icon"} /></div>
+<div className={"flex-1"}><div className={"stat-label"}>本月订单数</div>
+<div className={"stat-value"}>{statsData.value?.orderCount || 0}</div>
+<div className={"flex gap-3 mt-1.5 text-xs text-gray-600"}><span >服务订单 
+{statsData.value?.serviceOrderCount || 0}</span>
+<span >商品订单 
+{statsData.value?.productOrderCount || 0}</span></div></div></CardContent></Card>
+<Card className={"stat-card"}><CardContent className={"p-4 flex items-start gap-4"}><div className={"stat-icon-wrapper avg-icon"}><ElCompat __tag="TrendCharts"></ElCompat></div>
+<div className={"flex-1"}><div className={"stat-label"}>平均客单价</div>
+<div className={"stat-value"}>¥
+{(statsData.value?.avgOrderValue || 0).toFixed(2)}</div></div></CardContent></Card>
+<Card className={"stat-card"}><CardContent className={"p-4 flex items-start gap-4"}><div className={"stat-icon-wrapper growth-icon"}><Trophy className={"stat-icon"} /></div>
+<div className={"flex-1"}><div className={"stat-label"}>环比增长率</div>
+<div className={cn("stat-value", growthRateDisplay.value?.isPositive ? 'positive' : 'negative')}>{growthRateDisplay.value?.isPositive ? '+' : '-'}
+{growthRateDisplay.value?.value}
+% </div></div></CardContent></Card></div>)}
 null
 <div className={"grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4"}><Card className={"chart-card lg:col-span-3"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><ElCompat __tag="TrendCharts"></ElCompat>
  营收趋势 </div></CardHeader>
-<CardContent className={"p-4"}><div className={"min-h-[200px]"}><div className={"pt-2.5"}><div className={"flex gap-5 mb-4 justify-center"}><span className={"flex items-center gap-1.5 text-sm text-gray-600 before:content-[''] before:w-3 before:h-3 before:rounded-sm before:bg-gradient-to-b before:from-blue-500 before:to-blue-400"}>服务收入</span>
+<CardContent className={"p-4"}><div className={"min-h-[200px]"}>{trendItems.value?.length > 0 ? (<div className={"pt-2.5"}><div className={"flex gap-5 mb-4 justify-center"}><span className={"flex items-center gap-1.5 text-sm text-gray-600 before:content-[''] before:w-3 before:h-3 before:rounded-sm before:bg-gradient-to-b before:from-blue-500 before:to-blue-400"}>服务收入</span>
 <span className={"flex items-center gap-1.5 text-sm text-gray-600 before:content-[''] before:w-3 before:h-3 before:rounded-sm before:bg-gradient-to-b before:from-green-500 before:to-green-400"}>商品收入</span></div>
 <div className={"flex items-end justify-around h-40 pt-5"}>{(trendItems.value)?.map((item) => (<div className={"flex flex-col items-center flex-1 max-w-[80px]"} key={item.label}><div className={"flex gap-1 items-end"}><div className={"w-5 rounded-t transition-all duration-300 min-h-1 bg-gradient-to-t from-blue-500 to-blue-400"} style={[{ height: `${(item.serviceValue / maxTrendValue) * 120}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <div className={"w-5 rounded-t transition-all duration-300 min-h-1 bg-gradient-to-t from-green-500 to-green-400"} style={[{ height: `${(item.productValue / maxTrendValue) * 120}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <div className={"mt-2 text-xs text-gray-500"}>{item.label}</div>
 <div className={"text-[11px] text-gray-600 mt-1 text-center"}>¥
-{item.totalValue.toFixed(0)}</div></div>))}</div></div>
+{item.totalValue.toFixed(0)}</div></div>))}</div></div>) : (<div className={"flex justify-center items-center h-40 text-gray-500"}>暂无趋势数据</div>)}
 null</div></CardContent></Card>
 <Card className={"chart-card lg:col-span-2"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><Banknote className={"w-5 h-5 text-blue-500"} />
  营收构成 </div></CardHeader>
-<CardContent className={"p-4"}><div className={"min-h-[240px]"}><div className={"flex items-center gap-6 mb-5"}><div className={"relative w-[120px] h-[120px] rounded-full"} style={[{
+<CardContent className={"p-4"}>{compositionData.value?.length > 0 ? (<div className={"min-h-[240px]"}><div className={"flex items-center gap-6 mb-5"}><div className={"relative w-[120px] h-[120px] rounded-full"} style={[{
                   background: `conic-gradient(#409eff 0deg, #409eff ${compositionPercentages.service * 3.6}deg, #67c23a ${compositionPercentages.service * 3.6}deg, #67c23a 360deg)`
                 }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"absolute inset-0 flex items-center justify-center"}><div className={"w-20 h-20 bg-white rounded-full"} /></div></div>
 <div className={"flex-1"}>{(compositionData.value)?.map((item) => (<div className={"flex items-center gap-2.5 py-2"} key={item.name}><span className={"w-3 h-3 rounded-sm"} style={[{ backgroundColor: item.color }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
@@ -188,7 +213,7 @@ null</div></CardContent></Card>
 <div className={"flex items-center gap-3"}><span className={"w-[70px] text-sm text-gray-600"}>商品收入</span>
 <div className={"flex-1 h-2 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full bg-green-500 rounded-full transition-all"} style={[{ width: `${compositionPercentages.product}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"w-[100px] text-right text-sm font-semibold"}>¥
-{(statsData.value?.productRevenue || 0).toFixed(2)}</span></div></div></div>
+{(statsData.value?.productRevenue || 0).toFixed(2)}</span></div></div></div>) : (<div className={"flex justify-center items-center h-60 text-gray-500"}>暂无营收构成数据</div>)}
 null</CardContent></Card></div>
 <Card className={"table-card mb-4"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><ShoppingCart className={"w-5 h-5 text-blue-500"} />
  营收统计明细 </div></CardHeader>
@@ -207,7 +232,7 @@ null</CardContent></Card></div>
 {(row as RevenueOrderItem).productAmount.toFixed(2)}</td>
 <td className={"px-4 py-3 text-sm font-semibold"}> ¥
 {(row as RevenueOrderItem).totalAmount.toFixed(2)}</td></tr>))}
-<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"6"}>暂无数据</td></tr></tbody></table></div></CardContent></Card>
+{!statsData.value?.orderList?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"6"}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <div className={"grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"}><Card className={"rank-card min-h-[280px]"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><Star className={"w-5 h-5 text-blue-500"} />
  Top服务排行 </div></CardHeader>
 <CardContent className={"pb-2.5"}><div className={"overflow-x-auto"}><table className={"w-full"}><thead className={"bg-gray-50"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-20"}>排名</th>
@@ -219,7 +244,7 @@ null</CardContent></Card></div>
 <td className={"px-4 py-3 text-sm"}>{row.orderCount}</td>
 <td className={"px-4 py-3 text-sm font-semibold"}>¥
 {(row as TopServiceItem).revenue.toFixed(2)}</td></tr>))}
-<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"4"}>暂无服务数据</td></tr></tbody></table></div></CardContent></Card>
+{!statsData.value?.topServices?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"4"}>暂无服务数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"rank-card min-h-[280px]"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><Package className={"w-5 h-5 text-blue-500"} />
  Top商品排行 </div></CardHeader>
 <CardContent className={"pb-2.5"}><div className={"overflow-x-auto"}><table className={"w-full"}><thead className={"bg-gray-50"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-20"}>排名</th>
@@ -231,7 +256,7 @@ null</CardContent></Card></div>
 <td className={"px-4 py-3 text-sm"}>{row.orderCount}</td>
 <td className={"px-4 py-3 text-sm font-semibold"}>¥
 {(row as TopProductItem).revenue.toFixed(2)}</td></tr>))}
-<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"4"}>暂无商品数据</td></tr></tbody></table></div></CardContent></Card></div></div>
+{!statsData.value?.topProducts?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"4"}>暂无商品数据</td></tr>) : null}</tbody></table></div></CardContent></Card></div></div>
     ) }
   })
   return __vm.__jsx()

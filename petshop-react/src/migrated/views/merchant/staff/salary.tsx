@@ -399,15 +399,48 @@ onMounted(() => {
  批量生成 </Button>
 <Button variant={"outline"} onClick={handleExportSalary}><Download className={"mr-1 h-4 w-4"} />
  导出报表 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"p-0"}><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<Card ><CardContent className={"p-0"}>{salaryLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
+<TableHead className={"w-[100px]"}>员工姓名</TableHead>
+<TableHead className={"w-[80px]"}>月份</TableHead>
+<TableHead className={"w-[80px]"}>基本工资</TableHead>
+<TableHead className={"w-[80px]"}>绩效</TableHead>
+<TableHead className={"w-[80px]"}>佣金</TableHead>
+<TableHead className={"w-[80px]"}>加班费</TableHead>
+<TableHead className={"w-[80px]"}>扣款</TableHead>
+<TableHead className={"w-[100px]"}>实发工资</TableHead>
+<TableHead className={"w-[80px]"}>状态</TableHead>
+<TableHead className={"w-[100px]"}>发放日期</TableHead>
+<TableHead className={"w-[200px]"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(salaryList.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{row.staffName}</TableCell>
+<TableCell >{row.month}</TableCell>
+<TableCell >¥
+{row.baseSalary}</TableCell>
+<TableCell >¥
+{row.performanceSalary}</TableCell>
+<TableCell >¥
+{row.commission}</TableCell>
+<TableCell >¥
+{row.overtimePay}</TableCell>
+<TableCell >¥
+{row.deduction}</TableCell>
+<TableCell className={"font-medium"}>¥
+{row.actualSalary}</TableCell>
+<TableCell ><Badge variant={getSalaryStatusType(row.status)}>{getSalaryStatusLabel(row.status)}</Badge></TableCell>
+<TableCell >{row.paymentDate || '-'}</TableCell>
+<TableCell ><div className={"flex gap-1 flex-wrap"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewSalary(row) }}>详情</Button>
+<Button variant={"link"} size={"sm"} onClick={(e) => { handleEditSalary(row) }}>编辑</Button>
+{row.status === 'pending' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleApproveSalary(row) }}>审批</Button>) : null}
+{row.status === 'approved' ? (<Button className={"text-orange-600"} variant={"link"} size={"sm"} onClick={(e) => { handlePaySalary(row) }}>发放</Button>) : null}</div></TableCell></TableRow>))}
+{salaryList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"12"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
-<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
+{salaryPagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {salaryPagination.total}
  条</span>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={salaryPagination.page === 1} onClick={(e) => { salaryPagination.page--; fetchSalary() }}> 上一页 </Button>
 <span className={"flex items-center px-3 text-sm"}>{salaryPagination.page}</span>
-<Button variant={"outline"} size={"sm"} disabled={salaryPagination.page * salaryPagination.pageSize >= salaryPagination.total} onClick={(e) => { salaryPagination.page++; fetchSalary() }}> 下一页 </Button></div></div></CardContent></Card></TabsContent>
+<Button variant={"outline"} size={"sm"} disabled={salaryPagination.page * salaryPagination.pageSize >= salaryPagination.total} onClick={(e) => { salaryPagination.page++; fetchSalary() }}> 下一页 </Button></div></div>) : null}</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"performance"}><Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>员工</label>
 <Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
@@ -423,15 +456,42 @@ null
  重置 </Button>
 <Button onClick={handleEvaluatePerformance}><Edit className={"mr-1 h-4 w-4"} />
  绩效考核 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"p-0"}><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<Card ><CardContent className={"p-0"}>{performanceLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
+<TableHead className={"w-[100px]"}>员工姓名</TableHead>
+<TableHead className={"w-[80px]"}>月份</TableHead>
+<TableHead className={"w-[80px]"}>KPI 得分</TableHead>
+<TableHead className={"w-[80px]"}>工作质量</TableHead>
+<TableHead className={"w-[80px]"}>工作效率</TableHead>
+<TableHead className={"w-[80px]"}>工作态度</TableHead>
+<TableHead className={"w-[80px]"}>团队协作</TableHead>
+<TableHead className={"w-[80px]"}>客户满意度</TableHead>
+<TableHead className={"w-[60px]"}>总分</TableHead>
+<TableHead className={"w-[60px]"}>评级</TableHead>
+<TableHead className={"w-[80px]"}>状态</TableHead>
+<TableHead className={"w-[120px]"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(performanceList.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{row.staffName}</TableCell>
+<TableCell >{row.month}</TableCell>
+<TableCell >{row.kpiScore}</TableCell>
+<TableCell >{row.workQuality}</TableCell>
+<TableCell >{row.workEfficiency}</TableCell>
+<TableCell >{row.workAttitude}</TableCell>
+<TableCell >{row.teamwork}</TableCell>
+<TableCell >{row.customerSatisfaction}</TableCell>
+<TableCell className={"font-medium"}>{row.totalScore}</TableCell>
+<TableCell ><Badge variant={getRatingType(row.rating)}>{row.rating}</Badge></TableCell>
+<TableCell ><Badge variant={row.confirmed ? 'success' : 'warning'}>{row.confirmed ? '已确认' : '待确认'}</Badge></TableCell>
+<TableCell ><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewPerformance(row) }}>详情</Button>
+{!row.confirmed ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleConfirmPerformance(row) }}>确认</Button>) : null}</div></TableCell></TableRow>))}
+{performanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"13"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
-<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
+{performancePagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {performancePagination.total}
  条</span>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={performancePagination.page === 1} onClick={(e) => { performancePagination.page--; fetchPerformance() }}> 上一页 </Button>
 <span className={"flex items-center px-3 text-sm"}>{performancePagination.page}</span>
-<Button variant={"outline"} size={"sm"} disabled={performancePagination.page * performancePagination.pageSize >= performancePagination.total} onClick={(e) => { performancePagination.page++; fetchPerformance() }}> 下一页 </Button></div></div></CardContent></Card></TabsContent>
+<Button variant={"outline"} size={"sm"} disabled={performancePagination.page * performancePagination.pageSize >= performancePagination.total} onClick={(e) => { performancePagination.page++; fetchPerformance() }}> 下一页 </Button></div></div>) : null}</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"stats"}><Card ><CardHeader ><CardTitle >薪资统计</CardTitle></CardHeader>
 <CardContent ><div className={"flex gap-4 mb-6"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>统计月份</label>
 <Input className={"w-[180px]"} type={"month"} onChange={fetchSalaryStats} /></div></div>
@@ -450,8 +510,30 @@ null
 <Card ><CardContent className={"p-4 flex items-center gap-4"}><div className={"w-12 h-12 rounded-lg bg-red-100 flex items-center justify-center"}><FileCheck className={"h-6 w-6 text-red-600"} /></div>
 <div ><div className={"text-2xl font-bold"}>{statsSummary.totalStaff}</div>
 <div className={"text-sm text-muted-foreground"}>员工总数</div></div></CardContent></Card></div>
-<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+{statsLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Table ><TableHeader ><TableRow ><TableHead >员工姓名</TableHead>
+<TableHead >基本工资</TableHead>
+<TableHead >绩效</TableHead>
+<TableHead >佣金</TableHead>
+<TableHead >应发合计</TableHead>
+<TableHead >扣款合计</TableHead>
+<TableHead >实发工资</TableHead>
+<TableHead >发放状态</TableHead></TableRow></TableHeader>
+<TableBody >{(salaryStatsList.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.staffName}</TableCell>
+<TableCell >¥
+{row.baseSalary}</TableCell>
+<TableCell >¥
+{row.performanceSalary}</TableCell>
+<TableCell >¥
+{row.commission}</TableCell>
+<TableCell >¥
+{row.totalEarnings}</TableCell>
+<TableCell >¥
+{row.totalDeductions}</TableCell>
+<TableCell className={"font-medium"}>¥
+{row.actualSalary}</TableCell>
+<TableCell ><Badge variant={row.paymentStatus === 'paid' ? 'success' : 'warning'}>{row.paymentStatus === 'paid' ? '已发放' : '未发放'}</Badge></TableCell></TableRow>))}
+{salaryStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"8"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</CardContent></Card></TabsContent></Tabs>
 <Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >绩效考核</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>员工</label>

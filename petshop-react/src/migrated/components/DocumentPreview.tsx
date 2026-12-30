@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/DocumentPreview.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, onUnmounted, watch } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -281,14 +281,14 @@ watch(() => props.previewId, () => {
 })
 
     return { __jsx: () => (
-<div ref={__bindRef(containerRef)} className={"vs-1cffkd flex flex-col h-full bg-muted/30"}><div className={"flex items-center justify-between px-5 py-3 bg-background border-b"}><div className={"flex items-center gap-3"}><span className={"text-base font-medium"}>{previewData.value?.originalFileName || '文档预览'}</span>
-<span className={"text-xs text-muted-foreground"}>{previewData.value?.fileFormat?.toUpperCase()}
+<div className={"vs-1cffkd flex flex-col h-full bg-muted/30"} ref={__bindRef(containerRef)}><div className={"flex items-center justify-between px-5 py-3 bg-background border-b"}><div className={"flex items-center gap-3"}><span className={"text-base font-medium"}>{previewData.value?.originalFileName || '文档预览'}</span>
+{previewData.value ? (<span className={"text-xs text-muted-foreground"}>{previewData.value?.fileFormat?.toUpperCase()}
  · 
-{formatFileSize(previewData.value?.fileSize)}</span></div>
-<div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} onClick={handleDownload}><Download className={"h-4 w-4 mr-1"} />
- 下载 </Button>
-<Button variant={"outline"} size={"sm"} onClick={handlePrint}><Printer className={"h-4 w-4 mr-1"} />
- 打印 </Button>
+{formatFileSize(previewData.value?.fileSize)}</span>) : null}</div>
+<div className={"flex gap-2"}>{previewData.value?.allowDownload ? (<Button variant={"outline"} size={"sm"} onClick={handleDownload}><Download className={"h-4 w-4 mr-1"} />
+ 下载 </Button>) : null}
+{previewData.value?.allowPrint ? (<Button variant={"outline"} size={"sm"} onClick={handlePrint}><Printer className={"h-4 w-4 mr-1"} />
+ 打印 </Button>) : null}
 <Button variant={"ghost"} size={"sm"} onClick={handleClose}><X className={"h-4 w-4"} /></Button></div></div>
 <div className={"flex items-center justify-between px-5 py-2 bg-background border-b"}><div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} onClick={prevPage} disabled={currentPage.value <= 1}><ChevronLeft className={"h-4 w-4"} /></Button>
 <div className={"flex items-center gap-2 text-sm"}><input className={"w-14 h-8 text-center border rounded"} type={"number"} min={1} max={totalPages.value} onChange={(e) => { handlePageChange(currentPage.value) }} />
@@ -306,9 +306,9 @@ watch(() => props.previewId, () => {
 <Button variant={"outline"} size={"sm"} onClick={toggleFullscreen}><Maximize className={"h-4 w-4"} /></Button></div>
 <div className={"flex items-center gap-2"}><div className={"relative"}><Search className={"absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
 <Input className={"w-48 pl-8"} placeholder={"搜索文档内容..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
-<Badge className={"text-xs"} variant={"secondary"}> 找到 
+{searchResult.value ? (<Badge className={"text-xs"} variant={"secondary"}> 找到 
 {searchResult.value?.totalMatches}
- 个结果 </Badge></div></div>
+ 个结果 </Badge>) : null}</div></div>
 <div className={"flex flex-1 overflow-hidden"}><div className={"w-44 bg-background border-r flex flex-col"}><div className={"flex items-center justify-between px-3 py-2 border-b"}><span className={"text-sm font-medium"}>缩略图</span>
 <Button className={"h-6 w-6"} variant={"ghost"} size={"icon"} onClick={(e) => { showThumbnails.value = !showThumbnails.value }}><PanelLeftClose className={"h-4 w-4"} /></Button></div>
 <div className={"flex-1 overflow-y-auto p-2 space-y-2"}>{(thumbnails.value)?.map((thumb) => (<div key={thumb.pageNumber} onClick={(e) => { goToPage(thumb.pageNumber) }} className={cn("", cn(
@@ -318,14 +318,16 @@ watch(() => props.previewId, () => {
                 : 'border-transparent hover:bg-muted'
             ))}><img className={"max-w-full border rounded"} src={thumb.thumbnailUrl} alt={`第${thumb.pageNumber}页`} />
 <span className={"mt-1 text-xs text-muted-foreground"}>{thumb.pageNumber}</span></div>))}</div></div>
-<div ref={__bindRef(contentRef)} className={"flex-1 relative overflow-hidden"}><div className={"flex flex-col items-center justify-center h-full text-muted-foreground"}><Loader2 className={"h-12 w-12 animate-spin mb-2"} />
-<span >文档加载中...</span></div>
-null
+<div className={"flex-1 relative overflow-hidden"} ref={__bindRef(contentRef)}>{loading.value ? (<div className={"flex flex-col items-center justify-center h-full text-muted-foreground"}><Loader2 className={"h-12 w-12 animate-spin mb-2"} />
+<span >文档加载中...</span></div>) : ((previewUrl.value ? (<iframe className={"w-full h-full border-none"} ref={__bindRef(iframeRef)} src={previewUrl.value} onLoad={handleIframeLoad} onContextMenu={(e) => { e.preventDefault();  }} />) : (<div className={"flex flex-col items-center justify-center h-full text-muted-foreground"}><AlertTriangle className={"h-12 w-12 mb-2"} />
+<span >文档预览不可用</span></div>)))}
+{previewUrl.value ? (<iframe className={"w-full h-full border-none"} ref={__bindRef(iframeRef)} src={previewUrl.value} onLoad={handleIframeLoad} onContextMenu={(e) => { e.preventDefault();  }} />) : (<div className={"flex flex-col items-center justify-center h-full text-muted-foreground"}><AlertTriangle className={"h-12 w-12 mb-2"} />
+<span >文档预览不可用</span></div>)}
 null</div>
-<Button className={"absolute left-2 top-1/2 -translate-y-1/2"} variant={"ghost"} size={"icon"} onClick={(e) => { showThumbnails.value = true }}><PanelLeft className={"h-4 w-4"} /></Button></div>
-<div className={"flex items-center justify-between px-5 py-2 bg-background border-t text-xs text-muted-foreground"}><span > 预览有效期至: 
-{formatDateTime(previewData.value?.expiredAt)}</span>
-<span > 已添加水印保护 </span></div></div>
+{!showThumbnails.value ? (<Button className={"absolute left-2 top-1/2 -translate-y-1/2"} variant={"ghost"} size={"icon"} onClick={(e) => { showThumbnails.value = true }}><PanelLeft className={"h-4 w-4"} /></Button>) : null}</div>
+{previewData.value ? (<div className={"flex items-center justify-between px-5 py-2 bg-background border-t text-xs text-muted-foreground"}>{previewData.value?.expiredAt ? (<span > 预览有效期至: 
+{formatDateTime(previewData.value?.expiredAt)}</span>) : null}
+{previewData.value?.watermarkText ? (<span > 已添加水印保护 </span>) : null}</div>) : null}</div>
     ) }
   })
   return __vm.__jsx()

@@ -4,10 +4,10 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { TrendCharts, Money, Calendar, Star, ArrowRight, Download, BarChart3, Clock, ChevronRight } from '@/migration/compat/icons'
 import { getPmsOverview, getTrendAnalysis, exportAnalysisReport } from '@/api/pms/pmsAnalysis'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync } from '@/hooks'
 import dayjs from 'dayjs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -17,13 +17,12 @@ import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
 type TimeType = 'week' | 'month' | 'quarter' | 'year'
 
-const router = getRouter()
+const router = useRouter()
 const timeType = ref<TimeType>('month')
 const exportLoading = ref(false)
 
@@ -63,13 +62,13 @@ const {
   loading: overviewLoading, 
   error: overviewError,
   execute: fetchOverview 
-} = createAsync(() => getPmsOverview(query.value))
+} = useAsync(() => getPmsOverview(query.value))
 
 const { 
   data: trendData, 
   loading: trendLoading,
   execute: fetchTrend 
-} = createAsync(() => getTrendAnalysis({ period: 'day' }))
+} = useAsync(() => getTrendAnalysis({ period: 'day' }))
 
 const handleTimeTypeChange = (val: TimeType) => {
   timeType.value = val
@@ -164,13 +163,38 @@ onMounted(() => {
 <Button className={"bg-green-500 hover:bg-green-600 text-white text-xs"} variant={"default"} disabled={exportLoading.value} onClick={handleExport}><Download className={"w-4 h-4 mr-2"} />
  
 {exportLoading.value ? '导出中...' : '导出报表'}</Button></div></div></CardHeader></Card>
-<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>
+{overviewLoading.value ? (<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>) : (<div className={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4"}><Card className={"stat-card"}><CardContent className={"p-5 flex items-center gap-4"}><div className={"w-[64px] h-[64px] rounded-xl bg-gradient-to-br from-blue-500 to-blue-400 flex items-center justify-center flex-shrink-0"}><Calendar className={"w-8 h-8 text-white"} /></div>
+<div className={"flex-1"}><div className={"text-sm text-gray-500 mb-2"}>总预约数</div>
+<div className={"text-2xl font-semibold"}>{overviewData.value?.totalAppointments || 0}</div>
+<div className={"flex gap-3 mt-2 text-xs text-gray-600"}><span >待处理 
+{overviewData.value?.pendingAppointments || 0}</span>
+<span >已完成 
+{overviewData.value?.completedAppointments || 0}</span></div></div></CardContent></Card>
+<Card className={"stat-card"}><CardContent className={"p-5 flex items-center gap-4"}><div className={"w-[64px] h-[64px] rounded-xl bg-gradient-to-br from-green-500 to-green-400 flex items-center justify-center flex-shrink-0"}><Money className={"w-8 h-8 text-white"} /></div>
+<div className={"flex-1"}><div className={"text-sm text-gray-500 mb-2"}>总营收</div>
+<div className={"text-2xl font-semibold"}>¥
+{(overviewData.value?.totalRevenue || 0).toFixed(2)}</div>
+<div className={"text-xs text-gray-600 mt-2"}>今日 ¥
+{(overviewData.value?.todayRevenue || 0).toFixed(2)}</div></div></CardContent></Card>
+<Card className={"stat-card"}><CardContent className={"p-5 flex items-center gap-4"}><div className={"w-[64px] h-[64px] rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-400 flex items-center justify-center flex-shrink-0"}><Star className={"w-8 h-8 text-white"} /></div>
+<div className={"flex-1"}><div className={"text-sm text-gray-500 mb-2"}>平均评分</div>
+<div className={"text-2xl font-semibold"}>{(overviewData.value?.averageRating || 0).toFixed(1)}</div>
+<div className={"text-xs text-gray-600 mt-2"}>总评价 
+{overviewData.value?.totalReviews || 0}
+ 条</div></div></CardContent></Card>
+<Card className={"stat-card"}><CardContent className={"p-5 flex items-center gap-4"}><div className={"w-[64px] h-[64px] rounded-xl bg-gradient-to-br from-red-500 to-red-400 flex items-center justify-center flex-shrink-0"}><Clock className={"w-8 h-8 text-white"} /></div>
+<div className={"flex-1"}><div className={"text-sm text-gray-500 mb-2"}>完成率</div>
+<div className={"text-2xl font-semibold"}>{(overviewData.value?.appointmentCompletionRate || 0).toFixed(1)}
+%</div>
+<div className={"text-xs text-gray-600 mt-2"}>服务项目 
+{overviewData.value?.totalServices || 0}
+ 个</div></div></CardContent></Card></div>)}
 null
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4"}><Card className={"chart-card lg:col-span-2"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><TrendCharts className={"w-5 h-5 text-blue-500"} />
 <span >业务趋势</span></div></CardHeader>
-<CardContent className={"p-4"}><div className={"flex items-end justify-around h-[200px] gap-4 py-5"}>{(trendDataItems.value)?.map((item) => (<div className={"flex flex-col items-center flex-1"} key={item.period}><div className={"w-10 h-[150px] bg-gray-100 rounded flex items-end justify-center"}><div className={"w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded-t transition-all duration-300 min-h-1"} style={[{ height: `${(item.appointmentCount / maxTrendValue) * 150}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<CardContent className={"p-4"}>{trendDataItems.value?.length > 0 ? (<div className={"flex items-end justify-around h-[200px] gap-4 py-5"}>{(trendDataItems.value)?.map((item) => (<div className={"flex flex-col items-center flex-1"} key={item.period}><div className={"w-10 h-[150px] bg-gray-100 rounded flex items-end justify-center"}><div className={"w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded-t transition-all duration-300 min-h-1"} style={[{ height: `${(item.appointmentCount / maxTrendValue) * 150}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <div className={"mt-2 text-xs text-gray-500"}>{dayjs(item.period).format('MM-DD')}</div>
-<div className={"text-sm font-semibold mt-1"}>{item.appointmentCount}</div></div>))}</div>
+<div className={"text-sm font-semibold mt-1"}>{item.appointmentCount}</div></div>))}</div>) : (<div className={"flex justify-center items-center h-[200px] text-gray-500"}>暂无趋势数据</div>)}
 null</CardContent></Card>
 <Card className={"actions-card"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><BarChart3 className={"w-5 h-5 text-blue-500"} />
 <span >快捷入口</span></div></CardHeader>

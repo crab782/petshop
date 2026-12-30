@@ -180,8 +180,26 @@ onMounted(() => {
 <span className={"total-count text-sm text-gray-500"}>共 
 {filteredList.value?.length}
  条公告</span></div></CardHeader>
-<CardContent className={"p-4"}><div className={"flex justify-center py-8"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>
-null
+<CardContent className={"p-4"}>{loading.value ? (<div className={"flex justify-center py-8"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>) : ((filteredList.value?.length === 0 ? (<div className={"text-center py-8 text-gray-500"}> 暂无公告 </div>) : (<div className={"announcement-list min-h-[200px]"}>{(filteredList.value)?.map((item) => (<div key={item.id} onClick={(e) => { handleViewDetail(item) }} className={cn("announcement-item p-4 border-b border-gray-100 cursor-pointer transition-colors last:border-b-0 hover:bg-gray-50", { 'opacity-70': isRead(item.id) })}><div className={"announcement-main flex flex-col gap-2"}><div className={"announcement-header flex justify-between items-center gap-3"}><span className={"announcement-title text-base font-medium text-gray-800 flex items-center gap-2 flex-1"}>{!isRead(item.id) ? (<span className={"w-2 h-2 rounded-full bg-blue-500"} />) : null}
+ 
+{item.title}</span>
+<Badge className={cn("text-xs", getCategoryType(item.category || 'other'))}>{getCategoryLabel(item.category || 'other')}</Badge></div>
+<div className={"announcement-summary text-sm text-gray-600 leading-relaxed overflow-hidden text-ellipsis line-clamp-2"}>{item.summary}</div>
+<div className={"announcement-footer flex justify-between items-center text-xs text-gray-500"}><span className={"publish-time flex items-center gap-1"}><Clock className={"w-3 h-3"} />
+ 
+{item.publishTime}</span>
+{isRead(item.id) ? (<span className={"read-status flex items-center gap-1 text-green-500"}><Check className={"w-3 h-3"} />
+ 已读 </span>) : null}</div></div></div>))}</div>)))}
+{filteredList.value?.length === 0 ? (<div className={"text-center py-8 text-gray-500"}> 暂无公告 </div>) : (<div className={"announcement-list min-h-[200px]"}>{(filteredList.value)?.map((item) => (<div key={item.id} onClick={(e) => { handleViewDetail(item) }} className={cn("announcement-item p-4 border-b border-gray-100 cursor-pointer transition-colors last:border-b-0 hover:bg-gray-50", { 'opacity-70': isRead(item.id) })}><div className={"announcement-main flex flex-col gap-2"}><div className={"announcement-header flex justify-between items-center gap-3"}><span className={"announcement-title text-base font-medium text-gray-800 flex items-center gap-2 flex-1"}>{!isRead(item.id) ? (<span className={"w-2 h-2 rounded-full bg-blue-500"} />) : null}
+ 
+{item.title}</span>
+<Badge className={cn("text-xs", getCategoryType(item.category || 'other'))}>{getCategoryLabel(item.category || 'other')}</Badge></div>
+<div className={"announcement-summary text-sm text-gray-600 leading-relaxed overflow-hidden text-ellipsis line-clamp-2"}>{item.summary}</div>
+<div className={"announcement-footer flex justify-between items-center text-xs text-gray-500"}><span className={"publish-time flex items-center gap-1"}><Clock className={"w-3 h-3"} />
+ 
+{item.publishTime}</span>
+{isRead(item.id) ? (<span className={"read-status flex items-center gap-1 text-green-500"}><Check className={"w-3 h-3"} />
+ 已读 </span>) : null}</div></div></div>))}</div>)}
 null</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >公告详情</DialogTitle></DialogHeader>
 <div className={"announcement-detail py-2"}><div className={"detail-header text-center mb-4"}><Badge className={cn("text-xs mb-3", getCategoryType(currentAnnouncement.category || 'other'))}>{getCategoryLabel(currentAnnouncement.category || 'other')}</Badge>

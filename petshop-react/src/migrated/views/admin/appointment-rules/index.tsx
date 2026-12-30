@@ -344,7 +344,7 @@ onMounted(() => {
 <Dialog onClose={resetForm}><div className={"fixed inset-0 z-50 flex items-center justify-center bg-black/50"}><div className={"bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto"}><div className={"p-6 border-b"}><h3 className={"text-lg font-semibold text-gray-900"}>{dialogTitle.value}</h3></div>
 <div className={"p-6 space-y-4"}><div ><Label >规则名称</Label>
 <Input placeholder={"请输入规则名称"} maxLength={"100"} className={cn("", formErrors.name ? 'border-red-500' : '')} />
-<p className={"text-sm text-red-500 mt-1"}>{formErrors.name}</p></div>
+{formErrors.name ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.name}</p>) : null}</div>
 <div ><Label >描述</Label>
 <textarea className={"w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"} placeholder={"请输入规则描述"} rows={"3"} maxLength={"500"} /></div>
 <div className={"border-t pt-4"}><div className={"flex items-center gap-2 mb-4"}><Calendar className={"w-4 h-4"} />
@@ -352,22 +352,22 @@ onMounted(() => {
 <div className={"space-y-3"}><div ><Label >提前预约天数</Label>
 <div className={"flex items-center gap-2"}><input type={"number"} min={0} max={30} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.advanceBookingDays ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>天</span></div>
-<p className={"text-sm text-red-500 mt-1"}>{formErrors.advanceBookingDays}</p>
+{formErrors.advanceBookingDays ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.advanceBookingDays}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>用户需要提前多少天预约</p></div>
 <div ><Label >取消截止时间</Label>
 <div className={"flex items-center gap-2"}><input type={"number"} min={0} max={72} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.cancelDeadlineHours ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>小时</span></div>
-<p className={"text-sm text-red-500 mt-1"}>{formErrors.cancelDeadlineHours}</p>
+{formErrors.cancelDeadlineHours ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.cancelDeadlineHours}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>预约开始前多少小时可以取消</p></div>
 <div ><Label >每日最大预约数</Label>
 <div className={"flex items-center gap-2"}><input type={"number"} min={1} max={100} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.maxAppointmentsPerDay ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>次</span></div>
-<p className={"text-sm text-red-500 mt-1"}>{formErrors.maxAppointmentsPerDay}</p>
+{formErrors.maxAppointmentsPerDay ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.maxAppointmentsPerDay}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>每天最多允许的预约次数</p></div>
 <div ><Label >最小预约间隔</Label>
 <div className={"flex items-center gap-2"}><input type={"number"} min={15} max={240} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.minAppointmentInterval ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>分钟</span></div>
-<p className={"text-sm text-red-500 mt-1"}>{formErrors.minAppointmentInterval}</p>
+{formErrors.minAppointmentInterval ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.minAppointmentInterval}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>两次预约之间的最小时间间隔</p></div>
 <div className={"flex items-center gap-2"}><Switch  />
 <Label >允许当日预约</Label>

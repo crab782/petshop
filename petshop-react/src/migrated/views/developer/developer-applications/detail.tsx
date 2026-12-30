@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElDescriptions, ElDescriptionsItem, ElIcon, ElImage, ElRow, ElStatistic, ElTabPane, ElTable, ElTableColumn, ElTabs, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Plus } from '@/migration/compat/icons'
 import { getApplicationById, type Application } from '@/api/open-api/application'
@@ -18,8 +18,8 @@ import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const activeTab = ref('basic')
 const loading = ref(false)
@@ -200,10 +200,10 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-cdviwr app-container"}><ElCard vSlotHeader={({ row }) => (<><div className={"card-header"}><span >应用详情</span>
+<div className={"vs-cdviwr app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >应用详情</span>
 <ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElTabs ><ElTabPane label={"基本信息"} name={"basic"}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"应用 ID"}>{application.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"应用名称"}>{application.name}</ElDescriptionsItem>
-<ElDescriptionsItem label={"图标"}><ElImage src={application.icon} previewSrcList={[application.icon]} style={["width: 80px; height: 80px; border-radius: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElDescriptionsItem>
+<ElDescriptionsItem label={"图标"}>{application.icon ? (<ElImage src={application.icon} previewSrcList={[application.icon]} style={["width: 80px; height: 80px; border-radius: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />) : null}</ElDescriptionsItem>
 <ElDescriptionsItem label={"分类"}>{application.category}</ElDescriptionsItem>
 <ElDescriptionsItem label={"状态"}><ElTag type={getStatusType(application.status)}>{getStatusText(application.status)}</ElTag></ElDescriptionsItem>
 <ElDescriptionsItem label={"创建时间"}>{application.createdAt}</ElDescriptionsItem>

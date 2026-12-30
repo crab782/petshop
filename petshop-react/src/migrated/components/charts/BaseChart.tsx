@@ -1,11 +1,12 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/charts/BaseChart.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, onMounted, onUnmounted, watch, computed } from '@/migration/compat'
 import * as echarts from 'echarts'
 import './BaseChart.migrated.css'
 import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
+const BaseChartPage: any = undefined
 const width: any = undefined
 const height: any = undefined
 
@@ -302,9 +303,10 @@ onUnmounted(() => {
 defineExpose({ get chart() { return chart }, resize: resizeChart, update: updateChart, dispose: disposeChart })
 
     return { __jsx: () => (
-<div ref={__bindRef(chartRef)} className={"vs-u7ryv7 base-chart"} style={[{ width: width, height: height }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div className={"vs-u7ryv7 base-chart"} ref={__bindRef(chartRef)} style={[{ width: width, height: height }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
     ) }
   })
+  // defineExpose 暴露的对象通过 ref 提供给父组件（对应 Vue 组件实例 ref）
   React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
 })

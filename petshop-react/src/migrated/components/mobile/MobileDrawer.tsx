@@ -1,13 +1,15 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobileDrawer.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElCompat } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { computed, ref, watch, onMounted, onUnmounted } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
+const showMask: any = undefined
+const closable: any = undefined
 
 
 
@@ -152,9 +154,9 @@ onUnmounted(() => {
 })
 
     return { __jsx: () => (
-<ElCompat __tag="Teleport" className="vs-b7cq62"><div onClick={handleMaskClick} className={cn("", maskClasses.value)} style={[{ zIndex }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<ElCompat __tag="Teleport" className="vs-b7cq62">{showMask ? (<div onClick={handleMaskClick} className={cn("", maskClasses.value)} style={[{ zIndex }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />) : null}
 <aside ref={__bindRef(drawerRef)} onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} className={cn("", drawerClasses.value)} style={[drawerStyles.value].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"h-full overflow-y-auto"}><SlotCompat  /></div>
-<button className={"absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-accent transition-colors"} onClick={close} aria-label={"关闭"}><svg className={"w-5 h-5"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M6 18L18 6M6 6l12 12"} /></svg></button></aside></ElCompat>
+{closable ? (<button className={"absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-accent transition-colors"} onClick={close} aria-label={"关闭"}><svg className={"w-5 h-5"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M6 18L18 6M6 6l12 12"} /></svg></button>) : null}</aside></ElCompat>
     ) }
   })
   return __vm.__jsx()

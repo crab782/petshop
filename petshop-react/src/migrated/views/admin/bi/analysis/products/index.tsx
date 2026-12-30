@@ -23,8 +23,6 @@ import {
 } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import './index.migrated.css'
-const revenue: any = undefined
-
 
 export const Index = IndexPage
 export default function IndexPage() {
@@ -544,7 +542,7 @@ onUnmounted(() => {
 <tbody className={"divide-y"}>{(hotSellingProducts.value)?.map((row, idx) => (<tr className={"hover:bg-muted/50"} key={idx}><td className={"px-3 py-2 text-center"}><Badge variant={idx === 0 ? 'default' : 'secondary'}>{idx + 1}</Badge></td>
 <td className={"px-3 py-2 text-sm truncate max-w-[150px]"}>{row.name}</td>
 <td className={"px-3 py-2 text-right text-sm"}>{row.sales}</td>
-<td className={"px-3 py-2 text-right text-sm"}>{row.Number(revenue ?? 0).toLocaleString()}</td>
+<td className={"px-3 py-2 text-right text-sm"}>{row.revenue.toLocaleString()}</td>
 <td className={cn("px-3 py-2 text-right text-sm", row.growth > 0 ? 'text-green-600' : 'text-red-600')}>{row.growth > 0 ? '+' : ''}
 {row.growth}
 % </td></tr>))}</tbody></table></div></CardContent></Card></div></div></div>
@@ -559,7 +557,7 @@ onUnmounted(() => {
 <tbody className={"divide-y"}>{(slowSellingProducts.value)?.map((row, idx) => (<tr className={"hover:bg-muted/50"} key={idx}><td className={"px-4 py-3 text-center"}><Badge variant={"secondary"}>{idx + 1}</Badge></td>
 <td className={"px-4 py-3 text-sm truncate max-w-[200px]"}>{row.name}</td>
 <td className={"px-4 py-3 text-right text-sm"}>{row.sales}</td>
-<td className={"px-4 py-3 text-right text-sm"}>{row.Number(revenue ?? 0).toLocaleString()}</td>
+<td className={"px-4 py-3 text-right text-sm"}>{row.revenue.toLocaleString()}</td>
 <td className={"px-4 py-3 text-right text-sm"}><Badge variant={row.stock > 500 ? 'destructive' : row.stock > 200 ? 'warning' : 'secondary'}>{row.stock}</Badge></td>
 <td className={"px-4 py-3 text-right text-sm text-red-600"}>{row.days}
 天</td></tr>))}</tbody></table></div></CardContent></Card></div></div>

@@ -12,10 +12,13 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { logisticsApi } from '@/api/logistics'
 import { withDefaults, defineProps, defineExpose } from '@/migration/compat'
+const LogisticsTrackerPage: any = undefined
+const trackingNumber: any = undefined
+
 
 
 export const LogisticsTracker = LogisticsTrackerPage
-export default function LogisticsTrackerPage() {
+export default React.forwardRef(function LogisticsTrackerPage(_props, __exposeRef) {
   const __vm = useCompatSetup(() => {
 interface TrackInfo {
   time: string
@@ -131,33 +134,35 @@ onMounted(() => {
   }
 })
 
-defineExpose({
-  refreshTracking,
-  trackingInfo
-})
+defineExpose({ get refreshTracking() { return refreshTracking }, get trackingInfo() { return trackingInfo } })
 
     return { __jsx: () => (
-<div className={"vs-ucta5m w-full"}><Card className={"w-full"}><CardHeader className={"flex flex-row items-center justify-between"}><CardTitle className={"text-base"}>物流跟踪</CardTitle>
+<div className={"vs-ucta5m w-full"}>{trackingNumber ? (<Card className={"w-full"}><CardHeader className={"flex flex-row items-center justify-between"}><CardTitle className={"text-base"}>物流跟踪</CardTitle>
 <Button variant={"ghost"} size={"sm"} loading={loading.value} onClick={refreshTracking}><RefreshCw className={"h-4 w-4 mr-1"} />
  刷新 </Button></CardHeader>
-<CardContent className={"space-y-4"}><div className={"flex items-center justify-between"}><Badge className={"text-sm px-3 py-1"} variant={getStatusVariant(trackingInfo.value?.status)}>{trackingInfo.value?.statusDesc || getStatusText(trackingInfo.value?.status)}</Badge>
+{trackingInfo.value ? (<CardContent className={"space-y-4"}><div className={"flex items-center justify-between"}><Badge className={"text-sm px-3 py-1"} variant={getStatusVariant(trackingInfo.value?.status)}>{trackingInfo.value?.statusDesc || getStatusText(trackingInfo.value?.status)}</Badge>
 <span className={"text-sm text-muted-foreground"}>运单号: 
 {trackingInfo.value?.trackingNumber}</span></div>
 <div className={"border-t pt-4"}><div className={"space-y-4"}>{(trackingInfo.value?.trackInfoList)?.map((track, index) => (<div className={"flex gap-4"} key={index}><div className={"flex flex-col items-center"}><div className={cn("", cn(
                     'w-3 h-3 rounded-full',
                     index === 0 ? 'bg-primary' : 'bg-muted-foreground/30'
                   ))} />
-<div className={"w-0.5 h-full bg-muted-foreground/20 min-h-8"} /></div>
+{index !== trackingInfo.value?.trackInfoList.length - 1 ? (<div className={"w-0.5 h-full bg-muted-foreground/20 min-h-8"} />) : null}</div>
 <div className={"flex-1 pb-4"}><div className={"text-sm font-medium text-foreground"}>{track.context}</div>
-<div className={"flex items-center gap-1 text-xs text-muted-foreground mt-1"}><MapPin className={"h-3 w-3"} />
+{track.location ? (<div className={"flex items-center gap-1 text-xs text-muted-foreground mt-1"}><MapPin className={"h-3 w-3"} />
  
-{track.location}</div>
-<div className={"text-xs text-muted-foreground mt-1"}> 操作人: 
-{track.operator}</div>
-<div className={"text-xs text-muted-foreground mt-1"}>{formatTime(track.time)}</div></div></div>))}</div></div></CardContent>
-null</Card>
+{track.location}</div>) : null}
+{track.operator ? (<div className={"text-xs text-muted-foreground mt-1"}> 操作人: 
+{track.operator}</div>) : null}
+<div className={"text-xs text-muted-foreground mt-1"}>{formatTime(track.time)}</div></div></div>))}</div></div></CardContent>) : ((!loading.value ? (<CardContent className={"py-8"}><div className={"flex flex-col items-center justify-center text-muted-foreground"}><Package className={"h-12 w-12 mb-2 text-muted-foreground/50"} />
+<p className={"text-sm"}>暂无物流信息</p></div></CardContent>) : null))}
+{!loading.value ? (<CardContent className={"py-8"}><div className={"flex flex-col items-center justify-center text-muted-foreground"}><Package className={"h-12 w-12 mb-2 text-muted-foreground/50"} />
+<p className={"text-sm"}>暂无物流信息</p></div></CardContent>) : null}</Card>) : (<Card className={"w-full"}><CardContent className={"py-8"}><div className={"flex flex-col items-center justify-center text-muted-foreground"}><Package className={"h-12 w-12 mb-2 text-muted-foreground/50"} />
+<p className={"text-sm"}>请输入运单号查询物流信息</p></div></CardContent></Card>)}
 null</div>
     ) }
   })
+  // defineExpose 暴露的对象通过 ref 提供给父组件（对应 Vue 组件实例 ref）
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})

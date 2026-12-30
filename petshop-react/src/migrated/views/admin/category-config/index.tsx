@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/category-config/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElInputNumber, ElOption, ElPagination, ElPopconfirm, ElSelect, ElSwitch, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -433,7 +433,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-5v9kxo category-config-management"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/admin/dashboard' }}>首页</ElBreadcrumbItem>
 <ElBreadcrumbItem >分类配置管理</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入分类名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={({ row }) => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
+<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入分类名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
 <ElFormItem label={"状态筛选"}><ElSelect placeholder={"全部状态"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"启用"} value={"true"} />
 <ElOption label={"禁用"} value={"false"} /></ElSelect></ElFormItem>
@@ -449,17 +449,17 @@ onMounted(() => {
 <ElTableColumn prop={"level"} label={"层级"} width={"80"} vSlotDefault={({ row }) => (<><ElTag type={row.level === 1 ? 'primary' : row.level === 2 ? 'success' : 'warning'} size={"small"}> L
 {row.level}</ElTag></>)} />
 <ElTableColumn prop={"sortOrder"} label={"排序"} width={"80"} />
-<ElTableColumn prop={"enabled"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={"success"} size={"small"}> 启用 </ElTag>
+<ElTableColumn prop={"enabled"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<>{row.enabled ? (<ElTag type={"success"} size={"small"}> 启用 </ElTag>) : (<ElTag type={"danger"} size={"small"}> 禁用 </ElTag>)}
 null</>)} />
 <ElTableColumn prop={"description"} label={"描述"} min-width={"200"} show-overflow-tooltip={true} />
 <ElTableColumn prop={"createTime"} label={"创建时间"} width={"180"} />
 <ElTableColumn label={"操作"} width={"320"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} size={"small"} icon={Edit} onClick={(e) => { handleEdit(row) }}> 编辑 </ElButton>
 <ElButton type={"warning"} size={"small"} icon={View} onClick={(e) => { handleEditRules(row) }}> 规则 </ElButton>
-<ElButton type={"warning"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 禁用 </ElButton>
+{row.enabled ? (<ElButton type={"warning"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 禁用 </ElButton>) : (<ElButton type={"success"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 启用 </ElButton>)}
 null
-<ElPopconfirm title={"确定要删除该分类吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={({ row }) => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
+<ElPopconfirm title={"确定要删除该分类吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={() => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
 <div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
-<ElDialog title={editMode.value ? '编辑分类' : '添加分类'} width={"600px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={editMode.value ? '编辑分类' : '添加分类'} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"分类名称"} prop={"name"}><ElInput placeholder={"请输入分类名称"} /></ElFormItem>
 <ElFormItem label={"分类编码"} prop={"code"}><ElInput placeholder={"请输入分类编码（可选）"} /></ElFormItem>
 <ElFormItem label={"分类图标"} prop={"icon"}><ElInput placeholder={"请输入图标名称（如：User, Home 等）"} /></ElFormItem>
@@ -470,7 +470,7 @@ null
 <ElFormItem label={"排序"} prop={"sortOrder"}><ElInputNumber min={0} max={999} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"分类描述"} prop={"description"}><ElInput type={"textarea"} rows={3} placeholder={"请输入分类描述"} /></ElFormItem>
 <ElFormItem label={"状态"} prop={"enabled"}><ElSwitch active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog>
-<ElDialog title={`特殊规则配置 - ${currentCategory?.name || ''}`} width={"700px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { rulesDialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={`特殊规则配置 - ${currentCategory?.name || ''}`} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { rulesDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={handleSaveRules}>保存</ElButton></>)}><ElForm label-width={"150px"}><ElFormItem label={"效期管理"}><ElSwitch active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
 <ElFormItem label={"冷链运输"}><ElSwitch active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
 <ElFormItem label={"处方审核"}><ElSwitch active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>

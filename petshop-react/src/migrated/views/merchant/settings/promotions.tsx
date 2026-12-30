@@ -296,8 +296,27 @@ onMounted(() => {
 <TabsTrigger value={"active"}>进行中</TabsTrigger>
 <TabsTrigger value={"pending"}>未开始</TabsTrigger>
 <TabsTrigger value={"ended"}>已结束</TabsTrigger></TabsList></div>
-<TabsContent className={"m-0"} value={"all"}><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<TabsContent className={"m-0"} value={"all"}>{loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
+<TableHead >活动名称</TableHead>
+<TableHead className={"w-[100px]"}>类型</TableHead>
+<TableHead className={"w-[120px]"}>开始时间</TableHead>
+<TableHead className={"w-[120px]"}>结束时间</TableHead>
+<TableHead className={"w-[80px]"}>折扣</TableHead>
+<TableHead className={"w-[80px]"}>状态</TableHead>
+<TableHead className={"w-[80px]"}>启用</TableHead>
+<TableHead className={"w-[150px]"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(filteredPromotions.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{row.name}</TableCell>
+<TableCell ><Badge variant={getTypeVariant(row.type)}>{getTypeLabel(row.type)}</Badge></TableCell>
+<TableCell >{row.startDate}</TableCell>
+<TableCell >{row.endDate}</TableCell>
+<TableCell >{row.discountType === 'percentage' ? `${row.discountValue}%` : `¥${row.discountValue}`}</TableCell>
+<TableCell ><Badge variant={getStatusVariant(row.status)}>{getStatusLabel(row.status)}</Badge></TableCell>
+<TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
+<TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
+<Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</TabsContent>
 <TabsContent className={"m-0"} value={"active"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
 <TableHead >活动名称</TableHead>
@@ -318,7 +337,7 @@ null</TabsContent>
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow></TableBody></Table></TabsContent>
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
 <TabsContent className={"m-0"} value={"pending"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
 <TableHead >活动名称</TableHead>
 <TableHead className={"w-[100px]"}>类型</TableHead>
@@ -338,7 +357,7 @@ null</TabsContent>
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow></TableBody></Table></TabsContent>
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
 <TabsContent className={"m-0"} value={"ended"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
 <TableHead >活动名称</TableHead>
 <TableHead className={"w-[100px]"}>类型</TableHead>
@@ -358,13 +377,13 @@ null</TabsContent>
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow></TableBody></Table></TabsContent></Tabs>
-<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>
+{pagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.total}
  条</span>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchPromotions() }}> 上一页 </Button>
 <span className={"flex items-center px-3 text-sm"}>{pagination.page}</span>
-<Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; fetchPromotions() }}> 下一页 </Button></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; fetchPromotions() }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>活动名称</Label>
 <Input className={"col-span-3"} placeholder={"请输入活动名称"} /></div>

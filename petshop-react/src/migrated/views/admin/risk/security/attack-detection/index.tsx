@@ -290,7 +290,7 @@ onMounted(() => {
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >攻击记录详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>记录编号</label>
+{currentRecord.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>记录编号</label>
 <div className={"font-mono"}>{currentRecord.value?.recordNo}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>攻击类型</label>
 <div ><Badge variant={"outline"}>{getAttackTypeText(currentRecord.value?.attackType)}</Badge></div></div>
@@ -306,12 +306,12 @@ onMounted(() => {
 <div >{currentRecord.value?.attackTime}</div></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>攻击详情</label>
 <div className={"p-2 border rounded-md bg-muted"}>{currentRecord.value?.detail}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
-<div >{currentRecord.value?.handler}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
-<div >{currentRecord.value?.handleTime}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
-<div >{currentRecord.value?.handleResult}</div></div></div></div></DialogContent></Dialog>
+{currentRecord.value?.handler ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
+<div >{currentRecord.value?.handler}</div></div>) : null}
+{currentRecord.value?.handleTime ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
+<div >{currentRecord.value?.handleTime}</div></div>) : null}
+{currentRecord.value?.handleResult ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
+<div >{currentRecord.value?.handleResult}</div></div>) : null}</div></div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >处理攻击记录</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>记录编号</label>
 <Input modelValue={currentRecord.value?.recordNo} disabled={true} /></div>

@@ -5,13 +5,13 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElDescriptions, ElDescriptionsItem, ElDivider } from '@/migration/compat/element'
 import './detail.migrated.css'
 import { ref } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 
 
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
-const $router = getRouter()
+const $router = useRouter()
 const hospitalization = ref({
   id: 1,
   petName: '小白',

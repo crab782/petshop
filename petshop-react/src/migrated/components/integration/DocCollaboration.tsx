@@ -255,10 +255,10 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-o167zm p-5"}><Card className={"min-h-[600px]"}><CardHeader className={"flex flex-row items-center justify-between"}><ElCompat __tag="CardTitle">文档协作</ElCompat>
-<div className={"flex gap-2"}><Button onClick={createSession}>创建协作会话</Button>
-<Button variant={"outline"} onClick={(e) => { showJoinDialog.value = true }}>加入协作</Button>
-<Button variant={"destructive"} onClick={leaveSession}>离开会话</Button></div></CardHeader>
-<CardContent ><div className={"grid grid-cols-12 gap-5"}><div className={"col-span-9"}><div className={"bg-white rounded p-5"}><div className={"flex justify-between items-center mb-4"}><h3 className={"text-lg font-medium"}>{documentTitle.value}</h3>
+<div className={"flex gap-2"}>{!sessionId.value ? (<Button onClick={createSession}>创建协作会话</Button>) : null}
+{!sessionId.value ? (<Button variant={"outline"} onClick={(e) => { showJoinDialog.value = true }}>加入协作</Button>) : null}
+{sessionId.value ? (<Button variant={"destructive"} onClick={leaveSession}>离开会话</Button>) : null}</div></CardHeader>
+{sessionId.value ? (<CardContent ><div className={"grid grid-cols-12 gap-5"}><div className={"col-span-9"}><div className={"bg-white rounded p-5"}><div className={"flex justify-between items-center mb-4"}><h3 className={"text-lg font-medium"}>{documentTitle.value}</h3>
 <Badge variant={getStatusVariant(sessionStatus.value)}>{sessionStatus.value}</Badge></div>
 <textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} rows={"20"} placeholder={"在此输入文档内容..."} onInput={handleContentChange} />
 <div className={"mt-4 flex gap-2"}><Button disabled={saving.value} onClick={saveContent}>{saving.value ? '保存中...' : '保存'}</Button>
@@ -270,11 +270,13 @@ onUnmounted(() => {
 <div className={"flex-1"}><div className={"text-sm font-medium"}>{participant.userName}</div>
 <div className={"flex gap-1 mt-1"}><Badge size={"sm"} variant={getRoleVariant(participant.role)}>{participant.role}</Badge>
 <Badge size={"sm"} variant={participant.online ? 'success' : 'secondary'}>{participant.online ? '在线' : '离线'}</Badge></div></div>
-<Button size={"sm"} variant={"ghost"} onClick={(e) => { showPermissionDialog(participant) }}> 权限 </Button></div>))}</CardContent></Card>
+{currentUserRole.value === 'owner' && participant.role !== 'owner' ? (<Button size={"sm"} variant={"ghost"} onClick={(e) => { showPermissionDialog(participant) }}> 权限 </Button>) : null}</div>))}</CardContent></Card>
 <Card ><CardHeader className={"py-3"}><span className={"font-medium"}>协作历史</span></CardHeader>
 <CardContent className={"max-h-[300px] overflow-y-auto"}><div className={"space-y-4"}>{(collaborationHistory.value)?.map((history) => (<div className={"relative pl-4 pb-2 border-l-2 border-muted last:border-l-0 last:pb-0"} key={history.timestamp}><div className={"absolute left-[-5px] top-0 w-2 h-2 bg-primary rounded-full"} />
 <div className={"text-xs text-muted-foreground"}>{history.timestamp}</div>
-<div className={"text-sm mt-1"}>{history.details}</div></div>))}</div></CardContent></Card></div></div></CardContent>
+<div className={"text-sm mt-1"}>{history.details}</div></div>))}</div></CardContent></Card></div></div></CardContent>) : (<CardContent ><div className={"flex flex-col items-center justify-center min-h-[400px]"}><Users className={"h-16 w-16 text-muted-foreground/50 mb-4"} />
+<p className={"text-muted-foreground mb-4"}>暂无协作会话</p>
+<Button onClick={createSession}>创建新会话</Button></div></CardContent>)}
 null</Card>
 <Dialog open={showJoinDialog.value} onOpenChange={(e) => { showJoinDialog.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >加入协作会话</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"space-y-2"}><Label >会话ID</Label>

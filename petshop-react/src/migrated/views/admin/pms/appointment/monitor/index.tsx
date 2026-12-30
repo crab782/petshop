@@ -564,8 +564,11 @@ onBeforeUnmount(() => {
 <Card className={"chart-card flex-1"}><CardContent className={"p-4"}><v-chart option={hourHeatmapData.value} loading={loading.value} autoresize={true} style={["height: 350px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
 <Card className={"warning-card"}><CardHeader className={"pb-3"}><div className={"card-header"}><TriangleAlert className={"w-5 h-5 text-red-500"} />
 <span className={"font-semibold text-base text-white"}>异常指标预警</span></div></CardHeader>
-<CardContent ><div className={"no-warning"}><CheckCircle className={"w-10 h-10 text-green-500"} />
-<span >暂无异常，系统运行正常</span></div>
+<CardContent >{warningList.value?.length === 0 ? (<div className={"no-warning"}><CheckCircle className={"w-10 h-10 text-green-500"} />
+<span >暂无异常，系统运行正常</span></div>) : (<div className={"warning-list"}>{(warningList.value)?.map((warning) => (<div key={warning.id} className={cn("", ['alert', warning.level === 'danger' ? 'alert-danger' : 'alert-warning'])}><div className={"alert-title"}>{warning.type}</div>
+<div className={"alert-message"}>{warning.message}
+ - 
+{warning.time}</div></div>))}</div>)}
 null</CardContent></Card></div>
     ) }
   })

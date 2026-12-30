@@ -3,11 +3,10 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Plus, Pencil, Trash2, Eye, CheckCircle, XCircle, User } from '@/migration/compat/icons'
-import { createPagination } from '@/migration/compat/hooks'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync, usePagination } from '@/hooks'
 import {
   getStaffList,
   deleteStaff,
@@ -34,7 +33,7 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const statusOptions = [
   { label: '全部', value: '' },
@@ -57,7 +56,7 @@ const {
   size,
   loadData,
   setPage
-} = createPagination<StaffListParams, Staff>({
+} = usePagination<StaffListParams, Staff>({
   fetchData: async (params) => {
     const mergedParams: StaffListParams = {
       page: params.page,
@@ -207,11 +206,40 @@ onMounted(() => {
 <Input placeholder={"搜索员工姓名/职位/技能"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"mt-4 flex gap-2"}><Button variant={"default"} onClick={handleSearch}> 搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}> 重置 </Button></div></div>
-<div className={"mb-4 p-3 rounded-lg border bg-blue-50"}><span className={"text-sm"}>已选择 
+{selectedIds.value?.length > 0 ? (<div className={"mb-4 p-3 rounded-lg border bg-blue-50"}><span className={"text-sm"}>已选择 
 {selectedIds.value?.length}
  项</span>
-<Button className={"ml-3"} variant={"destructive"} size={"sm"} onClick={(e) => { deleteDialogVisible.value = true }}> 批量删除 </Button></div>
-<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+<Button className={"ml-3"} variant={"destructive"} size={"sm"} onClick={(e) => { deleteDialogVisible.value = true }}> 批量删除 </Button></div>) : null}
+{loading.value ? (<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"rounded-md border"}><div className={"overflow-x-auto"}><table className={"w-full text-sm"}><thead ><tr className={"border-b bg-gray-50/50"}><th className={"h-10 w-10 px-4"}><input className={"h-4 w-4 rounded border-gray-300"} type={"checkbox"} checked={staffList.value?.length > 0 && selectedIds.value?.length === staffList.value?.length} onChange={handleSelectAll} /></th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>员工</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>职位</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>技能</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>状态</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>入职日期</th>
+<th className={"h-10 px-4 text-right font-medium text-gray-500"}>操作</th></tr></thead>
+<tbody >{staffList.value?.length === 0 ? (<tr ><td className={"h-24 text-center text-gray-500"} colSpan={"7"}> 暂无员工数据 </td></tr>) : null}
+{(staffList.value)?.map((staff) => (<tr className={"border-b transition-colors hover:bg-gray-50/30"} key={staff.id}><td className={"px-4 py-3"}><input className={"h-4 w-4 rounded border-gray-300"} type={"checkbox"} checked={selectedIds.value?.includes(staff.id)} onChange={(e) => { handleSelectRow(staff.id) }} /></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-3"}><div className={"w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0"}><User className={"w-5 h-5 text-gray-400"} /></div>
+<div ><p className={"font-medium"}>{staff.name}</p>
+<p className={"text-xs text-gray-500"}>{staff.phone}</p></div></div></td>
+<td className={"px-4 py-3"}>{staff.position}</td>
+<td className={"px-4 py-3"}><div className={"flex flex-wrap gap-1"}>{((staff.skills || []).slice(0, 2))?.map((skill, index) => (<Badge className={"text-xs"} key={index} variant={"outline"}>{skill}</Badge>))}
+{(staff.skills || []).length > 2 ? (<span className={"text-xs text-gray-500"}> +
+{staff.skills.length - 2}</span>) : null}</div></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusType(staff.status)}>{getStatusText(staff.status)}</Badge></td>
+<td className={"px-4 py-3"}>{formatDate(staff.createdAt)}</td>
+<td className={"px-4 py-3 text-right"}><div className={"flex gap-1 justify-end"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(staff) }}>{staff.status === 'rest' ? (<CheckCircle className={"w-4 h-4"} />) : (<XCircle className={"w-4 h-4"} />)}
+null</Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewStaff(staff.id) }}><Eye className={"w-4 h-4"} /></Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEditStaff(staff.id) }}><Pencil className={"w-4 h-4"} /></Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { openDeleteDialog(staff) }}><Trash2 className={"w-4 h-4"} /></Button></div></td></tr>))}</tbody></table></div>
+<div className={"flex items-center justify-between px-4 py-3 border-t"}><span className={"text-sm text-gray-500"}> 共 
+{total.value}
+ 条数据，每页 
+{size.value}
+ 条 </span>
+<div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={page.value === 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
+<Button variant={"outline"} size={"sm"} disabled={page.value * size.value >= total.value} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div>)}
 null
 <AlertDialog ><AlertDialogContent ><AlertDialogHeader ><AlertDialogTitle >确认删除</AlertDialogTitle>
 <AlertDialogDescription ><> 确定要删除员工 "

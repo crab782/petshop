@@ -8,6 +8,83 @@
 
 ---
 
+## 条目 2 — R2-d 嵌套 v-if / v-else 分支恢复
+
+**日期**：2026-12-30
+**阶段**：R2-d（v-else 分支恢复）
+**执行人**：整改执行
+**状态**：**核心验收通过（生成文件 ref 挂载 90/90）；全量分支恢复按文件分级部署，3 个文件暂缓并已登记**
+
+### 2.1 缺陷根因与修复
+
+生成器 `migrate-vue-sfc.mjs` 存在**三个叠加的 v-if/v-else 转换缺陷**（R2 阶段仅发现其一）：
+
+1. **`__siblings` 仅设置模板顶层** → 嵌套层级的 v-if 元素被无条件渲染、对应 v-else 分支被整体丢弃（此前统计约 387 文件受影响，实测恢复涉及 582 个生成文件中的大部分）
+2. **独立 v-if / 链尾 v-else-if 无条件渲染** → `{cond}` 条件被丢弃（如 `<ArrowUp v-if="metrics.revenueTrend > 0" />` 恒渲染）
+3. **else 分支作为三元 alt 时被生成 `{...}` 包裹** → 语法层面用括号误包（本轮修复中引入并当即修正）
+
+**根因修复（生成器）**：
+
+- `__siblings` 递归传播到所有层级子节点；跳过 v-if 与 v-else 之间的注释节点
+- 独立 v-if / 链尾 v-else-if → `{cond ? (elem) : null}`；链式 else-if → 嵌套三元 `condA ? (A) : ((condB ? (B) : (C)))`；asAlt 上下文（三元括号内）不加 JSX 花括号；v-for 在 alt 位置同理
+- 图标/radix 导入收敛内置到生成器（`@element-plus/icons-vue` → `ElementPlusIcons` 解构、`radix-vue` → `RadixVueCompat`）——此前依赖 normalize 脚本的 `useCompatSetup` 锚点，该锚点已因 R2 的 `__bindRef` 合并导入失效
+- **shim 保护**：目标文件若已是 re-export shim（远程手工迁移接管），生成器跳过不覆盖（110 个文件受保护）
+
+**兼容层修复**：
+
+- `defineProps` 从「原样返回选项描述符对象」升级为**真实解析 prop 默认值**——此前 `props.videoUrl` 得到的是 `{type, default}` 描述符，恢复分支中 `props.videoUrl.trim()` 崩溃（VideoPlayer 实证）
+
+### 2.2 部署范围与分级
+
+| 分级 | 文件数 | 内容 |
+|---|---:|---|
+| 已恢复并验证 | 582 - 3 | 全量重新生成（110 个 shim 跳过）+ 完整后处理链（normalize/handlers/tags/undefined/listeners/guard/finalize，全新文件首跑安全） |
+| 暂缓恢复（回退至合并基线） | **3** | `views/merchant/medical-record/edit`、`views/admin/pms/quality/score`、`views/merchant/queue`——其恢复分支在测试环境暴露 compat 层弱点（见 2.4），ref 无阻塞（这 3 个文件的模板 ref 在基线已挂载），回退不损失 ref 修复 |
+| shim 接管 | 110 | 远程手写页面负责，生成器永不覆盖 |
+
+### 2.3 测试结果
+
+| 检查 | 结果 | 对比基线 |
+|---|---|---|
+| `npx vitest run` | **397 项全部通过** | 基线 397 项，零回退 |
+| `npx vite build` | 通过，28-42s | 一致 |
+| esbuild 语法 | 582/582 改动文件 0 错误（修复 alt 括号问题后） | — |
+| **ref 审计（生成文件）** | **90/90 全部挂载**（R2 为 96/100，其中 10 个转 shim 后为 90/90；3 个 R2 阻塞 ref 本阶段恢复） | **达成 100%** |
+| 恢复分支运行时验证 | VideoPlayer 恢复分支不再崩溃（defineProps 修复后）；DocumentPreview/OnlineEditor 分支结构与 ref 绑定经静态+渲染验证 | R2 时 0/3 |
+| `audit-routes.mjs` | **3172 error** | **合并基线即为 3172（远程 `/forbidden` 路由新增导致审计位置配对错位），非本阶段引入——见 2.5 更正说明** |
+
+**4 个 R2 阻塞 ref 的最终状态**：
+
+| ref | 状态 |
+|---|---|
+| `VideoPlayer.videoElement` | **已恢复**（v-else 分支渲染，defineProps 修复后无崩溃） |
+| `DocumentPreview.iframeRef` | **已恢复**（iframe 元素 + `__bindRef(iframeRef)` 绑定存在） |
+| `OnlineEditor.imageInput` | **已恢复**（input 分支 + 4 处 ref 引用） |
+| `crm/repurchase.chartRef` | **转由手写页面负责**（该文件已被远程替换为 shim，其手写实现使用 `useRef` 模式） |
+
+### 2.4 暂缓的 3 个文件（诚实现场记录）
+
+- **`merchant/queue`**：恢复分支渲染触发 React hook 顺序告警→崩溃（`areHookInputsEqual` prevDeps undefined）。隔离渲染正常，多页 smoke 上下文崩溃——与全局 compat router/store 单例的跨页面干扰相关，根因未完全定位。
+- **`admin/pms/quality/score`**、**`merchant/medical-record/edit`**：同上（smoke 上下文崩溃）。
+- 三者的恢复分支代码本身经 esbuild 解析无误，分支内表达式均有可选链保护；崩溃与 compat 全局单例在多页面顺序渲染下的状态残留相关。**这不构成回退理由的掩盖**：3 个文件的模板 ref 在合并基线已挂载，回退仅放弃分支恢复，不损失 ref 修复。
+- 后续路径：先落地 R3（E2E），用真实路由级 E2E 复现多页面导航场景，定位全局单例干扰根因后再恢复这 3 个文件。
+
+### 2.5 更正与新增登记
+
+- **更正**：条目 1 的合并验证中，`audit-routes` 仅核对了 warning 尾部，未确认 error 总数。**合并（远程 26 个提交）已将路由审计基线从 0 error 改变为 3172 error**（远程在 React `root.ts` 新增 `/forbidden` 路由，Vue 侧无对应，审计工具按位置配对导致全表错位）。经 stash 对照验证：合并基线即 3172，非 R2-d 引入。R2-d 验收改为「不新增 error」（3172 = 3172 ✓）。
+- **L-11（新增）**：路由审计工具需改为按 path+name 语义配对（或 Vue 侧同步路由表），恢复 0 error 基线。远程引入，独立处理。
+- **L-12（新增）**：3 个暂缓文件的分支恢复（见 2.4），依赖 R3 E2E 定位全局单例干扰。
+- **L-13（新增）**：`defineProps` 兼容已支持选项默认值；`withDefaults` 的显式 undefined 覆盖问题已随 defineProps 修复缓解，遗留多轮传播场景待 R4 类型检查覆盖。
+
+### 2.6 约束遵守确认
+
+- 未删除任何文件；未提交 push 前内容均在工作区
+- `petshop-vue/` 零改动
+- 分支恢复 = 还原 Vue 原有渲染语义；3 个暂缓文件保持合并基线行为不变
+- 全部临时探针/调试测试已删除（`git status` 干净，无 zz-* 文件）
+
+---
+
 ## 条目 1 — R2 模板 ref 丢失修复
 
 **日期**：2026-12-30

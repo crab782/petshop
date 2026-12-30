@@ -35,7 +35,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Coupons = CouponsPage
 export default function CouponsPage() {
   const __vm = useCompatSetup(() => {
@@ -243,8 +242,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>有效期</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>) : ((couponList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null))}
+{couponList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null}
 {(couponList.value)?.map((coupon) => (<tr className={"hover:bg-muted/50"} key={coupon.id}><td className={"px-4 py-3 text-sm"}>{coupon.id}</td>
 <td className={"px-4 py-3 text-sm"}>{coupon.name}</td>
 <td className={"px-4 py-3"}><Badge variant={getTypeBadge(coupon.type).variant}>{getTypeBadge(coupon.type).label}</Badge></td>

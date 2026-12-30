@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/alert-actions/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -342,7 +342,7 @@ onMounted(() => {
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { pagination.page--; fetchActions() }}>上一页</Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; fetchActions() }}>下一页</Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >处理详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>预警 ID</label>
+{selectedAction.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>预警 ID</label>
 <div className={"text-sm font-medium"}>{selectedAction.value?.alertId}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>处理 ID</label>
 <div className={"text-sm font-medium"}>{selectedAction.value?.id}</div></div>
@@ -364,7 +364,7 @@ onMounted(() => {
 <div className={"text-sm font-medium"}>{formatTime(selectedAction.value?.actionTime)}</div></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-gray-500"}>备注</label>
 <div className={"text-sm font-medium"}>{selectedAction.value?.notes || '-'}</div></div></div>
-<div ref={__bindRef(chartRef)} className={"w-full h-[300px]"} /></div></DialogContent></Dialog></div>
+<div className={"w-full h-[300px]"} ref={__bindRef(chartRef)} /></div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

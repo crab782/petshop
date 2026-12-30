@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Plus, Trash2 } from '@/migration/compat/icons'
 import type { AlertRule, AlertCondition, AlertAction } from '@/api/bi/alerts'
@@ -24,8 +24,8 @@ import {
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
 const saving = ref(false)
@@ -281,27 +281,27 @@ onMounted(() => {
 <span className={"text-red-500"}>*</span></Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(actionTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div>
-<div className={"space-y-2"}><Label >接收人</Label>
-<Input value={getActionRecipients(action)} placeholder={"请输入接收人邮箱或手机号"} /></div></div>
-<div className={"mt-4"}><Label className={"mb-2 block"}>通知渠道</Label>
+{action.type !== 'auto_resolve' ? (<div className={"space-y-2"}><Label >接收人</Label>
+<Input value={getActionRecipients(action)} placeholder={"请输入接收人邮箱或手机号"} /></div>) : null}</div>
+{action.type === 'notification' || action.type === 'email' || action.type === 'sms' ? (<div className={"mt-4"}><Label className={"mb-2 block"}>通知渠道</Label>
 <div className={"flex flex-wrap gap-4"}>{(notificationChannels)?.map((channel) => (<label className={"flex items-center space-x-2 cursor-pointer"} key={channel.value}><Checkbox checked={(action.config as any).channels?.includes(channel.value)} onCheckedChange={(e) => { toggleChannel(action, channel.value) }} />
-<span className={"text-sm"}>{channel.label}</span></label>))}</div></div></div>))}</div>
+<span className={"text-sm"}>{channel.label}</span></label>))}</div></div>) : null}</div>))}</div>
 <div className={"border-t pt-6"}><h3 className={"text-lg font-semibold mb-4"}>高级设置</h3>
 <div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"schedule-enabled"} />
 <Label className={"cursor-pointer"} htmlFor={"schedule-enabled"}>启用时间计划</Label></div>
-<div className={"bg-gray-50 rounded-lg p-4"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4 mb-4"}><div className={"space-y-2"}><Label >开始时间</Label>
+{ruleForm.schedule?.enabled ? (<div className={"bg-gray-50 rounded-lg p-4"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4 mb-4"}><div className={"space-y-2"}><Label >开始时间</Label>
 <Input type={"time"} /></div>
 <div className={"space-y-2"}><Label >结束时间</Label>
 <Input type={"time"} /></div></div>
 <div ><Label className={"mb-2 block"}>生效日期</Label>
 <div className={"flex flex-wrap gap-4"}>{(['周一', '周二', '周三', '周四', '周五', '周六', '周日'])?.map((day, idx) => (<label className={"flex items-center space-x-2 cursor-pointer"} key={idx}><Checkbox checked={ruleForm.schedule?.daysOfWeek?.includes(idx === 6 ? 0 : idx + 1)} onCheckedChange={(e) => { toggleDayOfWeek(idx === 6 ? 0 : idx + 1) }} />
-<span className={"text-sm"}>{day}</span></label>))}</div></div></div>
+<span className={"text-sm"}>{day}</span></label>))}</div></div></div>) : null}
 <div className={"flex items-center space-x-2"}><Checkbox id={"throttle-enabled"} />
 <Label className={"cursor-pointer"} htmlFor={"throttle-enabled"}>启用频率限制</Label></div>
-<div className={"bg-gray-50 rounded-lg p-4"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >时间窗口 (分钟)</Label>
+{ruleForm.throttle?.enabled ? (<div className={"bg-gray-50 rounded-lg p-4"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >时间窗口 (分钟)</Label>
 <Input type={"number"} min={"1"} /></div>
 <div className={"space-y-2"}><Label >最大告警数</Label>
-<Input type={"number"} min={"1"} /></div></div></div></div></div>
+<Input type={"number"} min={"1"} /></div></div></div>) : null}</div></div>
 <div className={"flex justify-end gap-3 pt-6 border-t"}><Button variant={"outline"} onClick={handleCancel}>取消</Button>
 <Button variant={"secondary"} onClick={handleTestRule} disabled={!ruleForm.id}> 测试规则 </Button>
 <Button onClick={handleSubmit} disabled={saving.value}> 保存 </Button></div></div></CardContent></Card></div>

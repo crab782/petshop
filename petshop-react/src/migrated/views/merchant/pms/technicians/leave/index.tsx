@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, computed, onMounted, reactive } from '@/migration/compat'
 import { toast } from 'sonner'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import {
   Search,
   RefreshCw,
@@ -26,7 +26,7 @@ import { getTechnicianLeaveRecords, createTechnicianLeave, getTechnicianList, ty
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const leaveList = ref<TechnicianLeave[]>([])
 const technicianList = ref<any[]>([])
@@ -201,7 +201,7 @@ onMounted(() => {
 <TableCell >{row.leaveDays}</TableCell>
 <TableCell ><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></TableCell>
 <TableCell className={"max-w-32 truncate"}>{row.reason}</TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"8"}>暂无数据</TableCell></TableRow></TableBody></Table></div>
+{paginatedLeaves.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"8"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}>共 
 {totalCount.value}
  条记录</div>

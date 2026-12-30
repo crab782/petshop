@@ -1,10 +1,10 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/recommendations/[id]/index.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElCompat, ElDescriptions, ElDescriptionsItem, ElDialog, ElEmpty, ElForm, ElFormItem, ElIcon, ElInput, ElProgress, ElRate, ElRow, ElTag, ElTimeline, ElTimelineItem } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   ArrowLeft,
@@ -39,8 +39,8 @@ import { Close, ChatDotSquare } from '@/migration/compat/icons'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const recommendation = ref<Recommendation | null>(null)
 const loading = ref(false)
@@ -349,18 +349,18 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-2rlnpz recommendation-detail"} loading={loading.value}><div className={"page-header"}><ElButton icon={ArrowLeft} text={true} onClick={handleBack}> 返回列表 </ElButton>
-<div className={"header-actions"}><ElButton type={"success"} icon={CircleCheck} onClick={handleImplement}> 确认执行 </ElButton>
-<ElButton type={"success"} icon={Check} onClick={handleAccept}> 采纳建议 </ElButton>
-<ElButton type={"danger"} icon={Close} onClick={handleReject}> 拒绝 </ElButton>
+<div className={"header-actions"}>{recommendation.value?.status === 'accepted' ? (<ElButton type={"success"} icon={CircleCheck} onClick={handleImplement}> 确认执行 </ElButton>) : null}
+{recommendation.value?.status === 'new' || recommendation.value?.status === 'reviewing' ? (<ElButton type={"success"} icon={Check} onClick={handleAccept}> 采纳建议 </ElButton>) : null}
+{recommendation.value?.status === 'new' || recommendation.value?.status === 'reviewing' ? (<ElButton type={"danger"} icon={Close} onClick={handleReject}> 拒绝 </ElButton>) : null}
 <ElButton icon={Download} onClick={handleExport}> 导出 </ElButton></div></div>
-<div className={"detail-content"}><ElRow gutter={24}><ElCol span={16}><ElCard className={"mb-6"} shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><h3 className={"detail-title"}>{recommendation.value?.title}</h3>
+{recommendation.value ? (<div className={"detail-content"}><ElRow gutter={24}><ElCol span={16}><ElCard className={"mb-6"} shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><h3 className={"detail-title"}>{recommendation.value?.title}</h3>
 <div className={"status-badges"}><ElTag className={"mr-2"} type={getPriorityType(recommendation.value?.priority)} size={"small"}>{priorityMap[recommendation.value?.priority]}
 优先级 </ElTag>
 <ElTag className={"mr-2"} type={getStatusType(recommendation.value?.status)} size={"small"}>{statusMap[recommendation.value?.status]}</ElTag>
 <ElTag size={"small"} effect={"plain"}>{categoryMap[recommendation.value?.category]}</ElTag></div></div></>)}><div className={"detail-section"}><h4 className={"section-title"}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
  建议描述 </h4>
 <p className={"description"}>{recommendation.value?.description}</p></div>
-<div ref={__bindRef(chartRef)} className={"detail-section"}><h4 className={"section-title"}><ElIcon ><ElCompat __tag="DataLine"></ElCompat></ElIcon>
+<div className={"detail-section"}><h4 className={"section-title"}><ElIcon ><ElCompat __tag="DataLine"></ElCompat></ElIcon>
  预期影响 </h4>
 <ElDescriptions column={2} border={true}>{(recommendation.value?.expectedImpact)?.map((impact, index) => (<ElDescriptionsItem key={index} label={impact.metric}><ElTag type={"success"} size={"small"}>{impact.value}
 {impact.unit}</ElTag>
@@ -369,7 +369,7 @@ onMounted(() => {
 )</span></ElDescriptionsItem>))}</ElDescriptions></div>
 <div className={"detail-section"}><h4 className={"section-title"}><ElIcon ><ElCompat __tag="TrendCharts"></ElCompat></ElIcon>
  影响分析图表 </h4>
-<div className={"chart-container"} style={["height: 300px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<div className={"chart-container"} ref={__bindRef(chartRef)} style={["height: 300px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <div className={"detail-section"}><h4 className={"section-title"}><ElIcon ><CircleCheck  /></ElIcon>
  实施步骤 </h4>
 <ElTimeline >{(recommendation.value?.implementationSteps)?.map((step, index) => (<ElTimelineItem key={index} timestamp={`步骤 ${index + 1}`} placement={"top"}><ElCard ><p >{step}</p></ElCard></ElTimelineItem>))}</ElTimeline></div>
@@ -379,20 +379,26 @@ onMounted(() => {
 <ElCol span={8}><ElCard className={"mb-6"} shadow={"never"} vSlotHeader={() => (<><span className={"font-bold"}>基本信息</span></>)}><ElDescriptions column={1} border={true}><ElDescriptionsItem label={"创建时间"}>{new Date(recommendation.value?.createdAt).toLocaleString()}</ElDescriptionsItem>
 <ElDescriptionsItem label={"更新时间"}>{new Date(recommendation.value?.updatedAt).toLocaleString()}</ElDescriptionsItem>
 <ElDescriptionsItem label={"置信度"}><ElProgress percentage={recommendation.value?.confidence * 100} format={percentage => `${percentage.toFixed(1)}%`} /></ElDescriptionsItem>
-<ElDescriptionsItem label={"负责人"}><ElIcon ><User  /></ElIcon>
+{recommendation.value?.assignedToName ? (<ElDescriptionsItem label={"负责人"}><ElIcon ><User  /></ElIcon>
  
-{recommendation.value?.assignedToName}</ElDescriptionsItem>
-<ElDescriptionsItem label={"截止日期"}><ElIcon ><Timer  /></ElIcon>
+{recommendation.value?.assignedToName}</ElDescriptionsItem>) : null}
+{recommendation.value?.dueDate ? (<ElDescriptionsItem label={"截止日期"}><ElIcon ><Timer  /></ElIcon>
  
-{new Date(recommendation.value?.dueDate).toLocaleDateString()}</ElDescriptionsItem>
-<ElDescriptionsItem label={"审阅时间"}>{new Date(recommendation.value?.reviewedAt).toLocaleString()}</ElDescriptionsItem>
-<ElDescriptionsItem label={"审阅人"}>{recommendation.value?.reviewedByName}</ElDescriptionsItem></ElDescriptions></ElCard>
+{new Date(recommendation.value?.dueDate).toLocaleDateString()}</ElDescriptionsItem>) : null}
+{recommendation.value?.reviewedAt ? (<ElDescriptionsItem label={"审阅时间"}>{new Date(recommendation.value?.reviewedAt).toLocaleString()}</ElDescriptionsItem>) : null}
+{recommendation.value?.reviewedByName ? (<ElDescriptionsItem label={"审阅人"}>{recommendation.value?.reviewedByName}</ElDescriptionsItem>) : null}</ElDescriptions></ElCard>
 <ElCard className={"mb-6"} shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><span className={"font-bold"}>执行行动</span>
-<ElButton type={"primary"} size={"small"} onClick={handleAddAction}> 添加行动 </ElButton></div></>)}><div loading={actionLoading.value}><div className={"empty-actions"}><ElEmpty description={"暂无执行行动"} imageSize={80} /></div>
+<ElButton type={"primary"} size={"small"} onClick={handleAddAction}> 添加行动 </ElButton></div></>)}><div loading={actionLoading.value}>{actions.value?.length === 0 ? (<div className={"empty-actions"}><ElEmpty description={"暂无执行行动"} imageSize={80} /></div>) : (<div className={"action-list"}>{(actions.value)?.map((action) => (<div className={"action-item"} key={action.id}><div className={"action-content"}><p className={"action-text"}>{action.action}</p>
+<div className={"action-meta"}><ElTag type={action.status === 'completed' ? 'success' : action.status === 'in_progress' ? 'warning' : 'info'} size={"small"}>{action.status === 'pending' ? '待处理' : action.status === 'in_progress' ? '进行中' : action.status === 'completed' ? '已完成' : '已阻塞'}</ElTag>
+{action.progress ? (<span className={"ml-2 text-sm"}> 进度：
+{action.progress}
+% </span>) : null}</div></div>
+<div className={"action-actions"}>{action.status === 'pending' ? (<ElButton type={"warning"} size={"small"} onClick={(e) => { handleUpdateActionStatus(action, 'in_progress') }}> 开始 </ElButton>) : null}
+{action.status === 'in_progress' ? (<ElButton type={"success"} size={"small"} onClick={(e) => { handleUpdateActionStatus(action, 'completed') }}> 完成 </ElButton>) : null}</div></div>))}</div>)}
 null</div></ElCard>
 <ElCard shadow={"never"} vSlotHeader={() => (<><span className={"font-bold"}>相关建议</span></>)}><div className={"related-recommendations"}><ElEmpty description={"暂无相关建议"} imageSize={60} /></div></ElCard>
 <ElCard className={"mt-6"} shadow={"never"} vSlotHeader={() => (<><span className={"font-bold"}>反馈评价</span></>)}><div className={"feedback-section"}><p className={"feedback-text"}>这条建议对您有帮助吗？</p>
-<ElButton type={"primary"} icon={ChatDotSquare} onClick={handleFeedback} block={true}> 提交反馈 </ElButton></div></ElCard></ElCol></ElRow></div>
+<ElButton type={"primary"} icon={ChatDotSquare} onClick={handleFeedback} block={true}> 提交反馈 </ElButton></div></ElCard></ElCol></ElRow></div>) : null}
 <ElDialog title={"提交反馈"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { showFeedbackDialog.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={submitFeedback}>提交</ElButton></>)}><ElForm model={feedbackForm} label-width={"80px"}><ElFormItem label={"满意度"}><ElRate colors={['#99A9BF', '#F7BA2A', '#FF9900']} /></ElFormItem>
 <ElFormItem label={"评价内容"}><ElInput type={"textarea"} rows={4} placeholder={"请输入您的评价（可选）"} /></ElFormItem></ElForm></ElDialog></div>

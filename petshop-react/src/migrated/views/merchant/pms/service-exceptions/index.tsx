@@ -395,10 +395,44 @@ onMounted(() => {
 <span className={"text-gray-400"}>-</span>
 <input className={"px-2 py-1.5 border border-gray-300 rounded-md text-sm"} type={"date"} /></div></div>
 <Button variant={"outline"} onClick={resetFilters}>重置</Button></div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : ((exceptions.value?.length === 0 ? (<div className={"text-center py-8"}><div className={"w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center"}><AlertTriangle className={"w-8 h-8 text-gray-400"} /></div>
+<p className={"text-gray-500"}>暂无服务异常数据</p></div>) : (<div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[80px]"}>异常ID</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[120px]"}>异常类型</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600"}>异常描述</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[100px]"}>严重程度</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[160px]"}>上报时间</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[100px]"}>处理状态</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[100px]"}>处理人ID</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[150px]"}>操作</th></tr></thead>
+<tbody >{(paginatedExceptions.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition"} key={row.id}><td className={"py-3 px-4 text-sm text-gray-700"}>{row.id}</td>
+<td className={"py-3 px-4"}><Badge variant={"secondary"}>{getExceptionTypeName(row.exceptionType)}</Badge></td>
+<td className={"py-3 px-4 text-sm text-gray-700 max-w-[250px] truncate"}>{row.description}</td>
+<td className={"py-3 px-4 text-center"}><Badge className={cn("", getSeverityClass(row.severityLevel))}>{getSeverityLabel(row.severityLevel)}</Badge></td>
+<td className={"py-3 px-4 text-sm text-gray-700"}>{formatDate(row.reportTime)}</td>
+<td className={"py-3 px-4 text-center"}><Badge className={cn("", getStatusClass(row.status))}>{getStatusLabel(row.status)}</Badge></td>
+<td className={"py-3 px-4 text-sm text-center text-gray-700"}>{row.handlerId || '-'}</td>
+<td className={"py-3 px-4"}><div className={"flex items-center gap-2"}>{row.status === 'pending' || row.status === 'processing' ? (<Button className={"h-auto p-0 text-primary"} variant={"link"} size={"sm"} onClick={(e) => { handleProcess(row) }}> 处理 </Button>) : null}
+<Button className={"h-auto p-0 text-gray-500"} variant={"link"} size={"sm"} onClick={(e) => { toast.info('详情功能开发中...') }}> 详情 </Button></div></td></tr>))}</tbody></table></div>)))}
+{exceptions.value?.length === 0 ? (<div className={"text-center py-8"}><div className={"w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center"}><AlertTriangle className={"w-8 h-8 text-gray-400"} /></div>
+<p className={"text-gray-500"}>暂无服务异常数据</p></div>) : (<div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[80px]"}>异常ID</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[120px]"}>异常类型</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600"}>异常描述</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[100px]"}>严重程度</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[160px]"}>上报时间</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[100px]"}>处理状态</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[100px]"}>处理人ID</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[150px]"}>操作</th></tr></thead>
+<tbody >{(paginatedExceptions.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition"} key={row.id}><td className={"py-3 px-4 text-sm text-gray-700"}>{row.id}</td>
+<td className={"py-3 px-4"}><Badge variant={"secondary"}>{getExceptionTypeName(row.exceptionType)}</Badge></td>
+<td className={"py-3 px-4 text-sm text-gray-700 max-w-[250px] truncate"}>{row.description}</td>
+<td className={"py-3 px-4 text-center"}><Badge className={cn("", getSeverityClass(row.severityLevel))}>{getSeverityLabel(row.severityLevel)}</Badge></td>
+<td className={"py-3 px-4 text-sm text-gray-700"}>{formatDate(row.reportTime)}</td>
+<td className={"py-3 px-4 text-center"}><Badge className={cn("", getStatusClass(row.status))}>{getStatusLabel(row.status)}</Badge></td>
+<td className={"py-3 px-4 text-sm text-center text-gray-700"}>{row.handlerId || '-'}</td>
+<td className={"py-3 px-4"}><div className={"flex items-center gap-2"}>{row.status === 'pending' || row.status === 'processing' ? (<Button className={"h-auto p-0 text-primary"} variant={"link"} size={"sm"} onClick={(e) => { handleProcess(row) }}> 处理 </Button>) : null}
+<Button className={"h-auto p-0 text-gray-500"} variant={"link"} size={"sm"} onClick={(e) => { toast.info('详情功能开发中...') }}> 详情 </Button></div></td></tr>))}</tbody></table></div>)}
 null
-null
-<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><span >共 
+{totalCount.value > 0 ? (<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><span >共 
 {totalCount.value}
  条</span>
 <span >每页</span>
@@ -413,7 +447,7 @@ null
  / 
 {totalPages.value}</span>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(page.value + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
-<Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
+<Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >上报服务异常</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>异常类型 
 <span className={"text-red-500"}>*</span></label>
@@ -436,7 +470,7 @@ null
 <div ><strong className={"text-gray-500"}>异常描述</strong>
 <p >{currentException.value?.description || '-'}</p></div>
 <div ><strong className={"text-gray-500"}>严重程度</strong>
-<p ><Badge className={cn("", getSeverityClass(currentException.value?.severityLevel))}>{getSeverityLabel(currentException.value?.severityLevel)}</Badge></p></div></div>
+{currentException.value ? (<p ><Badge className={cn("", getSeverityClass(currentException.value?.severityLevel))}>{getSeverityLabel(currentException.value?.severityLevel)}</Badge></p>) : null}</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理方案 
 <span className={"text-red-500"}>*</span></label>
 <textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={"3"} placeholder={"请输入处理方案"} /></div>

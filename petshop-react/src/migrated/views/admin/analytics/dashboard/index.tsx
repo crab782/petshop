@@ -114,7 +114,7 @@ function formatMoney(value: number | string): string {
   if (num >= 10000) {
     return (num / 10000).toFixed(1) + '万'
   }
-  return Number(num ?? 0).toLocaleString()
+  return num.toLocaleString()
 }
 
 function formatPercent(value: number | string): string {
@@ -171,7 +171,32 @@ onUnmounted(() => {
 <input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} type={"date"} /></div>
 <Button onClick={refreshData}><RefreshCw className={"w-4 h-4 mr-2"} />
  刷新 </Button></div></div>
-<div className={"flex justify-center items-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center items-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"dashboard-content"}><div className={"grid grid-cols-4 gap-5 mb-5 max-[1200px]:grid-cols-2 max-[768px]:grid-cols-1"}><StatCard title={"总订单数"} value={dashboardStats.value?.totalOrders || 0} unit={"单"} trendDirection={orderTrend.value} trendPercentage={orderTrendPercent.value} />
+<StatCard title={"总收入"} value={dashboardStats.value?.totalRevenue || 0} unit={"元"} formatter={formatMoney} trendDirection={revenueTrend.value} trendPercentage={revenueTrendPercent.value} />
+<StatCard title={"新增用户"} value={dashboardStats.value?.newUsers || 0} unit={"人"} trendDirection={userTrend.value} trendPercentage={userTrendPercent.value} />
+<StatCard title={"转化率"} value={(dashboardStats.value?.conversionRate || 0) * 100} unit={"%"} formatter={formatPercent} /></div>
+<div className={"grid grid-cols-5 gap-4 mb-5 max-[1200px]:grid-cols-3 max-[768px]:grid-cols-2"}><div className={"bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg p-4 text-white text-center"}><div className={"text-xs opacity-80 mb-2"}>实时在线用户</div>
+<div className={"text-2xl font-semibold"}>{realtimeMetrics.value?.onlineUsers || 0}</div></div>
+<div className={"bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg p-4 text-white text-center"}><div className={"text-xs opacity-80 mb-2"}>待处理订单</div>
+<div className={"text-2xl font-semibold"}>{realtimeMetrics.value?.pendingOrders || 0}</div></div>
+<div className={"bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg p-4 text-white text-center"}><div className={"text-xs opacity-80 mb-2"}>今日收入</div>
+<div className={"text-2xl font-semibold"}>{formatMoney(realtimeMetrics.value?.todayRevenue || 0)}</div></div>
+<div className={"bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg p-4 text-white text-center"}><div className={"text-xs opacity-80 mb-2"}>今日订单</div>
+<div className={"text-2xl font-semibold"}>{realtimeMetrics.value?.todayOrders || 0}</div></div>
+<div className={"bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg p-4 text-white text-center"}><div className={"text-xs opacity-80 mb-2"}>进行中服务</div>
+<div className={"text-2xl font-semibold"}>{realtimeMetrics.value?.activeServices || 0}</div></div></div>
+<div className={"grid grid-cols-2 gap-5 mb-5 max-[1200px]:grid-cols-1"}><Card ><CardHeader ><CardTitle className={"text-lg"}>订单趋势</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"line"} data={orderTrendData.value} height={"300px"} /></CardContent></Card>
+<Card ><CardHeader ><CardTitle className={"text-lg"}>收入分布</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"pie"} data={revenueDistributionData.value} height={"300px"} /></CardContent></Card></div>
+<div className={"grid grid-cols-2 gap-5 mb-5 max-[1200px]:grid-cols-1"}><Card ><CardHeader ><CardTitle className={"text-lg"}>店铺销售排行</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"bar"} data={shopRankingData.value} height={"300px"} /></CardContent></Card>
+<Card ><CardHeader ><CardTitle className={"text-lg"}>用户活跃热力图</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"heatmap"} data={heatmapData.value} height={"300px"} /></CardContent></Card></div>
+<div className={"grid grid-cols-2 gap-5 max-[1200px]:grid-cols-1"}><Card ><CardHeader ><CardTitle className={"text-lg"}>转化漏斗</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"funnel"} data={funnelData.value} height={"300px"} /></CardContent></Card>
+<Card ><CardHeader ><CardTitle className={"text-lg"}>服务满意度</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"radar"} data={satisfactionData.value} height={"300px"} /></CardContent></Card></div></div>)}
 null</div>
     ) }
   })

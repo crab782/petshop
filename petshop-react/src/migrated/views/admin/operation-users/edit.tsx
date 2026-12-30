@@ -15,19 +15,21 @@ import {
   type Permission
 } from '@/api/admin/operationUser'
 import { ArrowLeft } from '@/migration/compat/icons'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
+import { RouterLinkCompat } from '@/migration/compat/jsx'
+
 
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
 const saving = ref(false)
@@ -213,9 +215,9 @@ onMounted(async () => {
 })
 
     return { __jsx: () => (
-<div className={"vs-bttpmf p-6 space-y-6"}><nav className={"flex text-sm text-muted-foreground mb-4"}><router-link className={"hover:text-foreground"} to={"/admin/dashboard"}>首页</router-link>
+<div className={"vs-bttpmf p-6 space-y-6"}><nav className={"flex text-sm text-muted-foreground mb-4"}><RouterLinkCompat className={"hover:text-foreground"} to={"/admin/dashboard"}>首页</RouterLinkCompat>
 <span className={"mx-2"}>/</span>
-<router-link className={"hover:text-foreground"} to={"/admin/operation-users"}>运营人员管理</router-link>
+<RouterLinkCompat className={"hover:text-foreground"} to={"/admin/operation-users"}>运营人员管理</RouterLinkCompat>
 <span className={"mx-2"}>/</span>
 <span className={"text-foreground font-medium"}>{isEdit.value ? '编辑运营人员' : '添加运营人员'}</span></nav>
 <Card loading={loading.value}><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >{isEdit.value ? '编辑运营人员' : '添加运营人员'}</CardTitle>
@@ -224,24 +226,24 @@ onMounted(async () => {
 <CardContent ><div className={"space-y-6"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >姓名 
 <span className={"text-destructive"}>*</span></Label>
 <Input placeholder={"请输入姓名"} />
-<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p></div>
+{formErrors.value?.name ? (<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label >电话 
 <span className={"text-destructive"}>*</span></Label>
 <Input placeholder={"请输入手机号"} maxLength={"11"} />
-<p className={"text-sm text-destructive"}>{formErrors.value?.phone}</p></div></div>
+{formErrors.value?.phone ? (<p className={"text-sm text-destructive"}>{formErrors.value?.phone}</p>) : null}</div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >邮箱 
 <span className={"text-destructive"}>*</span></Label>
 <Input placeholder={"请输入邮箱"} type={"email"} />
-<p className={"text-sm text-destructive"}>{formErrors.value?.email}</p></div>
+{formErrors.value?.email ? (<p className={"text-sm text-destructive"}>{formErrors.value?.email}</p>) : null}</div>
 <div className={"space-y-2"}><Label >角色 
 <span className={"text-destructive"}>*</span></Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择角色"} /></SelectTrigger>
 <SelectContent >{(roleOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>
-<p className={"text-sm text-destructive"}>{formErrors.value?.roleId}</p></div></div>
+{formErrors.value?.roleId ? (<p className={"text-sm text-destructive"}>{formErrors.value?.roleId}</p>) : null}</div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >岗位 
 <span className={"text-destructive"}>*</span></Label>
 <Input placeholder={"请输入岗位名称"} />
-<p className={"text-sm text-destructive"}>{formErrors.value?.position}</p></div>
+{formErrors.value?.position ? (<p className={"text-sm text-destructive"}>{formErrors.value?.position}</p>) : null}</div>
 <div className={"space-y-2"}><Label >部门</Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择部门"} /></SelectTrigger>
 <SelectContent >{(departmentOptions)?.map((dept) => (<SelectItem key={dept.value} value={dept.value}>{dept.label}</SelectItem>))}</SelectContent></Select></div></div>
@@ -255,8 +257,8 @@ onMounted(async () => {
 <div className={"space-y-2"}><Label >权限配置</Label>
 <div className={"border rounded-lg p-3 max-h-[300px] overflow-y-auto space-y-2"}>{(permissionList.value)?.map((permission) => (<><div className={"flex items-center gap-2"}><Checkbox checked={isPermissionChecked(permission.id)} onCheckedChange={(checked) => { handlePermissionChange(permission, checked) }} />
 <Label className={"font-medium"}>{permission.name}</Label></div>
-<div className={"ml-6 space-y-2"}>{(permission.children)?.map((child) => (<div className={"flex items-center gap-2"} key={child.id}><Checkbox checked={isPermissionChecked(child.id)} onCheckedChange={(checked) => { handlePermissionChange(child, checked) }} />
-<Label >{child.name}</Label></div>))}</div></>))}</div></div>
+{permission.children ? (<div className={"ml-6 space-y-2"}>{(permission.children)?.map((child) => (<div className={"flex items-center gap-2"} key={child.id}><Checkbox checked={isPermissionChecked(child.id)} onCheckedChange={(checked) => { handlePermissionChange(child, checked) }} />
+<Label >{child.name}</Label></div>))}</div>) : null}</>))}</div></div>
 <div className={"flex gap-2 pt-4"}><Button onClick={handleSubmit} disabled={saving.value}>保存</Button>
 <Button variant={"outline"} onClick={handleBack}>取消</Button></div></div></CardContent></Card></div>
     ) }

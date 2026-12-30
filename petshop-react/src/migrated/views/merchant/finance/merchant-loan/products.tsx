@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, RefreshCw, ChevronRight, AlertCircle } from '@/migration/compat/icons'
 import { getLoanProducts, getAvailableProducts, type MerchantLoanProduct } from '@/api/merchant-loan'
@@ -28,7 +28,7 @@ import './products.migrated.css'
 export const Products = ProductsPage
 export default function ProductsPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const products = ref<MerchantLoanProduct[]>([])
@@ -44,7 +44,7 @@ const formatMoney = (amount: number) => {
   if (amount >= 10000) {
     return (amount / 10000).toFixed(0) + '万'
   }
-  return Number(amount ?? 0).toLocaleString() + '元'
+  return amount.toLocaleString() + '元'
 }
 
 const loadProducts = async () => {
@@ -109,11 +109,49 @@ onMounted(() => {
  查询可用产品 </Button>
 <Button variant={"outline"} onClick={resetFilter}><RefreshCw className={"h-4 w-4 mr-1"} />
  重置 </Button></div></div></CardContent></Card>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
-null
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : ((products.value?.length === 0 ? (<div className={"text-center py-8"}><div className={"w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center"}><AlertCircle className={"w-8 h-8 text-gray-400"} /></div>
+<p className={"text-gray-500"}>暂无可用贷款产品</p></div>) : (<div className={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"}>{(products.value)?.map((product) => (<Card className={"hover:shadow-lg transition cursor-pointer"} key={product.id}><CardContent className={"pt-6"}><div className={"flex justify-between items-center mb-4"}><h3 className={"text-lg font-semibold text-gray-900"}>{product.name}</h3>
+<Badge className={cn("", product.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800')}>{product.status === 'active' ? '可申请' : '已下架'}</Badge></div>
+<div className={"space-y-3 mb-4"}><div className={"flex justify-between items-center py-2 border-b border-dashed border-gray-200"}><span className={"text-sm text-gray-500"}>贷款额度</span>
+<span className={"text-sm font-medium text-gray-900"}>{formatMoney(product.minAmount)}
+ - 
+{formatMoney(product.maxAmount)}</span></div>
+<div className={"flex justify-between items-center py-2 border-b border-dashed border-gray-200"}><span className={"text-sm text-gray-500"}>贷款期限</span>
+<span className={"text-sm font-medium text-gray-900"}>{product.minPeriod}
+ - 
+{product.maxPeriod}
+ 个月</span></div>
+<div className={"flex justify-between items-center py-2 border-b border-dashed border-gray-200"}><span className={"text-sm text-gray-500"}>年化利率</span>
+<span className={"text-sm font-medium text-red-600"}>{(product.minInterestRate * 100).toFixed(2)}
+% - 
+{(product.maxInterestRate * 100).toFixed(2)}
+%</span></div></div>
+{product.requirement ? (<div className={"text-sm text-gray-500 mb-4"}>{product.requirement}</div>) : null}
+<div className={"flex gap-2"}><Button className={"flex-1 bg-primary"} disabled={product.status !== 'active'} onClick={(e) => { applyProduct(product) }}> 立即申请 </Button>
+<Button className={"flex-1"} variant={"outline"} onClick={(e) => { viewDetail(product) }}> 查看详情 </Button></div></CardContent></Card>))}</div>)))}
+{products.value?.length === 0 ? (<div className={"text-center py-8"}><div className={"w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center"}><AlertCircle className={"w-8 h-8 text-gray-400"} /></div>
+<p className={"text-gray-500"}>暂无可用贷款产品</p></div>) : (<div className={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"}>{(products.value)?.map((product) => (<Card className={"hover:shadow-lg transition cursor-pointer"} key={product.id}><CardContent className={"pt-6"}><div className={"flex justify-between items-center mb-4"}><h3 className={"text-lg font-semibold text-gray-900"}>{product.name}</h3>
+<Badge className={cn("", product.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800')}>{product.status === 'active' ? '可申请' : '已下架'}</Badge></div>
+<div className={"space-y-3 mb-4"}><div className={"flex justify-between items-center py-2 border-b border-dashed border-gray-200"}><span className={"text-sm text-gray-500"}>贷款额度</span>
+<span className={"text-sm font-medium text-gray-900"}>{formatMoney(product.minAmount)}
+ - 
+{formatMoney(product.maxAmount)}</span></div>
+<div className={"flex justify-between items-center py-2 border-b border-dashed border-gray-200"}><span className={"text-sm text-gray-500"}>贷款期限</span>
+<span className={"text-sm font-medium text-gray-900"}>{product.minPeriod}
+ - 
+{product.maxPeriod}
+ 个月</span></div>
+<div className={"flex justify-between items-center py-2 border-b border-dashed border-gray-200"}><span className={"text-sm text-gray-500"}>年化利率</span>
+<span className={"text-sm font-medium text-red-600"}>{(product.minInterestRate * 100).toFixed(2)}
+% - 
+{(product.maxInterestRate * 100).toFixed(2)}
+%</span></div></div>
+{product.requirement ? (<div className={"text-sm text-gray-500 mb-4"}>{product.requirement}</div>) : null}
+<div className={"flex gap-2"}><Button className={"flex-1 bg-primary"} disabled={product.status !== 'active'} onClick={(e) => { applyProduct(product) }}> 立即申请 </Button>
+<Button className={"flex-1"} variant={"outline"} onClick={(e) => { viewDetail(product) }}> 查看详情 </Button></div></CardContent></Card>))}</div>)}
 null
 <Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >产品详情</DialogTitle></DialogHeader>
-<div className={"space-y-3"}><div className={"grid grid-cols-[100px_1fr] gap-2 items-center"}><Label className={"text-gray-500"}>产品名称</Label>
+{selectedProduct.value ? (<div className={"space-y-3"}><div className={"grid grid-cols-[100px_1fr] gap-2 items-center"}><Label className={"text-gray-500"}>产品名称</Label>
 <span className={"text-sm"}>{selectedProduct.value?.name}</span></div>
 <div className={"grid grid-cols-[100px_1fr] gap-2 items-center"}><Label className={"text-gray-500"}>贷款额度</Label>
 <span className={"text-sm"}>{formatMoney(selectedProduct.value?.minAmount)}
@@ -129,8 +167,8 @@ null
 % - 
 {(selectedProduct.value?.maxInterestRate * 100).toFixed(2)}
 %</span></div>
-<div className={"grid grid-cols-[100px_1fr] gap-2 items-center"}><Label className={"text-gray-500"}>申请条件</Label>
-<span className={"text-sm"}>{selectedProduct.value?.requirement}</span></div></div>
+{selectedProduct.value?.requirement ? (<div className={"grid grid-cols-[100px_1fr] gap-2 items-center"}><Label className={"text-gray-500"}>申请条件</Label>
+<span className={"text-sm"}>{selectedProduct.value?.requirement}</span></div>) : null}</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

@@ -1,22 +1,24 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/qualification/upload.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElAlert, ElButton, ElCard, ElDatePicker, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElOption, ElSelect, ElUpload } from '@/migration/compat/element'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { ElMessage } from '@/migration/compat/element'
-const { Back, Upload, Aim } = ElementPlusIcons
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import type { FormInstance, FormRules } from '@/migration/compat/element'
 import { uploadQualification, submitQualification, ocrRecognition, getQualification } from '@/api/merchant/merchant-qualification'
 import './upload.migrated.css'
 
 export default function UploadPage() {
   const __vm = useCompatSetup(() => {
-const $router = getRouter()
-const route = getRoute()
-const router = getRouter()
+const $router = useRouter()
+const { Back, Upload, Aim } = ElementPlusIcons
+
+
+const route = useRoute()
+const router = useRouter()
 const formRef = ref<FormInstance>()
 
 const isEdit = computed(() => !!route.query.id)
@@ -155,13 +157,13 @@ onMounted(() => {
 <ElFormItem label={"资质名称"} prop={"qualificationName"}><ElInput placeholder={"请输入资质名称"} /></ElFormItem>
 <ElFormItem label={"资质文件"} prop={"fileUrl"}><ElUpload className={"upload-demo"} action={"/api/upload"} onSuccess={handleUploadSuccess} onError={handleUploadError} beforeUpload={beforeUpload} vSlotTip={() => (<><div className={"el-upload__tip"}> 支持 jpg、png、pdf 格式，文件大小不超过 10MB </div></>)}><ElButton type={"primary"}><ElIcon ><Upload  /></ElIcon>
  点击上传 </ElButton></ElUpload>
-<div className={"file-preview"}><ElImage src={formData.fileUrl} fit={"contain"} style={["width: 200px; height: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></ElFormItem>
+{formData.fileUrl ? (<div className={"file-preview"}><ElImage src={formData.fileUrl} fit={"contain"} style={["width: 200px; height: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>) : null}</ElFormItem>
 <ElFormItem label={"发证日期"} prop={"issueDate"}><ElDatePicker type={"date"} placeholder={"请选择发证日期"} format={"YYYY-MM-DD"} value-format={"YYYY-MM-DD"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"有效期至"} prop={"expiryDate"}><ElDatePicker type={"date"} placeholder={"请选择有效期至"} format={"YYYY-MM-DD"} value-format={"YYYY-MM-DD"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"OCR识别"}><ElButton type={"info"} onClick={handleOCR} disabled={!formData.fileUrl || submittingOCR.value}><ElIcon ><Aim  /></ElIcon>
  
 {submittingOCR.value ? '识别中...' : 'OCR识别'}</ElButton>
-<ElAlert className={"mt-2"} title={"OCR识别成功"} type={"success"} show-icon={true} /></ElFormItem>
+{formData.ocrData ? (<ElAlert className={"mt-2"} title={"OCR识别成功"} type={"success"} show-icon={true} />) : null}</ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmit} loading={submitLoading.value}>{isEdit.value ? '更新' : '提交'}</ElButton>
 <ElButton onClick={(e) => { $router.back() }}>取消</ElButton></ElFormItem></ElForm></ElCard></div>
     ) }

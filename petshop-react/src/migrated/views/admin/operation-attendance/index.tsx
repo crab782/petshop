@@ -36,7 +36,6 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -204,7 +203,7 @@ onMounted(() => {
 重置</Button>
 <Button variant={"secondary"} onClick={handleViewStats}><Calendar className={"mr-2 h-4 w-4"} />
 考勤统计</Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>ID</TableHead>
+<Card ><CardContent className={"pt-6"}><div className={"rounded-md border"}>{!loading.value ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>ID</TableHead>
 <TableHead >人员</TableHead>
 <TableHead className={"w-[120px]"}>日期</TableHead>
 <TableHead className={"w-[160px]"}>上班打卡</TableHead>
@@ -214,17 +213,17 @@ onMounted(() => {
 <TableBody >{(paginatedAttendance.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
 <TableCell >{row.userName}</TableCell>
 <TableCell >{new Date(row.date).toLocaleDateString('zh-CN')}</TableCell>
-<TableCell ><span className={"flex items-center gap-1"}><Clock className={"h-3 w-3"} />
+<TableCell >{row.checkInTime ? (<span className={"flex items-center gap-1"}><Clock className={"h-3 w-3"} />
  
-{row.checkInTime}</span>
+{row.checkInTime}</span>) : (<span >-</span>)}
 null</TableCell>
-<TableCell ><span className={"flex items-center gap-1"}><Clock className={"h-3 w-3"} />
+<TableCell >{row.checkOutTime ? (<span className={"flex items-center gap-1"}><Clock className={"h-3 w-3"} />
  
-{row.checkOutTime}</span>
+{row.checkOutTime}</span>) : (<span >-</span>)}
 null</TableCell>
 <TableCell >{row.workHours ? `${row.workHours}小时` : '-'}</TableCell>
 <TableCell ><Badge variant={statusMap[row.status]?.variant || 'outline'}>{statusMap[row.status]?.label || row.status}</Badge></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"7"}>暂无数据</TableCell></TableRow></TableBody></Table>
+{paginatedAttendance.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"7"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div>
 <div className={"flex items-center justify-end mt-4 gap-2"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.value?.total}
@@ -240,7 +239,7 @@ null</div>
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}>下一页</Button></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >考勤统计</DialogTitle></DialogHeader>
-<div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead >人员</TableHead>
+<div className={"rounded-md border"}>{!loading.value ? (<Table ><TableHeader ><TableRow ><TableHead >人员</TableHead>
 <TableHead className={"w-[120px]"}>月份</TableHead>
 <TableHead className={"w-[100px]"}>出勤天数</TableHead>
 <TableHead className={"w-[100px]"}>迟到天数</TableHead>
@@ -255,7 +254,7 @@ null</div>
 <TableCell ><Badge variant={"destructive"}>{row.absentDays}</Badge></TableCell>
 <TableCell >{row.totalWorkHours}
 小时</TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"7"}>暂无统计数据</TableCell></TableRow></TableBody></Table>
+{attendanceStats.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"7"}>暂无统计数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div></DialogContent></Dialog></div>
     ) }
   })

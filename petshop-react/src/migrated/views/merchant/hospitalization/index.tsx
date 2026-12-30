@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, Plus, Eye, RefreshCw, Calendar, User, PawPrint, BedDouble, LogOut } from '@/migration/compat/icons'
 import { getHospitalizations, dischargePatient, type HospitalizationRecord } from '@/api/hospitalization'
@@ -31,7 +31,7 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const records = ref<HospitalizationRecord[]>([])
@@ -150,8 +150,60 @@ onMounted(() => {
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-1"} />
  重置 </Button></div></div>
-<div className={"p-4 rounded-lg border bg-card"}><div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
-null
+<div className={"p-4 rounded-lg border bg-card"}>{loading.value ? (<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : ((filteredRecords.value?.length === 0 ? (<div className={"text-center py-12 text-muted-foreground"}> 暂无住院记录 </div>) : (<div className={"overflow-x-auto"}><table className={"w-full text-sm"}><thead ><tr className={"border-b bg-gray-50/50"}><th className={"h-10 px-4 text-left font-medium text-gray-500"}>宠物信息</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>主人</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>笼位</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>诊断</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>主治医生</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>入院日期</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>状态</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>操作</th></tr></thead>
+<tbody >{(filteredRecords.value)?.map((record) => (<tr className={"border-b transition-colors hover:bg-gray-50/30"} key={record.id}><td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
+<div ><div className={"font-medium"}>{record.petName}</div>
+<div className={"text-xs text-muted-foreground"}>{record.petType}</div></div></div></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><User className={"w-4 h-4 text-muted-foreground"} />
+<div ><div >{record.ownerName}</div>
+<div className={"text-xs text-muted-foreground"}>{record.ownerPhone}</div></div></div></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><BedDouble className={"w-4 h-4 text-muted-foreground"} />
+ 
+{record.cageNumber}</div></td>
+<td className={"px-4 py-3 max-w-[200px] truncate"}>{record.diagnosis}</td>
+<td className={"px-4 py-3"}>{record.doctorName}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-1 text-muted-foreground"}><Calendar className={"w-4 h-4"} />
+ 
+{formatDate(record.admissionDate)}</div></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusConfig(record.status).variant}>{getStatusConfig(record.status).text}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { viewDetail(record) }}><Eye className={"w-4 h-4 mr-1"} />
+ 查看 </Button>
+{record.status === 'hospitalized' ? (<Button variant={"ghost"} size={"sm"} onClick={(e) => { openDischargeDialog(record) }}><LogOut className={"w-4 h-4 mr-1"} />
+ 出院 </Button>) : null}</div></td></tr>))}</tbody></table></div>)))}
+{filteredRecords.value?.length === 0 ? (<div className={"text-center py-12 text-muted-foreground"}> 暂无住院记录 </div>) : (<div className={"overflow-x-auto"}><table className={"w-full text-sm"}><thead ><tr className={"border-b bg-gray-50/50"}><th className={"h-10 px-4 text-left font-medium text-gray-500"}>宠物信息</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>主人</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>笼位</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>诊断</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>主治医生</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>入院日期</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>状态</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>操作</th></tr></thead>
+<tbody >{(filteredRecords.value)?.map((record) => (<tr className={"border-b transition-colors hover:bg-gray-50/30"} key={record.id}><td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
+<div ><div className={"font-medium"}>{record.petName}</div>
+<div className={"text-xs text-muted-foreground"}>{record.petType}</div></div></div></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><User className={"w-4 h-4 text-muted-foreground"} />
+<div ><div >{record.ownerName}</div>
+<div className={"text-xs text-muted-foreground"}>{record.ownerPhone}</div></div></div></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><BedDouble className={"w-4 h-4 text-muted-foreground"} />
+ 
+{record.cageNumber}</div></td>
+<td className={"px-4 py-3 max-w-[200px] truncate"}>{record.diagnosis}</td>
+<td className={"px-4 py-3"}>{record.doctorName}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-1 text-muted-foreground"}><Calendar className={"w-4 h-4"} />
+ 
+{formatDate(record.admissionDate)}</div></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusConfig(record.status).variant}>{getStatusConfig(record.status).text}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { viewDetail(record) }}><Eye className={"w-4 h-4 mr-1"} />
+ 查看 </Button>
+{record.status === 'hospitalized' ? (<Button variant={"ghost"} size={"sm"} onClick={(e) => { openDischargeDialog(record) }}><LogOut className={"w-4 h-4 mr-1"} />
+ 出院 </Button>) : null}</div></td></tr>))}</tbody></table></div>)}
 null</div>
 <Dialog ><DialogContent className={"sm:max-w-[400px]"}><DialogHeader ><DialogTitle >办理出院</DialogTitle>
 <DialogDescription > 确认为 

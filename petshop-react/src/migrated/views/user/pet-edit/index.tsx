@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Upload } from '@/migration/compat/icons'
 import { getPetDetail, updatePet, createPet } from '@/api/user'
@@ -40,8 +40,8 @@ interface Pet {
   description?: string
 }
 
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const petId = route.params.id as string
 const isEdit = petId !== 'add'
 
@@ -144,8 +144,30 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-uvzss1 min-h-screen bg-gray-50 px-4 py-8"}><div className={"max-w-3xl mx-auto"}><Card ><CardHeader ><div className={"flex items-center gap-4"}><Button variant={"outline"} size={"icon"} onClick={handleBack}><ArrowLeft className={"w-5 h-5"} /></Button>
 <CardTitle >{isEdit ? '编辑宠物' : '添加宠物'}</CardTitle></div></CardHeader>
-<CardContent className={"space-y-8"}><div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
-<><div className={"flex flex-col items-center gap-4"}><div className={"relative"}><img className={"w-32 h-32 rounded-full object-cover border-4 border-gray-200"} src={form.value?.avatar} alt={"宠物头像"} />
+<CardContent className={"space-y-8"}>{loading.value ? (<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<><div className={"flex flex-col items-center gap-4"}><div className={"relative"}>{form.value?.avatar ? (<img className={"w-32 h-32 rounded-full object-cover border-4 border-gray-200"} src={form.value?.avatar} alt={"宠物头像"} />) : (<div className={"w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center border-4 border-gray-300"}><span className={"text-6xl"}>{form.value?.type === 'cat' ? '🐱' : form.value?.type === 'dog' ? '🐶' : '🐾'}</span></div>)}
+null
+<button className={"absolute bottom-0 right-0 w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white hover:bg-green-600 transition-colors"} onClick={handleAvatarUpload} disabled={avatarLoading.value}><Upload className={"w-5 h-5"} /></button></div>
+<p className={"text-sm text-gray-500"}>点击上传头像</p></div>
+<div className={"space-y-6"}><div className={"grid grid-cols-1 sm:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label htmlFor={"name"}>宠物名称 
+<span className={"text-red-500"}>*</span></Label>
+<Input id={"name"} placeholder={"请输入宠物名称"} maxLength={"50"} /></div>
+<div className={"space-y-2"}><Label htmlFor={"type"}>宠物类型 
+<span className={"text-red-500"}>*</span></Label>
+<Select ><SelectTrigger ><SelectValue placeholder={"请选择宠物类型"} /></SelectTrigger>
+<SelectContent >{(petTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div>
+<div className={"space-y-2"}><Label htmlFor={"breed"}>品种</Label>
+<Input id={"breed"} placeholder={"请输入品种"} maxLength={"50"} /></div>
+<div className={"space-y-2"}><Label htmlFor={"age"}>年龄</Label>
+<Input id={"age"} type={"number"} placeholder={"请输入年龄"} min={"0"} /></div>
+<div className={"space-y-2"}><Label htmlFor={"weight"}>体重 (kg)</Label>
+<Input id={"weight"} type={"number"} placeholder={"请输入体重"} step={"0.1"} min={"0"} /></div>
+<div className={"space-y-2"}><Label htmlFor={"birthday"}>生日</Label>
+<Input id={"birthday"} type={"date"} /></div></div>
+<div className={"space-y-2"}><Label htmlFor={"description"}>描述</Label>
+<Input className={"min-h-24"} id={"description"} type={"textarea"} placeholder={"请输入宠物描述"} maxLength={"500"} /></div>
+<div className={"flex justify-end gap-3 pt-4"}><Button variant={"outline"} onClick={handleBack}>取消</Button>
+<Button loading={submitting.value} onClick={handleSubmit}>{isEdit ? '保存' : '添加'}</Button></div></div></>)}
+<><div className={"flex flex-col items-center gap-4"}><div className={"relative"}>{form.value?.avatar ? (<img className={"w-32 h-32 rounded-full object-cover border-4 border-gray-200"} src={form.value?.avatar} alt={"宠物头像"} />) : (<div className={"w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center border-4 border-gray-300"}><span className={"text-6xl"}>{form.value?.type === 'cat' ? '🐱' : form.value?.type === 'dog' ? '🐶' : '🐾'}</span></div>)}
 null
 <button className={"absolute bottom-0 right-0 w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white hover:bg-green-600 transition-colors"} onClick={handleAvatarUpload} disabled={avatarLoading.value}><Upload className={"w-5 h-5"} /></button></div>
 <p className={"text-sm text-gray-500"}>点击上传头像</p></div>

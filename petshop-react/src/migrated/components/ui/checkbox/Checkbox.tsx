@@ -47,7 +47,7 @@ const checkboxClass = computed(() =>
 )
 
     return { __jsx: () => (
-<button type={"button"} role={"checkbox"} ariaChecked={modelValue} id={id} disabled={disabled} onClick={toggle} className={cn("vs-sho5c2", checkboxClass.value)}><Check className={"h-4 w-4"} /></button>
+<button type={"button"} role={"checkbox"} ariaChecked={modelValue} id={id} disabled={disabled} onClick={toggle} className={cn("vs-sho5c2", checkboxClass.value)}>{modelValue ? (<Check className={"h-4 w-4"} />) : null}</button>
     ) }
   })
   return __vm.__jsx()

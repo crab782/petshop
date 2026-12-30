@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Plus, ChevronLeft, ChevronRight } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -24,7 +24,7 @@ import {
 export const Status = StatusPage
 export default function StatusPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const tableData = ref<MerchantApplication[]>([])
 const dialogVisible = ref(false)
@@ -220,7 +220,27 @@ onMounted(() => {
 <SelectItem value={"withdrawn"}>已撤回</SelectItem></SelectContent></Select>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>查询</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"} /></div>
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"} /></div>) : (<div className={"overflow-x-auto"}><Table ><TableHeader ><TableRow ><TableHead className={"w-40"}>申请编号</TableHead>
+<TableHead className={"w-28"}>商户类型</TableHead>
+<TableHead >商户名称</TableHead>
+<TableHead className={"w-24"}>联系人</TableHead>
+<TableHead className={"w-28"}>联系电话</TableHead>
+<TableHead className={"w-24"}>状态</TableHead>
+<TableHead >驳回原因</TableHead>
+<TableHead className={"w-40"}>申请时间</TableHead>
+<TableHead className={"w-48 fixed right-0"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell className={"font-mono text-sm"}>{row.applicationNo}</TableCell>
+<TableCell >{getMerchantTypeText(row.merchantType)}</TableCell>
+<TableCell className={"font-medium"}>{row.merchantName}</TableCell>
+<TableCell >{row.contactPerson}</TableCell>
+<TableCell >{row.contactPhone}</TableCell>
+<TableCell ><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></TableCell>
+<TableCell className={"max-w-40 truncate"} title={row.rejectReason}>{row.rejectReason || '-'}</TableCell>
+<TableCell className={"text-sm text-gray-500"}>{formatDate(row.createdAt)}</TableCell>
+<TableCell className={"flex gap-1 fixed right-0 bg-white"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}> 详情 </Button>
+{row.status === 'pending' ? (<Button className={"text-amber-600"} variant={"link"} size={"sm"} onClick={(e) => { handleWithdraw(row) }}> 撤回 </Button>) : null}
+{row.status === 'rejected' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleReapply(row) }}> 重新申请 </Button>) : null}</TableCell></TableRow>))}
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></div>)}
 null
 <div className={"flex justify-end mt-6 gap-4 items-center"}><span className={"text-sm text-gray-500"}>共 
 {pagination.total}
@@ -234,41 +254,41 @@ null
 {(visiblePages.value)?.map((page) => (<Button key={page} variant={"outline"} size={"sm"} onClick={(e) => { handlePageChange(page) }} className={cn("", { 'bg-gray-100': page === pagination.page })}>{page}</Button>))}
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"w-4 h-4"} /></Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >申请详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 border rounded-lg p-4"}><div className={"space-y-3"}><div ><span className={"text-sm text-gray-500"}>申请编号</span>
+{currentApplication.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 border rounded-lg p-4"}><div className={"space-y-3"}><div ><span className={"text-sm text-gray-500"}>申请编号</span>
 <p className={"font-mono text-sm"}>{currentApplication.value?.applicationNo}</p></div>
 <div ><span className={"text-sm text-gray-500"}>商户类型</span>
 <p >{getMerchantTypeText(currentApplication.value?.merchantType)}</p></div>
 <div ><span className={"text-sm text-gray-500"}>联系人</span>
 <p >{currentApplication.value?.contactPerson}</p></div>
-<div ><span className={"text-sm text-gray-500"}>品牌名称</span>
-<p >{currentApplication.value?.brandName}</p></div>
-<div ><span className={"text-sm text-gray-500"}>统一社会信用代码</span>
-<p className={"font-mono text-sm"}>{currentApplication.value?.creditCode}</p></div></div>
+{currentApplication.value?.brandName ? (<div ><span className={"text-sm text-gray-500"}>品牌名称</span>
+<p >{currentApplication.value?.brandName}</p></div>) : null}
+{currentApplication.value?.creditCode ? (<div ><span className={"text-sm text-gray-500"}>统一社会信用代码</span>
+<p className={"font-mono text-sm"}>{currentApplication.value?.creditCode}</p></div>) : null}</div>
 <div className={"space-y-3"}><div ><span className={"text-sm text-gray-500"}>商户名称</span>
 <p className={"font-medium"}>{currentApplication.value?.merchantName}</p></div>
 <div ><span className={"text-sm text-gray-500"}>联系电话</span>
 <p >{currentApplication.value?.contactPhone}</p></div>
 <div ><span className={"text-sm text-gray-500"}>邮箱</span>
 <p >{currentApplication.value?.contactEmail}</p></div>
-<div ><span className={"text-sm text-gray-500"}>经营地址</span>
-<p >{currentApplication.value?.businessAddress}</p></div></div></div>
-<div ><span className={"text-sm text-gray-500"}>经营范围</span>
-<p >{currentApplication.value?.businessScope}</p></div>
-<div ><span className={"text-sm text-gray-500"}>门店数量</span>
+{currentApplication.value?.businessAddress ? (<div ><span className={"text-sm text-gray-500"}>经营地址</span>
+<p >{currentApplication.value?.businessAddress}</p></div>) : null}</div></div>
+{currentApplication.value?.businessScope ? (<div ><span className={"text-sm text-gray-500"}>经营范围</span>
+<p >{currentApplication.value?.businessScope}</p></div>) : null}
+{currentApplication.value?.chainStoreCount ? (<div ><span className={"text-sm text-gray-500"}>门店数量</span>
 <p >{currentApplication.value?.chainStoreCount}
-家</p></div>
+家</p></div>) : null}
 <div className={"flex gap-4"}><div ><span className={"text-sm text-gray-500"}>申请状态</span>
 <div className={"mt-1"}><Badge variant={getStatusVariant(currentApplication.value?.status)}>{getStatusText(currentApplication.value?.status)}</Badge></div></div>
 <div ><span className={"text-sm text-gray-500"}>申请时间</span>
 <p >{formatDate(currentApplication.value?.createdAt)}</p></div></div>
-<div ><span className={"text-sm text-gray-500"}>驳回原因</span>
-<p className={"text-red-600"}>{currentApplication.value?.rejectReason}</p></div>
-<div ><span className={"text-sm text-gray-500"}>撤回原因</span>
-<p >{currentApplication.value?.withdrawReason}</p></div>
-<div ><span className={"text-sm text-gray-500"}>备注</span>
-<p >{currentApplication.value?.remarks}</p></div></div>
+{currentApplication.value?.rejectReason ? (<div ><span className={"text-sm text-gray-500"}>驳回原因</span>
+<p className={"text-red-600"}>{currentApplication.value?.rejectReason}</p></div>) : null}
+{currentApplication.value?.withdrawReason ? (<div ><span className={"text-sm text-gray-500"}>撤回原因</span>
+<p >{currentApplication.value?.withdrawReason}</p></div>) : null}
+{currentApplication.value?.remarks ? (<div ><span className={"text-sm text-gray-500"}>备注</span>
+<p >{currentApplication.value?.remarks}</p></div>) : null}</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>关闭</Button>
-<Button variant={"warning"} onClick={handleWithdrawConfirm}> 撤回申请 </Button></DialogFooter></DialogContent></Dialog>
+{currentApplication.value?.status === 'pending' ? (<Button variant={"warning"} onClick={handleWithdrawConfirm}> 撤回申请 </Button>) : null}</DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >撤回申请</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div ><Label className={"mb-2"} htmlFor={"reason"}>撤回原因 
 <span className={"text-red-500"}>*</span></Label>

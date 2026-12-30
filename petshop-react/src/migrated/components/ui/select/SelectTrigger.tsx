@@ -2,21 +2,22 @@
 /* 由 petshop-vue 自动迁移生成：components/ui/select/SelectTrigger.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { cn } from '@/lib/utils'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
 import { cn } from '@/lib/utils'
-import { defineProps } from '@/migration/compat'
+import { ChevronDown } from '@/migration/compat/icons'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { defineProps } from '@/migration/compat'
 const disabled: any = undefined
 
 
 
 
-const { SelectTrigger, SelectIcon } = RadixVueCompat
-import { cn } from '@/lib/utils'
-import { ChevronDown } from '@/migration/compat/icons'
-
 export default function SelectTriggerPage() {
   const __vm = useCompatSetup(() => {
+const { SelectTrigger, SelectIcon } = RadixVueCompat
+
+
 interface Props {
   class?: string
   disabled?: boolean

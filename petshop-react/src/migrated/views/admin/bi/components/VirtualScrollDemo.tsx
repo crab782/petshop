@@ -8,6 +8,8 @@ import { TrendingUp, TrendingDown, BarChart3, RefreshCw, Eye, Trash2, Loader2 } 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 
 export const VirtualScrollDemo = VirtualScrollDemoPage
 export default function VirtualScrollDemoPage() {
@@ -91,16 +93,31 @@ onMounted(() => {
 条数据) </CardTitle>
 <Button size={"sm"} onClick={loadData} disabled={loading.value}><RefreshCw className={cn("w-4 h-4 mr-2", { 'animate-spin': loading.value })} />
  刷新数据 </Button></div></CardHeader>
-<CardContent ><div className={"flex justify-center items-center py-12"}><Loader2 className={"w-6 h-6 animate-spin text-gray-400"} /></div>
+<CardContent >{loading.value ? (<div className={"flex justify-center items-center py-12"}><Loader2 className={"w-6 h-6 animate-spin text-gray-400"} /></div>) : (<div className={"border rounded-lg overflow-hidden"}><div className={"max-h-[500px] overflow-y-auto"}><table className={"w-full"}><thead className={"bg-gray-50 sticky top-0"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-20"}>排名</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>名称</th>
+<th className={"px-4 py-3 text-right text-sm font-medium text-gray-500 w-32"}>数值</th>
+<th className={"px-4 py-3 text-right text-sm font-medium text-gray-500 w-32"}>营收</th>
+<th className={"px-4 py-3 text-center text-sm font-medium text-gray-500 w-24"}>趋势</th>
+<th className={"px-4 py-3 text-center text-sm font-medium text-gray-500 w-28"}>操作</th></tr></thead>
+<tbody className={"divide-y"}>{(tableData.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3"}><Badge variant={getRankBadgeVariant(row.rank)} size={"sm"}>{row.rank}</Badge></td>
+<td className={"px-4 py-3 text-sm"}>{row.name}</td>
+<td className={"px-4 py-3 text-sm text-right"}>{row.value?.toLocaleString()}
+ 
+{row.unit}</td>
+<td className={"px-4 py-3 text-sm text-right"}>¥
+{row.revenue?.toLocaleString() || '-'}</td>
+<td className={"px-4 py-3 text-center"}><DynamicComponent is={getTrendIcon(row.trend)} className={cn("w-4 h-4 mx-auto", getTrendColor(row.trend))} /></td>
+<td className={"px-4 py-3"}><div className={"flex justify-center gap-2"}><Button size={"sm"} variant={"ghost"} onClick={(e) => { handleView(row) }}><Eye className={"w-4 h-4"} /></Button>
+<Button size={"sm"} variant={"ghost"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 text-red-500"} /></Button></div></td></tr>))}</tbody></table></div></div>)}
 null
-<div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-gray-500"}>共 
+{!loading.value && tableData.value?.length > 0 ? (<div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-gray-500"}>共 
 {pagination.value?.total}
  条</span>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.currentPage === 1} onClick={(e) => { handlePageChange(pagination.value?.currentPage - 1) }}> 上一页 </Button>
 <span className={"flex items-center text-sm"}>{pagination.value?.currentPage}
  / 
 {totalPages || 1}</span>
-<Button variant={"outline"} size={"sm"} disabled={pagination.value?.currentPage >= totalPages} onClick={(e) => { handlePageChange(pagination.value?.currentPage + 1) }}> 下一页 </Button></div></div></CardContent></Card></div>
+<Button variant={"outline"} size={"sm"} disabled={pagination.value?.currentPage >= totalPages} onClick={(e) => { handlePageChange(pagination.value?.currentPage + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card></div>
     ) }
   })
   return __vm.__jsx()

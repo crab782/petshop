@@ -2,21 +2,21 @@
 /* 由 petshop-vue 自动迁移生成：views/home/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElButton, ElCard, ElCarousel, ElCarouselItem, ElCol, ElIcon, ElInput, ElLink, ElRow } from '@/migration/compat/element'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { getServices, getProducts, type Service, type Product } from '@/api/user'
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
+import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
-
-const { Scissor, HomeFilled, DocumentChecked, Food, Train, Van, Search, StarFilled, ShoppingCart, User, ArrowRight } = ElementPlusIcons
-import './index.migrated.css'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const { Scissor, HomeFilled, DocumentChecked, Food, Train, Van, Search, StarFilled, ShoppingCart, User, ArrowRight } = ElementPlusIcons
+
+const router = useRouter()
 
 const searchKeyword = ref('')
 
@@ -118,19 +118,19 @@ onMounted(() => {
 <p className={"service-merchant"}>{service.merchantName}</p>
 <div className={"service-footer"}><span className={"service-price"}>¥
 {service.price}</span>
-<span className={"service-duration"}>{service.duration}
-分钟</span></div></ElCard></ElCol>))}</ElRow></section>
+{service.duration ? (<span className={"service-duration"}>{service.duration}
+分钟</span>) : null}</div></ElCard></ElCol>))}</ElRow></section>
 <section className={"recommended-section"}><div className={"section-header"}><h2 className={"section-title"}>热门商品</h2>
 <ElLink className={"more-link"} href={"/user/shop"}> 查看更多 
 <ElIcon ><ArrowRight  /></ElIcon></ElLink></div>
-<ElRow gutter={16} loading={loadingProducts.value}>{(recommendedProducts.value)?.map((product) => (<ElCol key={product.id} span={6}><ElCard className={"product-card"} shadow={"hover"} onClick={(e) => { goToProductDetail(product) }}><div className={"product-image"}><img src={product.image} alt={product.name} />
+<ElRow gutter={16} loading={loadingProducts.value}>{(recommendedProducts.value)?.map((product) => (<ElCol key={product.id} span={6}><ElCard className={"product-card"} shadow={"hover"} onClick={(e) => { goToProductDetail(product) }}><div className={"product-image"}>{product.image ? (<img src={product.image} alt={product.name} />) : (<ElIcon size={48} color={"#909399"}><ShoppingCart  /></ElIcon>)}
 null</div>
 <h3 className={"product-name"}>{product.name}</h3>
-<p className={"product-desc"}>{product.description}</p>
+{product.description ? (<p className={"product-desc"}>{product.description}</p>) : null}
 <div className={"product-footer"}><span className={"product-price"}>¥
 {product.price}</span>
-<span className={"product-stock"}>库存: 
-{product.stock}</span>
+{product.stock > 0 ? (<span className={"product-stock"}>库存: 
+{product.stock}</span>) : (<span className={"product-stock out-of-stock"}>缺货</span>)}
 null</div></ElCard></ElCol>))}</ElRow></section>
 <footer className={"footer"}><div className={"footer-content"}><div className={"footer-section"}><h4 className={"footer-title"}>关于我们</h4>
 <p className={"footer-text"}>宠物服务平台致力于为您的爱宠提供专业、贴心的服务</p></div>

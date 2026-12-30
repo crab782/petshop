@@ -2,18 +2,18 @@
 /* 由 petshop-vue 自动迁移生成：components/ui/dropdown-menu/DropdownMenuLabel.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { cn } from '@/lib/utils'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
 import { cn } from '@/lib/utils'
-import { defineProps } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { defineProps } from '@/migration/compat'
 
 
-
-const { DropdownMenuLabel } = RadixVueCompat
-import { cn } from '@/lib/utils'
 
 export default function DropdownMenuLabelPage() {
   const __vm = useCompatSetup(() => {
+const { DropdownMenuLabel } = RadixVueCompat
+
 interface Props {
   class?: string
 }

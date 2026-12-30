@@ -1,9 +1,9 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/approvals/create.vue */
 import * as React from 'react'
-import { __bindRef, __compatRefs, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef, __compatRefs } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Plus, Trash2, Upload, FileText } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -18,8 +18,17 @@ export default function CreatePage() {
   const __vm = useCompatSetup(() => {
 const fileInput = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */
 const $refs = __compatRefs({ get fileInput() { return fileInput } })
-/* $refs 已由模板 ref 补丁提供真实实现 */
-const router = getRouter()
+
+
+
+
+
+
+
+
+
+
+const router = useRouter()
 const submitting = ref(false)
 
 const formData = reactive<CreateApprovalData>({
@@ -131,16 +140,16 @@ onMounted(() => {
 <div className={"text-sm text-muted-foreground"}>将文件拖到此处，或
 <em className={"text-primary"}>点击上传</em></div>
 <div className={"text-xs text-muted-foreground mt-1"}>只能上传 jpg/png/pdf 文件，且不超过 10MB</div>
-<input ref={__bindRef(fileInput)} className={"hidden"} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileUpload} /></div>
-<div className={"space-y-2"}>{(formData.attachments)?.map((file, index) => (<div className={"flex items-center justify-between p-3 bg-muted rounded-md"} key={index}><div className={"flex items-center gap-2"}><FileText className={"w-4 h-4 text-muted-foreground"} />
+<input className={"hidden"} ref={__bindRef(fileInput)} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileUpload} /></div>
+{formData.attachments && formData.attachments.length > 0 ? (<div className={"space-y-2"}>{(formData.attachments)?.map((file, index) => (<div className={"flex items-center justify-between p-3 bg-muted rounded-md"} key={index}><div className={"flex items-center gap-2"}><FileText className={"w-4 h-4 text-muted-foreground"} />
 <span className={"text-sm"}>{file}</span></div>
-<Button className={"text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { removeAttachment(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}</div></div>
+<Button className={"text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { removeAttachment(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}</div>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>审批节点配置</label>
 <div className={"space-y-3"}>{(formData.nodes)?.map((node, index) => (<div className={"flex items-center gap-3 p-3 bg-muted rounded-md"} key={index}><span className={"text-sm font-medium w-16"}>节点 
 {index + 1}</span>
 <Select ><SelectTrigger className={"flex-1"}><SelectValue placeholder={"请选择审批人"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={staff.id}>{staff.name}</SelectItem>))}</SelectContent></Select>
-<Button className={"text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { removeNode(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}
+{formData.nodes.length > 1 ? (<Button className={"text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { removeNode(index) }}><Trash2 className={"w-4 h-4"} /></Button>) : null}</div>))}
 <Button className={"flex items-center gap-2"} variant={"outline"} onClick={addNode}><Plus className={"w-4 h-4"} />
  添加节点 </Button></div></div>
 <div className={"flex gap-2 pt-4"}><Button onClick={submitForm} loading={submitting.value}>提交审批</Button>

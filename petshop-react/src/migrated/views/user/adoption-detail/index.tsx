@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElAlert, ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElCheckbox, ElCol, ElDescriptions, ElDescriptionsItem, ElDialog, ElEmpty, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElResult, ElRow, ElTabPane, ElTabs, ElTag } from '@/migration/compat/element'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRoute } from '@/migration/compat/router'
+import { useRoute } from '@/migration/compat/router'
 import { Phone, FileCheck } from '@/migration/compat/icons'
 import { ElMessage } from '@/migration/compat/element'
 import { getAdoptionPetDetail, getMyAdoptionApplication, submitAdoptionApplication } from '@/api/adoption'
@@ -41,7 +41,7 @@ interface AdoptionPet {
   story?: string
 }
 
-const route = getRoute()
+const route = useRoute()
 
 const loading = ref(false)
 const pet = ref<AdoptionPet | null>(null)
@@ -179,7 +179,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-ng933v adoption-detail-page"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/user/adoptions' }}>宠物领养</ElBreadcrumbItem>
 <ElBreadcrumbItem >领养详情</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"pet-card"} loading={loading.value}><div className={"pet-content"}><ElRow gutter={40}><ElCol xs={24} sm={24} md={12}><ElImage className={"pet-image"} src={pet.value?.image || 'https://placeholder.com/400x400'} fit={"cover"} previewSrcList={[pet.value?.image || 'https://placeholder.com/400x400']} /></ElCol>
+<ElCard className={"pet-card"} loading={loading.value}>{pet.value ? (<div className={"pet-content"}><ElRow gutter={40}><ElCol xs={24} sm={24} md={12}><ElImage className={"pet-image"} src={pet.value?.image || 'https://placeholder.com/400x400'} fit={"cover"} previewSrcList={[pet.value?.image || 'https://placeholder.com/400x400']} /></ElCol>
 <ElCol xs={24} sm={24} md={12}><div className={"pet-info"}><h2 className={"pet-name"}>{pet.value?.name}
  
 <ElTag type={getStatusType()} size={"large"}>{getStatusLabel()}</ElTag></h2>
@@ -198,17 +198,19 @@ onMounted(() => {
 <ElTag type={"success"} size={"large"}><ElIcon ><FileCheck  /></ElIcon>
  已疫苗 </ElTag>
 <ElTag type={"primary"} size={"large"}> 健康 </ElTag></div>
-<div className={"action-buttons"}><ElButton type={"primary"} size={"large"} onClick={(e) => { applicationDialogVisible.value = true }}> 申请领养 </ElButton>
+<div className={"action-buttons"}>{canApply.value ? (<ElButton type={"primary"} size={"large"} onClick={(e) => { applicationDialogVisible.value = true }}> 申请领养 </ElButton>) : ((application.value ? (<ElButton type={"info"} size={"large"} disabled={true}> 已申请 
+<ElTag type={application.value?.status === 'approved' ? 'success' : 'warning'} size={"small"}>{application.value?.status === 'approved' ? '已通过' : application.value?.status === 'rejected' ? '已拒绝' : '审核中'}</ElTag></ElButton>) : (<ElButton type={"info"} size={"large"} disabled={true}> 不可申请 </ElButton>)))}
+{application.value ? (<ElButton type={"info"} size={"large"} disabled={true}> 已申请 
+<ElTag type={application.value?.status === 'approved' ? 'success' : 'warning'} size={"small"}>{application.value?.status === 'approved' ? '已通过' : application.value?.status === 'rejected' ? '已拒绝' : '审核中'}</ElTag></ElButton>) : (<ElButton type={"info"} size={"large"} disabled={true}> 不可申请 </ElButton>)}
 null
-null
-<ElButton icon={Phone} size={"large"} onClick={handleContact}> 联系送养人 </ElButton></div></div></ElCol></ElRow></div>
+<ElButton icon={Phone} size={"large"} onClick={handleContact}> 联系送养人 </ElButton></div></div></ElCol></ElRow></div>) : (<ElEmpty description={"宠物不存在"} />)}
 null</ElCard>
 <ElCard className={"detail-tabs"}><ElTabs ><ElTabPane label={"宠物介绍"}><div className={"detail-section"}><h3 >宠物故事</h3>
 <p >{pet.value?.story || pet.value?.description || '暂无介绍'}</p></div>
 <div className={"detail-section"}><h3 >性格特点</h3>
 <p >{pet.value?.personality || '暂无描述'}</p></div>
-<div className={"detail-section"}><h3 >特殊需求</h3>
-<p >{pet.value?.specialNeeds}</p></div>
+{pet.value?.specialNeeds ? (<div className={"detail-section"}><h3 >特殊需求</h3>
+<p >{pet.value?.specialNeeds}</p></div>) : null}
 <div className={"detail-section"}><h3 >健康状况</h3>
 <div className={"health-info"}><div className={"health-item"}><span className={"health-label"}>健康状态：</span>
 <span className={"health-value"}>{pet.value?.healthStatus || '健康'}</span></div>
@@ -224,10 +226,10 @@ null</ElCard>
 <li >愿意为宠物提供良好的生活环境</li>
 <li >定期接种疫苗和体检</li>
 <li >科学喂养，不离不弃</li></ul></div></div></ElTabPane>
-<ElTabPane label={"我的申请"}><div className={"application-status"}><ElResult icon={application.value?.status === 'approved' ? 'success' : application.value?.status === 'rejected' ? 'error' : 'info'} title={application.value?.status === 'approved' ? '申请已通过' : application.value?.status === 'rejected' ? '申请未通过' : '审核中'} subTitle={application.value?.status === 'approved' ? '请尽快联系送养人办理领养手续' : application.value?.status === 'rejected' ? '很遗憾，请继续关注其他宠物' : '我们会尽快审核您的申请'} vSlotExtra={() => (<><ElDescriptions title={"申请信息"} column={2} border={true}><ElDescriptionsItem label={"申请时间"}>{application.value?.createdAt ? new Date(application.value?.createdAt).toLocaleString() : '-'}</ElDescriptionsItem>
+<ElTabPane label={"我的申请"}>{application.value ? (<div className={"application-status"}><ElResult icon={application.value?.status === 'approved' ? 'success' : application.value?.status === 'rejected' ? 'error' : 'info'} title={application.value?.status === 'approved' ? '申请已通过' : application.value?.status === 'rejected' ? '申请未通过' : '审核中'} subTitle={application.value?.status === 'approved' ? '请尽快联系送养人办理领养手续' : application.value?.status === 'rejected' ? '很遗憾，请继续关注其他宠物' : '我们会尽快审核您的申请'} vSlotExtra={() => (<><ElDescriptions title={"申请信息"} column={2} border={true}><ElDescriptionsItem label={"申请时间"}>{application.value?.createdAt ? new Date(application.value?.createdAt).toLocaleString() : '-'}</ElDescriptionsItem>
 <ElDescriptionsItem label={"审核状态"}><ElTag type={application.value?.status === 'approved' ? 'success' : application.value?.status === 'rejected' ? 'danger' : 'warning'}>{application.value?.status === 'approved' ? '已通过' : application.value?.status === 'rejected' ? '已拒绝' : '审核中'}</ElTag></ElDescriptionsItem>
 <ElDescriptionsItem label={"领养原因"} span={2}>{application.value?.adoptionReason}</ElDescriptionsItem>
-<ElDescriptionsItem label={"养宠经验"} span={2}>{application.value?.petExperience || '无'}</ElDescriptionsItem></ElDescriptions></>)} /></div>
+<ElDescriptionsItem label={"养宠经验"} span={2}>{application.value?.petExperience || '无'}</ElDescriptionsItem></ElDescriptions></>)} /></div>) : (<ElEmpty description={"您还没有提交申请"} />)}
 null</ElTabPane></ElTabs></ElCard>
 <ElDialog title={"申请领养"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { applicationDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} loading={applicationLoading.value} onClick={handleSubmitApplication}> 提交申请 </ElButton></>)}><ElForm model={applicationForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"领养原因"} required={true}><ElInput type={"textarea"} rows={4} placeholder={"请详细说明您为什么想领养这只宠物，以及您将如何照顾它"} maxLength={"500"} show-word-limit={true} /></ElFormItem>

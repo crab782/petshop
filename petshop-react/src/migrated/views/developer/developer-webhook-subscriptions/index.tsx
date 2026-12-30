@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCompat, ElForm, ElFormItem, ElIcon, ElOption, ElPagination, ElSelect, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, RotateCcw, Plus } from '@/migration/compat/icons'
 import { getWebhookSubscriptions, deleteWebhookSubscription, type WebhookSubscription } from '@/api/open-api/webhook'
@@ -16,7 +16,7 @@ import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const tableData = ref<WebhookSubscription[]>([])
@@ -99,7 +99,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-rtr9wr app-container"}><ElCard vSlotHeader={({ row }) => (<><div className={"card-header"}><span >Webhook 订阅管理</span>
+<div className={"vs-rtr9wr app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >Webhook 订阅管理</span>
 <ElButton type={"primary"} onClick={handleCreate}><ElIcon ><Plus  /></ElIcon>
  创建订阅 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"应用"}><ElSelect placeholder={"选择应用"} clearable={true}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
 <ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"启用"} value={"active"} />

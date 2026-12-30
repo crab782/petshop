@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive } from '@/migration/compat'
 import { toast } from 'sonner'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { ArrowLeft, Upload, Download, FileText, Check, X, AlertCircle } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -24,7 +24,7 @@ import {
 export const Import = ImportPage
 export default function ImportPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const fileList = ref<any[]>([])
 const uploading = ref(false)
@@ -128,16 +128,19 @@ const formatFileSize = (bytes: number): string => {
  返回 </Button>
 <h2 className={"text-xl font-semibold"}>商品类目导入</h2></div>
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2 space-y-6"}><Card ><CardHeader ><CardTitle >上传文件</CardTitle></CardHeader>
-<CardContent ><div className={"space-y-4"}><div className={cn("border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center hover:border-primary transition-colors", { 'border-primary bg-primary/5': fileList.value?.length > 0 })}><div ><Upload className={"h-12 w-12 mx-auto text-muted-foreground mb-4"} />
+<CardContent ><div className={"space-y-4"}><div className={cn("border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center hover:border-primary transition-colors", { 'border-primary bg-primary/5': fileList.value?.length > 0 })}>{fileList.value?.length === 0 ? (<div ><Upload className={"h-12 w-12 mx-auto text-muted-foreground mb-4"} />
 <p className={"text-muted-foreground mb-2"}>将文件拖到此处，或点击上传</p>
 <p className={"text-sm text-muted-foreground"}>只能上传 xlsx/xls 文件，且不超过 5MB</p>
 <input className={"hidden"} id={"file-upload"} type={"file"} accept={".xlsx,.xls"} onChange={handleFileChange} />
-<Button className={"mt-4"} variant={"outline"} onClick={(e) => { document.getElementById('file-upload')?.click() }}> 选择文件 </Button></div>
+<Button className={"mt-4"} variant={"outline"} onClick={(e) => { document.getElementById('file-upload')?.click() }}> 选择文件 </Button></div>) : (<div className={"flex items-center justify-center gap-4"}><FileText className={"h-8 w-8 text-primary"} />
+<div className={"text-left"}><p className={"font-medium"}>{fileList.value[0].name}</p>
+<p className={"text-sm text-muted-foreground"}>{formatFileSize(fileList.value[0].size)}</p></div>
+<Button variant={"ghost"} size={"sm"} onClick={handleRemoveFile}><X className={"h-4 w-4"} /></Button></div>)}
 null</div>
-<div className={"space-y-2"}><div className={"flex justify-between text-sm"}><span >上传中...</span>
+{uploading.value ? (<div className={"space-y-2"}><div className={"flex justify-between text-sm"}><span >上传中...</span>
 <span >{uploadProgress.value}
 %</span></div>
-<div className={"w-full bg-muted rounded-full h-2"}><div className={"bg-primary h-2 rounded-full transition-all duration-200"} style={[{ width: uploadProgress.value + '%' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></div>
+<div className={"w-full bg-muted rounded-full h-2"}><div className={"bg-primary h-2 rounded-full transition-all duration-200"} style={[{ width: uploadProgress.value + '%' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></div>) : null}
 <div className={"flex gap-3"}><Button disabled={uploading.value || fileList.value?.length === 0} onClick={handleUpload}><Upload className={"h-4 w-4 mr-2"} />
  
 {uploading.value ? '导入中...' : '开始导入'}</Button>
@@ -162,17 +165,17 @@ null</div>
 <div className={"flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg"}><AlertCircle className={"h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5"} />
 <p className={"text-sm text-blue-700 dark:text-blue-300"}>建议先导出现有数据进行备份</p></div></div></CardContent></Card></div></div>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >导入结果</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-3 gap-4"}><div className={"text-center p-4 bg-muted rounded-lg"}><div className={"text-2xl font-bold"}>{importResult.value?.total}</div>
+{importResult.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-3 gap-4"}><div className={"text-center p-4 bg-muted rounded-lg"}><div className={"text-2xl font-bold"}>{importResult.value?.total}</div>
 <div className={"text-sm text-muted-foreground"}>总记录数</div></div>
 <div className={"text-center p-4 bg-green-50 dark:bg-green-950 rounded-lg"}><div className={"text-2xl font-bold text-green-600"}>{importResult.value?.success}</div>
 <div className={"text-sm text-green-600"}>成功导入</div></div>
 <div className={"text-center p-4 bg-red-50 dark:bg-red-950 rounded-lg"}><div className={"text-2xl font-bold text-red-600"}>{importResult.value?.failed}</div>
 <div className={"text-sm text-red-600"}>导入失败</div></div></div>
-<div ><h4 className={"font-medium mb-2"}>错误详情</h4>
+{importResult.value?.errors && importResult.value?.errors.length > 0 ? (<div ><h4 className={"font-medium mb-2"}>错误详情</h4>
 <div className={"max-h-[200px] overflow-y-auto space-y-2"}>{(importResult.value?.errors)?.map((error, index) => (<div className={"text-sm p-2 bg-red-50 dark:bg-red-950 rounded"} key={index}><span className={"font-medium"}>第 
 {error.row}
  行：</span>
-<span className={"text-red-600"}>{error.message}</span></div>))}</div></div></div>
+<span className={"text-red-600"}>{error.message}</span></div>))}</div></div>) : null}</div>) : null}
 <DialogFooter ><Button onClick={handleCloseResult}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

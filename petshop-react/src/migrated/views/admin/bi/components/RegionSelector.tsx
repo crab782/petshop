@@ -8,12 +8,15 @@ import { ChevronDown, Check, MapPin } from '@/migration/compat/icons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
+const RegionSelectorPage: any = undefined
 const disabled: any = undefined
+const placeholder: any = undefined
+const clearable: any = undefined
 
 
 
 export const RegionSelector = RegionSelectorPage
-export default function RegionSelectorPage() {
+export default React.forwardRef(function RegionSelectorPage(_props, __exposeRef) {
   const __vm = useCompatSetup(() => {
 interface RegionOption {
   value: string
@@ -280,22 +283,21 @@ watch(() => props.modelValue, (newVal) => {
   }
 }, { immediate: true })
 
-defineExpose({
-  clearSelection,
-  getSelectedOptions: () => selectedPath.value
-})
+defineExpose({ get clearSelection() { return clearSelection }, getSelectedOptions: () => selectedPath.value })
 
     return { __jsx: () => (
-<div className={"vs-d8ux38 relative w-full"} clickOutside={() => isOpen.value = false}><button className={"flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} type={"button"} disabled={disabled} onClick={toggleDropdown}><span className={cn("", displayText.value ? 'text-foreground' : 'text-muted-foreground')}><span className={"flex items-center gap-2"}><MapPin className={"w-4 h-4 text-muted-foreground"} />
+<div className={"vs-d8ux38 relative w-full"} clickOutside={() => isOpen.value = false}><button className={"flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} type={"button"} disabled={disabled} onClick={toggleDropdown}><span className={cn("", displayText.value ? 'text-foreground' : 'text-muted-foreground')}>{displayText.value ? (<span className={"flex items-center gap-2"}><MapPin className={"w-4 h-4 text-muted-foreground"} />
  
-{displayText.value}</span>
+{displayText.value}</span>) : (<span >{placeholder}</span>)}
 null</span>
-<div className={"flex items-center gap-2"}><button className={"text-muted-foreground hover:text-foreground"} type={"button"} onClick={(e) => { e.stopPropagation(); return (clearSelection)(e) }}> × </button>
+<div className={"flex items-center gap-2"}>{clearable && displayText.value ? (<button className={"text-muted-foreground hover:text-foreground"} type={"button"} onClick={(e) => { e.stopPropagation(); return (clearSelection)(e) }}> × </button>) : null}
 <ChevronDown className={"h-4 w-4 opacity-50"} /></div></button>
-<div className={"absolute z-50 mt-1 w-full rounded-md border bg-popover text-popover-foreground shadow-md"}><div className={"border-b p-2"}><button className={"flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"} type={"button"} onClick={goBack}> ← 返回上一级 </button></div>
+{isOpen.value ? (<div className={"absolute z-50 mt-1 w-full rounded-md border bg-popover text-popover-foreground shadow-md"}>{currentLevel.value > 0 ? (<div className={"border-b p-2"}><button className={"flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"} type={"button"} onClick={goBack}> ← 返回上一级 </button></div>) : null}
 <div className={"max-h-60 overflow-auto p-1"}>{(currentOptions.value)?.map((option) => (<button className={"flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground"} key={option.value} type={"button"} onClick={(e) => { selectOption(option) }}><span >{option.label}</span>
-<Badge className={"ml-2"} variant={getLevelBadgeVariant(option.level)}>{getLevelLabel(option.level)}</Badge></button>))}</div></div></div>
+<Badge className={"ml-2"} variant={getLevelBadgeVariant(option.level)}>{getLevelLabel(option.level)}</Badge></button>))}</div></div>) : null}</div>
     ) }
   })
+  // defineExpose 暴露的对象通过 ref 提供给父组件（对应 Vue 组件实例 ref）
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})

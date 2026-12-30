@@ -27,9 +27,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -427,8 +426,8 @@ onMounted(() => {
  批量禁用 </Button>
 <Button variant={"destructive"} size={"sm"} disabled={selectedIds.value?.length === 0} onClick={handleBatchDelete}><Trash2 className={"h-4 w-4 mr-2"} />
  批量删除 </Button></div>
-<div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[55px]"}><Checkbox modelValue={selectedIds.value?.length === paginatedMerchants.value?.length && paginatedMerchants.value?.length > 0} onUpdate={(v) => { toggleSelectAll }} /></th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>商家ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium min-w-[150px]"}>商家名称</th>
@@ -450,15 +449,15 @@ onMounted(() => {
                         'bg-red-100 text-red-800 hover:bg-red-100': merchant.status === 'rejected'
                       })}>{statusMap[merchant.status]?.label || merchant.status}</Badge></td>
 <td className={"p-4 text-muted-foreground"}>{merchant.createTime}</td>
-<td className={"p-4"}><div className={"flex items-center gap-2 flex-wrap"}><Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} size={"sm"} onClick={(e) => { handleApprove(merchant) }}><Check className={"h-4 w-4 mr-1"} />
- 通过 </Button>
-<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleReject(merchant) }}><X className={"h-4 w-4 mr-1"} />
- 拒绝 </Button>
+<td className={"p-4"}><div className={"flex items-center gap-2 flex-wrap"}>{merchant.status === 'pending' ? (<Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} size={"sm"} onClick={(e) => { handleApprove(merchant) }}><Check className={"h-4 w-4 mr-1"} />
+ 通过 </Button>) : null}
+{merchant.status === 'pending' ? (<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleReject(merchant) }}><X className={"h-4 w-4 mr-1"} />
+ 拒绝 </Button>) : null}
 <Button variant={"outline"} size={"sm"} onClick={(e) => { handleViewDetail(merchant) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(merchant) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr></tbody></table></div></div>
+{paginatedMerchants.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {pagination.value?.total}
  条</span>
@@ -476,7 +475,7 @@ onMounted(() => {
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages.value} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >商家详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家ID</label>
+{selectedMerchant.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家ID</label>
 <p className={"text-sm"}>{selectedMerchant.value?.id}</p></div>
 <div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家名称</label>
 <p className={"text-sm"}>{selectedMerchant.value?.name}</p></div>
@@ -497,10 +496,10 @@ onMounted(() => {
 <div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>评分</label>
 <p className={"text-sm"}>{(selectedMerchant.value as any).rating || '-'}</p></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm font-medium text-muted-foreground"}>创建时间</label>
-<p className={"text-sm"}>{selectedMerchant.value?.createTime}</p></div></div></div>
+<p className={"text-sm"}>{selectedMerchant.value?.createTime}</p></div></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>关闭</Button>
-<Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} onClick={(e) => { handleApprove(selectedMerchant.value!) }}> 审核通过 </Button>
-<Button variant={"destructive"} onClick={(e) => { handleReject(selectedMerchant.value!) }}> 审核拒绝 </Button></DialogFooter></DialogContent></Dialog>
+{selectedMerchant.value?.status === 'pending' ? (<Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} onClick={(e) => { handleApprove(selectedMerchant.value!) }}> 审核通过 </Button>) : null}
+{selectedMerchant.value?.status === 'pending' ? (<Button variant={"destructive"} onClick={(e) => { handleReject(selectedMerchant.value!) }}> 审核拒绝 </Button>) : null}</DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"sm:max-w-[400px]"}><DialogHeader ><DialogTitle >拒绝原因</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>请填写拒绝原因</label>
 <textarea className={"flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入拒绝原因"} rows={4} /></div></div>

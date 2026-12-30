@@ -75,7 +75,7 @@ const displayValue = computed(() => {
 
     return { __jsx: () => (
 <div role={"progressbar"} ariaValuenow={modelValue} ariaValuemin={0} ariaValuemax={max} className={cn("vs-f8h5mq", progressClass.value)}><div className={cn("", indicatorClass.value)} style={[{ transform: `translateX(-${100 - percentage}%)` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
-<div className={"absolute inset-0 flex items-center justify-center text-xs font-medium text-primary-foreground"}>{displayValue.value}</div></div>
+{displayValue.value ? (<div className={"absolute inset-0 flex items-center justify-center text-xs font-medium text-primary-foreground"}>{displayValue.value}</div>) : null}</div>
     ) }
   })
   return __vm.__jsx()

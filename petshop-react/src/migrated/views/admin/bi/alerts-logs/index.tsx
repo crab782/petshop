@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/alerts-logs/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted, onUnmounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -263,7 +263,7 @@ onUnmounted(() => {
 <div className={"text-2xl font-bold text-gray-900"}>{statistics.value?.avgAcknowledgementTime.toFixed(2)}</div></div>
 <div className={"text-center"}><div className={"text-sm text-gray-500 mb-1"}>平均解决时间 (分钟)</div>
 <div className={"text-2xl font-bold text-gray-900"}>{statistics.value?.avgResolutionTime.toFixed(2)}</div></div></div></CardContent></Card>
-<Card className={"mb-6"}><CardContent className={"pt-6"}><div ref={__bindRef(chartRef)} className={"w-full h-[400px]"} /></CardContent></Card>
+<Card className={"mb-6"}><CardContent className={"pt-6"}><div className={"w-full h-[400px]"} ref={__bindRef(chartRef)} /></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><div className={"flex justify-between items-start mb-4 flex-wrap gap-4"}><div className={"flex flex-wrap gap-3 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>告警 ID</label>
 <Input className={"w-40"} placeholder={"请输入告警 ID"} /></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>级别</label>

@@ -71,18 +71,52 @@ onMounted(() => { fetchData() })
 <th className={"px-4 py-3 text-center text-sm font-medium border-b"}>剩余天数</th>
 <th className={"px-4 py-3 text-center text-sm font-medium border-b"}>库存数量</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>
-null
+ 加载中... </div></td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.batchNo}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productionDate}</td>
+<td className={"px-4 py-3 text-sm border-b"}><span className={cn("", row.daysToExpiry <= 7 ? 'text-red-500 font-bold' : row.daysToExpiry <= 30 ? 'text-yellow-500 font-bold' : '')}>{row.expiryDate}</span></td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.daysToExpiry <= 7 ? (<Badge variant={"destructive"}>{row.daysToExpiry}
+天</Badge>) : ((row.daysToExpiry <= 30 ? (<Badge variant={"secondary"}>{row.daysToExpiry}
+天</Badge>) : (<Badge variant={"outline"}>{row.daysToExpiry}
+天</Badge>)))}
+{row.daysToExpiry <= 30 ? (<Badge variant={"secondary"}>{row.daysToExpiry}
+天</Badge>) : (<Badge variant={"outline"}>{row.daysToExpiry}
+天</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.stockQuantity}</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleClearanceItem(row) }}>清仓</Button></div></td></tr>)))))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.batchNo}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productionDate}</td>
+<td className={"px-4 py-3 text-sm border-b"}><span className={cn("", row.daysToExpiry <= 7 ? 'text-red-500 font-bold' : row.daysToExpiry <= 30 ? 'text-yellow-500 font-bold' : '')}>{row.expiryDate}</span></td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.daysToExpiry <= 7 ? (<Badge variant={"destructive"}>{row.daysToExpiry}
+天</Badge>) : ((row.daysToExpiry <= 30 ? (<Badge variant={"secondary"}>{row.daysToExpiry}
+天</Badge>) : (<Badge variant={"outline"}>{row.daysToExpiry}
+天</Badge>)))}
+{row.daysToExpiry <= 30 ? (<Badge variant={"secondary"}>{row.daysToExpiry}
+天</Badge>) : (<Badge variant={"outline"}>{row.daysToExpiry}
+天</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.stockQuantity}</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleClearanceItem(row) }}>清仓</Button></div></td></tr>)))}
 {(tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.batchNo}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productionDate}</td>
 <td className={"px-4 py-3 text-sm border-b"}><span className={cn("", row.daysToExpiry <= 7 ? 'text-red-500 font-bold' : row.daysToExpiry <= 30 ? 'text-yellow-500 font-bold' : '')}>{row.expiryDate}</span></td>
-<td className={"px-4 py-3 text-sm text-center border-b"}><Badge variant={"destructive"}>{row.daysToExpiry}
-天</Badge>
-null
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.daysToExpiry <= 7 ? (<Badge variant={"destructive"}>{row.daysToExpiry}
+天</Badge>) : ((row.daysToExpiry <= 30 ? (<Badge variant={"secondary"}>{row.daysToExpiry}
+天</Badge>) : (<Badge variant={"outline"}>{row.daysToExpiry}
+天</Badge>)))}
+{row.daysToExpiry <= 30 ? (<Badge variant={"secondary"}>{row.daysToExpiry}
+天</Badge>) : (<Badge variant={"outline"}>{row.daysToExpiry}
+天</Badge>)}
 null</td>
 <td className={"px-4 py-3 text-sm text-center border-b"}>{row.stockQuantity}</td>
 <td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
@@ -108,8 +142,9 @@ null</td>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>有效期至</label>
 <p className={cn("text-sm font-medium", currentProduct.value?.daysToExpiry <= 7 ? 'text-red-500' : 'text-yellow-500')}>{currentProduct.value?.expiryDate}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>剩余天数</label>
-<p ><Badge variant={"destructive"}>{currentProduct.value?.daysToExpiry}
-天</Badge>
+<p >{currentProduct.value?.daysToExpiry <= 7 ? (<Badge variant={"destructive"}>{currentProduct.value?.daysToExpiry}
+天</Badge>) : (<Badge variant={"secondary"}>{currentProduct.value?.daysToExpiry}
+天</Badge>)}
 null</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>库存数量</label>
 <p className={"text-sm font-medium"}>{currentProduct.value?.stockQuantity}</p></div></div>

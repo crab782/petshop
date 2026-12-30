@@ -1,13 +1,12 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/qualification/review.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElButton, ElCard, ElDescriptions, ElDescriptionsItem, ElDivider, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElRadio, ElRadioGroup, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { ElMessage, ElMessageBox } from '@/migration/compat/element'
-const { Back } = ElementPlusIcons
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import type { FormInstance, FormRules } from '@/migration/compat/element'
 import { getQualification, reviewQualification } from '@/api/merchant/merchant-qualification'
 import './review.migrated.css'
@@ -15,9 +14,12 @@ import './review.migrated.css'
 export const Review = ReviewPage
 export default function ReviewPage() {
   const __vm = useCompatSetup(() => {
-const $router = getRouter()
-const route = getRoute()
-const router = getRouter()
+const $router = useRouter()
+const { Back } = ElementPlusIcons
+
+
+const route = useRoute()
+const router = useRouter()
 const formRef = ref<FormInstance>()
 
 const loading = ref(false)
@@ -125,10 +127,10 @@ onMounted(() => {
 <ElDescriptionsItem label={"发证日期"} span={2}>{qualification.value?.issueDate || '-'}</ElDescriptionsItem>
 <ElDescriptionsItem label={"有效期至"} span={2}>{qualification.value?.expiryDate || '-'}</ElDescriptionsItem>
 <ElDescriptionsItem label={"创建时间"} span={2}>{qualification.value?.createdTime}</ElDescriptionsItem></ElDescriptions>
-<div className={"file-preview-section mb-4"}><h4 >资质文件</h4>
-<ElImage src={qualification.value?.fileUrl} fit={"contain"} previewSrcList={[qualification.value?.fileUrl]} style={["max-width: 100%; max-height: 500px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
-<div className={"ocr-result-section mb-4"}><h4 >OCR识别结果</h4>
-<ElInput type={"textarea"} value={qualification.value?.ocrData} rows={4} readOnly={true} /></div>
+{qualification.value?.fileUrl ? (<div className={"file-preview-section mb-4"}><h4 >资质文件</h4>
+<ElImage src={qualification.value?.fileUrl} fit={"contain"} previewSrcList={[qualification.value?.fileUrl]} style={["max-width: 100%; max-height: 500px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>) : null}
+{qualification.value?.ocrData ? (<div className={"ocr-result-section mb-4"}><h4 >OCR识别结果</h4>
+<ElInput type={"textarea"} value={qualification.value?.ocrData} rows={4} readOnly={true} /></div>) : null}
 <ElDivider  />
 <h4 className={"mb-4"}>审核操作</h4>
 <ElForm ref={__bindRef(formRef)} model={reviewForm} rules={reviewRules} label-width={"100px"} style={["max-width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"审核结果"} prop={"reviewResult"}><ElRadioGroup ><ElRadio label={"approved"}><ElTag type={"success"}>通过</ElTag></ElRadio>

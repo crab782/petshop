@@ -314,7 +314,7 @@ onMounted(() => {
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >交易详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>交易号</label>
+{currentTrade.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>交易号</label>
 <div className={"font-mono"}>{currentTrade.value?.tradeNo}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>用户</label>
 <div >{currentTrade.value?.userName}
@@ -341,12 +341,12 @@ onMounted(() => {
 <div >{currentTrade.value?.createTime}</div></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>风险特征</label>
 <textarea className={"w-full h-28 p-2 border rounded-md bg-muted text-sm font-mono"} value={formatRiskFeatures(currentTrade.value?.riskFeatures)} readOnly={true} /></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
-<div >{currentTrade.value?.handler}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
-<div >{currentTrade.value?.handleTime}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
-<div >{currentTrade.value?.handleResult}</div></div></div></div></DialogContent></Dialog>
+{currentTrade.value?.handler ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
+<div >{currentTrade.value?.handler}</div></div>) : null}
+{currentTrade.value?.handleTime ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
+<div >{currentTrade.value?.handleTime}</div></div>) : null}
+{currentTrade.value?.handleResult ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
+<div >{currentTrade.value?.handleResult}</div></div>) : null}</div></div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >处理虚假交易</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>交易号</label>
 <Input modelValue={currentTrade.value?.tradeNo} disabled={true} /></div>

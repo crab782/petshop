@@ -23,7 +23,6 @@ import { VideoEditor } from '@/components/integration/VideoEditor'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const ToolSelector = ToolSelectorPage
 export default function ToolSelectorPage() {
   const __vm = useCompatSetup(() => {
@@ -122,14 +121,15 @@ onMounted(() => {
 <p className={"text-sm text-muted-foreground mb-3"}>{tool.description}</p>
 <Badge variant={tool.available ? 'default' : 'secondary'}>{tool.available ? '可用' : '不可用'}</Badge></CardContent></Card>))}</div>
 <div className={"border-t pt-6"}><h3 className={"text-sm font-medium mb-4"}>已选工具</h3>
-<div className={"flex flex-wrap gap-2"}>{(selectedTools.value)?.map((tool) => (<Badge className={"flex items-center gap-2 py-2 px-3 cursor-pointer hover:bg-muted"} key={tool.key} variant={"outline"}><DynamicComponent className={"h-4 w-4"} is={tool.icon} />
+{selectedTools.value?.length > 0 ? (<div className={"flex flex-wrap gap-2"}>{(selectedTools.value)?.map((tool) => (<Badge className={"flex items-center gap-2 py-2 px-3 cursor-pointer hover:bg-muted"} key={tool.key} variant={"outline"}><DynamicComponent className={"h-4 w-4"} is={tool.icon} />
  
 {tool.name}
  
-<button className={"ml-1 hover:text-destructive"} onClick={(e) => { e.stopPropagation(); removeTool(tool) }}> × </button></Badge>))}</div>
+<button className={"ml-1 hover:text-destructive"} onClick={(e) => { e.stopPropagation(); removeTool(tool) }}> × </button></Badge>))}</div>) : (<div className={"flex flex-col items-center justify-center py-8 text-muted-foreground"}><FileText className={"h-12 w-12 mb-2 text-muted-foreground/50"} />
+<p className={"text-sm"}>暂未选择任何工具</p></div>)}
 null</div></CardContent></Card>
 <Dialog open={showToolDialog.value} onOpenChange={(e) => { showToolDialog.value = e }}><DialogContent className={"max-w-[90vw] max-h-[85vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{currentTool.value?.name}</DialogTitle></DialogHeader>
-<DynamicComponent is={currentTool.value?.component} key={currentTool.value?.key} /></DialogContent></Dialog></div>
+{currentTool.value ? (<DynamicComponent is={currentTool.value?.component} key={currentTool.value?.key} />) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

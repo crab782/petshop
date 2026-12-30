@@ -18,10 +18,10 @@ const popularityData = ref([
 ])
 
     return { __jsx: () => (
-<div className={"vs-6ukae0 pms-popularity"}><ElCard shadow={"never"} vSlotHeader={({ row, $index }) => (<><span className={"title"}>项目热度</span></>)}><ElTable data={popularityData.value} border={true} stripe={true}><ElTableColumn prop={"service"} label={"服务项目"} width={"200"} />
+<div className={"vs-6ukae0 pms-popularity"}><ElCard shadow={"never"} vSlotHeader={() => (<><span className={"title"}>项目热度</span></>)}><ElTable data={popularityData.value} border={true} stripe={true}><ElTableColumn prop={"service"} label={"服务项目"} width={"200"} />
 <ElTableColumn prop={"views"} label={"浏览量"} width={"120"} />
 <ElTableColumn prop={"bookings"} label={"预约量"} width={"120"} />
-<ElTableColumn prop={"conversionRate"} label={"转化率"} width={"150"} vSlotDefault={({ row, $index }) => (<><ElProgress percentage={row.conversionRate} showText={false} />
+<ElTableColumn prop={"conversionRate"} label={"转化率"} width={"150"} vSlotDefault={({ row }) => (<><ElProgress percentage={row.conversionRate} showText={false} />
 <span className={"ml-2"}>{row.conversionRate}
 %</span></>)} />
 <ElTableColumn label={"热度排名"} width={"120"} vSlotDefault={({ row, $index }) => (<><ElTag type={$index < 3 ? 'warning' : 'info'}> TOP 

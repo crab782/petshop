@@ -10,7 +10,11 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { DynamicComponent } from '@/migration/compat/jsx'
 import { defineProps, defineEmits } from '@/migration/compat'
+const visible: any = undefined
+
+
 
 
 export const Index = IndexPage
@@ -201,7 +205,7 @@ onUnmounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-8usc57 fixed inset-y-0 right-0 z-50 w-[400px] bg-white dark:bg-gray-900 shadow-xl border-l"}><div className={"flex items-center justify-between p-4 border-b"}><h2 className={"text-lg font-semibold"}>消息中心</h2>
+<>{visible ? (<div className={"vs-8usc57 fixed inset-y-0 right-0 z-50 w-[400px] bg-white dark:bg-gray-900 shadow-xl border-l"}><div className={"flex items-center justify-between p-4 border-b"}><h2 className={"text-lg font-semibold"}>消息中心</h2>
 <div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={handleMarkAllAsRead} title={"全部标记已读"}><Check className={"w-4 h-4"} /></Button>
 <Button variant={"ghost"} size={"sm"} onClick={handleRefresh} title={"刷新"}><RefreshCw className={"w-4 h-4"} /></Button>
 <Button variant={"ghost"} size={"sm"} onClick={handleClearRead} title={"清除已读"}><Trash2 className={"w-4 h-4"} /></Button>
@@ -212,10 +216,20 @@ onUnmounted(() => {
 <Tabs ><TabsList className={"w-full mb-4"}><TabsTrigger className={"flex-1"} value={"all"}> 全部 </TabsTrigger>
 {(typeMap)?.map((typeInfo, type) => (<TabsTrigger className={"flex-1 relative"} key={type} value={type}>{typeInfo.label}
  
-<Badge className={"ml-1 text-xs"} variant={"destructive"}>{unreadCountByType.value[type]}</Badge></TabsTrigger>))}</TabsList>
-{({ all: { label: '全部' }, ...typeMap })?.map((typeInfo, type) => (<TabsContent key={type} value={type}><div className={"py-8 text-center text-muted-foreground"}><Bell className={"w-12 h-12 mx-auto mb-2 opacity-50"} />
- 暂无消息 </div>
-null</TabsContent>))}</Tabs></div></div>
+{unreadCountByType.value[type] > 0 ? (<Badge className={"ml-1 text-xs"} variant={"destructive"}>{unreadCountByType.value[type]}</Badge>) : null}</TabsTrigger>))}</TabsList>
+{({ all: { label: '全部' }, ...typeMap })?.map((typeInfo, type) => (<TabsContent key={type} value={type}>{filteredReminders.value?.length === 0 ? (<div className={"py-8 text-center text-muted-foreground"}><Bell className={"w-12 h-12 mx-auto mb-2 opacity-50"} />
+ 暂无消息 </div>) : (<div className={"space-y-3 max-h-[calc(100vh-250px)] overflow-y-auto"}>{(filteredReminders.value)?.map((message) => (<div key={message.id} className={cn("", [
+                'flex gap-3 p-3 rounded-lg border transition-all cursor-pointer',
+                { 'opacity-70': message.isRead },
+                'hover:bg-gray-50 dark:hover:bg-gray-800 hover:translate-x-1 hover:shadow-md'
+              ])}><div className={"w-10 h-10 rounded-lg flex items-center justify-center text-white flex-shrink-0"} style={[{ background: typeMap[message.type].color }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><DynamicComponent className={"w-5 h-5"} is={typeMap[message.type].icon} /></div>
+<div className={"flex-1 min-w-0"}><div className={"flex items-center justify-between mb-2"}><span className={"font-medium text-sm truncate"}>{message.title}</span>
+<Badge className={"text-xs"} variant={message.isRead ? 'secondary' : 'destructive'}>{message.isRead ? '已读' : '未读'}</Badge></div>
+<p className={"text-sm text-muted-foreground line-clamp-2 mb-2"}>{message.content}</p>
+<div className={"flex items-center justify-between"}><span className={"text-xs text-muted-foreground"}>{formatTime(message.createdAt)}</span>
+<div className={"flex gap-2"}>{!message.isRead ? (<Button className={"text-xs"} variant={"ghost"} size={"sm"} onClick={(e) => { e.stopPropagation(); handleMarkAsRead(message.id) }}> 标记已读 </Button>) : null}
+<Button className={"text-xs text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { e.stopPropagation(); handleDelete(message.id) }}> 删除 </Button></div></div></div></div>))}</div>)}
+null</TabsContent>))}</Tabs></div></div>) : null}</>
     ) }
   })
   return __vm.__jsx()

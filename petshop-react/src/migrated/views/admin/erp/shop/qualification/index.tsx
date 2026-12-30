@@ -38,9 +38,8 @@ import {
 } from '@/components/ui/table'
 import { Label } from '@/components/ui/label'
 import './index.migrated.css'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -259,8 +258,8 @@ onMounted(() => {
  编辑 </Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleAudit(qual) }}><Check className={"h-4 w-4 mr-1"} />
  审核 </Button></div></TableCell></TableRow>))}</TableBody></Table>
-<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无店铺资质记录</p></div>
-<div className={"flex items-center justify-end gap-2 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
+{!loading.value && qualifications.value?.length === 0 ? (<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无店铺资质记录</p></div>) : null}
+{total.value > 0 ? (<div className={"flex items-center justify-end gap-2 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条 </div>
 <Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
@@ -272,10 +271,10 @@ onMounted(() => {
 <span className={"text-sm px-2"}>{currentPage.value}
  / 
 {Math.ceil(total.value / pageSize.value)}</span>
-<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}> 下一页 </Button></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >资质详情</DialogTitle>
 <DialogDescription >查看店铺资质的详细信息</DialogDescription></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >资质 ID</Label>
+{selectedQualification.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >资质 ID</Label>
 <div className={"text-sm font-mono"}>{selectedQualification.value?.id}</div></div>
 <div className={"space-y-1"}><Label >店铺名称</Label>
 <div className={"text-sm"}>{selectedQualification.value?.shopName}</div></div>
@@ -295,12 +294,12 @@ onMounted(() => {
 <Badge variant={getStatusVariant(selectedQualification.value?.status)}>{getStatusText(selectedQualification.value?.status)}</Badge></div>
 <div className={"col-span-2 space-y-1"}><Label >备注</Label>
 <div className={"text-sm"}>{selectedQualification.value?.remark || '-'}</div></div></div>
-<div className={"space-y-2"}><Label >资质图片</Label>
-<img className={"max-w-full max-h-[400px] object-contain rounded-md"} src={selectedQualification.value?.qualificationImage} /></div></div>
+{selectedQualification.value?.qualificationImage ? (<div className={"space-y-2"}><Label >资质图片</Label>
+<img className={"max-w-full max-h-[400px] object-contain rounded-md"} src={selectedQualification.value?.qualificationImage} /></div>) : null}</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >编辑资质</DialogTitle>
 <DialogDescription >修改店铺资质信息</DialogDescription></DialogHeader>
-<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"qualificationType"}>资质类型</Label>
+{selectedQualification.value ? (<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"qualificationType"}>资质类型</Label>
 <Input id={"qualificationType"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"qualificationName"}>资质名称</Label>
 <Input id={"qualificationName"} /></div>
@@ -313,7 +312,7 @@ onMounted(() => {
 <div className={"space-y-2"}><Label htmlFor={"expiryDate"}>有效期至</Label>
 <Input id={"expiryDate"} type={"date"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"remark"}>备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"remark"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"remark"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { editDialogVisible.value = false }}>取消</Button>
 <Button onClick={(e) => { handleEdit(selectedQualification.value!) }}> 保存 </Button></DialogFooter></DialogContent></Dialog></div>
     ) }

@@ -3,8 +3,8 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
-import { defineProps, defineEmits } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { defineProps, defineEmits } from '@/migration/compat'
 const modelValue: any = undefined
 const defaultValue: any = undefined
 const disabled: any = undefined
@@ -12,11 +12,11 @@ const disabled: any = undefined
 
 
 
-const { SelectRoot } = RadixVueCompat
-
 export const Select = SelectPage
 export default function SelectPage() {
   const __vm = useCompatSetup(() => {
+const { SelectRoot } = RadixVueCompat
+
 interface Props {
   modelValue?: string
   defaultValue?: string

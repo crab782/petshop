@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   ArrowLeft,
@@ -39,8 +39,8 @@ export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
 // 路由实例
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 // 加载状态
 const loading = ref(false)
@@ -384,21 +384,79 @@ onMounted(() => {
  标记丢失 </Button>
 <Button variant={"outline"} onClick={handleBack}><ArrowLeft className={"w-4 h-4 mr-2"} />
  返回列表 </Button></div></div>
-<div className={"flex justify-center items-center py-24"}><div className={"animate-spin rounded-full h-12 w-12 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center items-center py-24"}><div className={"animate-spin rounded-full h-12 w-12 border-b-2 border-primary"} /></div>) : (<div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-1 space-y-6"}><Card ><CardHeader ><CardTitle >宠物头像</CardTitle></CardHeader>
+<CardContent ><div className={"flex justify-center py-6"}>{petDetail.value?.avatar ? (<img className={"w-[200px] h-[200px] rounded-lg object-cover"} src={petDetail.value?.avatar} />) : (<CircleUser className={"w-[100px] h-[100px] text-muted-foreground"} />)}
+null</div>
+<div className={"text-center mt-2"}><h3 className={"text-xl font-semibold text-foreground"}>{petDetail.value?.name}</h3>
+<div className={"flex justify-center gap-2 mt-2"}><Badge variant={petDetail.value?.gender === 'male' ? 'default' : 'secondary'}>{petDetail.value?.gender === 'male' ? '公' : '母'}</Badge>
+<Badge variant={getTypeVariant(petDetail.value?.type)}>{petDetail.value?.type}</Badge></div></div></CardContent></Card>
+<Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >芯片信息</CardTitle>
+<Button className={"h-auto p-0"} variant={"link"} onClick={handleEditChip}><Edit className={"w-4 h-4 mr-1"} />
+ 修改 </Button></div></CardHeader>
+<CardContent ><div className={"space-y-3"}><div className={"flex justify-between items-center py-2 border-b"}><span className={"text-sm text-muted-foreground"}>芯片编码</span>
+<span className={"text-sm font-mono font-medium text-primary"}>{chipInfo.value?.chipCode || '未录入'}</span></div>
+<div className={"flex justify-between items-center py-2 border-b"}><span className={"text-sm text-muted-foreground"}>芯片品牌</span>
+<span className={"text-sm"}>{chipInfo.value?.brand || '未知'}</span></div>
+<div className={"flex justify-between items-center py-2 border-b"}><span className={"text-sm text-muted-foreground"}>植入时间</span>
+<span className={"text-sm"}>{chipInfo.value?.implantTime || '未知'}</span></div>
+<div className={"flex justify-between items-center py-2"}><span className={"text-sm text-muted-foreground"}>植入位置</span>
+<span className={"text-sm"}>{chipInfo.value?.implantLocation || '未知'}</span></div></div></CardContent></Card></div>
+<div className={"lg:col-span-2 space-y-6"}><Card ><CardHeader ><CardTitle >基本信息</CardTitle></CardHeader>
+<CardContent ><div className={"grid grid-cols-2 gap-4"}><div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>宠物名称</span>
+<span className={"text-lg font-semibold"}>{petDetail.value?.name}</span></div>
+<div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>宠物类型</span>
+<Badge className={"w-fit"} variant={getTypeVariant(petDetail.value?.type)}>{petDetail.value?.type}</Badge></div>
+<div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>宠物品种</span>
+<span className={"text-sm"}>{petDetail.value?.breed}</span></div>
+<div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>宠物年龄</span>
+<span className={"text-sm"}>{petDetail.value?.age}
+岁</span></div>
+<div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>宠物性别</span>
+<Badge className={"w-fit"} variant={petDetail.value?.gender === 'male' ? 'default' : 'secondary'}>{petDetail.value?.gender === 'male' ? '雄性' : '雌性'}</Badge></div>
+<div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>宠物颜色</span>
+<span className={"text-sm"}>{petDetail.value?.color}</span></div>
+<div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>宠物体重</span>
+<span className={"text-sm"}>{petDetail.value?.weight}
+kg</span></div>
+<div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>健康状态</span>
+<Badge className={"w-fit"} variant={getHealthStatusVariant(petDetail.value?.healthStatus)}>{getHealthStatusText(petDetail.value?.healthStatus)}</Badge></div>
+<div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>是否绝育</span>
+<Badge className={"w-fit"} variant={petDetail.value?.neutered ? 'success' : 'secondary'}>{petDetail.value?.neutered ? '已绝育' : '未绝育'}</Badge></div>
+<div className={"flex flex-col py-2"}><span className={"text-sm text-muted-foreground"}>创建时间</span>
+<span className={"text-sm"}>{petDetail.value?.createdAt}</span></div></div>
+<div className={"mt-6"}><div className={"font-medium text-sm text-muted-foreground mb-2"}>宠物描述</div>
+<div className={"p-4 bg-muted rounded-md text-sm text-foreground"}>{petDetail.value?.description || '暂无描述'}</div></div></CardContent></Card>
+<Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >免疫记录</CardTitle>
+<Button onClick={handleAddVaccination}><Plus className={"w-4 h-4 mr-2"} />
+ 添加记录 </Button></div></CardHeader>
+<CardContent >{vaccinationRecords.value?.length > 0 ? (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b bg-muted/50"}><th className={"px-4 py-3 text-left text-sm font-medium"}>疫苗名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>接种时间</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>接种医院</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>下次接种时间</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>备注</th>
+<th className={"px-4 py-3 text-left text-sm font-medium w-[100px]"}>操作</th></tr></thead>
+<tbody >{(vaccinationRecords.value)?.map((record) => (<tr className={"border-b hover:bg-muted/50"} key={record.id}><td className={"px-4 py-3 text-sm"}>{record.vaccineName}</td>
+<td className={"px-4 py-3 text-sm"}>{record.vaccinationTime}</td>
+<td className={"px-4 py-3 text-sm"}>{record.hospital}</td>
+<td className={"px-4 py-3 text-sm"}>{record.nextVaccinationTime}</td>
+<td className={"px-4 py-3 text-sm"}>{record.remark}</td>
+<td className={"px-4 py-3"}><Button className={"h-auto p-0 text-red-600"} variant={"link"} onClick={(e) => { handleDeleteVaccination(record) }}><Trash2 className={"w-4 h-4"} /></Button></td></tr>))}</tbody></table></div>) : (<div className={"py-12 text-center text-muted-foreground"}><QrCode className={"w-12 h-12 mx-auto mb-2 opacity-50"} />
+<p >暂无免疫记录</p></div>)}
+null</CardContent></Card></div></div>)}
 null
 <Dialog open={vaccinationDialogVisible.value} onOpenChange={(e) => { vaccinationDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >添加免疫记录</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>疫苗名称 
 <span className={"text-red-500"}>*</span></label>
 <Input placeholder={"请输入疫苗名称"} className={cn("", { 'border-red-500': vaccinationErrors.vaccineName })} />
-<span className={"text-xs text-red-500"}>{vaccinationErrors.vaccineName}</span></div>
+{vaccinationErrors.vaccineName ? (<span className={"text-xs text-red-500"}>{vaccinationErrors.vaccineName}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>接种时间 
 <span className={"text-red-500"}>*</span></label>
 <Input type={"datetime-local"} className={cn("", { 'border-red-500': vaccinationErrors.vaccinationTime })} />
-<span className={"text-xs text-red-500"}>{vaccinationErrors.vaccinationTime}</span></div>
+{vaccinationErrors.vaccinationTime ? (<span className={"text-xs text-red-500"}>{vaccinationErrors.vaccinationTime}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>接种医院 
 <span className={"text-red-500"}>*</span></label>
 <Input placeholder={"请输入接种医院"} className={cn("", { 'border-red-500': vaccinationErrors.hospital })} />
-<span className={"text-xs text-red-500"}>{vaccinationErrors.hospital}</span></div>
+{vaccinationErrors.hospital ? (<span className={"text-xs text-red-500"}>{vaccinationErrors.hospital}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>下次接种时间</label>
 <Input type={"datetime-local"} /></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>备注</label>
@@ -409,15 +467,15 @@ null
 <div className={"space-y-4 py-4"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>丢失时间 
 <span className={"text-red-500"}>*</span></label>
 <Input type={"datetime-local"} className={cn("", { 'border-red-500': lostErrors.lostTime })} />
-<span className={"text-xs text-red-500"}>{lostErrors.lostTime}</span></div>
+{lostErrors.lostTime ? (<span className={"text-xs text-red-500"}>{lostErrors.lostTime}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>丢失地点 
 <span className={"text-red-500"}>*</span></label>
 <Input placeholder={"请输入丢失地点"} className={cn("", { 'border-red-500': lostErrors.lostLocation })} />
-<span className={"text-xs text-red-500"}>{lostErrors.lostLocation}</span></div>
+{lostErrors.lostLocation ? (<span className={"text-xs text-red-500"}>{lostErrors.lostLocation}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>联系电话 
 <span className={"text-red-500"}>*</span></label>
 <Input placeholder={"请输入联系电话"} className={cn("", { 'border-red-500': lostErrors.contactPhone })} />
-<span className={"text-xs text-red-500"}>{lostErrors.contactPhone}</span></div>
+{lostErrors.contactPhone ? (<span className={"text-xs text-red-500"}>{lostErrors.contactPhone}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>丢失描述</label>
 <textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-none"} placeholder={"请详细描述丢失情况"} rows={"4"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { lostDialogVisible.value = false }}>取消</Button>

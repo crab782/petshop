@@ -42,7 +42,6 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -282,7 +281,7 @@ onMounted(() => {
 计算薪资</Button>
 <Button variant={"outline"} onClick={handleSettings}><Settings className={"mr-2 h-4 w-4"} />
 薪资设置</Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>ID</TableHead>
+<Card ><CardContent className={"pt-6"}><div className={"rounded-md border"}>{!loading.value ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>ID</TableHead>
 <TableHead >人员</TableHead>
 <TableHead className={"w-[120px]"}>月份</TableHead>
 <TableHead className={"w-[100px]"}>基本工资</TableHead>
@@ -303,11 +302,11 @@ onMounted(() => {
 {row.performance.toFixed(2)}</TableCell>
 <TableCell >¥
 {row.commission.toFixed(2)}</TableCell>
-<TableCell ><span >¥
-{row.bonus.toFixed(2)}</span>
+<TableCell >{row.bonus ? (<span >¥
+{row.bonus.toFixed(2)}</span>) : (<span >-</span>)}
 null</TableCell>
-<TableCell ><span className={"text-destructive"}>-¥
-{row.deduction.toFixed(2)}</span>
+<TableCell >{row.deduction ? (<span className={"text-destructive"}>-¥
+{row.deduction.toFixed(2)}</span>) : (<span >-</span>)}
 null</TableCell>
 <TableCell className={"text-green-600 font-bold"}>¥
 {row.totalSalary.toFixed(2)}</TableCell>
@@ -317,7 +316,7 @@ null</TableCell>
 详情 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"mr-1 h-3 w-3"} />
 删除 </Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"12"}>暂无数据</TableCell></TableRow></TableBody></Table>
+{paginatedSalary.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"12"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div>
 <div className={"flex items-center justify-end mt-4 gap-2"}><span className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
@@ -342,7 +341,7 @@ null</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { calculateDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmitCalculate}>计算</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >薪资设置</DialogTitle></DialogHeader>
-<div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[150px]"}>角色</TableHead>
+<div className={"rounded-md border"}>{!loading.value ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[150px]"}>角色</TableHead>
 <TableHead className={"w-[150px]"}>基本工资</TableHead>
 <TableHead className={"w-[150px]"}>绩效系数</TableHead>
 <TableHead className={"w-[150px]"}>提成比例</TableHead>
@@ -351,7 +350,7 @@ null</div>
 <TableCell ><Input type={"number"} min={0} step={"0.01"} /></TableCell>
 <TableCell ><Input type={"number"} min={0} max={2} step={"0.1"} /></TableCell>
 <TableCell ><Input type={"number"} min={0} max={1} step={"0.01"} /></TableCell>
-<TableCell ><Button size={"sm"} onClick={(e) => { handleUpdateSetting(row) }}>保存</Button></TableCell></TableRow>))}</TableBody></Table>
+<TableCell ><Button size={"sm"} onClick={(e) => { handleUpdateSetting(row) }}>保存</Button></TableCell></TableRow>))}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div></DialogContent></Dialog></div>
     ) }
   })

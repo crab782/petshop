@@ -10,9 +10,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { getMyClaims, type InsuranceClaim } from '@/api/insurance'
-const claimAmount: any = undefined
-const approvedAmount: any = undefined
-
 
 export const MyClaims = MyClaimsPage
 export default function MyClaimsPage() {
@@ -98,8 +95,30 @@ onMounted(() => {
 <SelectItem value={"paid"}>已赔付</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>查询</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></div>
-<div className={"flex justify-center items-center py-10"}><svg className={"animate-spin h-8 w-8 text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+{loading.value ? (<div className={"flex justify-center items-center py-10"}><svg className={"animate-spin h-8 w-8 text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"border-b bg-muted/50"}><th className={"p-3 text-left text-sm font-medium w-44"}>理赔号</th>
+<th className={"p-3 text-left text-sm font-medium w-44"}>保单号</th>
+<th className={"p-3 text-left text-sm font-medium w-28"}>理赔金额</th>
+<th className={"p-3 text-left text-sm font-medium w-28"}>批准金额</th>
+<th className={"p-3 text-left text-sm font-medium min-w-[150px]"}>理赔原因</th>
+<th className={"p-3 text-left text-sm font-medium w-44"}>提交时间</th>
+<th className={"p-3 text-center text-sm font-medium w-24"}>状态</th>
+<th className={"p-3 text-left text-sm font-medium w-24"}>操作</th></tr></thead>
+<tbody >{(claims.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"p-3 text-sm"}>{row.claimNumber}</td>
+<td className={"p-3 text-sm"}>{row.policyNumber}</td>
+<td className={"p-3 text-sm"}>¥
+{row.claimAmount.toLocaleString()}</td>
+<td className={"p-3 text-sm"}>{row.approvedAmount ? (<span >¥
+{row.approvedAmount.toLocaleString()}</span>) : (<span >-</span>)}
+null</td>
+<td className={"p-3 text-sm truncate max-w-[150px]"}>{row.reason}</td>
+<td className={"p-3 text-sm"}>{row.submittedAt}</td>
+<td className={"p-3 text-center"}>{row.status === 'submitted' ? (<Badge variant={"secondary"}>已提交</Badge>) : ((row.status === 'under_review' ? (<Badge className={"bg-yellow-500"}>审核中</Badge>) : ((row.status === 'approved' ? (<Badge className={"bg-green-500"}>已批准</Badge>) : ((row.status === 'rejected' ? (<Badge variant={"destructive"}>已拒绝</Badge>) : ((row.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null))))))))}
+{row.status === 'under_review' ? (<Badge className={"bg-yellow-500"}>审核中</Badge>) : ((row.status === 'approved' ? (<Badge className={"bg-green-500"}>已批准</Badge>) : ((row.status === 'rejected' ? (<Badge variant={"destructive"}>已拒绝</Badge>) : ((row.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null))))))}
+{row.status === 'approved' ? (<Badge className={"bg-green-500"}>已批准</Badge>) : ((row.status === 'rejected' ? (<Badge variant={"destructive"}>已拒绝</Badge>) : ((row.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null))))}
+{row.status === 'rejected' ? (<Badge variant={"destructive"}>已拒绝</Badge>) : ((row.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null))}
+{row.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null}</td>
+<td className={"p-3"}><Button className={"p-0 h-auto text-primary"} variant={"link"} onClick={(e) => { handleViewDetail(row) }}>详情</Button></td></tr>))}</tbody></table></div>)}
 null
 <div className={"flex justify-between items-center mt-5"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
@@ -110,22 +129,22 @@ null
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={handleNextPage}>下一页</Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >理赔详情</DialogTitle></DialogHeader>
-<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>理赔号</div>
+{currentClaim.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>理赔号</div>
 <div className={"px-4 py-3 text-sm flex-1"}>{currentClaim.value?.claimNumber}</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>保单号</div>
 <div className={"px-4 py-3 text-sm flex-1"}>{currentClaim.value?.policyNumber}</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>状态</div>
-<div className={"px-4 py-3 text-sm flex-1"}><Badge variant={"secondary"}>已提交</Badge>
-null
-null
-null
-null</div></div>
+<div className={"px-4 py-3 text-sm flex-1"}>{currentClaim.value?.status === 'submitted' ? (<Badge variant={"secondary"}>已提交</Badge>) : ((currentClaim.value?.status === 'under_review' ? (<Badge className={"bg-yellow-500"}>审核中</Badge>) : ((currentClaim.value?.status === 'approved' ? (<Badge className={"bg-green-500"}>已批准</Badge>) : ((currentClaim.value?.status === 'rejected' ? (<Badge variant={"destructive"}>已拒绝</Badge>) : ((currentClaim.value?.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null))))))))}
+{currentClaim.value?.status === 'under_review' ? (<Badge className={"bg-yellow-500"}>审核中</Badge>) : ((currentClaim.value?.status === 'approved' ? (<Badge className={"bg-green-500"}>已批准</Badge>) : ((currentClaim.value?.status === 'rejected' ? (<Badge variant={"destructive"}>已拒绝</Badge>) : ((currentClaim.value?.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null))))))}
+{currentClaim.value?.status === 'approved' ? (<Badge className={"bg-green-500"}>已批准</Badge>) : ((currentClaim.value?.status === 'rejected' ? (<Badge variant={"destructive"}>已拒绝</Badge>) : ((currentClaim.value?.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null))))}
+{currentClaim.value?.status === 'rejected' ? (<Badge variant={"destructive"}>已拒绝</Badge>) : ((currentClaim.value?.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null))}
+{currentClaim.value?.status === 'paid' ? (<Badge className={"bg-blue-500"}>已赔付</Badge>) : null}</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>理赔金额</div>
 <div className={"px-4 py-3 text-sm flex-1"}>¥
-{currentClaim.value?.Number(claimAmount ?? 0).toLocaleString()}</div></div>
+{currentClaim.value?.claimAmount.toLocaleString()}</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>批准金额</div>
-<div className={"px-4 py-3 text-sm flex-1"}><span >¥
-{currentClaim.value?.Number(approvedAmount ?? 0).toLocaleString()}</span>
+<div className={"px-4 py-3 text-sm flex-1"}>{currentClaim.value?.approvedAmount ? (<span >¥
+{currentClaim.value?.approvedAmount.toLocaleString()}</span>) : (<span >-</span>)}
 null</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>提交时间</div>
 <div className={"px-4 py-3 text-sm flex-1"}>{currentClaim.value?.submittedAt}</div></div>
@@ -142,7 +161,7 @@ null</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>赔付时间</div>
 <div className={"px-4 py-3 text-sm flex-1"}>{currentClaim.value?.paidAt || '暂无'}</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>创建时间</div>
-<div className={"px-4 py-3 text-sm flex-1"}>{currentClaim.value?.createdAt}</div></div></div></div></DialogContent></Dialog></div>
+<div className={"px-4 py-3 text-sm flex-1"}>{currentClaim.value?.createdAt}</div></div></div></div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

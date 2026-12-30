@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Save, ArrowLeft, Plus, Trash2, Clock, AlertCircle } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -21,8 +21,8 @@ import { getServiceById, updateServicePricing, updateServiceBookingRules, type M
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const serviceId = ref<number>(Number(route.query.id))
 const loading = ref(false)
@@ -228,10 +228,132 @@ onMounted(() => {
 <div className={"vs-9fwg7e p-6 space-y-6"}><Card ><CardHeader ><div className={"flex items-center justify-between"}><div className={"flex items-center gap-4"}><Button variant={"ghost"} size={"sm"} onClick={handleBack}><ArrowLeft className={"w-4 h-4 mr-2"} />
  返回 </Button>
 <div ><CardTitle className={"text-xl"}>服务定价与预约规则</CardTitle>
-<CardDescription >服务：
-{service.value?.name}</CardDescription></div></div></div></CardHeader>
-<CardContent className={"min-h-[400px] flex items-center justify-center"}><div className={"text-center"}>加载中...</div></CardContent>
-null</Card>
+{service.value ? (<CardDescription >服务：
+{service.value?.name}</CardDescription>) : null}</div></div></div></CardHeader>
+{loading.value ? (<CardContent className={"min-h-[400px] flex items-center justify-center"}><div className={"text-center"}>加载中...</div></CardContent>) : ((service.value ? (<CardContent className={"space-y-8"}><div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>服务信息</h3>
+<div className={"grid grid-cols-3 gap-4 p-4 border rounded-lg"}><div ><div className={"text-sm text-gray-500"}>服务名称</div>
+<div className={"font-medium"}>{service.value?.name}</div></div>
+<div ><div className={"text-sm text-gray-500"}>服务类型</div>
+<div className={"font-medium"}>{service.value?.serviceType || '-'}</div></div>
+<div ><div className={"text-sm text-gray-500"}>基础价格</div>
+<div className={"font-medium"}>¥
+{(service.value?.price || 0).toFixed(2)}</div></div></div></div>
+<Separator  />
+<div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>定价策略</h3>
+<div className={"space-y-4"}><div className={"space-y-2"}><Label >基础价格</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} step={"1"} />
+<span className={"text-sm text-gray-500"}>服务的标准价格</span></div></div>
+<div className={"space-y-2"}><Label >会员价格</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} step={"1"} />
+<span className={"text-sm text-gray-500"}>会员专享价格，建议低于基础价格</span></div></div>
+<div className={"space-y-2"}><Label >时段价格</Label>
+<div className={"space-y-2"}><Button size={"sm"} onClick={handleAddTimePeriod}><Plus className={"w-4 h-4 mr-2"} />
+ 添加时段 </Button>
+<div className={"border rounded-lg overflow-hidden mt-2"}><Table ><TableHeader ><TableRow ><TableHead className={"w-28"}>时段类型</TableHead>
+<TableHead className={"w-24"}>开始时间</TableHead>
+<TableHead className={"w-24"}>结束时间</TableHead>
+<TableHead className={"w-24"}>价格倍数</TableHead>
+<TableHead >说明</TableHead>
+<TableHead className={"w-32"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(pricingForm.value?.timePeriodPrices)?.map((row, index) => (<TableRow key={index}><TableCell ><span className={cn("", ['px-2 py-1 rounded text-xs font-medium', getPeriodTypeClass(row.period)])}>{getPeriodTypeLabel(row.period)}</span></TableCell>
+<TableCell >{row.startTime}</TableCell>
+<TableCell >{row.endTime}</TableCell>
+<TableCell >{row.priceMultiplier}
+x</TableCell>
+<TableCell >{row.description}</TableCell>
+<TableCell ><div className={"flex items-center gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEditTimePeriod(row) }}>编辑</Button>
+<Button className={"text-red-600"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDeleteTimePeriod(index) }}><Trash2 className={"w-4 h-4 mr-1"} />
+ 删除 </Button></div></TableCell></TableRow>))}
+{pricingForm.value?.timePeriodPrices.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"6"}>暂无时段价格</TableCell></TableRow>) : null}</TableBody></Table></div></div></div>
+<div className={"flex items-center gap-2"}><Button disabled={saving.value} onClick={handleSavePricing}><Save className={"w-4 h-4 mr-2"} />
+ 
+{saving.value ? '保存中...' : '保存定价策略'}</Button></div></div></div>
+<Separator  />
+<div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>预约规则</h3>
+<div className={"space-y-4"}><div className={"space-y-2"}><Label >提前预约时间 (小时)</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} max={"720"} />
+<span className={"text-sm text-gray-500"}>用户需提前多久预约</span></div></div>
+<div className={"space-y-2"}><Label >取消政策</Label>
+<Select ><SelectTrigger className={"w-[200px]"}><SelectValue  /></SelectTrigger>
+<SelectContent >{(cancellationPolicyOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
+{bookingRulesForm.value?.cancellationPolicy === 'partial' ? (<div className={"space-y-2"}><Label >取消费率</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} max={"1"} step={"0.1"} />
+<span className={"text-sm text-gray-500"}>取消时收取的费用比例（0-1）</span></div></div>) : null}
+<div className={"space-y-2"}><Label >最小提前预约 (小时)</Label>
+<Input className={"w-[200px]"} type={"number"} min={"0"} max={"168"} /></div>
+<div className={"space-y-2"}><Label >最大提前预约 (天)</Label>
+<Input className={"w-[200px]"} type={"number"} min={"1"} max={"365"} /></div>
+<div className={"flex items-center justify-between space-y-0"}><Label >允许当天预约</Label>
+<Switch  /></div>
+<div className={"space-y-2"}><Label >休息日</Label>
+<div className={"flex flex-wrap gap-2"}>{(weekDayOptions)?.map((day) => (<label className={"flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50"} key={day.value}><input className={"rounded"} type={"checkbox"} value={day.value} />
+ 
+{day.label}</label>))}</div></div>
+<div className={"flex items-center gap-2"}><Button disabled={saving.value} onClick={handleSaveBookingRules}><Save className={"w-4 h-4 mr-2"} />
+ 
+{saving.value ? '保存中...' : '保存预约规则'}</Button></div></div></div></CardContent>) : null))}
+{service.value ? (<CardContent className={"space-y-8"}><div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>服务信息</h3>
+<div className={"grid grid-cols-3 gap-4 p-4 border rounded-lg"}><div ><div className={"text-sm text-gray-500"}>服务名称</div>
+<div className={"font-medium"}>{service.value?.name}</div></div>
+<div ><div className={"text-sm text-gray-500"}>服务类型</div>
+<div className={"font-medium"}>{service.value?.serviceType || '-'}</div></div>
+<div ><div className={"text-sm text-gray-500"}>基础价格</div>
+<div className={"font-medium"}>¥
+{(service.value?.price || 0).toFixed(2)}</div></div></div></div>
+<Separator  />
+<div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>定价策略</h3>
+<div className={"space-y-4"}><div className={"space-y-2"}><Label >基础价格</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} step={"1"} />
+<span className={"text-sm text-gray-500"}>服务的标准价格</span></div></div>
+<div className={"space-y-2"}><Label >会员价格</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} step={"1"} />
+<span className={"text-sm text-gray-500"}>会员专享价格，建议低于基础价格</span></div></div>
+<div className={"space-y-2"}><Label >时段价格</Label>
+<div className={"space-y-2"}><Button size={"sm"} onClick={handleAddTimePeriod}><Plus className={"w-4 h-4 mr-2"} />
+ 添加时段 </Button>
+<div className={"border rounded-lg overflow-hidden mt-2"}><Table ><TableHeader ><TableRow ><TableHead className={"w-28"}>时段类型</TableHead>
+<TableHead className={"w-24"}>开始时间</TableHead>
+<TableHead className={"w-24"}>结束时间</TableHead>
+<TableHead className={"w-24"}>价格倍数</TableHead>
+<TableHead >说明</TableHead>
+<TableHead className={"w-32"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(pricingForm.value?.timePeriodPrices)?.map((row, index) => (<TableRow key={index}><TableCell ><span className={cn("", ['px-2 py-1 rounded text-xs font-medium', getPeriodTypeClass(row.period)])}>{getPeriodTypeLabel(row.period)}</span></TableCell>
+<TableCell >{row.startTime}</TableCell>
+<TableCell >{row.endTime}</TableCell>
+<TableCell >{row.priceMultiplier}
+x</TableCell>
+<TableCell >{row.description}</TableCell>
+<TableCell ><div className={"flex items-center gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEditTimePeriod(row) }}>编辑</Button>
+<Button className={"text-red-600"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDeleteTimePeriod(index) }}><Trash2 className={"w-4 h-4 mr-1"} />
+ 删除 </Button></div></TableCell></TableRow>))}
+{pricingForm.value?.timePeriodPrices.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"6"}>暂无时段价格</TableCell></TableRow>) : null}</TableBody></Table></div></div></div>
+<div className={"flex items-center gap-2"}><Button disabled={saving.value} onClick={handleSavePricing}><Save className={"w-4 h-4 mr-2"} />
+ 
+{saving.value ? '保存中...' : '保存定价策略'}</Button></div></div></div>
+<Separator  />
+<div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>预约规则</h3>
+<div className={"space-y-4"}><div className={"space-y-2"}><Label >提前预约时间 (小时)</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} max={"720"} />
+<span className={"text-sm text-gray-500"}>用户需提前多久预约</span></div></div>
+<div className={"space-y-2"}><Label >取消政策</Label>
+<Select ><SelectTrigger className={"w-[200px]"}><SelectValue  /></SelectTrigger>
+<SelectContent >{(cancellationPolicyOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
+{bookingRulesForm.value?.cancellationPolicy === 'partial' ? (<div className={"space-y-2"}><Label >取消费率</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} max={"1"} step={"0.1"} />
+<span className={"text-sm text-gray-500"}>取消时收取的费用比例（0-1）</span></div></div>) : null}
+<div className={"space-y-2"}><Label >最小提前预约 (小时)</Label>
+<Input className={"w-[200px]"} type={"number"} min={"0"} max={"168"} /></div>
+<div className={"space-y-2"}><Label >最大提前预约 (天)</Label>
+<Input className={"w-[200px]"} type={"number"} min={"1"} max={"365"} /></div>
+<div className={"flex items-center justify-between space-y-0"}><Label >允许当天预约</Label>
+<Switch  /></div>
+<div className={"space-y-2"}><Label >休息日</Label>
+<div className={"flex flex-wrap gap-2"}>{(weekDayOptions)?.map((day) => (<label className={"flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50"} key={day.value}><input className={"rounded"} type={"checkbox"} value={day.value} />
+ 
+{day.label}</label>))}</div></div>
+<div className={"flex items-center gap-2"}><Button disabled={saving.value} onClick={handleSaveBookingRules}><Save className={"w-4 h-4 mr-2"} />
+ 
+{saving.value ? '保存中...' : '保存预约规则'}</Button></div></div></div></CardContent>) : null}</Card>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >时段价格</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >时段类型</Label>
 <Select ><SelectTrigger ><SelectValue  /></SelectTrigger>

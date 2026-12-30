@@ -1,12 +1,13 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/pms/technicians/schedule.vue */
 import * as React from 'react'
-import { zhCnLocale as zhCN } from '@/migration/compat/vue-packages'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Plus } from '@/migration/compat/icons'
 import { FullCalendar as FullCalendar } from '@/migration/compat/vue-packages'
+const zhCN: any = undefined
+
 const dayGridPlugin = {}
 const timeGridPlugin = {}
 const interactionPlugin = {}
