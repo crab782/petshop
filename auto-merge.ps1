@@ -2,7 +2,7 @@
 # 用法: .\sync.ps1 [间隔秒数]    默认 180 秒
 
 param(
-    [int]$IntervalSeconds = 600
+    [int]$IntervalSeconds = 60
 )
 
 # 切换到脚本所在目录（项目根目录）
