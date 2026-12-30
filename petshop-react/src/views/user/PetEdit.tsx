@@ -30,13 +30,13 @@ const PetEdit: React.FC = () => {
     if (isEdit && id) {
       fetchPetDetailRef.current()
     }
-  }, [id, isEdit, fetchPetDetailRef])
+  }, [id, isEdit])
 
   const fetchPetDetail = async () => {
     setLoading(true)
     try {
       const response = await getPetById(Number(id))
-      const pet = response.data
+      const pet = (response as any).data
       if (pet) {
         form.setFieldsValue({
           name: pet.name,

@@ -81,7 +81,7 @@ export const useCartStore = create<CartState>()(
         try {
           const { getCartList } = await import('../api/user')
           const cart = await getCartList()
-          const ids = cart.data.map((item) => item.id)
+          const ids = (cart as any).data.map((item) => item.id)
           if (ids.length > 0) {
             const { batchRemoveFromCart } = await import('../api/user')
             await batchRemoveFromCart(ids)
@@ -98,7 +98,7 @@ export const useCartStore = create<CartState>()(
         try {
           const { getCartList } = await import('../api/user')
           const cart = await getCartList()
-          set({ cartItems: cart.data, loading: false })
+          set({ cartItems: (cart as any).data, loading: false })
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : '同步购物车失败'
           set({ error: errorMessage, loading: false })

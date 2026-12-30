@@ -26,7 +26,7 @@ const HealthPackagePage: React.FC = () => {
     setLoading(true)
     try {
       const res = await getHealthPackages()
-      setPackages(res.data || [])
+      setPackages((res as any).data || [])
     } catch {
       message.error('加载健康套餐失败')
     } finally {

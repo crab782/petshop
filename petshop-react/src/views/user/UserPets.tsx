@@ -31,8 +31,8 @@ const UserPets: React.FC = () => {
     try {
       setLoading(true)
       const response = await getUserPets()
-      if (response.code === 200) {
-        setPets(response.data || [])
+      if ((response as any).code === 200) {
+        setPets((response as any).data || [])
       }
     } catch (error) {
       console.error('Failed to load pets:', error)
@@ -80,7 +80,7 @@ const UserPets: React.FC = () => {
         ? await updatePet(editingPet.id!, values)
         : await addPet(values)
 
-      if (response.code === 200) {
+      if ((response as any).code === 200) {
         message.success(editingPet ? '更新成功' : '添加成功')
         setModalVisible(false)
         loadPetsRef.current()

@@ -57,7 +57,7 @@ const UserOrders: React.FC = () => {
   const currentPageSize = pagination.pageSize
   useEffect(() => {
     loadOrdersRef.current()
-  }, [currentPage, currentPageSize, status, keyword, loadOrdersRef])
+  }, [currentPage, currentPageSize, status, keyword])
 
   const loadOrders = async () => {
     try {
@@ -74,11 +74,11 @@ const UserOrders: React.FC = () => {
       }
 
       const response = await getProductOrders(params)
-      if (response.code === 200 && response.data) {
-        setOrders(response.data.data || [])
+      if ((response as any).code === 200 && response.data) {
+        setOrders((response as any).data.data || [])
         setPagination(prev => ({
           ...prev,
-          total: response.data.total
+          total: (response as any).data?.total
         }))
       }
     } catch (error) {

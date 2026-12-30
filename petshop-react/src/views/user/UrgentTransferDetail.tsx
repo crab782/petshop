@@ -48,7 +48,7 @@ const UrgentTransferDetail: React.FC = () => {
 
   useEffect(() => {
     fetchTransferRef.current()
-  }, [id, fetchTransferRef])
+  }, [id])
 
   const fetchTransfer = async () => {
     if (!id) return

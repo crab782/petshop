@@ -43,13 +43,13 @@ const InstallmentOrderDetailPage: React.FC = () => {
     if (id) {
       loadOrderDetailRef.current()
     }
-  }, [id, loadOrderDetailRef])
+  }, [id])
 
   const loadOrderDetail = async () => {
     setLoading(true)
     try {
       const data = await getInstallmentOrderDetail(parseInt(id!))
-      setOrder(data.data)
+      setOrder((data as any).data)
     } catch {
       message.error('加载订单详情失败')
     } finally {
