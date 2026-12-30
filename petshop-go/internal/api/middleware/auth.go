@@ -37,7 +37,6 @@ func GetIdentity(c *gin.Context) (*Identity, bool) {
 	return id, ok
 }
 
-
 func isPublicPath(path string) bool {
 	switch path {
 	case "/ping", "/healthz", "/readyz", "/register/user", "/register/merchant", "/login", "/logout",
@@ -48,6 +47,18 @@ func isPublicPath(path string) bool {
 		return true
 	}
 	if strings.HasPrefix(path, "/uploads") {
+		return true
+	}
+	if strings.HasPrefix(path, "/api/public/") {
+		return true
+	}
+	if strings.HasPrefix(path, "/api/merchant/category-access-rules/requirements/") {
+		return true
+	}
+	if path == "/api/merchant/service-templates/available" {
+		return true
+	}
+	if strings.HasPrefix(path, "/api/merchant/oa/") {
 		return true
 	}
 	return false
@@ -205,7 +216,7 @@ func RoleByPath() gin.HandlerFunc {
 		}
 		if strings.HasPrefix(path, "/api/admin") {
 			if id.Role != "admin" && id.UserType != "admin" {
-				response.Error(c, 403, 403, "Forbidden")
+				response.Error(c, 403, 403, "权限不足，无法访问该资源")
 				c.Abort()
 				return
 			}

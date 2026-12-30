@@ -6,6 +6,7 @@ import (
 	"petshop-go/internal/db"
 	"petshop-go/internal/model"
 	"petshop-go/internal/repository"
+	"petshop-go/pkg/apperr"
 
 	"gorm.io/gorm"
 )
@@ -24,6 +25,21 @@ func (s *CoreService) ListPets(ctx context.Context, userID uint) ([]model.Pet, e
 	return s.repo.ListPetsByUser(ctx, userID)
 }
 func (s *CoreService) CreatePet(ctx context.Context, p *model.Pet) error {
+	if p.UserID == 0 {
+		return apperr.BadRequest("userId is required")
+	}
+	if p.Name == "" {
+		return apperr.BadRequest("name is required")
+	}
+	if p.Type == "" {
+		return apperr.BadRequest("type is required")
+	}
+	if p.Description == "" {
+		p.Description = p.Remark
+	}
+	if p.Gender == "" {
+		p.Gender = "male"
+	}
 	if s.db == nil {
 		return s.repo.CreatePet(ctx, p)
 	}
@@ -50,6 +66,18 @@ func (s *CoreService) ListProducts(ctx context.Context, merchantID uint) ([]mode
 	return s.repo.ListProducts(ctx, merchantID)
 }
 func (s *CoreService) CreateProduct(ctx context.Context, p *model.Product) error {
+	if p.MerchantID == 0 {
+		return apperr.BadRequest("merchantId is required")
+	}
+	if p.Name == "" {
+		return apperr.BadRequest("name is required")
+	}
+	if p.Price < 0 {
+		return apperr.BadRequest("price must not be negative")
+	}
+	if p.Stock < 0 {
+		return apperr.BadRequest("stock must not be negative")
+	}
 	if s.db == nil {
 		return s.repo.CreateProduct(ctx, p)
 	}
@@ -76,6 +104,24 @@ func (s *CoreService) ListOrders(ctx context.Context, userID, merchantID uint) (
 	return s.repo.ListOrders(ctx, userID, merchantID)
 }
 func (s *CoreService) CreateOrder(ctx context.Context, o *model.Order) error {
+	if o.UserID == 0 {
+		return apperr.BadRequest("userId is required")
+	}
+	if o.MerchantID == 0 {
+		return apperr.BadRequest("merchantId is required")
+	}
+	if o.TotalPrice < 0 {
+		return apperr.BadRequest("totalPrice must not be negative")
+	}
+	if o.Quantity < 0 {
+		return apperr.BadRequest("quantity must not be negative")
+	}
+	if o.ShippingAddress == "" {
+		o.ShippingAddress = "待填写"
+	}
+	if o.Status == "" {
+		o.Status = "pending"
+	}
 	if s.db == nil {
 		return s.repo.CreateOrder(ctx, o)
 	}
@@ -102,6 +148,27 @@ func (s *CoreService) ListAppointments(ctx context.Context, userID, merchantID u
 	return s.repo.ListAppointments(ctx, userID, merchantID)
 }
 func (s *CoreService) CreateAppointment(ctx context.Context, a *model.Appointment) error {
+	if a.UserID == 0 {
+		return apperr.BadRequest("userId is required")
+	}
+	if a.MerchantID == 0 {
+		return apperr.BadRequest("merchantId is required")
+	}
+	if a.PetID == 0 {
+		return apperr.BadRequest("petId is required")
+	}
+	if a.AppointmentTime == "" {
+		return apperr.BadRequest("appointmentTime is required")
+	}
+	if a.ServiceID == 0 {
+		a.ServiceID = 1
+	}
+	if a.Status == "" {
+		a.Status = "pending"
+	}
+	if a.Notes == "" {
+		a.Notes = a.Remark
+	}
 	if s.db == nil {
 		return s.repo.CreateAppointment(ctx, a)
 	}
