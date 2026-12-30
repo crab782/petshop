@@ -13,7 +13,7 @@ import {
   type ServiceCategory,
   type ServiceCategoryRequest
 } from '@/api/pms/service-control'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 import {
   Search,
   RefreshCw,
@@ -53,7 +53,7 @@ const loading = ref(false)
 const categoryList = ref<ServiceCategory[]>([])
 const searchQuery = ref('')
 
-const { page, pageSize, total, setPage, setPageSize, setTotal } = createPagination(1, 10)
+const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const statusFilter = ref('')
 
@@ -287,8 +287,28 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left font-medium"}>创建时间</th>
 <th className={"px-4 py-3 text-left font-medium"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>
-null
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>) : ((paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 font-medium"}>{item.name}</td>
+<td className={"px-4 py-3"}><Badge variant={"outline"}>{item.code}</Badge></td>
+<td className={"px-4 py-3"}>{item.parentName || '-'}</td>
+<td className={"px-4 py-3"}>{item.sort}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.createdAt}</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleEdit(item) }}><Edit className={"h-4 w-4 mr-1"} />
+ 编辑 </Button>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(item) }}><Trash2 className={"h-4 w-4 mr-1"} />
+ 删除 </Button></div></td></tr>)))))}
+{paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 font-medium"}>{item.name}</td>
+<td className={"px-4 py-3"}><Badge variant={"outline"}>{item.code}</Badge></td>
+<td className={"px-4 py-3"}>{item.parentName || '-'}</td>
+<td className={"px-4 py-3"}>{item.sort}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.createdAt}</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleEdit(item) }}><Edit className={"h-4 w-4 mr-1"} />
+ 编辑 </Button>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(item) }}><Trash2 className={"h-4 w-4 mr-1"} />
+ 删除 </Button></div></td></tr>)))}
 {(paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
 <td className={"px-4 py-3 font-medium"}>{item.name}</td>
 <td className={"px-4 py-3"}><Badge variant={"outline"}>{item.code}</Badge></td>

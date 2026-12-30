@@ -12,10 +12,6 @@ import * as echarts from 'echarts'
 import './index.migrated.css'
 import { ElMessage } from '@/migration/compat/element'
 import { Refresh } from '@/migration/compat/icons'
-const participants: any = undefined
-const revenue: any = undefined
-const cost: any = undefined
-
 
 
 export const Index = IndexPage
@@ -501,23 +497,23 @@ onUnmounted(() => {
  
 {Math.abs(stat.growth)}
 %</span></div></div></ElCard></ElCol>))}</ElRow>
-<ElRow className={"chart-row"} gutter={20}><ElCol span={16}><ElCard shadow={"hover"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span >活动参与统计</span>
+<ElRow className={"chart-row"} gutter={20}><ElCol span={16}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >活动参与统计</span>
 <ElTag type={"info"}>趋势分析</ElTag></div></>)}><div className={"chart-container"} id={"participation-stats"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol>
-<ElCol span={8}><ElCard shadow={"hover"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span >转化漏斗</span>
+<ElCol span={8}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >转化漏斗</span>
 <ElTag type={"warning"}>转化分析</ElTag></div></>)}><div className={"chart-container"} id={"conversion-funnel"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol></ElRow>
-<ElRow className={"chart-row"} gutter={20}><ElCol span={16}><ElCard shadow={"hover"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span >ROI 对比分析</span>
+<ElRow className={"chart-row"} gutter={20}><ElCol span={16}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >ROI 对比分析</span>
 <ElTag type={"success"}>投入产出比</ElTag></div></>)}><div className={"chart-container"} id={"roi-comparison"} style={["height: 350px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol>
-<ElCol span={8}><ElCard shadow={"hover"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span >渠道效果雷达图</span>
+<ElCol span={8}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >渠道效果雷达图</span>
 <ElTag type={"primary"}>多维度对比</ElTag></div></>)}><div className={"chart-container"} id={"channel-radar"} style={["height: 350px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol></ElRow>
-<ElRow className={"chart-row"} gutter={20}><ElCol span={24}><ElCard shadow={"hover"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span >活动对比表</span>
+<ElRow className={"chart-row"} gutter={20}><ElCol span={24}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >活动对比表</span>
 <ElTag type={"info"}>综合对比</ElTag></div></>)}><ElTable data={campaignComparisonData.value} showHeader={true} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"name"} label={"活动名称"} fixed={true} width={"120"} />
 <ElTableColumn prop={"type"} label={"活动类型"} width={"100"} vSlotDefault={({ row }) => (<><ElTag size={"small"} type={"info"}>{row.type}</ElTag></>)} />
 <ElTableColumn prop={"channel"} label={"渠道"} width={"80"} />
-<ElTableColumn prop={"participants"} label={"参与人数"} align={"right"} width={"100"} vSlotDefault={({ row }) => (<>{row.Number(participants ?? 0).toLocaleString()}</>)} />
+<ElTableColumn prop={"participants"} label={"参与人数"} align={"right"} width={"100"} vSlotDefault={({ row }) => (<>{row.participants.toLocaleString()}</>)} />
 <ElTableColumn prop={"conversionRate"} label={"转化率"} align={"right"} width={"90"} vSlotDefault={({ row }) => (<><span className={cn("", { 'text-success': row.conversionRate > 30, 'text-warning': row.conversionRate > 20 && row.conversionRate <= 30, 'text-danger': row.conversionRate <= 20 })}>{row.conversionRate}
 % </span></>)} />
-<ElTableColumn prop={"revenue"} label={"收入 (元)"} align={"right"} width={"120"} vSlotDefault={({ row }) => (<>{row.Number(revenue ?? 0).toLocaleString()}</>)} />
-<ElTableColumn prop={"cost"} label={"成本 (元)"} align={"right"} width={"100"} vSlotDefault={({ row }) => (<>{row.Number(cost ?? 0).toLocaleString()}</>)} />
+<ElTableColumn prop={"revenue"} label={"收入 (元)"} align={"right"} width={"120"} vSlotDefault={({ row }) => (<>{row.revenue.toLocaleString()}</>)} />
+<ElTableColumn prop={"cost"} label={"成本 (元)"} align={"right"} width={"100"} vSlotDefault={({ row }) => (<>{row.cost.toLocaleString()}</>)} />
 <ElTableColumn prop={"roi"} label={"ROI"} align={"right"} width={"80"} vSlotDefault={({ row }) => (<><ElTag type={row.roi >= 7 ? 'success' : row.roi >= 5 ? 'warning' : 'danger'} size={"small"}>{row.roi}</ElTag></>)} />
 <ElTableColumn prop={"status"} label={"状态"} align={"center"} width={"80"} vSlotDefault={({ row }) => (<><ElTag type={row.status === 'active' ? 'success' : row.status === 'ended' ? 'info' : 'warning'} size={"small"}>{row.status === 'active' ? '进行中' : row.status === 'ended' ? '已结束' : '未开始'}</ElTag></>)} /></ElTable></ElCard></ElCol></ElRow></div>
     ) }

@@ -303,25 +303,22 @@ React 侧将这 97 个一并机械转换。
 ### 阶段 R2-d：嵌套 v-if / v-else-if / v-else 分支恢复（R2 执行中发现的新缺陷）
 
 > 2026-12-30 新增。R2 修复模板 ref 时发现：生成器仅为模板**顶层**子节点设置 `__siblings`，
-> 嵌套层级的 v-else / v-else-if 分支被整体丢弃（约 387 个文件），且嵌套 v-if 元素被无条件渲染。
+> 嵌套层级的 v-else / v-else-if 分支被整体丢弃，且独立 v-if 元素被无条件渲染。
 > 4 个模板 ref（`crm/repurchase` chartRef、`VideoPlayer` videoElement、`DocumentPreview` iframeRef、
 > `OnlineEditor` imageInput）因宿主分支缺失而无法挂载，故从 R2 拆出。
 
-**目标**：恢复嵌套条件分支的渲染语义，使 4 个被阻塞 ref 的宿主元素重新渲染。
+**执行结果（2026-12-30）**：
 
-**任务**：
+- [x] `migrate-vue-sfc.mjs`：`__siblings` 递归传播 + 注释节点跳过 + 独立 v-if / 链尾 v-else-if 条件渲染 + asAlt 上下文括号处理 + alt 位置 v-for 处理。
+- [x] 图标/radix 导入收敛内置到生成器（修复 normalize 锚点失效导致的 `ElementPlusIcons` 未解析回归）。
+- [x] 全量重新生成 582 个非 shim 文件（110 个 shim 受保护跳过）+ 完整后处理链。
+- [x] `defineProps` 兼容升级为真实解析 prop 默认值（修复 VideoPlayer 恢复分支 `props.videoUrl.trim()` 崩溃）。
+- [x] 3 个 R2 阻塞 ref 恢复（VideoPlayer/DocumentPreview/OnlineEditor）；第 4 个（crm/repurchase）已转 shim 由手写页面负责。
+- [x] 生成文件 ref 审计 **90/90（100%）**；vitest 397 项全绿；build 通过。
+- [x] 3 个文件（`merchant/queue`、`admin/pms/quality/score`、`merchant/medical-record/edit`）的恢复分支在多页面测试上下文暴露 compat 全局单例干扰，**暂缓恢复并回退至合并基线**（ref 无损失），待 R3 E2E 定位根因后恢复。
+- [x] 发现并登记：路由审计 3172 error 为**合并基线预存**（远程 `/forbidden` 路由新增致位置配对错位），非本阶段引入（L-11）。
 
-- [ ] `migrate-vue-sfc.mjs`：`__siblings` 递归传播到所有层级的子节点，使 genElement 的 if/else-if/else 链在任意嵌套深度生效。
-- [ ] 用受影响文件的全量重新生成验证输出；重新生成前逐文件记录基线，diff 审查"新增分支 + 对应 v-if 变条件渲染"之外零差异。
-- [ ] 为 4 个被阻塞 ref 补齐挂载（重新生成后随模板 ref 机制自动恢复）。
-- [ ] 评估其余 ~383 个文件的分支恢复对页面行为的影响，输出渲染差异清单。
-- [ ] 全量 vitest + build + audit-routes 回归。
-
-**验收标准**：
-
-- ref 丢失审计从 96/100 升至 **100/100**。
-- 4 个文件中 `echarts.init` / `video` 元素 / `iframe` / `input[type=file]` 在对应条件下真实渲染。
-- 单测、build、路由审计无回退；渲染差异清单经人工确认与 Vue 原版一致。
+**剩余工作（转入 R3 后置）**：3 个暂缓文件的分支恢复（依赖 E2E 定位全局单例干扰根因）；渲染差异清单的人工确认。
 
 **回滚方案**：按模块分批重新生成并提交，任一批回归失败即 `git checkout -- <该批文件>`；生成器改动独立提交可单独回滚。
 

@@ -30,6 +30,8 @@ import {
 } from '@/components/ui/table'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
+import { RouterLinkCompat } from '@/migration/compat/jsx'
+
 
 export const Index = IndexPage
 export default function IndexPage() {
@@ -236,7 +238,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-29znx2 p-6 space-y-6"}><nav className={"flex text-sm text-muted-foreground mb-4"}><router-link className={"hover:text-foreground"} to={"/admin/dashboard"}>首页</router-link>
+<div className={"vs-29znx2 p-6 space-y-6"}><nav className={"flex text-sm text-muted-foreground mb-4"}><RouterLinkCompat className={"hover:text-foreground"} to={"/admin/dashboard"}>首页</RouterLinkCompat>
 <span className={"mx-2"}>/</span>
 <span className={"text-foreground font-medium"}>角色权限管理</span></nav>
 <Card ><CardHeader ><CardTitle >角色搜索</CardTitle></CardHeader>
@@ -250,7 +252,7 @@ onMounted(() => {
 添加角色</Button>
 <Button variant={"destructive"} disabled={selectedRows.value?.length === 0} onClick={handleBatchDelete}><Trash2 className={"mr-2 h-4 w-4"} />
 批量删除 </Button></div>
-<div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"} />
+<div className={"rounded-md border"}>{!loading.value ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"} />
 <TableHead className={"w-[100px]"}>角色 ID</TableHead>
 <TableHead >角色名称</TableHead>
 <TableHead >角色描述</TableHead>
@@ -265,7 +267,7 @@ onMounted(() => {
 编辑 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"mr-1 h-3 w-3"} />
 删除 </Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"6"}>暂无数据</TableCell></TableRow></TableBody></Table>
+{paginatedRoles.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"6"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div>
 <div className={"flex items-center justify-end mt-4 gap-2"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.value?.total}
@@ -284,14 +286,14 @@ null</div>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >角色名称 
 <span className={"text-destructive"}>*</span></Label>
 <Input placeholder={"请输入角色名称"} />
-<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p></div>
+{formErrors.value?.name ? (<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label >角色描述</Label>
 <Input type={"textarea"} placeholder={"请输入角色描述"} /></div>
 <div className={"space-y-2"}><Label >权限配置</Label>
 <div className={"border rounded-lg p-3 max-h-[300px] overflow-y-auto space-y-2"}>{(permissionList.value)?.map((permission) => (<><div className={"flex items-center gap-2"}><Checkbox checked={isPermissionChecked(permission.id)} onCheckedChange={(checked) => { handlePermissionChange(permission, checked) }} />
 <Label className={"font-medium"}>{permission.name}</Label></div>
-<div className={"ml-6 space-y-2"}>{(permission.children)?.map((child) => (<div className={"flex items-center gap-2"} key={child.id}><Checkbox checked={isPermissionChecked(child.id)} onCheckedChange={(checked) => { handlePermissionChange(child, checked) }} />
-<Label >{child.name}</Label></div>))}</div></>))}</div></div></div>
+{permission.children ? (<div className={"ml-6 space-y-2"}>{(permission.children)?.map((child) => (<div className={"flex items-center gap-2"} key={child.id}><Checkbox checked={isPermissionChecked(child.id)} onCheckedChange={(checked) => { handlePermissionChange(child, checked) }} />
+<Label >{child.name}</Label></div>))}</div>) : null}</>))}</div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

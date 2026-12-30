@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Search, Plus, Download, Folder, ChevronRight, Edit, Trash2, Upload, Eye, Save } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -29,7 +29,7 @@ import { getCategoryList, getCategoryTree, toggleCategoryStatus, deleteCategory,
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const searchQuery = ref('')
 const filterStatus = ref<string>('')
@@ -257,11 +257,11 @@ onMounted(() => {
  导入 </Button>
 <Button variant={"outline"} onClick={handleExport}><Download className={"w-4 h-4 mr-2"} />
  导出 </Button></div></div>
-<div className={"flex gap-2 mb-4"}><Button variant={"outline"} size={"sm"} onClick={batchEnable}>批量启用</Button>
+{selectedCategories.value?.length > 0 ? (<div className={"flex gap-2 mb-4"}><Button variant={"outline"} size={"sm"} onClick={batchEnable}>批量启用</Button>
 <Button variant={"outline"} size={"sm"} onClick={batchDisable}>批量禁用</Button>
 <span className={"text-sm text-muted-foreground ml-2"}> 已选择 
 {selectedCategories.value?.length}
- 项 </span></div>
+ 项 </span></div>) : null}
 <Table ><TableHeader ><TableRow ><TableHead className={"w-12"}><Checkbox  /></TableHead>
 <TableHead >名称</TableHead>
 <TableHead >图标</TableHead>
@@ -273,7 +273,7 @@ onMounted(() => {
                       if (checked) selectedCategories.value?.push(category.id)
                       else selectedCategories.value = selectedCategories.value?.filter(id => id !== category.id)
                     } }} /></TableCell>
-<TableCell ><div className={"flex items-center gap-2"}><button className={"p-1 hover:bg-gray-100 rounded"} onClick={(e) => { toggleExpand(category.id) }}><ChevronRight className={cn("", ['w-4 h-4 transition-transform', expandedRows.value?.has(category.id) ? 'rotate-90' : ''])} /></button>
+<TableCell ><div className={"flex items-center gap-2"}>{category.children && category.children.length > 0 ? (<button className={"p-1 hover:bg-gray-100 rounded"} onClick={(e) => { toggleExpand(category.id) }}><ChevronRight className={cn("", ['w-4 h-4 transition-transform', expandedRows.value?.has(category.id) ? 'rotate-90' : ''])} /></button>) : (<span className={"w-6"} />)}
 null
  
 {category.name}</div></TableCell>

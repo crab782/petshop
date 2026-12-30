@@ -5,13 +5,13 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElDatePicker, ElForm, ElFormItem, ElInput, ElOption, ElSelect } from '@/migration/compat/element'
 import './admit.migrated.css'
 import { ref } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 
 
 export const Admit = AdmitPage
 export default function AdmitPage() {
   const __vm = useCompatSetup(() => {
-const $router = getRouter()
+const $router = useRouter()
 const formData = ref({
   petName: '',
   ownerName: '',

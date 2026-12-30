@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   Bell,
@@ -45,7 +45,7 @@ import {
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const alertList = ref<Alert[]>([])
 const ruleList = ref<AlertRule[]>([])
@@ -266,7 +266,7 @@ onMounted(() => {
 <div className={"vs-6zqnqq p-6"}><h2 className={"text-2xl font-bold text-gray-900 mb-6"}>预警中心</h2>
 <div className={"flex gap-4 mb-6 border-b border-gray-200"}><button onClick={(e) => { activeTab.value = 'alerts' }} className={cn("pb-3 px-1 text-sm font-medium transition-colors", activeTab.value === 'alerts' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700')}> 告警列表 </button>
 <button onClick={(e) => { activeTab.value = 'rules' }} className={cn("pb-3 px-1 text-sm font-medium transition-colors", activeTab.value === 'rules' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700')}> 告警规则 </button></div>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-between items-start mb-4 flex-wrap gap-4"}><div className={"flex flex-wrap gap-3 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>关键字</label>
+{activeTab.value === 'alerts' ? (<Card ><CardContent className={"pt-6"}><div className={"flex justify-between items-start mb-4 flex-wrap gap-4"}><div className={"flex flex-wrap gap-3 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>关键字</label>
 <Input className={"w-48"} placeholder={"告警标题/内容"} /></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>级别</label>
 <Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
@@ -314,8 +314,8 @@ onMounted(() => {
 <td className={"py-3 px-4"}><Badge variant={"outline"}>{row.category === 'business' ? '业务' : row.category === 'technical' ? '技术' : row.category === 'security' ? '安全' : '合规'}</Badge></td>
 <td className={"py-3 px-4"}><span className={cn("inline-flex items-center px-2 py-1 rounded text-xs font-medium", getStatusBadgeClass(row.status))}>{getStatusText(row.status)}</span></td>
 <td className={"py-3 px-4 text-sm text-gray-500"}>{row.createdAt}</td>
-<td className={"py-3 px-4"}><div className={"flex gap-2"}><Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleAcknowledge(row) }}> 确认 </Button>
-<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleResolve(row) }}> 解决 </Button>
+<td className={"py-3 px-4"}><div className={"flex gap-2"}>{row.status === 'active' ? (<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleAcknowledge(row) }}> 确认 </Button>) : null}
+{row.status !== 'resolved' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleResolve(row) }}> 解决 </Button>) : null}
 <Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"}> 删除 </Button></div></td></tr>))}</tbody></table></div>
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-gray-500"}>共 
 {pagination.total}
@@ -327,8 +327,8 @@ onMounted(() => {
 <SelectItem value={100}>100</SelectItem></SelectContent></Select>
 <span className={"text-sm text-gray-500"}>条/页</span>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { pagination.page--; loadAlerts() }}>上一页</Button>
-<Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; loadAlerts() }}>下一页</Button></div></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-end mb-4"}><div className={"flex gap-2"}><Button onClick={handleCreateRule}><Plus className={"w-4 h-4 mr-2"} />
+<Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; loadAlerts() }}>下一页</Button></div></div></div></CardContent></Card>) : null}
+{activeTab.value === 'rules' ? (<Card ><CardContent className={"pt-6"}><div className={"flex justify-end mb-4"}><div className={"flex gap-2"}><Button onClick={handleCreateRule}><Plus className={"w-4 h-4 mr-2"} />
  新建规则 </Button>
 <Button variant={"outline"} onClick={loadRules}><RefreshCw className={"w-4 h-4 mr-2"} />
  刷新 </Button></div></div>
@@ -370,7 +370,7 @@ onMounted(() => {
 <SelectItem value={100}>100</SelectItem></SelectContent></Select>
 <span className={"text-sm text-gray-500"}>条/页</span>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { pagination.page--; loadRules() }}>上一页</Button>
-<Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; loadRules() }}>下一页</Button></div></div></div></CardContent></Card></div>
+<Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; loadRules() }}>下一页</Button></div></div></div></CardContent></Card>) : null}</div>
     ) }
   })
   return __vm.__jsx()

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElEmpty, ElForm, ElFormItem, ElImage, ElInput, ElOption, ElPagination, ElRow, ElSelect, ElSlider, ElTag } from '@/migration/compat/element'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Search } from '@/migration/compat/icons'
 import { ElMessage } from '@/migration/compat/element'
 import { getAdoptionPets } from '@/api/adoption'
@@ -36,7 +36,7 @@ interface AdoptionPet {
   createdAt: string
 }
 
-const router = getRouter()
+const router = useRouter()
 const petList = ref<AdoptionPet[]>([])
 const loading = ref(false)
 const currentPage = ref(1)
@@ -129,7 +129,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-k0jjo2 adoption-list-page"}><div className={"page-header"}><h1 className={"page-title"}>宠物领养</h1>
 <div className={"header-actions"}><ElButton type={showFilterPanel.value ? 'primary' : 'default'} icon={Search} onClick={(e) => { showFilterPanel.value = !showFilterPanel.value }}>{showFilterPanel.value ? '收起筛选' : '高级筛选'}</ElButton></div></div>
-<ElCard className={"filter-card"}><ElForm className={"filter-form"} label-width={"80px"}><ElRow gutter={20}><ElCol xs={24} sm={12} md={8}><ElFormItem label={"关键词"}><ElInput placeholder={"搜索宠物名称、品种"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotAppend={() => (<><ElButton icon={Search} onClick={handleSearch} /></>)} /></ElFormItem></ElCol>
+{showFilterPanel.value ? (<ElCard className={"filter-card"}><ElForm className={"filter-form"} label-width={"80px"}><ElRow gutter={20}><ElCol xs={24} sm={12} md={8}><ElFormItem label={"关键词"}><ElInput placeholder={"搜索宠物名称、品种"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotAppend={() => (<><ElButton icon={Search} onClick={handleSearch} /></>)} /></ElFormItem></ElCol>
 <ElCol xs={24} sm={12} md={8}><ElFormItem label={"宠物类型"}><ElSelect placeholder={"请选择类型"} onChange={handleFilterChange} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={"all"} />
 <ElOption label={"猫"} value={"cat"} />
 <ElOption label={"狗"} value={"dog"} />
@@ -141,15 +141,33 @@ onMounted(() => {
 <ElCol xs={24} sm={12} md={8}><ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} onChange={handleFilterChange} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"可领养"} value={"available"} />
 <ElOption label={"已领养"} value={"adopted"} />
 <ElOption label={"全部"} value={"all"} /></ElSelect></ElFormItem></ElCol>
-<ElCol xs={24} sm={12} md={8}><ElFormItem label={" "}><ElButton onClick={resetFilters}>重置筛选</ElButton></ElFormItem></ElCol></ElRow></ElForm></ElCard>
+<ElCol xs={24} sm={12} md={8}><ElFormItem label={" "}><ElButton onClick={resetFilters}>重置筛选</ElButton></ElFormItem></ElCol></ElRow></ElForm></ElCard>) : null}
 <div className={"result-info"}><span >共找到 
 <strong >{total.value}</strong>
  只待领养宠物</span></div>
-<div className={"pets-content"} loading={loading.value}><ElEmpty description={"暂无领养宠物"} />
+<div className={"pets-content"} loading={loading.value}>{petList.value?.length === 0 && !loading.value ? (<ElEmpty description={"暂无领养宠物"} />) : (<><ElRow gutter={20}>{(petList.value)?.map((pet) => (<ElCol key={pet.id} xs={24} sm={12} md={8} lg={6}><ElCard className={"pet-card"} shadow={"hover"}><div className={"pet-image-wrapper"}><ElImage className={"card-image"} src={pet.image || 'https://placeholder.com/300x300'} fit={"cover"} />
+<div className={"type-badge"}>{getTypeIcon(pet.type)}</div>
+{pet.status === 'available' ? (<ElTag className={"status-tag"} type={"success"} size={"small"}> 可领养 </ElTag>) : ((pet.status === 'pending' ? (<ElTag className={"status-tag"} type={"warning"} size={"small"}> 审核中 </ElTag>) : (<ElTag className={"status-tag"} type={"info"} size={"small"}> 已领养 </ElTag>)))}
+{pet.status === 'pending' ? (<ElTag className={"status-tag"} type={"warning"} size={"small"}> 审核中 </ElTag>) : (<ElTag className={"status-tag"} type={"info"} size={"small"}> 已领养 </ElTag>)}
+null</div>
+<div className={"pet-info"}><h3 className={"pet-name"}>{pet.name}
+ 
+<span className={"gender-badge"}>{getGenderLabel(pet.gender)}</span></h3>
+<p className={"pet-breed"}>{pet.breed}</p>
+<div className={"pet-meta"}><div className={"meta-item"}><span className={"meta-label"}>年龄</span>
+<span className={"meta-value"}>{pet.age}
+岁</span></div>
+<div className={"meta-item"}><span className={"meta-label"}>位置</span>
+<span className={"meta-value"}>{pet.location}</span></div></div>
+<div className={"pet-tags"}><ElTag size={"small"} type={pet.sterilized ? 'success' : 'info'}>{pet.sterilized ? '已绝育' : '未绝育'}</ElTag>
+<ElTag size={"small"} type={"success"}>已疫苗</ElTag></div>
+<p className={"pet-description"}>{pet.description}</p>
+<ElButton className={"adopt-button"} type={"primary"} disabled={pet.status !== 'available'} onClick={(e) => { handleViewDetail(pet.id) }}>{pet.status === 'available' ? '申请领养' : '查看详情'}</ElButton></div></ElCard></ElCol>))}</ElRow>
+<div className={"pagination-container"}><ElPagination pageSizes={[8, 16, 24, 32]} total={total.value} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handleSizeChange} /></div></>)}
 <><ElRow gutter={20}>{(petList.value)?.map((pet) => (<ElCol key={pet.id} xs={24} sm={12} md={8} lg={6}><ElCard className={"pet-card"} shadow={"hover"}><div className={"pet-image-wrapper"}><ElImage className={"card-image"} src={pet.image || 'https://placeholder.com/300x300'} fit={"cover"} />
 <div className={"type-badge"}>{getTypeIcon(pet.type)}</div>
-<ElTag className={"status-tag"} type={"success"} size={"small"}> 可领养 </ElTag>
-null
+{pet.status === 'available' ? (<ElTag className={"status-tag"} type={"success"} size={"small"}> 可领养 </ElTag>) : ((pet.status === 'pending' ? (<ElTag className={"status-tag"} type={"warning"} size={"small"}> 审核中 </ElTag>) : (<ElTag className={"status-tag"} type={"info"} size={"small"}> 已领养 </ElTag>)))}
+{pet.status === 'pending' ? (<ElTag className={"status-tag"} type={"warning"} size={"small"}> 审核中 </ElTag>) : (<ElTag className={"status-tag"} type={"info"} size={"small"}> 已领养 </ElTag>)}
 null</div>
 <div className={"pet-info"}><h3 className={"pet-name"}>{pet.name}
  

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, Star, MapPin, Phone, Wrench, Loader2, ChevronLeft, ChevronRight } from '@/migration/compat/icons'
 import {
@@ -30,7 +30,7 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const merchantList = ref<MerchantListItem[]>([])
@@ -186,10 +186,38 @@ onMounted(() => {
 <SelectContent >{(sortOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></div></CardContent></Card>
-<div className={"merchant-content min-h-[400px]"}><div className={"flex justify-center py-16"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>
+<div className={"merchant-content min-h-[400px]"}>{loading.value ? (<div className={"flex justify-center py-16"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>) : ((filteredMerchants.value?.length === 0 ? (<div className={"text-center py-16 text-gray-500"}> 暂无商家数据 </div>) : (<div className={"grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"}>{(filteredMerchants.value)?.map((merchant) => (<Card className={"merchant-card mb-5 cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"} key={merchant.id} onClick={(e) => { handleViewDetail(merchant.id) }}><CardContent className={"p-4"}><div className={"merchant-header flex items-start gap-3 mb-4 relative"}><Avatar className={"merchant-logo w-16 h-16 bg-gray-100 text-3xl shrink-0"}>{merchant.logo ? (<img src={merchant.logo} alt={merchant.name} />) : (<span className={"flex items-center justify-center w-full h-full"}>{getDefaultLogo(merchant.name)}</span>)}
+null</Avatar>
+<div className={"merchant-basic flex-1 min-w-0"}><h3 className={"merchant-name text-base font-medium text-gray-800 m-0 mb-2 whitespace-nowrap overflow-hidden text-ellipsis"}>{merchant.name}</h3>
+{merchant.rating ? (<div className={"merchant-rating flex items-center gap-0.5"}>{(renderStars(merchant.rating))?.map((filled, i) => (<Star key={i} className={cn("w-3 h-3", filled ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}
+<span className={"text-xs text-gray-500 ml-1"}>{merchant.rating}</span></div>) : null}</div>
+<Button className={"favorite-btn absolute top-0 right-0"} variant={merchant.isFavorited ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handleToggleFavorite(merchant, e) }}><Star className={cn("w-4 h-4", merchant.isFavorited ? 'fill-current' : '')} /></Button></div>
+<div className={"merchant-info flex flex-col gap-2 mb-4 p-3 bg-gray-50 rounded-lg"}>{merchant.address ? (<div className={"info-item flex items-start gap-2 text-xs text-gray-600"}><MapPin className={"w-4 h-4 shrink-0 text-gray-400 mt-0.5"} />
+<span className={"info-value flex-1 break-all leading-relaxed"}>{merchant.address}</span></div>) : null}
+{merchant.phone ? (<div className={"info-item flex items-start gap-2 text-xs text-gray-600"}><Phone className={"w-4 h-4 shrink-0 text-gray-400 mt-0.5"} />
+<span className={"info-value flex-1 break-all leading-relaxed"}>{merchant.phone}</span></div>) : null}
+<div className={"info-item flex items-start gap-2 text-xs text-gray-600"}><Wrench className={"w-4 h-4 shrink-0 text-gray-400 mt-0.5"} />
+<span className={"info-value flex-1 break-all leading-relaxed"}>服务数量：
+{merchant.serviceCount}
+ 项</span></div></div>
+<div className={"card-footer flex justify-end"}><Button size={"sm"} onClick={(e) => { e.stopPropagation(); handleViewDetail(merchant.id) }}> 查看详情 </Button></div></CardContent></Card>))}</div>)))}
+{filteredMerchants.value?.length === 0 ? (<div className={"text-center py-16 text-gray-500"}> 暂无商家数据 </div>) : (<div className={"grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"}>{(filteredMerchants.value)?.map((merchant) => (<Card className={"merchant-card mb-5 cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"} key={merchant.id} onClick={(e) => { handleViewDetail(merchant.id) }}><CardContent className={"p-4"}><div className={"merchant-header flex items-start gap-3 mb-4 relative"}><Avatar className={"merchant-logo w-16 h-16 bg-gray-100 text-3xl shrink-0"}>{merchant.logo ? (<img src={merchant.logo} alt={merchant.name} />) : (<span className={"flex items-center justify-center w-full h-full"}>{getDefaultLogo(merchant.name)}</span>)}
+null</Avatar>
+<div className={"merchant-basic flex-1 min-w-0"}><h3 className={"merchant-name text-base font-medium text-gray-800 m-0 mb-2 whitespace-nowrap overflow-hidden text-ellipsis"}>{merchant.name}</h3>
+{merchant.rating ? (<div className={"merchant-rating flex items-center gap-0.5"}>{(renderStars(merchant.rating))?.map((filled, i) => (<Star key={i} className={cn("w-3 h-3", filled ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}
+<span className={"text-xs text-gray-500 ml-1"}>{merchant.rating}</span></div>) : null}</div>
+<Button className={"favorite-btn absolute top-0 right-0"} variant={merchant.isFavorited ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handleToggleFavorite(merchant, e) }}><Star className={cn("w-4 h-4", merchant.isFavorited ? 'fill-current' : '')} /></Button></div>
+<div className={"merchant-info flex flex-col gap-2 mb-4 p-3 bg-gray-50 rounded-lg"}>{merchant.address ? (<div className={"info-item flex items-start gap-2 text-xs text-gray-600"}><MapPin className={"w-4 h-4 shrink-0 text-gray-400 mt-0.5"} />
+<span className={"info-value flex-1 break-all leading-relaxed"}>{merchant.address}</span></div>) : null}
+{merchant.phone ? (<div className={"info-item flex items-start gap-2 text-xs text-gray-600"}><Phone className={"w-4 h-4 shrink-0 text-gray-400 mt-0.5"} />
+<span className={"info-value flex-1 break-all leading-relaxed"}>{merchant.phone}</span></div>) : null}
+<div className={"info-item flex items-start gap-2 text-xs text-gray-600"}><Wrench className={"w-4 h-4 shrink-0 text-gray-400 mt-0.5"} />
+<span className={"info-value flex-1 break-all leading-relaxed"}>服务数量：
+{merchant.serviceCount}
+ 项</span></div></div>
+<div className={"card-footer flex justify-end"}><Button size={"sm"} onClick={(e) => { e.stopPropagation(); handleViewDetail(merchant.id) }}> 查看详情 </Button></div></CardContent></Card>))}</div>)}
 null
-null
-<div className={"pagination flex justify-center items-center gap-4 mt-6"}><div className={"flex items-center gap-2"}><span className={"text-sm text-gray-600"}>共 
+{total.value > 0 ? (<div className={"pagination flex justify-center items-center gap-4 mt-6"}><div className={"flex items-center gap-2"}><span className={"text-sm text-gray-600"}>共 
 {total.value}
  条</span>
 <Select modelValue={String(pageSize.value)} onValueChange={(v) => { handleSizeChange(Number(v)) }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
@@ -198,12 +226,12 @@ null
 <SelectItem value={"36"}>36 条/页</SelectItem>
 <SelectItem value={"48"}>48 条/页</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-1"}><Button variant={"outline"} size={"icon"} disabled={currentPage.value === 1} onClick={(e) => { handlePageChange(currentPage.value - 1) }}><ChevronLeft className={"w-4 h-4"} /></Button>
-{(totalPages.value)?.map((page) => (<><Button variant={page === currentPage.value ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>
-null</>))}
+{(totalPages.value)?.map((page) => (<>{page === 1 || page === totalPages.value || (page >= currentPage.value - 1 && page <= currentPage.value + 1) ? (<Button variant={page === currentPage.value ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>) : ((page === currentPage.value - 2 || page === currentPage.value + 2 ? (<span className={"px-2"}>...</span>) : null))}
+{page === currentPage.value - 2 || page === currentPage.value + 2 ? (<span className={"px-2"}>...</span>) : null}</>))}
 <Button variant={"outline"} size={"icon"} disabled={currentPage.value === totalPages.value} onClick={(e) => { handlePageChange(currentPage.value + 1) }}><ChevronRight className={"w-4 h-4"} /></Button></div>
 <div className={"flex items-center gap-2"}><span className={"text-sm text-gray-600"}>前往</span>
 <Input className={"w-16 text-center"} type={"number"} modelValue={currentPage.value} onKeyUp={(e) => { if (e.key !== "Enter") return; handlePageChange(Number((e.target as HTMLInputElement).value)) }} />
-<span className={"text-sm text-gray-600"}>页</span></div></div></div></div>
+<span className={"text-sm text-gray-600"}>页</span></div></div>) : null}</div></div>
     ) }
   })
   return __vm.__jsx()

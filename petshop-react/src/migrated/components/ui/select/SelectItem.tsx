@@ -2,22 +2,23 @@
 /* 由 petshop-vue 自动迁移生成：components/ui/select/SelectItem.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { cn } from '@/lib/utils'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
 import { cn } from '@/lib/utils'
-import { defineProps } from '@/migration/compat'
+import { Check } from '@/migration/compat/icons'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { defineProps } from '@/migration/compat'
 const value: any = undefined
 const disabled: any = undefined
 
 
 
 
-const { SelectItem, SelectItemIndicator, SelectItemText } = RadixVueCompat
-import { cn } from '@/lib/utils'
-import { Check } from '@/migration/compat/icons'
-
 export default function SelectItemPage() {
   const __vm = useCompatSetup(() => {
+const { SelectItem, SelectItemIndicator, SelectItemText } = RadixVueCompat
+
+
 interface Props {
   value: string
   disabled?: boolean

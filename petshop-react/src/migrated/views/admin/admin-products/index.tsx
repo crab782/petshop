@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Check, X, Edit, Trash2, Eye } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -22,11 +22,10 @@ import { getAllProducts, updateProductStatus, deleteProduct, batchUpdateProductS
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const productList = ref<Product[]>([])
 const merchantList = ref<Merchant[]>([])
@@ -337,7 +336,7 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card className={"mb-4"}><CardContent className={"pt-4 pb-4"}><div className={"flex items-center gap-3"}><span className={"text-sm text-gray-600"}>已选择 
+{selectedProducts.value?.size > 0 ? (<Card className={"mb-4"}><CardContent className={"pt-4 pb-4"}><div className={"flex items-center gap-3"}><span className={"text-sm text-gray-600"}>已选择 
 {selectedProducts.value?.size}
  项</span>
 <Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} size={"sm"} onClick={handleBatchEnable}><Check className={"w-3 h-3 mr-1"} />
@@ -345,8 +344,34 @@ onMounted(() => {
 <Button variant={"outline"} size={"sm"} onClick={handleBatchDisable}><X className={"w-3 h-3 mr-1"} />
  批量下架 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={handleBatchDelete}><Trash2 className={"w-3 h-3 mr-1"} />
- 批量删除 </Button></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>
+ 批量删除 </Button></div></CardContent></Card>) : null}
+<Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left w-12"}><input className={"rounded"} type={"checkbox"} checked={allSelected.value} onChange={(e) => { handleSelectAll((e.target as HTMLInputElement).checked) }} /></th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-20"}>商品ID</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-500"}>商品名称</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-500"}>商家名称</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-24"}>价格</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-20"}>库存</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-20"}>销量</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-20"}>状态</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-40"}>创建时间</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-32"}>操作</th></tr></thead>
+<tbody >{(filteredProducts.value)?.map((row) => (<tr className={"border-b last:border-0 hover:bg-gray-50"} key={row.id}><td className={"py-3 px-4"}><input className={"rounded"} type={"checkbox"} checked={selectedProducts.value?.has(row.id)} onChange={(e) => { handleSelectRow(row.id, (e.target as HTMLInputElement).checked) }} /></td>
+<td className={"py-3 px-4 text-sm text-gray-900"}>{row.id}</td>
+<td className={"py-3 px-4 text-sm text-gray-900"}>{row.name}</td>
+<td className={"py-3 px-4 text-sm text-gray-500"}>{row.merchantName || '-'}</td>
+<td className={"py-3 px-4 text-sm font-medium text-red-500"}>¥
+{row.price.toFixed(2)}</td>
+<td className={cn("py-3 px-4 text-sm font-medium", row.stock <= 0 ? 'text-red-500' : row.stock <= 10 ? 'text-yellow-500' : 'text-gray-900')}>{row.stock}</td>
+<td className={"py-3 px-4 text-sm text-gray-900"}>{row.sales}</td>
+<td className={"py-3 px-4"}><Badge variant={row.status === 'active' ? 'default' : 'secondary'}>{row.status === 'active' ? '上架' : '下架'}</Badge></td>
+<td className={"py-3 px-4 text-sm text-gray-500"}>{row.createTime}</td>
+<td className={"py-3 px-4"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"w-3 h-3 mr-1"} />
+ 编辑 </Button>
+<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-3 h-3 mr-1"} />
+ 删除 </Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"w-3 h-3 mr-1"} />
+ 详情 </Button></div></td></tr>))}
+{filteredProducts.value?.length === 0 ? (<tr ><td className={"py-8 text-center text-gray-500"} colSpan={"10"}>暂无数据</td></tr>) : null}</tbody></table></div>)}
 null
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-gray-500"}>共 
 {pagination.value?.total}

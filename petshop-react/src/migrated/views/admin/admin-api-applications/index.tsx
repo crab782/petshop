@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCompat, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElPagination, ElSelect, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, RefreshCw, RotateCcw } from '@/migration/compat/icons'
 import { getApplications, type Application } from '@/api/open-api/application'
@@ -15,7 +15,7 @@ import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const tableData = ref<Application[]>([])
@@ -111,7 +111,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-1poul3 app-container"}><ElCard vSlotHeader={({ row }) => (<><div className={"card-header"}><span >应用管理</span>
+<div className={"vs-1poul3 app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >应用管理</span>
 <ElButton type={"primary"} onClick={handleRefresh}><ElIcon ><RefreshCw  /></ElIcon>
  刷新 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"应用名称"}><ElInput placeholder={"请输入应用名称"} clearable={true} /></ElFormItem>
 <ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"待审核"} value={"pending"} />
@@ -131,7 +131,7 @@ onMounted(() => {
 <ElTableColumn prop={"callbackUrl"} label={"回调地址"} min-width={"200"} show-overflow-tooltip={true} />
 <ElTableColumn prop={"createdAt"} label={"创建时间"} width={"180"} />
 <ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { handleView(row) }}>详情</ElButton>
-<ElButton link={true} type={"primary"} onClick={(e) => { handleAudit(row) }}>审核</ElButton>
+{row.status === 'pending' ? (<ElButton link={true} type={"primary"} onClick={(e) => { handleAudit(row) }}>审核</ElButton>) : null}
 <ElButton link={true} type={"danger"} onClick={(e) => { handleDelete(row) }}>删除</ElButton></>)} /></ElTable>
 <ElPagination total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
     ) }

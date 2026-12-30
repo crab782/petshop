@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, watch } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   getCategoryAttributes,
@@ -51,8 +51,8 @@ interface Category {
   children?: Category[]
 }
 
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const loading = ref(false)
 const attributesList = ref<CategoryAttribute[]>([])
 const categoryTree = ref<Category[]>([])
@@ -230,7 +230,30 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+<Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-20"}>属性 ID</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>属性名称</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-28"}>所属类目</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-24"}>属性类型</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-20"}>必填</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-20"}>可搜索</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-20"}>可筛选</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-20"}>状态</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-20"}>排序</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-40"}>操作</th></tr></thead>
+<tbody >{(attributesList.value)?.map((row) => (<tr className={"border-b last:border-0 hover:bg-muted/50"} key={row.id}><td className={"py-3 px-4 text-sm"}>{row.id}</td>
+<td className={"py-3 px-4 text-sm font-medium"}>{row.name}</td>
+<td className={"py-3 px-4 text-sm"}>{row.categoryName}</td>
+<td className={"py-3 px-4"}><Badge variant={"secondary"}>{attributeTypeMap[row.type] || row.type}</Badge></td>
+<td className={"py-3 px-4 text-center"}><Badge variant={row.required ? 'default' : 'secondary'}>{row.required ? '是' : '否'}</Badge></td>
+<td className={"py-3 px-4 text-center"}><Badge variant={row.searchable ? 'success' : 'secondary'}>{row.searchable ? '是' : '否'}</Badge></td>
+<td className={"py-3 px-4 text-center"}><Badge variant={row.filterable ? 'success' : 'secondary'}>{row.filterable ? '是' : '否'}</Badge></td>
+<td className={"py-3 px-4 text-center"}><Switch modelValue={row.status} onUpdate={(v) => { handleToggleStatus(row) }} /></td>
+<td className={"py-3 px-4 text-sm text-center"}>{row.sort}</td>
+<td className={"py-3 px-4"}><div className={"flex gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-3 w-3 mr-1"} />
+ 编辑 </Button>
+<Button className={"text-destructive hover:text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-3 w-3 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{attributesList.value?.length === 0 ? (<tr ><td className={"py-8 text-center text-muted-foreground"} colSpan={"10"}>{selectedCategoryId.value ? '暂无数据' : '请先选择类目'}</td></tr>) : null}</tbody></table></div>)}
 null
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-muted-foreground"}>共 
 {total.value}

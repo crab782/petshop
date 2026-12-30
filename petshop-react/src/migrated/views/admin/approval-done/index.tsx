@@ -170,7 +170,7 @@ onMounted(() => {
 <td className={"px-4 py-3 text-sm"}>{row.operatedAt}</td>
 <td className={"px-4 py-3 text-sm"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"w-4 h-4 mr-1"} />
  详情 </Button></td></tr>))}</tbody></table></div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : null}
 <div className={"flex items-center justify-between px-4 py-3 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
@@ -184,7 +184,7 @@ onMounted(() => {
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >审批详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-muted-foreground"}>流程名称</label>
+{currentDone.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-muted-foreground"}>流程名称</label>
 <p className={"text-sm"}>{currentDone.value?.processName}</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-muted-foreground"}>申请人</label>
 <p className={"text-sm"}>{currentDone.value?.applicantName}</p></div>
@@ -196,13 +196,14 @@ onMounted(() => {
 <p className={"text-sm"}>{currentDone.value?.opinion || '-'}</p></div></div>
 <Separator  />
 <div className={"space-y-4"}><h3 className={"text-lg font-medium"}>完整审批记录</h3>
-<div className={"space-y-3"}>{(approvalRecords.value)?.map((record) => (<div className={"border rounded-lg p-4 space-y-2"} key={record.id}><div className={"flex justify-between"}><span className={"font-medium"}>{record.nodeName}</span>
+{approvalRecords.value?.length > 0 ? (<div className={"space-y-3"}>{(approvalRecords.value)?.map((record) => (<div className={"border rounded-lg p-4 space-y-2"} key={record.id}><div className={"flex justify-between"}><span className={"font-medium"}>{record.nodeName}</span>
 <span className={"text-sm text-muted-foreground"}>{record.operatedAt}</span></div>
 <p className={"text-sm"}>{record.operatorName}</p>
 <p className={"text-sm"}>{record.action === 'approve' ? '同意' : record.action === 'reject' ? '拒绝' : '转交'}</p>
-<p className={"text-sm text-muted-foreground"}>意见：
-{record.opinion}</p></div>))}</div>
-null</div></div>
+{record.opinion ? (<p className={"text-sm text-muted-foreground"}>意见：
+{record.opinion}</p>) : null}</div>))}</div>) : (<div className={"text-center py-8 text-muted-foreground"}><FileText className={"w-12 h-12 mx-auto mb-3 opacity-50"} />
+<p >暂无审批记录</p></div>)}
+null</div></div>) : null}
 <DialogFooter ><Button onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

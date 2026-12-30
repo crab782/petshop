@@ -369,10 +369,10 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle >审核管理</CardTitle></CardHeader>
 <CardContent ><div className={"flex gap-2 mb-4"}><Button variant={activeTab.value === 'pending' ? 'default' : 'outline'} onClick={(e) => { activeTab.value = 'pending'; handleTabChange() }}><Clock className={"w-4 h-4 mr-2"} />
  待审核列表 
-<Badge className={"ml-2 bg-yellow-100 text-yellow-800"}>{pendingAudits.value?.length}</Badge></Button>
+{pendingAudits.value?.length > 0 ? (<Badge className={"ml-2 bg-yellow-100 text-yellow-800"}>{pendingAudits.value?.length}</Badge>) : null}</Button>
 <Button variant={activeTab.value === 'expiring' ? 'default' : 'outline'} onClick={(e) => { activeTab.value = 'expiring'; handleTabChange() }}><AlertTriangle className={"w-4 h-4 mr-2"} />
  即将到期 
-<Badge className={"ml-2 bg-red-100 text-red-800"}>{expiringAudits.value?.length}</Badge></Button></div>
+{expiringAudits.value?.length > 0 ? (<Badge className={"ml-2 bg-red-100 text-red-800"}>{expiringAudits.value?.length}</Badge>) : null}</Button></div>
 <div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><Label >关键字</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
 <Input className={"pl-10 w-[200px]"} placeholder={"商家名称或资质名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
@@ -385,14 +385,45 @@ onMounted(() => {
  重置 </Button>
 <Button variant={"outline"} onClick={loadData}><RefreshCw className={"w-4 h-4 mr-2"} />
  刷新 </Button></div></div>
-<div className={"mt-4 pt-4 border-t flex items-center gap-3"}><span className={"text-sm text-gray-500"}>已选择 
+{selectedRows.value?.length > 0 && activeTab.value === 'pending' ? (<div className={"mt-4 pt-4 border-t flex items-center gap-3"}><span className={"text-sm text-gray-500"}>已选择 
 {selectedRows.value?.length}
  项</span>
 <Button size={"sm"} variant={"success"} disabled={auditLoading.value} onClick={handleBatchApprove}> 批量通过 </Button>
-<Button size={"sm"} variant={"destructive"} disabled={auditLoading.value} onClick={handleBatchReject}> 批量拒绝 </Button></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>
+<Button size={"sm"} variant={"destructive"} disabled={auditLoading.value} onClick={handleBatchReject}> 批量拒绝 </Button></div>) : null}</CardContent></Card>
+<Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>) : (<Table ><TableHeader ><TableRow >{activeTab.value === 'pending' ? (<TableHead className={"w-[55px]"}><Checkbox checked={paginatedList.value?.length > 0 && paginatedList.value?.every(r => isRowSelected(r))} onCheckedChange={(e) => { handleSelectAll(e) }} /></TableHead>) : null}
+<TableHead className={"w-[80px]"}>ID</TableHead>
+<TableHead >商家名称</TableHead>
+<TableHead className={"w-[140px]"}>资质类型</TableHead>
+<TableHead >资质名称</TableHead>
+<TableHead className={"w-[150px]"}>证书编号</TableHead>
+<TableHead className={"w-[200px]"}>有效期</TableHead>
+{activeTab.value === 'expiring' ? (<TableHead className={"w-[100px]"}>剩余天数</TableHead>) : null}
+<TableHead className={"w-[100px]"}>状态</TableHead>
+<TableHead className={"w-[180px]"}>提交时间</TableHead>
+<TableHead className={"w-[280px] text-right"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(paginatedList.value)?.map((row) => (<TableRow key={row.id}>{activeTab.value === 'pending' ? (<TableHead className={"w-[55px]"}><Checkbox checked={isRowSelected(row)} onCheckedChange={(e) => { handleRowSelect(row, e) }} /></TableHead>) : null}
+<TableCell >{row.id}</TableCell>
+<TableCell >{row.merchantName}</TableCell>
+<TableCell ><Badge variant={"outline"}>{getQualificationTypeLabel(row.qualificationType)}</Badge></TableCell>
+<TableCell >{row.qualificationName}</TableCell>
+<TableCell >{row.certificateNumber}</TableCell>
+<TableCell >{formatDate(row.validFrom)}
+ 至 
+{formatDate(row.validTo)}</TableCell>
+{activeTab.value === 'expiring' ? (<TableCell ><Badge className={cn("", getDaysUntilExpiry(row.validTo) <= 7 ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800')}>{getDaysUntilExpiry(row.validTo)}
+天 </Badge></TableCell>) : null}
+<TableCell ><Badge className={cn("", getStatusBadgeClass(row.status))}>{getStatusLabel(row.status)}</Badge></TableCell>
+<TableCell >{row.createdAt}</TableCell>
+<TableCell className={"text-right space-x-2"}>{activeTab.value === 'pending' ? (<Button size={"sm"} variant={"success"} onClick={(e) => { handleAudit(row) }}><Check className={"w-4 h-4"} />
+<span className={"ml-1"}>通过</span></Button>) : null}
+{activeTab.value === 'pending' ? (<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleAudit(row) }}><X className={"w-4 h-4"} />
+<span className={"ml-1"}>拒绝</span></Button>) : null}
+{activeTab.value === 'expiring' ? (<Button size={"sm"} variant={"warning"} onClick={(e) => { handleSendReminder(row) }}><Bell className={"w-4 h-4"} />
+<span className={"ml-1"}>发送提醒</span></Button>) : null}
+<Button size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"w-4 h-4"} />
+<span className={"ml-1"}>详情</span></Button></TableCell></TableRow>))}</TableBody></Table>)}
 null
-<div className={"text-center py-8 text-gray-500"}>{activeTab.value === 'pending' ? '暂无待审核资质' : '暂无即将到期资质'}</div>
+{!loading.value && paginatedList.value?.length === 0 ? (<div className={"text-center py-8 text-gray-500"}>{activeTab.value === 'pending' ? '暂无待审核资质' : '暂无即将到期资质'}</div>) : null}
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.value?.total}
  条记录 </div>
@@ -405,7 +436,7 @@ null
 <span className={"text-sm"}>{pagination.value?.current}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[800px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >资质详情</DialogTitle></DialogHeader>
-<div className={"py-4 space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>ID</span>
+{selectedAudit.value ? (<div className={"py-4 space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>ID</span>
 <p className={"font-medium"}>{selectedAudit.value?.id}</p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>商家 ID</span>
 <p className={"font-medium"}>{selectedAudit.value?.merchantId}</p></div>
@@ -425,15 +456,15 @@ null
 <p ><Badge className={cn("", getStatusBadgeClass(selectedAudit.value?.status))}>{getStatusLabel(selectedAudit.value?.status)}</Badge></p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>提交时间</span>
 <p className={"font-medium"}>{formatDate(selectedAudit.value?.createdAt)}</p></div>
-<div className={"p-3 bg-gray-50 rounded col-span-2"}><span className={"text-sm text-gray-500"}>拒绝原因</span>
-<p className={"font-medium"}>{selectedAudit.value?.auditReason}</p></div></div>
-<div ><h4 className={"text-sm font-medium text-gray-700 mb-2"}>资质图片</h4>
-<div className={"flex flex-wrap gap-3"}>{(selectedAudit.value?.images)?.map((img, index) => (<img className={"w-[150px] h-[150px] object-contain border rounded cursor-pointer hover:opacity-80 transition-opacity"} key={index} src={img} onClick={(e) => { window.open(img, '_blank') }} />))}</div></div></div>
+{selectedAudit.value?.auditReason ? (<div className={"p-3 bg-gray-50 rounded col-span-2"}><span className={"text-sm text-gray-500"}>拒绝原因</span>
+<p className={"font-medium"}>{selectedAudit.value?.auditReason}</p></div>) : null}</div>
+{selectedAudit.value?.images && selectedAudit.value?.images.length > 0 ? (<div ><h4 className={"text-sm font-medium text-gray-700 mb-2"}>资质图片</h4>
+<div className={"flex flex-wrap gap-3"}>{(selectedAudit.value?.images)?.map((img, index) => (<img className={"w-[150px] h-[150px] object-contain border rounded cursor-pointer hover:opacity-80 transition-opacity"} key={index} src={img} onClick={(e) => { window.open(img, '_blank') }} />))}</div></div>) : null}</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
-<Button variant={"success"} disabled={auditLoading.value} onClick={(e) => { handleAudit(selectedAudit.value!) }}> 审核通过 </Button>
-<Button variant={"destructive"} disabled={auditLoading.value} onClick={(e) => { handleAudit(selectedAudit.value!) }}> 审核拒绝 </Button></DialogFooter></DialogContent></Dialog>
+{activeTab.value === 'pending' && selectedAudit.value?.status === 'pending' ? (<Button variant={"success"} disabled={auditLoading.value} onClick={(e) => { handleAudit(selectedAudit.value!) }}> 审核通过 </Button>) : null}
+{activeTab.value === 'pending' && selectedAudit.value?.status === 'pending' ? (<Button variant={"destructive"} disabled={auditLoading.value} onClick={(e) => { handleAudit(selectedAudit.value!) }}> 审核拒绝 </Button>) : null}</DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[700px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >资质审核</DialogTitle></DialogHeader>
-<div className={"py-4 space-y-4"}><div className={"p-4 bg-blue-50 border border-blue-200 rounded-lg"}><p className={"text-sm font-medium text-blue-800"}>审核提示</p>
+{selectedAudit.value ? (<div className={"py-4 space-y-4"}><div className={"p-4 bg-blue-50 border border-blue-200 rounded-lg"}><p className={"text-sm font-medium text-blue-800"}>审核提示</p>
 <p className={"text-sm text-blue-600 mt-1"}>请仔细核对商家提交的资质信息，确保真实有效。</p>
 <p className={"text-sm text-blue-600"}>审核通过后资质将生效，审核拒绝请说明原因。</p></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>商家名称</span>
@@ -448,10 +479,10 @@ null
 <p className={"font-medium"}>{formatDate(selectedAudit.value?.validFrom)}
  至 
 {formatDate(selectedAudit.value?.validTo)}</p></div></div>
-<div ><h4 className={"text-sm font-medium text-gray-700 mb-2"}>资质图片</h4>
-<div className={"flex flex-wrap gap-3"}>{(selectedAudit.value?.images)?.map((img, index) => (<img className={"w-[150px] h-[150px] object-contain border rounded cursor-pointer hover:opacity-80 transition-opacity"} key={index} src={img} onClick={(e) => { window.open(img, '_blank') }} />))}</div></div>
+{selectedAudit.value?.images && selectedAudit.value?.images.length > 0 ? (<div ><h4 className={"text-sm font-medium text-gray-700 mb-2"}>资质图片</h4>
+<div className={"flex flex-wrap gap-3"}>{(selectedAudit.value?.images)?.map((img, index) => (<img className={"w-[150px] h-[150px] object-contain border rounded cursor-pointer hover:opacity-80 transition-opacity"} key={index} src={img} onClick={(e) => { window.open(img, '_blank') }} />))}</div></div>) : null}
 <div className={"space-y-2"}><Label >拒绝原因</Label>
-<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} rows={"3"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} /></div></div>
+<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} rows={"3"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button variant={"success"} disabled={auditLoading.value} onClick={handleApprove}> 通过 </Button>
 <Button variant={"destructive"} disabled={auditLoading.value} onClick={handleReject}> 拒绝 </Button></DialogFooter></DialogContent></Dialog></div>

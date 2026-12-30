@@ -1,14 +1,13 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/ui/file-upload/FileUpload.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed } from '@/migration/compat'
 import { Upload, X, File as FileIcon } from '@/migration/compat/icons'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
-const e: any = undefined
 const accept: any = undefined
 const multiple: any = undefined
 const disabled: any = undefined
@@ -47,19 +46,19 @@ const fileInputRef = ref<HTMLInputElement>()
 const hasFiles = computed(() => uploadedFiles.value.length > 0)
 
 const handleDragOver = (event: DragEvent) => {
-  e.preventDefault()
+  event.preventDefault()
   if (!props.disabled) {
     isDragging.value = true
   }
 }
 
 const handleDragLeave = (event: DragEvent) => {
-  e.preventDefault()
+  event.preventDefault()
   isDragging.value = false
 }
 
 const handleDrop = (event: DragEvent) => {
-  e.preventDefault()
+  event.preventDefault()
   isDragging.value = false
   
   if (props.disabled || !event.dataTransfer?.files) return
@@ -129,17 +128,17 @@ const dropZoneClass = computed(() =>
 )
 
     return { __jsx: () => (
-<div className={cn("vs-p3g01n", wrapperClass.value)}><div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={handleClick} className={cn("", dropZoneClass.value)}><input ref={__bindRef(fileInputRef)} className={"hidden"} type={"file"} accept={accept} multiple={multiple} disabled={disabled} onChange={handleFileChange} />
+<div className={cn("vs-p3g01n", wrapperClass.value)}><div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={handleClick} className={cn("", dropZoneClass.value)}><input className={"hidden"} ref={__bindRef(fileInputRef)} type={"file"} accept={accept} multiple={multiple} disabled={disabled} onChange={handleFileChange} />
 <Upload className={"h-10 w-10 text-muted-foreground"} />
 <p className={"mt-2 text-sm text-muted-foreground"}> 拖拽文件到此处或点击上传 </p>
 <p className={"mt-1 text-xs text-muted-foreground"}> 支持的文件类型：
 {accept === '*' ? '所有文件' : accept}</p>
 <p className={"mt-1 text-xs text-muted-foreground"}> 最大文件大小：
 {formatFileSize(maxSize)}</p></div>
-<div className={"mt-4 space-y-2"}>{(uploadedFiles.value)?.map((file, index) => (<div className={"flex items-center justify-between rounded-md border bg-muted p-3"} key={index}><div className={"flex items-center gap-3"}><FileIcon className={"h-5 w-5 text-muted-foreground"} />
+{hasFiles.value ? (<div className={"mt-4 space-y-2"}>{(uploadedFiles.value)?.map((file, index) => (<div className={"flex items-center justify-between rounded-md border bg-muted p-3"} key={index}><div className={"flex items-center gap-3"}><FileIcon className={"h-5 w-5 text-muted-foreground"} />
 <div ><p className={"text-sm font-medium"}>{file.name}</p>
 <p className={"text-xs text-muted-foreground"}>{formatFileSize(file.size)}</p></div></div>
-<Button variant={"ghost"} size={"sm"} onClick={(e) => { e.stopPropagation(); removeFile(index) }}><X className={"h-4 w-4"} /></Button></div>))}</div></div>
+{!disabled ? (<Button variant={"ghost"} size={"sm"} onClick={(e) => { e.stopPropagation(); removeFile(index) }}><X className={"h-4 w-4"} /></Button>) : null}</div>))}</div>) : null}</div>
     ) }
   })
   return __vm.__jsx()

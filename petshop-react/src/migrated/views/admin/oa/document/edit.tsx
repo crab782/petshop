@@ -1,12 +1,12 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/oa/document/edit.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElButtonGroup, ElCard, ElCol, ElCompat, ElDatePicker, ElDivider, ElForm, ElFormItem, ElIcon, ElInput, ElLink, ElOption, ElRow, ElSelect, ElSpace, ElTable, ElTableColumn, ElUpload } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed, nextTick } from '@/migration/compat'
 import { toast } from 'sonner'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import {
   ArrowLeft,
   Upload,
@@ -51,8 +51,8 @@ interface DocumentForm {
   attachments: Attachment[]
 }
 
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -361,8 +361,8 @@ onMounted(async () => {
 <ElBreadcrumbItem to={{ path: '/admin/oa' }}>OA 管理</ElBreadcrumbItem>
 <ElBreadcrumbItem to={{ path: '/admin/oa/document' }}>公文管理</ElBreadcrumbItem>
 <ElBreadcrumbItem >{editMode.value ? '编辑公文' : '新建公文'}</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"edit-card"} shadow={"hover"} loading={loading.value} vSlotHeader={({ row, $index }) => (<><div className={"card-header"}><ElButton icon={ArrowLeft} onClick={handleBack}>返回</ElButton>
-<span className={"page-title"}>{editMode.value ? '编辑公文' : '新建公文'}</span></div></>)}><ElForm ref={__bindRef(formRef)} className={"document-form"} model={form.value} rules={formRules} label-width={"120px"}><ElRow gutter={20}><ElCol span={24}><ElFormItem label={"公文标题"} prop={"title"}><ElInput placeholder={"请输入公文标题"} maxLength={"200"} show-word-limit={true} /></ElFormItem></ElCol></ElRow>
+<ElCard className={"edit-card"} shadow={"hover"} loading={loading.value} vSlotHeader={() => (<><div className={"card-header"}><ElButton icon={ArrowLeft} onClick={handleBack}>返回</ElButton>
+<span className={"page-title"}>{editMode.value ? '编辑公文' : '新建公文'}</span></div></>)}><ElForm className={"document-form"} ref={__bindRef(formRef)} model={form.value} rules={formRules} label-width={"120px"}><ElRow gutter={20}><ElCol span={24}><ElFormItem label={"公文标题"} prop={"title"}><ElInput placeholder={"请输入公文标题"} maxLength={"200"} show-word-limit={true} /></ElFormItem></ElCol></ElRow>
 <ElRow gutter={20}><ElCol span={12}><ElFormItem label={"发文字号"} prop={"docNumber"}><ElInput placeholder={"例如：〔2024〕001 号"} /></ElFormItem></ElCol>
 <ElCol span={12}><ElFormItem label={"公文类型"} prop={"type"}><ElSelect placeholder={"请选择公文类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(docTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem></ElCol></ElRow>
 <ElRow gutter={20}><ElCol span={12}><ElFormItem label={"部门"} prop={"department"}><ElSelect placeholder={"请选择部门"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(departments)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem></ElCol>
@@ -371,7 +371,7 @@ onMounted(async () => {
 <ElCol span={12}><ElFormItem label={"当前状态"} prop={"status"}><ElSelect placeholder={"请选择状态"} disabled={!editMode.value} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"草稿"} value={"draft"} />
 <ElOption label={"已发布"} value={"published"} />
 <ElOption label={"已归档"} value={"archived"} /></ElSelect></ElFormItem></ElCol></ElRow>
-<ElFormItem label={"公文内容"} prop={"content"}><div className={cn("editor-container", { 'is-focus': isEditorFocus.value })}><div ref={__bindRef(editorRef)} className={"editor-toolbar"}><ElButtonGroup ><ElButton icon={Bold} size={"small"} onClick={(e) => { execCommand('bold') }} title={"加粗"} />
+<ElFormItem label={"公文内容"} prop={"content"}><div className={cn("editor-container", { 'is-focus': isEditorFocus.value })}><div className={"editor-toolbar"}><ElButtonGroup ><ElButton icon={Bold} size={"small"} onClick={(e) => { execCommand('bold') }} title={"加粗"} />
 <ElButton icon={Italic} size={"small"} onClick={(e) => { execCommand('italic') }} title={"斜体"} />
 <ElButton icon={Underline} size={"small"} onClick={(e) => { execCommand('underline') }} title={"下划线"} /></ElButtonGroup>
 <ElDivider direction={"vertical"} />
@@ -381,18 +381,18 @@ onMounted(async () => {
 <ElButtonGroup ><ElButton icon={LinkIcon} size={"small"} onClick={handleInsertLink} title={"插入链接"} />
 <ElButton icon={ImageIcon} size={"small"} onClick={handleInsertImage} title={"插入图片"} />
 <ElButton icon={Table} size={"small"} onClick={handleInsertTable} title={"插入表格"} /></ElButtonGroup></div>
-<div className={"editor-content"} contentEditable={"true"} onInput={handleEditorInput} onFocus={handleEditorFocus} onBlur={handleEditorBlur} placeholder={"请输入公文正文内容..."} /></div></ElFormItem>
-<ElFormItem label={"附件管理"}><ElUpload className={"upload-demo"} httpRequest={(file: any) => handleUpload(file.file)} showFileList={false} beforeUpload={(file: File) => file.size < 50 * 1024 * 1024} vSlotTip={({ row, $index }) => (<><div className={"el-upload__tip"}> 单个文件不超过 50MB，支持 PDF、Word、Excel 等格式 </div></>)}><ElButton type={"primary"} icon={Plus}> 上传附件 </ElButton></ElUpload>
-<ElTable data={form.value?.attachments} stripe={true} style={["margin-top: 16px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"name"} label={"附件名称"} min-width={"200"} vSlotDefault={({ row, $index }) => (<><ElLink type={"primary"} underline={false} href={row.url} target={"_blank"}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
+<div className={"editor-content"} ref={__bindRef(editorRef)} contentEditable={"true"} onInput={handleEditorInput} onFocus={handleEditorFocus} onBlur={handleEditorBlur} placeholder={"请输入公文正文内容..."} /></div></ElFormItem>
+<ElFormItem label={"附件管理"}><ElUpload className={"upload-demo"} httpRequest={(file: any) => handleUpload(file.file)} showFileList={false} beforeUpload={(file: File) => file.size < 50 * 1024 * 1024} vSlotTip={() => (<><div className={"el-upload__tip"}> 单个文件不超过 50MB，支持 PDF、Word、Excel 等格式 </div></>)}><ElButton type={"primary"} icon={Plus}> 上传附件 </ElButton></ElUpload>
+{form.value?.attachments.length > 0 ? (<ElTable data={form.value?.attachments} stripe={true} style={["margin-top: 16px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"name"} label={"附件名称"} min-width={"200"} vSlotDefault={({ row }) => (<><ElLink type={"primary"} underline={false} href={row.url} target={"_blank"}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
  
 {row.name}</ElLink></>)} />
-<ElTableColumn prop={"size"} label={"文件大小"} width={"120"} vSlotDefault={({ row, $index }) => (<>{formatFileSize(row.size)}</>)} />
-<ElTableColumn prop={"uploadTime"} label={"上传时间"} width={"180"} vSlotDefault={({ row, $index }) => (<>{row.uploadTime ? new Date(row.uploadTime).toLocaleString('zh-CN') : '-'}</>)} />
-<ElTableColumn label={"操作"} width={"120"} vSlotDefault={({ row, $index }) => (<><ElButton type={"danger"} size={"small"} icon={Delete} onClick={(e) => { handleRemoveAttachment($index) }}> 删除 </ElButton></>)} /></ElTable></ElFormItem>
+<ElTableColumn prop={"size"} label={"文件大小"} width={"120"} vSlotDefault={({ row }) => (<>{formatFileSize(row.size)}</>)} />
+<ElTableColumn prop={"uploadTime"} label={"上传时间"} width={"180"} vSlotDefault={({ row }) => (<>{row.uploadTime ? new Date(row.uploadTime).toLocaleString('zh-CN') : '-'}</>)} />
+<ElTableColumn label={"操作"} width={"120"} vSlotDefault={({ row, $index }) => (<><ElButton type={"danger"} size={"small"} icon={Delete} onClick={(e) => { handleRemoveAttachment($index) }}> 删除 </ElButton></>)} /></ElTable>) : null}</ElFormItem>
 <ElFormItem ><ElSpace ><ElButton onClick={handleBack}>取消</ElButton>
 <ElButton type={"info"} loading={submitLoading.value} onClick={handleSaveDraft}> 保存草稿 </ElButton>
 <ElButton type={"primary"} loading={submitLoading.value} onClick={handleSubmitForApproval}>{editMode.value ? '保存并更新' : '创建并发布'}</ElButton>
-<ElButton type={"success"} loading={submitLoading.value} onClick={handlePublish}> 发布公文 </ElButton></ElSpace></ElFormItem></ElForm></ElCard></div>
+{editMode.value && form.value?.status === 'draft' ? (<ElButton type={"success"} loading={submitLoading.value} onClick={handlePublish}> 发布公文 </ElButton>) : null}</ElSpace></ElFormItem></ElForm></ElCard></div>
     ) }
   })
   return __vm.__jsx()

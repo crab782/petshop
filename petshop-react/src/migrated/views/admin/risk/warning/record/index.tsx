@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/risk/warning/record/index.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -601,7 +601,7 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle >响应时间统计</CardTitle></CardHeader>
 <CardContent ><div ref={__bindRef(responseTimeChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
 <Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >预警详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警名称</label>
+{currentRecord.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警名称</label>
 <div className={"font-medium"}>{currentRecord.value?.warningConfigName}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警类型</label>
 <div ><Badge variant={getWarningTypeTag(currentRecord.value?.warningType)}>{getWarningTypeText(currentRecord.value?.warningType)}</Badge></div></div>
@@ -622,7 +622,7 @@ onMounted(() => {
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
 <div className={"font-medium"}>{currentRecord.value?.processResult || '-'}</div></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>触发数据</label>
-<textarea className={"w-full h-36 p-2 border rounded-md bg-muted text-sm font-mono"} value={formatTriggerData(currentRecord.value?.triggerData)} readOnly={true} /></div></div></div></DialogContent></Dialog>
+<textarea className={"w-full h-36 p-2 border rounded-md bg-muted text-sm font-mono"} value={formatTriggerData(currentRecord.value?.triggerData)} readOnly={true} /></div></div></div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >处理预警</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>预警名称</label>
 <Input modelValue={currentRecord.value?.warningConfigName} disabled={true} /></div>

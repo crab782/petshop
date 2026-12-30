@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElCol, ElCompat, ElDialog, ElDivider, ElForm, ElFormItem, ElIcon, ElInput, ElInputNumber, ElOption, ElPagination, ElRadio, ElRadioGroup, ElRow, ElSelect, ElSwitch, ElTable, ElTableColumn } from '@/migration/compat/element'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Plus, Edit, Trash2, Eye, Settings, Check, X, ArrowUp, ArrowDown } from '@/migration/compat/icons'
 import './process.migrated.css'
@@ -15,7 +15,7 @@ import { Setting, Delete } from '@/migration/compat/icons'
 export const Process = ProcessPage
 export default function ProcessPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const processList = ref<any[]>([])
@@ -435,7 +435,7 @@ onMounted(() => {
 <ElFormItem label={"状态"}><ElSelect placeholder={"请选择"} onChange={handleSearch} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={"all"} />
 <ElOption label={"启用"} value={"enabled"} />
 <ElOption label={"禁用"} value={"disabled"} /></ElSelect></ElFormItem>
-<ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入流程名称或编码"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={({ row, $index }) => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入流程名称或编码"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSearch}><ElIcon ><Search  /></ElIcon>
  搜索 </ElButton>
 <ElButton onClick={handleReset}><ElIcon ><RefreshCw  /></ElIcon>
@@ -447,17 +447,17 @@ onMounted(() => {
 <ElTable data={filteredProcesses.value?.slice((pagination.value?.current - 1) * pagination.value?.pageSize, pagination.value?.current * pagination.value?.pageSize)} loading={loading.value} stripe={true} onSelectionChange={handleSelectionChange} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn type={"selection"} width={"55"} />
 <ElTableColumn prop={"processName"} label={"流程名称"} min-width={"150"} />
 <ElTableColumn prop={"processCode"} label={"流程编码"} width={"150"} />
-<ElTableColumn prop={"processType"} label={"流程类型"} width={"120"} vSlotDefault={({ row, $index }) => (<>{processTypes.find(t => t.value === row.processType)?.label || row.processType}</>)} />
+<ElTableColumn prop={"processType"} label={"流程类型"} width={"120"} vSlotDefault={({ row }) => (<>{processTypes.find(t => t.value === row.processType)?.label || row.processType}</>)} />
 <ElTableColumn prop={"nodeCount"} label={"节点数"} width={"80"} />
-<ElTableColumn prop={"approvalMode"} label={"审批方式"} width={"100"} vSlotDefault={({ row, $index }) => (<>{approvalModes.find(m => m.value === row.approvalMode)?.label || row.approvalMode}</>)} />
-<ElTableColumn prop={"timeoutHours"} label={"超时时间"} width={"100"} vSlotDefault={({ row, $index }) => (<>{row.timeoutHours}
+<ElTableColumn prop={"approvalMode"} label={"审批方式"} width={"100"} vSlotDefault={({ row }) => (<>{approvalModes.find(m => m.value === row.approvalMode)?.label || row.approvalMode}</>)} />
+<ElTableColumn prop={"timeoutHours"} label={"超时时间"} width={"100"} vSlotDefault={({ row }) => (<>{row.timeoutHours}
 小时 </>)} />
-<ElTableColumn prop={"status"} label={"状态"} width={"80"} vSlotDefault={({ row, $index }) => (<><ElSwitch active-value={"enabled"} inactive-value={"disabled"} onChange={(e) => { toggleProcessStatus(row) }} /></>)} />
+<ElTableColumn prop={"status"} label={"状态"} width={"80"} vSlotDefault={({ row }) => (<><ElSwitch active-value={"enabled"} inactive-value={"disabled"} onChange={(e) => { toggleProcessStatus(row) }} /></>)} />
 <ElTableColumn prop={"createdAt"} label={"创建时间"} width={"180"} />
-<ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row, $index }) => (<><ElButton type={"primary"} size={"small"} icon={Setting} onClick={(e) => { handleEditProcess(row) }}> 配置 </ElButton>
+<ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} size={"small"} icon={Setting} onClick={(e) => { handleEditProcess(row) }}> 配置 </ElButton>
 <ElButton type={"danger"} size={"small"} icon={Delete} onClick={(e) => { handleDeleteProcess(row) }}> 删除 </ElButton></>)} /></ElTable>
 <div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
-<ElDialog title={isEditProcess.value ? '配置审批流程' : '新建审批流程'} width={"900px"} closeOnClickModal={false} vSlotFooter={({ row, $index }) => (<><ElButton onClick={(e) => { showProcessDialog.value = false }}>取消</ElButton>
+<ElDialog title={isEditProcess.value ? '配置审批流程' : '新建审批流程'} width={"900px"} closeOnClickModal={false} vSlotFooter={() => (<><ElButton onClick={(e) => { showProcessDialog.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={handleSaveProcess}>保存</ElButton></>)}><ElForm model={currentProcess.value} label-width={"120px"}><ElRow gutter={20}><ElCol span={12}><ElFormItem label={"流程名称"} required={true}><ElInput placeholder={"请输入流程名称"} /></ElFormItem></ElCol>
 <ElCol span={12}><ElFormItem label={"流程编码"} required={true}><ElInput placeholder={"如：LEAVE_APPROVAL"} disabled={isEditProcess.value} /></ElFormItem></ElCol>
 <ElCol span={12}><ElFormItem label={"流程类型"}><ElSelect placeholder={"请选择"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(processTypes)?.map((type) => (<ElOption key={type.value} label={type.label} value={type.value} />))}</ElSelect></ElFormItem></ElCol>
@@ -469,26 +469,26 @@ onMounted(() => {
 <ElCol span={8}><ElFormItem label={"允许撤回"}><ElSwitch  /></ElFormItem></ElCol>
 <ElCol span={8}><ElFormItem label={"允许委托"}><ElSwitch  /></ElFormItem></ElCol></ElRow>
 <ElDivider content-position={"left"}>审批节点</ElDivider>
-<div className={"nodes-header"}><ElButton type={"primary"} size={"small"} icon={Plus} onClick={handleAddNode} disabled={!isEditProcess.value && !currentProcess.value?.id}> 添加节点 </ElButton>
-<span className={"tips-text"}>（保存流程后可添加节点）</span></div>
+<div className={"nodes-header"}><ElButton type={"primary"} size={"small"} icon={Plus} onClick={handleAddNode} disabled={!isEditProcess.value && !currentProcess.value.id}> 添加节点 </ElButton>
+{!isEditProcess.value && !currentProcess.value.id ? (<span className={"tips-text"}>（保存流程后可添加节点）</span>) : null}</div>
 <ElTable data={processNodes.value} stripe={true} style={["width: 100%; margin-top: 10px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"nodeOrder"} label={"顺序"} width={"60"} />
 <ElTableColumn prop={"nodeName"} label={"节点名称"} min-width={"120"} />
-<ElTableColumn prop={"nodeType"} label={"节点类型"} width={"100"} vSlotDefault={({ row, $index }) => (<>{row.nodeType === 'approver' ? '审批人' : row.nodeType === 'cc' ? '抄送人' : '发起人'}</>)} />
-<ElTableColumn prop={"approverType"} label={"审批人类型"} width={"120"} vSlotDefault={({ row, $index }) => (<>{approverTypes.find(t => t.value === row.approverType)?.label || row.approverType}</>)} />
-<ElTableColumn prop={"approverNames"} label={"审批人"} min-width={"150"} vSlotDefault={({ row, $index }) => (<>{row.approverNames?.join(', ') || '-'}</>)} />
+<ElTableColumn prop={"nodeType"} label={"节点类型"} width={"100"} vSlotDefault={({ row }) => (<>{row.nodeType === 'approver' ? '审批人' : row.nodeType === 'cc' ? '抄送人' : '发起人'}</>)} />
+<ElTableColumn prop={"approverType"} label={"审批人类型"} width={"120"} vSlotDefault={({ row }) => (<>{approverTypes.find(t => t.value === row.approverType)?.label || row.approverType}</>)} />
+<ElTableColumn prop={"approverNames"} label={"审批人"} min-width={"150"} vSlotDefault={({ row }) => (<>{row.approverNames?.join(', ') || '-'}</>)} />
 <ElTableColumn label={"操作"} width={"150"} fixed={"right"} vSlotDefault={({ row, $index }) => (<><ElButton type={"text"} size={"small"} onClick={(e) => { handleMoveUp($index) }} disabled={$index === 0}><ElIcon ><ArrowUp  /></ElIcon></ElButton>
 <ElButton type={"text"} size={"small"} onClick={(e) => { handleMoveDown($index) }} disabled={$index === processNodes.value?.length - 1}><ElIcon ><ArrowDown  /></ElIcon></ElButton>
 <ElButton type={"text"} size={"small"} onClick={(e) => { handleEditNode(row) }}><ElIcon ><Edit  /></ElIcon></ElButton>
 <ElButton type={"text"} size={"small"} onClick={(e) => { handleDeleteNode(row) }}><ElIcon ><ElCompat __tag="Delete"></ElCompat></ElIcon></ElButton></>)} /></ElTable></ElForm></ElDialog>
-<ElDialog title={currentNode.value?.id ? '编辑节点' : '添加节点'} width={"600px"} vSlotFooter={({ row, $index }) => (<><ElButton onClick={(e) => { showNodeDialog.value = false }}>取消</ElButton>
+<ElDialog title={currentNode.value?.id ? '编辑节点' : '添加节点'} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { showNodeDialog.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={handleSaveNode}>保存</ElButton></>)}><ElForm model={currentNode.value} label-width={"120px"}><ElFormItem label={"节点名称"} required={true}><ElInput placeholder={"如：部门经理审批"} /></ElFormItem>
 <ElFormItem label={"节点类型"}><ElRadioGroup ><ElRadio label={"approver"}>审批人</ElRadio>
 <ElRadio label={"cc"}>抄送人</ElRadio></ElRadioGroup></ElFormItem>
 <ElFormItem label={"审批人类型"}><ElSelect placeholder={"请选择"} disabled={currentNode.value?.nodeType === 'cc'} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(approverTypes)?.map((type) => (<ElOption key={type.value} label={type.label} value={type.value} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"指定审批人"}><ElSelect multiple={true} placeholder={"请选择审批人"} disabled={currentNode.value?.nodeType === 'cc'} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"管理员1"} value={1} />
+{currentNode.value?.approverType === 'specified_person' ? (<ElFormItem label={"指定审批人"}><ElSelect multiple={true} placeholder={"请选择审批人"} disabled={currentNode.value?.nodeType === 'cc'} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"管理员1"} value={1} />
 <ElOption label={"管理员2"} value={2} />
-<ElOption label={"管理员3"} value={3} /></ElSelect></ElFormItem>
-<ElFormItem label={"需要全部同意"}><ElSwitch disabled={currentNode.value?.nodeType === 'cc'} /></ElFormItem>
+<ElOption label={"管理员3"} value={3} /></ElSelect></ElFormItem>) : null}
+{currentNode.value?.approverType === 'specified_person' ? (<ElFormItem label={"需要全部同意"}><ElSwitch disabled={currentNode.value?.nodeType === 'cc'} /></ElFormItem>) : null}
 <ElFormItem label={"超时时间"}><ElInputNumber min={1} max={720} placeholder={"小时"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"提醒间隔"}><ElInputNumber min={1} max={168} placeholder={"小时"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"状态"}><ElSwitch active-value={"enabled"} inactive-value={"disabled"} active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog></div>

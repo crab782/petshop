@@ -15,9 +15,8 @@ import {
   Bell,
   Timer
 } from '@/migration/compat/icons'
-import { defineProps } from '@/migration/compat'
 import { DynamicComponent } from '@/migration/compat/jsx'
-
+import { defineProps } from '@/migration/compat'
 
 
 

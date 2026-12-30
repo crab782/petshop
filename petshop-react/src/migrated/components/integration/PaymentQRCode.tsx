@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/PaymentQRCode.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, onUnmounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -14,6 +14,7 @@ const title: any = undefined
 const amount: any = undefined
 const orderId: any = undefined
 const subject: any = undefined
+const expireTime: any = undefined
 
 
 
@@ -124,7 +125,7 @@ onUnmounted(() => {
 <div className={"vs-d8p91b p-5"}><Card className={"max-w-md mx-auto"}><CardHeader className={"flex flex-row items-center justify-between"}><CardTitle >{title}</CardTitle>
 <Button variant={"ghost"} size={"sm"} onClick={handleRefresh}><RefreshCw className={"h-4 w-4 mr-1"} />
  刷新 </Button></CardHeader>
-<CardContent className={"flex flex-col items-center space-y-6"}><div className={"p-4 border rounded-lg bg-white"}><canvas ref={__bindRef(qrcodeCanvas)}  /></div>
+<CardContent className={"flex flex-col items-center space-y-6"}><div className={"p-4 border rounded-lg bg-white"}><canvas ref={__bindRef(qrcodeCanvas)} /></div>
 <div className={"w-full max-w-sm space-y-4"}><div className={"text-center"}><span className={"text-sm text-muted-foreground"}>支付金额：</span>
 <span className={"text-3xl font-bold text-red-500"}>¥
 {amount.toFixed(2)}</span></div>
@@ -132,10 +133,10 @@ onUnmounted(() => {
 <span className={"text-foreground"}>{orderId}</span></div>
 <div className={"flex justify-between"}><span className={"text-muted-foreground"}>商品名称：</span>
 <span className={"text-foreground"}>{subject}</span></div></div>
-<div className={"flex items-center justify-center gap-2 p-3 bg-red-50 rounded-lg text-red-500 text-sm"}><Clock className={"h-4 w-4"} />
+{expireTime ? (<div className={"flex items-center justify-center gap-2 p-3 bg-red-50 rounded-lg text-red-500 text-sm"}><Clock className={"h-4 w-4"} />
 <span >请在 
 {formatExpireTime.value}
- 内完成支付</span></div></div>
+ 内完成支付</span></div>) : null}</div>
 <div className={"w-full max-w-sm"}><div className={"flex items-center justify-between mb-4"}><div className={"flex items-center gap-2"}><div className={cn("", ['w-8 h-8 rounded-full flex items-center justify-center text-white text-xs', statusStep.value >= 0 ? 'bg-primary' : 'bg-muted'])}><ScanLine className={"h-4 w-4"} /></div>
 <span className={"text-xs"}>扫码</span></div>
 <div className={cn("flex-1 h-0.5 mx-2", statusStep.value >= 1 ? 'bg-primary' : 'bg-muted')} />

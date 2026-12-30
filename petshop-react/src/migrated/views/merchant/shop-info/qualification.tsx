@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { FileText, Upload, ZoomIn, Trash2, RefreshCw } from '@/migration/compat/icons'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync } from '@/hooks'
 import {
   getMerchantQualifications,
   updateMerchantQualifications,
@@ -57,7 +57,7 @@ const qualificationImages = ref<UploadImage[]>([])
 const businessLicenseImages = ref<UploadImage[]>([])
 const otherQualifications = ref<MerchantQualification[]>([])
 
-const qualificationsAsync = createAsync<MerchantQualification[]>(async () => {
+const qualificationsAsync = useAsync<MerchantQualification[]>(async () => {
   try {
     const result = await getMerchantQualifications()
     return result
@@ -243,18 +243,49 @@ onMounted(() => {
 <div className={"vs-olwgm6 shop-qualification p-6 space-y-6"}><div className={"page-header"}><h2 className={"text-2xl font-semibold"}>资质管理</h2></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><FileText className={"h-5 w-5"} />
  营业执照 </CardTitle></CardHeader>
-<CardContent ><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<CardContent >{loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<div ><div className={"text-center py-4"}><label className={"cursor-pointer"}><input className={"hidden"} type={"file"} accept={"image/*"} disabled={loading.value} onChange={handleBusinessLicenseUpload} />
+<Button disabled={loading.value}><Upload className={"mr-1 h-4 w-4"} />
+ 上传营业执照 </Button></label>
+<div className={"mt-2 text-sm text-muted-foreground"}> 支持 JPG、PNG 格式，大小不超过 2MB </div></div>
+<div className={"border-t my-4"} />
+<div className={"grid grid-cols-1 sm:grid-cols-2 gap-4"}>{(businessLicenseImages.value)?.map((img, index) => (<div className={"border rounded-lg overflow-hidden hover:shadow-md transition-shadow"} key={index}><img className={"w-full h-[200px] object-cover cursor-pointer"} src={img.url} alt={img.name} onClick={(e) => { handlePreview(img.url) }} />
+<div className={"p-3 flex justify-between items-center bg-white"}><span className={"text-sm truncate flex-1"}>{img.name}</span>
+<Button variant={"ghost"} size={"icon"} onClick={(e) => { handlePreview(img.url) }}><ZoomIn className={"h-4 w-4"} /></Button></div></div>))}</div>
+{businessLicenseImages.value?.length === 0 ? (<div className={"text-center py-8 text-muted-foreground"}> 暂无营业执照 </div>) : null}</div>)}
 null</CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><FileText className={"h-5 w-5"} />
  其他资质认证 </CardTitle></CardHeader>
-<CardContent ><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<CardContent >{loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<div ><div className={"text-center py-4"}><label className={"cursor-pointer"}><input className={"hidden"} type={"file"} accept={"image/*"} disabled={loading.value} onChange={handleOtherQualificationUpload} />
+<Button disabled={loading.value}><Upload className={"mr-1 h-4 w-4"} />
+ 上传资质 </Button></label>
+<div className={"mt-2 text-sm text-muted-foreground"}> 支持 JPG、PNG 格式，大小不超过 2MB </div></div>
+<div className={"border-t my-4"} />
+<Table ><TableHeader ><TableRow ><TableHead >资质名称</TableHead>
+<TableHead className={"w-[100px]"}>预览</TableHead>
+<TableHead className={"w-[100px]"}>状态</TableHead>
+<TableHead >上传时间</TableHead>
+<TableHead className={"w-[100px]"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(otherQualifications.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.name}</TableCell>
+<TableCell ><img className={"w-[60px] h-[60px] object-cover cursor-pointer rounded"} src={row.imageUrl} alt={row.name} onClick={(e) => { handlePreview(row.imageUrl) }} /></TableCell>
+<TableCell ><Badge variant={getStatusType(row.status)}>{getStatusText(row.status)}</Badge></TableCell>
+<TableCell >{formatDate(row.uploadedAt)}</TableCell>
+<TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handlePreview(row.imageUrl) }}><ZoomIn className={"h-4 w-4"} /></Button>
+{row.status !== 'deleted' ? (<Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button>) : null}</div></TableCell></TableRow>))}
+{otherQualifications.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"5"}> 暂无其他资质 </TableCell></TableRow>) : null}</TableBody></Table></div>)}
 null</CardContent></Card></div>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><FileText className={"h-5 w-5"} />
  资质审核状态 </CardTitle></CardHeader>
-<CardContent ><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<CardContent >{loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<div className={"grid grid-cols-2 md:grid-cols-4 gap-4"}><div className={"border rounded-lg p-4"}><div className={"text-sm text-muted-foreground"}>营业执照数量</div>
+<div className={"text-2xl font-bold mt-1"}>{businessLicenseImages.value?.length}</div></div>
+<div className={"border rounded-lg p-4"}><div className={"text-sm text-muted-foreground"}>其他资质数量</div>
+<div className={"text-2xl font-bold mt-1"}>{otherQualifications.value?.length}</div></div>
+<div className={"border rounded-lg p-4"}><div className={"text-sm text-muted-foreground"}>已通过数量</div>
+<div className={"text-2xl font-bold mt-1 text-green-600"}>{otherQualifications.value?.filter(q => q.status === 'approved').length}</div></div>
+<div className={"border rounded-lg p-4"}><div className={"text-sm text-muted-foreground"}>审核中数量</div>
+<div className={"text-2xl font-bold mt-1 text-orange-600"}>{otherQualifications.value?.filter(q => q.status === 'pending').length}</div></div></div>)}
 null</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >图片预览</DialogTitle></DialogHeader>
 <div className={"flex justify-center"}><img className={"max-w-full max-h-[600px] object-contain"} src={currentImage.value} alt={"预览"} /></div></DialogContent></Dialog>

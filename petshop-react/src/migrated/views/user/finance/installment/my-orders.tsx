@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Eye, Loader2, ChevronLeft, ChevronRight } from '@/migration/compat/icons'
 import {
@@ -25,7 +25,7 @@ import {
 export const MyOrders = MyOrdersPage
 export default function MyOrdersPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const orders = ref<InstallmentOrder[]>([])
 const loading = ref(false)
@@ -120,7 +120,25 @@ onMounted(() => {
 <SelectItem value={"rejected"}>已拒绝</SelectItem>
 <SelectItem value={"overdue"}>已逾期</SelectItem>
 <SelectItem value={"cancelled"}>已取消</SelectItem></SelectContent></Select></div></div>
-<div className={"flex justify-center py-8"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>
+{loading.value ? (<div className={"flex justify-center py-8"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b border-gray-200 bg-gray-50"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>订单编号</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>商品名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>订单金额</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>分期期数</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>每期还款</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>状态</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>申请时间</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>操作</th></tr></thead>
+<tbody >{(orders.value)?.map((order) => (<tr className={"border-b border-gray-100 hover:bg-gray-50"} key={order.id}><td className={"px-4 py-3"}><span className={"font-medium text-blue-500"}>#
+{order.id}</span></td>
+<td className={"px-4 py-3"}><span className={"text-sm text-gray-800"}>分期订单</span></td>
+<td className={"px-4 py-3"}><span className={"text-sm font-medium text-gray-800"}>{formatMoney(order.totalAmount)}</span></td>
+<td className={"px-4 py-3"}><span className={"text-sm text-gray-600"}>{order.periods}
+期</span></td>
+<td className={"px-4 py-3"}><span className={"text-sm font-medium text-blue-500"}>{formatMoney(order.monthlyPayment)}</span></td>
+<td className={"px-4 py-3"}><Badge className={cn("text-xs", statusTagType(order.status))}>{statusMap[order.status] || order.status}</Badge></td>
+<td className={"px-4 py-3"}><span className={"text-sm text-gray-600"}>{formatDate(order.createdAt)}</span></td>
+<td className={"px-4 py-3"}><Button className={"flex items-center gap-1"} variant={"ghost"} size={"sm"} onClick={(e) => { viewDetail(order.id) }}><Eye className={"w-4 h-4"} />
+ 查看 </Button></td></tr>))}</tbody></table></div>)}
 null
 <div className={"pagination-container flex justify-end mt-5"}><div className={"flex items-center gap-4"}><span className={"text-sm text-gray-600"}>共 
 {total.value}
@@ -130,8 +148,8 @@ null
 <SelectItem value={"20"}>20 条/页</SelectItem>
 <SelectItem value={"50"}>50 条/页</SelectItem></SelectContent></Select>
 <div className={"flex items-center gap-1"}><Button variant={"outline"} size={"icon"} disabled={currentPage.value === 1} onClick={(e) => { handlePageChange(currentPage.value - 1) }}><ChevronLeft className={"w-4 h-4"} /></Button>
-{(totalPages.value)?.map((page) => (<><Button variant={page === currentPage.value ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>
-null</>))}
+{(totalPages.value)?.map((page) => (<>{page === 1 || page === totalPages.value || (page >= currentPage.value - 1 && page <= currentPage.value + 1) ? (<Button variant={page === currentPage.value ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>) : ((page === currentPage.value - 2 || page === currentPage.value + 2 ? (<span className={"px-2"}>...</span>) : null))}
+{page === currentPage.value - 2 || page === currentPage.value + 2 ? (<span className={"px-2"}>...</span>) : null}</>))}
 <Button variant={"outline"} size={"icon"} disabled={currentPage.value === totalPages.value} onClick={(e) => { handlePageChange(currentPage.value + 1) }}><ChevronRight className={"w-4 h-4"} /></Button></div></div></div></CardContent></Card></div>
     ) }
   })

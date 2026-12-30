@@ -2,6 +2,7 @@
 /* 由 petshop-vue 自动迁移生成：views/admin/operation-users/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { DynamicComponent, RouterLinkCompat } from '@/migration/compat/jsx'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import {
@@ -19,16 +20,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import { Checkbox } from '@/components/ui/checkbox'
-import { getRouter } from '@/migration/compat/router'
-import { DynamicComponent } from '@/migration/compat/jsx'
-import { RouterLinkCompat } from '@/migration/compat/jsx'
-
-
+import { useRouter } from '@/migration/compat/router'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const searchQuery = ref('')
@@ -228,7 +225,7 @@ onMounted(() => {
 <Card ><CardContent className={"pt-6"}><div className={"flex gap-2 mb-4"}><Button onClick={handleAdd}>添加人员</Button>
 <Button variant={"outline"} disabled={selectedRows.value?.length === 0} onClick={handleBatchEnable}>批量启用</Button>
 <Button variant={"outline"} disabled={selectedRows.value?.length === 0} onClick={handleBatchDisable}>批量禁用</Button></div>
-<div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"} />
+<div className={"rounded-md border"}>{!loading.value ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"} />
 <TableHead className={"w-[80px]"}>ID</TableHead>
 <TableHead >姓名</TableHead>
 <TableHead >电话</TableHead>
@@ -256,7 +253,7 @@ onMounted(() => {
 重置密码</Button>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"mr-1 h-3 w-3"} />
 删除</Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"10"}>暂无数据</TableCell></TableRow></TableBody></Table>
+{paginatedUsers.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"10"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div>
 <div className={"flex items-center justify-end mt-4 gap-2"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.value?.total}

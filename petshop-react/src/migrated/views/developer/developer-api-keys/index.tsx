@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCompat, ElForm, ElFormItem, ElIcon, ElOption, ElPagination, ElSelect, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, RotateCcw, Plus } from '@/migration/compat/icons'
 import { getApiKeys, deleteApiKey, type ApiKey } from '@/api/open-api/api-key'
@@ -16,7 +16,7 @@ import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const tableData = ref<ApiKey[]>([])
@@ -123,7 +123,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-zhu3ym app-container"}><ElCard vSlotHeader={({ row }) => (<><div className={"card-header"}><span >密钥管理</span>
+<div className={"vs-zhu3ym app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >密钥管理</span>
 <ElButton type={"primary"} onClick={handleCreate}><ElIcon ><Plus  /></ElIcon>
  创建密钥 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"应用"}><ElSelect placeholder={"选择应用"} clearable={true}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
 <ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"启用"} value={"active"} />
@@ -141,7 +141,7 @@ onMounted(() => {
 <ElTableColumn prop={"type"} label={"类型"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={row.type === 'production' ? 'danger' : 'warning'}>{row.type === 'production' ? '生产' : '测试'}</ElTag></>)} />
 <ElTableColumn prop={"status"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={row.status === 'active' ? 'success' : row.status === 'revoked' ? 'danger' : 'info'}>{row.status === 'active' ? '启用' : row.status === 'revoked' ? '已撤销' : '禁用'}</ElTag></>)} />
 <ElTableColumn prop={"permissions"} label={"权限"} min-width={"200"} vSlotDefault={({ row }) => (<>{(row.permissions.slice(0, 3))?.map((perm) => (<ElTag key={perm} size={"small"} style={["margin-right: 5px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{perm}</ElTag>))}
-<span >...</span></>)} />
+{row.permissions.length > 3 ? (<span >...</span>) : null}</>)} />
 <ElTableColumn prop={"expiresAt"} label={"过期时间"} width={"180"} />
 <ElTableColumn prop={"lastUsedAt"} label={"最后使用"} width={"180"} />
 <ElTableColumn label={"操作"} width={"220"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"warning"} onClick={(e) => { handleRotate(row) }}>轮换</ElButton>

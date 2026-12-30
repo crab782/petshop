@@ -33,7 +33,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Reviews = ReviewsPage
 export default function ReviewsPage() {
   const __vm = useCompatSetup(() => {
@@ -184,8 +183,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>) : ((reviewList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null))}
+{reviewList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null}
 {(reviewList.value)?.map((review) => (<tr className={"hover:bg-muted/50"} key={review.id}><td className={"px-4 py-3 text-sm"}>{review.id}</td>
 <td className={"px-4 py-3 text-sm"}>{review.username}</td>
 <td className={"px-4 py-3 text-sm"}>{review.merchantName}</td>
@@ -211,11 +210,11 @@ null
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >回复评价</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"p-3 bg-muted/50 rounded-md"}><div className={"flex items-center gap-2 mb-2"}><span className={"font-medium"}>{currentReview.value?.username}</span>
+{currentReview.value ? (<div className={"space-y-4"}><div className={"p-3 bg-muted/50 rounded-md"}><div className={"flex items-center gap-2 mb-2"}><span className={"font-medium"}>{currentReview.value?.username}</span>
 <span className={"text-yellow-500 text-sm"}>{getRatingStars(currentReview.value?.rating)}</span></div>
 <p className={"text-sm"}>{currentReview.value?.content}</p></div>
 <div className={"space-y-2"}><Label >回复内容</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} placeholder={"请输入回复内容"} /></div></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} placeholder={"请输入回复内容"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { replyDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleReply}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

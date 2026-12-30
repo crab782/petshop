@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElDescriptions, ElDescriptionsItem, ElDialog, ElDivider, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { getWebhookEventById, getWebhookDeliveryLogs, type WebhookEvent, type WebhookDeliveryLog } from '@/api/open-api/webhook'
 import './detail.migrated.css'
@@ -14,8 +14,8 @@ import { ElMessage } from '@/migration/compat/element'
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
 const event = reactive<WebhookEvent>({
@@ -96,7 +96,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-iz16f1 app-container"}><ElCard vSlotHeader={({ row }) => (<><div className={"card-header"}><span >Webhook 事件详情</span>
+<div className={"vs-iz16f1 app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >Webhook 事件详情</span>
 <ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElDescriptions title={"事件信息"} column={2} border={true}><ElDescriptionsItem label={"事件 ID"}>{event.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"事件类型"}>{event.eventType}</ElDescriptionsItem>
 <ElDescriptionsItem label={"状态"}><ElTag type={getStatusType(event.status)}>{getStatusText(event.status)}</ElTag></ElDescriptionsItem>
@@ -114,15 +114,15 @@ onMounted(() => {
 <ElTableColumn prop={"errorMessage"} label={"错误信息"} min-width={"200"} show-overflow-tooltip={true} />
 <ElTableColumn prop={"createdAt"} label={"推送时间"} width={"180"} />
 <ElTableColumn label={"操作"} width={"100"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { handleViewLog(row) }}>详情</ElButton></>)} /></ElTable></ElCard>
-<ElDialog title={"推送日志详情"} width={"800px"}><ElDescriptions column={1} border={true}><ElDescriptionsItem label={"请求 URL"}>{currentLog.value?.url}</ElDescriptionsItem>
+<ElDialog title={"推送日志详情"} width={"800px"}>{currentLog.value ? (<ElDescriptions column={1} border={true}><ElDescriptionsItem label={"请求 URL"}>{currentLog.value?.url}</ElDescriptionsItem>
 <ElDescriptionsItem label={"请求头"}><pre >{JSON.stringify(currentLog.value?.requestHeaders, null, 2)}</pre></ElDescriptionsItem>
 <ElDescriptionsItem label={"请求体"}><pre >{JSON.stringify(currentLog.value?.requestBody, null, 2)}</pre></ElDescriptionsItem>
 <ElDescriptionsItem label={"响应状态"}>{currentLog.value?.responseStatus || '-'}</ElDescriptionsItem>
-<ElDescriptionsItem label={"响应头"}><pre >{JSON.stringify(currentLog.value?.responseHeaders, null, 2)}</pre></ElDescriptionsItem>
-<ElDescriptionsItem label={"响应体"}><pre >{JSON.stringify(currentLog.value?.responseBody, null, 2)}</pre></ElDescriptionsItem>
+{currentLog.value?.responseHeaders ? (<ElDescriptionsItem label={"响应头"}><pre >{JSON.stringify(currentLog.value?.responseHeaders, null, 2)}</pre></ElDescriptionsItem>) : null}
+{currentLog.value?.responseBody ? (<ElDescriptionsItem label={"响应体"}><pre >{JSON.stringify(currentLog.value?.responseBody, null, 2)}</pre></ElDescriptionsItem>) : null}
 <ElDescriptionsItem label={"错误信息"}>{currentLog.value?.errorMessage || '-'}</ElDescriptionsItem>
 <ElDescriptionsItem label={"耗时"}>{currentLog.value?.duration}
- ms</ElDescriptionsItem></ElDescriptions></ElDialog></div>
+ ms</ElDescriptionsItem></ElDescriptions>) : null}</ElDialog></div>
     ) }
   })
   return __vm.__jsx()

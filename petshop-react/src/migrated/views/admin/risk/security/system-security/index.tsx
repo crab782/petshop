@@ -287,7 +287,7 @@ onMounted(() => {
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >安全事件详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>事件编号</label>
+{currentEvent.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>事件编号</label>
 <div className={"font-mono"}>{currentEvent.value?.eventNo}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>事件类型</label>
 <div ><Badge variant={"outline"}>{getEventTypeText(currentEvent.value?.eventType)}</Badge></div></div>
@@ -303,12 +303,12 @@ onMounted(() => {
 <div className={"p-2 border rounded-md bg-muted"}>{currentEvent.value?.description}</div></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>创建时间</label>
 <div >{currentEvent.value?.createTime}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
-<div >{currentEvent.value?.handler}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
-<div >{currentEvent.value?.handleTime}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
-<div >{currentEvent.value?.handleResult}</div></div></div></div></DialogContent></Dialog>
+{currentEvent.value?.handler ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
+<div >{currentEvent.value?.handler}</div></div>) : null}
+{currentEvent.value?.handleTime ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
+<div >{currentEvent.value?.handleTime}</div></div>) : null}
+{currentEvent.value?.handleResult ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
+<div >{currentEvent.value?.handleResult}</div></div>) : null}</div></div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >处理安全事件</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>事件编号</label>
 <Input modelValue={currentEvent.value?.eventNo} disabled={true} /></div>

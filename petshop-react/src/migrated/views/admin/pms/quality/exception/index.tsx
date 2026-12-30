@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/pms/quality/exception/index.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ElDatePicker, ElDialog, ElInput, ElOption, ElSelect, ElTabPane, ElTabs } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -517,9 +517,9 @@ onMounted(() => {
 <div className={"stat-info text-right"}><div className={"stat-value text-2xl font-bold text-gray-800 leading-none"}>{stats.resolvedExceptions}</div>
 <div className={"stat-label text-sm text-gray-500 mt-2"}>已解决</div></div></div></div></div>
 <div className={"charts-section grid grid-cols-2 gap-5 mb-5"}><div className={"bg-white rounded-lg shadow-md p-5"}><div className={"card-header flex justify-between items-center font-bold mb-4"}><span >异常类型分布</span></div>
-<div ref={__bindRef(typeChart)} className={"chart-container h-75 w-full"} /></div>
+<div className={"chart-container h-75 w-full"} ref={__bindRef(typeChart)} /></div>
 <div className={"bg-white rounded-lg shadow-md p-5"}><div className={"card-header flex justify-between items-center font-bold mb-4"}><span >异常状态统计</span></div>
-<div ref={__bindRef(statusChart)} className={"chart-container h-75 w-full"} /></div></div>
+<div className={"chart-container h-75 w-full"} ref={__bindRef(statusChart)} /></div></div>
 <div className={"filter-section bg-white rounded-lg shadow-md p-5 mb-5"}><div className={"filter-form flex flex-wrap items-center gap-4"}><div className={"form-item flex items-center gap-2"}><label className={"text-sm text-gray-600"}>异常类型</label>
 <ElSelect className={"w-38"} placeholder={"全部类型"} clearable={true}><ElOption label={"服务质量"} value={"service_quality"} />
 <ElOption label={"客户投诉"} value={"complaint"} />
@@ -542,7 +542,7 @@ onMounted(() => {
 <div className={"table-section bg-white rounded-lg shadow-md p-5 mb-5"}><div className={"card-header flex justify-between items-center font-bold mb-4"}><span >质量异常列表</span>
 <Button variant={"warning"} onClick={handleBatchNotify}><Bell className={"w-4 h-4 mr-1"} />
  批量预警 </Button></div>
-<div className={"table-wrapper"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-gray-50 border-b"}><th className={"p-3 text-left text-sm font-medium text-gray-600 w-14"}><input className={"rounded"} type={"checkbox"} onChange={handleSelectAll} checked={isAllSelected.value} /></th>
+{!loading.value ? (<div className={"table-wrapper"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-gray-50 border-b"}><th className={"p-3 text-left text-sm font-medium text-gray-600 w-14"}><input className={"rounded"} type={"checkbox"} onChange={handleSelectAll} checked={isAllSelected.value} /></th>
 <th className={"p-3 text-left text-sm font-medium text-gray-600 w-24 cursor-pointer"} onClick={(e) => { handleSort('id') }}> 异常 ID 
 <ArrowUpDown className={"w-3 h-3 inline"} /></th>
 <th className={"p-3 text-left text-sm font-medium text-gray-600 w-32"}>异常类型</th>
@@ -564,8 +564,8 @@ onMounted(() => {
 <td className={"p-3 text-sm"}>{item.handler || '-'}</td>
 <td className={"p-3 text-sm"}>{formatDate(item.createdAt)}</td>
 <td className={"p-3"}><div className={"flex gap-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(item) }}>详情</Button>
-<Button className={"text-green-600 hover:text-green-700"} variant={"link"} size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button>
-<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"link"} size={"sm"} onClick={(e) => { handleNotify(item) }}> 预警 </Button></div></td></tr>))}</tbody></table></div>
+{item.status === 'pending' || item.status === 'processing' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"link"} size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button>) : null}
+<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"link"} size={"sm"} onClick={(e) => { handleNotify(item) }}> 预警 </Button></div></td></tr>))}</tbody></table></div>) : (<div className={"flex justify-center items-center py-10"}><Loader2 className={"w-8 h-8 animate-spin text-blue-500"} /></div>)}
 null
 <div className={"pagination-container flex justify-end items-center gap-2 mt-5"}><Button variant={"outline"} size={"sm"} disabled={pagination.currentPage === 1} onClick={(e) => { handleCurrentChange(pagination.currentPage - 1) }}> 上一页 </Button>
 <span className={"text-sm text-gray-600"}> 第 
@@ -578,7 +578,7 @@ null
 <ElOption label={"20 条"} value={20} />
 <ElOption label={"50 条"} value={50} />
 <ElOption label={"100 条"} value={100} /></ElSelect></div></div>
-<ElDialog title={"异常详情"} width={"800px"} vSlotFooter={() => (<><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></>)}><ElTabs ><ElTabPane label={"基本信息"} name={"basic"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex flex-col gap-1 p-3 border rounded"}><span className={"text-sm text-gray-500"}>异常 ID</span>
+<ElDialog title={"异常详情"} width={"800px"} vSlotFooter={() => (<><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></>)}>{currentException.value ? (<ElTabs ><ElTabPane label={"基本信息"} name={"basic"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex flex-col gap-1 p-3 border rounded"}><span className={"text-sm text-gray-500"}>异常 ID</span>
 <span className={"font-medium"}>{currentException.value?.id}</span></div>
 <div className={"flex flex-col gap-1 p-3 border rounded"}><span className={"text-sm text-gray-500"}>异常类型</span>
 <Badge variant={getExceptionTypeBadgeVariant(currentException.value?.exceptionType)}>{getExceptionTypeLabel(currentException.value?.exceptionType)}</Badge></div>
@@ -596,14 +596,14 @@ null
 <span className={"font-medium"}>{currentException.value?.impactScope}</span></div>
 <div className={"flex flex-col gap-1 p-3 border rounded col-span-2"}><span className={"text-sm text-gray-500"}>异常描述</span>
 <span className={"font-medium"}>{currentException.value?.description}</span></div>
-<div className={"flex flex-col gap-1 p-3 border rounded col-span-2"}><span className={"text-sm text-gray-500"}>证据材料</span>
-<div className={"flex gap-2 mt-2"}>{(currentException.value?.evidence)?.map((image, index) => (<img className={"w-25 h-25 object-cover rounded cursor-pointer hover:opacity-80"} key={index} src={image} onClick={(e) => { viewImage(image) }} />))}</div></div></div></ElTabPane>
+{currentException.value?.evidence && currentException.value?.evidence.length > 0 ? (<div className={"flex flex-col gap-1 p-3 border rounded col-span-2"}><span className={"text-sm text-gray-500"}>证据材料</span>
+<div className={"flex gap-2 mt-2"}>{(currentException.value?.evidence)?.map((image, index) => (<img className={"w-25 h-25 object-cover rounded cursor-pointer hover:opacity-80"} key={index} src={image} onClick={(e) => { viewImage(image) }} />))}</div></div>) : null}</div></ElTabPane>
 <ElTabPane label={"处理记录"} name={"records"}><div className={"space-y-3"}>{(currentException.value?.processRecords)?.map((record, index) => (<div className={"border-l-4 border-blue-500 pl-4 py-2"} key={index}><div className={"font-medium"}>{record.action}</div>
 <div className={"text-sm text-gray-600 mt-1"}>处理人：
 {record.handler}</div>
 <div className={"text-sm text-gray-600"}>处理说明：
 {record.description}</div>
-<div className={"text-xs text-gray-400 mt-1"}>{formatDate(record.createdAt)}</div></div>))}</div></ElTabPane></ElTabs></ElDialog>
+<div className={"text-xs text-gray-400 mt-1"}>{formatDate(record.createdAt)}</div></div>))}</div></ElTabPane></ElTabs>) : null}</ElDialog>
 <ElDialog title={"处理异常"} width={"600px"} vSlotFooter={() => (<><Button variant={"outline"} onClick={(e) => { processDialogVisible.value = false }}>取消</Button>
 <Button variant={"primary"} onClick={handleSubmitProcess} disabled={submitting.value}>{submitting.value ? '提交中...' : '提交'}</Button></>)}><div className={"space-y-4"}><div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>处理状态</label>
 <ElSelect className={"w-full"}><ElOption label={"处理中"} value={"processing"} />

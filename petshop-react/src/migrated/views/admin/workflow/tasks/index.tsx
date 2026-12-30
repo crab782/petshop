@@ -11,12 +11,12 @@ import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { createToast } from '@/migration/compat/hooks'
+import { useToast } from '@/hooks/useToast'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const toast = createToast()
+const toast = useToast()
 
 const tabs = [
   { name: 'pending', label: '待办任务' },
@@ -208,27 +208,40 @@ onMounted(() => {
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300',
                 'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors'
               ])}>{tab.label}</button>))}</nav></div>
-<div ><div className={"overflow-x-auto"}><table className={"min-w-full divide-y divide-gray-200"}><thead className={"bg-gray-50"}><tr ><th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>任务名称</th>
+{activeTab.value === 'pending' ? (<div ><div className={"overflow-x-auto"}><table className={"min-w-full divide-y divide-gray-200"}><thead className={"bg-gray-50"}><tr ><th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>任务名称</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>流程名称</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>业务主键</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>优先级</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>创建时间</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>到期时间</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
-<tbody className={"bg-white divide-y divide-gray-200"}><tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>加载中...</td></tr>
-null
+<tbody className={"bg-white divide-y divide-gray-200"}>{pendingLoading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>加载中...</td></tr>) : ((pendingTasks.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null))}
+{pendingTasks.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null}
 {(pendingTasks.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.taskId}><td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.taskName}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.processName}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.businessKey}</td>
-<td className={"px-6 py-4 whitespace-nowrap"}><Badge variant={"destructive"}>高</Badge>
-null
+<td className={"px-6 py-4 whitespace-nowrap"}>{row.priority === 'high' ? (<Badge variant={"destructive"}>高</Badge>) : ((row.priority === 'medium' ? (<Badge variant={"secondary"}>中</Badge>) : (<Badge variant={"outline"}>低</Badge>)))}
+{row.priority === 'medium' ? (<Badge variant={"secondary"}>中</Badge>) : (<Badge variant={"outline"}>低</Badge>)}
 null</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.createTime}</td>
 <td className={cn("px-6 py-4 whitespace-nowrap text-sm", { 'text-red-500 font-medium': isOverdue(row.dueDate) })}>{row.dueDate || '-'}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm space-x-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { viewTask(row) }}>查看</Button>
-<Button variant={"link"} size={"sm"} onClick={(e) => { claimTask(row) }}>认领</Button>
-<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { completeTask(row) }}>办理</Button>
-<Button className={"text-yellow-600"} variant={"link"} size={"sm"} onClick={(e) => { transferTask(row) }}>转办</Button></td></tr>))}</tbody></table></div></div>
+{!row.assignee ? (<Button variant={"link"} size={"sm"} onClick={(e) => { claimTask(row) }}>认领</Button>) : null}
+{row.assignee ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { completeTask(row) }}>办理</Button>) : null}
+{row.assignee ? (<Button className={"text-yellow-600"} variant={"link"} size={"sm"} onClick={(e) => { transferTask(row) }}>转办</Button>) : null}</td></tr>))}</tbody></table></div></div>) : (<div ><div className={"overflow-x-auto"}><table className={"min-w-full divide-y divide-gray-200"}><thead className={"bg-gray-50"}><tr ><th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>任务名称</th>
+<th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>流程名称</th>
+<th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>业务主键</th>
+<th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>创建时间</th>
+<th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>完成时间</th>
+<th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
+<tbody className={"bg-white divide-y divide-gray-200"}>{completedLoading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"6"}>加载中...</td></tr>) : ((completedTasks.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"6"}>暂无数据</td></tr>) : null))}
+{completedTasks.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"6"}>暂无数据</td></tr>) : null}
+{(completedTasks.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.taskId}><td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.taskName}</td>
+<td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.processName}</td>
+<td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.businessKey}</td>
+<td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.createTime}</td>
+<td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.endTime}</td>
+<td className={"px-6 py-4 whitespace-nowrap text-sm"}><Button variant={"link"} size={"sm"} onClick={(e) => { viewTask(row) }}>查看</Button></td></tr>))}</tbody></table></div></div>)}
 null
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}
@@ -243,7 +256,7 @@ null
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={(e) => { pagination.page++; loadData() }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog open={taskDialogVisible.value} onOpenChange={(e) => { taskDialogVisible.value = e }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >{currentTask.value?.taskName}</DialogTitle></DialogHeader>
-<div className={"p-5"}><div className={"grid grid-cols-2 gap-4"}><div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500"}>任务名称</div>
+{currentTask.value ? (<div className={"p-5"}><div className={"grid grid-cols-2 gap-4"}><div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500"}>任务名称</div>
 <div className={"font-medium"}>{currentTask.value?.taskName}</div></div>
 <div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500"}>流程名称</div>
 <div className={"font-medium"}>{currentTask.value?.processName}</div></div>
@@ -261,9 +274,9 @@ null
 <div className={"max-h-72 overflow-y-auto"}>{(comments.value)?.map((comment) => (<div className={"p-2.5 border-b"} key={comment.id}><div className={"flex justify-between mb-1"}><span className={"font-medium"}>{comment.userName}</span>
 <span className={"text-gray-400 text-xs"}>{comment.createTime}</span></div>
 <div className={"text-gray-600"}>{comment.message}</div></div>))}
-<div className={"text-center text-gray-400 py-8"}> 暂无评论 </div></div></div>
+{comments.value?.length === 0 ? (<div className={"text-center text-gray-400 py-8"}> 暂无评论 </div>) : null}</div></div>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-3"}>添加评论</h4>
-<textarea className={"w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入评论内容"} /></div></div>
+<textarea className={"w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入评论内容"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { taskDialogVisible.value = false }}>取消</Button>
 <Button disabled={!newComment.value?.trim()} onClick={addComment}>添加评论</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={completeDialogVisible.value} onOpenChange={(e) => { completeDialogVisible.value = e }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >办理任务</DialogTitle></DialogHeader>

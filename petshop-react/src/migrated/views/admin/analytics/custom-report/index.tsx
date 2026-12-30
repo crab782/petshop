@@ -245,7 +245,7 @@ onMounted(() => {
 <div className={"grid grid-cols-12 gap-5"}><div className={"col-span-3"}><Card className={"h-[calc(100vh-150px)] overflow-hidden"}><CardHeader ><CardTitle className={"text-lg"}>报表列表</CardTitle></CardHeader>
 <CardContent className={"p-0"}><div className={"max-h-[calc(100vh-250px)] overflow-y-auto"}>{(reports.value)?.map((report) => (<div key={report.id} onClick={(e) => { selectReport(report) }} className={cn("p-3 cursor-pointer mb-2 transition-all hover:bg-gray-50", selectedReport.value?.id === report.id ? 'bg-blue-50 border-l-[3px] border-blue-500' : '')}><div className={"font-medium text-gray-800"}>{report.reportName}</div>
 <div className={"text-xs text-gray-500 mt-1"}>{report.reportType}</div></div>))}</div></CardContent></Card></div>
-<div className={"col-span-9"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"text-lg"}>{isNewReport.value ? '新建报表' : '编辑报表'}</CardTitle>
+<div className={"col-span-9"}>{selectedReport.value ? (<Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"text-lg"}>{isNewReport.value ? '新建报表' : '编辑报表'}</CardTitle>
 <div className={"flex gap-2"}><Button variant={"outline"} onClick={previewReport}>预览</Button>
 <Button variant={"default"} onClick={saveReport}>保存</Button>
 <Button variant={"secondary"} onClick={generateAndExport}>生成并导出</Button></div></div></CardHeader>
@@ -305,13 +305,13 @@ onMounted(() => {
 <SelectItem value={"like"}>包含</SelectItem></SelectContent></Select>
 <Input className={"w-[150px]"} placeholder={"值"} />
 <Button variant={"destructive"} size={"icon"} onClick={(e) => { removeFilter(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}
-<Button variant={"ghost"} size={"sm"} onClick={addFilter}>+ 添加筛选条件</Button></div></div></div></CardContent></Card>
-<Card className={"mt-5"}><CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"text-lg"}>报表预览</CardTitle>
+<Button variant={"ghost"} size={"sm"} onClick={addFilter}>+ 添加筛选条件</Button></div></div></div></CardContent></Card>) : null}
+{previewData.value ? (<Card className={"mt-5"}><CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"text-lg"}>报表预览</CardTitle>
 <div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={exportToExcel}>导出Excel</Button>
 <Button size={"sm"} variant={"outline"} onClick={exportToPdf}>导出PDF</Button>
 <Button size={"sm"} variant={"outline"} onClick={exportToCsv}>导出CSV</Button></div></div></CardHeader>
 <CardContent ><div className={"overflow-x-auto max-h-[400px]"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-gray-50 border-b sticky top-0"}>{(previewData.value?.headers)?.map((header) => (<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"} key={header}>{header}</th>))}</tr></thead>
-<tbody >{(previewData.value?.rows)?.map((row, index) => (<tr className={"border-b hover:bg-gray-50"} key={index}>{(previewData.value?.headers)?.map((header) => (<td className={"px-4 py-3 text-sm"} key={header}>{row[header]}</td>))}</tr>))}</tbody></table></div></CardContent></Card></div></div></div>
+<tbody >{(previewData.value?.rows)?.map((row, index) => (<tr className={"border-b hover:bg-gray-50"} key={index}>{(previewData.value?.headers)?.map((header) => (<td className={"px-4 py-3 text-sm"} key={header}>{row[header]}</td>))}</tr>))}</tbody></table></div></CardContent></Card>) : null}</div></div></div>
     ) }
   })
   return __vm.__jsx()

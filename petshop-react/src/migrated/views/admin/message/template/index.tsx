@@ -12,13 +12,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { createToast } from '@/migration/compat/hooks'
+import { useToast } from '@/hooks/useToast'
 import { Plus } from '@/migration/compat/icons'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const toast = createToast()
+const toast = useToast()
 
 const loading = ref(false)
 const saving = ref(false)
@@ -286,8 +286,8 @@ onMounted(() => {
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>状态</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>版本</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
-<tbody className={"bg-white divide-y divide-gray-200"}><tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>加载中...</td></tr>
-null
+<tbody className={"bg-white divide-y divide-gray-200"}>{loading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>加载中...</td></tr>) : ((templates.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>暂无数据</td></tr>) : null))}
+{templates.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>暂无数据</td></tr>) : null}
 {(templates.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.name}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.code}</td>
 <td className={"px-6 py-4 whitespace-nowrap"}><Badge variant={getTypeBadgeVariant(row.type)}>{getTypeName(row.type)}</Badge></td>
@@ -352,14 +352,14 @@ null
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>状态</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>创建时间</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
-<tbody className={"bg-white divide-y divide-gray-200"}><tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"6"}>加载中...</td></tr>
+<tbody className={"bg-white divide-y divide-gray-200"}>{versionsLoading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"6"}>加载中...</td></tr>) : null}
 {(versions.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.version}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.name}</td>
 <td className={"px-6 py-4 text-sm text-gray-500 max-w-xs truncate"}>{row.title}</td>
 <td className={"px-6 py-4 whitespace-nowrap"}><Badge variant={row.status === 'active' ? 'default' : 'secondary'}>{row.status === 'active' ? '启用' : '禁用'}</Badge></td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{formatDate(row.createdAt)}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm space-x-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewVersion(row) }}>查看</Button>
-<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleActivateVersion(row) }}> 启用 </Button></td></tr>))}</tbody></table></div></DialogContent></Dialog>
+{row.status !== 'active' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleActivateVersion(row) }}> 启用 </Button>) : null}</td></tr>))}</tbody></table></div></DialogContent></Dialog>
 <Dialog open={confirmDialogVisible.value} onOpenChange={(e) => { confirmDialogVisible.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >提示</DialogTitle></DialogHeader>
 <p className={"text-gray-600"}>确定删除该模板吗？</p>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialogVisible.value = false }}>取消</Button>

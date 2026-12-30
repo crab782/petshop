@@ -18,13 +18,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { createToast } from '@/migration/compat/hooks'
+import { useToast } from '@/hooks/useToast'
 import { Plus } from '@/migration/compat/icons'
 
 export const InstallmentPlans = InstallmentPlansPage
 export default function InstallmentPlansPage() {
   const __vm = useCompatSetup(() => {
-const toast = createToast()
+const toast = useToast()
 
 const loading = ref(false)
 const tableData = ref<InstallmentPlan[]>([])
@@ -168,7 +168,7 @@ const getStatusLabel = (status: string) => {
 }
 
 const formatAmount = (amount: number) => {
-  return `¥${Number(amount ?? 0).toLocaleString()}`
+  return `¥${amount.toLocaleString()}`
 }
 
 const formatPercent = (rate: number) => {
@@ -199,8 +199,8 @@ onMounted(() => {
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>手续费率</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>状态</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
-<tbody className={"bg-white divide-y divide-gray-200"}><tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>加载中...</td></tr>
-null
+<tbody className={"bg-white divide-y divide-gray-200"}>{loading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>加载中...</td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>暂无数据</td></tr>) : null))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>暂无数据</td></tr>) : null}
 {(tableData.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.id}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.name}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{formatAmount(row.minAmount)}

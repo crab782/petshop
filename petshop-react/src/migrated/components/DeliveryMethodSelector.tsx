@@ -5,9 +5,8 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { computed } from '@/migration/compat'
 import { AlertTriangle, Truck, Store } from '@/migration/compat/icons'
-import { defineProps, defineEmits } from '@/migration/compat'
 import { DynamicComponent } from '@/migration/compat/jsx'
-
+import { defineProps, defineEmits } from '@/migration/compat'
 
 
 
@@ -56,9 +55,9 @@ const isSelected = (value: string) => {
 }
 
     return { __jsx: () => (
-<div className={"vs-urm4ri w-full"}><div className={"mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4"}><AlertTriangle className={"h-5 w-5 flex-shrink-0 text-amber-600"} />
+<div className={"vs-urm4ri w-full"}>{showWarning.value ? (<div className={"mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4"}><AlertTriangle className={"h-5 w-5 flex-shrink-0 text-amber-600"} />
 <div ><p className={"text-sm font-medium text-amber-800"}> 活体宠物仅支持专用物流配送或线下自提 </p>
-<p className={"mt-1 text-xs text-amber-700"}> 为保障宠物健康和安全，活体宠物不支持普通快递配送 </p></div></div>
+<p className={"mt-1 text-xs text-amber-700"}> 为保障宠物健康和安全，活体宠物不支持普通快递配送 </p></div></div>) : null}
 <div className={"flex flex-col gap-3"}>{(deliveryOptions.value)?.map((option) => (<label key={option.value} className={cn("relative flex cursor-pointer items-center rounded-lg border-2 p-4 transition-all duration-200", [
           isSelected(option.value)
             ? 'border-primary bg-primary/5'
@@ -68,7 +67,7 @@ const isSelected = (value: string) => {
             isSelected(option.value)
               ? 'border-primary bg-primary'
               : 'border-muted-foreground'
-          ])}><div className={"h-2 w-2 rounded-full bg-white"} /></div>
+          ])}>{isSelected(option.value) ? (<div className={"h-2 w-2 rounded-full bg-white"} />) : null}</div>
 <DynamicComponent is={option.icon} className={cn("mr-3 h-5 w-5", [
             isSelected(option.value) ? 'text-primary' : 'text-muted-foreground'
           ])} />

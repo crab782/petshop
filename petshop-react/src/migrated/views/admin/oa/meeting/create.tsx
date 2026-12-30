@@ -10,7 +10,7 @@ import {
   type MeetingRoom
 } from '@/api/admin/oa/meeting'
 import { ArrowLeft, FileText } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,11 +20,10 @@ import { FileUpload } from '@/components/ui/file-upload'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Create = CreatePage
 export default function CreatePage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -219,11 +218,11 @@ onMounted(() => {
 <div className={"space-y-2"}><Label >会议附件</Label>
 <FileUpload onUpload={handleFileUpload} />
 <p className={"text-xs text-muted-foreground"}>支持多种文件类型，单个文件不超过 10MB</p>
-<div className={"space-y-2 mt-3"}>{(formData.value?.attachments)?.map((file, index) => (<div className={"flex items-center gap-3 p-3 bg-gray-50 rounded-md"} key={index}><FileText className={"w-5 h-5 text-gray-400"} />
+{formData.value?.attachments.length > 0 ? (<div className={"space-y-2 mt-3"}>{(formData.value?.attachments)?.map((file, index) => (<div className={"flex items-center gap-3 p-3 bg-gray-50 rounded-md"} key={index}><FileText className={"w-5 h-5 text-gray-400"} />
 <span className={"flex-1 text-sm"}>{file.name}</span>
 <span className={"text-xs text-muted-foreground"}>{(file.size / 1024).toFixed(1)}
  KB</span>
-<Button className={"text-red-500"} variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveAttachment(index) }}> 删除 </Button></div>))}</div></div>
+<Button className={"text-red-500"} variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveAttachment(index) }}> 删除 </Button></div>))}</div>) : null}</div>
 <div className={"flex gap-3 pt-4"}><Button disabled={submitLoading.value} onClick={handleSubmit}> 立即创建 </Button>
 <Button variant={"outline"} onClick={handleBack}>取消</Button></div></div></CardContent></Card></div>
     ) }

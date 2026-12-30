@@ -3,28 +3,28 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, computed, watch } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Plus, Edit, Trash2, Search, RotateCcw, Eye } from '@/migration/compat/icons'
 import { toast } from 'sonner'
 import { getMerchantMedicalRecords, deleteMerchantMedicalRecord, type MedicalRecord } from '@/api/merchant-medical'
-import { createPagination } from '@/migration/compat/hooks'
-import { createSearch } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
+import { useSearch } from '@/hooks/useSearch'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const medicalRecords = ref<MedicalRecord[]>([])
 const loading = ref(false)
 
-const { keyword, debouncedKeyword, filters, setKeyword, setFilter, clearFilters } = createSearch(300)
+const { keyword, debouncedKeyword, filters, setKeyword, setFilter, clearFilters } = useSearch(300)
 
 const dateRange = ref<{ start: string, end: string } | null>(null)
 
-const { page, pageSize, total, setTotal, setPage, setPageSize } = createPagination(1, 10)
+const { page, pageSize, total, setTotal, setPage, setPageSize } = usePagination(1, 10)
 
 const filteredRecords = computed(() => {
   let result = [...medicalRecords.value]
@@ -182,7 +182,29 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RotateCcw className={"w-4 h-4 mr-2"} />
  重置 </Button></div></div></div>
-<div className={"bg-white rounded-lg shadow overflow-hidden"}><div className={"flex justify-center items-center p-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>
+<div className={"bg-white rounded-lg shadow overflow-hidden"}>{loading.value ? (<div className={"flex justify-center items-center p-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>) : (<table className={"w-full"}><thead className={"bg-gray-50 border-b"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium"}>病历编号</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>宠物名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>就诊日期</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>科室</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>诊断结果</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>状态</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>附件</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
+<tbody >{(paginatedRecords.value)?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm"}>{row.petName}</td>
+<td className={"px-4 py-3 text-sm"}>{formatDate(row.visitDate)}</td>
+<td className={"px-4 py-3 text-sm"}>{row.departmentName}</td>
+<td className={"px-4 py-3 text-sm max-w-[200px] truncate"} title={row.diagnosis}>{row.diagnosis}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3 text-sm"}>{row.attachments && row.attachments.length > 0 ? (<span >{row.attachments.length}</span>) : (<span >-</span>)}
+null</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"w-4 h-4 mr-1"} />
+ 详情 </Button>
+<Button variant={"link"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"w-4 h-4 mr-1"} />
+ 编辑 </Button>
+<Button className={"text-red-500"} variant={"link"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{paginatedRecords.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"8"}>暂无数据</td></tr>) : null}</tbody></table>)}
 null</div>
 <div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-gray-600"}>共 
 {total.value}

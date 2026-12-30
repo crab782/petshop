@@ -345,8 +345,8 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div>
-<div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium min-w-[150px]"}>规则名称</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[120px]"}>类型</th>
@@ -372,7 +372,7 @@ onMounted(() => {
  测试 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr></tbody></table></div></div>
+{tableData.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {pagination.total}
  条</span>
@@ -412,8 +412,8 @@ onMounted(() => {
 <Dialog ><DialogContent className={"sm:max-w-[800px]"}><DialogHeader ><DialogTitle >规则测试</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4 max-h-[60vh] overflow-y-auto"}><div className={"space-y-2"}><Label htmlFor={"testData"}>测试数据</Label>
 <textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"} id={"testData"} rows={"8"} placeholder={"请输入 JSON 格式的测试数据"} /></div>
-<div className={"space-y-2"}><Label >测试结果</Label>
-<pre className={"bg-muted p-4 rounded-md text-sm font-mono overflow-auto max-h-[300px]"}>{JSON.stringify(testResult.value, null, 2)}</pre></div></div>
+{testResult.value ? (<div className={"space-y-2"}><Label >测试结果</Label>
+<pre className={"bg-muted p-4 rounded-md text-sm font-mono overflow-auto max-h-[300px]"}>{JSON.stringify(testResult.value, null, 2)}</pre></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { testDialogVisible.value = false }}>关闭</Button>
 <Button onClick={handleRunTest} disabled={testLoading.value}><FlaskConical className={"h-4 w-4 mr-2"} />
  运行测试 </Button></DialogFooter></DialogContent></Dialog>

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/analytics/EventDistributionChart.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, onMounted, watch } from '@/migration/compat'
 import * as echarts from 'echarts'
 import { defineProps } from '@/migration/compat'
@@ -65,7 +65,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div ref={__bindRef(chartRef)} className={"vs-7ghppp"} style={["width: 100%; height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div className={"vs-7ghppp"} ref={__bindRef(chartRef)} style={["width: 100%; height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
     ) }
   })
   return __vm.__jsx()

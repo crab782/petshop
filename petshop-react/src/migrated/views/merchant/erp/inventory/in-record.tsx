@@ -163,7 +163,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>创建时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}>暂无入库记录</td></tr>
+<tbody >{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}>暂无入库记录</td></tr>) : null}
 {(paginatedList.value)?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm font-medium"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm"}>{row.warehouse}</td>
 <td className={"px-4 py-3 text-sm"}>{row.supplier}</td>
@@ -194,15 +194,15 @@ onMounted(() => {
 <SelectItem value={"return"}>退货入库</SelectItem>
 <SelectItem value={"transfer_in"}>调拨入库</SelectItem>
 <SelectItem value={"other"}>其他入库</SelectItem></SelectContent></Select></div>
-<div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>供应商</label>
+{createForm.value?.inType === 'purchase' ? (<div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>供应商</label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择供应商"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"a"}>供应商 A</SelectItem>
 <SelectItem value={"b"}>供应商 B</SelectItem>
-<SelectItem value={"c"}>供应商 C</SelectItem></SelectContent></Select></div></div>
+<SelectItem value={"c"}>供应商 C</SelectItem></SelectContent></Select></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { createDialogVisible.value = false }}>取消</Button>
 <Button variant={"default"} onClick={handleSubmitCreate}>提交</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={detailDialogVisible.value} onOpenChange={(e) => { detailDialogVisible.value = e }}><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >入库单详情</DialogTitle></DialogHeader>
-<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>入库单号</label>
+{selectedRecord.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>入库单号</label>
 <p className={"text-sm font-medium"}>{selectedRecord.value?.id}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>仓库</label>
 <p className={"text-sm font-medium"}>{selectedRecord.value?.warehouse}</p></div>
@@ -217,7 +217,7 @@ onMounted(() => {
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>创建时间</label>
 <p className={"text-sm font-medium"}>{dayjs(selectedRecord.value?.createTime).format('YYYY-MM-DD')}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>状态</label>
-<p className={"text-sm font-medium"}>{getStatusLabel(selectedRecord.value?.status)}</p></div></div></div></DialogContent></Dialog></div>
+<p className={"text-sm font-medium"}>{getStatusLabel(selectedRecord.value?.status)}</p></div></div></div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

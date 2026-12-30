@@ -12,7 +12,7 @@ import {
   type ImprovementSuggestion,
   type SuggestionHandleRequest
 } from '@/api/pms/service-control'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 import {
   Search,
   RefreshCw,
@@ -53,7 +53,7 @@ const loading = ref(false)
 const suggestionList = ref<ImprovementSuggestion[]>([])
 const searchQuery = ref('')
 
-const { page, pageSize, total, setPage, setPageSize, setTotal } = createPagination(1, 10)
+const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const statusFilter = ref('')
 const priorityFilter = ref('')
@@ -330,8 +330,30 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left font-medium"}>处理人</th>
 <th className={"px-4 py-3 text-left font-medium"}>提交时间</th>
 <th className={"px-4 py-3 text-left font-medium"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>
-null
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>) : ((paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 max-w-xs truncate"}>{item.title}</td>
+<td className={"px-4 py-3"}><Badge variant={"outline"}>{getTypeText(item.suggestionType)}</Badge></td>
+<td className={"px-4 py-3"}><Badge variant={getPriorityBadgeVariant(item.priority)}>{getPriorityText(item.priority)}</Badge></td>
+<td className={"px-4 py-3"}><Badge variant={"secondary"}>{getSourceText(item.source)}</Badge></td>
+<td className={"px-4 py-3"}>{item.sourceName}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.handlerName || '-'}</td>
+<td className={"px-4 py-3"}>{item.createdAt}</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button>
+{item.status !== 'adopted' && item.status !== 'rejected' ? (<Button size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button>) : null}</div></td></tr>)))))}
+{paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 max-w-xs truncate"}>{item.title}</td>
+<td className={"px-4 py-3"}><Badge variant={"outline"}>{getTypeText(item.suggestionType)}</Badge></td>
+<td className={"px-4 py-3"}><Badge variant={getPriorityBadgeVariant(item.priority)}>{getPriorityText(item.priority)}</Badge></td>
+<td className={"px-4 py-3"}><Badge variant={"secondary"}>{getSourceText(item.source)}</Badge></td>
+<td className={"px-4 py-3"}>{item.sourceName}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.handlerName || '-'}</td>
+<td className={"px-4 py-3"}>{item.createdAt}</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button>
+{item.status !== 'adopted' && item.status !== 'rejected' ? (<Button size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button>) : null}</div></td></tr>)))}
 {(paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
 <td className={"px-4 py-3 max-w-xs truncate"}>{item.title}</td>
 <td className={"px-4 py-3"}><Badge variant={"outline"}>{getTypeText(item.suggestionType)}</Badge></td>
@@ -343,7 +365,7 @@ null
 <td className={"px-4 py-3"}>{item.createdAt}</td>
 <td className={"px-4 py-3"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
-<Button size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button></div></td></tr>))}</tbody></table></div>
+{item.status !== 'adopted' && item.status !== 'rejected' ? (<Button size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button>) : null}</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between px-4 py-3 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>
@@ -356,7 +378,7 @@ null
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><h2 className={"text-lg font-semibold"}>建议详情</h2></DialogHeader>
-<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>建议 ID</Label>
+{currentSuggestion.value ? (<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>建议 ID</Label>
 <div >{currentSuggestion.value?.id}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>建议标题</Label>
 <div >{currentSuggestion.value?.title}</div></div>
@@ -376,8 +398,8 @@ null
 <div >{currentSuggestion.value?.createdAt}</div></div>
 <div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>建议内容</Label>
 <div className={"whitespace-pre-wrap"}>{currentSuggestion.value?.content}</div></div>
-<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>处理结果</Label>
-<div className={"whitespace-pre-wrap text-muted-foreground"}>{currentSuggestion.value?.handleResult}</div></div></div></DialogContent></Dialog>
+{currentSuggestion.value?.handleResult ? (<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>处理结果</Label>
+<div className={"whitespace-pre-wrap text-muted-foreground"}>{currentSuggestion.value?.handleResult}</div></div>) : null}</div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><h2 className={"text-lg font-semibold"}>处理建议</h2></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"flex items-center gap-2"}><Label >当前状态</Label>
 <Badge variant={getStatusBadgeVariant(currentSuggestion.value?.status || 'pending')}>{getStatusText(currentSuggestion.value?.status || 'pending')}</Badge></div>
@@ -389,10 +411,10 @@ null
 <span >已采纳</span></label>
 <label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={"rejected"} />
 <span >已拒绝</span></label></div></div>
-<div className={"space-y-2"}><Alert className={"bg-green-50 border-green-200"}><Check className={"h-4 w-4 text-green-600"} />
-<AlertDescription className={"text-green-700"}> 恭喜！该建议已被采纳 </AlertDescription></Alert></div>
-<div className={"space-y-2"}><Alert variant={"destructive"}><X className={"h-4 w-4"} />
-<AlertDescription > 该建议未被采纳 </AlertDescription></Alert></div>
+{handleForm.value?.status === 'adopted' ? (<div className={"space-y-2"}><Alert className={"bg-green-50 border-green-200"}><Check className={"h-4 w-4 text-green-600"} />
+<AlertDescription className={"text-green-700"}> 恭喜！该建议已被采纳 </AlertDescription></Alert></div>) : null}
+{handleForm.value?.status === 'rejected' ? (<div className={"space-y-2"}><Alert variant={"destructive"}><X className={"h-4 w-4"} />
+<AlertDescription > 该建议未被采纳 </AlertDescription></Alert></div>) : null}
 <div className={"space-y-2"}><Label >处理反馈 
 <span className={"text-red-500"}>*</span></Label>
 <Textarea rows={4} placeholder={"请输入处理反馈说明"} /></div></div>

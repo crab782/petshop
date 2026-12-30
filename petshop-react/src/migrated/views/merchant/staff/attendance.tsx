@@ -427,15 +427,36 @@ onMounted(() => {
  重置 </Button>
 <Button variant={"secondary"} onClick={handleExportAttendance}><Download className={"mr-1 h-4 w-4"} />
  导出报表 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"p-0"}><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<Card ><CardContent className={"p-0"}>{attendanceLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
+<TableHead className={"w-[100px]"}>员工姓名</TableHead>
+<TableHead className={"w-[100px]"}>日期</TableHead>
+<TableHead className={"w-[120px]"}>签到时间</TableHead>
+<TableHead className={"w-[120px]"}>签退时间</TableHead>
+<TableHead className={"w-[80px]"}>工作时长</TableHead>
+<TableHead className={"w-[80px]"}>状态</TableHead>
+<TableHead className={"w-[80px]"}>迟到分钟</TableHead>
+<TableHead className={"w-[80px]"}>早退分钟</TableHead>
+<TableHead >备注</TableHead></TableRow></TableHeader>
+<TableBody >{(attendanceList.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{row.staffName}</TableCell>
+<TableCell >{row.date}</TableCell>
+<TableCell >{row.checkInTime || '-'}</TableCell>
+<TableCell >{row.checkOutTime || '-'}</TableCell>
+<TableCell >{row.workHours}
+小时</TableCell>
+<TableCell ><Badge variant={getAttendanceStatusType(row.status)}>{getAttendanceStatusLabel(row.status)}</Badge></TableCell>
+<TableCell >{row.lateMinutes || '-'}</TableCell>
+<TableCell >{row.earlyLeaveMinutes || '-'}</TableCell>
+<TableCell className={"max-w-[200px] truncate"}>{row.remarks || '-'}</TableCell></TableRow>))}
+{attendanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
-<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
+{attendancePagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {attendancePagination.total}
  条</span>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={attendancePagination.page === 1} onClick={(e) => { attendancePagination.page--; fetchAttendance() }}> 上一页 </Button>
 <span className={"flex items-center px-3 text-sm"}>{attendancePagination.page}</span>
-<Button variant={"outline"} size={"sm"} disabled={attendancePagination.page * attendancePagination.pageSize >= attendancePagination.total} onClick={(e) => { attendancePagination.page++; fetchAttendance() }}> 下一页 </Button></div></div></CardContent></Card></TabsContent>
+<Button variant={"outline"} size={"sm"} disabled={attendancePagination.page * attendancePagination.pageSize >= attendancePagination.total} onClick={(e) => { attendancePagination.page++; fetchAttendance() }}> 下一页 </Button></div></div>) : null}</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"leave"}><Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>员工</label>
 <Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
@@ -456,15 +477,37 @@ null
  重置 </Button></div></div></CardContent></Card>
 <Card ><CardContent className={"p-0"}><div className={"p-4 border-b"}><Button onClick={handleCreateLeave}><Plus className={"mr-1 h-4 w-4"} />
  申请请假 </Button></div>
-<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+{leaveLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
+<TableHead className={"w-[100px]"}>员工姓名</TableHead>
+<TableHead className={"w-[80px]"}>请假类型</TableHead>
+<TableHead className={"w-[100px]"}>开始日期</TableHead>
+<TableHead className={"w-[100px]"}>结束日期</TableHead>
+<TableHead className={"w-[60px]"}>天数</TableHead>
+<TableHead >请假原因</TableHead>
+<TableHead className={"w-[80px]"}>审批状态</TableHead>
+<TableHead className={"w-[100px]"}>审批人</TableHead>
+<TableHead className={"w-[150px]"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(leaveList.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{row.staffName}</TableCell>
+<TableCell >{getLeaveTypeLabel(row.leaveType)}</TableCell>
+<TableCell >{row.startDate}</TableCell>
+<TableCell >{row.endDate}</TableCell>
+<TableCell >{row.days}</TableCell>
+<TableCell className={"max-w-[200px] truncate"}>{row.reason}</TableCell>
+<TableCell ><Badge variant={getLeaveStatusType(row.status)}>{getLeaveStatusLabel(row.status)}</Badge></TableCell>
+<TableCell >{row.approvedByName || '-'}</TableCell>
+<TableCell ><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewLeave(row) }}>详情</Button>
+{row.status === 'pending' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleApproveLeave(row, true) }}>通过</Button>) : null}
+{row.status === 'pending' ? (<Button className={"text-red-600"} variant={"link"} size={"sm"} onClick={(e) => { handleApproveLeave(row, false) }}>拒绝</Button>) : null}</div></TableCell></TableRow>))}
+{leaveList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
-<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
+{leavePagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {leavePagination.total}
  条</span>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={leavePagination.page === 1} onClick={(e) => { leavePagination.page--; fetchLeave() }}> 上一页 </Button>
 <span className={"flex items-center px-3 text-sm"}>{leavePagination.page}</span>
-<Button variant={"outline"} size={"sm"} disabled={leavePagination.page * leavePagination.pageSize >= leavePagination.total} onClick={(e) => { leavePagination.page++; fetchLeave() }}> 下一页 </Button></div></div></CardContent></Card></TabsContent>
+<Button variant={"outline"} size={"sm"} disabled={leavePagination.page * leavePagination.pageSize >= leavePagination.total} onClick={(e) => { leavePagination.page++; fetchLeave() }}> 下一页 </Button></div></div>) : null}</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"schedule"}><Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>员工</label>
 <Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
@@ -475,14 +518,55 @@ null
 <Input className={"w-[150px]"} type={"date"} /></div></div>
 <Button onClick={handleCreateSchedule}><Plus className={"mr-1 h-4 w-4"} />
  添加排班 </Button></div></CardContent></Card>
-<Card ><CardContent className={"p-0"}><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<Card ><CardContent className={"p-0"}>{scheduleLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
+<TableHead className={"w-[100px]"}>员工姓名</TableHead>
+<TableHead className={"w-[100px]"}>日期</TableHead>
+<TableHead className={"w-[80px]"}>班次类型</TableHead>
+<TableHead className={"w-[80px]"}>开始时间</TableHead>
+<TableHead className={"w-[80px]"}>结束时间</TableHead>
+<TableHead className={"w-[60px]"}>工时</TableHead>
+<TableHead >备注</TableHead>
+<TableHead className={"w-[120px]"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(scheduleList.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{row.staffName}</TableCell>
+<TableCell >{row.date}</TableCell>
+<TableCell ><Badge variant={getShiftTypeType(row.shiftType)}>{getShiftTypeLabel(row.shiftType)}</Badge></TableCell>
+<TableCell >{row.startTime}</TableCell>
+<TableCell >{row.endTime}</TableCell>
+<TableCell >{row.workHours}</TableCell>
+<TableCell className={"max-w-[200px] truncate"}>{row.notes || '-'}</TableCell>
+<TableCell ><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleEditSchedule(row) }}>编辑</Button>
+<Button className={"text-red-600"} variant={"link"} size={"sm"} onClick={(e) => { handleDeleteSchedule(row) }}>删除</Button></div></TableCell></TableRow>))}
+{scheduleList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"stats"}><Card ><CardHeader ><CardTitle >考勤统计</CardTitle></CardHeader>
 <CardContent ><div className={"flex gap-4 mb-6"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>统计月份</label>
 <Input className={"w-[180px]"} type={"month"} onChange={fetchAttendanceStats} /></div></div>
-<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+{statsLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Table ><TableHeader ><TableRow ><TableHead >员工姓名</TableHead>
+<TableHead >应出勤天数</TableHead>
+<TableHead >实际出勤</TableHead>
+<TableHead >请假天数</TableHead>
+<TableHead >缺勤天数</TableHead>
+<TableHead >迟到次数</TableHead>
+<TableHead >早退次数</TableHead>
+<TableHead >总工时</TableHead>
+<TableHead >加班工时</TableHead>
+<TableHead >出勤率</TableHead></TableRow></TableHeader>
+<TableBody >{(attendanceStatsList.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.staffName}</TableCell>
+<TableCell >{row.totalDays}</TableCell>
+<TableCell >{row.attendanceDays}</TableCell>
+<TableCell >{row.leaveDays}</TableCell>
+<TableCell >{row.absentDays}</TableCell>
+<TableCell >{row.lateCount}</TableCell>
+<TableCell >{row.earlyLeaveCount}</TableCell>
+<TableCell >{row.totalWorkHours}</TableCell>
+<TableCell >{row.overtimeHours}</TableCell>
+<TableCell ><div className={"flex items-center gap-2"}><Progress className={"w-[100px]"} modelValue={row.attendanceRate * 100} />
+<span className={"text-sm"}>{(row.attendanceRate * 100).toFixed(0)}
+%</span></div></TableCell></TableRow>))}
+{attendanceStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</CardContent></Card></TabsContent></Tabs>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >请假申请</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>员工</label>

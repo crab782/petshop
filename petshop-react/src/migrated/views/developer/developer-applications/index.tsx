@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElEmpty, ElIcon, ElImage, ElPagination, ElRow, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Plus } from '@/migration/compat/icons'
 import { getMyApplications, deleteApplication, type Application } from '@/api/open-api/application'
@@ -15,7 +15,7 @@ import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const applications = ref<Application[]>([])
 
@@ -94,7 +94,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-6cftpu app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >我的应用</span>
 <ElButton type={"primary"} onClick={handleCreate}><ElIcon ><Plus  /></ElIcon>
- 创建应用 </ElButton></div></>)}><ElRow gutter={20}>{(applications.value)?.map((app) => (<ElCol xs={24} sm={12} lg={8} key={app.id} style={["margin-bottom: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCard className={"app-card"} shadow={"hover"}><div className={"app-header"}><ElImage className={"app-icon"} src={app.icon} />
+ 创建应用 </ElButton></div></>)}><ElRow gutter={20}>{(applications.value)?.map((app) => (<ElCol xs={24} sm={12} lg={8} key={app.id} style={["margin-bottom: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCard className={"app-card"} shadow={"hover"}><div className={"app-header"}>{app.icon ? (<ElImage className={"app-icon"} src={app.icon} />) : null}
 <div className={"app-info"}><h3 >{app.name}</h3>
 <ElTag type={getStatusType(app.status)} size={"small"}>{getStatusText(app.status)}</ElTag></div></div>
 <p className={"app-description"}>{app.description}</p>
@@ -105,7 +105,7 @@ onMounted(() => {
 <div className={"app-actions"}><ElButton link={true} type={"primary"} onClick={(e) => { handleView(app) }}>详情</ElButton>
 <ElButton link={true} type={"primary"} onClick={(e) => { handleEdit(app) }}>编辑</ElButton>
 <ElButton link={true} type={"danger"} onClick={(e) => { handleDelete(app) }}>删除</ElButton></div></ElCard></ElCol>))}</ElRow>
-<ElEmpty description={"暂无应用，请点击右上角创建应用"} />
+{applications.value?.length === 0 ? (<ElEmpty description={"暂无应用，请点击右上角创建应用"} />) : null}
 <ElPagination total={pagination.total} pageSizes={[6, 12, 24]} layout={"total, sizes, prev, pager, next"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: center"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
     ) }
   })

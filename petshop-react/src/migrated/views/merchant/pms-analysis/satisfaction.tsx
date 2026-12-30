@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, watch } from '@/migration/compat'
 import { Download, Star, TrendCharts, Calendar, CheckCircle } from '@/migration/compat/icons'
 import { getSatisfactionAnalysis, exportAnalysisReport } from '@/api/pms/pmsAnalysis'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync } from '@/hooks'
 import dayjs from 'dayjs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -65,7 +65,7 @@ const {
   loading, 
   error, 
   execute: fetchStats 
-} = createAsync(() => getSatisfactionAnalysis(query.value))
+} = useAsync(() => getSatisfactionAnalysis(query.value))
 
 watch(error, (newError) => {
   if (newError) {
@@ -163,10 +163,18 @@ onMounted(() => {
                     ? 'bg-yellow-500 text-white border-yellow-500' 
                     : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                 ])}>{btn.label}</button>))}</div>
-<div className={"flex gap-2 ml-2"}><input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} onChange={handleCustomDateChange} />
+{timeType.value === 'custom' ? (<div className={"flex gap-2 ml-2"}><input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} onChange={handleCustomDateChange} />
 <span className={"text-xs text-gray-500"}>至</span>
-<input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} onChange={handleCustomDateChange} /></div></div></div></CardContent></Card>
-<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"} /></div>
+<input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} onChange={handleCustomDateChange} /></div>) : null}</div></div></CardContent></Card>
+{loading.value ? (<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"} /></div>) : (<div className={"grid grid-cols-1 md:grid-cols-4 gap-4 mb-4"}><Card className={"stat-card"}><CardContent className={"p-5 text-center"}><div className={"text-sm text-gray-500 mb-3"}>平均评分</div>
+<div className={"text-3xl font-semibold text-yellow-500"}>{(statsData.value?.avgRating || 0).toFixed(1)}</div></CardContent></Card>
+<Card className={"stat-card"}><CardContent className={"p-5 text-center"}><div className={"text-sm text-gray-500 mb-3"}>总评价数</div>
+<div className={"text-2xl font-semibold"}>{statsData.value?.totalReviews || 0}</div></CardContent></Card>
+<Card className={"stat-card"}><CardContent className={"p-5 text-center"}><div className={"text-sm text-gray-500 mb-3"}>满意度</div>
+<div className={"text-2xl font-semibold text-green-500"}>{(statsData.value?.satisfactionRate || 0).toFixed(1)}
+%</div></CardContent></Card>
+<Card className={"stat-card"}><CardContent className={"p-5 text-center"}><div className={"text-sm text-gray-500 mb-3"}>差评数</div>
+<div className={"text-2xl font-semibold text-red-500"}>{statsData.value?.negativeReviewCount || 0}</div></CardContent></Card></div>)}
 null
 <div className={"grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"}><Card className={"chart-card"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><Star className={"w-5 h-5 text-yellow-500"} />
 <span >评分分布</span></div></CardHeader>
@@ -184,9 +192,9 @@ null
 %) </span></div>))}</div></CardContent></Card>
 <Card className={"chart-card"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><TrendCharts className={"w-5 h-5 text-yellow-500"} />
 <span >满意度趋势</span></div></CardHeader>
-<CardContent className={"p-4"}><div className={"flex items-end justify-around h-[200px] gap-4 py-5"}>{(statsData.value?.ratingTrend)?.map((item) => (<div className={"flex flex-col items-center flex-1"} key={item.date}><div className={"w-10 h-[150px] bg-gray-100 rounded flex items-end justify-center"}><div className={"w-full bg-gradient-to-t from-yellow-500 to-yellow-400 rounded-t transition-all duration-300 min-h-1"} style={[{ height: `${(item.avgRating / 5) * 150}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<CardContent className={"p-4"}>{statsData.value?.ratingTrend?.length > 0 ? (<div className={"flex items-end justify-around h-[200px] gap-4 py-5"}>{(statsData.value?.ratingTrend)?.map((item) => (<div className={"flex flex-col items-center flex-1"} key={item.date}><div className={"w-10 h-[150px] bg-gray-100 rounded flex items-end justify-center"}><div className={"w-full bg-gradient-to-t from-yellow-500 to-yellow-400 rounded-t transition-all duration-300 min-h-1"} style={[{ height: `${(item.avgRating / 5) * 150}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <div className={"mt-2 text-xs text-gray-500"}>{dayjs(item.date).format('MM-DD')}</div>
-<div className={"text-sm font-semibold mt-1"}>{item.avgRating.toFixed(1)}</div></div>))}</div>
+<div className={"text-sm font-semibold mt-1"}>{item.avgRating.toFixed(1)}</div></div>))}</div>) : (<div className={"flex justify-center items-center h-[200px] text-gray-500"}>暂无趋势数据</div>)}
 null</CardContent></Card></div>
 <Card className={"table-card mb-4"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><Star className={"w-5 h-5 text-yellow-500"} />
 <span >技师满意度排行</span></div></CardHeader>
@@ -202,7 +210,7 @@ null</CardContent></Card></div>
 <td className={"px-4 py-3 text-sm"}>{row.reviewCount}</td>
 <td className={"px-4 py-3"}><span className={cn("inline-block px-2 py-1 rounded text-xs text-white", row.satisfactionRate >= 90 ? 'bg-green-500' : row.satisfactionRate >= 80 ? 'bg-yellow-500' : 'bg-red-500')}>{row.satisfactionRate.toFixed(1)}
 % </span></td></tr>))}
-<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>暂无数据</td></tr></tbody></table></div></CardContent></Card>
+{!statsData.value?.technicianBreakdown?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"feedback-card mb-4"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><CheckCircle className={"w-5 h-5 text-green-500"} />
 <span >客户反馈</span></div></CardHeader>
 <CardContent className={"p-0"}><div className={"overflow-x-auto"}><table className={"w-full"}><thead className={"bg-gray-50"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>客户</th>
@@ -215,7 +223,7 @@ null</CardContent></Card></div>
 <td className={"px-4 py-3 text-sm max-w-[200px]"}>{row.content}</td>
 <td className={"px-4 py-3"}><span className={cn("inline-block px-2 py-1 rounded text-xs text-white", getFeedbackStatusColor(row.status))}>{getFeedbackStatusLabel(row.status)}</span></td>
 <td className={"px-4 py-3 text-sm"}>{dayjs(row.createdAt).format('YYYY-MM-DD HH:mm')}</td></tr>))}
-<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>暂无反馈数据</td></tr></tbody></table></div></CardContent></Card>
+{!statsData.value?.recentFeedback?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>暂无反馈数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"update-card"}><CardContent className={"p-4"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><Calendar className={"w-4 h-4 text-green-500"} />
 <span >数据更新时间：
 {dayjs().format('YYYY-MM-DD HH:mm:ss')}</span></div></CardContent></Card></div>

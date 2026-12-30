@@ -348,24 +348,28 @@ onMounted(() => {
 <TableCell ><div className={"flex items-center gap-2"}><FileText className={"w-[18px] h-[18px]"} />
 <span >{getQualificationTypeLabel(row.qualificationType)}</span></div></TableCell>
 <TableCell ><div className={"flex items-center gap-1 flex-wrap"}>{(row.qualificationImages?.slice(0, 2))?.map((img, index) => (<div className={"w-[60px] h-[60px] rounded cursor-pointer overflow-hidden border"} key={index} onClick={(e) => { previewImage(img, row.qualificationImages) }}><img className={"w-full h-full object-cover"} src={img} /></div>))}
-<Badge variant={"outline"} size={"sm"}> +
-{row.qualificationImages.length - 2}</Badge></div></TableCell>
+{row.qualificationImages && row.qualificationImages.length > 2 ? (<Badge variant={"outline"} size={"sm"}> +
+{row.qualificationImages.length - 2}</Badge>) : null}</div></TableCell>
 <TableCell ><div className={"space-y-2"}><div className={"flex items-center gap-2 text-sm"}><span className={"text-gray-500"}>统一社会信用代码：</span>
 <span >{row.creditCode || '-'}</span></div>
 <div className={"flex items-center gap-2 text-sm"}><span className={"text-gray-500"}>有效期：</span>
 <span className={cn("", { 'text-red-600 font-semibold': row.daysToExpiry && row.daysToExpiry <= 30 })}>{row.validDate}</span></div>
-<div className={"flex items-center gap-2"}><span className={"text-gray-500 text-sm"}>剩余天数：</span>
+{row.daysToExpiry ? (<div className={"flex items-center gap-2"}><span className={"text-gray-500 text-sm"}>剩余天数：</span>
 <Badge variant={getExpiryBadgeVariant(row.daysToExpiry)} size={"sm"}>{row.daysToExpiry}
-天 </Badge></div></div></TableCell>
-<TableCell ><div ><Badge className={"flex items-center gap-1"} variant={"success"}><CircleCheck className={"w-3 h-3"} />
- 工商核验通过 </Badge></div>
-null
+天 </Badge></div>) : null}</div></TableCell>
+<TableCell >{row.verification?.verified ? (<div ><Badge className={"flex items-center gap-1"} variant={"success"}><CircleCheck className={"w-3 h-3"} />
+ 工商核验通过 </Badge></div>) : ((row.verification?.failed ? (<div ><Badge className={"flex items-center gap-1"} variant={"destructive"}><CircleX className={"w-3 h-3"} />
+ 核验失败 </Badge>
+<div className={"text-xs text-gray-500 mt-1"}>{row.verification.failReason}</div></div>) : (<div ><Badge variant={"outline"}>未核验</Badge></div>)))}
+{row.verification?.failed ? (<div ><Badge className={"flex items-center gap-1"} variant={"destructive"}><CircleX className={"w-3 h-3"} />
+ 核验失败 </Badge>
+<div className={"text-xs text-gray-500 mt-1"}>{row.verification.failReason}</div></div>) : (<div ><Badge variant={"outline"}>未核验</Badge></div>)}
 null</TableCell>
 <TableCell ><Badge variant={getStatusBadgeVariant(row.status)}>{getStatusLabel(row.status)}</Badge></TableCell>
 <TableCell >{formatTime(row.uploadTime)}</TableCell>
 <TableCell className={"text-right"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
-<Button variant={"link"} size={"sm"} onClick={(e) => { handleApprove(row) }}> 通过 </Button>
-<Button variant={"link"} size={"sm"} onClick={(e) => { handleReject(row) }}> 拒绝 </Button>
+{row.status === 'pending' ? (<Button variant={"link"} size={"sm"} onClick={(e) => { handleApprove(row) }}> 通过 </Button>) : null}
+{row.status === 'pending' ? (<Button variant={"link"} size={"sm"} onClick={(e) => { handleReject(row) }}> 拒绝 </Button>) : null}
 <Button variant={"link"} size={"sm"} onClick={(e) => { handleVerify(row) }}>核验</Button></TableCell></TableRow>))}</TableBody></Table></div>
 <div className={"flex justify-end items-center gap-4 mt-4"}><div className={"text-sm text-gray-600"}> 共 
 {pagination.total}
@@ -396,7 +400,7 @@ null</TableCell>
 <div ><h4 className={"font-semibold mb-3"}>资质图片</h4>
 <div className={"space-y-3"}>{(currentDetail.value?.qualificationImages)?.map((img, index) => (<div className={"w-full rounded-lg overflow-hidden cursor-pointer border"} key={index} onClick={(e) => { previewImage(img, currentDetail.value?.qualificationImages) }}><img className={"w-full h-auto"} src={img} /></div>))}</div></div></div>
 <div className={"border-t pt-4 mt-6"}><h4 className={"font-semibold mb-3"}>工商核验信息</h4>
-<div className={"p-4 bg-green-50 border border-green-200 rounded-lg"}><div className={"flex items-center gap-2 mb-2"}><CircleCheck className={"w-5 h-5 text-green-600"} />
+{currentDetail.value?.verification?.verified ? (<div className={"p-4 bg-green-50 border border-green-200 rounded-lg"}><div className={"flex items-center gap-2 mb-2"}><CircleCheck className={"w-5 h-5 text-green-600"} />
 <span className={"font-semibold text-green-700"}>工商核验通过</span></div>
 <div className={"text-sm space-y-1 text-green-600"}><p >核验时间：
 {formatTime(currentDetail.value?.verification.verifiedTime)}</p>
@@ -405,8 +409,20 @@ null</TableCell>
 <p >统一社会信用代码：
 {currentDetail.value?.verification.creditCode}</p>
 <p >登记状态：
-{currentDetail.value?.verification.registrationStatus}</p></div></div>
-null
+{currentDetail.value?.verification.registrationStatus}</p></div></div>) : ((currentDetail.value?.verification?.failed ? (<div className={"p-4 bg-red-50 border border-red-200 rounded-lg"}><div className={"flex items-center gap-2 mb-2"}><CircleX className={"w-5 h-5 text-red-600"} />
+<span className={"font-semibold text-red-700"}>工商核验失败</span></div>
+<div className={"text-sm space-y-1 text-red-600"}><p >失败原因：
+{currentDetail.value?.verification.failReason}</p>
+<p >建议：请核实资质信息是否准确，或联系店铺经营者重新提交</p></div></div>) : (<div className={"p-4 bg-blue-50 border border-blue-200 rounded-lg"}><div className={"flex items-center gap-2 mb-2"}><Info className={"w-5 h-5 text-blue-600"} />
+<span className={"font-semibold text-blue-700"}>尚未进行工商核验</span></div>
+<p className={"text-sm text-blue-600"}>点击"工商核验"按钮，系统将自动对接工商系统核验资质真伪</p></div>)))}
+{currentDetail.value?.verification?.failed ? (<div className={"p-4 bg-red-50 border border-red-200 rounded-lg"}><div className={"flex items-center gap-2 mb-2"}><CircleX className={"w-5 h-5 text-red-600"} />
+<span className={"font-semibold text-red-700"}>工商核验失败</span></div>
+<div className={"text-sm space-y-1 text-red-600"}><p >失败原因：
+{currentDetail.value?.verification.failReason}</p>
+<p >建议：请核实资质信息是否准确，或联系店铺经营者重新提交</p></div></div>) : (<div className={"p-4 bg-blue-50 border border-blue-200 rounded-lg"}><div className={"flex items-center gap-2 mb-2"}><Info className={"w-5 h-5 text-blue-600"} />
+<span className={"font-semibold text-blue-700"}>尚未进行工商核验</span></div>
+<p className={"text-sm text-blue-600"}>点击"工商核验"按钮，系统将自动对接工商系统核验资质真伪</p></div>)}
 null</div>
 <div className={"border-t pt-4 mt-6"}><h4 className={"font-semibold mb-3"}>审核操作</h4>
 <div className={"space-y-4"}><div ><Label className={"mb-2 block"}>审核结果</Label>
@@ -414,21 +430,22 @@ null</div>
 <Label htmlFor={"audit-approve"}>通过</Label></div>
 <div className={"flex items-center gap-2"}><ElCompat __tag="Radio"></ElCompat>
 <Label htmlFor={"audit-reject"}>拒绝</Label></div></div></div>
-<div ><Label className={"mb-2 block"}>拒绝原因</Label>
+{auditForm.result === 'rejected' ? (<div ><Label className={"mb-2 block"}>拒绝原因</Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择原因"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"unclear_image"}>资质图片不清晰</SelectItem>
 <SelectItem value={"expired"}>资质已过期</SelectItem>
 <SelectItem value={"info_mismatch"}>信息与工商不符</SelectItem>
 <SelectItem value={"fake"}>资质造假</SelectItem>
-<SelectItem value={"other"}>其他</SelectItem></SelectContent></Select></div>
+<SelectItem value={"other"}>其他</SelectItem></SelectContent></Select></div>) : null}
 <div ><Label className={"mb-2 block"}>备注说明</Label>
 <textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} placeholder={"填写审核备注（选填）"} /></div></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>取消</Button>
 <Button onClick={submitAudit}>提交审核</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >工商核验</DialogTitle>
 <DialogDescription >正在对接工商系统核验资质真伪</DialogDescription></DialogHeader>
-<div className={"py-8"} loading={verifying.value}><div className={"text-center"}><div className={"mb-4"}><CircleCheck className={"w-16 h-16 text-green-600 mx-auto mb-4"} />
-<h3 className={"text-xl font-semibold text-green-700 mb-2"}>核验通过</h3></div>
+<div className={"py-8"} loading={verifying.value}>{verifyResult.value ? (<div className={"text-center"}>{verifyResult.value?.verified ? (<div className={"mb-4"}><CircleCheck className={"w-16 h-16 text-green-600 mx-auto mb-4"} />
+<h3 className={"text-xl font-semibold text-green-700 mb-2"}>核验通过</h3></div>) : (<div className={"mb-4"}><CircleX className={"w-16 h-16 text-red-600 mx-auto mb-4"} />
+<h3 className={"text-xl font-semibold text-red-700 mb-2"}>核验失败</h3></div>)}
 null
 <div className={"text-sm space-y-2 text-gray-600"}><p >企业名称：
 {verifyResult.value?.companyName}</p>
@@ -436,8 +453,8 @@ null
 {verifyResult.value?.creditCode}</p>
 <p >登记状态：
 {verifyResult.value?.registrationStatus}</p>
-<p className={"text-red-600"}>失败原因：
-{verifyResult.value?.failReason}</p></div></div></div>
+{verifyResult.value?.failReason ? (<p className={"text-red-600"}>失败原因：
+{verifyResult.value?.failReason}</p>) : null}</div></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { verifyVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[800px]"}><div className={"space-y-2"}><img className={"w-full h-auto"} src={currentPreviewImage.value} />
 <div className={"flex justify-center gap-2"}>{(currentPreviewImages.value)?.map((img, index) => (<Button variant={"outline"} size={"sm"} key={index} onClick={(e) => { currentPreviewImage.value = img }} className={cn("", { 'bg-primary text-primary-foreground': img === currentPreviewImage.value })}><img className={"w-12 h-12 object-cover rounded"} src={img} /></Button>))}</div></div></DialogContent></Dialog></div>

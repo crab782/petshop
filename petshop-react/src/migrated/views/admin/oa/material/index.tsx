@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElCompat, ElDropdown, ElDropdownItem, ElDropdownMenu, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElPagination, ElRow, ElScrollbar, ElSelect, ElTable, ElTableColumn, ElTag, ElTree } from '@/migration/compat/element'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, Plus, Eye, Edit, Trash2, Download, Star, MoreHorizontal } from '@/migration/compat/icons'
 import {
@@ -22,8 +22,8 @@ import { Delete, View, More } from '@/migration/compat/icons'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
 const categoryTree = ref<MaterialCategory[]>([])
@@ -230,11 +230,11 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-h58ouv material-container"}><ElRow gutter={20}><ElCol span={5}><ElCard className={"category-card"} vSlotHeader={({ node, data, row }) => (<><div className={"card-header"}><span >素材分类</span>
+<div className={"vs-h58ouv material-container"}><ElRow gutter={20}><ElCol span={5}><ElCard className={"category-card"} vSlotHeader={() => (<><div className={"card-header"}><span >素材分类</span>
 <ElButton type={"primary"} link={true} onClick={handleCategoryClear}> 清除 </ElButton></div></>)}><ElScrollbar height={"calc(100vh - 220px)"}><ElTree data={categoryTree.value} props={{
                 children: 'children',
                 label: 'name'
-              }} expandOnClickNode={false} defaultExpandedKeys={expandedKeys.value} node-key={"id"} onNodeClick={handleCategorySelect} vSlotDefault={({ node, data, row }) => (<><span className={"tree-node"}><span className={"node-icon"}><ElIcon ><ElCompat __tag="Folder"></ElCompat></ElIcon>
+              }} expandOnClickNode={false} defaultExpandedKeys={expandedKeys.value} node-key={"id"} onNodeClick={handleCategorySelect} vSlotDefault={({ node, data }) => (<><span className={"tree-node"}><span className={"node-icon"}>{data.children && data.children.length ? (<ElIcon ><ElCompat __tag="Folder"></ElCompat></ElIcon>) : (<ElIcon ><ElCompat __tag="FolderOpened"></ElCompat></ElIcon>)}
 null</span>
 <span className={"node-label"}>{node.label}</span>
 <span className={"node-count"}>(
@@ -246,30 +246,30 @@ null</span>
 <ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(statusOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Search} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
-<ElCard className={"table-card"} vSlotHeader={({ node, data, row }) => (<><div className={"card-header"}><span >素材列表</span>
+<ElCard className={"table-card"} vSlotHeader={() => (<><div className={"card-header"}><span >素材列表</span>
 <div ><ElButton type={"danger"} icon={Delete} disabled={false} onClick={handleBatchDelete}> 批量删除 </ElButton>
 <ElButton type={"primary"} icon={Plus} onClick={handleAdd}>上传素材</ElButton></div></div></>)}><ElTable loading={loading.value} data={tableData.value} border={true} stripe={true} onSelectionChange={(e) => { (val: Material[]) => {} }}><ElTableColumn type={"selection"} width={"50"} />
 <ElTableColumn prop={"id"} label={"ID"} width={"80"} />
-<ElTableColumn label={"素材信息"} min-width={"280"} vSlotDefault={({ node, data, row }) => (<><div className={"material-info"}><div className={"material-icon"}><ElIcon size={32}><ElCompat __tag="Picture"></ElCompat></ElIcon>
-null
-null
-null
+<ElTableColumn label={"素材信息"} min-width={"280"} vSlotDefault={({ row }) => (<><div className={"material-info"}><div className={"material-icon"}>{row.type === 'image' ? (<ElIcon size={32}><ElCompat __tag="Picture"></ElCompat></ElIcon>) : ((row.type === 'video' ? (<ElIcon size={32}><ElCompat __tag="VideoCamera"></ElCompat></ElIcon>) : ((row.type === 'audio' ? (<ElIcon size={32}><ElCompat __tag="Headset"></ElCompat></ElIcon>) : ((row.type === 'document' ? (<ElIcon size={32}><ElCompat __tag="Document"></ElCompat></ElIcon>) : (<ElIcon size={32}><ElCompat __tag="Folder"></ElCompat></ElIcon>)))))))}
+{row.type === 'video' ? (<ElIcon size={32}><ElCompat __tag="VideoCamera"></ElCompat></ElIcon>) : ((row.type === 'audio' ? (<ElIcon size={32}><ElCompat __tag="Headset"></ElCompat></ElIcon>) : ((row.type === 'document' ? (<ElIcon size={32}><ElCompat __tag="Document"></ElCompat></ElIcon>) : (<ElIcon size={32}><ElCompat __tag="Folder"></ElCompat></ElIcon>)))))}
+{row.type === 'audio' ? (<ElIcon size={32}><ElCompat __tag="Headset"></ElCompat></ElIcon>) : ((row.type === 'document' ? (<ElIcon size={32}><ElCompat __tag="Document"></ElCompat></ElIcon>) : (<ElIcon size={32}><ElCompat __tag="Folder"></ElCompat></ElIcon>)))}
+{row.type === 'document' ? (<ElIcon size={32}><ElCompat __tag="Document"></ElCompat></ElIcon>) : (<ElIcon size={32}><ElCompat __tag="Folder"></ElCompat></ElIcon>)}
 null</div>
 <div className={"material-detail"}><div className={"material-title"}>{row.title}</div>
 <div className={"material-meta"}><span >{row.fileName}</span>
 <span className={"divider"}>|</span>
 <span >{formatFileSize(row.fileSize)}</span></div></div></div></>)} />
 <ElTableColumn prop={"categoryName"} label={"分类"} width={"120"} />
-<ElTableColumn prop={"typeName"} label={"类型"} width={"80"} vSlotDefault={({ node, data, row }) => (<><ElTag type={typeTagType(row.type)} size={"small"}>{row.typeName}</ElTag></>)} />
-<ElTableColumn prop={"permissionName"} label={"权限"} width={"80"} vSlotDefault={({ node, data, row }) => (<><ElTag type={permissionTagType(row.permission)} size={"small"}>{row.permissionName}</ElTag></>)} />
+<ElTableColumn prop={"typeName"} label={"类型"} width={"80"} vSlotDefault={({ row }) => (<><ElTag type={typeTagType(row.type)} size={"small"}>{row.typeName}</ElTag></>)} />
+<ElTableColumn prop={"permissionName"} label={"权限"} width={"80"} vSlotDefault={({ row }) => (<><ElTag type={permissionTagType(row.permission)} size={"small"}>{row.permissionName}</ElTag></>)} />
 <ElTableColumn prop={"downloadCount"} label={"下载"} width={"70"} align={"center"} />
 <ElTableColumn prop={"viewCount"} label={"预览"} width={"70"} align={"center"} />
 <ElTableColumn prop={"uploaderName"} label={"上传人"} width={"100"} />
-<ElTableColumn prop={"updatedAt"} label={"更新时间"} width={"160"} vSlotDefault={({ node, data, row }) => (<>{row.updatedAt?.replace('T', ' ').substring(0, 16)}</>)} />
-<ElTableColumn label={"操作"} width={"180"} fixed={"right"} vSlotDefault={({ node, data, row }) => (<><ElButton type={"primary"} icon={View} size={"small"} text={true} onClick={(e) => { handleView(row) }}> 查看 </ElButton>
+<ElTableColumn prop={"updatedAt"} label={"更新时间"} width={"160"} vSlotDefault={({ row }) => (<>{row.updatedAt?.replace('T', ' ').substring(0, 16)}</>)} />
+<ElTableColumn label={"操作"} width={"180"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} icon={View} size={"small"} text={true} onClick={(e) => { handleView(row) }}> 查看 </ElButton>
 <ElButton type={"primary"} icon={Download} size={"small"} text={true} onClick={(e) => { handleDownload(row) }}> 下载 </ElButton>
 <ElButton type={row.favoriteCount > 0 ? 'warning' : 'default'} icon={Star} size={"small"} text={true} onClick={(e) => { handleFavorite(row) }}>{row.favoriteCount > 0 ? '已收藏' : '收藏'}</ElButton>
-<ElDropdown trigger={"click"} vSlotDropdown={({ node, data, row }) => (<><ElDropdownMenu ><ElDropdownItem onClick={(e) => { handleEdit(row) }}><ElIcon ><Edit  /></ElIcon>
+<ElDropdown trigger={"click"} vSlotDropdown={() => (<><ElDropdownMenu ><ElDropdownItem onClick={(e) => { handleEdit(row) }}><ElIcon ><Edit  /></ElIcon>
  编辑 </ElDropdownItem>
 <ElDropdownItem divided={true} onClick={(e) => { handleDelete(row) }}><ElIcon ><ElCompat __tag="Delete"></ElCompat></ElIcon>
  删除 </ElDropdownItem></ElDropdownMenu></>)}><ElButton icon={More} size={"small"} text={true} /></ElDropdown></>)} /></ElTable>

@@ -28,7 +28,7 @@ const formatDate = (date: string) => {
 <ElTableColumn prop={"sessionId"} label={"会话ID"} width={"180"} show-overflow-tooltip={true} />
 <ElTableColumn prop={"deviceType"} label={"设备类型"} width={"100"} />
 <ElTableColumn prop={"pageUrl"} label={"页面URL"} show-overflow-tooltip={true} />
-<ElTableColumn prop={"timestamp"} label={"时间"} width={"180"} vSlotDefault={({ events, loading, row }) => (<>{formatDate(row.timestamp)}</>)} /></ElTable>
+<ElTableColumn prop={"timestamp"} label={"时间"} width={"180"} vSlotDefault={({ row }) => (<>{formatDate(row.timestamp)}</>)} /></ElTable>
     ) }
   })
   return __vm.__jsx()

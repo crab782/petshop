@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElEmpty, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElOption, ElPagination, ElRow, ElSelect, ElSlider, ElTag } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Clock, Search, ArrowUpDown } from '@/migration/compat/icons'
 import { toast } from 'sonner'
 import './index.migrated.css'
@@ -32,7 +32,7 @@ interface AuctionItem {
   depositAmount: number
 }
 
-const router = getRouter()
+const router = useRouter()
 const auctionList = ref<AuctionItem[]>([])
 const loading = ref(false)
 const currentPage = ref(1)
@@ -190,21 +190,43 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-sw2z5r auction-list-page"}><div className={"page-header"}><h1 className={"page-title"}>拍卖专场</h1>
 <div className={"header-actions"}><ElButton type={showFilterPanel.value ? 'primary' : 'default'} icon={Search} onClick={(e) => { showFilterPanel.value = !showFilterPanel.value }}>{showFilterPanel.value ? '收起筛选' : '高级筛选'}</ElButton></div></div>
-<ElCard className={"filter-card"}><ElForm className={"filter-form"} label-width={"80px"}><ElRow gutter={20}><ElCol xs={24} sm={12} md={8}><ElFormItem label={"关键词"}><ElInput placeholder={"搜索拍卖商品"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotAppend={() => (<><ElButton icon={Search} onClick={handleSearch} /></>)} /></ElFormItem></ElCol>
+{showFilterPanel.value ? (<ElCard className={"filter-card"}><ElForm className={"filter-form"} label-width={"80px"}><ElRow gutter={20}><ElCol xs={24} sm={12} md={8}><ElFormItem label={"关键词"}><ElInput placeholder={"搜索拍卖商品"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotAppend={() => (<><ElButton icon={Search} onClick={handleSearch} /></>)} /></ElFormItem></ElCol>
 <ElCol xs={24} sm={12} md={8}><ElFormItem label={"价格区间"}><ElSlider range={true} min={0} max={10000} step={100} formatTooltip={(val: number) => `¥${val}`} /></ElFormItem></ElCol>
 <ElCol xs={24} sm={12} md={8}><ElFormItem label={"拍卖状态"}><ElSelect placeholder={"请选择状态"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(statusOptions.value)?.map((opt) => (<ElOption key={opt.value} label={opt.label} value={opt.value} />))}</ElSelect></ElFormItem></ElCol>
 <ElCol xs={24} sm={12} md={8}><ElFormItem label={"排序方式"}><ElSelect placeholder={"请选择排序方式"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(sortOptions.value)?.map((opt) => (<ElOption key={opt.value} label={opt.label} value={opt.value} />))}</ElSelect></ElFormItem></ElCol>
-<ElCol xs={24} sm={12} md={8}><ElFormItem label={" "}><ElButton onClick={resetFilters}>重置筛选</ElButton></ElFormItem></ElCol></ElRow></ElForm></ElCard>
+<ElCol xs={24} sm={12} md={8}><ElFormItem label={" "}><ElButton onClick={resetFilters}>重置筛选</ElButton></ElFormItem></ElCol></ElRow></ElForm></ElCard>) : null}
 <div className={"result-info"}><span >共找到 
 <strong >{total.value}</strong>
  个拍卖商品</span>
 <ElSelect placeholder={"排序"} size={"small"} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(sortOptions.value)?.map((opt) => (<ElOption key={opt.value} label={opt.label} value={opt.value} />))}</ElSelect></div>
-<div className={"auctions-content"} loading={loading.value}><ElEmpty description={"暂无拍卖商品"} />
+<div className={"auctions-content"} loading={loading.value}>{paginatedList.value?.length === 0 && !loading.value ? (<ElEmpty description={"暂无拍卖商品"} />) : (<><ElRow gutter={20}>{(paginatedList.value)?.map((item) => (<ElCol key={item.id} xs={24} sm={12} md={8} lg={6}><ElCard className={"auction-card"} shadow={"hover"}><div className={"auction-image-wrapper"}><ElImage className={"card-image"} src={item.image || 'https://placeholder.com/300x200'} fit={"cover"} />
+{isEndingSoon(item.endTime) && item.status === 'active' ? (<ElTag className={"ending-soon-tag"} type={"danger"} size={"small"}><ElIcon ><Clock  /></ElIcon>
+ 即将结束 </ElTag>) : ((item.status === 'pending' ? (<ElTag className={"pending-tag"} type={"info"} size={"small"}> 即将开始 </ElTag>) : ((item.status === 'ended' ? (<ElTag className={"ended-tag"} type={"info"} size={"small"}> 已结束 </ElTag>) : null))))}
+{item.status === 'pending' ? (<ElTag className={"pending-tag"} type={"info"} size={"small"}> 即将开始 </ElTag>) : ((item.status === 'ended' ? (<ElTag className={"ended-tag"} type={"info"} size={"small"}> 已结束 </ElTag>) : null))}
+{item.status === 'ended' ? (<ElTag className={"ended-tag"} type={"info"} size={"small"}> 已结束 </ElTag>) : null}</div>
+<div className={"auction-info"}><h3 className={"auction-name"}>{item.name}</h3>
+<p className={"merchant-name"} onClick={(e) => { e.stopPropagation(); handleViewMerchant(item.merchantId) }}>{item.merchantName}</p>
+<div className={"auction-meta"}><div className={"price-row"}><span className={"price-label"}>当前价</span>
+<span className={"current-price"}>¥
+{item.currentPrice}</span></div>
+<div className={"price-row"}><span className={"price-label"}>起拍价</span>
+<span className={"starting-price"}>¥
+{item.startingPrice}</span></div></div>
+<div className={"auction-stats"}><div className={"stat-item"}><span className={"stat-label"}>出价次数</span>
+<span className={"stat-value"}>{item.bidCount}</span></div>
+<div className={"stat-item"}><span className={"stat-label"}>保证金</span>
+<span className={"stat-value"}>¥
+{item.depositAmount}</span></div></div>
+<div className={"countdown-row"}><ElIcon className={"countdown-icon"}><Clock  /></ElIcon>
+<span className={"countdown-label"}>剩余时间：</span>
+<span className={cn("countdown-time", { 'urgent': isEndingSoon(item.endTime) })}>{formatTimeLeft(item.endTime)}</span></div>
+<ElButton className={"bid-button"} type={"primary"} disabled={item.status !== 'active'} onClick={(e) => { handleViewDetail(item.id) }}>{item.status === 'active' ? '立即出价' : '查看详情'}</ElButton></div></ElCard></ElCol>))}</ElRow>
+<div className={"pagination-container"}><ElPagination pageSizes={[8, 16, 24, 32]} total={total.value} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={(e) => { currentPage.value = 1 }} /></div></>)}
 <><ElRow gutter={20}>{(paginatedList.value)?.map((item) => (<ElCol key={item.id} xs={24} sm={12} md={8} lg={6}><ElCard className={"auction-card"} shadow={"hover"}><div className={"auction-image-wrapper"}><ElImage className={"card-image"} src={item.image || 'https://placeholder.com/300x200'} fit={"cover"} />
-<ElTag className={"ending-soon-tag"} type={"danger"} size={"small"}><ElIcon ><Clock  /></ElIcon>
- 即将结束 </ElTag>
-null
-null</div>
+{isEndingSoon(item.endTime) && item.status === 'active' ? (<ElTag className={"ending-soon-tag"} type={"danger"} size={"small"}><ElIcon ><Clock  /></ElIcon>
+ 即将结束 </ElTag>) : ((item.status === 'pending' ? (<ElTag className={"pending-tag"} type={"info"} size={"small"}> 即将开始 </ElTag>) : ((item.status === 'ended' ? (<ElTag className={"ended-tag"} type={"info"} size={"small"}> 已结束 </ElTag>) : null))))}
+{item.status === 'pending' ? (<ElTag className={"pending-tag"} type={"info"} size={"small"}> 即将开始 </ElTag>) : ((item.status === 'ended' ? (<ElTag className={"ended-tag"} type={"info"} size={"small"}> 已结束 </ElTag>) : null))}
+{item.status === 'ended' ? (<ElTag className={"ended-tag"} type={"info"} size={"small"}> 已结束 </ElTag>) : null}</div>
 <div className={"auction-info"}><h3 className={"auction-name"}>{item.name}</h3>
 <p className={"merchant-name"} onClick={(e) => { e.stopPropagation(); handleViewMerchant(item.merchantId) }}>{item.merchantName}</p>
 <div className={"auction-meta"}><div className={"price-row"}><span className={"price-label"}>当前价</span>

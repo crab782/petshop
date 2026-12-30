@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Save, Search, User, PawPrint, Plus, Trash2 } from '@/migration/compat/icons'
 import { searchPets, type Pet } from '@/api/pet'
@@ -26,8 +26,8 @@ import './edit.migrated.css'
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -209,9 +209,9 @@ onMounted(() => {
  返回 </Button>
 <h2 className={"text-xl font-semibold"}>{isEdit.value ? '编辑处方' : '开具处方'}</h2></div></div>
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2 space-y-6"}><div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>宠物信息</h3>
-<div className={"mb-6"}><div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"} />
+{!selectedPet.value && !isEdit.value ? (<div className={"mb-6"}><div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"} />
 <Input className={"pl-9"} placeholder={"搜索宠物名称或主人姓名"} onFocus={(e) => { showPetSearch.value = true }} onInput={searchPetsList} /></div>
-<div className={"mt-2 border rounded-lg overflow-hidden"}>{(pets.value)?.map((pet) => (<div className={"p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"} key={pet.id} onClick={(e) => { selectPet(pet) }}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
+{showPetSearch.value && pets.value?.length > 0 ? (<div className={"mt-2 border rounded-lg overflow-hidden"}>{(pets.value)?.map((pet) => (<div className={"p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"} key={pet.id} onClick={(e) => { selectPet(pet) }}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
 <span className={"font-medium"}>{pet.name}</span>
 <span className={"text-muted-foreground text-sm"}>{pet.species}</span></div>
 <div className={"flex items-center gap-2 mt-1 text-sm text-muted-foreground"}><User className={"w-3 h-3"} />
@@ -219,8 +219,12 @@ onMounted(() => {
 {pet.ownerName}
  (
 {pet.ownerPhone}
-) </div></div>))}</div></div>
-null
+) </div></div>))}</div>) : null}</div>) : ((selectedPet.value ? (<div className={"mb-6 p-4 rounded-lg bg-gray-50/50"}><div className={"flex items-center gap-3"}><div className={"w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center"}><PawPrint className={"w-6 h-6 text-primary"} /></div>
+<div ><div className={"font-semibold"}>{selectedPet.value?.name}</div>
+<div className={"text-sm text-muted-foreground"}>{selectedPet.value?.species}</div></div></div></div>) : null))}
+{selectedPet.value ? (<div className={"mb-6 p-4 rounded-lg bg-gray-50/50"}><div className={"flex items-center gap-3"}><div className={"w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center"}><PawPrint className={"w-6 h-6 text-primary"} /></div>
+<div ><div className={"font-semibold"}>{selectedPet.value?.name}</div>
+<div className={"text-sm text-muted-foreground"}>{selectedPet.value?.species}</div></div></div></div>) : null}
 <div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label htmlFor={"ownerName"}>主人姓名</Label>
 <Input id={"ownerName"} placeholder={"请输入主人姓名"} /></div>
 <div className={"grid gap-2"}><Label htmlFor={"ownerPhone"}>联系电话</Label>
@@ -234,7 +238,29 @@ null
 <div className={"p-6 rounded-lg border bg-card"}><div className={"flex items-center justify-between mb-4"}><h3 className={"text-base font-semibold"}>药品清单</h3>
 <Button variant={"outline"} size={"sm"} onClick={addMedicine}><Plus className={"w-4 h-4 mr-1"} />
  添加药品 </Button></div>
-<div className={"text-center py-8 text-muted-foreground"}> 暂无药品，请点击「添加药品」添加 </div>
+{form.value?.items.length === 0 ? (<div className={"text-center py-8 text-muted-foreground"}> 暂无药品，请点击「添加药品」添加 </div>) : (<div className={"space-y-4"}>{(form.value?.items)?.map((item, index) => (<div className={"p-4 rounded-lg border bg-gray-50/50"} key={index}><div className={"flex items-center justify-between mb-3"}><span className={"text-sm font-medium"}>药品 
+{index + 1}</span>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { removeMedicine(index) }}><Trash2 className={"w-4 h-4 text-destructive"} /></Button></div>
+<div className={"grid gap-3"}><div className={"grid gap-2"}><Label >药品名称</Label>
+<div className={"relative"}><Input placeholder={"输入药品名称搜索"} onFocus={(e) => { showMedicineSearch.value = true }} onInput={(e) => { medicineSearchKeyword.value = item.medicineName; searchMedicinesList() }} />
+{showMedicineSearch.value && medicines.value?.length > 0 ? (<div className={"absolute z-10 w-full mt-1 border rounded-lg bg-white shadow-lg"}>{(medicines.value)?.map((med) => (<div className={"p-2 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"} key={med.id} onClick={(e) => { selectMedicine(med, index) }}><div className={"font-medium"}>{med.name}</div>
+<div className={"text-xs text-muted-foreground"}>{med.unit}
+ · ¥
+{med.price}</div></div>))}</div>) : null}</div></div>
+<div className={"grid grid-cols-3 gap-3"}><div className={"grid gap-2"}><Label >规格</Label>
+<Input placeholder={"规格"} /></div>
+<div className={"grid gap-2"}><Label >数量</Label>
+<Input type={"number"} min={"1"} placeholder={"数量"} /></div>
+<div className={"grid gap-2"}><Label >单位</Label>
+<Input placeholder={"单位"} /></div></div>
+<div className={"grid grid-cols-3 gap-3"}><div className={"grid gap-2"}><Label >用法</Label>
+<Input placeholder={"如: 每次1片"} /></div>
+<div className={"grid gap-2"}><Label >频次</Label>
+<Input placeholder={"如: 每日3次"} /></div>
+<div className={"grid gap-2"}><Label >天数</Label>
+<Input placeholder={"如: 7天"} /></div></div>
+<div className={"grid gap-2"}><Label >备注</Label>
+<Input placeholder={"备注信息"} /></div></div></div>))}</div>)}
 null</div>
 <div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>备注</h3>
 <textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入备注信息"} rows={"2"} /></div>

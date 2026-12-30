@@ -35,7 +35,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Incentives = IncentivesPage
 export default function IncentivesPage() {
   const __vm = useCompatSetup(() => {
@@ -238,8 +237,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>已发放</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>) : ((incentiveList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null))}
+{incentiveList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null}
 {(incentiveList.value)?.map((incentive) => (<tr className={"hover:bg-muted/50"} key={incentive.id}><td className={"px-4 py-3 text-sm"}>{incentive.id}</td>
 <td className={"px-4 py-3 text-sm"}>{incentive.name}</td>
 <td className={"px-4 py-3"}><Badge variant={getTypeBadge(incentive.type).variant}>{getTypeBadge(incentive.type).label}</Badge></td>
@@ -247,9 +246,9 @@ null
                      incentive.type === 'cash' ? `¥${incentive.value}` : `${incentive.value}张`}</td>
 <td className={"px-4 py-3 text-sm"}>{incentive.condition?.minRating || 5}
 星评价 
-<span >，
+{incentive.condition?.minOrders ? (<span >，
 {incentive.condition.minOrders}
-单以上</span></td>
+单以上</span>) : null}</td>
 <td className={"px-4 py-3 text-sm"}>{incentive.grantedCount || 0}</td>
 <td className={"px-4 py-3"}><Badge variant={getStatusBadge(incentive.status).variant}>{getStatusBadge(incentive.status).label}</Badge></td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleOpenEdit(incentive) }}><Edit className={"h-4 w-4 mr-1"} />

@@ -2,6 +2,7 @@
 /* 由 petshop-vue 自动迁移生成：views/admin/platform-info/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { DynamicComponent, RouterLinkCompat } from '@/migration/compat/jsx'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { getPlatformInfos, getPlatformInfoById, updatePlatformInfo, type PlatformInfo } from '@/api/admin/platformInfo'
@@ -12,10 +13,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Label } from '@/components/ui/label'
 import { RefreshCw, Save, Building, Globe, MapPin, Phone, Mail, Clock, FileText } from '@/migration/compat/icons'
 import { defineOptions } from '@/migration/compat'
-import { DynamicComponent } from '@/migration/compat/jsx'
-import { RouterLinkCompat } from '@/migration/compat/jsx'
-
-
 
 
 export const Index = IndexPage

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/realtime-dashboard/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted, onUnmounted, watch } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -238,7 +238,7 @@ const initTrendChart = () => {
         name: 'GMV',
         position: 'left',
         axisLabel: {
-          formatter: (value: number) => `¥${Number(value ?? 0).toLocaleString()}`
+          formatter: (value: number) => `¥${value.toLocaleString()}`
         }
       },
       {
@@ -246,7 +246,7 @@ const initTrendChart = () => {
         name: '订单数',
         position: 'right',
         axisLabel: {
-          formatter: (value: number) => `${Number(value ?? 0).toLocaleString()}`
+          formatter: (value: number) => `${value.toLocaleString()}`
         }
       }
     ],
@@ -441,13 +441,13 @@ onUnmounted(() => {
 <div className={"action-section"}><Button variant={"outline"} onClick={toggleAutoRefresh}><RefreshCw className={cn("", ['h-4 w-4 mr-2', isAutoRefresh.value && 'animate-spin'])} />
  
 {isAutoRefresh.value ? '自动刷新中' : '自动刷新已暂停'}</Button>
-<Button onClick={refreshData} disabled={refreshing.value}><Loader2 className={"h-4 w-4 mr-2 animate-spin"} />
+<Button onClick={refreshData} disabled={refreshing.value}>{refreshing.value ? (<Loader2 className={"h-4 w-4 mr-2 animate-spin"} />) : null}
  立即刷新 </Button></div></div></CardContent></Card>
 <div className={"metrics-row"}><div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"}><Card className={"metric-card hover:shadow-lg transition-shadow"}><CardContent className={"pt-6"}><div className={"metric-content"}><div className={"metric-icon gmv"}><Coins className={"h-8 w-8"} /></div>
 <div className={"metric-info"}><div className={"metric-label"}>今日 GMV</div>
 <div className={"metric-value"}>¥
 {formatNumber(metrics.gmv)}</div>
-<div className={cn("metric-trend", metrics.gmvTrend === 'up' ? 'trend-up' : 'trend-down')}><TrendingUp className={"h-4 w-4"} />
+<div className={cn("metric-trend", metrics.gmvTrend === 'up' ? 'trend-up' : 'trend-down')}>{metrics.gmvTrend === 'up' ? (<TrendingUp className={"h-4 w-4"} />) : (<TrendingDown className={"h-4 w-4"} />)}
 null
 <span >{metrics.gmvGrowthRate}
 %</span>
@@ -455,7 +455,7 @@ null
 <Card className={"metric-card hover:shadow-lg transition-shadow"}><CardContent className={"pt-6"}><div className={"metric-content"}><div className={"metric-icon orders"}><ShoppingCart className={"h-8 w-8"} /></div>
 <div className={"metric-info"}><div className={"metric-label"}>今日订单</div>
 <div className={"metric-value"}>{formatNumber(metrics.orders)}</div>
-<div className={cn("metric-trend", metrics.ordersTrend === 'up' ? 'trend-up' : 'trend-down')}><TrendingUp className={"h-4 w-4"} />
+<div className={cn("metric-trend", metrics.ordersTrend === 'up' ? 'trend-up' : 'trend-down')}>{metrics.ordersTrend === 'up' ? (<TrendingUp className={"h-4 w-4"} />) : (<TrendingDown className={"h-4 w-4"} />)}
 null
 <span >{metrics.ordersGrowthRate}
 %</span>
@@ -463,7 +463,7 @@ null
 <Card className={"metric-card hover:shadow-lg transition-shadow"}><CardContent className={"pt-6"}><div className={"metric-content"}><div className={"metric-icon merchants"}><Store className={"h-8 w-8"} /></div>
 <div className={"metric-info"}><div className={"metric-label"}>活跃商家</div>
 <div className={"metric-value"}>{formatNumber(metrics.activeMerchants)}</div>
-<div className={cn("metric-trend", metrics.merchantsTrend === 'up' ? 'trend-up' : 'trend-down')}><TrendingUp className={"h-4 w-4"} />
+<div className={cn("metric-trend", metrics.merchantsTrend === 'up' ? 'trend-up' : 'trend-down')}>{metrics.merchantsTrend === 'up' ? (<TrendingUp className={"h-4 w-4"} />) : (<TrendingDown className={"h-4 w-4"} />)}
 null
 <span >{metrics.merchantsGrowthRate}
 %</span>
@@ -472,7 +472,7 @@ null
 <div className={"metric-info"}><div className={"metric-label"}>用户留存率</div>
 <div className={"metric-value"}>{metrics.retentionRate}
 %</div>
-<div className={cn("metric-trend", metrics.retentionTrend === 'up' ? 'trend-up' : 'trend-down')}><TrendingUp className={"h-4 w-4"} />
+<div className={cn("metric-trend", metrics.retentionTrend === 'up' ? 'trend-up' : 'trend-down')}>{metrics.retentionTrend === 'up' ? (<TrendingUp className={"h-4 w-4"} />) : (<TrendingDown className={"h-4 w-4"} />)}
 null
 <span >{metrics.retentionGrowthRate}
 %</span>
@@ -484,7 +484,7 @@ null
                         ? 'bg-primary text-primary-foreground'
                         : 'hover:bg-muted'
                     ])}>{opt.label}</button>))}</div></div></CardHeader>
-<CardContent ><div ref={__bindRef(trendChartRef)} className={"chart-container"} /></CardContent></Card></div>
+<CardContent ><div className={"chart-container"} ref={__bindRef(trendChartRef)} /></CardContent></Card></div>
 <div ><Card className={"ranking-card"}><CardHeader ><CardTitle >活跃商家 TOP10</CardTitle></CardHeader>
 <CardContent ><div className={"border rounded-lg overflow-hidden"}><table className={"w-full"}><thead className={"bg-muted/50"}><tr ><th className={"px-4 py-3 text-center text-sm font-medium text-muted-foreground w-[60px]"}>排名</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-muted-foreground"}>商家名称</th>
@@ -508,11 +508,11 @@ null
 {row.amount}</td>
 <td className={"px-4 py-3 text-center"}><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
 <td className={"px-4 py-3 text-sm text-muted-foreground"}>{formatTime(row.createdAt)}</td></tr>))}</tbody></table>
-<div className={"py-12 text-center text-muted-foreground"}> 暂无数据 </div></div></CardContent></Card></div>
+{realtimeOrders.value?.length === 0 ? (<div className={"py-12 text-center text-muted-foreground"}> 暂无数据 </div>) : null}</div></CardContent></Card></div>
 <Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >预警信息</DialogTitle></DialogHeader>
 <div className={"space-y-3 max-h-[400px] overflow-y-auto"}>{(alerts.value)?.map((alert) => (<Alert key={alert.id} variant={getAlertVariant(alert.level)}><AlertDescription ><strong >{alert.title}</strong>
 <p className={"text-sm mt-1"}>{alert.message}</p></AlertDescription></Alert>))}
-<div className={"py-8 text-center text-muted-foreground"}> 暂无预警信息 </div></div></DialogContent></Dialog></div>
+{alerts.value?.length === 0 ? (<div className={"py-8 text-center text-muted-foreground"}> 暂无预警信息 </div>) : null}</div></DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

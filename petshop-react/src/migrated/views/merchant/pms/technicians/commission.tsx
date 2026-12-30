@@ -293,7 +293,7 @@ onMounted(() => {
 <td className={"px-3 py-3 border-r"}><Badge variant={getStatusBadgeVariant(row.status)}>{getStatusLabel(row.status)}</Badge></td>
 <td className={"px-3 py-3 text-sm border-r"}>{row.settlementDate || '-'}</td>
 <td className={"px-3 py-3"}><div className={"flex gap-2"}><Button className={"p-0 h-auto"} variant={"link"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
-<Button className={"p-0 h-auto text-green-600"} variant={"link"} onClick={(e) => { handleSettle(row) }}> 结算 </Button></div></td></tr>))}</tbody></table></div>
+{row.status === 'pending' ? (<Button className={"p-0 h-auto text-green-600"} variant={"link"} onClick={(e) => { handleSettle(row) }}> 结算 </Button>) : null}</div></td></tr>))}</tbody></table></div>
 <div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-gray-600"}>共 
 {pagination.total}
  条</span>
@@ -324,7 +324,7 @@ onMounted(() => {
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { commissionDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleCommissionSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >佣金结算详情</DialogTitle></DialogHeader>
-<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>技师</span>
+{currentCommission.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>技师</span>
 <span >{currentCommission.value?.technicianName}</span></div>
 <div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>结算周期</span>
 <span >{getCycleLabel(currentCommission.value?.settlementCycle)}</span></div>
@@ -348,7 +348,7 @@ onMounted(() => {
 <div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>结算日期</span>
 <span >{currentCommission.value?.settlementDate || '-'}</span></div>
 <div className={"flex border-b pb-2 col-span-2"}><span className={"text-gray-500 w-24"}>备注</span>
-<span >{currentCommission.value?.remark || '-'}</span></div></div></div></DialogContent></Dialog></div>
+<span >{currentCommission.value?.remark || '-'}</span></div></div></div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

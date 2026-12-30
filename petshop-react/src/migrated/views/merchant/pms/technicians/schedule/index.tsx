@@ -462,16 +462,42 @@ onMounted(() => {
 <span className={"text-lg font-semibold"}>{currentDateLabel.value}</span></div>
 <div className={"flex items-center gap-2"}><Select onValueChange={(v) => { fetchSchedules }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicians.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div></div></CardHeader>
-<CardContent ><div className={"month-view"}><div className={"grid grid-cols-7 gap-px bg-gray-200 border rounded-lg overflow-hidden"}>{(['周日', '周一', '周二', '周三', '周四', '周五', '周六'])?.map((day) => (<div className={"bg-gray-50 p-2 text-center text-sm font-medium"} key={day}>{day}</div>))}
+<CardContent >{viewMode.value === 'month' ? (<div className={"month-view"}><div className={"grid grid-cols-7 gap-px bg-gray-200 border rounded-lg overflow-hidden"}>{(['周日', '周一', '周二', '周三', '周四', '周五', '周六'])?.map((day) => (<div className={"bg-gray-50 p-2 text-center text-sm font-medium"} key={day}>{day}</div>))}
 {(monthDays.value)?.map((week, weekIdx) => (<>{(week)?.map((day, dayIdx) => (<div key={dayIdx} className={cn("", [
                   'min-h-[80px] p-1 cursor-pointer',
                   day.isToday ? 'bg-blue-50' : 'bg-white',
                   day.isCurrentMonth ? '' : 'bg-gray-100'
-                ])}><div className={"text-sm font-medium mb-1"}>{day.day}</div>
+                ])}>{day.isCurrentMonth ? (<div className={"text-sm font-medium mb-1"}>{day.day}</div>) : null}
 <div className={"space-y-1"}>{(getSchedulesForDate(day.date))?.map((schedule) => (<div key={schedule.id} onClick={(e) => { handleEditSchedule(schedule) }} className={cn("", ['px-2 py-1 rounded text-xs cursor-pointer transition-all hover:opacity-80', getShiftTypeClass(schedule.shiftType)])}><div className={"font-medium truncate"}>{schedule.technicianName}</div>
-<div className={"text-[10px] opacity-80"}>{schedule.startTime}</div></div>))}</div></div>))}</>))}</div></div>
-null
-null</CardContent></Card>
+<div className={"text-[10px] opacity-80"}>{schedule.startTime}</div></div>))}</div></div>))}</>))}</div></div>) : ((viewMode.value === 'week' ? (<div className={"week-view"}><div className={"border rounded-lg overflow-hidden"}><div className={"grid grid-cols-[100px_repeat(7,1fr)] bg-gray-50 border-b"}><div className={"p-3 text-center text-sm font-medium"}>时间</div>
+{(weekDays.value)?.map((day) => (<div key={day.date} className={cn("p-3 text-center text-sm font-medium", { 'bg-blue-50': day.isToday })}>{getDayLabel(day.date)}</div>))}</div>
+{(weekScheduleData.value)?.map((row) => (<div className={"grid grid-cols-[100px_repeat(7,1fr)] border-b last:border-b-0"} key={row.time}><div className={"p-3 text-center text-sm text-gray-600"}>{row.time}</div>
+{(weekDays.value)?.map((day) => (<div key={day.date} className={cn("p-1 min-h-[60px]", { 'bg-blue-50': day.isToday })}>{(getWeekSchedules(day.date, row.time))?.map((schedule) => (<div key={schedule.id} onClick={(e) => { handleEditSchedule(schedule) }} className={cn("", ['p-2 mb-1 rounded text-xs cursor-pointer transition-all hover:opacity-80', getShiftTypeClass(schedule.shiftType)])}><div className={"font-medium"}>{schedule.technicianName}</div>
+<div className={"text-[10px] opacity-90"}>{getShiftTypeLabel(schedule.shiftType)}</div></div>))}</div>))}</div>))}</div></div>) : ((viewMode.value === 'day' ? (<div className={"day-view"}><div className={"border rounded-lg overflow-hidden"}><div className={"grid grid-cols-[150px_repeat(auto-fill,minmax(120px,1fr))] bg-gray-50 border-b"}><div className={"p-3 text-center text-sm font-medium"}>时间段</div>
+{(filteredTechnicians.value)?.map((tech) => (<div className={"p-3 text-center text-sm font-medium"} key={tech.id}>{tech.name}</div>))}</div>
+{(dayScheduleData.value)?.map((row) => (<div className={"grid grid-cols-[150px_repeat(auto-fill,minmax(120px,1fr))] border-b last:border-b-0"} key={row.timeSlot}><div className={"p-3 text-center text-sm text-gray-600"}>{row.timeSlot}</div>
+{(filteredTechnicians.value)?.map((tech) => (<div className={"p-1"} key={tech.id}>{row.schedules[tech.id] ? (<div onClick={(e) => { handleEditSchedule(row.schedules[tech.id]) }} className={cn("", ['p-2 rounded text-xs cursor-pointer transition-all hover:opacity-80', getShiftTypeClass(row.schedules[tech.id].shiftType)])}><div className={"font-medium"}>{getShiftTypeLabel(row.schedules[tech.id].shiftType)}</div>
+<div className={"text-[10px]"}>{row.schedules[tech.id].startTime}
+ - 
+{row.schedules[tech.id].endTime}</div></div>) : null}</div>))}</div>))}</div></div>) : null))))}
+{viewMode.value === 'week' ? (<div className={"week-view"}><div className={"border rounded-lg overflow-hidden"}><div className={"grid grid-cols-[100px_repeat(7,1fr)] bg-gray-50 border-b"}><div className={"p-3 text-center text-sm font-medium"}>时间</div>
+{(weekDays.value)?.map((day) => (<div key={day.date} className={cn("p-3 text-center text-sm font-medium", { 'bg-blue-50': day.isToday })}>{getDayLabel(day.date)}</div>))}</div>
+{(weekScheduleData.value)?.map((row) => (<div className={"grid grid-cols-[100px_repeat(7,1fr)] border-b last:border-b-0"} key={row.time}><div className={"p-3 text-center text-sm text-gray-600"}>{row.time}</div>
+{(weekDays.value)?.map((day) => (<div key={day.date} className={cn("p-1 min-h-[60px]", { 'bg-blue-50': day.isToday })}>{(getWeekSchedules(day.date, row.time))?.map((schedule) => (<div key={schedule.id} onClick={(e) => { handleEditSchedule(schedule) }} className={cn("", ['p-2 mb-1 rounded text-xs cursor-pointer transition-all hover:opacity-80', getShiftTypeClass(schedule.shiftType)])}><div className={"font-medium"}>{schedule.technicianName}</div>
+<div className={"text-[10px] opacity-90"}>{getShiftTypeLabel(schedule.shiftType)}</div></div>))}</div>))}</div>))}</div></div>) : ((viewMode.value === 'day' ? (<div className={"day-view"}><div className={"border rounded-lg overflow-hidden"}><div className={"grid grid-cols-[150px_repeat(auto-fill,minmax(120px,1fr))] bg-gray-50 border-b"}><div className={"p-3 text-center text-sm font-medium"}>时间段</div>
+{(filteredTechnicians.value)?.map((tech) => (<div className={"p-3 text-center text-sm font-medium"} key={tech.id}>{tech.name}</div>))}</div>
+{(dayScheduleData.value)?.map((row) => (<div className={"grid grid-cols-[150px_repeat(auto-fill,minmax(120px,1fr))] border-b last:border-b-0"} key={row.timeSlot}><div className={"p-3 text-center text-sm text-gray-600"}>{row.timeSlot}</div>
+{(filteredTechnicians.value)?.map((tech) => (<div className={"p-1"} key={tech.id}>{row.schedules[tech.id] ? (<div onClick={(e) => { handleEditSchedule(row.schedules[tech.id]) }} className={cn("", ['p-2 rounded text-xs cursor-pointer transition-all hover:opacity-80', getShiftTypeClass(row.schedules[tech.id].shiftType)])}><div className={"font-medium"}>{getShiftTypeLabel(row.schedules[tech.id].shiftType)}</div>
+<div className={"text-[10px]"}>{row.schedules[tech.id].startTime}
+ - 
+{row.schedules[tech.id].endTime}</div></div>) : null}</div>))}</div>))}</div></div>) : null))}
+{viewMode.value === 'day' ? (<div className={"day-view"}><div className={"border rounded-lg overflow-hidden"}><div className={"grid grid-cols-[150px_repeat(auto-fill,minmax(120px,1fr))] bg-gray-50 border-b"}><div className={"p-3 text-center text-sm font-medium"}>时间段</div>
+{(filteredTechnicians.value)?.map((tech) => (<div className={"p-3 text-center text-sm font-medium"} key={tech.id}>{tech.name}</div>))}</div>
+{(dayScheduleData.value)?.map((row) => (<div className={"grid grid-cols-[150px_repeat(auto-fill,minmax(120px,1fr))] border-b last:border-b-0"} key={row.timeSlot}><div className={"p-3 text-center text-sm text-gray-600"}>{row.timeSlot}</div>
+{(filteredTechnicians.value)?.map((tech) => (<div className={"p-1"} key={tech.id}>{row.schedules[tech.id] ? (<div onClick={(e) => { handleEditSchedule(row.schedules[tech.id]) }} className={cn("", ['p-2 rounded text-xs cursor-pointer transition-all hover:opacity-80', getShiftTypeClass(row.schedules[tech.id].shiftType)])}><div className={"font-medium"}>{getShiftTypeLabel(row.schedules[tech.id].shiftType)}</div>
+<div className={"text-[10px]"}>{row.schedules[tech.id].startTime}
+ - 
+{row.schedules[tech.id].endTime}</div></div>) : null}</div>))}</div>))}</div></div>) : null}</CardContent></Card>
 <Dialog onOpenChange={(e) => { !e && handleDialogClose() }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{isEditing.value ? '编辑排班' : '添加排班'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >技师</Label>
 <Select disabled={isEditing.value}><SelectTrigger ><SelectValue placeholder={"请选择技师"} /></SelectTrigger>

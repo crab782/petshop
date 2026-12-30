@@ -50,7 +50,7 @@ function formatMoney(value: number | string): string {
   if (num >= 10000) {
     return (num / 10000).toFixed(1) + '万'
   }
-  return Number(num ?? 0).toLocaleString()
+  return num.toLocaleString()
 }
 
 function formatRating(value: number | string): string {
@@ -101,7 +101,50 @@ onMounted(() => {
 <input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} type={"date"} /></div>
 <Button onClick={fetchData}>查询</Button>
 <Button variant={"default"} onClick={exportReport}>导出报表</Button></div></div>
-<div className={"flex justify-center items-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center items-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"page-content"}><div className={"grid grid-cols-4 gap-4 mb-5 max-[1200px]:grid-cols-2"}><StatCard title={"总预约数"} value={stats.value?.summary?.totalBookings || 0} unit={"次"} />
+<StatCard title={"完成预约"} value={stats.value?.summary?.completedBookings || 0} unit={"次"} />
+<StatCard title={"取消预约"} value={stats.value?.summary?.cancelledBookings || 0} unit={"次"} />
+<StatCard title={"爽约数"} value={stats.value?.summary?.noShowBookings || 0} unit={"次"} />
+<StatCard title={"总收入"} value={stats.value?.summary?.totalRevenue || 0} unit={"元"} formatter={formatMoney} />
+<StatCard title={"平均评分"} value={stats.value?.summary?.avgRating || 0} unit={"分"} formatter={formatRating} />
+<StatCard title={"客户满意度"} value={stats.value?.summary?.customerSatisfaction || 0} unit={"分"} formatter={formatRating} />
+<StatCard title={"准时率"} value={stats.value?.summary?.onTimeRate || 0} unit={"%"} formatter={formatPercent} /></div>
+<div className={"grid grid-cols-2 gap-5"}><Card ><CardHeader ><CardTitle className={"text-lg"}>服务满意度雷达图</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"radar"} data={satisfactionData.value} height={"350px"} /></CardContent></Card>
+<Card ><CardHeader ><CardTitle className={"text-lg"}>预约时段分布</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"bar"} data={timeSlotData.value} height={"350px"} /></CardContent></Card></div>
+<Card className={"mt-5"}><CardHeader ><CardTitle className={"text-lg"}>热门服务排行</CardTitle></CardHeader>
+<CardContent ><div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-gray-50 border-b"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>服务ID</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>服务名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>预约数</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>收入</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>评分</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>满意度</th></tr></thead>
+<tbody >{(stats.value?.topServices || [])?.map((row, index) => (<tr className={"border-b hover:bg-gray-50"} key={index}><td className={"px-4 py-3 text-sm"}>{row.serviceId}</td>
+<td className={"px-4 py-3 text-sm"}>{row.serviceName}</td>
+<td className={"px-4 py-3 text-sm"}>{row.bookingCount}</td>
+<td className={"px-4 py-3 text-sm"}>{formatMoney(row.revenue)}
+ 元</td>
+<td className={"px-4 py-3 text-sm"}><div className={"flex items-center gap-1"}><div className={"flex"}>{(5)?.map((i) => (<Star key={i} className={cn("w-4 h-4", i <= Math.round(row.avgRating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}</div>
+<span className={"ml-1"}>{formatRating(row.avgRating)}</span></div></td>
+<td className={"px-4 py-3 text-sm"}>{formatRating(row.satisfaction)}
+ 分</td></tr>))}</tbody></table></div></CardContent></Card>
+<Card className={"mt-5"}><CardHeader ><CardTitle className={"text-lg"}>技师业绩统计</CardTitle></CardHeader>
+<CardContent ><div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-gray-50 border-b"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>技师ID</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>技师姓名</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>服务次数</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>收入</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>评分</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>提成</th></tr></thead>
+<tbody >{(stats.value?.technicianStats || [])?.map((row, index) => (<tr className={"border-b hover:bg-gray-50"} key={index}><td className={"px-4 py-3 text-sm"}>{row.technicianId}</td>
+<td className={"px-4 py-3 text-sm"}>{row.technicianName}</td>
+<td className={"px-4 py-3 text-sm"}>{row.serviceCount}</td>
+<td className={"px-4 py-3 text-sm"}>{formatMoney(row.revenue)}
+ 元</td>
+<td className={"px-4 py-3 text-sm"}><div className={"flex items-center gap-1"}><div className={"flex"}>{(5)?.map((i) => (<Star key={i} className={cn("w-4 h-4", i <= Math.round(row.avgRating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}</div>
+<span className={"ml-1"}>{formatRating(row.avgRating)}</span></div></td>
+<td className={"px-4 py-3 text-sm"}>{formatMoney(row.commission)}
+ 元</td></tr>))}</tbody></table></div></CardContent></Card></div>)}
 null</div>
     ) }
   })

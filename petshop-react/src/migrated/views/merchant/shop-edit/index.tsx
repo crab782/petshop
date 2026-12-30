@@ -4,11 +4,10 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Upload, Store, ImagePlus } from '@/migration/compat/icons'
-import { createForm } from '@/migration/compat/hooks'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync, useForm } from '@/hooks'
 import { getMerchantInfo, updateMerchantInfo, type MerchantInfo } from '@/api/merchant'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,7 +21,7 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const logoUrl = ref('')
 const logoInputMethod = ref<'url' | 'upload'>('url')
 
@@ -79,13 +78,13 @@ const validate = () => {
   return Object.keys(errors).length === 0
 }
 
-const { formData, isSubmitting, reset: resetForm } = createForm<ShopFormData>(initialFormData)
+const { formData, isSubmitting, reset: resetForm } = useForm<ShopFormData>(initialFormData)
 
 const {
   loading: fetchLoading,
   error: fetchError,
   execute: executeFetch
-} = createAsync<MerchantInfo>(async () => {
+} = useAsync<MerchantInfo>(async () => {
   try {
     const result = await getMerchantInfo()
     return result
@@ -99,7 +98,7 @@ const {
   loading: submitLoading,
   error: submitError,
   execute: executeSubmit
-} = createAsync<MerchantInfo>(async (data: Partial<MerchantInfo>) => {
+} = useAsync<MerchantInfo>(async (data: Partial<MerchantInfo>) => {
   try {
     const result = await updateMerchantInfo(data)
     return result
@@ -178,7 +177,38 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-cfnj8j shop-edit"}><h1 className={"page-title"}>店铺信息</h1>
 <Card className={"form-card"}><CardHeader ><CardTitle >编辑店铺信息</CardTitle></CardHeader>
-<CardContent ><div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+<CardContent >{fetchLoading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"shop-form space-y-6"} onSubmit={(e) => { e.preventDefault(); return (handleSave)(e) }}><div className={"space-y-2"}><Label htmlFor={"name"}>店铺名称 
+<span className={"text-red-500"}>*</span></Label>
+<Input id={"name"} placeholder={"请输入店铺名称"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.name })} />
+{formErrors.value?.name ? (<p className={"text-sm text-red-500"}>{formErrors.value?.name}</p>) : null}</div>
+<div className={"space-y-3"}><Label >店铺Logo</Label>
+<div className={"logo-section"}><div className={"flex gap-4 mb-4"}><button type={"button"} onClick={(e) => { logoInputMethod.value = 'url' }} className={cn("px-3 py-1.5 rounded-md text-sm border transition-colors", logoInputMethod.value === 'url' ? 'bg-primary text-primary-foreground border-primary' : 'border-gray-200 hover:border-gray-300')}> URL输入 </button>
+<button type={"button"} onClick={(e) => { logoInputMethod.value = 'upload' }} className={cn("px-3 py-1.5 rounded-md text-sm border transition-colors", logoInputMethod.value === 'upload' ? 'bg-primary text-primary-foreground border-primary' : 'border-gray-200 hover:border-gray-300')}> 本地上传 </button></div>
+<div className={"flex items-start gap-5"}><div className={"flex-1"}>{logoInputMethod.value === 'url' ? (<div ><Input placeholder={"请输入Logo图片URL"} onInput={handleLogoUrlInput} disabled={loading.value} /></div>) : (<div ><label className={"flex items-center gap-2 cursor-pointer"}><Button type={"button"} variant={"default"} disabled={loading.value} as={"span"}><Upload className={"w-4 h-4 mr-1"} />
+ 选择图片 </Button>
+<input className={"hidden"} type={"file"} accept={"image/*"} disabled={loading.value} onChange={handleLogoFileChange} /></label></div>)}
+null</div>
+<div className={"flex flex-col items-center gap-2"}><div className={"w-20 h-20 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden border"}>{logoUrl.value ? (<img className={"w-full h-full object-cover"} src={logoUrl.value} />) : (<ImagePlus className={"w-8 h-8 text-gray-400"} />)}
+null</div>
+<span className={"text-xs text-gray-500"}>Logo预览</span></div></div></div></div>
+<div className={"space-y-2"}><Label htmlFor={"contactPerson"}>联系人 
+<span className={"text-red-500"}>*</span></Label>
+<Input id={"contactPerson"} placeholder={"请输入联系人姓名"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.contactPerson })} />
+{formErrors.value?.contactPerson ? (<p className={"text-sm text-red-500"}>{formErrors.value?.contactPerson}</p>) : null}</div>
+<div className={"space-y-2"}><Label htmlFor={"phone"}>联系电话 
+<span className={"text-red-500"}>*</span></Label>
+<Input id={"phone"} placeholder={"请输入联系电话"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.phone })} />
+{formErrors.value?.phone ? (<p className={"text-sm text-red-500"}>{formErrors.value?.phone}</p>) : null}</div>
+<div className={"space-y-2"}><Label htmlFor={"email"}>邮箱 
+<span className={"text-red-500"}>*</span></Label>
+<Input id={"email"} placeholder={"请输入邮箱"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.email })} />
+{formErrors.value?.email ? (<p className={"text-sm text-red-500"}>{formErrors.value?.email}</p>) : null}</div>
+<div className={"space-y-2"}><Label htmlFor={"address"}>店铺地址 
+<span className={"text-red-500"}>*</span></Label>
+<textarea id={"address"} placeholder={"请输入店铺地址"} disabled={loading.value} rows={"2"} className={cn("flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", { 'border-red-500': formErrors.value?.address })} />
+{formErrors.value?.address ? (<p className={"text-sm text-red-500"}>{formErrors.value?.address}</p>) : null}</div>
+<div className={"flex gap-2 pt-4"}><Button type={"submit"} variant={"default"} loading={submitLoading.value} disabled={loading.value}> 保存 </Button>
+<Button type={"button"} variant={"outline"} disabled={loading.value} onClick={handleBack}> 返回设置 </Button></div></form>)}
 null</CardContent></Card></div>
     ) }
   })

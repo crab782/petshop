@@ -55,7 +55,7 @@ const handleRepeatCall = () => {
 }
 
     return { __jsx: () => (
-<div className={"vs-lwpzpi pms-appointments-queue"}><ElCard shadow={"never"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span className={"title"}>预约排队</span>
+<div className={"vs-lwpzpi pms-appointments-queue"}><ElCard shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><span className={"title"}>预约排队</span>
 <ElButton type={"primary"} onClick={handleCallNext}>叫下一个</ElButton></div></>)}><ElTable data={queueList.value} border={true} stripe={true}><ElTableColumn prop={"queueNo"} label={"排队号"} width={"100"} />
 <ElTableColumn label={"用户信息"} width={"200"} vSlotDefault={({ row }) => (<>{row.userName}
  (
@@ -65,7 +65,7 @@ const handleRepeatCall = () => {
 <ElTableColumn prop={"waitTime"} label={"等待时间"} width={"100"} vSlotDefault={({ row }) => (<>{row.waitTime}
 分钟 </>)} />
 <ElTableColumn prop={"status"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={statusMap[row.status]?.type}>{statusMap[row.status]?.label}</ElTag></>)} />
-<ElTableColumn label={"操作"} width={"150"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={handleRepeatCall}> 叫号 </ElButton></>)} /></ElTable></ElCard></div>
+<ElTableColumn label={"操作"} width={"150"} fixed={"right"} vSlotDefault={({ row }) => (<>{row.status === 'waiting' ? (<ElButton link={true} type={"primary"} onClick={handleRepeatCall}> 叫号 </ElButton>) : null}</>)} /></ElTable></ElCard></div>
     ) }
   })
   return __vm.__jsx()

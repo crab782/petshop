@@ -28,7 +28,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -274,10 +273,10 @@ onMounted(() => {
 重置</Button></div></div></CardContent></Card>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><div className={"flex gap-2"}><Button onClick={handleAdd}><Plus className={"mr-2 h-4 w-4"} />
 添加公告</Button></div>
-<span className={"text-sm text-blue-600"}>已选择 
+{selectedRows.value?.length > 0 ? (<span className={"text-sm text-blue-600"}>已选择 
 {selectedRows.value?.length}
- 项</span></div></CardHeader>
-<CardContent ><div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"} />
+ 项</span>) : null}</div></CardHeader>
+<CardContent ><div className={"rounded-md border"}>{!loading.value ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"} />
 <TableHead className={"w-[100px]"}>公告 ID</TableHead>
 <TableHead >标题</TableHead>
 <TableHead >内容摘要</TableHead>
@@ -292,16 +291,16 @@ onMounted(() => {
 <TableCell className={"max-w-[250px] truncate"}>{getContentSummary(row.content)}</TableCell>
 <TableCell ><Badge variant={typeMap[row.type]?.variant || 'outline'}>{typeMap[row.type]?.label || row.type}</Badge></TableCell>
 <TableCell ><Badge variant={statusMap[row.status]?.variant || 'outline'}>{statusMap[row.status]?.label || row.status}</Badge></TableCell>
-<TableCell ><button className={"cursor-pointer"} onClick={(e) => { handleToggleTop(row) }}><ArrowUp className={"h-5 w-5 text-red-500"} />
+<TableCell ><button className={"cursor-pointer"} onClick={(e) => { handleToggleTop(row) }}>{row.isTop ? (<ArrowUp className={"h-5 w-5 text-red-500"} />) : (<ArrowDown className={"h-5 w-5 text-gray-300"} />)}
 null</button></TableCell>
 <TableCell >{row.publishTime}</TableCell>
-<TableCell ><div className={"flex gap-2"}><Button variant={"secondary"} size={"sm"} onClick={(e) => { handlePublish(row) }}>发布</Button>
-null
+<TableCell ><div className={"flex gap-2"}>{row.status === 'draft' ? (<Button variant={"secondary"} size={"sm"} onClick={(e) => { handlePublish(row) }}>发布</Button>) : ((row.status === 'published' ? (<Button variant={"outline"} size={"sm"} onClick={(e) => { handleArchive(row) }}>归档</Button>) : null))}
+{row.status === 'published' ? (<Button variant={"outline"} size={"sm"} onClick={(e) => { handleArchive(row) }}>归档</Button>) : null}
 <Button variant={"outline"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"mr-1 h-3 w-3"} />
 编辑</Button>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"mr-1 h-3 w-3"} />
 删除</Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"9"}>暂无数据</TableCell></TableRow></TableBody></Table>
+{paginatedAnnouncements.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"9"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div>
 <div className={"flex items-center justify-end mt-4 gap-2"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.value?.total}

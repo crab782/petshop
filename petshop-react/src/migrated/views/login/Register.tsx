@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { User, Lock, Mail, Phone, Eye, EyeOff } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import axios from 'axios'
 export const Register = RegisterPage
 export default function RegisterPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const registerForm = reactive({
   username: '',
@@ -143,29 +143,29 @@ const toggleConfirmPasswordVisibility = () => {
 <span className={"text-xs text-gray-400 font-normal"}>(可重复)</span></Label>
 <div className={"relative"}><User className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input className={"pl-10 h-11"} id={"username"} type={"text"} placeholder={"请输入用户名"} onBlur={validateUsername} /></div>
-<p className={"text-sm text-red-500"}>{errors.username}</p></div>
+{errors.username ? (<p className={"text-sm text-red-500"}>{errors.username}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"email"}> 邮箱 
 <span className={"text-xs text-gray-400 font-normal"}>(可重复)</span></Label>
 <div className={"relative"}><Mail className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input className={"pl-10 h-11"} id={"email"} type={"email"} placeholder={"请输入邮箱"} onBlur={validateEmail} /></div>
-<p className={"text-sm text-red-500"}>{errors.email}</p></div>
+{errors.email ? (<p className={"text-sm text-red-500"}>{errors.email}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"phone"}> 手机号 
 <span className={"text-xs text-red-500 font-normal"}>(必填且唯一)</span></Label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input className={"pl-10 h-11"} id={"phone"} type={"text"} placeholder={"请输入11位手机号"} onBlur={validatePhone} /></div>
-<p className={"text-sm text-red-500"}>{errors.phone}</p></div>
+{errors.phone ? (<p className={"text-sm text-red-500"}>{errors.phone}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"password"}>密码</Label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input className={"pl-10 pr-10 h-11"} id={"password"} type={showPassword.value ? 'text' : 'password'} placeholder={"请输入密码"} onBlur={validatePassword} />
-<button className={"absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"} type={"button"} onClick={togglePasswordVisibility}><Eye className={"h-4 w-4"} />
+<button className={"absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"} type={"button"} onClick={togglePasswordVisibility}>{!showPassword.value ? (<Eye className={"h-4 w-4"} />) : (<EyeOff className={"h-4 w-4"} />)}
 null</button></div>
-<p className={"text-sm text-red-500"}>{errors.password}</p></div>
+{errors.password ? (<p className={"text-sm text-red-500"}>{errors.password}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"confirmPassword"}>确认密码</Label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input className={"pl-10 pr-10 h-11"} id={"confirmPassword"} type={showConfirmPassword.value ? 'text' : 'password'} placeholder={"请再次输入密码"} onBlur={validateConfirmPassword} />
-<button className={"absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"} type={"button"} onClick={toggleConfirmPasswordVisibility}><Eye className={"h-4 w-4"} />
+<button className={"absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"} type={"button"} onClick={toggleConfirmPasswordVisibility}>{!showConfirmPassword.value ? (<Eye className={"h-4 w-4"} />) : (<EyeOff className={"h-4 w-4"} />)}
 null</button></div>
-<p className={"text-sm text-red-500"}>{errors.confirmPassword}</p></div>
+{errors.confirmPassword ? (<p className={"text-sm text-red-500"}>{errors.confirmPassword}</p>) : null}</div>
 <Button className={"w-full h-11 text-base font-semibold bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700"} type={"submit"} loading={registerLoading.value}> 注册 </Button>
 <div className={"flex items-center justify-center gap-2 mt-4"}><span className={"text-sm text-gray-500"}>已有账号？</span>
 <button className={"text-sm font-medium text-green-600 hover:text-green-700 hover:underline"} type={"button"} onClick={goToLogin}> 立即登录 </button></div>

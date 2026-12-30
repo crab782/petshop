@@ -5,9 +5,8 @@ import { useCompatSetup } from '@/migration/compat'
 import { inject, ref } from '@/migration/compat'
 import { Dialog } from '@/components/ui/dialog'
 import { DialogContent } from '@/components/ui/dialog'
-import { Ref } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
-
+import { Ref } from '@/migration/compat'
 
 
 
@@ -18,7 +17,7 @@ const internalOpen = inject<Ref<boolean>>('alertDialogOpen') ?? ref(false)
 const setOpen = inject<(value: boolean) => void>('alertDialogSetOpen') ?? (() => {})
 
     return { __jsx: () => (
-<Dialog className={"vs-kz60na"} open={internalOpen} onOpenChange={setOpen}><DialogContent className={"sm:max-w-[425px]"} onInteractOutside={(e) => { e.preventDefault() }}><SlotCompat  /></DialogContent></Dialog>
+<Dialog className={"vs-kz60na"} open={internalOpen} onOpenChange={setOpen}><DialogContent className={"sm:max-w-[425px]"} onInteractOutside={(e) => { event.preventDefault() }}><SlotCompat  /></DialogContent></Dialog>
     ) }
   })
   return __vm.__jsx()

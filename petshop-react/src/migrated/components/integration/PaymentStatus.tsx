@@ -9,11 +9,10 @@ import { CheckCircle, XCircle, Clock, AlertCircle } from '@/migration/compat/ico
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { getRouter } from '@/migration/compat/router'
-import { defineProps, defineEmits } from '@/migration/compat'
+import { useRouter } from '@/migration/compat/router'
 import { DynamicComponent } from '@/migration/compat/jsx'
+import { defineProps, defineEmits } from '@/migration/compat'
 const paymentInfo: any = undefined
-
 
 
 
@@ -43,7 +42,7 @@ interface Emits {
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-const router = getRouter()
+const router = useRouter()
 const querying = ref(false)
 
 const statusConfig = computed(() => {
@@ -114,20 +113,20 @@ const handleBackHome = () => {
 <div className={"vs-7s6yjn p-5 max-w-lg mx-auto"}><Card ><CardContent className={"flex flex-col items-center py-10 px-6"}><div className={"mb-6"}><DynamicComponent is={statusConfig.value?.icon} className={cn("", cn('h-16 w-16', statusConfig.value?.iconClass))} /></div>
 <div className={"text-center mb-8"}><h2 className={"text-2xl font-bold text-foreground mb-2"}>{statusConfig.value?.text}</h2>
 <p className={"text-sm text-muted-foreground"}>{statusConfig.value?.desc}</p></div>
-<div className={"w-full mb-8 border rounded-lg overflow-hidden"}><div className={"flex justify-between py-3 px-4 border-b bg-muted/30 text-sm"}><span className={"text-muted-foreground"}>订单号</span>
+{paymentInfo ? (<div className={"w-full mb-8 border rounded-lg overflow-hidden"}><div className={"flex justify-between py-3 px-4 border-b bg-muted/30 text-sm"}><span className={"text-muted-foreground"}>订单号</span>
 <span className={"text-foreground"}>{paymentInfo.orderId}</span></div>
-<div className={"flex justify-between py-3 px-4 border-b bg-muted/30 text-sm"}><span className={"text-muted-foreground"}>交易号</span>
-<span className={"text-foreground"}>{paymentInfo.transactionId}</span></div>
+{paymentInfo.transactionId ? (<div className={"flex justify-between py-3 px-4 border-b bg-muted/30 text-sm"}><span className={"text-muted-foreground"}>交易号</span>
+<span className={"text-foreground"}>{paymentInfo.transactionId}</span></div>) : null}
 <div className={"flex justify-between py-3 px-4 border-b bg-muted/30 text-sm"}><span className={"text-muted-foreground"}>支付金额</span>
 <span className={"text-foreground font-medium"}>¥
 {paymentInfo.amount.toFixed(2)}</span></div>
 <div className={"flex justify-between py-3 px-4 border-b bg-muted/30 text-sm"}><span className={"text-muted-foreground"}>支付方式</span>
 <span className={"text-foreground"}>{paymentInfo.paymentMethod}</span></div>
-<div className={"flex justify-between py-3 px-4 bg-muted/30 text-sm"}><span className={"text-muted-foreground"}>支付时间</span>
-<span className={"text-foreground"}>{formatPayTime(paymentInfo.payTime)}</span></div></div>
-<div className={"flex gap-3"}><Button size={"lg"} onClick={handleViewOrder}> 查看订单 </Button>
-<Button size={"lg"} onClick={handleRetry}> 重新支付 </Button>
-<Button variant={"outline"} size={"lg"} loading={querying.value} onClick={handleQueryStatus}> 查询支付状态 </Button>
+{paymentInfo.payTime ? (<div className={"flex justify-between py-3 px-4 bg-muted/30 text-sm"}><span className={"text-muted-foreground"}>支付时间</span>
+<span className={"text-foreground"}>{formatPayTime(paymentInfo.payTime)}</span></div>) : null}</div>) : null}
+<div className={"flex gap-3"}>{status === 'success' ? (<Button size={"lg"} onClick={handleViewOrder}> 查看订单 </Button>) : null}
+{status === 'failed' || status === 'cancelled' ? (<Button size={"lg"} onClick={handleRetry}> 重新支付 </Button>) : null}
+{status === 'pending' ? (<Button variant={"outline"} size={"lg"} loading={querying.value} onClick={handleQueryStatus}> 查询支付状态 </Button>) : null}
 <Button variant={"outline"} size={"lg"} onClick={handleBackHome}> 返回首页 </Button></div></CardContent></Card></div>
     ) }
   })

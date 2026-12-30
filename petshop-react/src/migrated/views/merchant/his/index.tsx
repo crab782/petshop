@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   Notebook,
@@ -22,23 +22,22 @@ import { CardContent } from '@/components/ui/card'
 import { CardHeader } from '@/components/ui/card'
 import { CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync } from '@/hooks'
 import { getHISDashboard, type HISDashboardData } from '@/api/his'
 import { DynamicComponent } from '@/migration/compat/jsx'
-
 
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const {
   data: dashboardData,
   loading: statsLoading,
   error: statsError,
   execute: fetchDashboard
-} = createAsync<HISDashboardData>(getHISDashboard)
+} = useAsync<HISDashboardData>(getHISDashboard)
 
 const functionCards = computed(() => [
   {
@@ -180,7 +179,13 @@ onMounted(() => {
 <div className={"vs-l79taq p-6"}><h2 className={"text-2xl font-bold text-gray-800 mb-6"}>HIS 系统首页</h2>
 <div className={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8"}><>{(6)?.map((i) => (<div className={"bg-white rounded-lg shadow-md p-6"} key={i}><div className={"flex items-center gap-3"}><Loader2 className={"h-5 w-5 animate-spin text-gray-400"} />
 <span className={"text-gray-400"}>加载中...</span></div></div>))}</>
-null
+{statsError.value ? (<div className={"col-span-full bg-white rounded-lg shadow-md p-6"}><div className={"text-center text-gray-500"}><i className={"fa fa-exclamation-circle text-4xl mb-2"} />
+<p className={"mb-2"}>加载统计数据失败</p>
+<Button size={"sm"} onClick={retryLoad}>重试</Button></div></div>) : ((functionCards.value)?.map((card) => (<Card className={"cursor-pointer hover:shadow-lg transition-shadow"} key={card.title} onClick={(e) => { router.push(card.path) }}><CardContent className={"p-6"}><div className={"flex items-center justify-between mb-4"}><div className={cn("", `p-3 rounded-lg bg-${card.color}-100`)}><DynamicComponent is={card.icon} size={32} className={cn("", `text-${card.color}-500`)} /></div>
+<div className={"text-right"}><div className={"text-2xl font-bold text-gray-800"}>{card.count}</div>
+<div className={"text-sm text-gray-500"}>{card.label}</div></div></div>
+<h3 className={"text-lg font-semibold text-gray-800 mb-2"}>{card.title}</h3>
+<p className={"text-sm text-gray-500"}>{card.description}</p></CardContent></Card>)))}
 {(functionCards.value)?.map((card) => (<Card className={"cursor-pointer hover:shadow-lg transition-shadow"} key={card.title} onClick={(e) => { router.push(card.path) }}><CardContent className={"p-6"}><div className={"flex items-center justify-between mb-4"}><div className={cn("", `p-3 rounded-lg bg-${card.color}-100`)}><DynamicComponent is={card.icon} size={32} className={cn("", `text-${card.color}-500`)} /></div>
 <div className={"text-right"}><div className={"text-2xl font-bold text-gray-800"}>{card.count}</div>
 <div className={"text-sm text-gray-500"}>{card.label}</div></div></div>

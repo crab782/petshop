@@ -295,17 +295,36 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><span className={"text-sm text-muted-foreground"}>已选择 
+{selectedRows.value?.length > 0 ? (<Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><span className={"text-sm text-muted-foreground"}>已选择 
 {selectedRows.value?.length}
  项</span>
 <Button size={"sm"} onClick={handleBatchPublish}>批量发布</Button>
-<Button variant={"outline"} size={"sm"} onClick={handleBatchUnpublish}>批量下架</Button></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} onClick={handleBatchUnpublish}>批量下架</Button></div></CardContent></Card>) : null}
 <Card ><CardHeader className={"pb-3"}><div className={"flex items-center justify-between"}><CardTitle className={"text-lg"}>公告列表</CardTitle>
 <Button size={"sm"} onClick={handleAdd}><Plus className={"h-4 w-4 mr-2"} />
  添加公告 </Button></div></CardHeader>
-<CardContent ><div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+<CardContent >{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"border-b bg-muted/50"}><th className={"p-3 text-left w-12"}><Checkbox checked={isAllSelected.value} onCheckedChange={handleSelectAll} /></th>
+<th className={"p-3 text-left w-24"}>公告 ID</th>
+<th className={"p-3 text-left"}>标题</th>
+<th className={"p-3 text-left"}>内容摘要</th>
+<th className={"p-3 text-left w-24"}>状态</th>
+<th className={"p-3 text-left w-48"}>发布时间</th>
+<th className={"p-3 text-left w-80"}>操作</th></tr></thead>
+<tbody >{(paginatedAnnouncements.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"p-3"}><Checkbox checked={isRowSelected(row)} onCheckedChange={(checked) => { handleSelectionChange(row, checked) }} /></td>
+<td className={"p-3 text-sm"}>{row.id}</td>
+<td className={"p-3 text-sm font-medium"}>{row.title}</td>
+<td className={"p-3 text-sm truncate max-w-[250px]"}>{getContentSummary(row.content)}</td>
+<td className={"p-3"}><Badge variant={statusMap[row.status]?.variant || 'outline'}>{statusMap[row.status]?.label || row.status}</Badge></td>
+<td className={"p-3 text-sm"}>{row.publishTime}</td>
+<td className={"p-3"}><div className={"flex gap-2"}>{row.status === 'draft' ? (<Button className={"bg-green-600 hover:bg-green-700"} size={"sm"} onClick={(e) => { handlePublish(row) }}> 发布 </Button>) : (<Button variant={"outline"} size={"sm"} onClick={(e) => { handleUnpublish(row) }}> 下架 </Button>)}
 null
-<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}>共 
+<Button variant={"outline"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-3.5 w-3.5 mr-1"} />
+ 编辑 </Button>
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-3.5 w-3.5 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{paginatedAnnouncements.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"7"}>暂无数据</td></tr>) : null}</tbody></table></div>)}
+null
+{pagination.value?.total > 0 ? (<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}>共 
 {pagination.value?.total}
  条记录</div>
 <div className={"flex items-center gap-4"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
@@ -314,14 +333,14 @@ null
 <SelectItem value={"50"}>50 / 页</SelectItem>
 <SelectItem value={"100"}>100 / 页</SelectItem></SelectContent></Select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.current === 1} onClick={(e) => { handlePageChange(pagination.value?.current - 1) }}> 上一页 </Button>
-<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>标题</label>
 <Input placeholder={"请输入公告标题"} maxLength={"100"} className={cn("", formErrors.value?.title ? 'border-red-500' : '')} />
-<p className={"text-xs text-red-500"}>{formErrors.value?.title}</p></div>
+{formErrors.value?.title ? (<p className={"text-xs text-red-500"}>{formErrors.value?.title}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>内容</label>
 <textarea placeholder={"请输入公告内容"} rows={"6"} maxLength={"2000"} className={cn("w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", formErrors.value?.content ? 'border-red-500' : '')} />
-<p className={"text-xs text-red-500"}>{formErrors.value?.content}</p></div></div>
+{formErrors.value?.content ? (<p className={"text-xs text-red-500"}>{formErrors.value?.content}</p>) : null}</div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSave}>保存</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

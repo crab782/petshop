@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { ref, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Eye, Edit, Trash2, Check, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Home, ChevronRight as ChevronRightIcon } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
@@ -27,11 +27,10 @@ import { Label } from '@/components/ui/label'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const approvalList = ref<any[]>([])
@@ -314,7 +313,7 @@ onMounted(() => {
  项 </span>
 <Button variant={"secondary"} size={"sm"} disabled={selectedApprovals.value?.length === 0}> 批量通过 </Button>
 <Button variant={"destructive"} size={"sm"} disabled={selectedApprovals.value?.length === 0}> 批量拒绝 </Button></div></div></CardHeader>
-<CardContent ><div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"} /></div>
+<CardContent ><div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"} /></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-12"}><Checkbox modelValue={isAllSelected.value} onUpdate={(v) => { toggleAllSelection }} className={cn("", { 'opacity-50': isIndeterminate.value })} /></th>
 <th className={"h-12 px-4 text-left align-middle font-medium"}>审批编号</th>
 <th className={"h-12 px-4 text-left align-middle font-medium"}>审批标题</th>
@@ -333,18 +332,18 @@ onMounted(() => {
 <td className={"px-4 py-3"}>{row.applicantName}</td>
 <td className={"px-4 py-3"}>{row.applicantDepartment}</td>
 <td className={"px-4 py-3"}>{row.expectedAmount ? `¥${row.expectedAmount.toFixed(2)}` : '-'}</td>
-<td className={"px-4 py-3"}><Badge variant={priorityMap[row.priority]?.variant}>{priorityMap[row.priority]?.label}</Badge></td>
+<td className={"px-4 py-3"}>{row.priority ? (<Badge variant={priorityMap[row.priority]?.variant}>{priorityMap[row.priority]?.label}</Badge>) : null}</td>
 <td className={"px-4 py-3"}><Badge variant={statusMap[row.status]?.variant}>{statusMap[row.status]?.label}</Badge></td>
 <td className={"px-4 py-3 text-muted-foreground"}>{row.createdAt}</td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleView(row) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
-<Button className={"text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row) }}><Check className={"h-4 w-4 mr-1"} />
- 通过 </Button>
-<Button className={"text-red-600 hover:text-red-700 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleReject(row) }}><X className={"h-4 w-4 mr-1"} />
- 拒绝 </Button>
+{['pending', 'approving'].includes(row.status) ? (<Button className={"text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row) }}><Check className={"h-4 w-4 mr-1"} />
+ 通过 </Button>) : null}
+{['pending', 'approving'].includes(row.status) ? (<Button className={"text-red-600 hover:text-red-700 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleReject(row) }}><X className={"h-4 w-4 mr-1"} />
+ 拒绝 </Button>) : null}
 <Button className={"text-red-600 hover:text-red-700 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}
-<tr ><td className={"h-24 text-center text-muted-foreground"} colSpan={"11"}> 暂无数据 </td></tr></tbody></table></div></div>
+{paginatedData.value?.length === 0 && !loading.value ? (<tr ><td className={"h-24 text-center text-muted-foreground"} colSpan={"11"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {pagination.value?.total}
  条</span>

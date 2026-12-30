@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/service-categories/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElCompat } from '@/migration/compat/element'
 import { ref, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -14,13 +14,22 @@ import {
   deleteServiceCategory,
   exportServiceCategories
 } from '@/api/serviceCategory'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import CategoryTree from '@/migrated/views/admin/service-categories/tree'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
 const categoryTreeRef = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */
+
+
+
+
+
+
+
+
+
 interface ServiceCategory {
   id: number
   name: string
@@ -33,7 +42,7 @@ interface ServiceCategory {
   children?: ServiceCategory[]
 }
 
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const categoryTree = ref<ServiceCategory[]>([])
 const selectedCategories = ref<ServiceCategory[]>([])
@@ -140,7 +149,7 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-2"} />
  重置 </Button>
-<Button variant={"outline"} onClick={handleToggleExpand}><Expand className={"w-4 h-4 mr-2"} />
+<Button variant={"outline"} onClick={handleToggleExpand}>{!isExpandAll.value ? (<Expand className={"w-4 h-4 mr-2"} />) : (<ElCompat __tag="Fold"></ElCompat>)}
 null
  
 {isExpandAll.value ? '折叠全部' : '展开全部'}</Button></div></div></CardContent></Card>

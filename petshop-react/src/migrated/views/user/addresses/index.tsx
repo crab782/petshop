@@ -380,41 +380,73 @@ onMounted(() => {
 <span className={"text-sm text-gray-500"}> 共 
 {filteredAddressList.value?.length}
  个地址 </span></div>
-<div className={"min-h-[200px] flex items-center justify-center"}><div className={"flex items-center gap-2 text-gray-500"}><div className={"animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"} />
- 加载中... </div></div>
-null
+{loading.value ? (<div className={"min-h-[200px] flex items-center justify-center"}><div className={"flex items-center gap-2 text-gray-500"}><div className={"animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"} />
+ 加载中... </div></div>) : ((filteredAddressList.value?.length === 0 ? (<div className={"min-h-[200px] flex flex-col items-center justify-center gap-4"}><div className={"text-gray-400 text-center"}><MapPin className={"h-12 w-12 mx-auto mb-2"} />
+<p >暂无收货地址</p></div>
+<Button onClick={openAddDialog}>添加地址</Button></div>) : (<div className={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(350px,1fr))] gap-5"}>{(filteredAddressList.value)?.map((item) => (<div key={item.id} className={cn("", [
+              'relative p-4 bg-white border-2 rounded-lg transition-all hover:-translate-y-0.5 hover:shadow-md',
+              item.isDefault ? 'border-green-500 bg-gradient-to-r from-green-50 to-white' : 'border-transparent bg-gray-50'
+            ])}><div className={"flex flex-col gap-4"}><div className={"flex flex-col gap-2.5"}><div className={"flex items-center gap-3 flex-wrap"}><span className={"text-base font-bold text-gray-800"}>{item.contactName}</span>
+<span className={"text-sm text-gray-600"}>{item.phone}</span>
+{item.isDefault ? (<span className={"inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-green-700 bg-green-100 rounded-full"}><Star className={"h-3 w-3"} />
+ 默认 </span>) : null}</div>
+<div className={"flex items-start gap-1 text-sm text-gray-600"}><MapPin className={"h-4 w-4 mt-0.5 text-gray-400 flex-shrink-0"} />
+<span >{getFullAddress(item)}</span></div></div>
+<div className={"flex gap-2 pt-3 border-t border-gray-200 flex-wrap"}><Button variant={"outline"} size={"sm"} onClick={(e) => { openEditDialog(item) }}><Edit className={"h-4 w-4 mr-1"} />
+ 编辑 </Button>
+<Button className={"text-red-600 border-red-300 hover:bg-red-50"} variant={"outline"} size={"sm"} onClick={(e) => { handleDelete(item) }}><Trash2 className={"h-4 w-4 mr-1"} />
+ 删除 </Button>
+{!item.isDefault ? (<Button className={"text-yellow-600 border-yellow-300 hover:bg-yellow-50"} variant={"outline"} size={"sm"} onClick={(e) => { handleSetDefault(item) }}><Star className={"h-4 w-4 mr-1"} />
+ 设为默认 </Button>) : null}</div></div></div>))}</div>)))}
+{filteredAddressList.value?.length === 0 ? (<div className={"min-h-[200px] flex flex-col items-center justify-center gap-4"}><div className={"text-gray-400 text-center"}><MapPin className={"h-12 w-12 mx-auto mb-2"} />
+<p >暂无收货地址</p></div>
+<Button onClick={openAddDialog}>添加地址</Button></div>) : (<div className={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(350px,1fr))] gap-5"}>{(filteredAddressList.value)?.map((item) => (<div key={item.id} className={cn("", [
+              'relative p-4 bg-white border-2 rounded-lg transition-all hover:-translate-y-0.5 hover:shadow-md',
+              item.isDefault ? 'border-green-500 bg-gradient-to-r from-green-50 to-white' : 'border-transparent bg-gray-50'
+            ])}><div className={"flex flex-col gap-4"}><div className={"flex flex-col gap-2.5"}><div className={"flex items-center gap-3 flex-wrap"}><span className={"text-base font-bold text-gray-800"}>{item.contactName}</span>
+<span className={"text-sm text-gray-600"}>{item.phone}</span>
+{item.isDefault ? (<span className={"inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-green-700 bg-green-100 rounded-full"}><Star className={"h-3 w-3"} />
+ 默认 </span>) : null}</div>
+<div className={"flex items-start gap-1 text-sm text-gray-600"}><MapPin className={"h-4 w-4 mt-0.5 text-gray-400 flex-shrink-0"} />
+<span >{getFullAddress(item)}</span></div></div>
+<div className={"flex gap-2 pt-3 border-t border-gray-200 flex-wrap"}><Button variant={"outline"} size={"sm"} onClick={(e) => { openEditDialog(item) }}><Edit className={"h-4 w-4 mr-1"} />
+ 编辑 </Button>
+<Button className={"text-red-600 border-red-300 hover:bg-red-50"} variant={"outline"} size={"sm"} onClick={(e) => { handleDelete(item) }}><Trash2 className={"h-4 w-4 mr-1"} />
+ 删除 </Button>
+{!item.isDefault ? (<Button className={"text-yellow-600 border-yellow-300 hover:bg-yellow-50"} variant={"outline"} size={"sm"} onClick={(e) => { handleSetDefault(item) }}><Star className={"h-4 w-4 mr-1"} />
+ 设为默认 </Button>) : null}</div></div></div>))}</div>)}
 null</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[550px]"} onClose={resetForm}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"flex flex-col gap-4 py-4"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>收货人 
 <span className={"text-red-500"}>*</span></label>
 <Input placeholder={"请输入收货人姓名"} maxLength={"20"} className={cn("", formErrors.contactName ? 'border-red-500' : '')} />
-<span className={"text-xs text-red-500"}>{formErrors.contactName}</span></div>
+{formErrors.contactName ? (<span className={"text-xs text-red-500"}>{formErrors.contactName}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>联系电话 
 <span className={"text-red-500"}>*</span></label>
 <Input placeholder={"请输入联系电话"} maxLength={"11"} className={cn("", formErrors.phone ? 'border-red-500' : '')} />
-<span className={"text-xs text-red-500"}>{formErrors.phone}</span></div>
+{formErrors.phone ? (<span className={"text-xs text-red-500"}>{formErrors.phone}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>省份 
 <span className={"text-red-500"}>*</span></label>
 <Select onValueChange={(v) => { handleProvinceChange }}><SelectTrigger className={cn("", formErrors.province ? 'border-red-500' : '')}><SelectValue placeholder={"请选择省份"} /></SelectTrigger>
 <SelectContent >{(provinceOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
-<span className={"text-xs text-red-500"}>{formErrors.province}</span></div>
+{formErrors.province ? (<span className={"text-xs text-red-500"}>{formErrors.province}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>城市 
 <span className={"text-red-500"}>*</span></label>
 <Select disabled={!addressForm.province} onValueChange={(v) => { handleCityChange }}><SelectTrigger disabled={!addressForm.province} className={cn("", formErrors.city ? 'border-red-500' : '')}><SelectValue placeholder={"请选择城市"} /></SelectTrigger>
 <SelectContent >{(currentCityOptions.value)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
-<span className={"text-xs text-red-500"}>{formErrors.city}</span></div>
+{formErrors.city ? (<span className={"text-xs text-red-500"}>{formErrors.city}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>区县 
 <span className={"text-red-500"}>*</span></label>
 <Select disabled={!addressForm.city}><SelectTrigger disabled={!addressForm.city} className={cn("", formErrors.district ? 'border-red-500' : '')}><SelectValue placeholder={"请选择区县"} /></SelectTrigger>
 <SelectContent >{(currentDistrictOptions.value)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
-<span className={"text-xs text-red-500"}>{formErrors.district}</span></div>
+{formErrors.district ? (<span className={"text-xs text-red-500"}>{formErrors.district}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>详细地址 
 <span className={"text-red-500"}>*</span></label>
 <textarea placeholder={"请输入详细地址（如街道、楼栋、门牌号等）"} maxLength={"100"} rows={"3"} className={cn("", [
                 'flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none',
                 formErrors.detailAddress ? 'border-red-500' : ''
               ])} />
-<div className={"flex justify-between"}><span className={"text-xs text-red-500"}>{formErrors.detailAddress}</span>
+<div className={"flex justify-between"}>{formErrors.detailAddress ? (<span className={"text-xs text-red-500"}>{formErrors.detailAddress}</span>) : null}
 <span className={"text-xs text-gray-400 ml-auto"}>{addressForm.detailAddress.length}
 /100</span></div></div>
 <div className={"flex items-center gap-2"}><Checkbox id={"isDefault"} />

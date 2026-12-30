@@ -11,7 +11,7 @@ import {
   getProjectMonitorSummary,
   type ProjectMonitor
 } from '@/api/pms/project-control'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 import {
   Search,
   RefreshCw,
@@ -50,7 +50,7 @@ const loading = ref(false)
 const monitorList = ref<ProjectMonitor[]>([])
 const searchQuery = ref('')
 
-const { page, pageSize, total, setPage, setPageSize, setTotal } = createPagination(1, 10)
+const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const statusFilter = ref('')
 const healthFilter = ref('')
@@ -252,8 +252,32 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left font-medium"}>响应时间</th>
 <th className={"px-4 py-3 text-left font-medium"}>最后检查</th>
 <th className={"px-4 py-3 text-left font-medium"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>
-null
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>) : ((paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 font-medium"}>{item.projectName}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}><Badge variant={getHealthBadgeVariant(item.health)}>{getHealthText(item.health)}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Progress className={"w-16 h-2"} modelValue={item.uptime} />
+<span className={cn("text-sm font-bold", getUptimeColor(item.uptime))}>{item.uptime}
+%</span></div></td>
+<td className={"px-4 py-3"}>{item.responseTime}
+ms</td>
+<td className={"px-4 py-3"}>{item.lastCheckTime}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))))}
+{paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 font-medium"}>{item.projectName}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}><Badge variant={getHealthBadgeVariant(item.health)}>{getHealthText(item.health)}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Progress className={"w-16 h-2"} modelValue={item.uptime} />
+<span className={cn("text-sm font-bold", getUptimeColor(item.uptime))}>{item.uptime}
+%</span></div></td>
+<td className={"px-4 py-3"}>{item.responseTime}
+ms</td>
+<td className={"px-4 py-3"}>{item.lastCheckTime}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))}
 {(paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
 <td className={"px-4 py-3 font-medium"}>{item.projectName}</td>
 <td className={"px-4 py-3"}>{item.merchantName}</td>
@@ -279,7 +303,7 @@ ms</td>
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >监控详情</DialogTitle></DialogHeader>
-<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>监控 ID</Label>
+{currentMonitor.value ? (<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>监控 ID</Label>
 <div >{currentMonitor.value?.id}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>项目名称</Label>
 <div >{currentMonitor.value?.projectName}</div></div>
@@ -303,13 +327,13 @@ ms</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>检查间隔</Label>
 <div >{currentMonitor.value?.checkInterval}
 秒</div></div>
-<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>性能指标</Label>
+{currentMonitor.value?.metrics ? (<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>性能指标</Label>
 <div className={"grid grid-cols-2 gap-2"}>{(currentMonitor.value?.metrics)?.map((value, key) => (<div className={"flex justify-between"} key={key}><span >{key}
 :</span>
-<span className={"font-medium"}>{value}</span></div>))}</div></div>
-<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>告警记录</Label>
+<span className={"font-medium"}>{value}</span></div>))}</div></div>) : null}
+{currentMonitor.value?.alerts && currentMonitor.value?.alerts.length > 0 ? (<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>告警记录</Label>
 <div className={"space-y-2"}>{(currentMonitor.value?.alerts)?.map((alert) => (<div className={"p-2 bg-muted/50 rounded text-sm"} key={alert.id}><div className={"flex justify-between"}><span >{alert.message}</span>
-<span className={"text-muted-foreground"}>{alert.time}</span></div></div>))}</div></div></div></DialogContent></Dialog></div>
+<span className={"text-muted-foreground"}>{alert.time}</span></div></div>))}</div></div>) : null}</div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

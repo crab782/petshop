@@ -302,7 +302,7 @@ onMounted(() => {
             ? 'border-primary text-primary'
             : 'border-transparent text-gray-500 hover:text-gray-700'
         ])}>{tab.label}</button>))}</div>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-between items-center flex-wrap gap-4 mb-4"}><div className={"flex flex-wrap gap-3 items-end"}><div className={"space-y-2"}><Label >关键字</Label>
+{activeTab.value === 'tasks' ? (<Card ><CardContent className={"pt-6"}><div className={"flex justify-between items-center flex-wrap gap-4 mb-4"}><div className={"flex flex-wrap gap-3 items-end"}><div className={"space-y-2"}><Label >关键字</Label>
 <Input className={"w-[200px]"} placeholder={"任务名称"} /></div>
 <div className={"space-y-2"}><Label >状态</Label>
 <Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
@@ -330,8 +330,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>最后运行结果</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>下次运行时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}><RefreshCw className={"w-5 h-5 animate-spin mx-auto"} /></td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}><RefreshCw className={"w-5 h-5 animate-spin mx-auto"} /></td></tr>) : ((taskList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}>暂无数据</td></tr>) : null))}
+{taskList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}>暂无数据</td></tr>) : null}
 {(taskList.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm"}>{row.name}</td>
 <td className={"px-4 py-3 text-sm"}>{row.dataSourceName}</td>
@@ -346,8 +346,8 @@ null
 <Button size={"sm"} variant={"ghost"} onClick={(e) => { handleDeleteConfirm('task', row.id) }}><Trash2 className={"w-4 h-4 text-red-500"} /></Button></div></td></tr>))}</tbody></table></div>
 <div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-gray-500"}>共 
 {pagination.total}
- 条</span></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-end gap-2 mb-4"}><Button onClick={handleAddDataSource}><Upload className={"w-4 h-4 mr-2"} />
+ 条</span></div></CardContent></Card>) : null}
+{activeTab.value === 'datasources' ? (<Card ><CardContent className={"pt-6"}><div className={"flex justify-end gap-2 mb-4"}><Button onClick={handleAddDataSource}><Upload className={"w-4 h-4 mr-2"} />
  添加数据源 </Button>
 <Button variant={"outline"} onClick={loadDataSources}><RefreshCw className={"w-4 h-4 mr-2"} />
  刷新 </Button></div>
@@ -358,8 +358,8 @@ null
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>最后同步时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>记录总数</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}><RefreshCw className={"w-5 h-5 animate-spin mx-auto"} /></td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}><RefreshCw className={"w-5 h-5 animate-spin mx-auto"} /></td></tr>) : ((dataSourceList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null))}
+{dataSourceList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null}
 {(dataSourceList.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm"}>{row.name}</td>
 <td className={"px-4 py-3 text-sm"}><Badge variant={getTypeBadgeVariant(row.type)}>{getTypeText(row.type)}</Badge></td>
 <td className={"px-4 py-3 text-sm"}><Badge variant={getStatusBadgeVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
@@ -368,7 +368,7 @@ null
 <td className={"px-4 py-3 text-sm"}>{row.totalRecords}</td>
 <td className={"px-4 py-3 text-sm"}><div className={"flex gap-2"}><Button size={"sm"} variant={"ghost"} onClick={(e) => { handleTestDataSource(row) }}>测试</Button>
 <Button size={"sm"} variant={"ghost"} onClick={(e) => { handleEditDataSource(row) }}><Edit className={"w-4 h-4"} /></Button>
-<Button size={"sm"} variant={"ghost"} onClick={(e) => { handleDeleteConfirm('datasource', row.id) }}><Trash2 className={"w-4 h-4 text-red-500"} /></Button></div></td></tr>))}</tbody></table></div></CardContent></Card>
+<Button size={"sm"} variant={"ghost"} onClick={(e) => { handleDeleteConfirm('datasource', row.id) }}><Trash2 className={"w-4 h-4 text-red-500"} /></Button></div></td></tr>))}</tbody></table></div></CardContent></Card>) : null}
 <Dialog ><DialogContent ><DialogHeader ><DialogTitle >{dataSourceForm.id ? '编辑数据源' : '添加数据源'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >数据源名称 
 <span className={"text-red-500"}>*</span></Label>

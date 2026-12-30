@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import { SlotCompat } from '@/migration/compat/jsx'
 
 
-
 export const AlertDialogCancel = AlertDialogCancelPage
 export default function AlertDialogCancelPage() {
   const __vm = useCompatSetup(() => {

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/components/RegionHeatmap.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 
 import { ref, watch, onMounted, onUnmounted, computed } from '@/migration/compat'
 import { Map, ArrowLeft, Loader2 } from '@/migration/compat/icons'
@@ -11,7 +11,10 @@ import { Badge } from '@/components/ui/badge'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
+const RegionHeatmapPage: any = undefined
 const title: any = undefined
+const loading: any = undefined
+const data: any = undefined
 
 
 
@@ -245,16 +248,17 @@ onUnmounted(() => {
 defineExpose({ resize: resizeChart, get drillUp() { return drillUp }, getCurrentLevel: () => currentLevel.value, getCurrentRegionCode: () => currentRegionCode.value })
 
     return { __jsx: () => (
-<Card className={"vs-voq3e1 region-heatmap-card transition-all hover:shadow-lg"}><CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"text-base font-semibold text-gray-900"}>{title}</CardTitle>
-<div className={"flex items-center gap-2"}><Badge variant={"secondary"}> 当前层级：
-{currentLevel.value === 'city' ? '城市' : currentLevel.value === 'district' ? '区县' : '省份'}</Badge>
-<Button size={"sm"} onClick={drillUp}><ArrowLeft className={"w-4 h-4 mr-1"} />
- 返回上一级 </Button></div></div></CardHeader>
-<CardContent ><div className={"relative"} style={[{ height }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div ref={__bindRef(chartRef)} className={"w-full h-full"} />
-<div className={"absolute inset-0 flex items-center justify-center bg-white/80"}><Loader2 className={"w-6 h-6 animate-spin text-gray-400"} /></div></div>
-<div className={"text-center py-10 text-gray-500"}> 暂无区域数据 </div></CardContent></Card>
+<Card className={"vs-voq3e1 region-heatmap-card transition-all hover:shadow-lg"}>{title ? (<CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"text-base font-semibold text-gray-900"}>{title}</CardTitle>
+<div className={"flex items-center gap-2"}>{currentLevel.value !== 'province' ? (<Badge variant={"secondary"}> 当前层级：
+{currentLevel.value === 'city' ? '城市' : currentLevel.value === 'district' ? '区县' : '省份'}</Badge>) : null}
+{regionStack.value?.length > 0 ? (<Button size={"sm"} onClick={drillUp}><ArrowLeft className={"w-4 h-4 mr-1"} />
+ 返回上一级 </Button>) : null}</div></div></CardHeader>) : null}
+<CardContent ><div className={"relative"} style={[{ height }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"w-full h-full"} ref={__bindRef(chartRef)} />
+{loading ? (<div className={"absolute inset-0 flex items-center justify-center bg-white/80"}><Loader2 className={"w-6 h-6 animate-spin text-gray-400"} /></div>) : null}</div>
+{!loading && data.length === 0 ? (<div className={"text-center py-10 text-gray-500"}> 暂无区域数据 </div>) : null}</CardContent></Card>
     ) }
   })
+  // defineExpose 暴露的对象通过 ref 提供给父组件（对应 Vue 组件实例 ref）
   React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
 })

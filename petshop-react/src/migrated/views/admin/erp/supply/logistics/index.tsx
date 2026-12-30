@@ -205,23 +205,49 @@ onMounted(() => {
 <th className={"px-4 py-3 text-center text-sm font-medium border-b"}>服务评分</th>
 <th className={"px-4 py-3 text-center text-sm font-medium border-b"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>
-null
-{(tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.name}</td>
+ 加载中... </div></td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.name}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.code}</td>
-<td className={"px-4 py-3 text-sm border-b"}><Badge variant={"default"}>普通快递</Badge>
-null
-null</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.serviceType === 'express' ? (<Badge variant={"default"}>普通快递</Badge>) : ((row.serviceType === 'cold_chain' ? (<Badge className={"bg-green-500"} variant={"default"}>冷链物流</Badge>) : ((row.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null))))}
+{row.serviceType === 'cold_chain' ? (<Badge className={"bg-green-500"} variant={"default"}>冷链物流</Badge>) : ((row.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null))}
+{row.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.contactPerson}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.contactPhone}</td>
 <td className={"px-4 py-3 text-sm text-center border-b"}><div className={"flex items-center justify-center gap-1"}>{(5)?.map((i) => (<Star key={i} className={cn("w-4 h-4", i <= row.deliveryScore ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}</div></td>
-<td className={"px-4 py-3 text-sm text-center border-b"}><Badge className={"bg-green-500"} variant={"default"}>启用</Badge>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.status === 'active' ? (<Badge className={"bg-green-500"} variant={"default"}>启用</Badge>) : (<Badge variant={"outline"}>停用</Badge>)}
 null</td>
 <td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
-<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(row) }}>停用</Button>
+{row.status === 'active' ? (<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(row) }}>停用</Button>) : (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(row) }}>启用</Button>)}
+null</div></td></tr>)))))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.name}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.code}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.serviceType === 'express' ? (<Badge variant={"default"}>普通快递</Badge>) : ((row.serviceType === 'cold_chain' ? (<Badge className={"bg-green-500"} variant={"default"}>冷链物流</Badge>) : ((row.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null))))}
+{row.serviceType === 'cold_chain' ? (<Badge className={"bg-green-500"} variant={"default"}>冷链物流</Badge>) : ((row.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null))}
+{row.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.contactPerson}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.contactPhone}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}><div className={"flex items-center justify-center gap-1"}>{(5)?.map((i) => (<Star key={i} className={cn("w-4 h-4", i <= row.deliveryScore ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}</div></td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.status === 'active' ? (<Badge className={"bg-green-500"} variant={"default"}>启用</Badge>) : (<Badge variant={"outline"}>停用</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
+{row.status === 'active' ? (<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(row) }}>停用</Button>) : (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(row) }}>启用</Button>)}
+null</div></td></tr>)))}
+{(tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.name}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.code}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.serviceType === 'express' ? (<Badge variant={"default"}>普通快递</Badge>) : ((row.serviceType === 'cold_chain' ? (<Badge className={"bg-green-500"} variant={"default"}>冷链物流</Badge>) : ((row.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null))))}
+{row.serviceType === 'cold_chain' ? (<Badge className={"bg-green-500"} variant={"default"}>冷链物流</Badge>) : ((row.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null))}
+{row.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.contactPerson}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.contactPhone}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}><div className={"flex items-center justify-center gap-1"}>{(5)?.map((i) => (<Star key={i} className={cn("w-4 h-4", i <= row.deliveryScore ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}</div></td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.status === 'active' ? (<Badge className={"bg-green-500"} variant={"default"}>启用</Badge>) : (<Badge variant={"outline"}>停用</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
+{row.status === 'active' ? (<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(row) }}>停用</Button>) : (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(row) }}>启用</Button>)}
 null</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
@@ -238,11 +264,11 @@ null</div></td></tr>))}</tbody></table></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>物流编码</label>
 <p className={"text-sm font-medium"}>{currentLogistics.value?.code}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>服务类型</label>
-<p ><Badge variant={"default"}>普通快递</Badge>
-null
-null</p></div>
+<p >{currentLogistics.value?.serviceType === 'express' ? (<Badge variant={"default"}>普通快递</Badge>) : ((currentLogistics.value?.serviceType === 'cold_chain' ? (<Badge className={"bg-green-500"} variant={"default"}>冷链物流</Badge>) : ((currentLogistics.value?.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null))))}
+{currentLogistics.value?.serviceType === 'cold_chain' ? (<Badge className={"bg-green-500"} variant={"default"}>冷链物流</Badge>) : ((currentLogistics.value?.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null))}
+{currentLogistics.value?.serviceType === 'local' ? (<Badge variant={"secondary"}>同城配送</Badge>) : null}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>状态</label>
-<p ><Badge className={"bg-green-500"} variant={"default"}>启用</Badge>
+<p >{currentLogistics.value?.status === 'active' ? (<Badge className={"bg-green-500"} variant={"default"}>启用</Badge>) : (<Badge variant={"outline"}>停用</Badge>)}
 null</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>联系人</label>
 <p className={"text-sm font-medium"}>{currentLogistics.value?.contactPerson}</p></div>
@@ -254,11 +280,11 @@ null</p></div>
 <p className={"text-sm font-medium"}>{currentLogistics.value?.address || '-'}</p></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>备注</label>
 <p className={"text-sm font-medium"}>{currentLogistics.value?.remark || '-'}</p></div></div>
-<div className={"mt-4 pt-4 border-t"}><h4 className={"text-sm font-medium mb-3"}>物流跟踪记录</h4>
+{currentLogistics.value?.tracks && currentLogistics.value?.tracks.length > 0 ? (<div className={"mt-4 pt-4 border-t"}><h4 className={"text-sm font-medium mb-3"}>物流跟踪记录</h4>
 <div className={"space-y-3"}>{(currentLogistics.value?.tracks)?.map((track, index) => (<div className={"flex gap-3"} key={index}><div className={"flex flex-col items-center"}><div className={"w-2 h-2 rounded-full bg-primary"} />
-<div className={"w-0.5 h-full bg-border"} /></div>
+{index < currentLogistics.value?.tracks.length - 1 ? (<div className={"w-0.5 h-full bg-border"} />) : null}</div>
 <div className={"pb-4"}><p className={"text-xs text-muted-foreground"}>{track.time}</p>
-<p className={"text-sm"}>{track.content}</p></div></div>))}</div></div>
+<p className={"text-sm"}>{track.content}</p></div></div>))}</div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑物流商' : '添加物流商'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>物流商名称 

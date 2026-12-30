@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   getExceptionList,
@@ -55,7 +55,7 @@ import {
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const exceptionList = ref<ExceptionRecord[]>([])
 const total = ref(0)
@@ -327,8 +327,8 @@ onMounted(() => {
  批量处理 </Button>
 <Button className={"bg-green-600 hover:bg-green-700 text-white"} variant={"outline"} onClick={handleExport}><Download className={"h-4 w-4 mr-2"} />
  导出 </Button></div></div></CardHeader>
-<CardContent ><div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<CardContent ><div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[55px]"}><Checkbox modelValue={selectedExceptions.value?.length === exceptionList.value?.length && exceptionList.value?.length > 0} onUpdate={(v) => { toggleSelectAll }} /></th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[100px]"}>异常类型</th>
@@ -352,13 +352,13 @@ onMounted(() => {
 <td className={"p-4 text-muted-foreground"}>{row.assignedToName || '-'}</td>
 <td className={"p-4"}><div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
-<Button className={"text-green-600 border-green-600 hover:bg-green-50"} variant={"outline"} size={"sm"} onClick={(e) => { handleProcess(row) }}><Play className={"h-4 w-4 mr-1"} />
- 处理 </Button>
-<Button variant={"outline"} size={"sm"} onClick={(e) => { handleResolve(row) }}><CheckCircle className={"h-4 w-4 mr-1"} />
- 解决 </Button>
-<Button className={"text-gray-600"} variant={"outline"} size={"sm"} onClick={(e) => { handleIgnore(row) }}><XCircle className={"h-4 w-4 mr-1"} />
- 忽略 </Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"11"}> 暂无数据 </td></tr></tbody></table></div></div>
+{row.status !== 'resolved' ? (<Button className={"text-green-600 border-green-600 hover:bg-green-50"} variant={"outline"} size={"sm"} onClick={(e) => { handleProcess(row) }}><Play className={"h-4 w-4 mr-1"} />
+ 处理 </Button>) : null}
+{row.status !== 'resolved' ? (<Button variant={"outline"} size={"sm"} onClick={(e) => { handleResolve(row) }}><CheckCircle className={"h-4 w-4 mr-1"} />
+ 解决 </Button>) : null}
+{row.status !== 'resolved' && row.status !== 'ignored' ? (<Button className={"text-gray-600"} variant={"outline"} size={"sm"} onClick={(e) => { handleIgnore(row) }}><XCircle className={"h-4 w-4 mr-1"} />
+ 忽略 </Button>) : null}</div></td></tr>))}
+{exceptionList.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"11"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {total.value}
  条</span>

@@ -259,25 +259,43 @@ onMounted(() => {
  数据导出 </CardTitle>
 <Button onClick={openExportDialog}><Download className={"w-4 h-4 mr-2"} />
  导出数据 </Button></div></CardHeader>
-<CardContent ><div className={"grid grid-cols-4 gap-4 mb-6 p-4 bg-gray-50 rounded-lg"}><div className={"p-3 bg-white rounded shadow-sm"}><p className={"text-sm text-gray-500"}>总导出次数</p>
+<CardContent >{exportStats.value ? (<div className={"grid grid-cols-4 gap-4 mb-6 p-4 bg-gray-50 rounded-lg"}><div className={"p-3 bg-white rounded shadow-sm"}><p className={"text-sm text-gray-500"}>总导出次数</p>
 <p className={"text-2xl font-bold"}>{exportStats.value?.totalExports}</p></div>
 <div className={"p-3 bg-white rounded shadow-sm"}><p className={"text-sm text-gray-500"}>成功次数</p>
 <p className={"text-2xl font-bold text-green-600"}>{exportStats.value?.successfulExports}</p></div>
 <div className={"p-3 bg-white rounded shadow-sm"}><p className={"text-sm text-gray-500"}>失败次数</p>
 <p className={"text-2xl font-bold text-red-600"}>{exportStats.value?.failedExports}</p></div>
 <div className={"p-3 bg-white rounded shadow-sm"}><p className={"text-sm text-gray-500"}>总记录数</p>
-<p className={"text-2xl font-bold"}>{exportStats.value?.totalRecords}</p></div></div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>
+<p className={"text-2xl font-bold"}>{exportStats.value?.totalRecords}</p></div></div>) : null}
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>) : (<div ><h3 className={"text-lg font-semibold mb-4"}>导出历史</h3>
+<Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>导出 ID</TableHead>
+<TableHead className={"w-[120px]"}>导出类型</TableHead>
+<TableHead >文件名</TableHead>
+<TableHead className={"w-[100px]"}>状态</TableHead>
+<TableHead className={"w-[100px]"}>记录数</TableHead>
+<TableHead className={"w-[160px]"}>创建时间</TableHead>
+<TableHead className={"w-[160px]"}>完成时间</TableHead>
+<TableHead className={"w-[120px] text-right"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(exportRecords.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{getTypeLabel(row.type)}</TableCell>
+<TableCell >{row.filename}</TableCell>
+<TableCell ><Badge className={cn("", getStatusBadgeClass(row.status))}>{getStatusLabel(row.status)}</Badge></TableCell>
+<TableCell >{row.recordCount}</TableCell>
+<TableCell >{new Date(row.createdAt).toLocaleString('zh-CN')}</TableCell>
+<TableCell >{row.completedAt ? new Date(row.completedAt).toLocaleString('zh-CN') : '-'}</TableCell>
+<TableCell className={"text-right"}>{row.status === 'completed' && row.downloadUrl ? (<Button variant={"link"} size={"sm"} onClick={(e) => { handleDownload(row) }}> 下载 </Button>) : (<span className={"text-sm text-gray-400"}>不可下载</span>)}
+null</TableCell></TableRow>))}</TableBody></Table>
+{!loading.value && exportRecords.value?.length === 0 ? (<div className={"text-center py-8 text-gray-500"}> 暂无导出记录 </div>) : null}</div>)}
 null</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >导出数据</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >导出类型 
 <span className={"text-red-500"}>*</span></Label>
 <Select onValueChange={(v) => { handleExportTypeChange }}><SelectTrigger ><SelectValue placeholder={"请选择导出类型"} /></SelectTrigger>
 <SelectContent >{(exportTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div>
-<div className={"space-y-2"}><Label >商家 ID</Label>
-<Input type={"number"} min={1} placeholder={"请输入商家 ID"} /></div>
-<div className={"space-y-2"}><Label >调查 ID</Label>
-<Input type={"number"} min={1} placeholder={"请输入调查 ID"} /></div>
+{exportForm.type === 'merchants' ? (<div className={"space-y-2"}><Label >商家 ID</Label>
+<Input type={"number"} min={1} placeholder={"请输入商家 ID"} /></div>) : null}
+{exportForm.type === 'surveys' ? (<div className={"space-y-2"}><Label >调查 ID</Label>
+<Input type={"number"} min={1} placeholder={"请输入调查 ID"} /></div>) : null}
 <div className={"space-y-2"}><Label >日期范围 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex items-center gap-2"}><input className={"flex-1 p-2 border rounded-md"} type={"date"} />
@@ -286,8 +304,8 @@ null</CardContent></Card>
 <div className={"space-y-2"}><Label >导出格式</Label>
 <div className={"flex items-center gap-2"}><span className={"text-sm"}>Excel (.xlsx)</span>
 <Badge variant={"outline"}>仅支持 Excel 格式</Badge></div></div>
-<div className={"p-4 bg-gray-50 rounded-lg"}><div className={"w-full bg-gray-200 rounded-full h-2"}><div className={"bg-blue-600 h-2 rounded-full transition-all"} style={[{ width: `${exportProgress}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
-<p className={"text-sm text-center text-gray-600 mt-2"}>正在导出数据，请稍候...</p></div></div>
+{exporting.value ? (<div className={"p-4 bg-gray-50 rounded-lg"}><div className={"w-full bg-gray-200 rounded-full h-2"}><div className={"bg-blue-600 h-2 rounded-full transition-all"} style={[{ width: `${exportProgress}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<p className={"text-sm text-center text-gray-600 mt-2"}>正在导出数据，请稍候...</p></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { exportDialogVisible.value = false }} disabled={exporting.value}>取消</Button>
 <Button onClick={handleExport} disabled={exporting.value}><Download className={"w-4 h-4 mr-2"} />
  开始导出 </Button></DialogFooter></DialogContent></Dialog></div>

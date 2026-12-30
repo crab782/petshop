@@ -4,10 +4,9 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { User, Lock, Mail, Phone, Store, Upload } from '@/migration/compat/icons'
-import { createForm } from '@/migration/compat/hooks'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useForm, useAsync } from '@/hooks'
 import { merchantRegister, type MerchantRegisterData } from '@/api/auth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -17,7 +16,7 @@ import { toast } from 'sonner'
 export const Register = RegisterPage
 export default function RegisterPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 interface FormData {
   email: string
@@ -49,7 +48,7 @@ const {
   isSubmitting,
   validate,
   handleSubmit
-} = createForm<FormData>(initialFormData)
+} = useForm<FormData>(initialFormData)
 
 const logoInputMethod = ref<'url' | 'upload'>('url')
 const logoUrl = ref('')
@@ -93,7 +92,7 @@ const {
   loading: registerLoading,
   error: registerError,
   execute: executeRegister
-} = createAsync(async (data: MerchantRegisterData) => {
+} = useAsync(async (data: MerchantRegisterData) => {
   return await merchantRegister(data)
 })
 
@@ -166,11 +165,11 @@ const showTermsDialog = () => {
 <form className={"mb-5"} onSubmit={(e) => { e.preventDefault(); return (handleRegister)(e) }}><div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>邮箱</label>
 <div className={"relative"}><Mail className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
 <input type={"email"} placeholder={"请输入邮箱"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.email })} /></div>
-<p className={"text-red-500 text-xs mt-1"}>{errors.value?.email}</p></div>
+{errors.value?.email ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.email}</p>) : null}</div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>联系电话</label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
 <input type={"text"} placeholder={"请输入联系电话"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.phone })} /></div>
-<p className={"text-red-500 text-xs mt-1"}>{errors.value?.phone}</p></div>
+{errors.value?.phone ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.phone}</p>) : null}</div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>联系人</label>
 <input className={"w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"} type={"text"} placeholder={"请输入联系人姓名"} /></div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>商家名称</label>
@@ -179,24 +178,26 @@ const showTermsDialog = () => {
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>商家Logo</label>
 <div className={"w-full"}><div className={"flex gap-4 mb-3"}><button type={"button"} onClick={(e) => { logoInputMethod.value = 'url' }} className={cn("px-3 py-1.5 text-sm rounded-md border transition-colors", logoInputMethod.value === 'url' ? 'bg-green-500 text-white border-green-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50')}> URL输入 </button>
 <button type={"button"} onClick={(e) => { logoInputMethod.value = 'upload' }} className={cn("px-3 py-1.5 text-sm rounded-md border transition-colors", logoInputMethod.value === 'upload' ? 'bg-green-500 text-white border-green-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50')}> 本地上传 </button></div>
-<div className={"flex items-start gap-4"}><div className={"flex-1"}><div ><input className={"w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all text-sm"} type={"text"} placeholder={"请输入Logo图片URL"} onInput={(e) => { (e: any) => handleLogoUrlInput(e.target.value) }} /></div>
+<div className={"flex items-start gap-4"}><div className={"flex-1"}>{logoInputMethod.value === 'url' ? (<div ><input className={"w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all text-sm"} type={"text"} placeholder={"请输入Logo图片URL"} onInput={(e) => { (e: any) => handleLogoUrlInput(e.target.value) }} /></div>) : (<div ><label className={"cursor-pointer inline-block px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm"}><Upload className={"w-4 h-4 inline-block mr-1"} />
+ 选择图片 
+<input className={"hidden"} type={"file"} accept={"image/*"} onChange={handleLogoUploadChange} /></label></div>)}
 null</div>
-<div className={"flex flex-col items-center gap-1"}><div className={"w-[60px] h-[60px] rounded-full overflow-hidden bg-gray-100 flex items-center justify-center"}><img className={"w-full h-full object-cover"} src={logoUrl.value} />
+<div className={"flex flex-col items-center gap-1"}><div className={"w-[60px] h-[60px] rounded-full overflow-hidden bg-gray-100 flex items-center justify-center"}>{logoUrl.value ? (<img className={"w-full h-full object-cover"} src={logoUrl.value} />) : (<Store className={"w-6 h-6 text-gray-400"} />)}
 null</div></div></div></div></div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>地址</label>
 <input className={"w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all"} type={"text"} placeholder={"请输入地址"} /></div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
 <input type={"password"} placeholder={"请输入密码"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.password })} /></div>
-<p className={"text-red-500 text-xs mt-1"}>{errors.value?.password}</p></div>
+{errors.value?.password ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.password}</p>) : null}</div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>确认密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
 <input type={"password"} placeholder={"请再次输入密码"} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': errors.value?.confirmPassword })} /></div>
-<p className={"text-red-500 text-xs mt-1"}>{errors.value?.confirmPassword}</p></div>
+{errors.value?.confirmPassword ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.confirmPassword}</p>) : null}</div>
 <div className={"mb-5"}><div className={"flex items-center"}><input className={"w-4 h-4 text-green-500 border-gray-300 rounded focus:ring-green-500"} type={"checkbox"} id={"agreeToTerms"} />
 <label className={"ml-2 text-sm text-gray-600"} htmlFor={"agreeToTerms"}> 我已阅读并同意 
 <button className={"text-green-500 hover:underline"} type={"button"} onClick={(e) => { e.preventDefault(); return (showTermsDialog)(e) }}>《商家注册协议》</button></label></div>
-<p className={"text-red-500 text-xs mt-1"}>{errors.value?.agreeToTerms}</p></div>
+{errors.value?.agreeToTerms ? (<p className={"text-red-500 text-xs mt-1"}>{errors.value?.agreeToTerms}</p>) : null}</div>
 <button className={"w-full py-3.5 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg text-base font-semibold cursor-pointer transition-all hover:from-green-600 hover:to-green-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-green-500/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none mt-2.5 relative overflow-hidden"} type={"submit"} disabled={registerLoading.value || isSubmitting.value}>{registerLoading.value || isSubmitting.value ? '注册中...' : '注册'}</button>
 <div className={"flex items-center justify-center mt-5 gap-2"}><span className={"text-sm text-gray-600"}>已有账号？</span>
 <button className={"text-sm text-green-500 font-medium hover:underline"} type={"button"} onClick={goToLogin}> 立即登录 </button></div>

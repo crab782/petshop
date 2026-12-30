@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, Calendar, Clock, Eye, X, Loader2 } from '@/migration/compat/icons'
 import { getUserAppointments, cancelAppointment, type Appointment } from '@/api/user'
@@ -24,7 +24,7 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const appointments = ref<Appointment[]>([])
 const statusFilter = ref<string>('全部')
@@ -168,8 +168,42 @@ onMounted(() => {
 <Input className={"w-[150px]"} type={"date"} /></div>
 <div className={"status-filter flex items-center gap-3"}><span className={"filter-label text-sm text-gray-600 font-medium"}>状态：</span>
 <div className={"filter-buttons flex flex-wrap gap-2"}>{(statusOptions)?.map((option) => (<Button key={option.value} variant={statusFilter.value === option.value ? 'default' : 'outline'} size={"sm"} onClick={(e) => { statusFilter.value = option.value }}>{option.label}</Button>))}</div></div></div></CardContent></Card>
-<Card className={"appointments-card rounded-lg mb-6"}><CardContent className={"p-0"}><div className={"flex justify-center py-16"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>
-null
+<Card className={"appointments-card rounded-lg mb-6"}><CardContent className={"p-0"}>{loading.value ? (<div className={"flex justify-center py-16"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>) : ((filteredAppointments.value?.length === 0 ? (<div className={"text-center py-16 text-gray-500"}> 暂无预约记录 </div>) : (<div className={"overflow-x-auto"}><table className={"appointments-table w-full"}><thead ><tr className={"border-b border-gray-200 bg-gray-50"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>预约编号</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>服务名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>商家名称</th>
+<th className={"px-4 py-3 text-center text-sm font-medium text-gray-600"}>预约时间</th>
+<th className={"px-4 py-3 text-center text-sm font-medium text-gray-600"}>状态</th>
+<th className={"px-4 py-3 text-center text-sm font-medium text-gray-600"}>操作</th></tr></thead>
+<tbody >{(filteredAppointments.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3"}><span className={"appointment-id font-medium text-blue-500"}>#
+{row.id}</span></td>
+<td className={"px-4 py-3"}><div className={"service-name font-medium text-gray-800"}>{row.serviceName}</div></td>
+<td className={"px-4 py-3"}><div className={"merchant-name text-gray-600 text-sm"}>{row.merchantName}</div></td>
+<td className={"px-4 py-3 text-center"}><div className={"appointment-time flex items-center justify-center gap-1 text-sm text-gray-600"}><Clock className={"w-4 h-4"} />
+ 
+{formatDate(row.appointmentTime)}</div></td>
+<td className={"px-4 py-3 text-center"}><Badge className={cn("text-xs rounded-full px-3 py-1", statusTagType(row.status))}>{statusMap[row.status] || row.status}</Badge></td>
+<td className={"px-4 py-3 text-center"}><div className={"flex items-center justify-center gap-2"}><Button className={"flex items-center gap-1"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDetail(row) }}><Eye className={"w-4 h-4"} />
+ 详情 </Button>
+{canCancel(row.status) ? (<Button className={"flex items-center gap-1 text-red-500 hover:text-red-600 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleCancel(row) }}><X className={"w-4 h-4"} />
+ 取消 </Button>) : null}</div></td></tr>))}</tbody></table></div>)))}
+{filteredAppointments.value?.length === 0 ? (<div className={"text-center py-16 text-gray-500"}> 暂无预约记录 </div>) : (<div className={"overflow-x-auto"}><table className={"appointments-table w-full"}><thead ><tr className={"border-b border-gray-200 bg-gray-50"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>预约编号</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>服务名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>商家名称</th>
+<th className={"px-4 py-3 text-center text-sm font-medium text-gray-600"}>预约时间</th>
+<th className={"px-4 py-3 text-center text-sm font-medium text-gray-600"}>状态</th>
+<th className={"px-4 py-3 text-center text-sm font-medium text-gray-600"}>操作</th></tr></thead>
+<tbody >{(filteredAppointments.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3"}><span className={"appointment-id font-medium text-blue-500"}>#
+{row.id}</span></td>
+<td className={"px-4 py-3"}><div className={"service-name font-medium text-gray-800"}>{row.serviceName}</div></td>
+<td className={"px-4 py-3"}><div className={"merchant-name text-gray-600 text-sm"}>{row.merchantName}</div></td>
+<td className={"px-4 py-3 text-center"}><div className={"appointment-time flex items-center justify-center gap-1 text-sm text-gray-600"}><Clock className={"w-4 h-4"} />
+ 
+{formatDate(row.appointmentTime)}</div></td>
+<td className={"px-4 py-3 text-center"}><Badge className={cn("text-xs rounded-full px-3 py-1", statusTagType(row.status))}>{statusMap[row.status] || row.status}</Badge></td>
+<td className={"px-4 py-3 text-center"}><div className={"flex items-center justify-center gap-2"}><Button className={"flex items-center gap-1"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDetail(row) }}><Eye className={"w-4 h-4"} />
+ 详情 </Button>
+{canCancel(row.status) ? (<Button className={"flex items-center gap-1 text-red-500 hover:text-red-600 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleCancel(row) }}><X className={"w-4 h-4"} />
+ 取消 </Button>) : null}</div></td></tr>))}</tbody></table></div>)}
 null</CardContent></Card>
 <div className={"stats-section mt-6"}><div className={"grid grid-cols-2 sm:grid-cols-4 gap-4"}><Card className={"stat-card text-center p-5 rounded-lg"}><div className={"stat-value text-3xl font-bold text-gray-800"}>{Array.isArray(appointments.value) ? appointments.value?.length : 0}</div>
 <div className={"stat-label text-sm text-gray-500 mt-2"}>总预约数</div></Card>
@@ -186,7 +220,7 @@ null</CardContent></Card>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { cancelDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={confirmCancel}>确认取消</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >预约详情</DialogTitle></DialogHeader>
-<div className={"detail-content py-2"}><div className={"space-y-3"}><div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>预约编号</span>
+{currentAppointment.value ? (<div className={"detail-content py-2"}><div className={"space-y-3"}><div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>预约编号</span>
 <span className={"flex-1 text-sm text-gray-800"}>#
 {currentAppointment.value?.id}</span></div>
 <div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>服务名称</span>
@@ -197,10 +231,10 @@ null</CardContent></Card>
 <span className={"flex-1 text-sm text-gray-800"}>{formatDate(currentAppointment.value?.appointmentTime)}</span></div>
 <div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>预约状态</span>
 <span className={"flex-1"}><Badge className={cn("text-xs rounded-full px-3 py-1", statusTagType(currentAppointment.value?.status))}>{statusMap[currentAppointment.value?.status] || currentAppointment.value?.status}</Badge></span></div>
-<div className={"flex py-2"}><span className={"w-24 text-sm text-gray-500"}>备注</span>
-<span className={"flex-1 text-sm text-gray-800"}>{currentAppointment.value?.notes}</span></div></div></div>
+{currentAppointment.value?.notes ? (<div className={"flex py-2"}><span className={"w-24 text-sm text-gray-500"}>备注</span>
+<span className={"flex-1 text-sm text-gray-800"}>{currentAppointment.value?.notes}</span></div>) : null}</div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
-<Button variant={"destructive"} onClick={(e) => { detailDialogVisible.value = false; handleCancel(currentAppointment.value) }}> 取消预约 </Button></DialogFooter></DialogContent></Dialog></div>
+{currentAppointment.value && canCancel(currentAppointment.value?.status) ? (<Button variant={"destructive"} onClick={(e) => { detailDialogVisible.value = false; handleCancel(currentAppointment.value) }}> 取消预约 </Button>) : null}</DialogFooter></DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

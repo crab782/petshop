@@ -211,8 +211,78 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-315e6p pricing-settings p-6 space-y-6"}><div className={"page-header"}><h2 className={"text-2xl font-semibold"}>定价设置</h2></div>
-<Card ><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<Card >{loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Tabs className={"w-full"}><TabsList className={"grid w-full grid-cols-2"}><TabsTrigger value={"general"}>通用定价设置</TabsTrigger>
+<TabsTrigger value={"service"}>服务定价管理</TabsTrigger></TabsList>
+<TabsContent className={"p-6 space-y-6"} value={"general"}><div className={"grid gap-6"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>默认定价类型</Label>
+<div className={"flex items-center gap-2"}><Select ><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择定价类型"} /></SelectTrigger>
+<SelectContent >{(pricingTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>启用动态定价</Label>
+<div className={"flex items-center gap-2"}><Switch  />
+<span className={"text-sm text-muted-foreground"}>根据时段自动调整价格</span></div></div>
+<div className={"border-t my-4"} />
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>高峰时段加价倍数</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"1"} max={"3"} step={"0.1"} />
+<span className={"text-sm text-muted-foreground"}>例如：1.2 表示加价 20%</span></div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>低谷时段折扣</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={"1"} step={"0.05"} />
+<span className={"text-sm text-muted-foreground"}>例如：0.8 表示打 8 折</span></div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>周末加价倍数</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"1"} max={"3"} step={"0.1"} />
+<span className={"text-sm text-muted-foreground"}>周末服务价格倍数</span></div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>节假日加价倍数</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"1"} max={"3"} step={"0.1"} />
+<span className={"text-sm text-muted-foreground"}>节假日服务价格倍数</span></div></div>
+<div className={"border-t my-4"} />
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>会员折扣</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={"1"} step={"0.05"} />
+<span className={"text-sm text-muted-foreground"}>会员享受的折扣比例</span></div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>新客折扣</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={"1"} step={"0.05"} />
+<span className={"text-sm text-muted-foreground"}>新客户首次消费折扣</span></div></div>
+<div className={"border-t my-4"} />
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>最低服务价格</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} />
+<span className={"text-sm text-muted-foreground"}>元，服务最低价格限制</span></div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>最高服务价格</Label>
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} />
+<span className={"text-sm text-muted-foreground"}>元，服务最高价格限制</span></div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>价格取整方式</Label>
+<div className={"flex items-center gap-2"}><Select ><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择取整方式"} /></SelectTrigger>
+<SelectContent >{(priceRoundingOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div>
+<div className={"flex justify-end pt-4"}><Button disabled={saving.value} onClick={handleSaveSettings}><Save className={"mr-1 h-4 w-4"} />
+ 保存设置 </Button></div></div></TabsContent>
+<TabsContent className={"p-6 space-y-6"} value={"service"}><div className={"flex justify-between items-center"}><h3 className={"text-lg font-semibold"}>服务定价列表</h3>
+<Button onClick={handleCreatePricing}><Plus className={"mr-1 h-4 w-4"} />
+ 新增定价 </Button></div>
+<Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
+<TableHead >服务名称</TableHead>
+<TableHead className={"w-[100px]"}>基础价格</TableHead>
+<TableHead className={"w-[100px]"}>小型犬</TableHead>
+<TableHead className={"w-[100px]"}>中型犬</TableHead>
+<TableHead className={"w-[100px]"}>大型犬</TableHead>
+<TableHead className={"w-[100px]"}>猫咪</TableHead>
+<TableHead className={"w-[80px]"}>时长</TableHead>
+<TableHead className={"w-[80px]"}>状态</TableHead>
+<TableHead className={"w-[120px]"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(servicePricingList.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{row.serviceName}</TableCell>
+<TableCell >¥
+{row.basePrice}</TableCell>
+<TableCell >¥
+{row.smallDogPrice || '-'}</TableCell>
+<TableCell >¥
+{row.mediumDogPrice || '-'}</TableCell>
+<TableCell >¥
+{row.largeDogPrice || '-'}</TableCell>
+<TableCell >¥
+{row.catPrice || '-'}</TableCell>
+<TableCell >{row.duration}
+分钟</TableCell>
+<TableCell ><Badge variant={row.isActive ? 'success' : 'secondary'}>{row.isActive ? '启用' : '禁用'}</Badge></TableCell>
+<TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEditPricing(row) }}><Edit className={"h-4 w-4"} /></Button>
+<Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDeletePricing(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
+{servicePricingList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>)}
 null</Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{pricingDialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>服务名称</Label>

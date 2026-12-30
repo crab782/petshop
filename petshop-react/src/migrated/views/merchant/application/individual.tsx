@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import { submitApplication } from '@/api/merchant/merchant-application'
 export const Individual = IndividualPage
 export default function IndividualPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const submitting = ref(false)
 const errors = reactive<Record<string, string>>({})
 
@@ -125,33 +125,33 @@ const handleSubmit = async () => {
 <div className={"space-y-2"}><Label htmlFor={"merchantName"}>商户名称 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"merchantName"} placeholder={"请输入商户名称"} maxLength={"100"} className={cn("", { 'border-red-500': errors.merchantName })} />
-<p className={"text-sm text-red-500"}>{errors.merchantName}</p>
+{errors.merchantName ? (<p className={"text-sm text-red-500"}>{errors.merchantName}</p>) : null}
 <p className={"text-xs text-gray-400"}>{formData.merchantName.length}
 /100</p></div>
 <div className={"space-y-2"}><Label htmlFor={"businessScope"}>经营范围 
 <span className={"text-red-500"}>*</span></Label>
 <textarea id={"businessScope"} rows={"4"} placeholder={"请输入经营范围"} maxLength={"500"} className={cn("w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400", { 'border-red-500': errors.businessScope })} />
-<p className={"text-sm text-red-500"}>{errors.businessScope}</p>
+{errors.businessScope ? (<p className={"text-sm text-red-500"}>{errors.businessScope}</p>) : null}
 <p className={"text-xs text-gray-400"}>{formData.businessScope.length}
 /500</p></div>
 <div className={"border-b pb-2 mb-4 mt-6"}><h3 className={"font-semibold text-gray-900"}>联系人信息</h3></div>
 <div className={"space-y-2"}><Label htmlFor={"contactPerson"}>联系人 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"contactPerson"} placeholder={"请输入联系人姓名"} maxLength={"50"} className={cn("", { 'border-red-500': errors.contactPerson })} />
-<p className={"text-sm text-red-500"}>{errors.contactPerson}</p></div>
+{errors.contactPerson ? (<p className={"text-sm text-red-500"}>{errors.contactPerson}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"contactPhone"}>联系电话 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"contactPhone"} placeholder={"请输入联系电话"} maxLength={"20"} className={cn("", { 'border-red-500': errors.contactPhone })} />
-<p className={"text-sm text-red-500"}>{errors.contactPhone}</p></div>
+{errors.contactPhone ? (<p className={"text-sm text-red-500"}>{errors.contactPhone}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"contactEmail"}>邮箱 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"contactEmail"} type={"email"} placeholder={"请输入邮箱地址"} maxLength={"100"} className={cn("", { 'border-red-500': errors.contactEmail })} />
-<p className={"text-sm text-red-500"}>{errors.contactEmail}</p></div>
+{errors.contactEmail ? (<p className={"text-sm text-red-500"}>{errors.contactEmail}</p>) : null}</div>
 <div className={"border-b pb-2 mb-4 mt-6"}><h3 className={"font-semibold text-gray-900"}>经营地址</h3></div>
 <div className={"space-y-2"}><Label htmlFor={"businessAddress"}>经营地址 
 <span className={"text-red-500"}>*</span></Label>
 <textarea id={"businessAddress"} rows={"3"} placeholder={"请输入详细经营地址"} maxLength={"255"} className={cn("w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400", { 'border-red-500': errors.businessAddress })} />
-<p className={"text-sm text-red-500"}>{errors.businessAddress}</p>
+{errors.businessAddress ? (<p className={"text-sm text-red-500"}>{errors.businessAddress}</p>) : null}
 <p className={"text-xs text-gray-400"}>{formData.businessAddress.length}
 /255</p></div>
 <div className={"border-b pb-2 mb-4 mt-6"}><h3 className={"font-semibold text-gray-900"}>备注信息</h3></div>
@@ -164,7 +164,7 @@ const handleSubmit = async () => {
 <li >2. 提交后工作人员将在 1-3 个工作日内完成审核</li>
 <li >3. 审核结果将通过短信和邮箱通知您</li></ul></div>
 <div className={"flex gap-3 justify-end pt-4"}><Button type={"button"} variant={"outline"} onClick={goBack}>取消</Button>
-<Button type={"submit"} disabled={submitting.value}><span className={"animate-spin mr-2"}>⏳</span>
+<Button type={"submit"} disabled={submitting.value}>{submitting.value ? (<span className={"animate-spin mr-2"}>⏳</span>) : null}
  
 {submitting.value ? '提交中...' : '提交申请'}</Button></div></form></CardContent></Card></div>
     ) }

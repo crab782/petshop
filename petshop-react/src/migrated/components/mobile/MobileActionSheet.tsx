@@ -11,6 +11,7 @@ import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 const zIndex: any = undefined
 const title: any = undefined
 const actions: any = undefined
+const showCancel: any = undefined
 const cancelText: any = undefined
 
 
@@ -97,16 +98,16 @@ onUnmounted(() => {
     return { __jsx: () => (
 <ElCompat __tag="Teleport" className="vs-7x4324"><div onClick={handleMaskClick} className={cn("", maskClasses.value)} style={[{ zIndex }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <div className={cn("", sheetClasses.value)} style={[{ zIndex: zIndex + 1 }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"w-12 h-1 bg-muted rounded-full mx-auto mt-3"} />
-<div className={"px-4 py-3 text-center border-b border-border"}><h3 className={"text-base font-semibold"}>{title}</h3></div>
+{title ? (<div className={"px-4 py-3 text-center border-b border-border"}><h3 className={"text-base font-semibold"}>{title}</h3></div>) : null}
 <div className={"py-2"}>{(actions)?.map((action) => (<button key={action.key} onClick={(e) => { handleSelect(action) }} disabled={action.disabled} className={cn("", [
             'w-full px-4 py-3 text-left transition-colors flex items-center gap-3',
             action.disabled
               ? 'opacity-50 cursor-not-allowed'
               : 'hover:bg-accent active:bg-accent/50',
             action.destructive ? 'text-destructive' : 'text-foreground',
-          ])}><span className={"text-xl"}>{action.icon}</span>
+          ])}>{action.icon ? (<span className={"text-xl"}>{action.icon}</span>) : null}
 <span >{action.label}</span></button>))}</div>
-<div className={"px-4 py-3 border-t border-border"}><button className={"w-full py-3 text-center font-medium text-muted-foreground hover:bg-accent rounded-lg transition-colors"} onClick={handleCancel}>{cancelText}</button></div>
+{showCancel ? (<div className={"px-4 py-3 border-t border-border"}><button className={"w-full py-3 text-center font-medium text-muted-foreground hover:bg-accent rounded-lg transition-colors"} onClick={handleCancel}>{cancelText}</button></div>) : null}
 <div className={"safe-area-bottom"} /></div></ElCompat>
     ) }
   })

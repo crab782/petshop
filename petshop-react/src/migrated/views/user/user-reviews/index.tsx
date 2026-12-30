@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, Eye, Trash2, Star, AlertCircle } from '@/migration/compat/icons'
 import {
@@ -32,7 +32,7 @@ import { DialogFooter } from '@/components/ui/dialog'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const appointments = ref<Appointment[]>([])
@@ -269,9 +269,23 @@ onMounted(() => {
 <th className={"px-3 py-3 text-center text-sm font-medium text-gray-600 w-[160px]"}>预约时间</th>
 <th className={"px-3 py-3 text-center text-sm font-medium text-gray-600 w-[100px]"}>状态</th>
 <th className={"px-3 py-3 text-center text-sm font-medium text-gray-600 w-[100px]"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-3 py-12 text-center text-gray-500"} colSpan={"6"}><div className={"flex items-center justify-center gap-2"}><div className={"animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"} />
- 加载中... </div></td></tr></tbody>
-null
+{loading.value ? (<tbody ><tr ><td className={"px-3 py-12 text-center text-gray-500"} colSpan={"6"}><div className={"flex items-center justify-center gap-2"}><div className={"animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"} />
+ 加载中... </div></td></tr></tbody>) : ((completedAppointments.value?.length === 0 ? (<tbody ><tr ><td className={"px-3 py-12 text-center text-gray-500"} colSpan={"6"}><div className={"flex flex-col items-center gap-2"}><AlertCircle className={"h-12 w-12 text-gray-300"} />
+<span >暂无待评价订单</span></div></td></tr></tbody>) : (<tbody >{(completedAppointments.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition-colors"} key={row.id}><td className={"px-3 py-3 text-center text-sm"}>{row.id}</td>
+<td className={"px-3 py-3 text-sm"}>{row.serviceName}</td>
+<td className={"px-3 py-3 text-sm"}>{row.merchantName}</td>
+<td className={"px-3 py-3 text-center text-sm text-gray-600"}>{formatDate(row.appointmentTime)}</td>
+<td className={"px-3 py-3 text-center"}><span className={cn("", ['px-2 py-1 rounded-full text-xs font-medium', statusColor(row.status)])}>{statusText(row.status)}</span></td>
+<td className={"px-3 py-3 text-center"}><Button size={"sm"} onClick={(e) => { openReviewDialog(row) }}><Star className={"h-4 w-4 mr-1"} />
+ 评价 </Button></td></tr>))}</tbody>)))}
+{completedAppointments.value?.length === 0 ? (<tbody ><tr ><td className={"px-3 py-12 text-center text-gray-500"} colSpan={"6"}><div className={"flex flex-col items-center gap-2"}><AlertCircle className={"h-12 w-12 text-gray-300"} />
+<span >暂无待评价订单</span></div></td></tr></tbody>) : (<tbody >{(completedAppointments.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition-colors"} key={row.id}><td className={"px-3 py-3 text-center text-sm"}>{row.id}</td>
+<td className={"px-3 py-3 text-sm"}>{row.serviceName}</td>
+<td className={"px-3 py-3 text-sm"}>{row.merchantName}</td>
+<td className={"px-3 py-3 text-center text-sm text-gray-600"}>{formatDate(row.appointmentTime)}</td>
+<td className={"px-3 py-3 text-center"}><span className={cn("", ['px-2 py-1 rounded-full text-xs font-medium', statusColor(row.status)])}>{statusText(row.status)}</span></td>
+<td className={"px-3 py-3 text-center"}><Button size={"sm"} onClick={(e) => { openReviewDialog(row) }}><Star className={"h-4 w-4 mr-1"} />
+ 评价 </Button></td></tr>))}</tbody>)}
 null</table></div></div>
 <div ><div className={"filter-section mb-5 pb-4 border-b border-gray-200"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>关键词</label>
 <div className={"relative"}><Input className={"w-[200px] pl-9"} placeholder={"搜索服务/商家/评价"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
@@ -291,12 +305,30 @@ null</table></div></div>
 <th className={"px-3 py-3 text-left text-sm font-medium text-gray-600 min-w-[200px]"}>评价内容</th>
 <th className={"px-3 py-3 text-center text-sm font-medium text-gray-600 w-[160px]"}>评价时间</th>
 <th className={"px-3 py-3 text-center text-sm font-medium text-gray-600 w-[160px]"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-3 py-12 text-center text-gray-500"} colSpan={"6"}><div className={"flex items-center justify-center gap-2"}><div className={"animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"} />
- 加载中... </div></td></tr></tbody>
-null
+{loading.value ? (<tbody ><tr ><td className={"px-3 py-12 text-center text-gray-500"} colSpan={"6"}><div className={"flex items-center justify-center gap-2"}><div className={"animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"} />
+ 加载中... </div></td></tr></tbody>) : ((filteredReviews.value?.length === 0 ? (<tbody ><tr ><td className={"px-3 py-12 text-center text-gray-500"} colSpan={"6"}><div className={"flex flex-col items-center gap-2"}><AlertCircle className={"h-12 w-12 text-gray-300"} />
+<span >暂无已评价记录</span></div></td></tr></tbody>) : (<tbody >{(filteredReviews.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition-colors"} key={row.id}><td className={"px-3 py-3 text-sm"}>{row.serviceName}</td>
+<td className={"px-3 py-3 text-sm"}>{row.merchantName}</td>
+<td className={"px-3 py-3 text-center"}><div className={"flex justify-center gap-0.5"}>{(renderStars(row.rating))?.map((filled, i) => (<Star key={i} className={cn("", ['h-4 w-4', filled ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'])} />))}</div></td>
+<td className={"px-3 py-3 text-sm"}><div className={"line-clamp-2"}>{row.comment || '暂无评价内容'}</div></td>
+<td className={"px-3 py-3 text-center text-sm text-gray-600"}>{formatDate(row.createdAt)}</td>
+<td className={"px-3 py-3 text-center"}><div className={"flex items-center justify-center gap-1"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button>
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDeleteReview(row) }}><Trash2 className={"h-4 w-4 mr-1"} />
+ 删除 </Button></div></td></tr>))}</tbody>)))}
+{filteredReviews.value?.length === 0 ? (<tbody ><tr ><td className={"px-3 py-12 text-center text-gray-500"} colSpan={"6"}><div className={"flex flex-col items-center gap-2"}><AlertCircle className={"h-12 w-12 text-gray-300"} />
+<span >暂无已评价记录</span></div></td></tr></tbody>) : (<tbody >{(filteredReviews.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition-colors"} key={row.id}><td className={"px-3 py-3 text-sm"}>{row.serviceName}</td>
+<td className={"px-3 py-3 text-sm"}>{row.merchantName}</td>
+<td className={"px-3 py-3 text-center"}><div className={"flex justify-center gap-0.5"}>{(renderStars(row.rating))?.map((filled, i) => (<Star key={i} className={cn("", ['h-4 w-4', filled ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'])} />))}</div></td>
+<td className={"px-3 py-3 text-sm"}><div className={"line-clamp-2"}>{row.comment || '暂无评价内容'}</div></td>
+<td className={"px-3 py-3 text-center text-sm text-gray-600"}>{formatDate(row.createdAt)}</td>
+<td className={"px-3 py-3 text-center"}><div className={"flex items-center justify-center gap-1"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button>
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDeleteReview(row) }}><Trash2 className={"h-4 w-4 mr-1"} />
+ 删除 </Button></div></td></tr>))}</tbody>)}
 null</table></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >评价服务</DialogTitle></DialogHeader>
-<div className={"flex flex-col gap-3 py-4"}><div className={"flex items-start"}><span className={"text-sm text-gray-500 w-20 flex-shrink-0"}>服务名称：</span>
+{currentAppointment.value ? (<div className={"flex flex-col gap-3 py-4"}><div className={"flex items-start"}><span className={"text-sm text-gray-500 w-20 flex-shrink-0"}>服务名称：</span>
 <span className={"text-sm text-gray-800"}>{currentAppointment.value?.serviceName}</span></div>
 <div className={"flex items-start"}><span className={"text-sm text-gray-500 w-20 flex-shrink-0"}>商家名称：</span>
 <span className={"text-sm text-gray-800"}>{currentAppointment.value?.merchantName}</span></div>
@@ -311,11 +343,11 @@ null</table></div></div></CardContent></Card>
 <span className={"text-red-500"}>*</span></label>
 <textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} placeholder={"请输入您的评价..."} maxLength={"500"} rows={"4"} />
 <span className={"text-xs text-gray-400 text-right"}>{reviewForm.value?.comment.length}
-/500</span></div></div>
+/500</span></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { reviewDialogVisible.value = false }}>取消</Button>
 <Button disabled={reviewLoading.value} onClick={submitReview}> 提交评价 </Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >评价详情</DialogTitle></DialogHeader>
-<div className={"flex flex-col gap-4 py-4"}><div className={"flex items-start"}><span className={"text-sm text-gray-400 w-20 flex-shrink-0"}>服务名称：</span>
+{currentReview.value ? (<div className={"flex flex-col gap-4 py-4"}><div className={"flex items-start"}><span className={"text-sm text-gray-400 w-20 flex-shrink-0"}>服务名称：</span>
 <span className={"text-sm text-gray-800"}>{currentReview.value?.serviceName}</span></div>
 <div className={"flex items-start"}><span className={"text-sm text-gray-400 w-20 flex-shrink-0"}>商家名称：</span>
 <span className={"text-sm text-blue-500 cursor-pointer hover:underline"} onClick={(e) => { handleViewMerchant(currentReview.value?.merchantId) }}>{currentReview.value?.merchantName}</span></div>
@@ -324,7 +356,7 @@ null</table></div></div></CardContent></Card>
 <div className={"flex items-start"}><span className={"text-sm text-gray-400 w-20 flex-shrink-0"}>评价内容：</span>
 <div className={"flex-1 text-sm text-gray-800 bg-gray-50 p-3 rounded"}>{currentReview.value?.comment || '暂无评价内容'}</div></div>
 <div className={"flex items-start"}><span className={"text-sm text-gray-400 w-20 flex-shrink-0"}>评价时间：</span>
-<span className={"text-sm text-gray-800"}>{formatDate(currentReview.value?.createdAt)}</span></div></div>
+<span className={"text-sm text-gray-800"}>{formatDate(currentReview.value?.createdAt)}</span></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

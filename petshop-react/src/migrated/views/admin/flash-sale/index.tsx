@@ -299,7 +299,37 @@ onMounted(() => {
 <Card ><CardHeader ><div className={"flex items-center justify-between"}><CardTitle >活动列表</CardTitle>
 <Button onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  创建活动 </Button></div></CardHeader>
-<CardContent ><div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>
+<CardContent >{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>ID</TableHead>
+<TableHead >活动名称</TableHead>
+<TableHead className={"w-[120px]"}>秒杀价格</TableHead>
+<TableHead className={"w-[120px]"}>原价</TableHead>
+<TableHead className={"w-[100px]"}>库存</TableHead>
+<TableHead className={"w-[100px]"}>已售</TableHead>
+<TableHead className={"w-[160px]"}>开始时间</TableHead>
+<TableHead className={"w-[160px]"}>结束时间</TableHead>
+<TableHead className={"w-[100px]"}>状态</TableHead>
+<TableHead className={"w-[320px] text-right"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(filteredFlashSales.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{row.title}</TableCell>
+<TableCell className={"text-red-600 font-medium"}>¥
+{row.flashPrice?.toFixed(2)}</TableCell>
+<TableCell className={"text-gray-400 line-through"}>¥
+{row.originalPrice?.toFixed(2)}</TableCell>
+<TableCell >{row.stock}</TableCell>
+<TableCell >{row.soldCount}</TableCell>
+<TableCell >{row.startDate}</TableCell>
+<TableCell >{row.endDate}</TableCell>
+<TableCell ><Badge variant={statusMap[row.status]?.variant as any || 'secondary'}>{statusMap[row.status]?.label || row.status}</Badge></TableCell>
+<TableCell className={"text-right space-x-2"}>{row.status === 'pending' ? (<Button size={"sm"} variant={"success"} onClick={(e) => { handleStart(row) }}><Play className={"w-4 h-4"} />
+<span className={"ml-1"}>开始</span></Button>) : null}
+{row.status === 'active' ? (<Button size={"sm"} variant={"warning"} onClick={(e) => { handleEnd(row) }}><Square className={"w-4 h-4"} />
+<span className={"ml-1"}>结束</span></Button>) : null}
+<Button size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"w-4 h-4"} />
+<span className={"ml-1"}>编辑</span></Button>
+<Button size={"sm"} onClick={(e) => { handleViewOrders(row) }}><Eye className={"w-4 h-4"} />
+<span className={"ml-1"}>订单</span></Button>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4"} />
+<span className={"ml-1"}>删除</span></Button></TableCell></TableRow>))}</TableBody></Table>)}
 null
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.value?.total}

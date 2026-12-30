@@ -2,21 +2,21 @@
 /* 由 petshop-vue 自动迁移生成：components/ui/select/SelectContent.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { cn } from '@/lib/utils'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
 import { cn } from '@/lib/utils'
-import { withDefaults, defineProps } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { withDefaults, defineProps } from '@/migration/compat'
 const position: any = undefined
 const sideOffset: any = undefined
 
 
 
 
-const { SelectPortal, SelectContent } = RadixVueCompat
-import { cn } from '@/lib/utils'
-
 export default function SelectContentPage() {
   const __vm = useCompatSetup(() => {
+const { SelectPortal, SelectContent } = RadixVueCompat
+
 interface Props {
   class?: string
   position?: 'item-aligned' | 'popper'

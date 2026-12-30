@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/erp/supply/cold-chain/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -152,17 +152,39 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>启运时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>预计到达</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>
-null
+ 加载中... </div></td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.orderNo}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.logisticsProvider}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.trackingNo}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}><span className={cn("", row.currentTemp >= 2 && row.currentTemp <= 8 ? 'text-green-500 font-bold' : 'text-red-500 font-bold')}>{row.currentTemp}
+°C </span></td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.targetTempRange}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.tempStatus === 'normal' ? (<Badge className={"bg-green-500"} variant={"default"}>正常</Badge>) : (<Badge variant={"destructive"}>异常</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.startTime}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.estimatedArrival}</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleViewTempChart(row) }}>温度曲线</Button></div></td></tr>)))))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.orderNo}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.logisticsProvider}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.trackingNo}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}><span className={cn("", row.currentTemp >= 2 && row.currentTemp <= 8 ? 'text-green-500 font-bold' : 'text-red-500 font-bold')}>{row.currentTemp}
+°C </span></td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.targetTempRange}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.tempStatus === 'normal' ? (<Badge className={"bg-green-500"} variant={"default"}>正常</Badge>) : (<Badge variant={"destructive"}>异常</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.startTime}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.estimatedArrival}</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleViewTempChart(row) }}>温度曲线</Button></div></td></tr>)))}
 {(tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.orderNo}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.logisticsProvider}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.trackingNo}</td>
 <td className={"px-4 py-3 text-sm text-center border-b"}><span className={cn("", row.currentTemp >= 2 && row.currentTemp <= 8 ? 'text-green-500 font-bold' : 'text-red-500 font-bold')}>{row.currentTemp}
 °C </span></td>
 <td className={"px-4 py-3 text-sm text-center border-b"}>{row.targetTempRange}</td>
-<td className={"px-4 py-3 text-sm text-center border-b"}><Badge className={"bg-green-500"} variant={"default"}>正常</Badge>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.tempStatus === 'normal' ? (<Badge className={"bg-green-500"} variant={"default"}>正常</Badge>) : (<Badge variant={"destructive"}>异常</Badge>)}
 null</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.startTime}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.estimatedArrival}</td>
@@ -185,7 +207,7 @@ null</td>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>物流商</label>
 <p className={"text-sm font-medium"}>{currentOrder.value?.logisticsProvider}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>温度状态</label>
-<p ><Badge className={"bg-green-500"} variant={"default"}>正常</Badge>
+<p >{currentOrder.value?.tempStatus === 'normal' ? (<Badge className={"bg-green-500"} variant={"default"}>正常</Badge>) : (<Badge variant={"destructive"}>异常</Badge>)}
 null</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>当前温度</label>
 <p className={"text-sm font-medium"}>{currentOrder.value?.currentTemp}
@@ -200,8 +222,8 @@ null</p></div>
 <p className={"text-sm font-medium"}>{currentOrder.value?.fromAddress}</p></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>收货地址</label>
 <p className={"text-sm font-medium"}>{currentOrder.value?.toAddress}</p></div></div>
-<div className={"mt-4 pt-4 border-t"}><h4 className={"text-sm font-medium mb-3"}>温度记录</h4>
-<div ref={__bindRef(chartRef)} className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-muted/50"}><th className={"px-3 py-2 text-left text-sm font-medium border-b"}>记录时间</th>
+{currentOrder.value?.tempRecords && currentOrder.value?.tempRecords.length > 0 ? (<div className={"mt-4 pt-4 border-t"}><h4 className={"text-sm font-medium mb-3"}>温度记录</h4>
+<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-muted/50"}><th className={"px-3 py-2 text-left text-sm font-medium border-b"}>记录时间</th>
 <th className={"px-3 py-2 text-center text-sm font-medium border-b"}>温度</th>
 <th className={"px-3 py-2 text-left text-sm font-medium border-b"}>位置</th>
 <th className={"px-3 py-2 text-center text-sm font-medium border-b"}>状态</th></tr></thead>
@@ -209,11 +231,11 @@ null</p></div>
 <td className={"px-3 py-2 text-sm text-center border-b"}><span className={cn("", record.temperature >= 2 && record.temperature <= 8 ? 'text-green-500 font-bold' : 'text-red-500 font-bold')}>{record.temperature}
 °C </span></td>
 <td className={"px-3 py-2 text-sm border-b"}>{record.location}</td>
-<td className={"px-3 py-2 text-sm text-center border-b"}><Badge className={"bg-green-500"} variant={"default"}>正常</Badge>
-null</td></tr>))}</tbody></table></div></div>
+<td className={"px-3 py-2 text-sm text-center border-b"}>{record.status === 'normal' ? (<Badge className={"bg-green-500"} variant={"default"}>正常</Badge>) : (<Badge variant={"destructive"}>异常</Badge>)}
+null</td></tr>))}</tbody></table></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >温度变化曲线</DialogTitle></DialogHeader>
-<div className={"h-96 w-full"} />
+<div className={"h-96 w-full"} ref={__bindRef(chartRef)} />
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { chartDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

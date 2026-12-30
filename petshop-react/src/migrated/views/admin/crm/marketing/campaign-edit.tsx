@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { ArrowLeft, Plus, Trash2 } from '@/migration/compat/icons'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import {
   getCampaignDetail,
   createCampaign,
@@ -26,12 +26,11 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const CampaignEdit = CampaignEditPage
 export default function CampaignEditPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const isEdit = ref(false)
@@ -157,18 +156,18 @@ onMounted(() => {
 <Input type={"datetime-local"} /></div>
 <div className={"space-y-2"}><Label >结束时间</Label>
 <Input type={"datetime-local"} /></div></div></CardContent></Card>
-<Card ><CardHeader ><CardTitle className={"text-lg"}>满减规则</CardTitle></CardHeader>
+{form.type === 'discount' ? (<Card ><CardHeader ><CardTitle className={"text-lg"}>满减规则</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >最低消费金额 (元)</Label>
 <Input type={"number"} placeholder={"最低消费金额"} /></div>
 <div className={"space-y-2"}><Label >优惠金额 (元)</Label>
 <Input type={"number"} placeholder={"优惠金额"} /></div>
 <div className={"space-y-2"}><Label >最大优惠金额 (元)</Label>
-<Input type={"number"} placeholder={"最大优惠金额"} /></div></div></CardContent></Card>
+<Input type={"number"} placeholder={"最大优惠金额"} /></div></div></CardContent></Card>) : null}
 <Card ><CardHeader ><CardTitle className={"text-lg"}>目标用户</CardTitle></CardHeader>
 <CardContent ><div className={"space-y-4"}><div className={"space-y-2"}><Label >用户群体</Label>
 <Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(targetOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
-<div className={"space-y-2"}><Label >指定会员等级</Label>
+{form.targetUsers === 'level' ? (<div className={"space-y-2"}><Label >指定会员等级</Label>
 <div className={"flex flex-wrap gap-2"}>{(levelOptions)?.map((opt) => (<label className={"flex items-center gap-2 cursor-pointer"} key={opt.value}><input className={"h-4 w-4"} type={"checkbox"} checked={form.targetLevel?.includes(opt.value)} onChange={(e) => { (e) => {
                     if ((e.target as HTMLInputElement).checked) {
                       form.targetLevel = [...(form.targetLevel || []), opt.value]
@@ -177,7 +176,7 @@ onMounted(() => {
                     }
                   } }} />
  
-{opt.label}</label>))}</div></div></div></CardContent></Card>
+{opt.label}</label>))}</div></div>) : null}</div></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><Button onClick={handleSubmit}>{isEdit.value ? '保存修改' : '创建活动'}</Button>
 <Button variant={"outline"} onClick={handleBack}> 取消 </Button></div></CardContent></Card></div>
     ) }

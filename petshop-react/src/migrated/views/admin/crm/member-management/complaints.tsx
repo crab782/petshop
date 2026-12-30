@@ -34,7 +34,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Complaints = ComplaintsPage
 export default function ComplaintsPage() {
   const __vm = useCompatSetup(() => {
@@ -219,8 +218,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>创建时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>) : ((complaintList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null))}
+{complaintList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null}
 {(complaintList.value)?.map((complaint) => (<tr className={"hover:bg-muted/50"} key={complaint.id}><td className={"px-4 py-3 text-sm"}>{complaint.id}</td>
 <td className={"px-4 py-3 text-sm"}>{complaint.username}</td>
 <td className={"px-4 py-3"}><Badge variant={getTypeBadge(complaint.type).variant}>{getTypeBadge(complaint.type).label}</Badge></td>
@@ -230,7 +229,7 @@ null
 <td className={"px-4 py-3 text-sm"}>{complaint.createTime}</td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(complaint) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
-<Button size={"sm"} onClick={(e) => { handleOpenProcess(complaint) }}> 处理 </Button></div></td></tr>))}</tbody></table></div>
+{complaint.status === 'pending' || complaint.status === 'processing' ? (<Button size={"sm"} onClick={(e) => { handleOpenProcess(complaint) }}> 处理 </Button>) : null}</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
@@ -247,7 +246,7 @@ null
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >投诉详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>投诉 ID</span>
+{currentComplaint.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>投诉 ID</span>
 <p className={"font-medium"}>{currentComplaint.value?.id}</p></div>
 <div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>用户</span>
 <p className={"font-medium"}>{currentComplaint.value?.username}</p></div>
@@ -261,10 +260,10 @@ null
 <p className={"font-medium"}>{currentComplaint.value?.createTime}</p></div></div>
 <div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>投诉内容</span>
 <p className={"p-3 bg-muted/50 rounded-md"}>{currentComplaint.value?.content}</p></div>
-<div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>附件图片</span>
-<div className={"flex flex-wrap gap-2"}>{(currentComplaint.value?.images)?.map((img, index) => (<img className={"w-20 h-20 object-cover rounded-md"} key={index} src={img} />))}</div></div>
-<div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>处理结果</span>
-<p className={"p-3 bg-muted/50 rounded-md"}>{currentComplaint.value?.result}</p></div></div></DialogContent></Dialog>
+{currentComplaint.value?.images && currentComplaint.value?.images.length > 0 ? (<div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>附件图片</span>
+<div className={"flex flex-wrap gap-2"}>{(currentComplaint.value?.images)?.map((img, index) => (<img className={"w-20 h-20 object-cover rounded-md"} key={index} src={img} />))}</div></div>) : null}
+{currentComplaint.value?.result ? (<div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>处理结果</span>
+<p className={"p-3 bg-muted/50 rounded-md"}>{currentComplaint.value?.result}</p></div>) : null}</div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >处理投诉</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >处理结果</Label>
 <textarea className={"w-full min-h-[100px] p-2 border rounded-md"} placeholder={"请输入处理结果"} /></div>
@@ -274,8 +273,8 @@ null
 <SelectItem value={"points"}>积分补偿</SelectItem>
 <SelectItem value={"coupon"}>优惠券补偿</SelectItem>
 <SelectItem value={"refund"}>退款补偿</SelectItem></SelectContent></Select></div>
-<div className={"space-y-2"}><Label >补偿数量/金额</Label>
-<Input type={"number"} placeholder={"请输入补偿数量或金额"} /></div></div>
+{processForm.compensationType !== 'none' ? (<div className={"space-y-2"}><Label >补偿数量/金额</Label>
+<Input type={"number"} placeholder={"请输入补偿数量或金额"} /></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { processDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleProcess}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

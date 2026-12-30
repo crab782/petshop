@@ -3,18 +3,19 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
-import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
-import { SlotCompat } from '@/migration/compat/jsx'
-
-
-
-const { DialogRoot, DialogPortal, DialogOverlay, DialogContent, DialogTitle, DialogDescription, DialogClose } = RadixVueCompat
 import { cn } from '@/lib/utils'
 import { X } from '@/migration/compat/icons'
+import { SlotCompat } from '@/migration/compat/jsx'
+import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
+
+
 
 export const Dialog = DialogPage
 export default function DialogPage() {
   const __vm = useCompatSetup(() => {
+const { DialogRoot, DialogPortal, DialogOverlay, DialogContent, DialogTitle, DialogDescription, DialogClose } = RadixVueCompat
+
+
 interface Props {
   open?: boolean
   class?: string

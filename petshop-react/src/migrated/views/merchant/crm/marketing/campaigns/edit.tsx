@@ -19,14 +19,14 @@ import {
   getCampaigns,
   type Campaign
 } from '@/api/crm'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const campaignId = ref(Number(route.query.id) || 0)
 const loading = ref(false)
@@ -132,9 +132,9 @@ onMounted(() => {
 <input className={"px-3 py-2 border rounded-md"} type={"date"} /></div></div>
 <div ><label className={"text-sm font-medium mb-1 block"}>目标人数</label>
 <input className={"w-full px-3 py-2 border rounded-md"} type={"number"} min={"1"} max={"1000000"} /></div>
-<div ><label className={"text-sm font-medium mb-1 block"}>折扣比例</label>
+{form.value?.type === 'discount' ? (<div ><label className={"text-sm font-medium mb-1 block"}>折扣比例</label>
 <div className={"flex items-center gap-2"}><input className={"flex-1 px-3 py-2 border rounded-md"} type={"number"} min={"1"} max={"10"} />
-<span className={"text-sm text-gray-500"}>折</span></div></div>
+<span className={"text-sm text-gray-500"}>折</span></div></div>) : null}
 <div ><label className={"text-sm font-medium mb-1 block"}>活动规则</label>
 <textarea className={"w-full px-3 py-2 border rounded-md resize-none"} rows={"4"} placeholder={"请输入活动规则"} /></div></div></CardContent></Card>
 <div className={"space-y-6"}><Card className={"rounded-xl"}><CardHeader ><CardTitle >活动预览</CardTitle></CardHeader>

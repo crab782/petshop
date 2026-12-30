@@ -11,7 +11,11 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import './OaMessageCenter.migrated.css'
+import { DynamicComponent } from '@/migration/compat/jsx'
 import { defineProps, defineEmits } from '@/migration/compat'
+const visible: any = undefined
+
+
 
 
 export const OaMessageCenter = OaMessageCenterPage
@@ -219,7 +223,7 @@ onUnmounted(() => {
 })
 
     return { __jsx: () => (
-<><Teleport className={"vs-r98lsg"} to={"body"}><ElCompat __tag="Transition"><div className={"fixed inset-0 z-50"}><div className={"fixed inset-0 bg-black/50 transition-opacity"} onClick={closeDrawer} />
+<><Teleport className={"vs-r98lsg"} to={"body"}><ElCompat __tag="Transition">{visible ? (<div className={"fixed inset-0 z-50"}><div className={"fixed inset-0 bg-black/50 transition-opacity"} onClick={closeDrawer} />
 <div className={"fixed right-0 top-0 h-full w-[400px] bg-white shadow-xl flex flex-col"}><div className={"flex items-center justify-between px-6 py-4 border-b border-gray-200"}><h2 className={"text-lg font-semibold text-gray-900"}>消息中心</h2>
 <div className={"flex items-center gap-2"}><Button className={"h-8 w-8"} variant={"ghost"} size={"icon"} onClick={handleMarkAllAsRead} title={"全部标记已读"}><Check className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"ghost"} size={"icon"} onClick={handleRefresh} title={"刷新"}><RefreshCw className={"h-4 w-4"} /></Button>
@@ -241,16 +245,28 @@ onUnmounted(() => {
                     : 'text-gray-500 hover:text-gray-700'
                 ))}><span className={"flex items-center gap-1"}>{typeInfo.label}
  
-<Badge className={"ml-1 h-5 min-w-5 px-1.5 text-xs"} variant={"destructive"}>{unreadCountByType.value[type]}</Badge></span></button>))}</div>
-<div className={"flex-1 flex flex-col items-center justify-center text-gray-400"}><Bell className={"h-12 w-12 mb-2"} />
-<p className={"text-sm"}>暂无消息</p></div>
-null</div></div></div></ElCompat></Teleport>
+{unreadCountByType.value[type] > 0 ? (<Badge className={"ml-1 h-5 min-w-5 px-1.5 text-xs"} variant={"destructive"}>{unreadCountByType.value[type]}</Badge>) : null}</span></button>))}</div>
+{filteredReminders.value?.length === 0 ? (<div className={"flex-1 flex flex-col items-center justify-center text-gray-400"}><Bell className={"h-12 w-12 mb-2"} />
+<p className={"text-sm"}>暂无消息</p></div>) : (<div className={"flex-1 overflow-y-auto pr-2"}><div className={"flex flex-col gap-3"}>{(filteredReminders.value)?.map((message) => (<div key={message.id} className={cn("", cn(
+                    'flex gap-3 p-3 rounded-lg border border-gray-200 transition-all cursor-pointer hover:bg-gray-50 hover:translate-x-1 hover:shadow-sm',
+                    message.isRead && 'opacity-70'
+                  ))}><div className={cn("", cn(
+                      'w-10 h-10 rounded-lg flex items-center justify-center text-white flex-shrink-0',
+                      typeMap[message.type].color
+                    ))}><DynamicComponent className={"h-5 w-5"} is={typeMap[message.type].icon} /></div>
+<div className={"flex-1 min-w-0"}><div className={"flex items-center justify-between mb-2"}><span className={"text-sm font-semibold text-gray-900"}>{message.title}</span>
+<Badge className={"text-xs"} variant={message.isRead ? 'secondary' : 'destructive'}>{message.isRead ? '已读' : '未读'}</Badge></div>
+<p className={"text-xs text-gray-600 leading-relaxed line-clamp-2 mb-2"}>{message.content}</p>
+<div className={"flex items-center justify-between"}><span className={"text-xs text-gray-400"}>{formatTime(message.createdAt)}</span>
+<div className={"flex items-center gap-2"}>{!message.isRead ? (<Button className={"h-auto p-0 text-xs text-primary"} variant={"link"} size={"sm"} onClick={(e) => { e.stopPropagation(); handleMarkAsRead(message.id) }}> 标记已读 </Button>) : null}
+<Button className={"h-auto p-0 text-xs text-destructive"} variant={"link"} size={"sm"} onClick={(e) => { e.stopPropagation(); handleDelete(message.id) }}> 删除 </Button></div></div></div></div>))}</div></div>)}
+null</div></div></div>) : null}</ElCompat></Teleport>
 <Teleport className={"vs-r98lsg"} to={"body"}><div className={"fixed bottom-4 right-4 z-[100] flex flex-col gap-2"}><ElCompat __tag="TransitionGroup">{(toasts.value)?.map((toast) => (<div key={toast.id} className={cn("", cn(
             'px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 text-sm font-medium',
             toast.type === 'success' 
               ? 'bg-green-500 text-white' 
               : 'bg-red-500 text-white'
-          ))}><CheckCircle className={"h-4 w-4"} />
+          ))}>{toast.type === 'success' ? (<CheckCircle className={"h-4 w-4"} />) : (<X className={"h-4 w-4"} />)}
 null
  
 {toast.message}</div>))}</ElCompat></div></Teleport></>

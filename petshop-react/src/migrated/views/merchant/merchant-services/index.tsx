@@ -18,7 +18,7 @@ import {
   batchDeleteServices,
   type MerchantService
 } from '@/api/merchant'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 
 export const Index = IndexPage
 export default function IndexPage() {
@@ -49,7 +49,7 @@ const searchForm = ref({
   status: ''
 })
 
-const { page, pageSize, total, setTotal, setPage, setPageSize, reset: resetPagination } = createPagination(1, 10)
+const { page, pageSize, total, setTotal, setPage, setPageSize, reset: resetPagination } = usePagination(1, 10)
 
 const fetchServices = async () => {
   loading.value = true
@@ -313,7 +313,7 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RotateCcw className={"w-4 h-4 mr-2"} />
  重置 </Button></div></div></div>
-<div className={"bg-white p-3 rounded-lg shadow mb-4 flex items-center gap-3"}><span className={"text-sm text-gray-600"}>已选择 
+{selectedServices.value?.length > 0 ? (<div className={"bg-white p-3 rounded-lg shadow mb-4 flex items-center gap-3"}><span className={"text-sm text-gray-600"}>已选择 
 {selectedServices.value?.length}
  项</span>
 <Button variant={"outline"} size={"sm"} onClick={handleBatchEnable}><Check className={"w-4 h-4 mr-1"} />
@@ -321,8 +321,31 @@ onMounted(() => {
 <Button variant={"outline"} size={"sm"} onClick={handleBatchDisable}><X className={"w-4 h-4 mr-1"} />
  批量禁用 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={handleBatchDelete}><Trash2 className={"w-4 h-4 mr-1"} />
- 批量删除 </Button></div>
-<div className={"bg-white rounded-lg shadow overflow-hidden"}><div className={"flex justify-center items-center p-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>
+ 批量删除 </Button></div>) : null}
+<div className={"bg-white rounded-lg shadow overflow-hidden"}>{loading.value ? (<div className={"flex justify-center items-center p-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>) : (<table className={"w-full"}><thead className={"bg-gray-50 border-b"}><tr ><th className={"px-4 py-3 w-[50px]"}><input className={"w-4 h-4"} type={"checkbox"} checked={isAllSelected()} onChange={(e) => { toggleSelectAll((e.target as HTMLInputElement).checked) }} /></th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>服务图片</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>服务名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>描述</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>价格（元）</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>时长</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>状态</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>创建时间</th>
+<th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
+<tbody >{(paginatedServices())?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3"}><input className={"w-4 h-4"} type={"checkbox"} checked={isRowSelected(row)} onChange={(e) => { handleSelectionChange(row, (e.target as HTMLInputElement).checked) }} /></td>
+<td className={"px-4 py-3"}><img className={"w-20 h-20 rounded-lg object-cover"} src={row.image || 'https://placeholder.com/100'} alt={"服务图片"} /></td>
+<td className={"px-4 py-3 text-sm"}>{row.name}</td>
+<td className={"px-4 py-3 text-sm max-w-[200px] truncate"} title={row.description}>{row.description}</td>
+<td className={"px-4 py-3 text-sm"}>¥
+{row.price?.toFixed(2)}</td>
+<td className={"px-4 py-3 text-sm"}>{formatDuration(row.duration)}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Badge variant={row.status === 'enabled' ? 'default' : 'secondary'} size={"sm"}>{row.status === 'enabled' ? '启用' : '禁用'}</Badge>
+<input className={"w-4 h-4"} type={"checkbox"} checked={row.status === 'enabled'} onChange={(e) => { handleStatusChange(row, (e.target as HTMLInputElement).checked) }} /></div></td>
+<td className={"px-4 py-3 text-sm"}>{formatDate(row.createdAt)}</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Pencil className={"w-4 h-4 mr-1"} />
+ 编辑 </Button>
+<Button className={"text-red-500"} variant={"link"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{paginatedServices().length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}>暂无服务数据</td></tr>) : null}</tbody></table>)}
 null</div>
 <div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-gray-600"}>共 
 {total.value}
@@ -339,15 +362,15 @@ null</div>
 <div className={"space-y-4 py-4"}><div ><label className={"block text-sm font-medium mb-1"}>服务名称 
 <span className={"text-red-500"}>*</span></label>
 <input type={"text"} placeholder={"请输入服务名称"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.name })} />
-<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.name}</p></div>
+{formErrors.value?.name ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.name}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>服务价格 
 <span className={"text-red-500"}>*</span></label>
 <input type={"number"} placeholder={"请输入服务价格"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.price })} />
-<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.price}</p></div>
+{formErrors.value?.price ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.price}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>服务时长 
 <span className={"text-red-500"}>*</span></label>
 <input type={"number"} placeholder={"请输入服务时长（分钟）"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.duration })} />
-<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.duration}</p></div>
+{formErrors.value?.duration ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.duration}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>服务类型</label>
 <select className={"w-full px-3 py-2 border rounded-md"}><option value={true}>请选择</option>
 {(serviceTypes)?.map((type) => (<option key={type} value={type}>{type}</option>))}</select></div>

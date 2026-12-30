@@ -1,14 +1,14 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/oa/task/edit.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElCompat, ElDatePicker, ElForm, ElFormItem, ElIcon, ElInput, ElInputNumber, ElOption, ElSelect, ElTag, ElUpload } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, reactive } from '@/migration/compat'
 import { toast } from 'sonner'
 import { getTaskDetail, updateTask, type Task, type TaskPriority, type TaskType } from '@/api/admin/oa/task'
 import { ArrowLeft } from '@/migration/compat/icons'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import './edit.migrated.css'
 import { ElMessage } from '@/migration/compat/element'
 
@@ -16,8 +16,8 @@ import { ElMessage } from '@/migration/compat/element'
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -194,7 +194,7 @@ onMounted(() => {
 <span className={"unit"}>小时</span></ElFormItem>
 <ElFormItem label={"任务描述"}><ElInput type={"textarea"} placeholder={"请输入任务描述"} rows={6} maxLength={"2000"} show-word-limit={true} /></ElFormItem>
 <ElFormItem label={"标签"}>{(formData.tags)?.map((tag) => (<ElTag key={tag} closable={true} disableTransitions={false} onClose={(e) => { handleRemoveTag(tag) }} style={["margin-right: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{tag}</ElTag>))}
-<ElInput className={"input-new-tag"} placeholder={"输入标签后按回车"} size={"small"} onKeyUp={(e) => { if (e.key !== "Enter") return; handleTagInput(e.target.value); e.target.value = '' }} /></ElFormItem>
+{formData.tags.length < 10 ? (<ElInput className={"input-new-tag"} placeholder={"输入标签后按回车"} size={"small"} onKeyUp={(e) => { if (e.key !== "Enter") return; handleTagInput(e.target.value); e.target.value = '' }} />) : null}</ElFormItem>
 <ElFormItem label={"任务附件"}><ElUpload action={"#"} autoUpload={false} limit={10} onChange={(file) => {
               formData.attachments.push({
                 name: file.name,
@@ -203,11 +203,11 @@ onMounted(() => {
                 type: file.raw?.type || ''
               })
             }} vSlotTip={() => (<><div className={"el-upload__tip"}> 支持多种文件类型，单个文件不超过 10MB </div></>)}><ElButton type={"primary"}>选择文件</ElButton></ElUpload>
-<div className={"attachment-list"}>{(formData.attachments)?.map((file, index) => (<div className={"attachment-item"} key={index}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
+{formData.attachments.length > 0 ? (<div className={"attachment-list"}>{(formData.attachments)?.map((file, index) => (<div className={"attachment-item"} key={index}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
 <span className={"file-name"}>{file.name}</span>
 <span className={"file-size"}>{(file.size / 1024).toFixed(1)}
  KB</span>
-<ElButton type={"danger"} size={"small"} onClick={(e) => { handleRemoveAttachment(index) }}> 删除 </ElButton></div>))}</div></ElFormItem>
+<ElButton type={"danger"} size={"small"} onClick={(e) => { handleRemoveAttachment(index) }}> 删除 </ElButton></div>))}</div>) : null}</ElFormItem>
 <ElFormItem ><ElButton type={"primary"} loading={submitLoading.value} onClick={handleSubmit}> 保存修改 </ElButton>
 <ElButton onClick={handleBack}>取消</ElButton></ElFormItem></ElForm></ElCard></div>
     ) }

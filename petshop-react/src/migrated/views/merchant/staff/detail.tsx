@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElCompat } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Wrench, Package, Star, FileCheck } from '@/migration/compat/icons'
 import { getStaffDetail, deleteStaff, resetStaffPassword, getStaffStats } from '@/api/merchantStaff'
@@ -13,8 +13,8 @@ import type { StaffDetail } from '@/api/merchantStaff'
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const staffInfo = ref<StaffDetail>({} as StaffDetail)
 const stats = reactive({

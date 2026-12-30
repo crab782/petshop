@@ -292,7 +292,7 @@ onMounted(() => {
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >预警详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警编号</label>
+{currentWarning.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警编号</label>
 <div className={"font-mono"}>{currentWarning.value?.warningNo}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警类型</label>
 <div ><Badge variant={"outline"}>{getWarningTypeText(currentWarning.value?.warningType)}</Badge></div></div>
@@ -311,12 +311,12 @@ onMounted(() => {
 <div >{currentWarning.value?.createTime}</div></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>预警详情</label>
 <div className={"p-2 border rounded-md bg-muted"}>{currentWarning.value?.warningDetail}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
-<div >{currentWarning.value?.handler}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
-<div >{currentWarning.value?.handleTime}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
-<div >{currentWarning.value?.handleResult}</div></div></div></div></DialogContent></Dialog>
+{currentWarning.value?.handler ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
+<div >{currentWarning.value?.handler}</div></div>) : null}
+{currentWarning.value?.handleTime ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
+<div >{currentWarning.value?.handleTime}</div></div>) : null}
+{currentWarning.value?.handleResult ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
+<div >{currentWarning.value?.handleResult}</div></div>) : null}</div></div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >处理异常预警</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>预警编号</label>
 <Input modelValue={currentWarning.value?.warningNo} disabled={true} /></div>

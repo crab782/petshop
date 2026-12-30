@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/data-statistics/orders.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ref, onMounted, onBeforeUnmount } from '@/migration/compat'
 import { toast } from 'sonner'
 import * as echarts from 'echarts'
@@ -32,13 +32,13 @@ import { TableHead } from '@/components/ui/table'
 import { TableCell } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 
 
 export const Orders = OrdersPage
 export default function OrdersPage() {
   const __vm = useCompatSetup(() => {
-const $router = getRouter()
+const $router = useRouter()
 const startDate = ref<string>('')
 const endDate = ref<string>('')
 const statusFilter = ref<string>('')
@@ -357,13 +357,13 @@ onBeforeUnmount(() => {
 <Button variant={"secondary"} onClick={handleExport}><Download className={"w-4 h-4 mr-2"} />
  导出报表 </Button></div></div></Card>
 <div className={"mb-5"}><Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>订单数量趋势</h3></div>
-<div ref={__bindRef(trendChartRef)} className={"w-full"} style={["height: 350px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
+<div className={"w-full"} ref={__bindRef(trendChartRef)} style={["height: 350px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
 <div className={"grid grid-cols-1 md:grid-cols-3 gap-5 mb-5"}><Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>订单状态分布</h3></div>
-<div ref={__bindRef(statusChartRef)} className={"w-full"} style={["height: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card>
+<div className={"w-full"} ref={__bindRef(statusChartRef)} style={["height: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card>
 <Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>订单类型分布</h3></div>
-<div ref={__bindRef(typeChartRef)} className={"w-full"} style={["height: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card>
+<div className={"w-full"} ref={__bindRef(typeChartRef)} style={["height: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card>
 <Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>支付方式分布</h3></div>
-<div ref={__bindRef(paymentChartRef)} className={"w-full"} style={["height: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
+<div className={"w-full"} ref={__bindRef(paymentChartRef)} style={["height: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
 <div className={"mb-5"}><Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>订单核心指标</h3></div>
 <div className={"grid grid-cols-1 md:grid-cols-4 gap-4 p-5"}><div className={"text-center p-5 bg-gray-50 rounded-lg"}><div className={"text-sm text-gray-500 mb-3"}>总订单数</div>
 <div className={"text-3xl font-bold text-blue-500 mb-2"}>{orderMetrics.value?.totalOrders}</div>
