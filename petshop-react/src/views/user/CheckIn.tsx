@@ -30,6 +30,7 @@ const CheckIn: React.FC = () => {
     { days: 7, points: 30 }
   ]
 
+  const loadDataRef = useRef<any>(undefined)
   useEffect(() => {
     loadDataRef.current()
   }, [])
@@ -49,7 +50,6 @@ const CheckIn: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadDataRef = useRef(loadData)
   loadDataRef.current = loadData
 
   const handleCheckIn = async () => {

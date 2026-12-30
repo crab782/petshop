@@ -37,6 +37,7 @@ const UserCart: React.FC = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
   const [updating, setUpdating] = useState<number | null>(null)
 
+  const loadCartRef = useRef<any>(undefined)
   useEffect(() => {
     loadCartRef.current()
   }, [])
@@ -55,7 +56,6 @@ const UserCart: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadCartRef = useRef(loadCart)
   loadCartRef.current = loadCart
 
   const handleQuantityChange = async (cartId: number, quantity: number) => {

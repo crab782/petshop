@@ -36,6 +36,7 @@ const MerchantHome: React.FC = () => {
   const [recentReviews, setRecentReviews] = useState<RecentReview[]>([])
   const [appointmentStats, setAppointmentStats] = useState<AppointmentStats | null>(null)
 
+  const loadDashboardDataRef = useRef<any>(undefined)
   useEffect(() => {
     loadDashboardDataRef.current()
   }, [])
@@ -68,7 +69,6 @@ const MerchantHome: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadDashboardDataRef = useRef(loadDashboardData)
   loadDashboardDataRef.current = loadDashboardData
 
   const orderColumns: ColumnsType<RecentOrder> = [

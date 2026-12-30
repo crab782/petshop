@@ -25,6 +25,7 @@ const UserShop: React.FC = () => {
   const [isFavorited, setIsFavorited] = useState(false)
   const [activeTab, setActiveTab] = useState<'services' | 'products' | 'reviews'>('services')
 
+  const fetchShopInfoRef = useRef<any>(undefined)
   useEffect(() => {
     fetchShopInfoRef.current()
   }, [id])
@@ -57,7 +58,6 @@ const UserShop: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchShopInfoRef = useRef(fetchShopInfo)
   fetchShopInfoRef.current = fetchShopInfo
 
   const handleToggleFavorite = async () => {

@@ -29,6 +29,7 @@ const MedicalRecordDetailPage: React.FC = () => {
     cancelled: { text: '已取消', color: 'default' }
   }
 
+  const loadRecordDetailRef = useRef<any>(undefined)
   useEffect(() => {
     if (id) {
       loadRecordDetailRef.current()
@@ -46,7 +47,6 @@ const MedicalRecordDetailPage: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadRecordDetailRef = useRef(loadRecordDetail)
   loadRecordDetailRef.current = loadRecordDetail
 
   if (loading) {

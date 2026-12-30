@@ -32,6 +32,7 @@ const UserHome: React.FC = () => {
   const [todayAppointment, setTodayAppointment] = useState<AppointmentDetail | null>(null)
   const { token } = theme.useToken()
 
+  const loadHomeDataRef = useRef<any>(undefined)
   useEffect(() => {
     loadHomeDataRef.current()
   }, [])
@@ -56,7 +57,6 @@ const UserHome: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadHomeDataRef = useRef(loadHomeData)
   loadHomeDataRef.current = loadHomeData
 
   const getStatusColor = (status: string) => {

@@ -42,6 +42,7 @@ const UserMerchant: React.FC = () => {
     { label: '服务数量从多到少', value: 'service_desc' }
   ]
 
+  const fetchMerchantListRef = useRef<any>(undefined)
   useEffect(() => {
     fetchMerchantListRef.current()
   }, [currentPage, pageSize, keyword, rating, sortBy])
@@ -67,7 +68,6 @@ const UserMerchant: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchMerchantListRef = useRef(fetchMerchantList)
   fetchMerchantListRef.current = fetchMerchantList
 
   const handleSearch = () => {

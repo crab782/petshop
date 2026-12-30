@@ -91,6 +91,7 @@ const DataStatistics: React.FC = () => {
 
   const [dailyData, setDailyData] = useState<DailyStats[]>([])
 
+  const fetchStatisticsRef = useRef<any>(undefined)
   useEffect(() => {
     fetchStatisticsRef.current()
   }, [dateRange, timeDimension])
@@ -145,7 +146,6 @@ const DataStatistics: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchStatisticsRef = useRef(fetchStatistics)
   fetchStatisticsRef.current = fetchStatistics
 
   const handleReset = () => {

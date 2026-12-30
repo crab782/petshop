@@ -51,6 +51,7 @@ const OrderManagement: React.FC = () => {
   const [currentOrder, setCurrentOrder] = useState<MerchantOrder | null>(null)
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>(null)
 
+  const loadOrdersRef = useRef<any>(undefined)
   useEffect(() => {
     loadOrdersRef.current()
     loadStatsRef.current()
@@ -70,7 +71,6 @@ const OrderManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadOrdersRef = useRef(loadOrders)
   loadOrdersRef.current = loadOrders
 
   const loadStats = async () => {

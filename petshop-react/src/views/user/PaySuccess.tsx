@@ -31,6 +31,7 @@ const PaySuccess: React.FC = () => {
     bank: '银行卡'
   }
 
+  const loadOrderRef = useRef<any>(undefined)
   useEffect(() => {
     if (orderId) {
       loadOrderRef.current()
@@ -48,7 +49,6 @@ const PaySuccess: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadOrderRef = useRef(loadOrder)
   loadOrderRef.current = loadOrder
 
   if (loading) {

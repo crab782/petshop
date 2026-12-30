@@ -76,6 +76,7 @@ const AuctionList: React.FC = () => {
     return `${minutes}分钟`
   }
 
+  const loadAuctionsRef = useRef<any>(undefined)
   useEffect(() => {
     loadAuctionsRef.current()
   }, [filters.page, filters.pageSize])
@@ -92,7 +93,6 @@ const AuctionList: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadAuctionsRef = useRef(loadAuctions)
   loadAuctionsRef.current = loadAuctions
 
   const handleSearch = () => {

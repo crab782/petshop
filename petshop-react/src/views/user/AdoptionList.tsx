@@ -60,6 +60,7 @@ const AdoptionList: React.FC = () => {
     cancelled: { text: '已取消', color: 'default' }
   }
 
+  const loadPetsRef = useRef<any>(undefined)
   useEffect(() => {
     loadPetsRef.current()
   }, [filters.page, filters.pageSize])
@@ -76,7 +77,6 @@ const AdoptionList: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadPetsRef = useRef(loadPets)
   loadPetsRef.current = loadPets
 
   const handleSearch = () => {

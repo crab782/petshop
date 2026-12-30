@@ -57,6 +57,7 @@ const ServiceManagement: React.FC = () => {
 
   const pagination = usePagination(1, 10)
 
+  const loadServicesRef = useRef<any>(undefined)
   useEffect(() => {
     loadServicesRef.current()
     loadCategoriesRef.current()
@@ -77,7 +78,6 @@ const ServiceManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadServicesRef = useRef(loadServices)
   loadServicesRef.current = loadServices
 
   const loadCategories = async () => {

@@ -36,6 +36,7 @@ const Checkout: React.FC = () => {
     }).format(amount)
   }
 
+  const loadDataRef = useRef<any>(undefined)
   useEffect(() => {
     loadDataRef.current()
   }, [])
@@ -62,7 +63,6 @@ const Checkout: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadDataRef = useRef(loadData)
   loadDataRef.current = loadData
 
   const selectedAddressData = addresses.find(a => a.id === selectedAddress)

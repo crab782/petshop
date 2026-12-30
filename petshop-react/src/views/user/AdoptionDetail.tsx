@@ -28,6 +28,7 @@ const AdoptionDetail: React.FC = () => {
     return new Date(dateStr).toLocaleDateString('zh-CN')
   }
 
+  const loadPetDetailRef = useRef<any>(undefined)
   useEffect(() => {
     if (id) {
       loadPetDetailRef.current()
@@ -45,7 +46,6 @@ const AdoptionDetail: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadPetDetailRef = useRef(loadPetDetail)
   loadPetDetailRef.current = loadPetDetail
 
   const handleApply = () => {

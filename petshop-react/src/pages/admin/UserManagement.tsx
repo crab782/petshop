@@ -49,6 +49,7 @@ const UserManagement: React.FC = () => {
   const [form] = Form.useForm()
   const pagination = usePagination(1, 10)
 
+  const fetchUsersRef = useRef<any>(undefined)
   useEffect(() => {
     fetchUsersRef.current()
   }, [statusFilter])
@@ -65,7 +66,6 @@ const UserManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchUsersRef = useRef(fetchUsers)
   fetchUsersRef.current = fetchUsers
 
   const handleSearch = () => {
