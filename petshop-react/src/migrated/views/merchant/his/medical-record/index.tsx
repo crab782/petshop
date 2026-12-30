@@ -18,7 +18,7 @@ import { SelectValue } from '@/components/ui/select'
 import { SelectContent } from '@/components/ui/select'
 import { SelectItem } from '@/components/ui/select'
 import { getMerchantMedicalRecords, deleteMerchantMedicalRecord } from '@/api/merchant-medical'
-import { useAsync } from '@/hooks'
+import { useAsync } from '@/migration/compat/composables'
 
 export const Index = IndexPage
 export default function IndexPage() {

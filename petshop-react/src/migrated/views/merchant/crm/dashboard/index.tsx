@@ -12,7 +12,7 @@ import {
   type CustomerStats, type MemberLevel, type MarketingStats,
   type RepurchaseStats, type SurveyStats
 } from '@/api/crm'
-import { useAsync } from '@/hooks/useAsync'
+import { useAsync } from '@/migration/compat/composables'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import { Card } from '@/components/ui/card'

@@ -41,6 +41,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+const getBiReportsStore: any = undefined
+
 
 export const Index = IndexPage
 export default function IndexPage() {
@@ -65,7 +67,7 @@ const __compatFnRefs = new Map()
 
 const route = useRoute()
 const router = useRouter()
-const reportsStore = useBiReportsStore()
+const reportsStore = getBiReportsStore()
 
 const reportId = computed(() => Number(route.query.id) || 0)
 const instanceId = ref<number | undefined>(undefined)

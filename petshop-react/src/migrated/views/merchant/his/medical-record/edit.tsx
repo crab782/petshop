@@ -18,7 +18,7 @@ import { SelectValue } from '@/components/ui/select'
 import { SelectContent } from '@/components/ui/select'
 import { SelectItem } from '@/components/ui/select'
 import { getMerchantMedicalRecordById, createMerchantMedicalRecord, updateMerchantMedicalRecord } from '@/api/merchant-medical'
-import { useAsync } from '@/hooks'
+import { useAsync } from '@/migration/compat/composables'
 
 export const Edit = EditPage
 export default function EditPage() {

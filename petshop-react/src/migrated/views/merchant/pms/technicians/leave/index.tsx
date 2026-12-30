@@ -110,7 +110,7 @@ const fetchData = async () => {
   loading.value = true
   try {
     const res = await getTechnicianLeaveRecords()
-    leaveList.value = Array.isArray(res) ? res : (res as any)?.data || []
+    leaveList.value = res || []
     pagination.total = leaveList.value.length
   } catch (error) {
     toast.error('获取请假记录失败')
@@ -122,7 +122,7 @@ const fetchData = async () => {
 const fetchTechnicians = async () => {
   try {
     const res = await getTechnicianList({})
-    technicianList.value = Array.isArray(res) ? res : (res as any)?.data || []
+    technicianList.value = res || []
   } catch (error) {
     toast.error('获取技师列表失败')
   }

@@ -8,7 +8,7 @@ import { ref, computed, onMounted } from '@/migration/compat'
 import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Store, User, MapPin, Clock, Phone, Mail } from '@/migration/compat/icons'
-import { useAsync, useForm } from '@/hooks'
+import { useAsync, useForm } from '@/migration/compat/composables'
 import {
   getMerchantShopInfo,
   updateMerchantShopInfo,

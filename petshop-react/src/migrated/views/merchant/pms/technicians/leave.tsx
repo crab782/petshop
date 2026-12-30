@@ -92,9 +92,8 @@ const fetchData = async () => {
       params.technicianId = filterForm.technicianId
     }
     const res = await getLeaves(params)
-    const list = Array.isArray(res) ? res : (res as any)?.data || []
-    tableData.value = list
-    pagination.total = list.length
+    tableData.value = res.data || []
+    pagination.total = res.data?.length || 0
     
     calculateStats()
   } catch (error) {
@@ -114,7 +113,7 @@ const calculateStats = () => {
 const fetchTechnicians = async () => {
   try {
     const res = await getTechnicianList({})
-    technicianList.value = Array.isArray(res) ? res : (res as any)?.data || []
+    technicianList.value = res.data || []
   } catch (error) {
     toast.error('获取技师列表失败')
   }

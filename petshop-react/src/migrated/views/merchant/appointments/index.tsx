@@ -29,7 +29,7 @@ import {
   completeService,
   getAppointmentStats
 } from '@/api/merchant/pms/appointment'
-import { usePagination } from '@/hooks/usePagination'
+import { usePagination } from '@/migration/compat/composables'
 import dayjs from 'dayjs'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'

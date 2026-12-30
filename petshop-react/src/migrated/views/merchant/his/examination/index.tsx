@@ -18,7 +18,7 @@ import { SelectContent } from '@/components/ui/select'
 import { SelectItem } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { getMerchantExaminations, updateMerchantExamination } from '@/api/merchant-medical'
-import { useAsync } from '@/hooks'
+import { useAsync } from '@/migration/compat/composables'
 
 export const Index = IndexPage
 export default function IndexPage() {

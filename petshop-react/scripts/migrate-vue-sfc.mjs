@@ -211,7 +211,16 @@ function resolveVueImport(spec, currentFile) {
   // 且不依赖 normalize 的 useCompatSetup 锚点——该锚点已因 __bindRef 合并导入而失效）
   if (spec === '@element-plus/icons-vue') return { spec: '@/migration/compat/vue-packages', elementPlusIcons: true }
   if (spec === 'radix-vue') return { spec: '@/migration/compat/vue-packages', radixCompat: true }
-  if (/^@\/composables/.test(spec)) return { spec: spec.replace('@/composables', '@/hooks') }
+  // 组合式函数改用 compat 实现（基于 compat 响应式，可在 setup 闭包内安全调用，无 Rules-of-Hooks 问题）
+  // 兼容子路径导入（@/composables/usePagination 等）统一归一到 compat barrel
+  if (/^@\/composables(\/\w+)?$/.test(spec)) return { spec: '@/migration/compat/composables' }
+  // Pinia store：React 侧 zustand hook 不可在 setup 闭包内调用（Rules-of-Hooks），改用 compat 的 getState 访问器
+  const storeHook = spec.match(/^@\/stores\/(\w+)$/)
+  if (storeHook) {
+    const storeName = storeHook[1]
+    const pascal = storeName.replace(/(^|[-_])(\w)/g, (_, __, c) => c.toUpperCase())
+    return { spec: '@/migration/compat/stores', storeAccessor: `get${pascal}Store` }
+  }
   if (/^@\/directives/.test(spec)) return { spec: '@/migration/compat' }
   if (!spec.endsWith('.vue')) return { spec }
 
@@ -269,6 +278,10 @@ function rewriteImports(script, currentFile) {
   out = out.replace(/import\s+\{([^}]+)\}\s+from\s+['"]radix-vue['"]/g, (_, names) => {
     return `import { RadixVueCompat } from '@/migration/compat/vue-packages'\nconst { ${splitImportNames(names)} } = RadixVueCompat`
   })
+  // Pinia store hook → compat getState 访问器（zustand hook 不可在 setup 闭包内调用）
+  out = out.replace(/import\s+\{(\s*use(\w+)Store\s*)\}\s+from\s+['"]@\/stores\/\w+['"]/g,
+    (_, _names, storePascal) => `import { get${storePascal}Store } from '@/migration/compat/stores'`)
+  out = out.replace(/\buse(\w+)Store\(\)/g, (_, storePascal) => `get${storePascal}Store()`)
   return out
 }
 

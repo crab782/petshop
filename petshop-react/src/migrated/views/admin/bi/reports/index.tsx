@@ -37,6 +37,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+const getBiReportsStore: any = undefined
+
 
 export const Index = IndexPage
 export default function IndexPage() {
@@ -52,7 +54,7 @@ interface ReportWithFavorite extends Report {
 
 
 const router = useRouter()
-const reportsStore = useBiReportsStore()
+const reportsStore = getBiReportsStore()
 
 const reportList = ref<ReportWithFavorite[]>([])
 const loading = ref(false)

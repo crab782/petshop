@@ -9,7 +9,7 @@ import {
   updateRuleSettings,
   type RuleSettings
 } from '@/api/merchant'
-import { useAsync, useForm } from '@/hooks'
+import { useAsync, useForm } from '@/migration/compat/composables'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CardContent } from '@/components/ui/card'
