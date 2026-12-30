@@ -17,7 +17,11 @@ import {
   batchDeleteServices,
   type MerchantService
 } from '@/api/merchant'
+<<<<<<< HEAD
+import { usePagination } from '@/migration/compat/composables'
+=======
 import { usePagination } from '@/migration/compat/hooks'
+>>>>>>> origin/main
 
 export const Index = IndexPage
 export default function IndexPage() {

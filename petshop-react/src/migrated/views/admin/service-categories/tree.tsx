@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ref, watch, computed } from '@/migration/compat'
 import { Edit, Delete, Plus, MoreHorizontal } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
-import { useToast } from '@/hooks/useToast'
+import { useToast } from '@/migration/compat/composables'
 import { DynamicComponent } from '@/migration/compat/jsx'
 import { defineProps, defineEmits } from '@/migration/compat'
 const loading: any = undefined

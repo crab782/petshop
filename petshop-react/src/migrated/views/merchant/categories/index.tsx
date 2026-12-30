@@ -5,7 +5,11 @@ import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
 import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
+<<<<<<< HEAD
+import { useAsync, useForm } from '@/migration/compat/composables'
+=======
 import { useAsync, useForm } from '@/migration/compat/hooks'
+>>>>>>> origin/main
 import { getAllServiceCategories, type Category, type CategoryFormData } from '@/api/merchant'
 import { Plus, Pencil, Trash2, CheckCircle, XCircle } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'

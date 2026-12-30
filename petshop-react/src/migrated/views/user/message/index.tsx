@@ -7,7 +7,7 @@ import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, Download, Loader2, ChevronLeft, ChevronRight } from '@/migration/compat/icons'
 import messageApi, { type Message, type MessageStats } from '@/api/message'
-import { useUserStore } from '@/stores/user'
+import { getUserStore } from '@/migration/compat/stores'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,7 +32,7 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const userStore = useUserStore()
+const userStore = getUserStore()
 const userId = computed(() => userStore.userInfo?.id || 1)
 
 const loading = ref(false)

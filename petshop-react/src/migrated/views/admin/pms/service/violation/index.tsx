@@ -12,7 +12,7 @@ import {
   type ViolationRecord,
   type ViolationHandleRequest
 } from '@/api/pms/service-control'
-import { usePagination } from '@/hooks/usePagination'
+import { usePagination } from '@/migration/compat/composables'
 import {
   Search,
   RefreshCw,

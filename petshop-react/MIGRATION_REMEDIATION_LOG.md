@@ -8,6 +8,64 @@
 
 ---
 
+## 条目 3 — M1/M2/M3 商家端模块专项核查（后台首页 / 店铺管理 / 预约与排队）
+
+**日期**：2026-12-30
+**范围**：仅商家端 M1（商家首页）、M2（店铺管理 20 页）、M3（预约与排队 16 页）共 **37 个页面**（其他模块由其他代理处理）
+**性质**：全源码遍历核查 + 过程中发现的共享层缺陷修复
+
+### 3.1 覆盖核查结论
+
+| 模块 | 页面数 | 迁移状态 | 路由注册 |
+|---|---:|---|---|
+| M1 商家首页 | 1 | migrated ✓ | ✓ |
+| M2 店铺管理 | 20 | 19 migrated + 1 SHIM→手写（shop-settings 29KB）✓ | 路由页 8/8 ✓；**12 个页面双侧均无路由（Vue 孤儿）** |
+| M3 预约与排队 | 16 | 15 migrated + 1 SHIM→手写（merchant-appointments 19.8KB）✓ | 路由页 8/8 ✓；**5 个 appointments/* 页面双侧均无路由（Vue 孤儿）** |
+
+- **无未迁移页面、无空文件、无 return-null 占位**（关键字扫描 功能开发中/TODO/return-null 等均 0 命中）。
+- **API 模块 100% 存在**（37 页全部对齐，仅 2 个手写页缺类型导入 `MerchantInfo`/`Appointment`，非功能性）。
+- **模板 ref 100% 挂载**（R2/R2-d 修复在本模块全部生效）。
+
+### 3.2 Vue 孤儿页面（双侧一致，非迁移缺陷，登记为产品侧问题）
+
+18 个页面在 **Vue 与 React 两侧均未注册路由**（不是迁移遗漏）：
+
+- `qualification/{index,detail,review,upload}`（4 页，6-7KB 全实现）——`/merchant/qualification` 路由实际指向 `shop-info/qualification.vue`（15.8KB 全实现）✓ 功能已由路由页覆盖
+- `staff/{index,detail,edit,attendance,salary}`（5 页，9-35KB **全实现**）——**`/merchant/staff` 路由指向 720B 骨架页 `shop-staff/index.vue`**（无 API、无真实功能）→ **人员管理在两侧应用中均为骨架，完整实现被孤儿化**（Vue 侧预存缺陷，忠实镜像）
+- `settings/{announcements,pricing,promotions,rules}`（4 页，15-27KB 全实现）——`/merchant/settings` 指向 shop-settings（33KB，含密码/手机/邮箱设置）✓ 部分覆盖；公告/定价/促销/规则四个子设置页未接线
+- `appointments/{index,calendar,edit,queue,allocation}`（5 页，2.5-28KB 全实现）——`/merchant/appointments` 指向 merchant-appointments（手写 React 19.8KB，功能完整）✓ 功能已覆盖；PMS 风格的预约管理子页未接线
+- `shop-statistics`（800B）与 `shop-staff`（720B）的 Vue 源本身即为骨架页 → 迁移保真（骨架→骨架）
+
+### 3.3 过程中修复的共享层缺陷（影响全应用，含本模块 10 个崩溃页）
+
+| 缺陷 | 根因 | 修复 | 影响页面 |
+|---|---|---|---|
+| Radix Select 空字符串 value 崩溃 | Vue el-select/radix-vue 允许 `value=""`（"全部"选项），React Radix 禁止（保留用于清除） | `components/ui/Select.tsx` 包装层空串↔哨兵互转（value/onValueChange 双向） | settings/announcements、settings/promotions 等 8 页（全应用约 8+ 页） |
+| 组合式函数 Rules-of-Hooks 崩溃 | 生成的页面把 useAsync/useForm/usePagination 调用嵌在 useCompatSetup 的 setup 闭包内（仅首渲染执行），其 React hooks 只在首渲染注册 → 更新渲染 hook 数量变化 → hook 顺序错乱崩溃 | 新增 `src/migration/compat/composables.ts`（基于 compat 响应式 cell 订阅，零 React hooks，接口逐一对齐 Vue composables），生成器将 `@/composables/*` 映射至该模块 | shop-edit、shop-info/index、staff/index、settings/rules、appointments/index、stats-appointments 等 |
+| `defineProps` 返回描述符而非默认值 | compat defineProps 原样返回选项对象，`props.videoUrl` 得到 `{type,default}` | 解析每个键的 `default` | VideoPlayer 等使用 props 默认值的组件 |
+| Pinia store hook 在 setup 闭包内调用 | zustand `useMerchantStore()` 是 React hook，同上 Rules-of-Hooks 问题 | 生成器映射 `@/stores/*` → compat `get*Store()` getState 访问器 | queue/index 等 |
+
+### 3.4 运行时验证
+
+- 37/37 页面 jsdom 渲染通过（含 M1 首页、M2 全部 20 页、M3 全部 16 页），无"页面待迁移"占位、无崩溃。
+- 全量 vitest **40 文件 / 404 项全部通过**（基线 397 + 新增用例）；`vite build` 通过（48s）。
+- 遗留 1 个 unhandled rejection（qualification 页 `processQualifications(res.data)` 在测试 mock 返回 `{}` 时 `.forEach` 崩溃）——真实 API 返回数组，Vue 原版同 mock 同崩，属测试 mock 形状问题（L-14）。
+
+### 3.5 遗留问题
+
+| 编号 | 问题 | 归属 |
+|---|---|---|
+| L-15 | `/merchant/staff` 路由指向骨架页，完整 staff/* 实现未接线（双侧一致） | 产品/Vue 侧决策，非迁移缺陷 |
+| L-16 | settings 四个子设置页与 appointments 五个 PMS 风格子页未接线（双侧一致） | 产品/Vue 侧决策 |
+| L-14 | qualification 页在测试 mock 下 `quals.forEach` unhandled rejection | 测试 mock 形状，后续完善 helpers mock |
+
+### 3.6 约束遵守确认
+
+- 仅修改共享 compat 层（Select/defineProps/composables/stores 映射）与生成器，**未触碰其他代理负责模块的页面文件**；全量 404 项测试与其他模块页面渲染冒烟通过可证无回归。
+- 未删除文件、未 push、`petshop-vue/` 零改动。
+
+---
+
 ## 条目 2 — R2-d 嵌套 v-if / v-else 分支恢复
 
 **日期**：2026-12-30

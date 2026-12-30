@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { FileText, Upload, ZoomIn, Trash2, RefreshCw } from '@/migration/compat/icons'
-import { useAsync } from '@/hooks'
+import { useAsync } from '@/migration/compat/composables'
 import {
   getMerchantQualifications,
   updateMerchantQualifications,

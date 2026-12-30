@@ -215,7 +215,7 @@ const loadTechnicianDetail = async () => {
 
   try {
     const res = await getTechnicianDetail(Number(route.query.id))
-    const data = (res as any)?.data ?? res
+    const data = res.data
 
     Object.assign(form, {
       employeeNo: data.employeeNo,

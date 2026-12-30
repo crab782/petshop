@@ -18,7 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useForm, useAsync } from '@/hooks'
+import { useForm, useAsync } from '@/migration/compat/composables'
 import { adminRegister, type AdminRegisterData } from '@/api/auth'
 
 export const Register = RegisterPage

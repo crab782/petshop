@@ -6,7 +6,7 @@ import { ref, onMounted } from '@/migration/compat'
 import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Plus, Pencil, Trash2, Eye, CheckCircle, XCircle, User } from '@/migration/compat/icons'
-import { useAsync, usePagination } from '@/hooks'
+import { useAsync, usePagination } from '@/migration/compat/composables'
 import {
   getStaffList,
   deleteStaff,

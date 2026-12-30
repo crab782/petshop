@@ -22,7 +22,7 @@ import { CardContent } from '@/components/ui/card'
 import { CardHeader } from '@/components/ui/card'
 import { CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { useAsync } from '@/hooks'
+import { useAsync } from '@/migration/compat/composables'
 import { getHISDashboard, type HISDashboardData } from '@/api/his'
 import { DynamicComponent } from '@/migration/compat/jsx'
 

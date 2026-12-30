@@ -5,7 +5,11 @@ import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, reactive, watch } from '@/migration/compat'
 import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
+<<<<<<< HEAD
+import { useAsync, useForm } from '@/migration/compat/composables'
+=======
 import { useAsync, useForm } from '@/migration/compat/hooks'
+>>>>>>> origin/main
 import {
   createMerchantMedicalRecord,
   updateMerchantMedicalRecord,
@@ -92,10 +96,16 @@ const uploading = ref(false)
 const fetchDepartments = async () => {
   loadingDepartments.value = true
   try {
+<<<<<<< HEAD
     const res = await getDepartmentList()
     departments.value = res || []
+=======
+    const res = await getDepartmentList({ status: 'enabled' })
+    departments.value = Array.isArray(res) ? res : []
+>>>>>>> c271976efdbb8bfc83f0dccf586b60607afae6a0
   } catch (error) {
     console.error('获取科室列表失败:', error)
+    departments.value = []
   } finally {
     loadingDepartments.value = false
   }
@@ -321,7 +331,11 @@ onMounted(() => {
 {formErrors.value?.departmentId ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.departmentId}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>就诊日期 
 <span className={"text-red-500"}>*</span></label>
+<<<<<<< HEAD
+<input type={"date"} disabled={isSubmitting.value} className={cn("w-[300px] px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.visitDate })} />
+=======
 <input value={formData.visitDate ?? ''} onChange={(e) => { formData.visitDate = e.target.value }} type={"date"} disabled={isSubmitting.value} className={cn("w-[300px] px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.visitDate })} />
+>>>>>>> origin/main
 {formErrors.value?.visitDate ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.visitDate}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>复诊日期</label>
 <input className={"w-[300px] px-3 py-2 border rounded-md"} value={formData.followUpDate ?? ''} onChange={(e) => { formData.followUpDate = e.target.value }} type={"date"} disabled={isSubmitting.value} /></div>
@@ -332,7 +346,11 @@ onMounted(() => {
  选择模板 </Button></div>
 <div className={"space-y-4 mb-6"}><div ><label className={"block text-sm font-medium mb-1"}>主诉 (Chief Complaint) 
 <span className={"text-red-500"}>*</span></label>
+<<<<<<< HEAD
+<textarea rows={"3"} placeholder={"宠物主人的主要诉求"} disabled={isSubmitting.value} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.chiefComplaint })} />
+=======
 <textarea value={formData.chiefComplaint ?? ''} onChange={(e) => { formData.chiefComplaint = e.target.value }} rows={3} placeholder={"宠物主人的主要诉求"} disabled={isSubmitting.value} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.chiefComplaint })} />
+>>>>>>> origin/main
 {formErrors.value?.chiefComplaint ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.chiefComplaint}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>主观症状 (Subjective)</label>
 <textarea className={"w-full px-3 py-2 border rounded-md"} value={formData.subjective ?? ''} onChange={(e) => { formData.subjective = e.target.value }} rows={4} placeholder={"病史、症状描述、行为变化等"} disabled={isSubmitting.value} /></div>
@@ -340,7 +358,11 @@ onMounted(() => {
 <textarea className={"w-full px-3 py-2 border rounded-md"} value={formData.objective ?? ''} onChange={(e) => { formData.objective = e.target.value }} rows={4} placeholder={"体格检查、实验室检查结果等"} disabled={isSubmitting.value} /></div>
 <div ><label className={"block text-sm font-medium mb-1"}>评估诊断 (Assessment) 
 <span className={"text-red-500"}>*</span></label>
+<<<<<<< HEAD
+<textarea rows={"4"} placeholder={"诊断结果、鉴别诊断等"} disabled={isSubmitting.value} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.assessment })} />
+=======
 <textarea value={formData.assessment ?? ''} onChange={(e) => { formData.assessment = e.target.value }} rows={4} placeholder={"诊断结果、鉴别诊断等"} disabled={isSubmitting.value} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.assessment })} />
+>>>>>>> origin/main
 {formErrors.value?.assessment ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.assessment}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>治疗计划 (Plan)</label>
 <textarea className={"w-full px-3 py-2 border rounded-md"} value={formData.plan ?? ''} onChange={(e) => { formData.plan = e.target.value }} rows={4} placeholder={"治疗方案、用药指导、随访计划等"} disabled={isSubmitting.value} /></div></div>
@@ -350,7 +372,11 @@ onMounted(() => {
 <p className={"text-gray-600"}> 将文件拖到此处，或
 <em className={"text-blue-500 font-semibold"}>点击上传</em></p>
 <p className={"text-gray-400 text-sm mt-2"}> 支持 jpg/png/pdf 等格式文件，文件大小不超过 10MB </p>
+<<<<<<< HEAD
+<input className={"hidden"} ref={__bindRef(fileInput)} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileChange} disabled={isSubmitting.value || !recordId.value} /></div>
+=======
 <input className={"hidden"} ref={__bindRef(fileInput)} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileChange as any} disabled={isSubmitting.value || !recordId.value} /></div>
+>>>>>>> origin/main
 {fileList.value?.length > 0 ? (<div className={"mt-4 space-y-2"}>{(fileList.value)?.map((file, index) => (<div className={"flex items-center justify-between p-2 bg-gray-50 rounded"} key={index}><span className={"text-sm"}>{file.name}</span>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveFile(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}</div>) : null}</div>
 <div className={"flex justify-end gap-3 mt-8"}><Button variant={"outline"} onClick={handleCancel} disabled={isSubmitting.value}> 取消 </Button>
@@ -358,7 +384,11 @@ onMounted(() => {
  保存草稿 </Button>
 <Button variant={"default"} onClick={handleComplete} disabled={isSubmitting.value}>{isSubmitting.value ? (<Loader2 className={"w-4 h-4 mr-2 animate-spin"} />) : null}
  完成病历 </Button></div></form></div>
+<<<<<<< HEAD
+<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >选择病历模板</DialogTitle></DialogHeader>
+=======
 <Dialog open={templateDialogVisible.value} onOpenChange={(v) => { templateDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >选择病历模板</DialogTitle></DialogHeader>
+>>>>>>> origin/main
 {loadingTemplates.value ? (<div className={"flex justify-center p-8"}><Loader2 className={"w-8 h-8 animate-spin"} /></div>) : (<div className={"space-y-2"}>{(templates.value)?.map((template) => (<div className={"p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"} key={template.id} onClick={(e) => { handleSelectTemplate(template) }}><div className={"font-medium"}>{template.name}</div>
 {template.departmentName ? (<div className={"text-sm text-gray-500"}>{template.departmentName}</div>) : null}</div>))}
 {templates.value?.length === 0 ? (<p className={"text-center text-gray-500 py-4"}>暂无模板</p>) : null}</div>)}

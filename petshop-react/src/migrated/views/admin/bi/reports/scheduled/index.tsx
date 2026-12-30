@@ -46,13 +46,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+const getBiReportsStore: any = undefined
+
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
 const route = useRoute()
 const router = useRouter()
-const reportsStore = useBiReportsStore()
+const reportsStore = getBiReportsStore()
 
 const activeTab = ref('daily')
 const loading = ref(false)

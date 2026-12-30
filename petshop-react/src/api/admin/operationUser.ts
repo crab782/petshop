@@ -1,52 +1,88 @@
 import request from '../request'
 
+export interface OperationPage<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+  hasNext?: boolean
+  hasPrevious?: boolean
+}
+
+export interface OperationRoleBrief {
+  id: number
+  roleName?: string
+  roleCode?: string
+  roleDescription?: string
+  roleLevel?: number
+  status?: string
+}
+
 export interface OperationUser {
   id: number
-  name: string
-  phone: string
+  username: string
+  realName: string
+  employeeId?: string
   email: string
-  roleId: number
-  roleName: string
-  position: string
-  status: 'active' | 'disabled'
+  phone: string
+  avatar?: string
   department?: string
+  position?: string
   entryDate?: string
-  createdAt: string
-  updatedAt: string
+  status: string
+  lastLoginTime?: string
+  lastLoginIp?: string
+  createdAt?: string
+  updatedAt?: string
+  roles?: OperationRoleBrief[]
+}
+
+export interface OperationPermission {
+  id: number
+  permissionName: string
+  permissionCode?: string
+  permissionType?: string
+  resourcePath?: string
+  parentId?: number
+  sortOrder?: number
+  icon?: string
+  status?: string
+  description?: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface OperationRole {
   id: number
-  name: string
-  description?: string
-  permissions?: number[]
-  permissionCount?: number
+  roleName: string
+  roleCode: string
+  roleDescription?: string
+  roleLevel?: number
+  status?: string
   createdAt?: string
-}
-
-export interface Permission {
-  id: number
-  name: string
-  code?: string
-  children?: Permission[]
+  updatedAt?: string
+  permissions?: OperationPermission[]
 }
 
 export interface Attendance {
   id: number
   userId: number
-  userName: string
-  date: string
-  checkInTime?: string
-  checkOutTime?: string
-  status: 'normal' | 'late' | 'early_leave' | 'absent'
+  userName?: string
+  attendanceDate: string
+  clockInTime?: string
+  clockOutTime?: string
   workHours?: number
+  attendanceStatus?: string
+  location?: string
+  remark?: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface AttendanceStats {
-  userId: number
-  userName: string
-  month: string
-  workDays: number
+  totalDays: number
+  normalDays: number
   lateDays: number
   earlyLeaveDays: number
   absentDays: number
@@ -56,208 +92,248 @@ export interface AttendanceStats {
 export interface Salary {
   id: number
   userId: number
-  userName: string
-  month: string
+  userName?: string
+  salaryMonth: string
   baseSalary: number
-  performance: number
-  commission: number
+  performanceSalary?: number
   bonus?: number
   deduction?: number
-  totalSalary: number
-  status: 'pending' | 'paid' | 'error'
-  payDate?: string
-  createdAt: string
+  actualSalary?: number
+  socialSecurity?: number
+  tax?: number
+  paymentDate?: string
+  paymentStatus?: string
+  remark?: string
+  createdAt?: string
+  updatedAt?: string
 }
 
-export interface SalarySetting {
-  id: number
-  roleId: number
-  roleName: string
-  baseSalary: number
-  performanceCoefficient: number
-  commissionRate: number
-  updatedAt: string
+export interface SalaryStats {
+  totalEmployees: number
+  totalBaseSalary: number
+  totalPerformanceSalary: number
+  totalBonus: number
+  totalDeduction: number
+  totalActualSalary: number
+  paidCount: number
+  unpaidCount: number
 }
 
 export interface Performance {
   id: number
   userId: number
-  userName: string
-  period: string
-  periodType: 'monthly' | 'quarterly' | 'yearly'
-  kpiScore: number
-  performanceScore: number
-  totalScore: number
-  grade: 'A' | 'B' | 'C' | 'D' | 'E'
-  comment?: string
-  status: 'draft' | 'submitted' | 'approved'
-  createdAt: string
-  updatedAt: string
+  userName?: string
+  assessmentMonth: string
+  kpiScore?: number
+  workAttitude?: number
+  workQuality?: number
+  workEfficiency?: number
+  teamCooperation?: number
+  totalScore?: number
+  assessmentLevel?: string
+  assessorId?: number
+  assessorName?: string
+  assessmentComment?: string
+  improvementPlan?: string
+  status?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface PerformanceStats {
+  totalEmployees: number
+  sCount: number
+  aCount: number
+  bCount: number
+  cCount: number
+  dCount: number
+  averageScore: number
 }
 
 export interface KPI {
   id: number
-  name: string
-  description?: string
-  targetValue: number
-  weight: number
-  unit?: string
-  status: 'active' | 'inactive'
-  createdAt?: string
+  kpiName: string
+  kpiCode?: string
+  kpiCategory?: string
+  weight?: number
+  targetValue?: string
+  measurementMethod?: string
+  status?: string
 }
 
-export const getOperationUsers = (params?: any) => {
-  return request.get<OperationUser[]>('/api/admin/operation/users', { params })
-}
+const base = '/api/admin/operation'
 
-export const getOperationUserById = (id: number) => {
-  return request.get<OperationUser>(`/api/admin/operation/users/${id}`)
-}
+/* ---------------- 运营人员 ---------------- */
+export const getOperationUsers = (params?: {
+  keyword?: string
+  department?: string
+  status?: string
+  page?: number
+  pageSize?: number
+}) => request.get<OperationPage<OperationUser>>(`${base}/users`, { params })
 
-export const addOperationUser = (data: Partial<OperationUser>) => {
-  return request.post<OperationUser>('/api/admin/operation/users', data)
-}
+export const getOperationUserById = (id: number) =>
+  request.get<OperationUser>(`${base}/users/${id}`)
 
-export const updateOperationUser = (id: number, data: Partial<OperationUser>) => {
-  return request.put<OperationUser>(`/api/admin/operation/users/${id}`, data)
-}
+export const addOperationUser = (data: {
+  username: string
+  password: string
+  realName: string
+  employeeId?: string
+  email?: string
+  phone?: string
+  avatar?: string
+  department?: string
+  position?: string
+  entryDate?: string
+  roleIds?: number[]
+}) => request.post<number>(`${base}/users`, data)
 
-export const deleteOperationUser = (id: number) => {
-  return request.delete(`/api/admin/operation/users/${id}`)
-}
+export const updateOperationUser = (
+  id: number,
+  data: {
+    username?: string
+    password?: string
+    realName?: string
+    employeeId?: string
+    email?: string
+    phone?: string
+    avatar?: string
+    department?: string
+    position?: string
+    entryDate?: string
+    roleIds?: number[]
+  },
+) => request.put<OperationUser>(`${base}/users/${id}`, data)
 
-export const toggleOperationUserStatus = (id: number, status: string) => {
-  return request.put<OperationUser>(`/api/admin/operation/users/${id}/status`, { status })
-}
+export const deleteOperationUser = (id: number) =>
+  request.delete<boolean>(`${base}/users/${id}`)
 
-export const batchUpdateOperationUserStatus = (ids: number[], status: string) => {
-  return request.put('/api/admin/operation/users/batch/status', { ids, status })
-}
+export const updateOperationUserStatus = (id: number, status: string) =>
+  request.put<OperationUser>(`${base}/users/${id}/status`, { status })
 
-export const batchDeleteOperationUsers = (ids: number[]) => {
-  return request.delete('/api/admin/operation/users/batch', { data: { ids } })
-}
+/* ---------------- 角色与权限 ---------------- */
+export const getOperationRoles = (params?: {
+  keyword?: string
+  status?: string
+  page?: number
+  pageSize?: number
+}) => request.get<OperationPage<OperationRole>>(`${base}/roles`, { params })
 
-export const getOperationRoles = () => {
-  return request.get<OperationRole[]>('/api/admin/operation/roles')
-}
+export const addOperationRole = (data: {
+  roleName: string
+  roleCode: string
+  roleDescription?: string
+  roleLevel?: number
+  permissionIds?: number[]
+}) => request.post<number>(`${base}/roles`, data)
 
-export const addOperationRole = (data: Partial<OperationRole>) => {
-  return request.post<OperationRole>('/api/admin/operation/roles', data)
-}
+export const updateOperationRole = (
+  id: number,
+  data: {
+    roleName?: string
+    roleCode?: string
+    roleDescription?: string
+    roleLevel?: number
+    permissionIds?: number[]
+  },
+) => request.put<OperationRole>(`${base}/roles/${id}`, data)
 
-export const updateOperationRole = (id: number, data: Partial<OperationRole>) => {
-  return request.put<OperationRole>(`/api/admin/operation/roles/${id}`, data)
-}
+export const deleteOperationRole = (id: number) =>
+  request.delete<boolean>(`${base}/roles/${id}`)
 
-export const deleteOperationRole = (id: number) => {
-  return request.delete(`/api/admin/operation/roles/${id}`)
-}
+export const updateRolePermissions = (id: number, permissionIds: number[]) =>
+  request.put<boolean>(`${base}/roles/${id}/permissions`, { permissionIds })
 
-export const getPermissions = () => {
-  return request.get<Permission[]>('/api/admin/operation/permissions')
-}
+export const getPermissions = () =>
+  request.get<OperationPermission[]>(`${base}/permissions`)
 
-export const getAttendance = (params?: any) => {
-  return request.get<Attendance[]>('/api/admin/operation/attendance', { params })
-}
+/* ---------------- 考勤 ---------------- */
+export const getAttendance = (params?: {
+  userId?: number
+  startDate?: string
+  endDate?: string
+  status?: string
+  page?: number
+  pageSize?: number
+}) => request.get<OperationPage<Attendance>>(`${base}/attendance`, { params })
 
-export const getAttendanceStats = (params?: any) => {
-  return request.get<AttendanceStats[]>('/api/admin/operation/attendance/stats', { params })
-}
+export const clockAttendance = (data: { type: string; location?: string; remark?: string }) =>
+  request.post<Attendance>(`${base}/attendance/clock`, data)
 
-export const addAttendance = (data: Partial<Attendance>) => {
-  return request.post<Attendance>('/api/admin/operation/attendance', data)
-}
+export const getAttendanceStats = (params: {
+  userId?: number
+  startDate: string
+  endDate: string
+}) => request.get<AttendanceStats>(`${base}/attendance/stats`, { params })
 
-export const updateAttendance = (id: number, data: Partial<Attendance>) => {
-  return request.put<Attendance>(`/api/admin/operation/attendance/${id}`, data)
-}
+/* ---------------- 薪资 ---------------- */
+export const getSalaries = (params?: {
+  userId?: number
+  salaryMonth?: string
+  paymentStatus?: string
+  page?: number
+  pageSize?: number
+}) => request.get<OperationPage<Salary>>(`${base}/salary`, { params })
 
-export const deleteAttendance = (id: number) => {
-  return request.delete(`/api/admin/operation/attendance/${id}`)
-}
+export const calculateSalary = (data: {
+  userId: number
+  salaryMonth: string
+  baseSalary: number
+  performanceSalary?: number
+  bonus?: number
+  deduction?: number
+  socialSecurity?: number
+  tax?: number
+  remark?: string
+}) => request.post<Salary>(`${base}/salary/calculate`, data)
 
-export const getSalaries = (params?: any) => {
-  return request.get<Salary[]>('/api/admin/operation/salary', { params })
-}
+export const updateSalarySettings = (
+  userId: number,
+  salaryMonth: string,
+  data: {
+    baseSalary: number
+    performanceSalaryRatio?: number
+    socialSecurityRatio?: number
+    taxRatio?: number
+  },
+) => request.put<Salary>(`${base}/salary/settings`, data, { params: { userId, salaryMonth } })
 
-export const getSalaryById = (id: number) => {
-  return request.get<Salary>(`/api/admin/operation/salary/${id}`)
-}
+export const paySalary = (id: number) =>
+  request.put<Salary>(`${base}/salary/${id}/pay`)
 
-export const addSalary = (data: Partial<Salary>) => {
-  return request.post<Salary>('/api/admin/operation/salary', data)
-}
+export const getSalaryStats = (salaryMonth?: string) =>
+  request.get<SalaryStats>(`${base}/salary/stats`, { params: { salaryMonth } })
 
-export const updateSalary = (id: number, data: Partial<Salary>) => {
-  return request.put<Salary>(`/api/admin/operation/salary/${id}`, data)
-}
+/* ---------------- 绩效 ---------------- */
+export const getPerformances = (params?: {
+  userId?: number
+  assessmentMonth?: string
+  status?: string
+  page?: number
+  pageSize?: number
+}) => request.get<OperationPage<Performance>>(`${base}/performance`, { params })
 
-export const deleteSalary = (id: number) => {
-  return request.delete(`/api/admin/operation/salary/${id}`)
-}
+export const evaluatePerformance = (data: {
+  userId: number
+  assessmentMonth: string
+  kpiScore: number
+  workAttitude: number
+  workQuality: number
+  workEfficiency: number
+  teamCooperation: number
+  assessmentComment?: string
+  improvementPlan?: string
+}) => request.post<Performance>(`${base}/performance/evaluate`, data)
 
-export const calculateSalary = (userId: number, month: string) => {
-  return request.post<Salary>('/api/admin/operation/salary/calculate', { userId, month })
-}
+export const approvePerformance = (id: number, comment?: string) =>
+  request.put<Performance>(`${base}/performance/${id}/approve`, undefined, { params: { comment } })
 
-export const getSalarySettings = () => {
-  return request.get<SalarySetting[]>('/api/admin/operation/salary/settings')
-}
+export const getKpiList = () =>
+  request.get<KPI[]>(`${base}/performance/kpi`)
 
-export const updateSalarySetting = (id: number, data: Partial<SalarySetting>) => {
-  return request.put<SalarySetting>(`/api/admin/operation/salary/settings/${id}`, data)
-}
+export const setKpi = (data: Record<string, any>) =>
+  request.put<boolean>(`${base}/performance/kpi`, data)
 
-export const addSalarySetting = (data: Partial<SalarySetting>) => {
-  return request.post<SalarySetting>('/api/admin/operation/salary/settings', data)
-}
-
-export const getPerformances = (params?: any) => {
-  return request.get<Performance[]>('/api/admin/operation/performance', { params })
-}
-
-export const getPerformanceById = (id: number) => {
-  return request.get<Performance>(`/api/admin/operation/performance/${id}`)
-}
-
-export const addPerformance = (data: Partial<Performance>) => {
-  return request.post<Performance>('/api/admin/operation/performance', data)
-}
-
-export const updatePerformance = (id: number, data: Partial<Performance>) => {
-  return request.put<Performance>(`/api/admin/operation/performance/${id}`, data)
-}
-
-export const deletePerformance = (id: number) => {
-  return request.delete(`/api/admin/operation/performance/${id}`)
-}
-
-export const getKPIS = (params?: any) => {
-  return request.get<KPI[]>('/api/admin/operation/performance/kpi', { params })
-}
-
-export const addKPI = (data: Partial<KPI>) => {
-  return request.post<KPI>('/api/admin/operation/performance/kpi', data)
-}
-
-export const updateKPI = (id: number, data: Partial<KPI>) => {
-  return request.put<KPI>(`/api/admin/operation/performance/kpi/${id}`, data)
-}
-
-export const deleteKPI = (id: number) => {
-  return request.delete(`/api/admin/operation/performance/kpi/${id}`)
-}
-
-export const getPerformanceStats = (params?: any) => {
-  return request.get<any>('/api/admin/operation/performance/stats', { params })
-}
-
-export const updateOperationUserStatus = (id: number, status: 'active' | 'disabled') => {
-  return request.put<OperationUser>(`/api/admin/operation/users/${id}/status`, { status })
-}
-
-export const resetOperationUserPassword = (id: number, newPassword?: string) => {
-  return request.post(`/api/admin/operation/users/${id}/reset-password`, { newPassword })
-}
+export const getPerformanceStats = (assessmentMonth?: string) =>
+  request.get<PerformanceStats>(`${base}/performance/stats`, { params: { assessmentMonth } })
