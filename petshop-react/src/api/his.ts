@@ -32,6 +32,19 @@ export interface MedicalRecord {
   chiefComplaint: string
   initialDiagnosis: string
   diagnosis: string
+  finalDiagnosis?: string
+  advice?: string
+  petAge?: string
+  petGender?: string
+  petBreed?: string
+  physicalExamination?: string
+  presentIllnessHistory?: string
+  pastMedicalHistory?: string
+  petWeight?: number
+  weight?: number
+  temperature?: number
+  heartRate?: number
+  respiratoryRate?: number
   treatmentPlan: string
   status: 'initial' | 'treatment' | 'completed' | 'archived'
   createTime: string
