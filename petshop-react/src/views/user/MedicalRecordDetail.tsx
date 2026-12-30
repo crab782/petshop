@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { message, Card, Button, Tag, Descriptions, Image, Skeleton, Empty, Timeline, Divider, Row, Col } from 'antd'
-import { ArrowLeft, Calendar, User, Building, FileText, Stethoscope, Pill, Image as ImageIcon, Loader2 } from 'lucide-react'
+import { message, Card, Button, Tag, Descriptions, Image, Skeleton, Empty, Row, Col } from 'antd'
+import { ArrowLeft, User, Building, FileText, Stethoscope, Pill, Image as ImageIcon } from 'lucide-react'
 import { getMedicalRecordDetail, type MedicalRecordDetail } from '../../api/user'
 
 const MedicalRecordDetailPage: React.FC = () => {

@@ -53,15 +53,6 @@ const serviceTypeColors: Record<string, string> = {
   other: 'bg-gray-100 text-gray-500 border-gray-200',
 }
 
-const categories = [
-  { label: '全部', value: 'all' },
-  { label: '宠物美容', value: 'beauty' },
-  { label: '宠物寄养', value: 'boarding' },
-  { label: '健康体检', value: 'health' },
-  { label: '宠物饮食', value: 'food' },
-  { label: '宠物训练', value: 'training' },
-]
-
 const sortOptions = [
   { label: '默认排序', value: 'default' },
   { label: '价格从低到高', value: 'price_asc' },

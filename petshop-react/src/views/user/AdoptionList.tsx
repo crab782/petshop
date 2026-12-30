@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { message, Card, Row, Col, Tag, Button, Input, Select, Pagination, Skeleton, Empty } from 'antd'
-import { Search, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { getAdoptionList, AdoptionApplication } from '../../api/user'
 
 const { Search: SearchInput } = Input
@@ -96,9 +96,6 @@ const AdoptionList: React.FC = () => {
     navigate(`/user/adoption/${id}`)
   }
 
-  const handleApply = (id: number) => {
-    navigate(`/user/adoption/apply?petId=${id}`)
-  }
 
   return (
     <div style={{ minHeight: '100vh', background: '#f5f5f5', padding: '32px 16px' }}>

@@ -21,7 +21,7 @@ const ProfileEdit: React.FC = () => {
   const [submitting, setSubmitting] = useState(false)
   const [form] = Form.useForm()
   const [imageUrl, setImageUrl] = useState('')
-  const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [, setProfile] = useState<UserProfile | null>(null)
 
   const genderOptions = [
     { value: 0, label: '保密' },

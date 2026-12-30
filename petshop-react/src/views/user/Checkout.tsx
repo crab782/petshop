@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { message, Card, Button, Radio, Input, Row, Col, Divider, List, Image, Skeleton, Empty, Tag, Steps } from 'antd'
-import { ArrowLeft, MapPin, CreditCard, Wallet, Truck, Loader2 } from 'lucide-react'
+import { message, Card, Button, Radio, Input, Row, Col, Divider, List, Image, Skeleton, Empty, Tag } from 'antd'
+import { ArrowLeft, MapPin, CreditCard, Wallet, Truck } from 'lucide-react'
 import { getCartList, getAddresses, type CartItem as ApiCartItem, type Address as ApiAddress } from '../../api/user'
 import { createOrder } from '../../api/order'
 
@@ -65,7 +65,6 @@ const Checkout: React.FC = () => {
   }
   loadDataRef.current = loadData
 
-  const selectedAddressData = addresses.find(a => a.id === selectedAddress)
 
   const groupedItems = cartItems.reduce((acc, item) => {
     if (!acc[item.merchantId]) {

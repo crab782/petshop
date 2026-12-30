@@ -17,9 +17,7 @@ import {
 import {
   SearchOutlined,
   ShopOutlined,
-  EnvironmentOutlined,
-  ClockCircleOutlined,
-  StarOutlined
+  ClockCircleOutlined
 } from '@ant-design/icons'
 import { getServices, type Service } from '../../api/user'
 

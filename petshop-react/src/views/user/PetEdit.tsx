@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Card, Button, Form, Input, Select, message, Spin, Upload, Image } from 'antd'
 import { ArrowLeft, Upload as UploadIcon } from 'lucide-react'
 import { getPetById, updatePet, addPet } from '../../api/user'
-import type { Pet } from '../../api/user'
 
 const { TextArea } = Input
 
