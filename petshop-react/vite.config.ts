@@ -26,7 +26,7 @@ export default defineConfig({
   build: {
     cssMinify: true,
     outDir: 'dist',
-    chunkSizeWarningLimit: 500,
+    chunkSizeWarningLimit: 2000,
   },
   optimizeDeps: {
     include: [
