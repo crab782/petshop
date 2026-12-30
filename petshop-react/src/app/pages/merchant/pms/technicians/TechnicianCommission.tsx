@@ -72,7 +72,7 @@ const getStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destr
 }
 
 export default function TechnicianCommission() {
-  const [loading, setLoading] = useState(false)
+  const [, setLoading] = useState(false)
   const [tableData, setTableData] = useState<Commission[]>([])
   const [technicianList, setTechnicianList] = useState<Technician[]>([])
   const [commissionDialogVisible, setCommissionDialogVisible] = useState(false)

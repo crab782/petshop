@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react'
 import { Search, RefreshCw, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -72,7 +72,7 @@ const getLevelBadgeVariant = (level: string): 'default' | 'secondary' | 'destruc
 }
 
 export default function TechnicianAssessment() {
-  const [loading, setLoading] = useState(false)
+  const [, setLoading] = useState(false)
   const [tableData, setTableData] = useState<Assessment[]>([])
   const [technicianList, setTechnicianList] = useState<Technician[]>([])
   const [assessmentDialogVisible, setAssessmentDialogVisible] = useState(false)

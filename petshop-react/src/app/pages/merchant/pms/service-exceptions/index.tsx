@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import React, { useState, useEffect } from 'react'
-import { Search, RefreshCw, AlertTriangle } from 'lucide-react'
+import { Search, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -48,7 +48,7 @@ const getLevelBadgeVariant = (level: string): 'default' | 'secondary' | 'destruc
 }
 
 export default function ServiceExceptions() {
-  const [loading, setLoading] = useState(false)
+  const [, setLoading] = useState(false)
   const [tableData, setTableData] = useState<ServiceException[]>([])
   const [stats, setStats] = useState({ total: 0, pending: 0, critical: 0 })
   const [filterForm, setFilterForm] = useState({ exceptionType: '', level: '', status: '', startDate: '', endDate: '' })

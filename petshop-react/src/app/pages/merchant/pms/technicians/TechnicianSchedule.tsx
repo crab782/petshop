@@ -62,7 +62,7 @@ export default function TechnicianSchedule() {
   const [scheduleDialogVisible, setScheduleDialogVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [isEdit, setIsEdit] = useState(false)
-  const [currentScheduleId, setCurrentScheduleId] = useState<number | null>(null)
+  const [, setCurrentScheduleId] = useState<number | null>(null)
 
   const [technicianList, setTechnicianList] = useState<Technician[]>([])
   const [schedules, setSchedules] = useState<Schedule[]>([])

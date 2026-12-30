@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
@@ -13,7 +13,7 @@ export default function AppointmentStats() {
   return (
     <div className="p-6">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        {stats.map((stat, index) => (
+        {stats.map((stat) => (
           <Card key={stat.value}>
             <CardContent className="p-4">
               <div className="flex justify-between items-center">

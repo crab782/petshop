@@ -41,7 +41,7 @@ const getStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destr
 }
 
 export default function ServiceFeedback() {
-  const [loading, setLoading] = useState(false)
+  const [, setLoading] = useState(false)
   const [tableData, setTableData] = useState<ServiceFeedback[]>([])
   const [detailDialogVisible, setDetailDialogVisible] = useState(false)
   const [currentFeedback, setCurrentFeedback] = useState<ServiceFeedback | null>(null)
