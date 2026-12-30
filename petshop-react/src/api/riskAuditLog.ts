@@ -169,7 +169,7 @@ export interface DashboardStatistics {
  * @returns 日志列表
  */
 export const getAuditLogs = (params?: AuditLogQueryParams) => {
-  return request.get<AuditLogListResponse>('/api/admin/risk-control/audit-logs', { params })
+  return request.get<AuditLogListResponse>('/api/risk/audit-logs', { params })
 }
 
 /**
@@ -178,7 +178,7 @@ export const getAuditLogs = (params?: AuditLogQueryParams) => {
  * @returns 日志详情
  */
 export const getAuditLog = (id: number) => {
-  return request.get<AuditLogDetail>(`/api/admin/risk-control/audit-logs/${id}`)
+  return request.get<AuditLogDetail>(`/api/risk/audit-logs/${id}`)
 }
 
 /**
@@ -187,7 +187,7 @@ export const getAuditLog = (id: number) => {
  * @returns 导出的文件
  */
 export const exportAuditLogs = (params?: AuditLogQueryParams) => {
-  return request.get<Blob>('/api/admin/risk-control/audit-logs/export', {
+  return request.get<Blob>('/api/risk/audit-logs/export', {
     params,
     responseType: 'blob'
   })
@@ -202,7 +202,7 @@ export const getDashboardStats = (params?: {
   startDate?: string
   endDate?: string
 }) => {
-  return request.get<DashboardStatistics>('/api/admin/risk-control/audit-logs/dashboard', { params })
+  return request.get<DashboardStatistics>('/api/risk/audit-logs/dashboard', { params })
 }
 
 /**
@@ -228,7 +228,7 @@ export const getOperationStatistics = (params?: {
       failureCount: number
       avgExecutionTime: number
     }>
-  }>('/api/admin/risk-control/audit-logs/operation-stats', { params })
+  }>('/api/risk/audit-logs/operation-stats', { params })
 }
 
 /**
@@ -256,7 +256,7 @@ export const getRiskStatistics = (params?: {
       riskCount: number
       avgRiskScore: number
     }>
-  }>('/api/admin/risk-control/audit-logs/risk-stats', { params })
+  }>('/api/risk/audit-logs/risk-stats', { params })
 }
 
 /**
@@ -272,7 +272,7 @@ export const getOperatorLogs = (operatorId: number, params?: {
   endDate?: string
 }) => {
   return request.get<AuditLogListResponse>(
-    `/api/admin/risk-control/audit-logs/operators/${operatorId}`,
+    `/api/risk/audit-logs/operators/${operatorId}`,
     { params }
   )
 }
@@ -290,7 +290,7 @@ export const getModuleLogs = (module: string, params?: {
   endDate?: string
 }) => {
   return request.get<AuditLogListResponse>(
-    `/api/admin/risk-control/audit-logs/modules/${module}`,
+    `/api/risk/audit-logs/modules/${module}`,
     { params }
   )
 }
@@ -306,7 +306,7 @@ export const clearAuditLogs = (params: {
   operationTypes?: string[]
   keepHighRisk?: boolean
 }) => {
-  return request.delete('/api/admin/risk-control/audit-logs/clear', {
+  return request.delete('/api/risk/audit-logs/clear', {
     data: params
   })
 }
@@ -324,7 +324,7 @@ export const archiveAuditLogs = (params: {
     archivedCount: number
     archiveId: string
     archivePath: string
-  }>('/api/admin/risk-control/audit-logs/archive', params)
+  }>('/api/risk/audit-logs/archive', params)
 }
 
 /**
@@ -337,7 +337,7 @@ export const getLogTypes = () => {
     typeName: string
     description: string
     count: number
-  }>>('/api/admin/risk-control/audit-logs/types')
+  }>>('/api/risk/audit-logs/types')
 }
 
 /**
@@ -350,5 +350,5 @@ export const getOperationTypes = () => {
     typeName: string
     description: string
     count: number
-  }>>('/api/admin/risk-control/audit-logs/operation-types')
+  }>>('/api/risk/audit-logs/operation-types')
 }

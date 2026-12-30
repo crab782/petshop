@@ -187,7 +187,7 @@ export interface RuleHitStatistics {
  * @returns 规则列表
  */
 export const getRiskRules = (params?: RiskRuleQueryParams) => {
-  return request.get<RiskRuleListResponse>('/api/admin/risk-control/rules', { params })
+  return request.get<RiskRuleListResponse>('/api/admin/risk/rules', { params })
 }
 
 /**
@@ -196,7 +196,7 @@ export const getRiskRules = (params?: RiskRuleQueryParams) => {
  * @returns 规则详情
  */
 export const getRiskRule = (id: number) => {
-  return request.get<RiskRule>(`/api/admin/risk-control/rules/${id}`)
+  return request.get<RiskRule>(`/api/admin/risk/rules/${id}`)
 }
 
 /**
@@ -205,7 +205,7 @@ export const getRiskRule = (id: number) => {
  * @returns 创建的规则
  */
 export const addRiskRule = (data: CreateRiskRuleRequest) => {
-  return request.post<RiskRule>('/api/admin/risk-control/rules', data)
+  return request.post<RiskRule>('/api/admin/risk/rules', data)
 }
 
 /**
@@ -215,7 +215,7 @@ export const addRiskRule = (data: CreateRiskRuleRequest) => {
  * @returns 更新后的规则
  */
 export const updateRiskRule = (id: number, data: UpdateRiskRuleRequest) => {
-  return request.put<RiskRule>(`/api/admin/risk-control/rules/${id}`, data)
+  return request.put<RiskRule>(`/api/admin/risk/rules/${id}`, data)
 }
 
 /**
@@ -224,7 +224,7 @@ export const updateRiskRule = (id: number, data: UpdateRiskRuleRequest) => {
  * @returns 删除结果
  */
 export const deleteRiskRule = (id: number) => {
-  return request.delete(`/api/admin/risk-control/rules/${id}`)
+  return request.delete(`/api/admin/risk/rules/${id}`)
 }
 
 /**
@@ -233,7 +233,7 @@ export const deleteRiskRule = (id: number) => {
  * @returns 删除结果
  */
 export const batchDeleteRiskRules = (ids: number[]) => {
-  return request.delete('/api/admin/risk-control/rules/batch', { data: { ids } })
+  return request.delete('/api/admin/risk/rules/batch', { data: { ids } })
 }
 
 /**
@@ -242,7 +242,7 @@ export const batchDeleteRiskRules = (ids: number[]) => {
  * @returns 更新后的规则
  */
 export const enableRiskRule = (id: number) => {
-  return request.put<RiskRule>(`/api/admin/risk-control/rules/${id}/enable`)
+  return request.put<RiskRule>(`/api/admin/risk/rules/${id}/enable`)
 }
 
 /**
@@ -251,7 +251,7 @@ export const enableRiskRule = (id: number) => {
  * @returns 更新后的规则
  */
 export const disableRiskRule = (id: number) => {
-  return request.put<RiskRule>(`/api/admin/risk-control/rules/${id}/disable`)
+  return request.put<RiskRule>(`/api/admin/risk/rules/${id}/disable`)
 }
 
 /**
@@ -260,7 +260,7 @@ export const disableRiskRule = (id: number) => {
  * @returns 执行结果
  */
 export const executeRuleEngine = (data: RuleEngineExecuteRequest) => {
-  return request.post<RuleEngineExecuteResult>('/api/admin/risk-control/rules/execute', data)
+  return request.post<RuleEngineExecuteResult>('/api/admin/risk/rules/execute', data)
 }
 
 /**
@@ -274,7 +274,7 @@ export const testRiskRule = (id: number, testData: any) => {
     hit: boolean
     message: string
     actionResult?: any
-  }>(`/api/admin/risk-control/rules/${id}/test`, testData)
+  }>(`/api/admin/risk/rules/${id}/test`, testData)
 }
 
 /**
@@ -287,7 +287,7 @@ export const getRuleHitStatistics = (params?: {
   endDate?: string
   limit?: number
 }) => {
-  return request.get<RuleHitStatistics>('/api/admin/risk-control/rules/statistics', { params })
+  return request.get<RuleHitStatistics>('/api/admin/risk/rules/statistics', { params })
 }
 
 /**
@@ -314,7 +314,7 @@ export const getRuleExecutionLogs = (ruleId: number, params?: {
       executionTimeMs: number
     }>
     total: number
-  }>(`/api/admin/risk-control/rules/${ruleId}/logs`, { params })
+  }>(`/api/admin/risk/rules/${ruleId}/logs`, { params })
 }
 
 /**
@@ -323,7 +323,7 @@ export const getRuleExecutionLogs = (ruleId: number, params?: {
  * @returns 导出的文件
  */
 export const exportRiskRules = (params?: RiskRuleQueryParams) => {
-  return request.get<Blob>('/api/admin/risk-control/rules/export', {
+  return request.get<Blob>('/api/admin/risk/rules/export', {
     params,
     responseType: 'blob'
   })
@@ -345,7 +345,7 @@ export const importRiskRules = (file: File) => {
       ruleName: string
       reason: string
     }>
-  }>('/api/admin/risk-control/rules/import', formData, {
+  }>('/api/admin/risk/rules/import', formData, {
     headers: {
       'Content-Type': 'multipart/form-data'
     }
@@ -358,7 +358,7 @@ export const importRiskRules = (file: File) => {
  * @returns 复制后的规则
  */
 export const copyRiskRule = (id: number) => {
-  return request.post<RiskRule>(`/api/admin/risk-control/rules/${id}/copy`)
+  return request.post<RiskRule>(`/api/admin/risk/rules/${id}/copy`)
 }
 
 /**
@@ -371,5 +371,5 @@ export const getRuleTypes = () => {
     typeName: string
     description: string
     count: number
-  }>>('/api/admin/risk-control/rules/types')
+  }>>('/api/admin/risk/rules/types')
 }
