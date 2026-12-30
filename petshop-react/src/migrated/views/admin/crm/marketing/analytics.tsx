@@ -20,6 +20,7 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Analytics = AnalyticsPage
 export default function AnalyticsPage() {
   const __vm = useCompatSetup(() => {
@@ -155,7 +156,9 @@ const initCharts = () => {
       couponChart?.resize()
       conversionChart?.resize()
     }
+    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 

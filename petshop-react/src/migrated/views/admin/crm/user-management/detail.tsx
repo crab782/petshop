@@ -39,6 +39,7 @@ import { ChevronLeft, ChevronRight } from '@/migration/compat/icons'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
@@ -272,7 +273,9 @@ const initCharts = () => {
       activityChart?.resize()
       categoryChart?.resize()
     }
+    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 

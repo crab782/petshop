@@ -38,6 +38,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Churn = ChurnPage
 export default function ChurnPage() {
   const __vm = useCompatSetup(() => {
@@ -232,7 +233,9 @@ const initChurnChart = () => {
     const __compatWindowListener1 = () => {
       churnChart?.resize()
     }
+    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 

@@ -10,9 +10,10 @@ import { toast } from 'sonner'
 import { ArrowLeft, Upload, Plus, FileText, Image, Video, Headphones, Folder } from '@/migration/compat/icons'
 import { uploadMaterial, getCategoryTree, type MaterialCategory } from '@/api/admin/oa/material'
 import './upload.migrated.css'
-import { DynamicComponent } from '@/migration/compat/jsx'
 import { ElMessage } from '@/migration/compat/element'
 import { Picture, VideoCamera, Headset } from '@/migration/compat/icons'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 
 
 

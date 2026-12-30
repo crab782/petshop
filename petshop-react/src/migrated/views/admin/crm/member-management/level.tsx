@@ -28,6 +28,7 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Level = LevelPage
 export default function LevelPage() {
   const __vm = useCompatSetup(() => {

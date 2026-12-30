@@ -10,8 +10,9 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useRouter } from '@/migration/compat/router'
-import { DynamicComponent } from '@/migration/compat/jsx'
 import { defineProps, defineEmits } from '@/migration/compat'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 const paymentInfo: any = undefined
 
 

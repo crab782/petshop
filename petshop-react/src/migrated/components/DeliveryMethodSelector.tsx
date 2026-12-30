@@ -5,8 +5,9 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { computed } from '@/migration/compat'
 import { AlertTriangle, Truck, Store } from '@/migration/compat/icons'
-import { DynamicComponent } from '@/migration/compat/jsx'
 import { defineProps, defineEmits } from '@/migration/compat'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 
 
 

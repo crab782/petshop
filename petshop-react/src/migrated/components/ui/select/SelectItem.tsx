@@ -6,8 +6,9 @@ import { cn } from '@/lib/utils'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
 import { cn } from '@/lib/utils'
 import { Check } from '@/migration/compat/icons'
-import { SlotCompat } from '@/migration/compat/jsx'
 import { defineProps } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
 const value: any = undefined
 const disabled: any = undefined
 

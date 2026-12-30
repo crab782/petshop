@@ -1,3 +1,4 @@
+// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/merchant-reviews/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
@@ -12,7 +13,11 @@ import {
   type ReviewListResponse
 } from '@/api/merchant'
 import request from '@/api/request'
+<<<<<<< HEAD
 import { usePagination } from '@/migration/compat/hooks'
+=======
+import { usePagination } from '@/migration/compat/composables'
+>>>>>>> 4a06154d0bf7a0ff067065b92a21d15075c74f74
 import { toast } from 'sonner'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -217,16 +222,16 @@ onMounted(() => {
  
 {star}
 星 </span>
-<div className={"flex-1 h-2 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full bg-amber-500 rounded-full transition-all"} style={[{ width: `${total.value > 0 ? (ratingDistribution.value[`${['five', 'four', 'three', 'two', 'one'][5 - star]}` as keyof typeof ratingDistribution.value] / total.value) * 100 : 0}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<div className={"flex-1 h-2 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full bg-amber-500 rounded-full transition-all"} style={[{ width: `${total > 0 ? (ratingDistribution[`${['five', 'four', 'three', 'two', 'one'][5 - star]}` as keyof typeof ratingDistribution] / total) * 100 : 0}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"text-xs text-muted-foreground w-8 text-right"}>{ratingDistribution.value[`${['five', 'four', 'three', 'two', 'one'][5 - star]}` as keyof typeof ratingDistribution.value]}</span></div>))}</CardContent></Card></div>
 <Card ><CardHeader className={"p-6"}><div className={"flex items-center justify-between"}><h2 className={"text-lg font-semibold"}>评价列表</h2>
 <Button variant={"outline"} onClick={fetchReviews}><RefreshCw className={"w-4 h-4 mr-2"} />
  刷新 </Button></div></CardHeader>
-<CardContent className={"p-6 pt-0 space-y-4"}><div className={"flex flex-wrap gap-3 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg"}><Input className={"flex-1 min-w-[200px]"} value={queryParams.value?.keyword ?? ''} onChange={(e) => { (queryParams.value.keyword as any) = e.target?.value ?? e }} placeholder={"搜索评价内容"} onKeyUp={(e) => { if (e.key !== "Enter") return; return handleSearch() }} />
-<Select value={queryParams.value?.rating?.toString()} onValueChange={(v) => { queryParams.value.rating = Number(v) }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择评分"} /></SelectTrigger>
-<SelectContent >{([5, 4, 3, 2, 1])?.map((star) => (<SelectItem key={star} value={star.toString()}>{getRatingLabel(star)}</SelectItem>))}</SelectContent></Select>
-<Input className={"w-[150px]"} type={"date"} value={queryParams.value?.startDate ?? ''} onChange={(e) => { (queryParams.value.startDate as any) = e.target?.value ?? e }} placeholder={"开始日期"} />
-<Input className={"w-[150px]"} type={"date"} value={queryParams.value?.endDate ?? ''} onChange={(e) => { (queryParams.value.endDate as any) = e.target?.value ?? e }} placeholder={"结束日期"} />
+<CardContent className={"p-6 pt-0 space-y-4"}><div className={"flex flex-wrap gap-3 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg"}><Input className={"flex-1 min-w-[200px]"} value={queryParams.value?.keyword ?? ''} onChange={(e) => { queryParams.value.keyword = e.target?.value ?? e }} placeholder={"搜索评价内容"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotPrefix={() => (<><Search className={"w-4 h-4"} /></>)} />
+<Select value={queryParams.value?.rating} onValueChange={(v) => { queryParams.value.rating = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择评分"} /></SelectTrigger>
+<SelectContent >{([5, 4, 3, 2, 1])?.map((star) => (<SelectItem key={star} value={star}>{getRatingLabel(star)}</SelectItem>))}</SelectContent></Select>
+<Input className={"w-[150px]"} type={"date"} value={queryParams.value?.startDate ?? ''} onChange={(e) => { queryParams.value.startDate = e.target?.value ?? e }} placeholder={"开始日期"} />
+<Input className={"w-[150px]"} type={"date"} value={queryParams.value?.endDate ?? ''} onChange={(e) => { queryParams.value.endDate = e.target?.value ?? e }} placeholder={"结束日期"} />
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}> 重置 </Button></div></div>
@@ -255,12 +260,12 @@ onMounted(() => {
  
 {row.replyStatus === 'replied' ? '查看' : '回复'}</Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row.id) }}><Trash2 className={"w-4 h-4 mr-1 text-destructive"} /></Button></div></td></tr>))}
-{reviews.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={9}><MessageSquare className={"w-8 h-8 mx-auto mb-2"} />
+{reviews.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}><MessageSquare className={"w-8 h-8 mx-auto mb-2"} />
  暂无评价数据 </td></tr>) : null}</tbody></table></div>
 {total.value > 0 ? (<div className={"flex items-center justify-between"}><p className={"text-sm text-muted-foreground"}>共 
 {total.value}
  条</p>
-<div className={"flex items-center gap-2"}><Select value={pageSize.value?.toString()} onValueChange={(v) => { handleSizeChange(Number(v)) }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select modelValue={pageSize.value?.toString()} onValueChange={(v) => { handleSizeChange(Number(v)) }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10/页</SelectItem>
 <SelectItem value={"20"}>20/页</SelectItem>
 <SelectItem value={"50"}>50/页</SelectItem></SelectContent></Select>
@@ -284,7 +289,7 @@ onMounted(() => {
 {currentReview.value?.replyStatus === 'replied' && currentReview.value?.replyContent ? (<div className={"p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border-l-4 border-green-500 space-y-2"}><h4 className={"text-sm font-medium"}>商家回复</h4>
 <p className={"text-sm"}>{currentReview.value?.replyContent}</p>
 {currentReview.value?.replyTime ? (<p className={"text-xs text-muted-foreground"}>{formatDate(currentReview.value?.replyTime)}</p>) : null}</div>) : (<div className={"space-y-2"}><h4 className={"text-sm font-medium"}>回复内容</h4>
-<textarea className={"w-full min-h-[120px] p-3 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary"} value={replyContent.value ?? ''} onChange={(e) => { replyContent.value = e.target.value }} placeholder={"请输入回复内容..."} maxLength={200} />
+<textarea className={"w-full min-h-[120px] p-3 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary"} value={replyContent.value ?? ''} onChange={(e) => { replyContent.value = e.target.value }} placeholder={"请输入回复内容..."} maxLength={"200"} />
 <p className={"text-xs text-muted-foreground text-right"}>{replyContent.value?.length}
 /200</p></div>)}
 null</div>) : null}

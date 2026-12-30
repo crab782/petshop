@@ -97,18 +97,18 @@ onMounted(() => {
 <Button variant={"secondary"} onClick={handleExport}><Download className={"w-4 h-4 mr-2"} />
  导出 </Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 mb-4"}><div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>用户名</Label>
-<Input className={"w-40"} placeholder={"请输入用户名"} /></div>
+<Input className={"w-40"} value={queryParams.username ?? ''} onChange={(e) => { queryParams.username = e.target?.value ?? e }} placeholder={"请输入用户名"} /></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>用户类型</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.userType} onValueChange={(v) => { queryParams.userType = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"USER"}>用户</SelectItem>
 <SelectItem value={"MERCHANT"}>商家</SelectItem>
 <SelectItem value={"ADMIN"}>管理员</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>登录结果</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.loginResult} onValueChange={(v) => { queryParams.loginResult = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"success"}>成功</SelectItem>
 <SelectItem value={"failure"}>失败</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>是否异常</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.isAbnormal} onValueChange={(v) => { queryParams.isAbnormal = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"true"}>是</SelectItem>
 <SelectItem value={"false"}>否</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleQuery}>查询</Button>
@@ -137,7 +137,7 @@ onMounted(() => {
 {total.value}
  条记录 </div>
 <div className={"flex items-center gap-4"}><div className={"flex items-center gap-2"}><span className={"text-sm"}>每页</span>
-<Select onValueChange={(v) => { handleQuery }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<Select value={queryParams.pageSize} onValueChange={(v) => { queryParams.pageSize = v }} onValueChange={(v) => { handleQuery }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>

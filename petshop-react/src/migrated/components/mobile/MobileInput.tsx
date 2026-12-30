@@ -5,8 +5,9 @@ import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, watch } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { SlotCompat } from '@/migration/compat/jsx'
 import { withDefaults, defineProps, defineEmits, defineExpose, readonly } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
 const MobileInputPage: any = undefined
 const label: any = undefined
 const $slots: any = undefined

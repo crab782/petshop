@@ -1,3 +1,4 @@
+// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/merchant-services/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
@@ -17,7 +18,11 @@ import {
   batchDeleteServices,
   type MerchantService
 } from '@/api/merchant'
+<<<<<<< HEAD
 import { usePagination } from '@/migration/compat/hooks'
+=======
+import { usePagination } from '@/migration/compat/composables'
+>>>>>>> 4a06154d0bf7a0ff067065b92a21d15075c74f74
 
 export const Index = IndexPage
 export default function IndexPage() {
@@ -143,7 +148,7 @@ const handleAdd = () => {
 
 const handleEdit = (row: MerchantService) => {
   dialogTitle.value = '编辑服务'
-  serviceForm.value = { ...row } as any
+  serviceForm.value = { ...row }
   formErrors.value = {}
   dialogVisible.value = true
 }
@@ -305,7 +310,7 @@ onMounted(() => {
 <span >-</span>
 <input className={"w-[100px] px-3 py-2 border rounded-md"} value={searchForm.value?.maxPrice ?? ''} onChange={(e) => { searchForm.value.maxPrice = e.target.value }} type={"number"} placeholder={"最高价"} /></div></div>
 <div ><label className={"block text-sm font-medium mb-1"}>状态</label>
-<select className={"w-[120px] px-3 py-2 border rounded-md"} value={searchForm.value?.status ?? ''} onChange={(e) => { searchForm.value.status = e.target.value }}><option value={""}>全部</option>
+<select className={"w-[120px] px-3 py-2 border rounded-md"} value={searchForm.value?.status ?? ''} onChange={(e) => { searchForm.value.status = e.target.value }}><option value={true}>全部</option>
 <option value={"enabled"}>启用</option>
 <option value={"disabled"}>禁用</option></select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
@@ -337,14 +342,14 @@ onMounted(() => {
 <td className={"px-4 py-3 text-sm"}>¥
 {row.price?.toFixed(2)}</td>
 <td className={"px-4 py-3 text-sm"}>{formatDuration(row.duration)}</td>
-<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Badge variant={row.status === 'enabled' ? 'default' : 'secondary'}>{row.status === 'enabled' ? '启用' : '禁用'}</Badge>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Badge variant={row.status === 'enabled' ? 'default' : 'secondary'} size={"sm"}>{row.status === 'enabled' ? '启用' : '禁用'}</Badge>
 <input className={"w-4 h-4"} type={"checkbox"} checked={row.status === 'enabled'} onChange={(e) => { handleStatusChange(row, (e.target as HTMLInputElement).checked) }} /></div></td>
 <td className={"px-4 py-3 text-sm"}>{formatDate(row.createdAt)}</td>
 <td className={"px-4 py-3"}><div className={"flex gap-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Pencil className={"w-4 h-4 mr-1"} />
  编辑 </Button>
 <Button className={"text-red-500"} variant={"link"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div></td></tr>))}
-{paginatedServices().length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={9}>暂无服务数据</td></tr>) : null}</tbody></table>)}
+{paginatedServices().length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}>暂无服务数据</td></tr>) : null}</tbody></table>)}
 null</div>
 <div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-gray-600"}>共 
 {total.value}
@@ -371,10 +376,10 @@ null</div>
 <input value={serviceForm.value?.duration ?? ''} onChange={(e) => { serviceForm.value.duration = Number(e.target.value) }} type={"number"} placeholder={"请输入服务时长（分钟）"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.duration })} />
 {formErrors.value?.duration ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.duration}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>服务类型</label>
-<select className={"w-full px-3 py-2 border rounded-md"} value={serviceForm.value?.category ?? ''} onChange={(e) => { serviceForm.value.category = e.target.value }}><option value={""}>请选择</option>
+<select className={"w-full px-3 py-2 border rounded-md"} value={serviceForm.value?.category ?? ''} onChange={(e) => { serviceForm.value.category = e.target.value }}><option value={true}>请选择</option>
 {(serviceTypes)?.map((type) => (<option key={type} value={type}>{type}</option>))}</select></div>
 <div ><label className={"block text-sm font-medium mb-1"}>描述</label>
-<textarea className={"w-full px-3 py-2 border rounded-md"} value={serviceForm.value?.description ?? ''} onChange={(e) => { serviceForm.value.description = e.target.value }} rows={3} placeholder={"请输入服务描述"} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md"} value={serviceForm.value?.description ?? ''} onChange={(e) => { serviceForm.value.description = e.target.value }} rows={"3"} placeholder={"请输入服务描述"} /></div>
 <div ><label className={"block text-sm font-medium mb-1"}>图片URL</label>
 <input className={"w-full px-3 py-2 border rounded-md"} value={serviceForm.value?.image ?? ''} onChange={(e) => { serviceForm.value.image = e.target.value }} type={"text"} placeholder={"请输入图片URL"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>

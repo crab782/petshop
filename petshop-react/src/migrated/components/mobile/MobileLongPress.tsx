@@ -6,8 +6,9 @@ import { ElCompat } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, computed, onUnmounted } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { SlotCompat } from '@/migration/compat/jsx'
 import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
 const menuItems: any = undefined
 
 
