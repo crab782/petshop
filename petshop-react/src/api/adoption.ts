@@ -49,6 +49,7 @@ export interface AdoptionApplication {
   userName?: string
   userPhone?: string
   userEmail?: string
+  contactName?: string
   userAddress?: string
   contactName?: string
   housingType?: string

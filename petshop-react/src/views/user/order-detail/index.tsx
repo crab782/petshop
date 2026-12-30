@@ -448,23 +448,32 @@ export default function OrderDetailPage() {
               <CardHeader className="border-b"><CardTitle className="text-base font-bold">商品信息</CardTitle></CardHeader>
               <CardContent className="pt-4">
                 <div className="flex flex-col gap-4">
-                  {(orderDetail.items || []).map((item) => (
-                    <div key={item.id} className="flex items-center py-3 border-b border-gray-100 last:border-b-0">
-                      <img src={item.productImage || 'https://via.placeholder.com/80x80'} className="w-20 h-20 rounded object-cover flex-shrink-0" alt="" />
-                      <div className="flex-1 ml-4">
-                        <div className="font-medium text-gray-800 mb-1">{item.productName}</div>
-                        <div className="text-sm text-gray-500">¥{item.price.toFixed(2)} x {item.quantity}</div>
+                  {(orderDetail.items || []).map((item, idx) => {
+                    const price = Number(item.price) || 0
+                    const quantity = Number(item.quantity) || 0
+                    const subtotal = Number(item.subtotal ?? price * quantity) || 0
+                    return (
+                      <div key={`${item.productId}-${idx}`} className="flex items-center py-3 border-b border-gray-100 last:border-b-0">
+                        {item.productImage ? (
+                          <img src={item.productImage} className="w-20 h-20 rounded object-cover flex-shrink-0" alt={item.productName || ''} />
+                        ) : (
+                          <div className="w-20 h-20 rounded bg-gray-100 flex items-center justify-center text-3xl flex-shrink-0">🦴</div>
+                        )}
+                        <div className="flex-1 ml-4">
+                          <div className="font-medium text-gray-800 mb-1">{item.productName || '商品'}</div>
+                          <div className="text-sm text-gray-500">¥{price.toFixed(2)} x {quantity}</div>
+                        </div>
+                        <div className="text-lg font-bold text-red-500">¥{subtotal.toFixed(2)}</div>
                       </div>
-                      <div className="text-lg font-bold text-red-500">¥{item.subtotal.toFixed(2)}</div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
                 <div className="border-t border-gray-100 mt-4 pt-4">
-                  <div className="flex justify-between py-2 text-sm text-gray-600"><span>商品总价</span><span>¥{(orderDetail.totalPrice - orderDetail.freight).toFixed(2)}</span></div>
-                  <div className="flex justify-between py-2 text-sm text-gray-600"><span>运费</span><span>¥{orderDetail.freight.toFixed(2)}</span></div>
+                  <div className="flex justify-between py-2 text-sm text-gray-600"><span>商品总价</span><span>¥{((Number(orderDetail.totalPrice) || 0) - (Number(orderDetail.freight) || 0)).toFixed(2)}</span></div>
+                  <div className="flex justify-between py-2 text-sm text-gray-600"><span>运费</span><span>¥{(Number(orderDetail.freight) || 0).toFixed(2)}</span></div>
                   <div className="border-t border-gray-100 mt-2 pt-2">
                     <div className="flex justify-between py-2 text-base font-bold text-gray-800">
-                      <span>实付金额</span><span className="text-xl text-red-500">¥{orderDetail.totalPrice.toFixed(2)}</span>
+                      <span>实付金额</span><span className="text-xl text-red-500">¥{(Number(orderDetail.totalPrice) || 0).toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
@@ -476,11 +485,11 @@ export default function OrderDetailPage() {
             <Card className="mb-5">
               <CardHeader className="border-b"><CardTitle className="text-base font-bold">费用明细</CardTitle></CardHeader>
               <CardContent className="pt-4">
-                <div className="flex justify-between py-2 text-sm text-gray-600"><span>宠物价格</span><span>¥{(orderDetail.totalPrice - orderDetail.freight).toFixed(2)}</span></div>
-                <div className="flex justify-between py-2 text-sm text-gray-600"><span>物流费用</span><span>¥{orderDetail.freight.toFixed(2)}</span></div>
+                <div className="flex justify-between py-2 text-sm text-gray-600"><span>宠物价格</span><span>¥{((Number(orderDetail.totalPrice) || 0) - (Number(orderDetail.freight) || 0)).toFixed(2)}</span></div>
+                <div className="flex justify-between py-2 text-sm text-gray-600"><span>物流费用</span><span>¥{(Number(orderDetail.freight) || 0).toFixed(2)}</span></div>
                 <div className="border-t border-gray-100 mt-2 pt-2">
                   <div className="flex justify-between py-2 text-base font-bold text-gray-800">
-                    <span>实付金额</span><span className="text-xl text-red-500">¥{orderDetail.totalPrice.toFixed(2)}</span>
+                    <span>实付金额</span><span className="text-xl text-red-500">¥{(Number(orderDetail.totalPrice) || 0).toFixed(2)}</span>
                   </div>
                 </div>
               </CardContent>

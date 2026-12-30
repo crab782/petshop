@@ -90,7 +90,7 @@ const initLevelDistributionChart = () => {
     const __compatWindowListener6 = () => {
       chart.resize()
     }
-    const __compatWindowListener6 = __compatWindowListener6
+
   window.addEventListener('resize', __compatWindowListener6)
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener6))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener6))
@@ -162,7 +162,7 @@ const initTrendChart = () => {
     const __compatWindowListener5 = () => {
       chart.resize()
     }
-    const __compatWindowListener5 = __compatWindowListener5
+
   window.addEventListener('resize', __compatWindowListener5)
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener5))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener5))
@@ -227,7 +227,7 @@ const initRepurchaseChart = () => {
     const __compatWindowListener4 = () => {
       chart.resize()
     }
-    const __compatWindowListener4 = __compatWindowListener4
+
   window.addEventListener('resize', __compatWindowListener4)
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener4))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener4))
@@ -289,7 +289,7 @@ const initConsumptionChart = () => {
     const __compatWindowListener3 = () => {
       chart.resize()
     }
-    const __compatWindowListener3 = __compatWindowListener3
+
   window.addEventListener('resize', __compatWindowListener3)
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener3))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener3))
@@ -351,7 +351,7 @@ const initPointsChart = () => {
     const __compatWindowListener2 = () => {
       chart.resize()
     }
-    const __compatWindowListener2 = __compatWindowListener2
+
   window.addEventListener('resize', __compatWindowListener2)
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener2))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener2))
@@ -400,7 +400,7 @@ const initActivityChart = () => {
     const __compatWindowListener1 = () => {
       chart.resize()
     }
-    const __compatWindowListener1 = __compatWindowListener1
+
   window.addEventListener('resize', __compatWindowListener1)
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))

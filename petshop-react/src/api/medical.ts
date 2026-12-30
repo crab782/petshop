@@ -1162,15 +1162,15 @@ export const getUserMedicalRecords = (params?: {
     totalPages: number
     pageSize: number
     page: number
-  }>('/api/medical/user/records', { params })
+  }>('/api/user/medical-records', { params })
 }
 
 export const getUserPets = () => {
-  return api.get<Pet[]>('/api/medical/user/pets')
+  return api.get<Pet[]>('/api/user/pets')
 }
 
 export const getUserMedicalRecordDetail = (id: number) => {
-  return api.get<MedicalRecord>(`/api/medical/user/records/${id}`)
+  return api.get<MedicalRecord>(`/api/user/medical-records/${id}`)
 }
 
 // ==================== 会员等级 ====================
@@ -1186,7 +1186,7 @@ export interface MembershipLevel {
 }
 
 export const getMembershipLevels = () => {
-  return api.get<MembershipLevel[]>('/api/medical/membership-levels')
+  return api.get<MembershipLevel[]>('/api/user/membership/levels')
 }
 
 // ==================== 用户健康套餐 ====================
@@ -1201,7 +1201,7 @@ export const getUserHealthPackages = (params?: {
     totalPages: number
     pageSize: number
     page: number
-  }>('/api/medical/user/health-packages', { params })
+  }>('/api/user/health-packages', { params })
 }
 
 // ==================== 用户提醒 ====================
@@ -1218,7 +1218,7 @@ export const getUserReminders = (params?: {
     totalPages: number
     pageSize: number
     page: number
-  }>('/api/medical/user/reminders', { params })
+  }>('/api/user/reminders', { params })
 }
 
 // ==================== 用户保险 ====================
@@ -1234,7 +1234,7 @@ export const getUserInsurances = (params?: {
     totalPages: number
     pageSize: number
     page: number
-  }>('/api/medical/user/insurances', { params })
+  }>('/api/user/insurance', { params })
 }
 
 // ==================== 申请 ====================

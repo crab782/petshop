@@ -124,8 +124,10 @@ export interface InsuranceProductQuery {
  * 保险产品列表响应
  */
 export interface InsuranceProductListResponse {
-  content: InsuranceProduct[]
-  totalElements: number
+  content?: InsuranceProduct[]
+  records?: InsuranceProduct[]
+  totalElements?: number
+  total?: number
 }
 
 /**
@@ -142,8 +144,10 @@ export interface InsurancePolicyQuery {
  * 保险保单列表响应
  */
 export interface InsurancePolicyListResponse {
-  content: InsurancePolicy[]
-  totalElements: number
+  content?: InsurancePolicy[]
+  records?: InsurancePolicy[]
+  totalElements?: number
+  total?: number
 }
 
 /**
@@ -160,8 +164,10 @@ export interface InsuranceClaimQuery {
  * 保险理赔列表响应
  */
 export interface InsuranceClaimListResponse {
-  content: InsuranceClaim[]
-  totalElements: number
+  content?: InsuranceClaim[]
+  records?: InsuranceClaim[]
+  totalElements?: number
+  total?: number
 }
 
 /**
@@ -295,7 +301,7 @@ export const getMyClaims = (params?: {
   page?: number
   size?: number
 }) => {
-  return request.get<{ content: InsuranceClaim[]; totalElements: number }>(
+  return request.get<InsuranceClaimListResponse>(
     '/api/finance/insurance/claim/my',
     { params }
   )
@@ -307,7 +313,7 @@ export const getMyPolicies = (params?: {
   page?: number
   size?: number
 }) => {
-  return request.get<{ content: InsurancePolicy[]; totalElements: number }>(
+  return request.get<InsurancePolicyListResponse>(
     '/api/finance/insurance/policy/my',
     { params }
   )

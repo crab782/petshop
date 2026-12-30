@@ -3,24 +3,23 @@ import { api } from './axios'
 
 export interface TimeSlot {
   id: number
+  scheduleId?: number
   timeRange: string
   startTime: string
   endTime: string
+  totalSlots?: number
   availableSlots: number
-  isAvailable: boolean
-}
-
-export interface AvailableSlotsResponse {
-  date: string
-  slots: TimeSlot[]
-  workingHours: {
-    start: string
-    end: string
-  }
+  available?: boolean
+  isAvailable?: boolean
+  status?: string
 }
 
 export const getAvailableSlots = (serviceId: number, date: string) => {
-  return api.get<AvailableSlotsResponse>(`/api/user/services/${serviceId}/available-slots`, { params: { date } })
+  return api
+    .get<TimeSlot[] | { slots?: TimeSlot[] }>(`/api/user/services/${serviceId}/available-slots`, {
+      params: { date },
+    })
+    .then((res) => (Array.isArray(res) ? res : res?.slots || []))
 }
 
 export interface CreateAppointmentData {
@@ -28,8 +27,9 @@ export interface CreateAppointmentData {
   timeSlotId: number
   petId: number
   notes?: string
+  remark?: string
   serviceType?: string
-  serviceRequirements?: string
+  serviceRequirements?: Record<string, unknown> | string
   address?: string
   distance?: number
   emergencyContact?: string

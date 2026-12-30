@@ -28,7 +28,13 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
-import { Modal } from '@/components/ui/Modal'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/Dialog'
 import {
   Select,
   SelectContent,
@@ -252,7 +258,7 @@ const AppointmentConfirmPage = () => {
 
     if (!serviceData) {
       toast.error('缺少服务参数')
-      navigate('/user/services', { replace: true })
+      navigate('/user/services/list', { replace: true })
       return
     }
 
@@ -266,7 +272,7 @@ const AppointmentConfirmPage = () => {
       }
     } catch {
       toast.error('服务信息解析失败')
-      navigate('/user/services', { replace: true })
+      navigate('/user/services/list', { replace: true })
     }
   }
   const fetchServiceInfoRef = useRef(fetchServiceInfo)
@@ -311,7 +317,7 @@ const AppointmentConfirmPage = () => {
     setLoadingSlots(true)
     getAvailableSlots(service.id, selectedDate)
       .then((res) => {
-        if (active) setTimeSlots(res?.slots || [])
+        if (active) setTimeSlots(Array.isArray(res) ? res : (res as { slots?: TimeSlot[] } | null)?.slots || [])
       })
       .catch(() => {
         toast.error('获取可用时间段失败')
@@ -325,8 +331,13 @@ const AppointmentConfirmPage = () => {
     }
   }, [selectedDate, service])
 
+  const isSlotAvailable = (slot: TimeSlot) => {
+    const enabled = slot.available ?? slot.isAvailable ?? true
+    return enabled && (slot.availableSlots == null || slot.availableSlots > 0)
+  }
+
   const handleTimeSlotSelect = (slot: TimeSlot) => {
-    if (!slot.isAvailable || slot.availableSlots <= 0) {
+    if (!isSlotAvailable(slot)) {
       toast.warning('该时间段已约满，请选择其他时间段')
       return
     }
@@ -415,16 +426,16 @@ const AppointmentConfirmPage = () => {
         serviceId: service.id,
         timeSlotId: selectedTimeSlot.id,
         petId: selectedPetId,
-        notes,
+        remark: notes || undefined,
         serviceType,
-        serviceRequirements: JSON.stringify(serviceRequirements),
+        serviceRequirements,
         address: serviceFormData.pickupAddress || serviceFormData.dropoffAddress,
         distance: serviceFormData.distance > 0 ? serviceFormData.distance : undefined,
         emergencyContact: serviceFormData.emergencyContact,
       }
 
       const res = await createAppointment(appointmentData)
-      setAppointmentId(res.appointmentId)
+      setAppointmentId(res?.appointmentId ? Number(res.appointmentId) : null)
       toast.success('预约创建成功')
       setShowPayDialog(true)
     } catch (error: unknown) {
@@ -462,7 +473,7 @@ const AppointmentConfirmPage = () => {
   }
 
   const getSlotStatusClass = (slot: TimeSlot) => {
-    if (!slot.isAvailable || slot.availableSlots <= 0) return 'slot-disabled'
+    if (!isSlotAvailable(slot)) return 'slot-disabled'
     if (selectedTimeSlot?.id === slot.id) return 'slot-selected'
     return 'slot-available'
   }
@@ -682,11 +693,11 @@ const AppointmentConfirmPage = () => {
                               <div
                                 className={cn(
                                   'slot-available text-xs',
-                                  slot.availableSlots > 0 ? 'text-green-600' : 'text-gray-400'
+                                  isSlotAvailable(slot) ? 'text-green-600' : 'text-gray-400'
                                 )}
                               >
-                                {slot.availableSlots > 0
-                                  ? `剩余 ${slot.availableSlots} 个名额`
+                                {isSlotAvailable(slot)
+                                  ? `剩余 ${slot.availableSlots ?? 0} 个名额`
                                   : '已约满'}
                               </div>
                             </div>
@@ -1115,30 +1126,16 @@ const AppointmentConfirmPage = () => {
             </CardContent>
           </Card>
 
-          <Modal
+          <Dialog
             open={showPayDialog}
-            onCancel={handleCancelPay}
-            maskClosable={false}
-            closeOnPressEscape={false}
-            title="支付订单"
-            footer={
-              <>
-                <Button variant="outline" onClick={handleCancelPay}>
-                  取消支付
-                </Button>
-                <Button disabled={paying} onClick={handlePay}>
-                  {paying ? (
-                    <span className="flex items-center gap-2">
-                      <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
-                      支付中...
-                    </span>
-                  ) : (
-                    `确认支付 ¥${totalPrice.toFixed(2)}`
-                  )}
-                </Button>
-              </>
-            }
+            onOpenChange={(open) => {
+              if (!open && !paying) handleCancelPay()
+            }}
           >
+            <DialogContent className="max-w-lg">
+              <DialogHeader>
+                <DialogTitle>支付订单</DialogTitle>
+              </DialogHeader>
             <div className="py-4">
               <div className="order-info mb-6">
                 <div className="grid grid-cols-1 gap-3">
@@ -1199,7 +1196,23 @@ const AppointmentConfirmPage = () => {
                 </div>
               </div>
             </div>
-          </Modal>
+              <DialogFooter>
+                <Button variant="outline" onClick={handleCancelPay}>
+                  取消支付
+                </Button>
+                <Button disabled={paying} onClick={handlePay}>
+                  {paying ? (
+                    <span className="flex items-center gap-2">
+                      <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                      支付中...
+                    </span>
+                  ) : (
+                    `确认支付 ¥${totalPrice.toFixed(2)}`
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </>
       )}
     </div>

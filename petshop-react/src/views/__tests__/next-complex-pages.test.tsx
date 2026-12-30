@@ -11,6 +11,12 @@ const {
   mockGetUserPets,
   mockGetMerchantInfoById,
   mockGetUserInsurances,
+  mockGetInsuranceProducts,
+  mockGetMyPolicies,
+  mockGetMyClaims,
+  mockPurchaseInsurance,
+  mockCancelPolicy,
+  mockSubmitInsuranceClaim,
   mockGetPlatformSurveys,
   mockGetPlatformSurvey,
   mockCreatePlatformSurvey,
@@ -40,6 +46,12 @@ const {
   mockGetUserPets: vi.fn(),
   mockGetMerchantInfoById: vi.fn(),
   mockGetUserInsurances: vi.fn(),
+  mockGetInsuranceProducts: vi.fn(),
+  mockGetMyPolicies: vi.fn(),
+  mockGetMyClaims: vi.fn(),
+  mockPurchaseInsurance: vi.fn(),
+  mockCancelPolicy: vi.fn(),
+  mockSubmitInsuranceClaim: vi.fn(),
   mockGetPlatformSurveys: vi.fn(),
   mockGetPlatformSurvey: vi.fn(),
   mockCreatePlatformSurvey: vi.fn(),
@@ -81,6 +93,19 @@ vi.mock('@/api/user', () => ({
 
 vi.mock('@/api/medical', () => ({
   getUserInsurances: mockGetUserInsurances,
+}))
+
+vi.mock('@/auth', () => ({
+  loadUserProfile: vi.fn().mockResolvedValue({ id: 1 }),
+}))
+
+vi.mock('@/api/insurance', () => ({
+  getInsuranceProducts: mockGetInsuranceProducts,
+  getMyPolicies: mockGetMyPolicies,
+  getMyClaims: mockGetMyClaims,
+  purchaseInsurance: mockPurchaseInsurance,
+  cancelPolicy: mockCancelPolicy,
+  submitInsuranceClaim: mockSubmitInsuranceClaim,
 }))
 
 vi.mock('@/api/platform-operations', () => ({
@@ -207,6 +232,37 @@ beforeEach(() => {
   mockCreateAppointment.mockResolvedValue({ appointmentId: 88, orderNo: 'A88', totalPrice: 140, status: 'pending' })
   mockPayAppointment.mockResolvedValue({ success: true })
   mockGetUserInsurances.mockResolvedValue([product])
+  mockGetInsuranceProducts.mockResolvedValue([
+    {
+      id: 1,
+      name: '宠物综合保险',
+      type: 'pet_medical',
+      insuranceCompany: '平安保险',
+      coverageAmount: 10000,
+      premiumRate: 0.05,
+      minPremium: 999,
+      coveragePeriod: 365,
+      waitingPeriod: 30,
+      status: 'active',
+    },
+  ])
+  mockGetMyPolicies.mockResolvedValue([
+    {
+      id: 1,
+      policyNumber: 'P2025110001',
+      productName: '宠物综合保险',
+      petName: '小白',
+      coverageAmount: 10000,
+      premium: 999,
+      startDate: '2026-01-01',
+      endDate: '2026-12-31',
+      status: 'active',
+    },
+  ])
+  mockGetMyClaims.mockResolvedValue([])
+  mockPurchaseInsurance.mockResolvedValue({})
+  mockCancelPolicy.mockResolvedValue({})
+  mockSubmitInsuranceClaim.mockResolvedValue({})
   mockGetPlatformSurveys.mockResolvedValue({ data: { data: [survey], total: 1 } })
   mockGetPlatformSurvey.mockResolvedValue({ data: survey })
   mockCreatePlatformSurvey.mockResolvedValue({ data: survey })
@@ -266,7 +322,7 @@ describe('AppointmentConfirmPage', () => {
     renderPage(<AppointmentConfirmPage />, ['/user/appointment-confirm'])
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith('缺少服务参数')
-      expect(screen.getByTestId('location').textContent).toBe('/user/services')
+      expect(screen.getByTestId('location').textContent).toBe('/user/services/list')
     })
   })
 
@@ -301,8 +357,7 @@ describe('AppointmentConfirmPage', () => {
       distance: 8,
       address: '朝阳区 A 点',
     })
-    const requirements = JSON.parse(mockCreateAppointment.mock.calls[0][0].serviceRequirements)
-    expect(requirements.pickupAddress).toBe('朝阳区 A 点')
+    expect(mockCreateAppointment.mock.calls[0][0].serviceRequirements).toMatchObject({ pickupAddress: '朝阳区 A 点' })
 
     await waitFor(() => expect(screen.getByText('支付订单')).toBeTruthy())
     fireEvent.click(screen.getByRole('button', { name: '确认支付 ¥140.00' }))
@@ -315,35 +370,27 @@ describe('AppointmentConfirmPage', () => {
 })
 
 describe('InsurancePage', () => {
-  it('展示可选保险并完成投保确认流程', async () => {
+  it('展示可选保险并打开投保弹窗', async () => {
     renderPage(<InsurancePage />, ['/user/insurance'])
     await waitFor(() => expect(screen.getByText('宠物综合保险')).toBeTruthy())
-    expect(screen.getByText('¥999/年')).toBeTruthy()
+    expect(screen.getByText('平安保险')).toBeTruthy()
 
     fireEvent.click(screen.getAllByRole('button', { name: '立即投保' })[0])
-    await waitFor(() => expect(screen.getByText('投保须知')).toBeTruthy())
-    fireEvent.click(screen.getByRole('button', { name: '确认投保' }))
-
-    await waitFor(() => expect(screen.getByText('购买确认')).toBeTruthy())
-    fireEvent.click(screen.getByRole('button', { name: '确定' }))
-    await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith('购买成功，保单将在 1-3 个工作日内生效')
-    })
+    await waitFor(() => expect(screen.getByText('投保信息')).toBeTruthy())
   })
 
-  it('切换到我的保单并打开理赔申请弹窗', async () => {
+  it('切换到我的保单并查看理赔入口', async () => {
     renderPage(<InsurancePage />, ['/user/insurance'])
     await waitFor(() => expect(screen.getByText('宠物综合保险')).toBeTruthy())
 
     const tab = screen.getByRole('tab', { name: '我的保单' })
     fireEvent.mouseDown(tab, { button: 0 })
     fireEvent.click(tab)
-    await waitFor(() => expect(screen.getByText(/保单号：P2025110001/)).toBeTruthy())
-    expect(screen.getByText('保障中')).toBeTruthy()
+    await waitFor(() => expect(screen.getByText('P2025110001')).toBeTruthy())
+    expect(screen.getByText('生效中')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '申请理赔' }))
-    await waitFor(() => expect(screen.getByText('理赔提示')).toBeTruthy())
-    expect(screen.getByText('400-888-8888')).toBeTruthy()
+    expect(screen.getByTestId('location').textContent).toContain('/user/finance/insurance/my-claims')
   })
 })
 

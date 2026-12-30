@@ -474,7 +474,7 @@ const handleResize = () => {
 onMounted(() => {
   loadProductAnalysis()
     const __compatWindowListener1 = handleResize
-    const __compatWindowListener1 = __compatWindowListener1
+
   window.addEventListener('resize', __compatWindowListener1)
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))

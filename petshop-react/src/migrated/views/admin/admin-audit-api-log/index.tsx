@@ -127,6 +127,19 @@ onMounted(() => {
 <TableHead className={"w-32"}>IP 地址</TableHead>
 <TableHead className={"w-20"}>拦截</TableHead>
 <TableHead className={"w-40"}>请求时间</TableHead></TableRow></TableHeader>
+<TableBody>{tableData.value.map((row: any, idx: number) => (
+<TableRow key={row.id ?? idx}>
+<TableCell>{row.id}</TableCell>
+<TableCell>{row.requestId || '-'}</TableCell>
+<TableCell className={"max-w-64 truncate"}>{row.requestUrl || '-'}</TableCell>
+<TableCell>{row.requestMethod || '-'}</TableCell>
+<TableCell>{row.responseStatus ?? '-'}</TableCell>
+<TableCell>{row.executionTime ?? '-'}</TableCell>
+<TableCell>{row.ipAddress || '-'}</TableCell>
+<TableCell>{row.isBlocked ? '是' : '否'}</TableCell>
+<TableCell>{row.createdAt || '-'}</TableCell>
+</TableRow>
+))}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>

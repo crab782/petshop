@@ -86,6 +86,13 @@ public class SdkVersion implements Serializable {
     private Boolean enabled;
 
     /**
+     * 下载次数
+     */
+    @TableField("download_count")
+    @Schema(description = "下载次数")
+    private Integer downloadCount;
+
+    /**
      * 发布时间
      */
     @TableField("released_at")

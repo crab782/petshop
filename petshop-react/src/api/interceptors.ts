@@ -67,7 +67,8 @@ axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
     const data = response.data
     // 与 Vue src/api/request.ts 一致：仅解包 code=200/0 的 data 字段，其余业务失败统一 toast 并抛出
-    if (data && typeof data === 'object') {
+    // 仅对标准 ApiResponse（含数字 code 字段）解包；公告/搜索等接口直接返回实体或数组，原样透传
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
       if (data.code === 200 || data.code === 0) {
         return data.data
       }

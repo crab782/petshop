@@ -2,13 +2,23 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ArrowLeft, Loader2 } from 'lucide-react'
+import {
+  cancelOrder,
+  getOrderDetail,
+  repay,
+  type InstallmentOrderDetail,
+  type InstallmentRepayment,
+} from '@/api/finance/installment'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import {
-  getInstallmentOrderDetailById,
-  repayInstallmentOrder,
-  type InstallmentOrderDetail
-} from '@/api/installment'
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/Dialog'
 
 const statusMap: Record<string, string> = {
   pending: '待审核',
@@ -17,239 +27,191 @@ const statusMap: Record<string, string> = {
   completed: '已完成',
   rejected: '已拒绝',
   overdue: '已逾期',
-  cancelled: '已取消'
-}
-
-const statusTagType = (status: string) => {
-  const map: Record<string, string> = {
-    pending: 'bg-yellow-100 text-yellow-800',
-    approved: 'bg-blue-100 text-blue-800',
-    active: 'bg-green-100 text-green-800',
-    completed: 'bg-gray-100 text-gray-800',
-    rejected: 'bg-red-100 text-red-800',
-    overdue: 'bg-red-100 text-red-800',
-    cancelled: 'bg-gray-100 text-gray-800'
-  }
-  return map[status] || 'bg-gray-100 text-gray-800'
+  cancelled: '已取消',
 }
 
 const repaymentStatusMap: Record<string, string> = {
   pending: '待还款',
   paid: '已还款',
-  overdue: '已逾期'
+  overdue: '已逾期',
 }
 
-const repaymentStatusType = (status: string) => {
-  const map: Record<string, string> = {
-    pending: 'bg-yellow-100 text-yellow-800',
-    paid: 'bg-green-100 text-green-800',
-    overdue: 'bg-red-100 text-red-800'
-  }
-  return map[status] || 'bg-gray-100 text-gray-800'
+const formatMoney = (amount?: number) =>
+  new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(Number(amount || 0))
+
+const formatDate = (value?: string) => {
+  if (!value) return '-'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('zh-CN')
 }
 
-const formatMoney = (amount: number) =>
-  new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(amount)
-
-const formatDate = (dateStr: string) => (dateStr ? new Date(dateStr).toLocaleDateString('zh-CN') : '')
-
-const InstallmentOrderDetailPage = () => {
+export function InstallmentOrderDetail() {
   const navigate = useNavigate()
-  const { id } = useParams<{ id: string }>()
-  const orderId = Number(id)
-  const hasValidOrderId = Number.isFinite(orderId) && orderId > 0
-  const [order, setOrder] = useState<InstallmentOrderDetail | null>(null)
+  const params = useParams<{ id: string }>()
+  const orderId = Number(params.id)
+  const validOrderId = Number.isFinite(orderId) && orderId > 0
   const [loading, setLoading] = useState(false)
-  const [repaying, setRepaying] = useState(false)
-  const [reloadKey, setReloadKey] = useState(0)
+  const [detail, setDetail] = useState<InstallmentOrderDetail | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [repayTarget, setRepayTarget] = useState<InstallmentRepayment | null>(null)
+  const [cancelOpen, setCancelOpen] = useState(false)
 
-  const loadOrderDetail = useCallback(async () => {
-    if (!hasValidOrderId) {
-      setOrder(null)
+  const loadDetail = useCallback(async () => {
+    if (!validOrderId) {
+      setDetail(null)
       return
     }
     setLoading(true)
     try {
-      const data: any = await getInstallmentOrderDetailById(orderId)
-      setOrder(data?.code === 200 ? data.data : data)
-    } catch (error) {
+      const data = await getOrderDetail(orderId)
+      setDetail(data || null)
+    } catch {
+      setDetail(null)
       toast.error('加载订单详情失败')
-      console.error('加载订单详情失败:', error)
     } finally {
       setLoading(false)
     }
-  }, [orderId, hasValidOrderId])
+  }, [orderId, validOrderId])
 
   useEffect(() => {
-    loadOrderDetail()
-  }, [loadOrderDetail, reloadKey])
+    void loadDetail()
+  }, [loadDetail])
 
-  const handleRepay = async (scheduleId: number) => {
-    setRepaying(true)
+  const handleRepay = async () => {
+    if (!repayTarget) return
+    const remaining = Number(repayTarget.repaymentAmount || 0) - Number(repayTarget.paidAmount || 0)
+    setSubmitting(true)
     try {
-      await repayInstallmentOrder(orderId, { amount: 0, repaymentNo: scheduleId })
+      await repay(orderId, {
+        repaymentNo: repayTarget.repaymentNo,
+        amount: remaining > 0 ? remaining : Number(repayTarget.repaymentAmount || 0),
+      })
       toast.success('还款成功')
-      setReloadKey((prev) => prev + 1)
-    } catch (error) {
+      setRepayTarget(null)
+      await loadDetail()
+    } catch {
       toast.error('还款失败')
     } finally {
-      setRepaying(false)
+      setSubmitting(false)
     }
   }
 
-  const goBack = () => navigate(-1)
+  const handleCancel = async () => {
+    setSubmitting(true)
+    try {
+      await cancelOrder(orderId)
+      toast.success('订单已取消')
+      setCancelOpen(false)
+      await loadDetail()
+    } catch {
+      toast.error('取消订单失败')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const order = detail?.order
+  const repayments = Array.isArray(detail?.repayments) ? detail!.repayments : []
 
   return (
-    <div className="installment-order-detail p-5">
-      <div className="flex items-center gap-3 mb-5">
-        <Button variant="ghost" size="icon" onClick={goBack}>
-          <ArrowLeft className="w-5 h-5" />
+    <div className="space-y-5 p-5">
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="icon" onClick={() => navigate('/user/finance/installment/orders')}>
+          <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="text-xl font-bold text-gray-800 m-0">分期订单详情</h1>
+        <h1 className="text-xl font-bold">分期订单详情</h1>
       </div>
 
-      {loading && !order ? (
-        <div className="flex justify-center py-8">
-          <Loader2 className="w-8 h-8 animate-spin text-green-500" />
+      {loading ? (
+        <div className="flex justify-center py-10">
+          <Loader2 className="h-8 w-8 animate-spin text-green-500" />
         </div>
+      ) : !detail || !order ? (
+        <Card>
+          <CardContent className="py-10 text-center text-muted-foreground">订单不存在</CardContent>
+        </Card>
       ) : (
-        order && (
-          <>
-            <div className="rounded-lg border bg-card text-card-foreground shadow-sm mb-5">
-              <div className="flex items-center justify-between p-6 pb-2">
-                <span className="font-medium">基本信息</span>
-                <Badge className={`text-xs ${statusTagType(order.order.status)}`}>
-                  {statusMap[order.order.status] || order.order.status}
-                </Badge>
-              </div>
-              <div className="p-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">订单编号</span>
-                    <span className="flex-1 text-sm text-gray-800 font-medium">#{order.order.id}</span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">商品名称</span>
-                    <span className="flex-1 text-sm text-gray-800">商品订单</span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">订单金额</span>
-                    <span className="flex-1 text-sm text-gray-800 font-medium">
-                      {formatMoney(order.order.totalAmount)}
-                    </span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">首付款</span>
-                    <span className="flex-1 text-sm text-gray-800">
-                      {formatMoney(order.order.downPayment)}
-                    </span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">贷款金额</span>
-                    <span className="flex-1 text-sm text-gray-800">
-                      {formatMoney(order.order.loanAmount)}
-                    </span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">分期期数</span>
-                    <span className="flex-1 text-sm text-gray-800">{order.order.periods}期</span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">月利率</span>
-                    <span className="flex-1 text-sm text-gray-800">
-                      {(order.order.interestRate * 100).toFixed(2)}%
-                    </span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">每期还款</span>
-                    <span className="flex-1 text-sm text-blue-500 font-bold">
-                      {formatMoney(order.order.monthlyPayment)}
-                    </span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">总利息</span>
-                    <span className="flex-1 text-sm text-gray-800">
-                      {formatMoney(order.order.totalInterest)}
-                    </span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">还款总额</span>
-                    <span className="flex-1 text-sm text-red-500 font-bold">
-                      {formatMoney(order.order.totalRepayment)}
-                    </span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">已还金额</span>
-                    <span className="flex-1 text-sm text-green-500 font-medium">
-                      {formatMoney(order.paidAmount || 0)}
-                    </span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">剩余金额</span>
-                    <span className="flex-1 text-sm text-orange-500 font-medium">
-                      {formatMoney(order.remainingAmount || 0)}
-                    </span>
-                  </div>
-                  <div className="flex border-b border-gray-100 py-3">
-                    <span className="w-[120px] text-sm text-gray-500">申请时间</span>
-                    <span className="flex-1 text-sm text-gray-800">
-                      {formatDate(order.order.createdAt)}
-                    </span>
-                  </div>
+        <>
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>基本信息</CardTitle>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline">{statusMap[order.status] || order.status}</Badge>
+                  {order.status === 'pending' || order.status === 'active' ? (
+                    <Button variant="outline" size="sm" onClick={() => setCancelOpen(true)}>
+                      取消订单
+                    </Button>
+                  ) : null}
                 </div>
               </div>
-            </div>
-
-            <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-              <div className="p-6 pb-2">
-                <span className="font-medium">还款计划</span>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {[
+                  ['订单编号', order.orderNo || `#${order.id}`],
+                  ['订单金额', formatMoney(order.totalAmount)],
+                  ['首付款', formatMoney(order.downPayment)],
+                  ['贷款金额', formatMoney(order.loanAmount)],
+                  ['分期期数', `${order.periods} 期`],
+                  ['月利率', `${(Number(order.interestRate || 0) * 100).toFixed(2)}%`],
+                  ['每期还款', formatMoney(order.monthlyPayment)],
+                  ['总利息', formatMoney(order.totalInterest)],
+                  ['还款总额', formatMoney(order.totalRepayment)],
+                  ['已还金额', formatMoney(detail.paidAmount)],
+                  ['剩余金额', formatMoney(detail.remainingAmount)],
+                  ['申请时间', formatDate(order.createdAt)],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex border-b border-gray-100 py-3">
+                    <span className="w-32 text-sm text-muted-foreground">{label}</span>
+                    <span className="flex-1 text-sm font-medium text-gray-800">{value}</span>
+                  </div>
+                ))}
               </div>
-              <div className="p-4">
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>还款计划</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {repayments.length === 0 ? (
+                <div className="py-8 text-center text-muted-foreground">暂无还款计划</div>
+              ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="border-b border-gray-200 bg-gray-50">
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">期数</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">还款日期</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">还款金额</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">本金</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">利息</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">状态</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">操作</th>
+                      <tr className="border-b bg-gray-50">
+                        <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">期数</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">应还金额</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">本金</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">利息</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">到期日</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">状态</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">操作</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {(order.repayments || []).map((schedule) => (
-                        <tr key={schedule.id} className="border-b border-gray-100 hover:bg-gray-50">
+                      {repayments.map((item) => (
+                        <tr key={item.id} className="border-b hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm">第 {item.repaymentNo} 期</td>
+                          <td className="px-4 py-3 text-sm">{formatMoney(item.repaymentAmount)}</td>
+                          <td className="px-4 py-3 text-sm">{formatMoney(item.principal)}</td>
+                          <td className="px-4 py-3 text-sm">{formatMoney(item.interest)}</td>
+                          <td className="px-4 py-3 text-sm">{formatDate(item.dueDate)}</td>
                           <td className="px-4 py-3">
-                            <span className="text-sm text-gray-800">第 {schedule.repaymentNo} 期</span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="text-sm text-gray-600">{formatDate(schedule.dueDate)}</span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="text-sm font-medium text-gray-800">
-                              {formatMoney(schedule.repaymentAmount)}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="text-sm text-gray-600">{formatMoney(schedule.principal)}</span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="text-sm text-gray-600">{formatMoney(schedule.interest)}</span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <Badge className={`text-xs ${repaymentStatusType(schedule.status)}`}>
-                              {repaymentStatusMap[schedule.status] || schedule.status}
+                            <Badge variant={item.status === 'paid' ? 'default' : item.status === 'overdue' ? 'destructive' : 'secondary'}>
+                              {repaymentStatusMap[item.status] || item.status}
                             </Badge>
                           </td>
                           <td className="px-4 py-3">
-                            {schedule.status === 'pending' ? (
-                              <Button size="sm" loading={repaying} onClick={() => handleRepay(schedule.repaymentNo)}>
+                            {item.status !== 'paid' && item.status !== 'cancelled' ? (
+                              <Button size="sm" onClick={() => setRepayTarget(item)}>
                                 还款
                               </Button>
                             ) : (
-                              <span className="text-sm text-gray-400">-</span>
+                              <span className="text-sm text-muted-foreground">{item.paidDate ? formatDate(item.paidDate) : '-'}</span>
                             )}
                           </td>
                         </tr>
@@ -257,13 +219,53 @@ const InstallmentOrderDetailPage = () => {
                     </tbody>
                   </table>
                 </div>
-              </div>
-            </div>
-          </>
-        )
+              )}
+            </CardContent>
+          </Card>
+        </>
       )}
+
+      <Dialog open={Boolean(repayTarget)} onOpenChange={(open) => { if (!open) setRepayTarget(null) }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>确认还款</DialogTitle>
+          </DialogHeader>
+          {repayTarget ? (
+            <div className="space-y-2 py-2 text-sm">
+              <div>期数：第 {repayTarget.repaymentNo} 期</div>
+              <div>应还金额：{formatMoney(repayTarget.repaymentAmount)}</div>
+              <div>已还金额：{formatMoney(repayTarget.paidAmount)}</div>
+            </div>
+          ) : null}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRepayTarget(null)}>
+              取消
+            </Button>
+            <Button loading={submitting} onClick={handleRepay}>
+              确认还款
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>取消订单</DialogTitle>
+          </DialogHeader>
+          <div className="py-2 text-sm">确定要取消该分期订单吗？取消后无法恢复。</div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCancelOpen(false)}>
+              再想想
+            </Button>
+            <Button variant="destructive" loading={submitting} onClick={handleCancel}>
+              确认取消
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
 
-export default InstallmentOrderDetailPage
+export default InstallmentOrderDetail

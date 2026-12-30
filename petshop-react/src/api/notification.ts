@@ -2,7 +2,7 @@ import request from './request'
 
 export interface Notification {
   id: number
-  type: 'system' | 'order' | 'appointment' | 'review'
+  type: string
   title: string
   summary: string
   content: string
