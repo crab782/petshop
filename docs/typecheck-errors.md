@@ -59,8 +59,28 @@
    - `src/api/user.ts`：`AdoptionApplication` 补充 `contactName/contactPhone`。
    - `src/api/adoption.ts`：`AdoptionApplication` 补充 `contactName`。
 
+<<<<<<< HEAD
+=======
+## 全量 lint / test 记录
+
+执行时间：2026-04-27（本地）。
+
+| 命令 | 结果 | 备注 |
+|---|---|---|
+| `npm run typecheck` (`tsc --noEmit`) | 通过 | 0 error |
+| `npm run build` (`vite build`) | 通过 | 有 chunk size warning（既有） |
+| `npm run lint` (`eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0`) | 未通过 | 7210 problems (7188 errors, 22 warnings)，主要为迁移/存量代码的 `@typescript-eslint/no-unused-vars`、`@typescript-eslint/ban-ts-comment` 等；10 errors 可 `--fix` |
+| `npm run test` (`vitest run`) | 通过 | 31 test files passed, 373 tests passed；有 mock/console 报错日志但测试结果通过 |
+
+lint 说明：失败主要来自历史迁移文件与存量页面，不是本次 typecheck 修复引入的单点回归；本次未做大范围 lint 清理，以避免扩大行为风险。
+
+>>>>>>> origin
 ## 仍需注意（非 typecheck 阻塞）
 
 - `src/migration/compat/*` 仍被大量 migrated 页面使用（本次未移除，且按要求保留）。
 - 本次对 TS2339 采用了“报错行 `as any`”的机械修复，能恢复类型检查通过并保持运行时行为不变；后续若要彻底收紧类型，应统一 API 响应类型（解包后的 `T`）与页面访问方式。
+<<<<<<< HEAD
 - 未运行全量 lint/测试；本次只做了 typecheck 与 build 验证。
+=======
+- lint 未通过（存量问题为主），见上表。
+>>>>>>> origin
