@@ -50,6 +50,7 @@ const BreedingList: React.FC = () => {
     unavailable: { text: '不可配种', color: 'red' }
   }
 
+  const loadPetsRef = useRef<any>(undefined)
   useEffect(() => {
     loadPetsRef.current()
   }, [filters.page, filters.pageSize])
@@ -66,7 +67,6 @@ const BreedingList: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadPetsRef = useRef(loadPets)
   loadPetsRef.current = loadPets
 
   const handleSearch = () => {

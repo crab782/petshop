@@ -26,6 +26,7 @@ const PetEdit: React.FC = () => {
     { label: '其他', value: 'other' }
   ]
 
+  const fetchPetDetailRef = useRef<any>(undefined)
   useEffect(() => {
     if (isEdit && id) {
       fetchPetDetailRef.current()
@@ -56,7 +57,6 @@ const PetEdit: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchPetDetailRef = useRef(fetchPetDetail)
   fetchPetDetailRef.current = fetchPetDetail
 
   const handleSubmit = async (values: any) => {

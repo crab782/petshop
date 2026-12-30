@@ -53,6 +53,7 @@ const RoleManagement: React.FC = () => {
   const [form] = Form.useForm()
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>([])
 
+  const fetchRolesRef = useRef<any>(undefined)
   useEffect(() => {
     fetchRolesRef.current()
     fetchPermissionsRef.current()
@@ -84,7 +85,6 @@ const RoleManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchRolesRef = useRef(fetchRoles)
   fetchRolesRef.current = fetchRoles
 
   const fetchPermissions = async () => {

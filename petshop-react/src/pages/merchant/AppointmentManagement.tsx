@@ -47,6 +47,7 @@ const AppointmentManagement: React.FC = () => {
   const [currentAppointment, setCurrentAppointment] = useState<Appointment | null>(null)
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>(null)
 
+  const loadAppointmentsRef = useRef<any>(undefined)
   useEffect(() => {
     loadAppointmentsRef.current()
     loadStatsRef.current()
@@ -66,7 +67,6 @@ const AppointmentManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadAppointmentsRef = useRef(loadAppointments)
   loadAppointmentsRef.current = loadAppointments
 
   const loadStats = async () => {

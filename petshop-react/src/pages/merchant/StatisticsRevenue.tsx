@@ -41,6 +41,7 @@ const StatisticsRevenue: React.FC = () => {
   const [queryType, setQueryType] = useState<'today' | 'week' | 'month' | 'year' | 'custom'>('month')
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>(null)
 
+  const loadStatsRef = useRef<any>(undefined)
   useEffect(() => {
     loadStatsRef.current()
   }, [queryType, dateRange])
@@ -63,7 +64,6 @@ const StatisticsRevenue: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadStatsRef = useRef(loadStats)
   loadStatsRef.current = loadStats
 
   const handleTypeChange = (value: 'today' | 'week' | 'month' | 'year' | 'custom') => {

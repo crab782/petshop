@@ -27,6 +27,7 @@ const MedicalRecordList: React.FC = () => {
     return new Date(dateStr).toLocaleDateString('zh-CN')
   }
 
+  const loadRecordsRef = useRef<any>(undefined)
   useEffect(() => {
     loadRecordsRef.current()
   }, [])
@@ -44,7 +45,6 @@ const MedicalRecordList: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadRecordsRef = useRef(loadRecords)
   loadRecordsRef.current = loadRecords
 
   const handleSearch = () => {

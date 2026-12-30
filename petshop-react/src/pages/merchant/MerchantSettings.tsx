@@ -53,6 +53,7 @@ const MerchantSettings: React.FC = () => {
   const [emailVerifySent, setEmailVerifySent] = useState(false)
   const [emailCountdown, setEmailCountdown] = useState(0)
 
+  const loadSettingsRef = useRef<any>(undefined)
   useEffect(() => {
     loadSettingsRef.current()
   }, [])
@@ -85,7 +86,6 @@ const MerchantSettings: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadSettingsRef = useRef(loadSettings)
   loadSettingsRef.current = loadSettings
 
   const handleSaveSettings = async (values: any) => {

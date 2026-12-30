@@ -24,6 +24,7 @@ const AnnouncementDetail: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [announcement, setAnnouncement] = useState<Announcement | null>(null)
 
+  const fetchAnnouncementRef = useRef<any>(undefined)
   useEffect(() => {
     fetchAnnouncementRef.current()
   }, [id])
@@ -44,7 +45,6 @@ const AnnouncementDetail: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchAnnouncementRef = useRef(fetchAnnouncement)
   fetchAnnouncementRef.current = fetchAnnouncement
 
   const handleBack = () => {

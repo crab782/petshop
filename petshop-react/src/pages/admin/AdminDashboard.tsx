@@ -43,6 +43,7 @@ const AdminDashboard: React.FC = () => {
     activeUsers: 0,
   })
 
+  const fetchDashboardDataRef = useRef<any>(undefined)
   useEffect(() => {
     fetchDashboardDataRef.current()
   }, [])
@@ -110,7 +111,6 @@ const AdminDashboard: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchDashboardDataRef = useRef(fetchDashboardData)
   fetchDashboardDataRef.current = fetchDashboardData
 
   const getStatusTag = (status: string) => {

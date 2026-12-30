@@ -63,6 +63,7 @@ const ProductManagement: React.FC = () => {
   const [imageFiles, setImageFiles] = useState<UploadFile[]>([])
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
 
+  const loadProductsRef = useRef<any>(undefined)
   useEffect(() => {
     loadProductsRef.current()
     loadCategoriesRef.current()
@@ -83,7 +84,6 @@ const ProductManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadProductsRef = useRef(loadProducts)
   loadProductsRef.current = loadProducts
 
   const loadCategories = async () => {

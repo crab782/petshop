@@ -23,6 +23,7 @@ const UserPets: React.FC = () => {
   const [editingPet, setEditingPet] = useState<Pet | null>(null)
   const [form] = Form.useForm()
 
+  const loadPetsRef = useRef<any>(undefined)
   useEffect(() => {
     loadPetsRef.current()
   }, [])
@@ -41,7 +42,6 @@ const UserPets: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadPetsRef = useRef(loadPets)
   loadPetsRef.current = loadPets
 
   const handleAdd = () => {

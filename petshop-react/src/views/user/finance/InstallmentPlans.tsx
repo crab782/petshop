@@ -9,6 +9,7 @@ const InstallmentPlans: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [plans, setPlans] = useState<InstallmentPlan[]>([])
 
+  const loadPlansRef = useRef<any>(undefined)
   useEffect(() => {
     loadPlansRef.current()
   }, [])
@@ -24,7 +25,6 @@ const InstallmentPlans: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadPlansRef = useRef(loadPlans)
   loadPlansRef.current = loadPlans
 
   const columns = [

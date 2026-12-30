@@ -43,6 +43,7 @@ const InstallmentMyOrders: React.FC = () => {
     cancelled: { text: '已取消', color: 'default', icon: <XCircle size={14} /> }
   }
 
+  const loadOrdersRef = useRef<any>(undefined)
   useEffect(() => {
     loadOrdersRef.current()
   }, [activeTab])
@@ -58,7 +59,6 @@ const InstallmentMyOrders: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadOrdersRef = useRef(loadOrders)
   loadOrdersRef.current = loadOrders
 
   const columns = [

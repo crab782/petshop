@@ -39,6 +39,7 @@ const InstallmentOrderDetailPage: React.FC = () => {
     overdue: { text: '已逾期', color: 'red' }
   }
 
+  const loadOrderDetailRef = useRef<any>(undefined)
   useEffect(() => {
     if (id) {
       loadOrderDetailRef.current()
@@ -56,7 +57,6 @@ const InstallmentOrderDetailPage: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadOrderDetailRef = useRef(loadOrderDetail)
   loadOrderDetailRef.current = loadOrderDetail
 
   const handleRepay = (amount: number) => {

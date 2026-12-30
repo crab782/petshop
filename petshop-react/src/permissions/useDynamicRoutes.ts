@@ -19,6 +19,6 @@ export function useDynamicRoutes(options: GenerateMenuOptions = {}): GeneratedMe
   const role = useCurrentRole(optionRole)
   return useMemo(
     () => buildDynamicMenuFromRoutes({ strictRole, applyPermission, permissions, role }),
-    [optionPermissions, optionRole, strictRole, applyPermission, permissions, role]
+    [strictRole, applyPermission, permissions, role]
   )
 }

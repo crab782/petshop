@@ -9,6 +9,7 @@ const Membership: React.FC = () => {
   const [levels, setLevels] = useState<MembershipLevel[]>([])
   const [activeTab, setActiveTab] = useState('overview')
 
+  const loadDataRef = useRef<any>(undefined)
   useEffect(() => {
     loadDataRef.current()
   }, [])
@@ -28,7 +29,6 @@ const Membership: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadDataRef = useRef(loadData)
   loadDataRef.current = loadData
 
   const tabItems = [

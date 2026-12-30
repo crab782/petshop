@@ -96,6 +96,7 @@ const Reminder: React.FC = () => {
     return filteredReminders.slice(start, end)
   }, [filteredReminders, currentPage, pageSize])
 
+  const fetchRemindersRef = useRef<any>(undefined)
   useEffect(() => {
     fetchRemindersRef.current()
     fetchPetsRef.current()
@@ -115,7 +116,6 @@ const Reminder: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchRemindersRef = useRef(fetchReminders)
   fetchRemindersRef.current = fetchReminders
 
   const fetchPets = async () => {

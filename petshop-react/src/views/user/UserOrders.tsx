@@ -55,6 +55,7 @@ const UserOrders: React.FC = () => {
 
   const currentPage = pagination.current
   const currentPageSize = pagination.pageSize
+  const loadOrdersRef = useRef<any>(undefined)
   useEffect(() => {
     loadOrdersRef.current()
   }, [currentPage, currentPageSize, status, keyword])
@@ -88,7 +89,6 @@ const UserOrders: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadOrdersRef = useRef(loadOrders)
   loadOrdersRef.current = loadOrders
 
   const handleSearch = () => {

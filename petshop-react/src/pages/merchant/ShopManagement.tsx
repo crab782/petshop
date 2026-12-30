@@ -49,6 +49,7 @@ const ShopManagement: React.FC = () => {
   const [logoFile, setLogoFile] = useState<UploadFile | null>(null)
   const [logoPreview, setLogoPreview] = useState<string>('')
 
+  const loadShopInfoRef = useRef<any>(undefined)
   useEffect(() => {
     loadShopInfoRef.current()
     loadShopStatusRef.current()
@@ -78,7 +79,6 @@ const ShopManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadShopInfoRef = useRef(loadShopInfo)
   loadShopInfoRef.current = loadShopInfo
 
   const loadShopStatus = async () => {

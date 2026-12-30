@@ -110,6 +110,7 @@ const UrgentTransferList: React.FC = () => {
     return list
   }, [transferList, searchKeyword, typeFilter, urgencyFilter, priceMin, priceMax, sortBy])
 
+  const fetchTransfersRef = useRef<any>(undefined)
   useEffect(() => {
     setTotal(filteredAndSortedList.length)
   }, [filteredAndSortedList])
@@ -137,7 +138,6 @@ const UrgentTransferList: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchTransfersRef = useRef(fetchTransfers)
   fetchTransfersRef.current = fetchTransfers
 
   const handleSearch = () => {

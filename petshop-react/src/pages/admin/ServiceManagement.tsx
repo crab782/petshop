@@ -54,6 +54,7 @@ const ServiceManagement: React.FC = () => {
   const [form] = Form.useForm()
   const pagination = usePagination(1, 10)
 
+  const fetchServicesRef = useRef<any>(undefined)
   useEffect(() => {
     fetchServicesRef.current()
   }, [categoryFilter, statusFilter])
@@ -70,7 +71,6 @@ const ServiceManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchServicesRef = useRef(fetchServices)
   fetchServicesRef.current = fetchServices
 
   const handleSearch = () => {

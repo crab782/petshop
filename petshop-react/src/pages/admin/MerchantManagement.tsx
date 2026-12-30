@@ -63,6 +63,7 @@ const MerchantManagement: React.FC = () => {
   const [auditForm] = Form.useForm()
   const pagination = usePagination(1, 10)
 
+  const fetchMerchantsRef = useRef<any>(undefined)
   useEffect(() => {
     fetchMerchantsRef.current()
   }, [statusFilter])
@@ -79,7 +80,6 @@ const MerchantManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchMerchantsRef = useRef(fetchMerchants)
   fetchMerchantsRef.current = fetchMerchants
 
   const fetchMerchantDetail = async (id: number) => {

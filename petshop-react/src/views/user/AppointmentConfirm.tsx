@@ -21,6 +21,7 @@ const AppointmentConfirm: React.FC = () => {
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('')
   const [notes, setNotes] = useState('')
 
+  const fetchPetsRef = useRef<any>(undefined)
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search)
     const serviceId = queryParams.get('serviceId')
@@ -64,7 +65,6 @@ const AppointmentConfirm: React.FC = () => {
       message.error('获取宠物列表失败')
     }
   }
-  const fetchPetsRef = useRef(fetchPets)
   fetchPetsRef.current = fetchPets
 
   const handleSubmit = async (values: any) => {

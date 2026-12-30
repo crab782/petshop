@@ -54,6 +54,7 @@ const SystemConfig: React.FC = () => {
   const [currentConfigItem, setCurrentConfigItem] = useState<ConfigItem | null>(null)
   const [configForm] = Form.useForm()
 
+  const fetchSystemConfigRef = useRef<any>(undefined)
   useEffect(() => {
     fetchSystemConfigRef.current()
     fetchConfigItemsRef.current()
@@ -81,7 +82,6 @@ const SystemConfig: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchSystemConfigRef = useRef(fetchSystemConfig)
   fetchSystemConfigRef.current = fetchSystemConfig
 
   const fetchConfigItems = async () => {

@@ -35,6 +35,7 @@ const UserProfile: React.FC = () => {
   })
   const [fileList, setFileList] = useState<UploadFile[]>([])
 
+  const loadUserInfoRef = useRef<any>(undefined)
   useEffect(() => {
     loadUserInfoRef.current()
     loadStatsRef.current()
@@ -64,7 +65,6 @@ const UserProfile: React.FC = () => {
       console.error('Failed to load user info:', error)
     }
   }
-  const loadUserInfoRef = useRef(loadUserInfo)
   loadUserInfoRef.current = loadUserInfo
 
   const loadStats = async () => {
