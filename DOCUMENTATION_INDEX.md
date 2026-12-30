@@ -129,7 +129,9 @@
 | [shop-go/迁移最终验收报告.md](./shop-go/迁移最终验收报告.md) | 历史快照 | 明确结论为“不通过”，不代表后续修复已完成 |
 | [shop-go/迁移功能对照表.md](./shop-go/迁移功能对照表.md) | 待核验 | 与 `petshop-go/audit/` 的口径可能重复或冲突 |
 | [petshop-vue/README.md](./petshop-vue/README.md) | 专题参考 | 测试数量和覆盖率是快照，不能替代当前测试运行结果 |
-| [petshop-react/MIGRATION_PLAN.md](./petshop-react/MIGRATION_PLAN.md) | 进行中 | React 迁移计划和验收标准 |
+| [petshop-react/MIGRATION_PLAN.md](./petshop-react/MIGRATION_PLAN.md) | 历史计划 | 原分步迁移计划已被全量生成路线取代，进度以完成报告和实际构建为准 |
+| [petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md](./petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md) | 专题参考 | 全量迁移完成结论：719 个生成 TSX、路由 302/302；类型债范围见"已知遗留" |
+| [petshop-react/docs/BUILD_FIX_REPORT_2026-12-30.md](./petshop-react/docs/BUILD_FIX_REPORT_2026-12-30.md) | 一次性报告 | 2026-12-30：修复根 .gitignore `reports/` 规则吞掉 BI 报表源码导致新克隆构建失败等问题；含当天 build/test 验证结果 |
 | [petshop-android/README.md](./petshop-android/README.md) | 专题参考 | Android 工程说明 |
 | [petshop-android/docs/APK构建指南.md](./petshop-android/docs/APK构建指南.md) | 专题参考 | APK 命令行构建链路、工具链安装与 2026-12-30 修复记录（含存量类型错误等已知问题） |
 | [petshop-uniapp/docs/](./petshop-uniapp/docs/) | 专题参考 | uni-app 部署、测试和安全文档 |

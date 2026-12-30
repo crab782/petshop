@@ -13,7 +13,7 @@
 - Java Spring Boot 是保留中的遗留后端，不再作为新后端工作的主线。
 - `petshop-go/` 是当前 Go 后端迁移方向。
 - `petshop-vue/` 是迁移期间保留运行的主前端。
-- `petshop-react/` 是 React 替代工程，尚在迁移验收中。
+- `petshop-react/` 是 React 替代工程，主体迁移已完成并通过构建与测试验证（2026-12-30），尚未切换为生产入口。
 
 ## 顶层地图
 
@@ -47,7 +47,7 @@ petshop/
 | Java 遗留后端 | `src/` | Spring Boot、MyBatis-Plus、Controller、Service、Mapper、实体、配置和 Flyway | 保留；新后端工作不优先放这里 |
 | Go 迁移后端 | `petshop-go/` | Gin 路由、认证、配置、数据库、handler、service、repository 和迁移审计 | 活跃迁移；大量模块仍是路由或占位实现 |
 | Vue 主前端 | `petshop-vue/` | 用户端、商家端、平台端页面、API、Pinia、路由和测试 | 迁移期间保留为可运行基线 |
-| React 前端 | `petshop-react/` | React/Vite 替代工程及迁移页面 | 进行中；尚未成为生产切换入口 |
+| React 前端 | `petshop-react/` | React/Vite 替代工程；主体经全量生成迁移完成（719 TSX，路由 302/302），build/test 验证通过（2026-12-30） | 已完成主体迁移；尚未切换为生产入口 |
 | uni-app 前端 | `petshop-uniapp/` | H5、小程序和 App 前端 | 专题维护 |
 | Android 前端 | `petshop-android/` | Capacitor/Android 包装与移动页面；APK 命令行构建链路已打通（2026-12-30） | 专题维护 |
 | 移动端工程 | `petshop-mobile/` | 另一套移动端页面或旧实现 | 待核验，与 uni-app 的职责需合并或明确 |

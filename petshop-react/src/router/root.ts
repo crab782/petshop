@@ -209,7 +209,7 @@ export const rootRoutes: VueRouteRecord[] = [
           meta: { title: '商家详情' },
         },
         {
-          path: 'merchant',
+          path: 'merchant/',
           redirect: '/user/home',
         },
         {
@@ -243,7 +243,7 @@ export const rootRoutes: VueRouteRecord[] = [
           meta: { title: '订单详情' },
         },
         {
-          path: 'orders/detail',
+          path: 'orders/detail/',
           redirect: '/user/orders/detail/1',
         },
         {
