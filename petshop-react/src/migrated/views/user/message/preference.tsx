@@ -137,10 +137,10 @@ onMounted(() => {
 <p className={"text-xs text-gray-500 mt-1"}>开启后在指定时间段内不会收到消息通知</p></div>
 <button type={"button"} role={"switch"} ariaChecked={quietModeEnabled.value} onClick={(e) => { quietModeEnabled.value = !quietModeEnabled.value }} className={cn("relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", quietModeEnabled.value ? 'bg-green-500' : 'bg-gray-200')}><span className={cn("pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out", quietModeEnabled.value ? 'translate-x-5' : 'translate-x-0')} /></button></div>
 {quietModeEnabled.value ? (<div className={"flex items-center gap-4 pl-4"}><div className={"flex items-center gap-2"}><Label className={"text-sm"}>开始时间</Label>
-<Input className={"w-[120px]"} type={"time"} /></div>
+<Input className={"w-[120px]"} value={preference.quietModeStart ?? ''} onChange={(e) => { preference.quietModeStart = e.target?.value ?? e }} type={"time"} /></div>
 <span className={"text-gray-500"}>至</span>
 <div className={"flex items-center gap-2"}><Label className={"text-sm"}>结束时间</Label>
-<Input className={"w-[120px]"} type={"time"} /></div></div>) : null}</div>
+<Input className={"w-[120px]"} value={preference.quietModeEnd ?? ''} onChange={(e) => { preference.quietModeEnd = e.target?.value ?? e }} type={"time"} /></div></div>) : null}</div>
 <div className={"flex gap-3 pt-4"}><Button loading={saving.value} onClick={handleSave}> 保存设置 </Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></div>)}
 null</CardContent></Card></div>

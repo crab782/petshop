@@ -202,7 +202,7 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-5vjsqn search-page max-w-[1200px] mx-auto p-6"}><div className={"mb-6"}><h1 className={"text-2xl font-bold text-gray-800 m-0"}>搜索</h1></div>
-<div className={"mb-6"}><div className={"flex gap-2"}><div className={"relative flex-1"}><Input className={"pr-4"} placeholder={"请输入关键词搜索商品、服务和商家"} size={"lg"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<div className={"mb-6"}><div className={"flex gap-2"}><div className={"relative flex-1"}><Input className={"pr-4"} value={keyword.value ?? ''} onChange={(e) => { keyword.value = e.target?.value ?? e }} placeholder={"请输入关键词搜索商品、服务和商家"} size={"lg"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button></div></div>
 {!hasSearched.value ? (<div className={"bg-white rounded-lg p-5 mb-6"}>{searchHistory.value?.length > 0 ? (<div className={"mb-5"}><div className={"flex justify-between items-center mb-3"}><span className={"flex items-center gap-1.5 text-sm font-medium text-gray-800"}><Clock className={"h-4 w-4"} />
@@ -214,18 +214,18 @@ onMounted(() => {
  热门搜索 </span></div>
 <div className={"flex flex-wrap gap-2"}>{(hotKeywords.value)?.map((item, index) => (<span className={"px-3 py-1.5 text-sm bg-orange-50 text-orange-600 rounded-full cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow"} key={index} onClick={(e) => { handleHotClick(item) }}>{item}</span>))}</div></div></div>) : null}
 {hasSearched.value ? (<div className={"bg-white rounded-lg p-4"}><div className={"flex justify-between items-center flex-wrap gap-4 py-3 border-b border-gray-200 mb-4"}><div className={"flex items-center gap-2"}><span className={"text-sm text-gray-600"}>价格筛选：</span>
-<Input className={"w-[100px]"} type={"number"} min={0} placeholder={"最低价"} />
+<Input className={"w-[100px]"} value={minPrice.value ?? ''} onChange={(e) => { minPrice.value = e.target?.value ?? e }} type={"number"} min={0} placeholder={"最低价"} />
 <span className={"text-gray-400"}>-</span>
-<Input className={"w-[100px]"} type={"number"} min={0} placeholder={"最高价"} /></div>
+<Input className={"w-[100px]"} value={maxPrice.value ?? ''} onChange={(e) => { maxPrice.value = e.target?.value ?? e }} type={"number"} min={0} placeholder={"最高价"} /></div>
 {activeTab.value === 'products' ? (<div className={"flex items-center gap-2"}><span className={"text-sm text-gray-600"}>商品类型：</span>
 <div className={"flex border border-gray-200 rounded-md overflow-hidden"}><button onClick={(e) => { productTypeFilter.value = 'all' }} className={cn("", ['px-3 py-1.5 text-sm transition-colors', productTypeFilter.value === 'all' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50'])}> 全部 </button>
 <button onClick={(e) => { productTypeFilter.value = 'live_pet' }} className={cn("", ['px-3 py-1.5 text-sm transition-colors border-l border-gray-200', productTypeFilter.value === 'live_pet' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50'])}> 活体宠物 </button>
 <button onClick={(e) => { productTypeFilter.value = 'pet_supplies' }} className={cn("", ['px-3 py-1.5 text-sm transition-colors border-l border-gray-200', productTypeFilter.value === 'pet_supplies' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50'])}> 宠物用品 </button></div></div>) : null}
 <div className={"flex items-center gap-2"}><span className={"text-sm text-gray-600"}>排序：</span>
-<Select ><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"默认"} /></SelectTrigger>
+<Select value={sortField.value} onValueChange={(v) => { sortField.value = v }}><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"默认"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"default"}>默认</SelectItem>
 <SelectItem value={"price"}>价格</SelectItem></SelectContent></Select>
-{sortField.value !== 'default' ? (<Select ><SelectTrigger className={"w-[80px]"}><SelectValue placeholder={"升序"} /></SelectTrigger>
+{sortField.value !== 'default' ? (<Select value={sortOrder.value} onValueChange={(v) => { sortOrder.value = v }}><SelectTrigger className={"w-[80px]"}><SelectValue placeholder={"升序"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"asc"}>升序</SelectItem>
 <SelectItem value={"desc"}>降序</SelectItem></SelectContent></Select>) : null}</div></div>
 <div className={"flex border-b border-gray-200 mb-5"}><button onClick={(e) => { activeTab.value = 'products' }} className={cn("px-6 py-3 text-sm font-medium transition-colors relative flex items-center gap-1", activeTab.value === 'products' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700')}><ShoppingCart className={"h-4 w-4"} />

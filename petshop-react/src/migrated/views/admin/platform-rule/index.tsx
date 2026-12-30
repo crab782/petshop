@@ -19,7 +19,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -172,19 +171,19 @@ onMounted(() => {
 <Button onClick={handleSave} disabled={submitLoading.value}><Save className={"mr-2 h-4 w-4"} />
 保存 </Button>
 <Button variant={"secondary"} onClick={handlePublish} disabled={submitLoading.value || currentRule.value?.status === 'published'}> 发布 </Button></div></div></CardHeader>
-<CardContent ><Tabs onValueChange={(v) => { handleTabChange }}><TabsList >{(tabConfig)?.map((config, key) => (<TabsTrigger key={key} value={key}><FileText className={"mr-2 h-4 w-4"} />
+<CardContent ><Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }} onValueChange={(v) => { handleTabChange }}><TabsList >{(tabConfig)?.map((config, key) => (<TabsTrigger key={key} value={key}><FileText className={"mr-2 h-4 w-4"} />
  
 {config.label}</TabsTrigger>))}</TabsList>
-{(tabConfig)?.map((config, key) => (<TabsContent className={"mt-6"} key={key} value={key}><div className={"space-y-6"}><div className={"flex justify-between items-center"}><Input className={"flex-1 mr-4"} placeholder={"请输入标题"} maxLength={"100"} />
+{(tabConfig)?.map((config, key) => (<TabsContent className={"mt-6"} key={key} value={key}><div className={"space-y-6"}><div className={"flex justify-between items-center"}><Input className={"flex-1 mr-4"} value={currentRule.value?.title ?? ''} onChange={(e) => { currentRule.value.title = e.target?.value ?? e }} placeholder={"请输入标题"} maxLength={"100"} />
 <Badge className={"text-base px-4 py-2"} variant={statusMap[currentRule.value?.status]?.variant || 'outline'}>{statusMap[currentRule.value?.status]?.label || currentRule.value?.status}</Badge></div>
 <div className={"flex items-center gap-4"}><span className={"font-medium"}>版本号：</span>
-<Input className={"w-[150px]"} placeholder={"例如：1.0.0"} maxLength={"20"} onChange={handleVersionChange} />
+<Input className={"w-[150px]"} value={currentRule.value?.version ?? ''} onChange={(e) => { currentRule.value.version = e.target?.value ?? e }} placeholder={"例如：1.0.0"} maxLength={"20"} onChange={handleVersionChange} />
 {currentRule.value?.publishedAt ? (<span className={"text-sm text-muted-foreground"}> 发布时间：
 {new Date(currentRule.value?.publishedAt).toLocaleString('zh-CN')}</span>) : null}</div>
 <div className={"space-y-4"}><div className={"bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-4"}><p className={"font-medium text-blue-900 dark:text-blue-100"}>富文本编辑器集成说明</p>
 <p className={"text-sm text-blue-800 dark:text-blue-200 mt-1"}>此处可集成富文本编辑器（如 WangEditor、TinyMCE、Quill 等）以提供更好的编辑体验。</p>
 <p className={"text-sm text-blue-800 dark:text-blue-200"}>当前使用简单文本域，支持 HTML 格式输入。</p></div>
-<Input className={"min-h-[400px] font-mono text-sm leading-relaxed"} type={"textarea"} placeholder={"请输入规则内容（支持 HTML 格式）"} maxLength={"50000"} /></div>
+<Input className={"min-h-[400px] font-mono text-sm leading-relaxed"} value={currentRule.value?.content ?? ''} onChange={(e) => { currentRule.value.content = e.target?.value ?? e }} type={"textarea"} placeholder={"请输入规则内容（支持 HTML 格式）"} maxLength={"50000"} /></div>
 <div className={"bg-gray-50 dark:bg-gray-900 border rounded-lg p-4"}><h4 className={"font-medium mb-2"}>编辑提示：</h4>
 <ul className={"list-disc list-inside text-sm text-muted-foreground space-y-1"}><li >支持使用 HTML 标签进行格式化排版</li>
 <li >建议使用 &#60;h2&#62;、&#60;h3&#62; 标签划分章节</li>

@@ -398,15 +398,15 @@ onMounted(() => {
 <span className={"text-base font-semibold min-w-[50px]"}>{statistics.value?.onTimeRate}
 %</span></div></div>) : null}</div></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap items-end gap-4"}><div className={"flex flex-col space-y-2"}><Label >任务标题</Label>
-<Input className={"w-[180px]"} placeholder={"请输入标题"} /></div>
+<Input className={"w-[180px]"} value={searchForm.title ?? ''} onChange={(e) => { searchForm.title = e.target?.value ?? e }} placeholder={"请输入标题"} /></div>
 <div className={"flex flex-col space-y-2"}><Label >负责人</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.assignee} onValueChange={(v) => { searchForm.assignee = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(assigneeOptions.value)?.map((user) => (<SelectItem key={user.id} value={String(user.id)}>{user.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col space-y-2"}><Label >优先级</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.priority} onValueChange={(v) => { searchForm.priority = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(priorityOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  查询 </Button>
@@ -456,7 +456,7 @@ null</td>
 {pagination.value?.total}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handlePageSizeChange(pagination.value?.pageSize) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={pagination.value?.pageSize ?? ''} onChange={(e) => { pagination.value.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(pagination.value?.pageSize) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -468,11 +468,11 @@ null</td>
 {totalPages.value || 1}</span>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages.value} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent ><DialogHeader ><DialogTitle >{confirmDialogConfig.value?.title}</DialogTitle>
+<Dialog open={confirmDialogVisible.value} onOpenChange={(v) => { confirmDialogVisible.value = v }}><DialogContent ><DialogHeader ><DialogTitle >{confirmDialogConfig.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialogConfig.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirm}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >批量分配任务</DialogTitle></DialogHeader>
+<Dialog open={assignDialogVisible.value} onOpenChange={(v) => { assignDialogVisible.value = v }}><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >批量分配任务</DialogTitle></DialogHeader>
 <div className={"py-4 space-y-4"}><div className={"space-y-2"}><Label >执行人</Label>
 <Select onValueChange={(v) => { handleAssigneeChange }}><SelectTrigger ><SelectValue placeholder={"请选择执行人"} /></SelectTrigger>
 <SelectContent >{(assigneeOptions.value)?.map((user) => (<SelectItem key={user.id} value={String(user.id)}>{user.name}

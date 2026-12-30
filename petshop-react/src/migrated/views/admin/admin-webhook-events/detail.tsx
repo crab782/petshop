@@ -114,7 +114,7 @@ onMounted(() => {
 <ElTableColumn prop={"errorMessage"} label={"错误信息"} min-width={"200"} show-overflow-tooltip={true} />
 <ElTableColumn prop={"createdAt"} label={"推送时间"} width={"180"} />
 <ElTableColumn label={"操作"} width={"100"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { handleViewLog(row) }}>详情</ElButton></>)} /></ElTable></ElCard>
-<ElDialog title={"推送日志详情"} width={"800px"}>{currentLog.value ? (<ElDescriptions column={1} border={true}><ElDescriptionsItem label={"请求 URL"}>{currentLog.value?.url}</ElDescriptionsItem>
+<ElDialog modelValue={logDialogVisible.value} onUpdate={(v) => { logDialogVisible.value = v }} title={"推送日志详情"} width={"800px"}>{currentLog.value ? (<ElDescriptions column={1} border={true}><ElDescriptionsItem label={"请求 URL"}>{currentLog.value?.url}</ElDescriptionsItem>
 <ElDescriptionsItem label={"请求头"}><pre >{JSON.stringify(currentLog.value?.requestHeaders, null, 2)}</pre></ElDescriptionsItem>
 <ElDescriptionsItem label={"请求体"}><pre >{JSON.stringify(currentLog.value?.requestBody, null, 2)}</pre></ElDescriptionsItem>
 <ElDescriptionsItem label={"响应状态"}>{currentLog.value?.responseStatus || '-'}</ElDescriptionsItem>

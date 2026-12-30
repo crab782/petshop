@@ -305,16 +305,16 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-vr9wk7 shop-qualification-audit p-6"}><Card className={"filter-card mb-4"}><CardHeader ><CardTitle >筛选条件</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4"}><div className={"flex items-center gap-2"}><Label >店铺名称</Label>
-<Input className={"w-[200px]"} placeholder={"搜索店铺名称"} /></div>
+<Input className={"w-[200px]"} value={filterForm.shopName ?? ''} onChange={(e) => { filterForm.shopName = e.target?.value ?? e }} placeholder={"搜索店铺名称"} /></div>
 <div className={"flex items-center gap-2"}><Label >资质类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.qualificationType} onValueChange={(v) => { filterForm.qualificationType = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"business_license"}>营业执照</SelectItem>
 <SelectItem value={"food_license"}>食品经营许可证</SelectItem>
 <SelectItem value={"animal_epidemic"}>动物防疫合格证</SelectItem>
 <SelectItem value={"pet_clinic"}>宠物诊疗许可证</SelectItem>
 <SelectItem value={"other"}>其他资质</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.status} onValueChange={(v) => { filterForm.status = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"approved"}>已通过</SelectItem>
 <SelectItem value={"rejected"}>已拒绝</SelectItem>
@@ -377,7 +377,7 @@ null</TableCell>
 <div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchData() }}> 上一页 </Button>
 <span className={"text-sm"}>{pagination.page}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[1000px] max-h-[90vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"max-w-[1000px] max-h-[90vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle>
 <DialogDescription >查看资质详细信息</DialogDescription></DialogHeader>
 <div className={"detail-content"} loading={detailLoading.value}><div className={"grid grid-cols-2 gap-6"}><div ><div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label className={"text-gray-500"}>店铺名称</Label>
 <div className={"font-medium"}>{currentDetail.value?.shopName}</div></div>
@@ -431,17 +431,17 @@ null</div>
 <div className={"flex items-center gap-2"}><ElCompat __tag="Radio"></ElCompat>
 <Label htmlFor={"audit-reject"}>拒绝</Label></div></div></div>
 {auditForm.result === 'rejected' ? (<div ><Label className={"mb-2 block"}>拒绝原因</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择原因"} /></SelectTrigger>
+<Select value={auditForm.reason} onValueChange={(v) => { auditForm.reason = v }}><SelectTrigger ><SelectValue placeholder={"请选择原因"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"unclear_image"}>资质图片不清晰</SelectItem>
 <SelectItem value={"expired"}>资质已过期</SelectItem>
 <SelectItem value={"info_mismatch"}>信息与工商不符</SelectItem>
 <SelectItem value={"fake"}>资质造假</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select></div>) : null}
 <div ><Label className={"mb-2 block"}>备注说明</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} placeholder={"填写审核备注（选填）"} /></div></div></div></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} value={auditForm.remark ?? ''} onChange={(e) => { auditForm.remark = e.target.value }} placeholder={"填写审核备注（选填）"} /></div></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>取消</Button>
 <Button onClick={submitAudit}>提交审核</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >工商核验</DialogTitle>
+<Dialog open={verifyVisible.value} onOpenChange={(v) => { verifyVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >工商核验</DialogTitle>
 <DialogDescription >正在对接工商系统核验资质真伪</DialogDescription></DialogHeader>
 <div className={"py-8"} loading={verifying.value}>{verifyResult.value ? (<div className={"text-center"}>{verifyResult.value?.verified ? (<div className={"mb-4"}><CircleCheck className={"w-16 h-16 text-green-600 mx-auto mb-4"} />
 <h3 className={"text-xl font-semibold text-green-700 mb-2"}>核验通过</h3></div>) : (<div className={"mb-4"}><CircleX className={"w-16 h-16 text-red-600 mx-auto mb-4"} />
@@ -456,7 +456,7 @@ null
 {verifyResult.value?.failReason ? (<p className={"text-red-600"}>失败原因：
 {verifyResult.value?.failReason}</p>) : null}</div></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { verifyVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[800px]"}><div className={"space-y-2"}><img className={"w-full h-auto"} src={currentPreviewImage.value} />
+<Dialog open={previewVisible.value} onOpenChange={(v) => { previewVisible.value = v }}><DialogContent className={"max-w-[800px]"}><div className={"space-y-2"}><img className={"w-full h-auto"} src={currentPreviewImage.value} />
 <div className={"flex justify-center gap-2"}>{(currentPreviewImages.value)?.map((img, index) => (<Button variant={"outline"} size={"sm"} key={index} onClick={(e) => { currentPreviewImage.value = img }} className={cn("", { 'bg-primary text-primary-foreground': img === currentPreviewImage.value })}><img className={"w-12 h-12 object-cover rounded"} src={img} /></Button>))}</div></div></DialogContent></Dialog></div>
     ) }
   })

@@ -288,7 +288,7 @@ onMounted(() => {
 <Button onClick={exportData}><Download className={"w-4 h-4 mr-2"} />
  导出数据 </Button></div></CardContent></Card>
 <Card className={"mb-6"}><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>处理类型</label>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.actionType} onValueChange={(v) => { filterForm.actionType = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"manual"}>手动处理</SelectItem>
 <SelectItem value={"auto"}>自动处理</SelectItem>
 <SelectItem value={"ignore"}>忽略</SelectItem>
@@ -333,7 +333,7 @@ onMounted(() => {
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-gray-500"}>共 
 {pagination.total}
  条</span>
-<div className={"flex gap-2 items-center"}><Select onValueChange={(v) => { fetchActions }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex gap-2 items-center"}><Select value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }} onValueChange={(v) => { fetchActions }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -341,7 +341,7 @@ onMounted(() => {
 <span className={"text-sm text-gray-500"}>条/页</span>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { pagination.page--; fetchActions() }}>上一页</Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; fetchActions() }}>下一页</Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >处理详情</DialogTitle></DialogHeader>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >处理详情</DialogTitle></DialogHeader>
 {selectedAction.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>预警 ID</label>
 <div className={"text-sm font-medium"}>{selectedAction.value?.alertId}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>处理 ID</label>

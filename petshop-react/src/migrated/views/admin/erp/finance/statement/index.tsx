@@ -66,19 +66,19 @@ onMounted(() => { fetchData() })
 <Button onClick={handleGenerate}><FilePlus className={"mr-2 h-4 w-4"} />
  生成报表 </Button></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4 mb-6"}><div className={"flex flex-col gap-1"}><label className={"text-sm font-medium"}>报表类型</label>
-<Select className={"w-[150px]"} placeholder={"请选择类型"}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select className={"w-[150px]"} value={searchForm.type} onValueChange={(v) => { searchForm.type = v }} placeholder={"请选择类型"}><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"income_statement"}>利润表</SelectItem>
 <SelectItem value={"balance_sheet"}>资产负债表</SelectItem>
 <SelectItem value={"cash_flow"}>现金流量表</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-1"}><label className={"text-sm font-medium"}>报表期间</label>
-<Select className={"w-[150px]"} placeholder={"请选择期间"}><SelectTrigger ><SelectValue placeholder={"请选择期间"} /></SelectTrigger>
+<Select className={"w-[150px]"} value={searchForm.period} onValueChange={(v) => { searchForm.period = v }} placeholder={"请选择期间"}><SelectTrigger ><SelectValue placeholder={"请选择期间"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"monthly"}>月度</SelectItem>
 <SelectItem value={"quarterly"}>季度</SelectItem>
 <SelectItem value={"yearly"}>年度</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-1"}><label className={"text-sm font-medium"}>日期范围</label>
-<div className={"flex items-center gap-2"}><Input className={"w-[150px]"} type={"date"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[150px]"} type={"date"} value={searchForm.dateRange[0] ?? ''} onChange={(e) => { searchForm.dateRange[0] = e.target?.value ?? e }} />
 <span >至</span>
-<Input className={"w-[150px]"} type={"date"} /></div></div>
+<Input className={"w-[150px]"} type={"date"} value={searchForm.dateRange[1] ?? ''} onChange={(e) => { searchForm.dateRange[1] = e.target?.value ?? e }} /></div></div>
 <div className={"flex gap-2"}><Button variant={"default"} onClick={handleSearch}><Search className={"mr-2 h-4 w-4"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"mr-2 h-4 w-4"} />
@@ -117,7 +117,7 @@ null</td>
 <div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条 </div>
-<div className={"flex gap-2"}><Select className={"w-[100px]"}><SelectTrigger ><SelectValue >{pagination.size}
+<div className={"flex gap-2"}><Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectTrigger ><SelectValue >{pagination.size}
  条/页</SelectValue></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10 条/页</SelectItem>
 <SelectItem value={20}>20 条/页</SelectItem>
@@ -160,7 +160,7 @@ null</td>
 <div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条 </div>
-<div className={"flex gap-2"}><Select className={"w-[100px]"}><SelectTrigger ><SelectValue >{pagination.size}
+<div className={"flex gap-2"}><Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectTrigger ><SelectValue >{pagination.size}
  条/页</SelectValue></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10 条/页</SelectItem>
 <SelectItem value={20}>20 条/页</SelectItem>
@@ -172,7 +172,7 @@ null</td>
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= Math.ceil(pagination.total / pagination.size)} onClick={(e) => { handlePageChange(pagination.page + 1) }}> 下一页 </Button></div></div></div></div>)}
 null</CardContent></Card>
-<Dialog onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-[900px]"}><DialogHeader ><DialogTitle >财务报表详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-[900px]"}><DialogHeader ><DialogTitle >财务报表详情</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>报表编号</label>
 <p className={"text-sm"}>{currentStatement.value?.statementNo}</p></div>
 <div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>报表类型</label>

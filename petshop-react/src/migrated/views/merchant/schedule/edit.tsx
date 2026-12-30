@@ -132,25 +132,25 @@ onMounted(() => {
 <h2 className={"text-xl font-semibold"}>{isEdit.value ? '编辑排班' : '新建排班'}</h2></div></div>
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2"}><div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>排班信息</h3>
 <div className={"space-y-4"}><div className={"grid gap-2"}><Label >选择医生</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择医生"} /></SelectTrigger>
+<Select value={form.value?.doctorId} onValueChange={(v) => { form.value.doctorId = v }}><SelectTrigger ><SelectValue placeholder={"请选择医生"} /></SelectTrigger>
 <SelectContent >{(doctors.value)?.map((doctor) => (<SelectItem key={doctor.id} value={doctor.id}><div className={"flex items-center gap-2"}><User className={"w-4 h-4"} />
  
 {doctor.name}</div></SelectItem>))}</SelectContent></Select></div>
 <div className={"grid gap-2"}><Label htmlFor={"scheduleDate"}>排班日期</Label>
-<Input id={"scheduleDate"} type={"date"} /></div>
+<Input id={"scheduleDate"} value={form.value?.scheduleDate ?? ''} onChange={(e) => { form.value.scheduleDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label >开始时间</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择开始时间"} /></SelectTrigger>
+<Select value={form.value?.startTime} onValueChange={(v) => { form.value.startTime = v }}><SelectTrigger ><SelectValue placeholder={"选择开始时间"} /></SelectTrigger>
 <SelectContent >{(timeSlots.value)?.map((slot) => (<SelectItem key={slot} value={slot}>{slot}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid gap-2"}><Label >结束时间</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择结束时间"} /></SelectTrigger>
+<Select value={form.value?.endTime} onValueChange={(v) => { form.value.endTime = v }}><SelectTrigger ><SelectValue placeholder={"选择结束时间"} /></SelectTrigger>
 <SelectContent >{(timeSlots.value)?.map((slot) => (<SelectItem key={slot} value={slot}>{slot}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid gap-2"}><Label htmlFor={"maxAppointments"}>最大预约数</Label>
-<Input id={"maxAppointments"} type={"number"} min={1} max={100} /></div>
+<Input id={"maxAppointments"} value={form.value?.maxAppointments ?? ''} onChange={(e) => { form.value.maxAppointments = e.target?.value ?? e }} type={"number"} min={"1"} max={"100"} /></div>
 <div className={"flex items-center justify-between"}><Label >启用状态</Label>
 <div className={"flex items-center gap-2"}><Switch checked={form.value?.status === 1} onCheckedChange={(e) => { form.value.status = e ? 1 : 0 }} />
 <span className={"text-sm text-muted-foreground"}>{form.value?.status === 1 ? '启用' : '禁用'}</span></div></div>
 <div className={"grid gap-2"}><Label htmlFor={"notes"}>备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} placeholder={"请输入备注信息"} rows={3} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} value={form.value?.notes ?? ''} onChange={(e) => { form.value.notes = e.target.value }} placeholder={"请输入备注信息"} rows={"3"} /></div></div>
 <div className={"flex gap-3 mt-6 pt-4 border-t"}><Button variant={"outline"} onClick={goBack}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}><Save className={"w-4 h-4 mr-1"} />
  保存 </Button></div></div></div>

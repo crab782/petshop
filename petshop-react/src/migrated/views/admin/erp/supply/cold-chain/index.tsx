@@ -129,14 +129,14 @@ onMounted(() => {
 <div className={"text-2xl font-bold"}>{statistics.value?.avgTemp.toFixed(1)}
 °C</div></div></div>
 <div className={"flex flex-wrap gap-4 mb-4 p-4 rounded-lg border bg-muted/30"}><div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>订单编号</label>
-<Input className={"w-48"} placeholder={"请输入订单编号"} /></div>
+<Input className={"w-48"} value={searchForm.orderNo ?? ''} onChange={(e) => { searchForm.orderNo = e.target?.value ?? e }} placeholder={"请输入订单编号"} /></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>物流商</label>
-<Select ><SelectTrigger className={"w-48"}><SelectValue placeholder={"请选择物流商"} /></SelectTrigger>
+<Select value={searchForm.logisticsProvider} onValueChange={(v) => { searchForm.logisticsProvider = v }}><SelectTrigger className={"w-48"}><SelectValue placeholder={"请选择物流商"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"sf_cold"}>顺丰冷运</SelectItem>
 <SelectItem value={"jd_cold"}>京东冷链</SelectItem>
 <SelectItem value={"zt_cold"}>中通冷链</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>温度状态</label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.tempStatus} onValueChange={(v) => { searchForm.tempStatus = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"normal"}>正常</SelectItem>
 <SelectItem value={"abnormal"}>异常</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
@@ -193,13 +193,13 @@ null</td>
 <div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} onChange={fetchData}><option value={10}>10条/页</option>
+<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} value={pagination.size ?? ''} onChange={(e) => { pagination.size = e.target.value }} onChange={fetchData}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { pagination.page--; fetchData() }}>上一页</Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={(e) => { pagination.page++; fetchData() }}>下一页</Button></div></div></div></Card>
-<Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >冷链订单详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >冷链订单详情</DialogTitle></DialogHeader>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>订单编号</label>
 <p className={"text-sm font-medium"}>{currentOrder.value?.orderNo}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>运单号</label>
@@ -234,7 +234,7 @@ null</p></div>
 <td className={"px-3 py-2 text-sm text-center border-b"}>{record.status === 'normal' ? (<Badge className={"bg-green-500"} variant={"default"}>正常</Badge>) : (<Badge variant={"destructive"}>异常</Badge>)}
 null</td></tr>))}</tbody></table></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >温度变化曲线</DialogTitle></DialogHeader>
+<Dialog open={chartDialogVisible.value} onOpenChange={(v) => { chartDialogVisible.value = v }}><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >温度变化曲线</DialogTitle></DialogHeader>
 <div className={"h-96 w-full"} ref={__bindRef(chartRef)} />
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { chartDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

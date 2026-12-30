@@ -100,7 +100,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-4mpmqk app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >SDK 下载</span></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"编程语言"}><ElSelect placeholder={"选择语言"} clearable={true}><ElOption label={"JavaScript/TypeScript"} value={"javascript"} />
+<div className={"vs-4mpmqk app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >SDK 下载</span></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"编程语言"}><ElSelect modelValue={searchForm.language} onUpdate={(v) => { searchForm.language = v }} placeholder={"选择语言"} clearable={true}><ElOption label={"JavaScript/TypeScript"} value={"javascript"} />
 <ElOption label={"Python"} value={"python"} />
 <ElOption label={"Java"} value={"java"} />
 <ElOption label={"Go"} value={"go"} />
@@ -127,7 +127,7 @@ onMounted(() => {
 {sdk.changelog ? (<div className={"sdk-changelog"}><h4 >更新日志</h4>
 <p >{sdk.changelog}</p></div>) : null}</ElCard></ElCol>))}</ElRow>
 {sdks.value?.length === 0 ? (<ElEmpty description={"暂无 SDK 版本"} />) : null}
-<ElPagination total={pagination.total} pageSizes={[6, 12, 24]} layout={"total, sizes, prev, pager, next"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: center"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
+<ElPagination currentPage={pagination.page} onUpdateCurrentPage={(v) => { pagination.page = v }} pageSize={pagination.size} onUpdatePageSize={(v) => { pagination.size = v }} total={pagination.total} pageSizes={[6, 12, 24]} layout={"total, sizes, prev, pager, next"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: center"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
     ) }
   })
   return __vm.__jsx()

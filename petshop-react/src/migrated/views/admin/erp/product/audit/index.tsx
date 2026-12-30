@@ -22,7 +22,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -245,13 +244,13 @@ onMounted(() => {
 <span >商品管理</span>
 <span >/</span>
 <span className={"text-foreground"}>商品审核</span></div>
-<Card className={"mb-4"}><div className={"flex flex-wrap gap-4 p-4"}><div className={"flex items-center gap-2"}><Input className={"w-64"} placeholder={"搜索商品名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"审核类型"} /></SelectTrigger>
+<Card className={"mb-4"}><div className={"flex flex-wrap gap-4 p-4"}><div className={"flex items-center gap-2"}><Input className={"w-64"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索商品名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Select value={auditTypeFilter.value} onValueChange={(v) => { auditTypeFilter.value = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"审核类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"listing"}>上架审核</SelectItem>
 <SelectItem value={"delisting"}>下架审核</SelectItem>
 <SelectItem value={"modification"}>修改审核</SelectItem>
 <SelectItem value={"price"}>价格审核</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"approved"}>已通过</SelectItem>
 <SelectItem value={"rejected"}>已驳回</SelectItem></SelectContent></Select>
@@ -275,7 +274,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
 <tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>) : ((products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无审核记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+ 加载中... </div></td></tr>) : ((products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无审核记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={selectedRows.value ?? ''} onChange={(e) => { selectedRows.value = e.target.checked }} value={row} /></td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.merchantName}</td>
@@ -289,7 +288,7 @@ onMounted(() => {
  通过 </Button>) : null}
 {row.status === 'pending' ? (<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleReject(row) }}><XCircle className={"w-4 h-4 mr-1"} />
  驳回 </Button>) : null}</div></td></tr>)))))}
-{products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无审核记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+{products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无审核记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={selectedRows.value ?? ''} onChange={(e) => { selectedRows.value = e.target.checked }} value={row} /></td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.merchantName}</td>
@@ -303,7 +302,7 @@ onMounted(() => {
  通过 </Button>) : null}
 {row.status === 'pending' ? (<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleReject(row) }}><XCircle className={"w-4 h-4 mr-1"} />
  驳回 </Button>) : null}</div></td></tr>)))}
-{(products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+{(products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={selectedRows.value ?? ''} onChange={(e) => { selectedRows.value = e.target.checked }} value={row} /></td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.merchantName}</td>
@@ -320,13 +319,13 @@ onMounted(() => {
 {total.value > 0 ? (<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}>共 
 {total.value}
  条记录</div>
-<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} onChange={fetchProductAuditList}><option value={10}>10条/页</option>
+<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} value={pageSize.value ?? ''} onChange={(e) => { pageSize.value = e.target.value }} onChange={fetchProductAuditList}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={currentPage.value <= 1} onClick={(e) => { currentPage.value--; fetchProductAuditList() }}>上一页</Button>
 <Button variant={"outline"} size={"sm"} disabled={currentPage.value * pageSize.value >= total.value} onClick={(e) => { currentPage.value++; fetchProductAuditList() }}>下一页</Button></div></div></div>) : null}</Card>
-<Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >审核详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >审核详情</DialogTitle></DialogHeader>
 {selectedProduct.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品 ID</label>
 <p className={"text-sm font-medium"}>{selectedProduct.value?.productId}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品名称</label>
@@ -371,19 +370,19 @@ null</div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
 <><Button variant={"destructive"} onClick={handleRejectFromDetail}>驳回</Button>
 <Button onClick={handleApproveFromDetail}>通过</Button></></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >驳回原因</DialogTitle></DialogHeader>
+<Dialog open={rejectDialogVisible.value} onOpenChange={(v) => { rejectDialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >驳回原因</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>驳回原因 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} rows={"4"} placeholder={"请输入驳回原因"} maxLength={"200"} /></div></div>
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} value={rejectForm.value?.auditComment ?? ''} onChange={(e) => { rejectForm.value.auditComment = e.target.value }} rows={"4"} placeholder={"请输入驳回原因"} maxLength={"200"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { rejectDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={handleRejectSubmit} disabled={formLoading.value}>确认驳回</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >批量驳回</DialogTitle></DialogHeader>
+<Dialog open={batchRejectDialogVisible.value} onOpenChange={(v) => { batchRejectDialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >批量驳回</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><p className={"text-sm text-muted-foreground"}>已选择 
 {selectedRows.value?.length}
  条记录进行批量驳回</p>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>驳回原因 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} rows={"4"} placeholder={"请输入驳回原因"} maxLength={"200"} /></div></div>
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} value={batchRejectForm.value?.auditComment ?? ''} onChange={(e) => { batchRejectForm.value.auditComment = e.target.value }} rows={"4"} placeholder={"请输入驳回原因"} maxLength={"200"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { batchRejectDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={handleBatchRejectSubmit} disabled={formLoading.value}>确认驳回</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

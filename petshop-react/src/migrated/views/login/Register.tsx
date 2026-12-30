@@ -142,27 +142,27 @@ const toggleConfirmPasswordVisibility = () => {
 <form className={"space-y-4"} onSubmit={(e) => { e.preventDefault(); return (handleRegister)(e) }}><div className={"space-y-2"}><Label htmlFor={"username"}> 用户名 
 <span className={"text-xs text-gray-400 font-normal"}>(可重复)</span></Label>
 <div className={"relative"}><User className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10 h-11"} id={"username"} type={"text"} placeholder={"请输入用户名"} onBlur={validateUsername} /></div>
+<Input className={"pl-10 h-11"} id={"username"} value={registerForm.username ?? ''} onChange={(e) => { registerForm.username = e.target?.value ?? e }} type={"text"} placeholder={"请输入用户名"} onBlur={validateUsername} /></div>
 {errors.username ? (<p className={"text-sm text-red-500"}>{errors.username}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"email"}> 邮箱 
 <span className={"text-xs text-gray-400 font-normal"}>(可重复)</span></Label>
 <div className={"relative"}><Mail className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10 h-11"} id={"email"} type={"email"} placeholder={"请输入邮箱"} onBlur={validateEmail} /></div>
+<Input className={"pl-10 h-11"} id={"email"} value={registerForm.email ?? ''} onChange={(e) => { registerForm.email = e.target?.value ?? e }} type={"email"} placeholder={"请输入邮箱"} onBlur={validateEmail} /></div>
 {errors.email ? (<p className={"text-sm text-red-500"}>{errors.email}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"phone"}> 手机号 
 <span className={"text-xs text-red-500 font-normal"}>(必填且唯一)</span></Label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10 h-11"} id={"phone"} type={"text"} placeholder={"请输入11位手机号"} onBlur={validatePhone} /></div>
+<Input className={"pl-10 h-11"} id={"phone"} value={registerForm.phone ?? ''} onChange={(e) => { registerForm.phone = e.target?.value ?? e }} type={"text"} placeholder={"请输入11位手机号"} onBlur={validatePhone} /></div>
 {errors.phone ? (<p className={"text-sm text-red-500"}>{errors.phone}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"password"}>密码</Label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10 pr-10 h-11"} id={"password"} type={showPassword.value ? 'text' : 'password'} placeholder={"请输入密码"} onBlur={validatePassword} />
+<Input className={"pl-10 pr-10 h-11"} id={"password"} value={registerForm.password ?? ''} onChange={(e) => { registerForm.password = e.target?.value ?? e }} type={showPassword.value ? 'text' : 'password'} placeholder={"请输入密码"} onBlur={validatePassword} />
 <button className={"absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"} type={"button"} onClick={togglePasswordVisibility}>{!showPassword.value ? (<Eye className={"h-4 w-4"} />) : (<EyeOff className={"h-4 w-4"} />)}
 null</button></div>
 {errors.password ? (<p className={"text-sm text-red-500"}>{errors.password}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"confirmPassword"}>确认密码</Label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10 pr-10 h-11"} id={"confirmPassword"} type={showConfirmPassword.value ? 'text' : 'password'} placeholder={"请再次输入密码"} onBlur={validateConfirmPassword} />
+<Input className={"pl-10 pr-10 h-11"} id={"confirmPassword"} value={registerForm.confirmPassword ?? ''} onChange={(e) => { registerForm.confirmPassword = e.target?.value ?? e }} type={showConfirmPassword.value ? 'text' : 'password'} placeholder={"请再次输入密码"} onBlur={validateConfirmPassword} />
 <button className={"absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"} type={"button"} onClick={toggleConfirmPasswordVisibility}>{!showConfirmPassword.value ? (<Eye className={"h-4 w-4"} />) : (<EyeOff className={"h-4 w-4"} />)}
 null</button></div>
 {errors.confirmPassword ? (<p className={"text-sm text-red-500"}>{errors.confirmPassword}</p>) : null}</div>

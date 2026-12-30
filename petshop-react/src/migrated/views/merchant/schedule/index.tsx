@@ -194,7 +194,7 @@ onMounted(() => {
 {day.schedules.length - 2}
  更多 </div>) : null}</div>) : null}</div>))}</div></div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >{selectedDate.value ? `${selectedDate} 排班详情` : '排班详情'}</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >{selectedDate.value ? `${selectedDate} 排班详情` : '排班详情'}</DialogTitle></DialogHeader>
 {selectedSchedule.value ? (<div className={"space-y-4 py-4"}><div className={"flex justify-between items-start border-b pb-4"}><div className={"space-y-2"}><p className={"text-sm"}><span className={"font-medium"}>服务:</span>
  
 {selectedSchedule.value?.serviceName || `服务${selectedSchedule.serviceId}`}</p>

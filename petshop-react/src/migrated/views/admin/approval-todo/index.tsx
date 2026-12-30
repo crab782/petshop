@@ -26,7 +26,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -191,9 +190,9 @@ onMounted(() => {
 <span className={"text-foreground"}>我的待办审批</span></div>
 <Card className={"mb-4"}><CardContent className={"pt-6"}><div className={"flex flex-wrap items-end gap-4"}><div className={"flex flex-col gap-2"}><Label >关键词搜索</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<Input className={"w-[250px] pl-9"} placeholder={"请输入流程名称、申请人或事由"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"w-[250px] pl-9"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入流程名称、申请人或事由"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"flex flex-col gap-2"}><Label >流程类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
+<Select value={processTypeFilter.value} onValueChange={(v) => { processTypeFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部类型</SelectItem>
 <SelectItem value={"请假"}>请假</SelectItem>
 <SelectItem value={"报销"}>报销</SelectItem>
@@ -203,7 +202,7 @@ onMounted(() => {
 <SelectItem value={"出差"}>出差</SelectItem>
 <SelectItem value={"其他"}>其他</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-2"}><Label >紧急程度</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部程度"} /></SelectTrigger>
+<Select value={priorityFilter.value} onValueChange={(v) => { priorityFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部程度"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部程度</SelectItem>
 <SelectItem value={"low"}>低</SelectItem>
 <SelectItem value={"medium"}>中</SelectItem>
@@ -241,7 +240,7 @@ onMounted(() => {
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} onChange={(e) => { handlePageSizeChange(pagination.value?.pageSize) }}><option value={10}>10条/页</option>
+<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} value={pagination.value?.pageSize ?? ''} onChange={(e) => { pagination.value.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(pagination.value?.pageSize) }}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
@@ -285,7 +284,7 @@ null</div></div>) : null}</DialogContent></Dialog>
 <div className={"space-y-2"}><Label >{approvalAction.value === 'approve' ? '审批意见' : '拒绝原因'}
  
 {approvalAction.value === 'reject' ? (<span className={"text-red-500"}>*</span>) : null}</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={approvalAction.value === 'approve' ? '请输入审批意见（可选）' : '请输入拒绝原因'} rows={"4"} maxLength={"500"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={approvalOpinion.value ?? ''} onChange={(e) => { approvalOpinion.value = e.target.value }} placeholder={approvalAction.value === 'approve' ? '请输入审批意见（可选）' : '请输入拒绝原因'} rows={"4"} maxLength={"500"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { approvalDialogVisible.value = false }}>取消</Button>
 <Button variant={approvalAction.value === 'approve' ? 'default' : 'destructive'} onClick={submitApproval}> 确认 </Button></DialogFooter></DialogContent></Dialog></div>
     ) }

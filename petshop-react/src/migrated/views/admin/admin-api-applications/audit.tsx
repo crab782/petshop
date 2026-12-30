@@ -115,9 +115,9 @@ onMounted(() => {
 <ElDescriptionsItem label={"更新时间"}>{application.updatedAt}</ElDescriptionsItem></ElDescriptions>
 <ElDivider  />
 {isAudit.value && application.status === 'pending' ? (<ElForm model={auditForm} label-width={"100px"} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><h3 >审核操作</h3>
-<ElFormItem label={"审核结果"}><ElRadioGroup ><ElRadio label={"approved"}>通过</ElRadio>
+<ElFormItem label={"审核结果"}><ElRadioGroup modelValue={auditForm.status} onUpdate={(v) => { auditForm.status = v }}><ElRadio label={"approved"}>通过</ElRadio>
 <ElRadio label={"rejected"}>拒绝</ElRadio></ElRadioGroup></ElFormItem>
-{auditForm.status === 'rejected' ? (<ElFormItem label={"拒绝原因"}><ElInput type={"textarea"} rows={4} placeholder={"请输入拒绝原因"} /></ElFormItem>) : null}
+{auditForm.status === 'rejected' ? (<ElFormItem label={"拒绝原因"}><ElInput modelValue={auditForm.reason} onUpdate={(v) => { auditForm.reason = v }} type={"textarea"} rows={4} placeholder={"请输入拒绝原因"} /></ElFormItem>) : null}
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmitAudit} loading={submitting.value}>提交审核</ElButton>
 <ElButton onClick={handleBack}>取消</ElButton></ElFormItem></ElForm>) : null}</ElCard></div>
     ) }

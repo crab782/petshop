@@ -379,17 +379,17 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-z0s25s salary-container p-6 space-y-6"}><Tabs className={"w-full"}><TabsList className={"grid w-full grid-cols-3"}><TabsTrigger value={"salary"}>薪资管理</TabsTrigger>
+<div className={"vs-z0s25s salary-container p-6 space-y-6"}><Tabs className={"w-full"} value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList className={"grid w-full grid-cols-3"}><TabsTrigger value={"salary"}>薪资管理</TabsTrigger>
 <TabsTrigger value={"performance"}>绩效考核</TabsTrigger>
 <TabsTrigger value={"stats"}>薪资统计</TabsTrigger></TabsList>
 <TabsContent className={"space-y-4"} value={"salary"}><Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>员工</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
+<Select value={salaryForm.staffId} onValueChange={(v) => { salaryForm.staffId = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={staff.id}>{staff.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>月份</label>
-<Input className={"w-[180px]"} type={"month"} /></div>
+<Input className={"w-[180px]"} value={salaryForm.month ?? ''} onChange={(e) => { salaryForm.month = e.target?.value ?? e }} type={"month"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={salaryForm.status} onValueChange={(v) => { salaryForm.status = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent >{(salaryStatusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSalarySearch}><Search className={"mr-1 h-4 w-4"} />
  搜索 </Button>
@@ -433,7 +433,7 @@ onMounted(() => {
 <Button variant={"link"} size={"sm"} onClick={(e) => { handleEditSalary(row) }}>编辑</Button>
 {row.status === 'pending' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleApproveSalary(row) }}>审批</Button>) : null}
 {row.status === 'approved' ? (<Button className={"text-orange-600"} variant={"link"} size={"sm"} onClick={(e) => { handlePaySalary(row) }}>发放</Button>) : null}</div></TableCell></TableRow>))}
-{salaryList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={12}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{salaryList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"12"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
 {salaryPagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {salaryPagination.total}
@@ -443,12 +443,12 @@ null
 <Button variant={"outline"} size={"sm"} disabled={salaryPagination.page * salaryPagination.pageSize >= salaryPagination.total} onClick={(e) => { salaryPagination.page++; fetchSalary() }}> 下一页 </Button></div></div>) : null}</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"performance"}><Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>员工</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
+<Select value={performanceForm.staffId} onValueChange={(v) => { performanceForm.staffId = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={staff.id}>{staff.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>月份</label>
-<Input className={"w-[180px]"} type={"month"} /></div>
+<Input className={"w-[180px]"} value={performanceForm.month ?? ''} onChange={(e) => { performanceForm.month = e.target?.value ?? e }} type={"month"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>评级</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择评级"} /></SelectTrigger>
+<Select value={performanceForm.rating} onValueChange={(v) => { performanceForm.rating = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择评级"} /></SelectTrigger>
 <SelectContent >{(ratingOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handlePerformanceSearch}><Search className={"mr-1 h-4 w-4"} />
  搜索 </Button>
@@ -484,7 +484,7 @@ null
 <TableCell ><Badge variant={row.confirmed ? 'success' : 'warning'}>{row.confirmed ? '已确认' : '待确认'}</Badge></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewPerformance(row) }}>详情</Button>
 {!row.confirmed ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleConfirmPerformance(row) }}>确认</Button>) : null}</div></TableCell></TableRow>))}
-{performanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={13}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{performanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"13"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
 {performancePagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {performancePagination.total}
@@ -494,7 +494,7 @@ null
 <Button variant={"outline"} size={"sm"} disabled={performancePagination.page * performancePagination.pageSize >= performancePagination.total} onClick={(e) => { performancePagination.page++; fetchPerformance() }}> 下一页 </Button></div></div>) : null}</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"stats"}><Card ><CardHeader ><CardTitle >薪资统计</CardTitle></CardHeader>
 <CardContent ><div className={"flex gap-4 mb-6"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>统计月份</label>
-<Input className={"w-[180px]"} type={"month"} onChange={fetchSalaryStats} /></div></div>
+<Input className={"w-[180px]"} value={statsMonth.value ?? ''} onChange={(e) => { statsMonth.value = e.target?.value ?? e }} type={"month"} onChange={fetchSalaryStats} /></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-4 gap-4 mb-6"}><Card ><CardContent className={"p-4 flex items-center gap-4"}><div className={"w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center"}><DollarSign className={"h-6 w-6 text-blue-600"} /></div>
 <div ><div className={"text-2xl font-bold"}>¥
 {statsSummary.totalSalary}</div>
@@ -533,30 +533,30 @@ null
 <TableCell className={"font-medium"}>¥
 {row.actualSalary}</TableCell>
 <TableCell ><Badge variant={row.paymentStatus === 'paid' ? 'success' : 'warning'}>{row.paymentStatus === 'paid' ? '已发放' : '未发放'}</Badge></TableCell></TableRow>))}
-{salaryStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={8}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{salaryStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"8"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</CardContent></Card></TabsContent></Tabs>
-<Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >绩效考核</DialogTitle></DialogHeader>
+<Dialog open={performanceDialogVisible.value} onOpenChange={(v) => { performanceDialogVisible.value = v }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >绩效考核</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>员工</label>
-<Select ><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
+<Select value={performanceEvaluateForm.staffId} onValueChange={(v) => { performanceEvaluateForm.staffId = v }}><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={staff.id}>{staff.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>考核月份</label>
-<Input className={"col-span-3"} type={"month"} /></div>
+<Input className={"col-span-3"} value={performanceEvaluateForm.month ?? ''} onChange={(e) => { performanceEvaluateForm.month = e.target?.value ?? e }} type={"month"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>KPI 得分</label>
-<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
+<Input className={"col-span-3"} value={performanceEvaluateForm.kpiScore ?? ''} onChange={(e) => { performanceEvaluateForm.kpiScore = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>工作质量</label>
-<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
+<Input className={"col-span-3"} value={performanceEvaluateForm.workQuality ?? ''} onChange={(e) => { performanceEvaluateForm.workQuality = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>工作效率</label>
-<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
+<Input className={"col-span-3"} value={performanceEvaluateForm.workEfficiency ?? ''} onChange={(e) => { performanceEvaluateForm.workEfficiency = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>工作态度</label>
-<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
+<Input className={"col-span-3"} value={performanceEvaluateForm.workAttitude ?? ''} onChange={(e) => { performanceEvaluateForm.workAttitude = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>团队协作</label>
-<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
+<Input className={"col-span-3"} value={performanceEvaluateForm.teamwork ?? ''} onChange={(e) => { performanceEvaluateForm.teamwork = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>客户满意度</label>
-<Input className={"col-span-3"} type={"number"} min={0} max={100} /></div>
+<Input className={"col-span-3"} value={performanceEvaluateForm.customerSatisfaction ?? ''} onChange={(e) => { performanceEvaluateForm.customerSatisfaction = e.target?.value ?? e }} type={"number"} min={"0"} max={"100"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>评语</label>
-<textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入评语"} /></div>
+<textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={performanceEvaluateForm.comment ?? ''} onChange={(e) => { performanceEvaluateForm.comment = e.target.value }} placeholder={"请输入评语"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>改进计划</label>
-<textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入改进计划"} /></div></div>
+<textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={performanceEvaluateForm.improvementPlan ?? ''} onChange={(e) => { performanceEvaluateForm.improvementPlan = e.target.value }} placeholder={"请输入改进计划"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { performanceDialogVisible.value = false }}>取消</Button>
 <Button onClick={confirmEvaluatePerformance}>提交</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

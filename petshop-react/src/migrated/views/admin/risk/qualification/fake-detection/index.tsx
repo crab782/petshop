@@ -350,23 +350,23 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-cjzsu8 fake-detection p-6"}><Card className={"filter-card mb-4"}><CardHeader ><CardTitle >筛选条件</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4"}><div className={"flex items-center gap-2"}><Label >店铺名称</Label>
-<Input className={"w-[200px]"} placeholder={"搜索店铺名称"} /></div>
+<Input className={"w-[200px]"} value={filterForm.shopName ?? ''} onChange={(e) => { filterForm.shopName = e.target?.value ?? e }} placeholder={"搜索店铺名称"} /></div>
 <div className={"flex items-center gap-2"}><Label >资质类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.qualificationType} onValueChange={(v) => { filterForm.qualificationType = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"business_license"}>营业执照</SelectItem>
 <SelectItem value={"food_license"}>食品经营许可证</SelectItem>
 <SelectItem value={"animal_epidemic"}>动物防疫合格证</SelectItem>
 <SelectItem value={"pet_clinic"}>宠物诊疗许可证</SelectItem>
 <SelectItem value={"other"}>其他资质</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label >嫌疑类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.suspectType} onValueChange={(v) => { filterForm.suspectType = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"ocr_failed"}>OCR 识别失败</SelectItem>
 <SelectItem value={"info_mismatch"}>信息不一致</SelectItem>
 <SelectItem value={"no_record"}>工商系统无记录</SelectItem>
 <SelectItem value={"photoshopped"}>图片疑似 PS</SelectItem>
 <SelectItem value={"reported"}>已被举报</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label >处理状态</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.processStatus} onValueChange={(v) => { filterForm.processStatus = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待处理</SelectItem>
 <SelectItem value={"processing"}>处理中</SelectItem>
 <SelectItem value={"processed"}>已处理</SelectItem>
@@ -425,7 +425,7 @@ null</TableCell>
 <div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchData() }}> 上一页 </Button>
 <span className={"text-sm"}>{pagination.page}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[1100px] max-h-[90vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"max-w-[1100px] max-h-[90vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle>
 <DialogDescription >查看虚假资质详细信息</DialogDescription></DialogHeader>
 <div className={"detail-content"} loading={detailLoading.value}><div className={"grid grid-cols-3 gap-6"}><div className={"col-span-2"}><div className={"grid grid-cols-2 gap-4 mb-6"}><div className={"space-y-1"}><Label className={"text-gray-500"}>店铺名称</Label>
 <div className={"font-medium"}>{currentDetail.value?.shopName}</div></div>
@@ -455,7 +455,7 @@ null</TableCell>
 null</div></div>
 <div className={"col-span-1"}><Card ><CardHeader ><CardTitle >处罚管理</CardTitle></CardHeader>
 <CardContent ><div className={"space-y-4"}><div ><Label className={"mb-2 block"}>处罚类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={punishForm.type} onValueChange={(v) => { punishForm.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"warning"}>警告</SelectItem>
 <SelectItem value={"rectification"}>限期整改</SelectItem>
 <SelectItem value={"fine"}>罚款</SelectItem>
@@ -463,11 +463,11 @@ null</div></div>
 <SelectItem value={"closure"}>关店整顿</SelectItem>
 <SelectItem value={"permanent_ban"}>永久封店</SelectItem></SelectContent></Select></div>
 {punishForm.type === 'fine' ? (<div ><Label className={"mb-2 block"}>罚款金额</Label>
-<Input type={"number"} min={0} step={"100"} /></div>) : null}
+<Input type={"number"} value={punishForm.fineAmount ?? ''} onChange={(e) => { punishForm.fineAmount = e.target?.value ?? e }} min={0} step={"100"} /></div>) : null}
 {['rectification', 'closure'].includes(punishForm.type) ? (<div ><Label className={"mb-2 block"}>期限 (天)</Label>
-<Input type={"number"} min={1} max={365} /></div>) : null}
+<Input type={"number"} value={punishForm.deadline ?? ''} onChange={(e) => { punishForm.deadline = e.target?.value ?? e }} min={1} max={365} /></div>) : null}
 <div ><Label className={"mb-2 block"}>处罚说明</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} placeholder={"详细说明处罚原因和依据"} /></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} value={punishForm.reason ?? ''} onChange={(e) => { punishForm.reason = e.target.value }} placeholder={"详细说明处罚原因和依据"} /></div>
 <div ><Label className={"mb-2 block"}>上传证据</Label>
 <div className={"border-2 border-dashed rounded-lg p-4 text-center text-gray-400"}><Plus className={"w-8 h-8 mx-auto mb-2"} />
 <div className={"text-sm"}>点击或拖拽上传证据图片</div>
@@ -475,7 +475,7 @@ null</div></div>
 <Button className={"w-full"} variant={"destructive"} loading={punishing.value} onClick={handleSubmitPunish}> 提交处罚决定 </Button></div></CardContent></Card></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>关闭</Button>
 <Button variant={"success"} onClick={(e) => { handleExclude(currentDetail.value) }}>排除嫌疑</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[800px]"}><img className={"w-full h-auto"} src={currentPreviewImage.value} /></DialogContent></Dialog></div>
+<Dialog open={previewVisible.value} onOpenChange={(v) => { previewVisible.value = v }}><DialogContent className={"max-w-[800px]"}><img className={"w-full h-auto"} src={currentPreviewImage.value} /></DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

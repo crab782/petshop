@@ -226,9 +226,7 @@ onMounted(() => {
     const __compatWindowListener1 = () => {
       chartInstance?.resize()
     }
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -241,14 +239,14 @@ onMounted(() => {
 <ElCol span={4}><ElStatistic title={"平均耗时 (秒)"} value={statistics.value?.avgDuration} precision={2} /></ElCol>
 <ElCol span={4}><ElStatistic title={"成功率"} value={statistics.value?.successRate} precision={2} suffix={"%"} /></ElCol></ElRow></ElCard>
 <ElCard className={"mb-4"} shadow={"hover"}><div ref={__bindRef(chartRef)} style={["height: 400px; width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard>
-<ElCard shadow={"hover"}><div className={"toolbar"}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"任务 ID"}><ElInput placeholder={"请输入任务 ID"} clearable={true} /></ElFormItem>
-<ElFormItem label={"数据源 ID"}><ElInput placeholder={"请输入数据源 ID"} clearable={true} /></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择"} clearable={true}><ElOption label={"成功"} value={"success"} />
+<ElCard shadow={"hover"}><div className={"toolbar"}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"任务 ID"}><ElInput modelValue={searchForm.taskId} onUpdate={(v) => { searchForm.taskId = v }} placeholder={"请输入任务 ID"} clearable={true} /></ElFormItem>
+<ElFormItem label={"数据源 ID"}><ElInput modelValue={searchForm.dataSourceId} onUpdate={(v) => { searchForm.dataSourceId = v }} placeholder={"请输入数据源 ID"} clearable={true} /></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.status} onUpdate={(v) => { searchForm.status = v }} placeholder={"请选择"} clearable={true}><ElOption label={"成功"} value={"success"} />
 <ElOption label={"部分成功"} value={"partial"} />
 <ElOption label={"失败"} value={"failed"} /></ElSelect></ElFormItem>
-<ElFormItem label={"时间范围"}><ElDatePicker type={"date"} placeholder={"开始日期"} value-format={"YYYY-MM-DD"} style={["width: 180px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<ElFormItem label={"时间范围"}><ElDatePicker modelValue={searchForm.startDate} onUpdate={(v) => { searchForm.startDate = v }} type={"date"} placeholder={"开始日期"} value-format={"YYYY-MM-DD"} style={["width: 180px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <span className={"mx-2"}>至</span>
-<ElDatePicker type={"date"} placeholder={"结束日期"} value-format={"YYYY-MM-DD"} style={["width: 180px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElDatePicker modelValue={searchForm.endDate} onUpdate={(v) => { searchForm.endDate = v }} type={"date"} placeholder={"结束日期"} value-format={"YYYY-MM-DD"} style={["width: 180px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={loadRecords}>查询</ElButton>
 <ElButton onClick={handleReset}>重置</ElButton></ElFormItem></ElForm>
 <div className={"actions"}><ElButton type={"success"} onClick={handleExport}><ElIcon ><Download  /></ElIcon>
@@ -265,8 +263,8 @@ onMounted(() => {
 <ElTableColumn prop={"duration"} label={"耗时 (秒)"} />
 <ElTableColumn label={"操作"} width={"100"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { handleViewDetail(row) }}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
  详情 </ElButton></>)} /></ElTable>
-<ElPagination total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onSizeChange={loadRecords} onCurrentChange={loadRecords} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard>
-<ElDialog title={"采集记录详情"} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { detailVisible.value = false }}>关闭</ElButton></>)}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"记录 ID"}>{currentRecord.value?.id}</ElDescriptionsItem>
+<ElPagination currentPage={pagination.page} onUpdateCurrentPage={(v) => { pagination.page = v }} pageSize={pagination.pageSize} onUpdatePageSize={(v) => { pagination.pageSize = v }} total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onSizeChange={loadRecords} onCurrentChange={loadRecords} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard>
+<ElDialog modelValue={detailVisible.value} onUpdate={(v) => { detailVisible.value = v }} title={"采集记录详情"} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { detailVisible.value = false }}>关闭</ElButton></>)}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"记录 ID"}>{currentRecord.value?.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"任务 ID"}>{currentRecord.value?.taskId}</ElDescriptionsItem>
 <ElDescriptionsItem label={"任务名称"}>{currentRecord.value?.taskName}</ElDescriptionsItem>
 <ElDescriptionsItem label={"数据源"}>{currentRecord.value?.dataSourceName}</ElDescriptionsItem>

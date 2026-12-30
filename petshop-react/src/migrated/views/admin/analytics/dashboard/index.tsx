@@ -166,9 +166,9 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-vmqdum p-5 bg-gray-50 min-h-screen"}><div className={"flex justify-between items-center mb-5"}><h2 className={"text-2xl font-semibold text-gray-800 m-0"}>数据分析平台</h2>
-<div className={"flex gap-3"}><div className={"flex gap-2 items-center"}><input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} type={"date"} />
+<div className={"flex gap-3"}><div className={"flex gap-2 items-center"}><input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={startDate.value ?? ''} onChange={(e) => { startDate.value = e.target.value }} type={"date"} />
 <span className={"text-gray-500"}>至</span>
-<input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} type={"date"} /></div>
+<input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={endDate.value ?? ''} onChange={(e) => { endDate.value = e.target.value }} type={"date"} /></div>
 <Button onClick={refreshData}><RefreshCw className={"w-4 h-4 mr-2"} />
  刷新 </Button></div></div>
 {loading.value ? (<div className={"flex justify-center items-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"dashboard-content"}><div className={"grid grid-cols-4 gap-5 mb-5 max-[1200px]:grid-cols-2 max-[768px]:grid-cols-1"}><StatCard title={"总订单数"} value={dashboardStats.value?.totalOrders || 0} unit={"单"} trendDirection={orderTrend.value} trendPercentage={orderTrendPercent.value} />

@@ -215,22 +215,22 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-fht04w project-list"}><Card className={"search-card"}><CardContent className={"pt-6"}><div className={"search-form"}><div className={"form-item"}><Label >关键字</Label>
-<Input className={"w-[200px]"} placeholder={"请输入项目名称"} /></div>
+<Input className={"w-[200px]"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"请输入项目名称"} /></div>
 <div className={"form-item"}><Label >项目类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.projectType} onValueChange={(v) => { searchForm.projectType = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"promotion"}>推广活动</SelectItem>
 <SelectItem value={"activity"}>营销活动</SelectItem>
 <SelectItem value={"cooperation"}>合作项目</SelectItem></SelectContent></Select></div>
 <div className={"form-item"}><Label >项目状态</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"planning"}>策划中</SelectItem>
 <SelectItem value={"ongoing"}>进行中</SelectItem>
 <SelectItem value={"completed"}>已完成</SelectItem>
 <SelectItem value={"cancelled"}>已取消</SelectItem></SelectContent></Select></div>
 <div className={"form-item"}><Label >时间范围</Label>
-<Input className={"w-[120px]"} type={"date"} /></div>
+<Input className={"w-[120px]"} value={searchForm.dateRange[0] ?? ''} onChange={(e) => { searchForm.dateRange[0] = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"form-item"}><Label >至</Label>
-<Input className={"w-[120px]"} type={"date"} /></div>
+<Input className={"w-[120px]"} value={searchForm.dateRange[1] ?? ''} onChange={(e) => { searchForm.dateRange[1] = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"form-actions"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-1"} />
  查询 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCcw className={"w-4 h-4 mr-1"} />
@@ -276,7 +276,7 @@ null</TableCell>
 <div className={"pagination-container"}><div className={"pagination-info"}> 共 
 {total.value}
  条 </div>
-<div className={"pagination-controls"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
+<div className={"pagination-controls"}><Select value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }} onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>

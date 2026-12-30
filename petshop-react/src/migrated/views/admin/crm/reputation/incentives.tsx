@@ -35,7 +35,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Incentives = IncentivesPage
 export default function IncentivesPage() {
   const __vm = useCompatSetup(() => {
@@ -216,12 +215,12 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-4 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-end gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
@@ -259,7 +258,7 @@ onMounted(() => {
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -271,22 +270,22 @@ onMounted(() => {
 {totalPages()}</span>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑规则' : '新建规则'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑规则' : '新建规则'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >规则名称</Label>
-<Input placeholder={"请输入规则名称"} /></div>
+<Input value={incentiveForm.name ?? ''} onChange={(e) => { incentiveForm.name = e.target?.value ?? e }} placeholder={"请输入规则名称"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >奖励类型</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={incentiveForm.type} onValueChange={(v) => { incentiveForm.type = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >奖励值</Label>
-<Input type={"number"} placeholder={"奖励值"} /></div></div>
+<Input value={incentiveForm.value ?? ''} onChange={(e) => { incentiveForm.value = e.target?.value ?? e }} type={"number"} placeholder={"奖励值"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >最低评分</Label>
-<Input type={"number"} min={"1"} max={"5"} placeholder={"最低评分"} /></div>
+<Input value={incentiveForm.condition.minRating ?? ''} onChange={(e) => { incentiveForm.condition.minRating = e.target?.value ?? e }} type={"number"} min={"1"} max={"5"} placeholder={"最低评分"} /></div>
 <div className={"space-y-2"}><Label >最低订单数</Label>
-<Input type={"number"} placeholder={"最低订单数"} /></div></div>
+<Input value={incentiveForm.condition.minOrders ?? ''} onChange={(e) => { incentiveForm.condition.minOrders = e.target?.value ?? e }} type={"number"} placeholder={"最低订单数"} /></div></div>
 <div className={"space-y-2"}><Label >描述</Label>
-<textarea className={"w-full min-h-[80px] p-2 border rounded-md"} placeholder={"请输入规则描述"} /></div>
+<textarea className={"w-full min-h-[80px] p-2 border rounded-md"} value={incentiveForm.description ?? ''} onChange={(e) => { incentiveForm.description = e.target.value }} placeholder={"请输入规则描述"} /></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={incentiveForm.status} onValueChange={(v) => { incentiveForm.status = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>

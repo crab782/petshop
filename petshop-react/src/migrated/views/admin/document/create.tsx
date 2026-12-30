@@ -22,7 +22,6 @@ import { X, FileText } from '@/migration/compat/icons'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Create = CreatePage
 export default function CreatePage() {
   const __vm = useCompatSetup(() => {
@@ -201,18 +200,18 @@ onMounted(() => {
 <span className={"text-foreground"}>{isEdit.value ? '编辑公文' : '创建公文'}</span></div>
 <Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"text-center py-10 text-gray-500"}>加载中...</div>) : (<div className={"space-y-6 max-w-3xl"}><div className={"space-y-2"}><Label htmlFor={"title"}>公文标题 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"title"} placeholder={"请输入公文标题"} maxLength={"200"} />
+<Input id={"title"} value={formData.value?.title ?? ''} onChange={(e) => { formData.value.title = e.target?.value ?? e }} placeholder={"请输入公文标题"} maxLength={"200"} />
 <p className={"text-xs text-muted-foreground text-right"}>{formData.value?.title.length}
 /200</p></div>
 <div className={"space-y-2"}><Label >公文类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择公文类型"} /></SelectTrigger>
+<Select value={formData.value?.type} onValueChange={(v) => { formData.value.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择公文类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >密级</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择密级"} /></SelectTrigger>
+<Select value={formData.value?.secretLevel} onValueChange={(v) => { formData.value.secretLevel = v }}><SelectTrigger ><SelectValue placeholder={"请选择密级"} /></SelectTrigger>
 <SelectContent >{(secretLevelOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >紧急程度</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择紧急程度"} /></SelectTrigger>
+<Select value={formData.value?.priority} onValueChange={(v) => { formData.value.priority = v }}><SelectTrigger ><SelectValue placeholder={"请选择紧急程度"} /></SelectTrigger>
 <SelectContent >{(priorityOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"space-y-2"}><Label >阅读范围</Label>
 <div className={"flex flex-wrap gap-2"}>{(readScopeOptions)?.map((option) => (<Button key={option.value} variant={isScopeSelected(option.value) ? 'default' : 'outline'} size={"sm"} onClick={(e) => { handleScopeToggle(option.value) }}>{option.label}</Button>))}</div></div>
@@ -220,11 +219,11 @@ onMounted(() => {
 <div className={"flex flex-wrap gap-2 mb-2"}>{(formData.value?.tags)?.map((tag) => (<Badge className={"cursor-pointer"} key={tag} variant={"secondary"} onClick={(e) => { handleRemoveTag(tag) }}>{tag}
  
 <X className={"w-3 h-3 ml-1"} /></Badge>))}</div>
-<div className={"flex gap-2"}><Input className={"w-64"} placeholder={"输入标签后按 Enter 键添加"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddTag)(e) }} />
+<div className={"flex gap-2"}><Input className={"w-64"} value={tagInput.value ?? ''} onChange={(e) => { tagInput.value = e.target?.value ?? e }} placeholder={"输入标签后按 Enter 键添加"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddTag)(e) }} />
 <Button variant={"outline"} size={"sm"} onClick={handleAddTag}>添加</Button></div></div>
 <div className={"space-y-2"}><Label >公文内容 
 <span className={"text-red-500"}>*</span></Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入公文内容"} rows={"15"} maxLength={"10000"} />
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.value?.content ?? ''} onChange={(e) => { formData.value.content = e.target.value }} placeholder={"请输入公文内容"} rows={"15"} maxLength={"10000"} />
 <p className={"text-xs text-muted-foreground text-right"}>{formData.value?.content.length}
 /10000</p></div>
 <div className={"space-y-2"}><Label >附件</Label>

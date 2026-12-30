@@ -11,9 +11,8 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import './OaMessageCenter.migrated.css'
-import { defineProps, defineEmits } from '@/migration/compat'
 import { DynamicComponent } from '@/migration/compat/jsx'
-
+import { defineProps, defineEmits } from '@/migration/compat'
 const visible: any = undefined
 
 

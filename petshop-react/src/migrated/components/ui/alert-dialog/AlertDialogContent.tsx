@@ -5,9 +5,8 @@ import { useCompatSetup } from '@/migration/compat'
 import { inject, ref } from '@/migration/compat'
 import { Dialog } from '@/components/ui/dialog'
 import { DialogContent } from '@/components/ui/dialog'
-import { Ref } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
-
+import { Ref } from '@/migration/compat'
 
 
 

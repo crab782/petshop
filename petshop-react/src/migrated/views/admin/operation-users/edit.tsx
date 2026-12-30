@@ -24,7 +24,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
@@ -226,34 +225,43 @@ onMounted(async () => {
 返回</Button></div></CardHeader>
 <CardContent ><div className={"space-y-6"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >姓名 
 <span className={"text-destructive"}>*</span></Label>
-<Input placeholder={"请输入姓名"} />
+<Input value={formData.value?.name ?? ''} onChange={(e) => { formData.value.name = e.target?.value ?? e }} placeholder={"请输入姓名"} />
 {formErrors.value?.name ? (<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label >电话 
 <span className={"text-destructive"}>*</span></Label>
+<<<<<<< HEAD
+<Input value={formData.value?.phone ?? ''} onChange={(e) => { formData.value.phone = e.target?.value ?? e }} placeholder={"请输入手机号"} maxLength={"11"} />
+=======
 <Input placeholder={"请输入手机号"} maxLength={11} />
+>>>>>>> origin/main
 {formErrors.value?.phone ? (<p className={"text-sm text-destructive"}>{formErrors.value?.phone}</p>) : null}</div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >邮箱 
 <span className={"text-destructive"}>*</span></Label>
-<Input placeholder={"请输入邮箱"} type={"email"} />
+<Input value={formData.value?.email ?? ''} onChange={(e) => { formData.value.email = e.target?.value ?? e }} placeholder={"请输入邮箱"} type={"email"} />
 {formErrors.value?.email ? (<p className={"text-sm text-destructive"}>{formErrors.value?.email}</p>) : null}</div>
 <div className={"space-y-2"}><Label >角色 
 <span className={"text-destructive"}>*</span></Label>
+<<<<<<< HEAD
+<Select value={formData.value?.roleId} onValueChange={(v) => { formData.value.roleId = v }}><SelectTrigger ><SelectValue placeholder={"请选择角色"} /></SelectTrigger>
+<SelectContent >{(roleOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>
+=======
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择角色"} /></SelectTrigger>
 <SelectContent >{(roleOptions.value)?.map((option) => (<SelectItem key={option.value} value={String(option.value)}>{option.label}</SelectItem>))}</SelectContent></Select>
+>>>>>>> origin/main
 {formErrors.value?.roleId ? (<p className={"text-sm text-destructive"}>{formErrors.value?.roleId}</p>) : null}</div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >岗位 
 <span className={"text-destructive"}>*</span></Label>
-<Input placeholder={"请输入岗位名称"} />
+<Input value={formData.value?.position ?? ''} onChange={(e) => { formData.value.position = e.target?.value ?? e }} placeholder={"请输入岗位名称"} />
 {formErrors.value?.position ? (<p className={"text-sm text-destructive"}>{formErrors.value?.position}</p>) : null}</div>
 <div className={"space-y-2"}><Label >部门</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择部门"} /></SelectTrigger>
+<Select value={formData.value?.department} onValueChange={(v) => { formData.value.department = v }}><SelectTrigger ><SelectValue placeholder={"请选择部门"} /></SelectTrigger>
 <SelectContent >{(departmentOptions)?.map((dept) => (<SelectItem key={dept.value} value={dept.value}>{dept.label}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >入职日期</Label>
-<Input type={"date"} /></div>
+<Input value={formData.value?.entryDate ?? ''} onChange={(e) => { formData.value.entryDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<div className={"flex gap-4"}><div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={"active"} id={"status-active"} />
+<div className={"flex gap-4"}><div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={"active"} value={formData.value?.status ?? ''} onChange={(e) => { formData.value.status = e.target.value }} id={"status-active"} />
 <Label htmlFor={"status-active"}>正常</Label></div>
-<div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={"disabled"} id={"status-disabled"} />
+<div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={"disabled"} value={formData.value?.status ?? ''} onChange={(e) => { formData.value.status = e.target.value }} id={"status-disabled"} />
 <Label htmlFor={"status-disabled"}>禁用</Label></div></div></div></div>
 <div className={"space-y-2"}><Label >权限配置</Label>
 <div className={"border rounded-lg p-3 max-h-[300px] overflow-y-auto space-y-2"}>{(permissionList.value)?.map((permission) => (<><div className={"flex items-center gap-2"}><Checkbox checked={isPermissionChecked(permission.id)} onCheckedChange={(checked) => { handlePermissionChange(permission, checked === true) }} />

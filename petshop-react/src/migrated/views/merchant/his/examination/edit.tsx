@@ -37,16 +37,16 @@ const handleSubmit = () => {
 <Button variant={"outline"} onClick={(e) => { router.back() }}><ArrowLeft className={"h-4 w-4 mr-2"} />
  返回 </Button></div>
 <Card ><CardContent className={"p-6"}><div className={"space-y-4 max-w-2xl"}><div className={"space-y-2"}><Label >宠物名称</Label>
-<Input placeholder={"请输入宠物名称"} /></div>
+<Input value={formData.value?.petName ?? ''} onChange={(e) => { formData.value.petName = e.target?.value ?? e }} placeholder={"请输入宠物名称"} /></div>
 <div className={"space-y-2"}><Label >检查类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择检查类型"} /></SelectTrigger>
+<Select value={formData.value?.examinationType} onValueChange={(v) => { formData.value.examinationType = v }}><SelectTrigger ><SelectValue placeholder={"请选择检查类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"blood"}>血液检查</SelectItem>
 <SelectItem value={"xray"}>X 光</SelectItem>
 <SelectItem value={"ultrasound"}>B 超</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >检查项目</Label>
-<Input placeholder={"请输入检查项目"} /></div>
+<Input value={formData.value?.examinationItem ?? ''} onChange={(e) => { formData.value.examinationItem = e.target?.value ?? e }} placeholder={"请输入检查项目"} /></div>
 <div className={"space-y-2"}><Label >检查结果</Label>
-<textarea className={"flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} rows={3} placeholder={"请输入检查结果"} /></div>
+<textarea className={"flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} value={formData.value?.result ?? ''} onChange={(e) => { formData.value.result = e.target.value }} rows={"3"} placeholder={"请输入检查结果"} /></div>
 <div className={"flex justify-end gap-3 pt-4"}><Button variant={"outline"} onClick={(e) => { router.back() }}>取消</Button>
 <Button onClick={handleSubmit}>保存</Button></div></div></CardContent></Card></div>
     ) }

@@ -26,7 +26,6 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const CampaignEdit = CampaignEditPage
 export default function CampaignEditPage() {
   const __vm = useCompatSetup(() => {
@@ -147,26 +146,26 @@ onMounted(() => {
  返回 </Button></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"text-lg"}>基本信息</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >活动名称</Label>
-<Input placeholder={"请输入活动名称"} /></div>
+<Input value={form.name ?? ''} onChange={(e) => { form.name = e.target?.value ?? e }} placeholder={"请输入活动名称"} /></div>
 <div className={"space-y-2"}><Label >活动类型</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={form.type} onValueChange={(v) => { form.type = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2 md:col-span-2"}><Label >活动描述</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} placeholder={"请输入活动描述"} /></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} value={form.description ?? ''} onChange={(e) => { form.description = e.target.value }} placeholder={"请输入活动描述"} /></div>
 <div className={"space-y-2"}><Label >开始时间</Label>
-<Input type={"datetime-local"} /></div>
+<Input value={form.startTime ?? ''} onChange={(e) => { form.startTime = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"space-y-2"}><Label >结束时间</Label>
-<Input type={"datetime-local"} /></div></div></CardContent></Card>
+<Input value={form.endTime ?? ''} onChange={(e) => { form.endTime = e.target?.value ?? e }} type={"datetime-local"} /></div></div></CardContent></Card>
 {form.type === 'discount' ? (<Card ><CardHeader ><CardTitle className={"text-lg"}>满减规则</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >最低消费金额 (元)</Label>
-<Input type={"number"} placeholder={"最低消费金额"} /></div>
+<Input value={form.rules.minAmount ?? ''} onChange={(e) => { form.rules.minAmount = e.target?.value ?? e }} type={"number"} placeholder={"最低消费金额"} /></div>
 <div className={"space-y-2"}><Label >优惠金额 (元)</Label>
-<Input type={"number"} placeholder={"优惠金额"} /></div>
+<Input value={form.rules.discount ?? ''} onChange={(e) => { form.rules.discount = e.target?.value ?? e }} type={"number"} placeholder={"优惠金额"} /></div>
 <div className={"space-y-2"}><Label >最大优惠金额 (元)</Label>
-<Input type={"number"} placeholder={"最大优惠金额"} /></div></div></CardContent></Card>) : null}
+<Input value={form.rules.maxDiscount ?? ''} onChange={(e) => { form.rules.maxDiscount = e.target?.value ?? e }} type={"number"} placeholder={"最大优惠金额"} /></div></div></CardContent></Card>) : null}
 <Card ><CardHeader ><CardTitle className={"text-lg"}>目标用户</CardTitle></CardHeader>
 <CardContent ><div className={"space-y-4"}><div className={"space-y-2"}><Label >用户群体</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={form.targetUsers} onValueChange={(v) => { form.targetUsers = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(targetOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 {form.targetUsers === 'level' ? (<div className={"space-y-2"}><Label >指定会员等级</Label>
 <div className={"flex flex-wrap gap-2"}>{(levelOptions)?.map((opt) => (<label className={"flex items-center gap-2 cursor-pointer"} key={opt.value}><input className={"h-4 w-4"} type={"checkbox"} checked={form.targetLevel?.includes(opt.value)} onChange={(e) => { (e) => {

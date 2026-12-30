@@ -176,13 +176,13 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-z7zown merchant-list max-w-[1200px] mx-auto"}><h1 className={"page-title text-2xl font-bold text-gray-800 m-0 mb-6"}>商家列表</h1>
 <Card className={"search-card mb-6"}><CardContent className={"p-4"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm text-gray-600"}>商家名称</label>
-<div className={"relative"}><Input className={"w-[200px] pl-9"} placeholder={"请输入商家名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<div className={"relative"}><Input className={"w-[200px] pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"请输入商家名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} /></div></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm text-gray-600"}>评分筛选</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"全部评分"} /></SelectTrigger>
+<Select value={searchForm.rating} onValueChange={(v) => { searchForm.rating = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"全部评分"} /></SelectTrigger>
 <SelectContent >{(ratingOptions)?.map((item) => (<SelectItem key={String(item.value)} value={String(item.value)}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm text-gray-600"}>排序方式</label>
-<Select ><SelectTrigger className={"w-[160px]"}><SelectValue placeholder={"默认排序"} /></SelectTrigger>
+<Select value={searchForm.sortBy} onValueChange={(v) => { searchForm.sortBy = v }}><SelectTrigger className={"w-[160px]"}><SelectValue placeholder={"默认排序"} /></SelectTrigger>
 <SelectContent >{(sortOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></div></CardContent></Card>

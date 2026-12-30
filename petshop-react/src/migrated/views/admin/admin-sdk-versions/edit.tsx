@@ -88,17 +88,17 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-tqspj7 app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >{isEdit.value ? '编辑 SDK 版本' : '发布 SDK 版本'}</span>
-<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"编程语言"} prop={"language"}><ElSelect placeholder={"请选择编程语言"}><ElOption label={"JavaScript/TypeScript"} value={"javascript"} />
+<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"编程语言"} prop={"language"}><ElSelect modelValue={form.language} onUpdate={(v) => { form.language = v }} placeholder={"请选择编程语言"}><ElOption label={"JavaScript/TypeScript"} value={"javascript"} />
 <ElOption label={"Python"} value={"python"} />
 <ElOption label={"Java"} value={"java"} />
 <ElOption label={"Go"} value={"go"} />
 <ElOption label={"PHP"} value={"php"} />
 <ElOption label={"C#"} value={"csharp"} /></ElSelect></ElFormItem>
-<ElFormItem label={"版本号"} prop={"version"}><ElInput placeholder={"请输入版本号，如：1.0.0"} /></ElFormItem>
-<ElFormItem label={"描述"} prop={"description"}><ElInput type={"textarea"} rows={3} placeholder={"请输入版本描述"} /></ElFormItem>
-<ElFormItem label={"下载地址"} prop={"downloadUrl"}><ElInput placeholder={"请输入下载地址"} /></ElFormItem>
-<ElFormItem label={"文档地址"} prop={"documentationUrl"}><ElInput placeholder={"请输入文档地址"} /></ElFormItem>
-<ElFormItem label={"更新日志"} prop={"changelog"}><ElInput type={"textarea"} rows={5} placeholder={"请输入更新日志"} /></ElFormItem>
+<ElFormItem label={"版本号"} prop={"version"}><ElInput modelValue={form.version} onUpdate={(v) => { form.version = v }} placeholder={"请输入版本号，如：1.0.0"} /></ElFormItem>
+<ElFormItem label={"描述"} prop={"description"}><ElInput modelValue={form.description} onUpdate={(v) => { form.description = v }} type={"textarea"} rows={3} placeholder={"请输入版本描述"} /></ElFormItem>
+<ElFormItem label={"下载地址"} prop={"downloadUrl"}><ElInput modelValue={form.downloadUrl} onUpdate={(v) => { form.downloadUrl = v }} placeholder={"请输入下载地址"} /></ElFormItem>
+<ElFormItem label={"文档地址"} prop={"documentationUrl"}><ElInput modelValue={form.documentationUrl} onUpdate={(v) => { form.documentationUrl = v }} placeholder={"请输入文档地址"} /></ElFormItem>
+<ElFormItem label={"更新日志"} prop={"changelog"}><ElInput modelValue={form.changelog} onUpdate={(v) => { form.changelog = v }} type={"textarea"} rows={5} placeholder={"请输入更新日志"} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmit} loading={submitting.value}>提交</ElButton>
 <ElButton onClick={handleBack}>取消</ElButton></ElFormItem></ElForm></ElCard></div>
     ) }

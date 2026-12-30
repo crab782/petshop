@@ -297,21 +297,21 @@ onMounted(() => {
 <li className={"flex items-start gap-2"}><span className={"text-primary"}>•</span>
  如有疑问，可联系客服获取帮助 </li></ul></CardContent></Card></div></div>)}
 null
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >应用模板</DialogTitle></DialogHeader>
+<Dialog open={applyDialogVisible.value} onOpenChange={(v) => { applyDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >应用模板</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label required={true}>选择店铺</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择要应用的店铺"} /></SelectTrigger>
+<Select value={applyForm.merchantId} onValueChange={(v) => { applyForm.merchantId = v }}><SelectTrigger ><SelectValue placeholder={"请选择要应用的店铺"} /></SelectTrigger>
 <SelectContent >{(merchantList.value)?.map((merchant) => (<SelectItem key={merchant.id} value={String(merchant.id)}>{merchant.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >价格调整</Label>
-<div className={"flex flex-col gap-2"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={1} />
+<div className={"flex flex-col gap-2"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={applyForm.priceAdjustment ?? ''} onChange={(e) => { applyForm.priceAdjustment = e.target.value }} value={1} />
 <span className={"text-sm"}>不调整</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={0.9} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={applyForm.priceAdjustment ?? ''} onChange={(e) => { applyForm.priceAdjustment = e.target.value }} value={0.9} />
 <span className={"text-sm"}>9 折</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={0.85} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={applyForm.priceAdjustment ?? ''} onChange={(e) => { applyForm.priceAdjustment = e.target.value }} value={0.85} />
 <span className={"text-sm"}>85 折</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={0.8} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={applyForm.priceAdjustment ?? ''} onChange={(e) => { applyForm.priceAdjustment = e.target.value }} value={0.8} />
 <span className={"text-sm"}>8 折</span></label></div></div>
 <div className={"space-y-2"}><Label >备注说明</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入备注说明（选填）"} rows={"3"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={applyForm.remark ?? ''} onChange={(e) => { applyForm.remark = e.target.value }} placeholder={"请输入备注说明（选填）"} rows={"3"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { applyDialogVisible.value = false }}>取消</Button>
 <Button disabled={applyLoading.value} onClick={confirmApply}>{applyLoading.value ? '应用中...' : '确定应用'}</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

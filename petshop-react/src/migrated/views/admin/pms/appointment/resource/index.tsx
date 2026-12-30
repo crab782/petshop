@@ -548,15 +548,15 @@ onMounted(() => {
 %</div>
 <div className={"stat-detail text-xs text-gray-500"}> 平均资源利用率 </div></CardContent></Card></div>
 <Card className={"mb-5"}><CardContent className={"p-5"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"flex flex-col gap-1"}><label className={"text-sm font-medium text-gray-700"}>资源类型</label>
-<Select className={"w-36"}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select className={"w-36"} value={queryParams.resourceType} onValueChange={(v) => { queryParams.resourceType = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(resourceTypeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-1"}><label className={"text-sm font-medium text-gray-700"}>状态</label>
-<Select className={"w-32"}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select className={"w-32"} value={queryParams.status} onValueChange={(v) => { queryParams.status = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-1"}><label className={"text-sm font-medium text-gray-700"}>开始日期</label>
-<Input className={"w-40"} type={"date"} /></div>
+<Input className={"w-40"} value={queryParams.startDate ?? ''} onChange={(e) => { queryParams.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex flex-col gap-1"}><label className={"text-sm font-medium text-gray-700"}>结束日期</label>
-<Input className={"w-40"} type={"date"} /></div>
+<Input className={"w-40"} value={queryParams.endDate ?? ''} onChange={(e) => { queryParams.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"mr-2"} size={16} />
  搜索 </Button>
 <Button variant={"outline"} onClick={resetFilter}><RefreshCw className={"mr-2"} size={16} />
@@ -634,25 +634,25 @@ onMounted(() => {
 {Math.ceil(pagination.total / pagination.pageSize)}
  页 </span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= Math.ceil(pagination.total / pagination.pageSize)} onClick={(e) => { handleCurrentChange(pagination.page + 1) }}> 下一页 </Button></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle>
 <DialogDescription > 填写排班信息 </DialogDescription></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid gap-2"}><label className={"text-sm font-medium"}>商家 ID</label>
-<Input type={"number"} /></div>
+<Input value={form.merchantId ?? ''} onChange={(e) => { form.merchantId = e.target?.value ?? e }} type={"number"} /></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>资源类型</label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={form.resourceType} onValueChange={(v) => { form.resourceType = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(resourceTypeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>资源 ID</label>
-<Input type={"number"} /></div>
+<Input value={form.resourceId ?? ''} onChange={(e) => { form.resourceId = e.target?.value ?? e }} type={"number"} /></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>资源名称</label>
-<Input placeholder={"选填"} /></div>
+<Input value={form.resourceName ?? ''} onChange={(e) => { form.resourceName = e.target?.value ?? e }} placeholder={"选填"} /></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>排班日期</label>
-<Input type={"date"} /></div>
+<Input value={form.scheduleDate ?? ''} onChange={(e) => { form.scheduleDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>时间范围</label>
-<div className={"flex gap-2 items-center"}><Input className={"flex-1"} type={"time"} />
+<div className={"flex gap-2 items-center"}><Input className={"flex-1"} value={form.startTime ?? ''} onChange={(e) => { form.startTime = e.target?.value ?? e }} type={"time"} />
 <span className={"text-gray-500"}>至</span>
-<Input className={"flex-1"} type={"time"} /></div></div>
+<Input className={"flex-1"} value={form.endTime ?? ''} onChange={(e) => { form.endTime = e.target?.value ?? e }} type={"time"} /></div></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={form.status} onValueChange={(v) => { form.status = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={submitForm}>确定</Button></DialogFooter></DialogContent></Dialog></div>

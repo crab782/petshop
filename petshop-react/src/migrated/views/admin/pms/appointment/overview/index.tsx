@@ -375,10 +375,10 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-jzou79 appointment-overview p-6"}><div className={"page-header flex justify-between items-center mb-6"}><div className={"header-left"}><h2 className={"text-2xl font-bold text-gray-900 mb-1"}>预约数据汇总</h2>
 <p className={"text-sm text-gray-500"}>PMS 系统 - 预约全局数据概览与分析</p></div>
-<div className={"header-right flex items-center gap-2"}><input className={"px-3 py-2 border border-gray-300 rounded-md text-sm"} type={"date"} onChange={onDateRangeChange} disabled={loading.value} />
+<div className={"header-right flex items-center gap-2"}><input className={"px-3 py-2 border border-gray-300 rounded-md text-sm"} type={"date"} value={dateRange.value[0] ?? ''} onChange={(e) => { dateRange.value[0] = e.target.value }} onChange={onDateRangeChange} disabled={loading.value} />
 <span className={"text-gray-500"}>至</span>
-<input className={"px-3 py-2 border border-gray-300 rounded-md text-sm"} type={"date"} onChange={onDateRangeChange} disabled={loading.value} />
-<Select onValueChange={(v) => { onTimeUnitChange }}><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"时间单位"} /></SelectTrigger>
+<input className={"px-3 py-2 border border-gray-300 rounded-md text-sm"} type={"date"} value={dateRange.value[1] ?? ''} onChange={(e) => { dateRange.value[1] = e.target.value }} onChange={onDateRangeChange} disabled={loading.value} />
+<Select value={timeUnit.value} onValueChange={(v) => { timeUnit.value = v }} onValueChange={(v) => { onTimeUnitChange }}><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"时间单位"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"day"}>按日</SelectItem>
 <SelectItem value={"week"}>按周</SelectItem>
 <SelectItem value={"month"}>按月</SelectItem></SelectContent></Select>

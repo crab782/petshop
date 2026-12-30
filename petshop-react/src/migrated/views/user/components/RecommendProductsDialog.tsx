@@ -175,7 +175,7 @@ const getStockStatus = (product: Product) => {
 }
 
     return { __jsx: () => (
-<ElDialog className={"vs-r3gau5"} title={getTitle.value} width={"900px"} closeOnClickModal={false} onClose={handleClose}><div className={"recommend-dialog"}><div className={"recommend-header"}><div className={"header-content"}><h3 className={"header-title"}>{getTitle.value}</h3>
+<ElDialog className={"vs-r3gau5"} modelValue={dialogVisible.value} onUpdate={(v) => { dialogVisible.value = v }} title={getTitle.value} width={"900px"} closeOnClickModal={false} onClose={handleClose}><div className={"recommend-dialog"}><div className={"recommend-header"}><div className={"header-content"}><h3 className={"header-title"}>{getTitle.value}</h3>
 <p className={"header-subtitle"}>{getSubtitle.value}</p></div>
 <ElButton type={"info"} size={"small"} plain={true} onClick={handleLater}> 稍后再说 </ElButton></div>
 <ElDivider  />

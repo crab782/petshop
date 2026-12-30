@@ -73,7 +73,6 @@ import './AdminLayout.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const AdminLayout = AdminLayoutPage
 export default function AdminLayoutPage() {
   const __vm = useCompatSetup(() => {

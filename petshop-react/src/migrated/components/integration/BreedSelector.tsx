@@ -95,7 +95,7 @@ defineExpose({ get selectedBreed() { return selectedBreed }, get breeds() { retu
 
     return { __jsx: () => (
 <div className={"vs-53c9mm p-5"}><div className={"relative mb-5"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"搜索宠物品种"} onInput={handleSearch} /></div>
+<Input className={"pl-9"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索宠物品种"} onInput={handleSearch} /></div>
 {loading.value ? (<div className={"flex items-center justify-center py-10 text-muted-foreground"}><Loader2 className={"h-5 w-5 mr-2 animate-spin"} />
 <span >加载中...</span></div>) : ((breeds.value?.length > 0 ? (<div className={"grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4"}>{(breeds.value)?.map((breed) => (<div key={breed.id} onClick={(e) => { selectBreed(breed) }} className={cn("", cn(
           'flex gap-3 p-4 border rounded-lg cursor-pointer transition-all duration-300',

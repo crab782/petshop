@@ -260,7 +260,7 @@ null</div>
 {conversation.senderName ? `- ${conversation.senderName}` : ''}</span>
 <span className={"conversation-time"}>{formatTime(conversation.createdAt)}</span></div>
 <div className={"conversation-message"}>{conversation.message}</div></div></div>))}</div>
-{ticket.value?.status !== 'closed' ? (<div className={"reply-section"}><ElInput type={"textarea"} rows={4} placeholder={"输入回复内容..."} />
+{ticket.value?.status !== 'closed' ? (<div className={"reply-section"}><ElInput modelValue={replyText.value} onUpdate={(v) => { replyText.value = v }} type={"textarea"} rows={4} placeholder={"输入回复内容..."} />
 <div className={"reply-actions"}><ElButton type={"primary"} onClick={handleReply}><i className={"fas fa-paper-plane"} />
  发送回复 </ElButton></div></div>) : null}</ElCard>
 <ElCard className={"timeline-card"} shadow={"hover"} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotHeader={() => (<><div className={"card-header"}><span className={"card-title"}>处理记录</span></div></>)}><ElTimeline >{(ticket.value?.logs)?.map((log) => (<ElTimelineItem key={log.id} timestamp={formatTime(log.createdAt)} placement={"top"}><ElCard ><div className={"timeline-item"}><div className={"timeline-title"}><i className={"fas fa-circle"} />
@@ -287,11 +287,11 @@ null</div>
 {ticket.value?.satisfaction}
 % </div>) : null}</div></ElCard>) : null}
 {ticket.value?.tags && ticket.value?.tags.length ? (<ElCard className={"tags-card"} shadow={"hover"} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotHeader={() => (<><div className={"card-header"}><span className={"card-title"}>标签</span></div></>)}><div className={"tags-list"}>{(ticket.value?.tags)?.map((tag) => (<ElTag key={tag} size={"small"}>{tag}</ElTag>))}</div></ElCard>) : null}</ElCol></ElRow></div>) : null}
-<ElDialog title={"分配工单"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { assignDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmitAssign}>确定</ElButton></>)}><ElForm model={assignForm} label-width={"80px"}><ElFormItem label={"客服人员"} required={true}><ElSelect placeholder={"请选择客服人员"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"客服 A"} value={1} />
+<ElDialog modelValue={assignDialogVisible.value} onUpdate={(v) => { assignDialogVisible.value = v }} title={"分配工单"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { assignDialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={handleSubmitAssign}>确定</ElButton></>)}><ElForm model={assignForm} label-width={"80px"}><ElFormItem label={"客服人员"} required={true}><ElSelect modelValue={assignForm.agentId} onUpdate={(v) => { assignForm.agentId = v }} placeholder={"请选择客服人员"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"客服 A"} value={1} />
 <ElOption label={"客服 B"} value={2} />
 <ElOption label={"客服 C"} value={3} /></ElSelect></ElFormItem>
-<ElFormItem label={"备注"}><ElInput type={"textarea"} rows={3} placeholder={"分配说明"} /></ElFormItem></ElForm></ElDialog></div>
+<ElFormItem label={"备注"}><ElInput modelValue={assignForm.note} onUpdate={(v) => { assignForm.note = v }} type={"textarea"} rows={3} placeholder={"分配说明"} /></ElFormItem></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

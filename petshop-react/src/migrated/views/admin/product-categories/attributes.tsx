@@ -219,12 +219,12 @@ onMounted(() => {
 <Button onClick={handleAdd} disabled={!selectedCategoryId.value}><Plus className={"h-4 w-4 mr-2"} />
  新建属性 </Button></div>
 <Card className={"mb-4"}><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>选择类目</label>
-<Select onValueChange={(v) => { handleCategoryChange }}><SelectTrigger className={"w-48"}><SelectValue placeholder={"请选择类目"} /></SelectTrigger>
+<Select value={selectedCategoryId.value} onValueChange={(v) => { selectedCategoryId.value = v }} onValueChange={(v) => { handleCategoryChange }}><SelectTrigger className={"w-48"}><SelectValue placeholder={"请选择类目"} /></SelectTrigger>
 <SelectContent >{(categoryTree.value)?.map((category) => (<SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>关键字搜索</label>
-<Input className={"w-48"} placeholder={"请输入属性名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-48"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"请输入属性名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>属性类型</label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={selectedType.value} onValueChange={(v) => { selectedType.value = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(attributeTypeMap)?.map((label, value) => (<SelectItem key={value} value={value}>{label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>

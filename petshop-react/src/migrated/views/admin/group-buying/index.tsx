@@ -281,9 +281,9 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle >筛选条件</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><Label >关键词搜索</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<Input className={"pl-10 w-[200px]"} placeholder={"请输入活动名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-10 w-[200px]"} value={searchForm.value?.keyword ?? ''} onChange={(e) => { searchForm.value.keyword = e.target?.value ?? e }} placeholder={"请输入活动名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.value?.status} onValueChange={(v) => { searchForm.value.status = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"pending"}>未开始</SelectItem>
 <SelectItem value={"active"}>进行中</SelectItem>
@@ -341,34 +341,34 @@ null
 <div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.current === 1} onClick={(e) => { handlePageChange(pagination.value?.current - 1) }}> 上一页 </Button>
 <span className={"text-sm"}>{pagination.value?.current}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[600px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >活动名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入活动名称"} /></div>
+<Input value={activityForm.value?.title ?? ''} onChange={(e) => { activityForm.value.title = e.target?.value ?? e }} placeholder={"请输入活动名称"} /></div>
 <div className={"space-y-2"}><Label >活动描述</Label>
-<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} rows={"3"} placeholder={"请输入活动描述"} /></div>
+<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} value={activityForm.value?.description ?? ''} onChange={(e) => { activityForm.value.description = e.target.value }} rows={"3"} placeholder={"请输入活动描述"} /></div>
 <div className={"space-y-2"}><Label >商品 ID</Label>
-<Input type={"number"} min={0} placeholder={"关联商品 ID"} /></div>
+<Input value={activityForm.value?.productId ?? ''} onChange={(e) => { activityForm.value.productId = e.target?.value ?? e }} type={"number"} min={0} placeholder={"关联商品 ID"} /></div>
 <div className={"space-y-2"}><Label >服务名称</Label>
-<Input placeholder={"关联服务名称"} /></div>
+<Input value={activityForm.value?.serviceName ?? ''} onChange={(e) => { activityForm.value.serviceName = e.target?.value ?? e }} placeholder={"关联服务名称"} /></div>
 <div className={"space-y-2"}><Label >拼团人数 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} min={2} max={10} /></div>
+<Input value={activityForm.value?.groupSize ?? ''} onChange={(e) => { activityForm.value.groupSize = e.target?.value ?? e }} type={"number"} min={2} max={10} /></div>
 <div className={"space-y-2"}><Label >拼团价格 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} min={0} step={0.1} /></div>
+<Input value={activityForm.value?.groupPrice ?? ''} onChange={(e) => { activityForm.value.groupPrice = e.target?.value ?? e }} type={"number"} min={0} step={0.1} /></div>
 <div className={"space-y-2"}><Label >原价 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} min={0} /></div>
+<Input value={activityForm.value?.originalPrice ?? ''} onChange={(e) => { activityForm.value.originalPrice = e.target?.value ?? e }} type={"number"} min={0} /></div>
 <div className={"space-y-2"}><Label >开始时间 
 <span className={"text-red-500"}>*</span></Label>
-<input className={"w-full p-2 border rounded-md"} type={"datetime-local"} /></div>
+<input className={"w-full p-2 border rounded-md"} type={"datetime-local"} value={activityForm.value?.startDate ?? ''} onChange={(e) => { activityForm.value.startDate = e.target.value }} /></div>
 <div className={"space-y-2"}><Label >结束时间 
 <span className={"text-red-500"}>*</span></Label>
-<input className={"w-full p-2 border rounded-md"} type={"datetime-local"} /></div></div>
+<input className={"w-full p-2 border rounded-md"} type={"datetime-local"} value={activityForm.value?.endDate ?? ''} onChange={(e) => { activityForm.value.endDate = e.target.value }} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >拼团订单</DialogTitle></DialogHeader>
+<Dialog open={orderDialogVisible.value} onOpenChange={(v) => { orderDialogVisible.value = v }}><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >拼团订单</DialogTitle></DialogHeader>
 <Table ><TableHeader ><TableRow ><TableHead className={"w-[100px]"}>订单 ID</TableHead>
 <TableHead className={"w-[100px]"}>活动 ID</TableHead>
 <TableHead className={"w-[100px]"}>用户 ID</TableHead>

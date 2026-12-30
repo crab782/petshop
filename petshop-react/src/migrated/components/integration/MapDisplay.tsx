@@ -345,7 +345,7 @@ defineExpose({ get mapInstance() { return mapInstance }, get addMarkers() { retu
 <div className={"flex border rounded overflow-hidden mt-2"}><Button className={"rounded-none"} size={"sm"} variant={"ghost"} onClick={zoomIn}><ZoomIn className={"h-4 w-4"} /></Button>
 <Button className={"rounded-none border-l"} size={"sm"} variant={"ghost"} onClick={zoomOut}><ZoomOut className={"h-4 w-4"} /></Button>
 <Button className={"rounded-none border-l"} size={"sm"} variant={"ghost"} onClick={resetCenter}> 重置 </Button></div></div>) : null}
-{showSearch ? (<div className={"absolute top-2.5 left-2.5 z-10 w-72 bg-white p-2 rounded shadow-lg"}><div className={"flex gap-2"}><Input placeholder={"搜索地点"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+{showSearch ? (<div className={"absolute top-2.5 left-2.5 z-10 w-72 bg-white p-2 rounded shadow-lg"}><div className={"flex gap-2"}><Input value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索地点"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Button size={"sm"} onClick={handleSearch}><Search className={"h-4 w-4"} /></Button></div>
 {searchResults.value?.length > 0 ? (<div className={"mt-2 max-h-72 overflow-y-auto"}>{(searchResults.value)?.map((result) => (<div className={"p-2 cursor-pointer border-b last:border-b-0 hover:bg-muted transition-colors"} key={result.id} onClick={(e) => { selectSearchResult(result) }}><div className={"font-medium"}>{result.name}</div>
 <div className={"text-xs text-muted-foreground mt-1"}>{result.address}</div></div>))}</div>) : null}</div>) : null}

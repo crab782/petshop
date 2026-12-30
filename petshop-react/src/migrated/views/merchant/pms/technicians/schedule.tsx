@@ -47,7 +47,7 @@ interface Schedule {
   scheduleType: string
 }
 
-const calendarRef = ref<any>()
+const calendarRef = ref()
 const scheduleDialogVisible = ref(false)
 const submitting = ref(false)
 const isEdit = ref(false)
@@ -241,7 +241,7 @@ onMounted(() => {
 <div className={"vs-zd1fvr p-6 space-y-6"}><Card ><CardHeader ><div className={"flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"}><CardTitle >排班管理</CardTitle>
 <Button onClick={handleAddSchedule}><Plus className={"w-4 h-4 mr-2"} />
  添加排班 </Button></div></CardHeader>
-<CardContent ><div className={"flex flex-wrap gap-3 mb-4"}><Select onValueChange={(v) => { fetchSchedules }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<CardContent ><div className={"flex flex-wrap gap-3 mb-4"}><Select value={filterForm.technicianId} onValueChange={(v) => { filterForm.technicianId = v }} onValueChange={(v) => { fetchSchedules }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicianList.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div></CardContent></Card>
 <Card ><CardHeader ><div className={"flex items-center gap-4"}><Badge variant={"outline"}>工作时长：
 {stats.workHours}
@@ -250,18 +250,18 @@ onMounted(() => {
 {stats.restDays}
 天</Badge></div></CardHeader>
 <CardContent ><FullCalendar ref={__bindRef(calendarRef)} options={calendarOptions} /></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑排班' : '添加排班'}</DialogTitle></DialogHeader>
+<Dialog open={scheduleDialogVisible.value} onOpenChange={(v) => { scheduleDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑排班' : '添加排班'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >技师</Label>
-<Select disabled={isEdit.value}><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<Select value={scheduleForm.technicianId} onValueChange={(v) => { scheduleForm.technicianId = v }} disabled={isEdit.value}><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicianList.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >日期</Label>
-<Input type={"date"} /></div>
+<Input value={scheduleForm.workDate ?? ''} onChange={(e) => { scheduleForm.workDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"space-y-2"}><Label >开始时间</Label>
-<Input type={"time"} /></div>
+<Input value={scheduleForm.startTime ?? ''} onChange={(e) => { scheduleForm.startTime = e.target?.value ?? e }} type={"time"} /></div>
 <div className={"space-y-2"}><Label >结束时间</Label>
-<Input type={"time"} /></div>
+<Input value={scheduleForm.endTime ?? ''} onChange={(e) => { scheduleForm.endTime = e.target?.value ?? e }} type={"time"} /></div>
 <div className={"space-y-2"}><Label >排班类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择排班类型"} /></SelectTrigger>
+<Select value={scheduleForm.scheduleType} onValueChange={(v) => { scheduleForm.scheduleType = v }}><SelectTrigger ><SelectValue placeholder={"选择排班类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"day"}>白班</SelectItem>
 <SelectItem value={"night"}>晚班</SelectItem>
 <SelectItem value={"full_day"}>全天</SelectItem>

@@ -332,13 +332,13 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-ou4k8n reminder-page min-h-screen p-5"}><div className={"page-header text-center mb-8 pt-5"}><h1 className={"page-title text-3xl font-bold text-gray-800 m-0 mb-3"}>提醒管理</h1>
 <p className={"page-description text-base text-gray-600 m-0"}>管理宠物的疫苗接种、驱虫、体检等提醒</p></div>
-<div className={"container max-w-[1400px] mx-auto"}><Card className={"filter-card mb-6 rounded-lg"}><CardContent className={"p-4"}><div className={"filter-content flex flex-col gap-4"}><div className={"filter-row flex gap-3 flex-wrap items-center"}><div className={"relative"}><Input className={"w-[300px] pl-9"} placeholder={"搜索提醒标题、内容、宠物名称"} />
+<div className={"container max-w-[1400px] mx-auto"}><Card className={"filter-card mb-6 rounded-lg"}><CardContent className={"p-4"}><div className={"filter-content flex flex-col gap-4"}><div className={"filter-row flex gap-3 flex-wrap items-center"}><div className={"relative"}><Input className={"w-[300px] pl-9"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索提醒标题、内容、宠物名称"} />
 <Bell className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} /></div>
-<Select ><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择宠物"} /></SelectTrigger>
+<Select value={selectedPetId.value} onValueChange={(v) => { selectedPetId.value = v }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择宠物"} /></SelectTrigger>
 <SelectContent >{(pets.value)?.map((pet) => (<SelectItem key={pet.id} value={String(pet.id)}>{pet.name}</SelectItem>))}</SelectContent></Select>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"提醒类型"} /></SelectTrigger>
+<Select value={selectedType.value} onValueChange={(v) => { selectedType.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"提醒类型"} /></SelectTrigger>
 <SelectContent >{(reminderTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"状态"} /></SelectTrigger>
+<Select value={selectedStatus.value} onValueChange={(v) => { selectedStatus.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((status) => (<SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>))}</SelectContent></Select>
 <Button variant={"outline"} onClick={resetFilters}>重置</Button>
 <Button className={"flex items-center gap-1"} onClick={handleAdd}><Plus className={"w-4 h-4"} />
@@ -401,32 +401,32 @@ null
 {(totalPages.value)?.map((page) => (<>{page === 1 || page === totalPages.value || (page >= currentPage.value - 1 && page <= currentPage.value + 1) ? (<Button variant={page === currentPage.value ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>) : ((page === currentPage.value - 2 || page === currentPage.value + 2 ? (<span className={"px-2"}>...</span>) : null))}
 {page === currentPage.value - 2 || page === currentPage.value + 2 ? (<span className={"px-2"}>...</span>) : null}</>))}
 <Button variant={"outline"} size={"icon"} disabled={currentPage.value === totalPages.value} onClick={(e) => { handlePageChange(currentPage.value + 1) }}><ChevronRight className={"w-4 h-4"} /></Button></div></div></div></div></div>
-<Dialog onOpenChange={(v) => { !v && resetForm() }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }} onOpenChange={(v) => { !v && resetForm() }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"flex items-center gap-4"}><label className={"w-[100px] text-sm text-gray-600"}>宠物 
 <span className={"text-red-500"}>*</span></label>
-<Select className={"flex-1"}><SelectTrigger ><SelectValue placeholder={"请选择宠物"} /></SelectTrigger>
+<Select className={"flex-1"} value={reminderForm.value?.petId} onValueChange={(v) => { reminderForm.value.petId = v }}><SelectTrigger ><SelectValue placeholder={"请选择宠物"} /></SelectTrigger>
 <SelectContent >{(pets.value)?.map((pet) => (<SelectItem key={pet.id} value={String(pet.id)}><div className={"pet-option flex items-center gap-2"}><Avatar className={"w-6 h-6"} src={pet.avatar} />
  
 {pet.name}</div></SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-center gap-4"}><label className={"w-[100px] text-sm text-gray-600"}>提醒类型 
 <span className={"text-red-500"}>*</span></label>
-<Select className={"flex-1"}><SelectTrigger ><SelectValue placeholder={"请选择提醒类型"} /></SelectTrigger>
+<Select className={"flex-1"} value={reminderForm.value?.reminderType} onValueChange={(v) => { reminderForm.value.reminderType = v }}><SelectTrigger ><SelectValue placeholder={"请选择提醒类型"} /></SelectTrigger>
 <SelectContent >{(reminderTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-center gap-4"}><label className={"w-[100px] text-sm text-gray-600"}>提醒标题 
 <span className={"text-red-500"}>*</span></label>
-<Input className={"flex-1"} placeholder={"请输入提醒标题"} maxLength={"100"} /></div>
+<Input className={"flex-1"} value={reminderForm.value?.reminderTitle ?? ''} onChange={(e) => { reminderForm.value.reminderTitle = e.target?.value ?? e }} placeholder={"请输入提醒标题"} maxLength={"100"} /></div>
 <div className={"flex items-start gap-4"}><label className={"w-[100px] text-sm text-gray-600 mt-2"}>提醒内容</label>
-<textarea className={"flex-1 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入提醒内容（选填）"} maxLength={"500"} rows={"3"} /></div>
+<textarea className={"flex-1 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={reminderForm.value?.reminderContent ?? ''} onChange={(e) => { reminderForm.value.reminderContent = e.target.value }} placeholder={"请输入提醒内容（选填）"} maxLength={"500"} rows={"3"} /></div>
 <div className={"flex items-center gap-4"}><label className={"w-[100px] text-sm text-gray-600"}>提醒时间 
 <span className={"text-red-500"}>*</span></label>
-<Input className={"flex-1"} type={"datetime-local"} /></div>
+<Input className={"flex-1"} value={reminderForm.value?.reminderTime ?? ''} onChange={(e) => { reminderForm.value.reminderTime = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"flex items-center gap-4"}><label className={"w-[100px] text-sm text-gray-600"}>重复模式</label>
-<Select className={"flex-1"}><SelectTrigger ><SelectValue placeholder={"请选择重复模式"} /></SelectTrigger>
+<Select className={"flex-1"} value={reminderForm.value?.repeatType} onValueChange={(v) => { reminderForm.value.repeatType = v }}><SelectTrigger ><SelectValue placeholder={"请选择重复模式"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"none"}>不重复</SelectItem>
 {(recurringPatterns)?.map((pattern) => (<SelectItem key={pattern.value} value={pattern.value}>{pattern.label}</SelectItem>))}</SelectContent></Select></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >{confirmDialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={confirmDialogVisible.value} onOpenChange={(v) => { confirmDialogVisible.value = v }}><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >{confirmDialogTitle.value}</DialogTitle></DialogHeader>
 <p className={"text-gray-600"}>{confirmDialogMessage.value}</p>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirmAction}>确定</Button></DialogFooter></DialogContent></Dialog></div>

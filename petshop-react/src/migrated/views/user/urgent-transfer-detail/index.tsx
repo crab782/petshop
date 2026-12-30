@@ -378,14 +378,14 @@ null</div></div></TabsContent>
 <li >协商好运输方式和费用承担</li></ul></div></div></div></TabsContent></Tabs></Card></div>) : (<div className={"flex flex-col items-center justify-center py-20"}><AlertCircle className={"w-16 h-16 text-gray-300 mb-4"} />
 <p className={"text-gray-500"}>转让信息不存在</p></div>)}
 null
-<Dialog ><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >联系卖家</DialogTitle></DialogHeader>
+<Dialog open={contactDialogVisible.value} onOpenChange={(v) => { contactDialogVisible.value = v }}><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >联系卖家</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label htmlFor={"contact-name"}>您的称呼</Label>
-<Input id={"contact-name"} placeholder={"请输入您的称呼"} maxLength={"20"} /></div>
+<Input id={"contact-name"} value={contactForm.value?.name ?? ''} onChange={(e) => { contactForm.value.name = e.target?.value ?? e }} placeholder={"请输入您的称呼"} maxLength={"20"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"contact-phone"}>联系电话 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"contact-phone"} placeholder={"请输入您的联系电话"} maxLength={"20"} /></div>
+<Input id={"contact-phone"} value={contactForm.value?.phone ?? ''} onChange={(e) => { contactForm.value.phone = e.target?.value ?? e }} placeholder={"请输入您的联系电话"} maxLength={"20"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"contact-message"}>留言</Label>
-<Input id={"contact-message"} placeholder={"请输入您想咨询的问题"} maxLength={"500"} /></div>
+<Input id={"contact-message"} value={contactForm.value?.message ?? ''} onChange={(e) => { contactForm.value.message = e.target?.value ?? e }} placeholder={"请输入您想咨询的问题"} maxLength={"500"} /></div>
 <div className={"bg-blue-50 border border-blue-200 rounded-lg p-3"}><div className={"flex gap-2"}><AlertCircle className={"w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5"} />
 <div ><p className={"text-sm text-blue-800 font-medium"}>温馨提示</p>
 <p className={"text-sm text-blue-700 mt-1"}>提交后您将看到卖家的联系方式，同时卖家也会收到您的联系信息。</p></div></div></div></div>

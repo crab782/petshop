@@ -259,21 +259,21 @@ onMounted(() => {
  创建报表 </Button></div>
 <Card className={"mb-6"}><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>关键字</label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<Input className={"w-48 pl-9"} placeholder={"报表名称/描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"w-48 pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"报表名称/描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>报表类别</label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.category} onValueChange={(v) => { searchForm.category = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(categoryOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>报表类型</label>
-<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>状态</label>
-<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2 items-end"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>开始日期</label>
-<Input className={"w-36"} type={"date"} /></div>
+<Input className={"w-36"} type={"date"} value={searchForm.startDate ?? ''} onChange={(e) => { searchForm.startDate = e.target?.value ?? e }} /></div>
 <span className={"text-gray-500 pb-2"}>至</span>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>结束日期</label>
-<Input className={"w-36"} type={"date"} /></div></div>
+<Input className={"w-36"} type={"date"} value={searchForm.endDate ?? ''} onChange={(e) => { searchForm.endDate = e.target?.value ?? e }} /></div></div>
 <Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
  查询 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-2"} />
@@ -313,7 +313,7 @@ onMounted(() => {
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-gray-500"}>共 
 {total.value}
  条</span>
-<div className={"flex gap-2 items-center"}><Select onValueChange={(v) => { fetchReports }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex gap-2 items-center"}><Select value={pagination.pageSize} onValueChange={(v) => { pagination.pageSize = v }} onValueChange={(v) => { fetchReports }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>

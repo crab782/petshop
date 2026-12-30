@@ -370,22 +370,22 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-qqj6vj expiry-reminder p-6"}><Card className={"filter-card mb-4"}><CardHeader ><CardTitle >筛选条件</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4"}><div className={"flex items-center gap-2"}><Label >店铺名称</Label>
-<Input className={"w-[200px]"} placeholder={"搜索店铺名称"} /></div>
+<Input className={"w-[200px]"} value={filterForm.shopName ?? ''} onChange={(e) => { filterForm.shopName = e.target?.value ?? e }} placeholder={"搜索店铺名称"} /></div>
 <div className={"flex items-center gap-2"}><Label >资质类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.qualificationType} onValueChange={(v) => { filterForm.qualificationType = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"business_license"}>营业执照</SelectItem>
 <SelectItem value={"food_license"}>食品经营许可证</SelectItem>
 <SelectItem value={"animal_epidemic"}>动物防疫合格证</SelectItem>
 <SelectItem value={"pet_clinic"}>宠物诊疗许可证</SelectItem>
 <SelectItem value={"other"}>其他资质</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label >到期状态</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.expiryStatus} onValueChange={(v) => { filterForm.expiryStatus = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"expired"}>已过期</SelectItem>
 <SelectItem value={"within_7_days"}>7 天内到期</SelectItem>
 <SelectItem value={"within_15_days"}>15 天内到期</SelectItem>
 <SelectItem value={"within_30_days"}>30 天内到期</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label >提醒状态</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.reminderStatus} onValueChange={(v) => { filterForm.reminderStatus = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"unreminded"}>未提醒</SelectItem>
 <SelectItem value={"reminded"}>已提醒</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2 ml-auto"}><Button onClick={handleSearch}>查询</Button>
@@ -451,7 +451,7 @@ null</TableCell>
 <div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchData() }}> 上一页 </Button>
 <span className={"text-sm"}>{pagination.page}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle>
 <DialogDescription >查看资质到期详细信息</DialogDescription></DialogHeader>
 <div className={"detail-content"} loading={detailLoading.value}><div className={"grid grid-cols-2 gap-4 mb-6"}><div className={"space-y-1"}><Label className={"text-gray-500"}>店铺名称</Label>
 <div className={"font-medium"}>{currentDetail.value?.shopName}</div></div>
@@ -486,11 +486,11 @@ null</div>
 <div className={"flex items-center gap-2"}><Checkbox id={"detail-email"} checked={reminderForm.types.includes('email')} onCheckedChange={(e) => { toggleReminderType('email') }} />
 <Label htmlFor={"detail-email"}>邮件</Label></div></div></div>
 <div ><Label className={"mb-2 block"}>提醒内容</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} placeholder={defaultReminderContent.value} /></div></div></div></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} value={reminderForm.content ?? ''} onChange={(e) => { reminderForm.content = e.target.value }} placeholder={defaultReminderContent.value} /></div></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>取消</Button>
 <Button variant={"warning"} onClick={sendReminder}><Bell className={"w-4 h-4 mr-2"} />
  发送提醒 </Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >批量发送提醒</DialogTitle>
+<Dialog open={batchRemindVisible.value} onOpenChange={(v) => { batchRemindVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >批量发送提醒</DialogTitle>
 <DialogDescription >为选中的资质发送到期提醒</DialogDescription></DialogHeader>
 <div className={"space-y-4"}><div ><Label className={"mb-2 block"}>提醒方式</Label>
 <div className={"flex gap-4"}><div className={"flex items-center gap-2"}><Checkbox id={"batch-sms"} checked={batchReminderForm.types.includes('sms')} onCheckedChange={(e) => { toggleBatchReminderType('sms') }} />
@@ -500,7 +500,7 @@ null</div>
 <div className={"flex items-center gap-2"}><Checkbox id={"batch-email"} checked={batchReminderForm.types.includes('email')} onCheckedChange={(e) => { toggleBatchReminderType('email') }} />
 <Label htmlFor={"batch-email"}>邮件</Label></div></div></div>
 <div ><Label className={"mb-2 block"}>提醒内容</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} placeholder={"请输入提醒内容"} /></div></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} value={batchReminderForm.content ?? ''} onChange={(e) => { batchReminderForm.content = e.target.value }} placeholder={"请输入提醒内容"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { batchRemindVisible.value = false }}>取消</Button>
 <Button variant={"warning"} onClick={submitBatchRemind}>发送提醒</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

@@ -227,12 +227,12 @@ onMounted(() => {
             ? 'border-primary text-primary'
             : 'border-transparent text-muted-foreground hover:text-foreground'
         ])}>{tab.label}</button>))}</div>
-{activeTab.value === 'price' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择品类"} /></SelectTrigger>
+{activeTab.value === 'price' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Select value={priceFilter.category} onValueChange={(v) => { priceFilter.category = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择品类"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"food"}>宠物食品</SelectItem>
 <SelectItem value={"supplies"}>宠物用品</SelectItem>
 <SelectItem value={"medical"}>宠物医疗</SelectItem>
 <SelectItem value={"service"}>宠物服务</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择地区"} /></SelectTrigger>
+<Select value={priceFilter.region} onValueChange={(v) => { priceFilter.region = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择地区"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"national"}>全国</SelectItem>
 <SelectItem value={"beijing"}>北京</SelectItem>
 <SelectItem value={"shanghai"}>上海</SelectItem>
@@ -261,11 +261,11 @@ onMounted(() => {
 % </span></td></tr>))}</tbody></table></div>) : (<div className={"flex flex-col items-center justify-center py-16 text-muted-foreground"}><BarChart className={"h-12 w-12 mb-2 text-muted-foreground/50"} />
 <p >暂无价格数据</p></div>)}
 null</CardContent></Card></div>) : null}
-{activeTab.value === 'trend' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择品类"} /></SelectTrigger>
+{activeTab.value === 'trend' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Select value={trendFilter.category} onValueChange={(v) => { trendFilter.category = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择品类"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"food"}>宠物食品</SelectItem>
 <SelectItem value={"supplies"}>宠物用品</SelectItem>
 <SelectItem value={"medical"}>宠物医疗</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择周期"} /></SelectTrigger>
+<Select value={trendFilter.period} onValueChange={(v) => { trendFilter.period = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择周期"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"7d"}>近7天</SelectItem>
 <SelectItem value={"30d"}>近30天</SelectItem>
 <SelectItem value={"90d"}>近90天</SelectItem>
@@ -288,12 +288,12 @@ null</CardContent></Card></div>) : null}
 <ul className={"space-y-2"}>{(trendAnalysis.value?.insights)?.map((insight, index) => (<li className={"py-2 border-b last:border-b-0"} key={index}>{insight}</li>))}</ul></div></div>) : (<div className={"flex flex-col items-center justify-center py-16 text-muted-foreground"}><TrendingUp className={"h-12 w-12 mb-2 text-muted-foreground/50"} />
 <p >暂无趋势数据</p></div>)}
 null</CardContent></Card></div>) : null}
-{activeTab.value === 'report' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择报告类型"} /></SelectTrigger>
+{activeTab.value === 'report' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Select value={reportFilter.type} onValueChange={(v) => { reportFilter.type = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择报告类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"market"}>市场分析报告</SelectItem>
 <SelectItem value={"user"}>用户行为报告</SelectItem>
 <SelectItem value={"sales"}>商品销售报告</SelectItem>
 <SelectItem value={"service"}>服务质量报告</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"报告格式"} /></SelectTrigger>
+<Select value={reportFilter.format} onValueChange={(v) => { reportFilter.format = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"报告格式"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"online"}>在线查看</SelectItem>
 <SelectItem value={"pdf"}>PDF下载</SelectItem>
 <SelectItem value={"excel"}>Excel下载</SelectItem></SelectContent></Select>

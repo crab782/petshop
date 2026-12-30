@@ -132,16 +132,16 @@ onMounted(async () => {
  返回 </Button>
 <CardTitle className={"text-xl"}>{isEdit.value ? '编辑公文' : '发布公文'}</CardTitle></CardHeader>
 <CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>公文标题</label>
-<Input placeholder={"请输入公文标题"} maxLength={255} />
+<Input value={formData.title ?? ''} onChange={(e) => { formData.title = e.target?.value ?? e }} placeholder={"请输入公文标题"} maxLength={"255"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.title || '').length}
 /255</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>公文类型</label>
-<Select ><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择公文类型"} /></SelectTrigger>
+<Select value={formData.type} onValueChange={(v) => { formData.type = v }}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择公文类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px] align-top pt-2"}>公文内容</label>
-<textarea className={"flex min-h-[300px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入公文内容"} /></div>
+<textarea className={"flex min-h-[300px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.content ?? ''} onChange={(e) => { formData.content = e.target.value }} placeholder={"请输入公文内容"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>阅读范围</label>
-<Select ><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择阅读范围（可选）"} /></SelectTrigger>
+<Select value={(formData.readScope)} onValueChange={(v) => { (formData.readScope) = v }}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择阅读范围（可选）"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={(staff.id as any)}>{staff.name}</SelectItem>))}</SelectContent></Select>
 <p className={"text-xs text-muted-foreground"}>不选择则默认为所有人可见</p></div>
 <div className={"flex gap-3"}><Button type={"button"} variant={"default"} loading={submitting.value} onClick={submitForm}>{isEdit.value ? '保存' : '发布'}</Button>

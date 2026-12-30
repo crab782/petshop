@@ -6,9 +6,8 @@ import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, onUnmounted, watch } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import './MobileList.migrated.css'
-import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
-
+import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
 const MobileListPage: any = undefined
 const virtualScroll: any = undefined
 const stickyHeader: any = undefined

@@ -45,7 +45,6 @@ import type { CategoryLog } from '@/api/categoryLog'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -245,9 +244,9 @@ onMounted(() => {
 <Card ><CardHeader className={"pb-4"}><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>操作人</label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"w-[200px] pl-10"} placeholder={"请输入操作人"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleQuery)(e) }} /></div></div>
+<Input className={"w-[200px] pl-10"} value={queryParams.operatorName ?? ''} onChange={(e) => { queryParams.operatorName = e.target?.value ?? e }} placeholder={"请输入操作人"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleQuery)(e) }} /></div></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>操作类型</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.operationType} onValueChange={(v) => { queryParams.operationType = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"CREATE"}>创建</SelectItem>
 <SelectItem value={"UPDATE"}>修改</SelectItem>
@@ -259,7 +258,7 @@ onMounted(() => {
 <SelectItem value={"APPROVE"}>通过</SelectItem>
 <SelectItem value={"REJECT"}>拒绝</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>操作模块</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.operationModule} onValueChange={(v) => { queryParams.operationModule = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"CATEGORY"}>分类管理</SelectItem>
 <SelectItem value={"SERVICE"}>服务管理</SelectItem>
@@ -271,9 +270,9 @@ onMounted(() => {
 <SelectItem value={"REVIEW"}>评价管理</SelectItem>
 <SelectItem value={"SYSTEM"}>系统管理</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>时间范围</label>
-<Input className={"w-[160px]"} type={"date"} /></div>
+<Input className={"w-[160px]"} value={queryParams.startDate ?? ''} onChange={(e) => { queryParams.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>至</label>
-<Input className={"w-[160px]"} type={"date"} /></div>
+<Input className={"w-[160px]"} value={queryParams.endDate ?? ''} onChange={(e) => { queryParams.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleQuery}><Search className={"h-4 w-4 mr-2"} />
  查询 </Button>
 <Button variant={"outline"} onClick={resetQuery}><RefreshCw className={"h-4 w-4 mr-2"} />
@@ -310,7 +309,7 @@ onMounted(() => {
 {total.value}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handlePageSizeChange(queryParams.pageSize) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={queryParams.pageSize ?? ''} onChange={(e) => { queryParams.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(queryParams.pageSize) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -322,7 +321,7 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>{totalPages.value}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={queryParams.pageNum >= totalPages.value} onClick={(e) => { handlePageChange(queryParams.pageNum + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={queryParams.pageNum >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
+<Dialog open={confirmDialog.value?.visible} onOpenChange={(v) => { confirmDialog.value.visible = v }}><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialog.value.visible = false }}> 取消 </Button>
 <Button onClick={handleConfirm}> 确定 </Button></DialogFooter></DialogContent></Dialog></div>

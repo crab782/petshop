@@ -291,7 +291,7 @@ watch(() => props.previewId, () => {
  打印 </Button>) : null}
 <Button variant={"ghost"} size={"sm"} onClick={handleClose}><X className={"h-4 w-4"} /></Button></div></div>
 <div className={"flex items-center justify-between px-5 py-2 bg-background border-b"}><div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} onClick={prevPage} disabled={currentPage.value <= 1}><ChevronLeft className={"h-4 w-4"} /></Button>
-<div className={"flex items-center gap-2 text-sm"}><input className={"w-14 h-8 text-center border rounded"} type={"number"} min={1} max={totalPages.value} onChange={(e) => { handlePageChange(currentPage.value) }} />
+<div className={"flex items-center gap-2 text-sm"}><input className={"w-14 h-8 text-center border rounded"} type={"number"} value={currentPage.value ?? ''} onChange={(e) => { currentPage.value = Number(e.target.value) }} min={1} max={totalPages.value} onChange={(e) => { handlePageChange(currentPage.value) }} />
 <span className={"text-muted-foreground"}>/ 
 {totalPages.value}</span></div>
 <Button variant={"outline"} size={"sm"} onClick={nextPage} disabled={currentPage.value >= totalPages.value}><ChevronRight className={"h-4 w-4"} /></Button></div>
@@ -305,7 +305,7 @@ watch(() => props.previewId, () => {
 <Button variant={"outline"} size={"sm"} onClick={zoomIn} disabled={scale.value >= 3}><ZoomIn className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"sm"} onClick={toggleFullscreen}><Maximize className={"h-4 w-4"} /></Button></div>
 <div className={"flex items-center gap-2"}><div className={"relative"}><Search className={"absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"w-48 pl-8"} placeholder={"搜索文档内容..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-48 pl-8"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索文档内容..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 {searchResult.value ? (<Badge className={"text-xs"} variant={"secondary"}> 找到 
 {searchResult.value?.totalMatches}
  个结果 </Badge>) : null}</div></div>

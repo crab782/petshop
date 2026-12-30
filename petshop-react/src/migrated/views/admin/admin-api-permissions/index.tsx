@@ -90,8 +90,8 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-h80lp6 app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >权限配置</span>
 <ElButton type={"primary"} onClick={handleCreate}><ElIcon ><Plus  /></ElIcon>
- 新建权限 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"权限名称"}><ElInput placeholder={"请输入权限名称"} clearable={true} /></ElFormItem>
-<ElFormItem label={"分类"}><ElSelect placeholder={"请选择分类"} clearable={true}><ElOption label={"用户管理"} value={"user"} />
+ 新建权限 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"权限名称"}><ElInput modelValue={searchForm.name} onUpdate={(v) => { searchForm.name = v }} placeholder={"请输入权限名称"} clearable={true} /></ElFormItem>
+<ElFormItem label={"分类"}><ElSelect modelValue={searchForm.category} onUpdate={(v) => { searchForm.category = v }} placeholder={"请选择分类"} clearable={true}><ElOption label={"用户管理"} value={"user"} />
 <ElOption label={"订单管理"} value={"order"} />
 <ElOption label={"商品管理"} value={"product"} />
 <ElOption label={"服务管理"} value={"service"} /></ElSelect></ElFormItem>

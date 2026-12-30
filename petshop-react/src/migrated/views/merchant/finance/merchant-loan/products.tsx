@@ -102,9 +102,9 @@ onMounted(() => {
 <div className={"vs-u1ei2 loan-products"}><Card className={"mb-4"}><CardHeader ><div className={"header-content"}><CardTitle className={"text-xl font-semibold"}>贷款产品</CardTitle>
 <p className={"text-sm text-gray-500 mt-1"}>选择适合您的贷款产品，助力业务发展</p></div></CardHeader></Card>
 <Card className={"mb-4"}><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>申请金额</label>
-<Input className={"w-[200px]"} type={"number"} placeholder={"申请金额"} /></div>
+<Input className={"w-[200px]"} value={filterForm.value?.amount ?? ''} onChange={(e) => { filterForm.value.amount = e.target?.value ?? e }} type={"number"} placeholder={"申请金额"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>申请期限（月）</label>
-<Input className={"w-[200px]"} type={"number"} placeholder={"申请期限"} /></div>
+<Input className={"w-[200px]"} value={filterForm.value?.period ?? ''} onChange={(e) => { filterForm.value.period = e.target?.value ?? e }} type={"number"} placeholder={"申请期限"} /></div>
 <div className={"flex gap-2"}><Button className={"bg-primary"} onClick={searchProducts}><Search className={"h-4 w-4 mr-1"} />
  查询可用产品 </Button>
 <Button variant={"outline"} onClick={resetFilter}><RefreshCw className={"h-4 w-4 mr-1"} />
@@ -150,7 +150,7 @@ onMounted(() => {
 <div className={"flex gap-2"}><Button className={"flex-1 bg-primary"} disabled={product.status !== 'active'} onClick={(e) => { applyProduct(product) }}> 立即申请 </Button>
 <Button className={"flex-1"} variant={"outline"} onClick={(e) => { viewDetail(product) }}> 查看详情 </Button></div></CardContent></Card>))}</div>)}
 null
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >产品详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >产品详情</DialogTitle></DialogHeader>
 {selectedProduct.value ? (<div className={"space-y-3"}><div className={"grid grid-cols-[100px_1fr] gap-2 items-center"}><Label className={"text-gray-500"}>产品名称</Label>
 <span className={"text-sm"}>{selectedProduct.value?.name}</span></div>
 <div className={"grid grid-cols-[100px_1fr] gap-2 items-center"}><Label className={"text-gray-500"}>贷款额度</Label>

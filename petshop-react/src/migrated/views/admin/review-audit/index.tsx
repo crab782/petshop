@@ -190,7 +190,7 @@ onMounted(() => {
 <span className={"text-foreground"}>评价审核</span></nav>
 <Card ><CardHeader className={"pb-3"}><CardTitle className={"text-lg"}>筛选条件</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-center gap-4"}><div className={"relative w-[280px]"}><Search className={"absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-8"} placeholder={"搜索关键词"} /></div>
+<Input className={"pl-8"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"搜索关键词"} /></div>
 <div className={"flex gap-2"}><Button variant={statusFilter.value === 'all' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { statusFilter.value = 'all' }}> 全部 </Button>
 <Button variant={statusFilter.value === 'pending' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { statusFilter.value = 'pending' }}> 待审核 </Button>
 <Button variant={statusFilter.value === 'approved' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { statusFilter.value = 'approved' }}> 通过 </Button>
@@ -218,15 +218,15 @@ onMounted(() => {
  删除 </Button></div></td></tr>))}
 {filteredList.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null}</tbody></table></div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >违规处理</DialogTitle></DialogHeader>
+<Dialog open={violationDialogVisible.value} onOpenChange={(v) => { violationDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >违规处理</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>选择违规原因</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择违规原因"} /></SelectTrigger>
+<Select value={violationReason.value} onValueChange={(v) => { violationReason.value = v }}><SelectTrigger ><SelectValue placeholder={"请选择违规原因"} /></SelectTrigger>
 <SelectContent >{(violationReasons)?.map((reason) => (<SelectItem key={reason} value={reason}>{reason}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>添加备注</label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"} placeholder={"请输入备注信息（可选）"} rows={"4"} /></div></div>
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"} value={violationRemark.value ?? ''} onChange={(e) => { violationRemark.value = e.target.value }} placeholder={"请输入备注信息（可选）"} rows={"4"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { violationDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={confirmViolation}>确认</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >删除确认</DialogTitle></DialogHeader>
+<Dialog open={showDeleteConfirm.value} onOpenChange={(v) => { showDeleteConfirm.value = v }}><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >删除确认</DialogTitle></DialogHeader>
 <p className={"py-4 text-sm"}> 确定要删除该评价吗？删除后将无法恢复。 </p>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showDeleteConfirm.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={handleDelete}>确定删除</Button></DialogFooter></DialogContent></Dialog></div>

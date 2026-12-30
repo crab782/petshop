@@ -438,7 +438,7 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-f6qx9m p-6 space-y-6"}><div className={"flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"}><h2 className={"text-2xl font-bold text-gray-900"}>技师排班管理</h2>
-<div className={"flex items-center gap-2"}><Tabs onValueChange={(v) => { handleViewModeChange }}><TabsList ><TabsTrigger value={"day"}>日视图</TabsTrigger>
+<div className={"flex items-center gap-2"}><Tabs value={viewMode.value} onValueChange={(v) => { viewMode.value = v }} onValueChange={(v) => { handleViewModeChange }}><TabsList ><TabsTrigger value={"day"}>日视图</TabsTrigger>
 <TabsTrigger value={"week"}>周视图</TabsTrigger>
 <TabsTrigger value={"month"}>月视图</TabsTrigger></TabsList></Tabs>
 <Button onClick={handleCreateSchedule}><Plus className={"w-4 h-4 mr-2"} />
@@ -460,7 +460,7 @@ onMounted(() => {
 <Button variant={"ghost"} onClick={handleToday}>今天</Button>
 <Button variant={"outline"} size={"icon"} onClick={handleNext}><ChevronRight className={"w-4 h-4"} /></Button>
 <span className={"text-lg font-semibold"}>{currentDateLabel.value}</span></div>
-<div className={"flex items-center gap-2"}><Select onValueChange={(v) => { fetchSchedules }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={filterTechnicianId.value} onValueChange={(v) => { filterTechnicianId.value = v }} onValueChange={(v) => { fetchSchedules }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择技师"} /></SelectTrigger>
 <SelectContent >{(technicians.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div></div></CardHeader>
 <CardContent >{viewMode.value === 'month' ? (<div className={"month-view"}><div className={"grid grid-cols-7 gap-px bg-gray-200 border rounded-lg overflow-hidden"}>{(['周日', '周一', '周二', '周三', '周四', '周五', '周六'])?.map((day) => (<div className={"bg-gray-50 p-2 text-center text-sm font-medium"} key={day}>{day}</div>))}
 {(monthDays.value)?.map((week, weekIdx) => (<>{(week)?.map((day, dayIdx) => (<div key={dayIdx} className={cn("", [
@@ -498,28 +498,28 @@ onMounted(() => {
 <div className={"text-[10px]"}>{row.schedules[tech.id].startTime}
  - 
 {row.schedules[tech.id].endTime}</div></div>) : null}</div>))}</div>))}</div></div>) : null}</CardContent></Card>
-<Dialog onOpenChange={(e) => { !e && handleDialogClose() }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{isEditing.value ? '编辑排班' : '添加排班'}</DialogTitle></DialogHeader>
+<Dialog open={scheduleDialogVisible.value} onOpenChange={(v) => { scheduleDialogVisible.value = v }} onOpenChange={(e) => { !e && handleDialogClose() }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{isEditing.value ? '编辑排班' : '添加排班'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >技师</Label>
-<Select disabled={isEditing.value}><SelectTrigger ><SelectValue placeholder={"请选择技师"} /></SelectTrigger>
+<Select value={scheduleForm.technicianId} onValueChange={(v) => { scheduleForm.technicianId = v }} disabled={isEditing.value}><SelectTrigger ><SelectValue placeholder={"请选择技师"} /></SelectTrigger>
 <SelectContent >{(technicians.value)?.map((tech) => (<SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >工作日期</Label>
-<Input type={"date"} /></div>
+<Input value={scheduleForm.workDate ?? ''} onChange={(e) => { scheduleForm.workDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"space-y-2"}><Label >班次类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择班次"} /></SelectTrigger>
+<Select value={scheduleForm.shiftType} onValueChange={(v) => { scheduleForm.shiftType = v }}><SelectTrigger ><SelectValue placeholder={"请选择班次"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"morning"}>早班</SelectItem>
 <SelectItem value={"afternoon"}>中班</SelectItem>
 <SelectItem value={"evening"}>晚班</SelectItem>
 <SelectItem value={"full_day"}>全天</SelectItem>
 <SelectItem value={"flexible"}>弹性</SelectItem></SelectContent></Select></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >开始时间</Label>
-<Input type={"time"} /></div>
+<Input value={scheduleForm.startTime ?? ''} onChange={(e) => { scheduleForm.startTime = e.target?.value ?? e }} type={"time"} /></div>
 <div className={"space-y-2"}><Label >结束时间</Label>
-<Input type={"time"} /></div></div>
+<Input value={scheduleForm.endTime ?? ''} onChange={(e) => { scheduleForm.endTime = e.target?.value ?? e }} type={"time"} /></div></div>
 <div className={"space-y-2"}><Label >工作时长</Label>
-<div className={"flex items-center gap-2"}><Input type={"number"} min={"0.5"} max={24} step={"0.5"} />
+<div className={"flex items-center gap-2"}><Input value={scheduleForm.workHours ?? ''} onChange={(e) => { scheduleForm.workHours = e.target?.value ?? e }} type={"number"} min={"0.5"} max={"24"} step={"0.5"} />
 <span className={"text-sm text-gray-500"}>小时</span></div></div>
 <div className={"space-y-2"}><Label >备注</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={3} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} value={scheduleForm.notes ?? ''} onChange={(e) => { scheduleForm.notes = e.target.value }} rows={"3"} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { scheduleDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleSubmitSchedule}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

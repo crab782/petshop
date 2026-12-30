@@ -109,7 +109,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-tn5j1x qualification-list-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >资质管理</span>
 <div ><ElButton type={"primary"} onClick={(e) => { $router.push('/merchant/qualification/upload') }}><ElIcon ><Plus  /></ElIcon>
- 上传资质 </ElButton></div></div></>)}><ElForm className={"filter-form"} inline={true} model={queryParams}><ElFormItem label={"资质状态"}><ElSelect placeholder={"请选择"} clearable={true} onChange={handleQuery}><ElOption label={"全部"} value={true} />
+ 上传资质 </ElButton></div></div></>)}><ElForm className={"filter-form"} inline={true} model={queryParams}><ElFormItem label={"资质状态"}><ElSelect modelValue={queryParams.status} onUpdate={(v) => { queryParams.status = v }} placeholder={"请选择"} clearable={true} onChange={handleQuery}><ElOption label={"全部"} value={true} />
 <ElOption label={"待提交"} value={"pending"} />
 <ElOption label={"已提交"} value={"submitted"} />
 <ElOption label={"审核中"} value={"reviewing"} />
@@ -130,7 +130,7 @@ onMounted(() => {
 <ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} link={true} onClick={(e) => { handleView(row) }}>查看</ElButton>
 {row.status === 'pending' ? (<ElButton type={"primary"} link={true} onClick={(e) => { handleEdit(row) }}> 编辑 </ElButton>) : null}
 {row.status === 'submitted' ? (<ElButton type={"warning"} link={true} onClick={(e) => { handleReview(row) }}> 审核 </ElButton>) : null}</>)} /></ElTable>
-<ElPagination className={"pagination"} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} total={pagination.total} onSizeChange={handleSizeChange} onCurrentChange={handleCurrentChange} /></ElCard></div>
+<ElPagination className={"pagination"} currentPage={pagination.currentPage} onUpdateCurrentPage={(v) => { pagination.currentPage = v }} pageSize={pagination.pageSize} onUpdatePageSize={(v) => { pagination.pageSize = v }} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} total={pagination.total} onSizeChange={handleSizeChange} onCurrentChange={handleCurrentChange} /></ElCard></div>
     ) }
   })
   return __vm.__jsx()

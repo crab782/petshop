@@ -266,8 +266,8 @@ null</div>
 {record.opinion}</div>) : null}
 {record.rejectReason ? (<div className={"record-reason"}> 拒绝原因：
 {record.rejectReason}</div>) : null}</ElCard></ElTimelineItem>))}</ElTimeline></div></ElCard></ElCol></ElRow>
-<ElDialog title={currentAction.value === 'approve' ? '审批通过' : '拒绝审批'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { showOpinionDialog.value = false }}>取消</ElButton>
-<ElButton type={currentAction.value === 'approve' ? 'success' : 'danger'} onClick={submitOpinion}> 确定 </ElButton></>)}><ElForm ><ElFormItem label={"审批意见"}><ElInput type={"textarea"} rows={4} placeholder={currentAction.value === 'approve' ? '请输入审批意见' : '请输入拒绝原因'} /></ElFormItem></ElForm></ElDialog></div>
+<ElDialog modelValue={showOpinionDialog.value} onUpdate={(v) => { showOpinionDialog.value = v }} title={currentAction.value === 'approve' ? '审批通过' : '拒绝审批'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { showOpinionDialog.value = false }}>取消</ElButton>
+<ElButton type={currentAction.value === 'approve' ? 'success' : 'danger'} onClick={submitOpinion}> 确定 </ElButton></>)}><ElForm ><ElFormItem label={"审批意见"}><ElInput modelValue={opinionText.value} onUpdate={(v) => { opinionText.value = v }} type={"textarea"} rows={4} placeholder={currentAction.value === 'approve' ? '请输入审批意见' : '请输入拒绝原因'} /></ElFormItem></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

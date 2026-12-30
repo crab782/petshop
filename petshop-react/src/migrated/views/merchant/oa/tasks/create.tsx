@@ -131,19 +131,19 @@ onMounted(async () => {
  返回 </Button>
 <CardTitle className={"text-xl"}>{isEdit.value ? '编辑任务' : '创建任务'}</CardTitle></CardHeader>
 <CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>任务标题</label>
-<Input name={"title"} placeholder={"请输入任务标题"} maxLength={200} />
+<Input value={formData.title ?? ''} onChange={(e) => { formData.title = e.target?.value ?? e }} name={"title"} placeholder={"请输入任务标题"} maxLength={"200"} />
 <p className={"text-xs text-muted-foreground"}>{formData.title.length}
 /200</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px] align-top pt-2"}>任务描述</label>
-<textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} name={"description"} placeholder={"请输入任务描述（选填）"} /></div>
+<textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.description ?? ''} onChange={(e) => { formData.description = e.target.value }} name={"description"} placeholder={"请输入任务描述（选填）"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>负责人</label>
-<Select ><SelectTrigger className={"w-full"} name={"assigneeId"}><SelectValue placeholder={"请选择负责人"} /></SelectTrigger>
+<Select value={formData.assigneeId} onValueChange={(v) => { formData.assigneeId = v }}><SelectTrigger className={"w-full"} name={"assigneeId"}><SelectValue placeholder={"请选择负责人"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={(staff.id as any)}>{staff.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>优先级</label>
-<Select ><SelectTrigger className={"w-full"} name={"priority"}><SelectValue placeholder={"请选择优先级"} /></SelectTrigger>
+<Select value={formData.priority} onValueChange={(v) => { formData.priority = v }}><SelectTrigger className={"w-full"} name={"priority"}><SelectValue placeholder={"请选择优先级"} /></SelectTrigger>
 <SelectContent >{(priorityOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>截止时间</label>
-<Input className={"w-full"} name={"dueDate"} type={"datetime-local"} /></div>
+<Input className={"w-full"} value={formData.dueDate ?? ''} onChange={(e) => { formData.dueDate = e.target?.value ?? e }} name={"dueDate"} type={"datetime-local"} /></div>
 <div className={"flex gap-3"}><Button type={"button"} variant={"default"} loading={submitting.value} onClick={submitForm}>{isEdit.value ? '保存' : '创建'}</Button>
 <Button type={"button"} variant={"outline"} onClick={goBack}>取消</Button></div></form></CardContent></Card>) : (<div className={"flex items-center justify-center h-64"}><div className={"text-muted-foreground"}>加载中...</div></div>)}
 null</div>

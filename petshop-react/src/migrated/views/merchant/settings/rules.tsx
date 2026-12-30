@@ -102,69 +102,69 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-6qu35u rule-settings p-6 space-y-6"}><div className={"page-header"}><h2 className={"text-2xl font-semibold"}>规则设置</h2></div>
 <Card >{settingsAsync.loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Tabs className={"w-full"}><TabsList className={"grid w-full grid-cols-3"}><TabsTrigger value={"appointment"}>预约规则</TabsTrigger>
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Tabs className={"w-full"} value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList className={"grid w-full grid-cols-3"}><TabsTrigger value={"appointment"}>预约规则</TabsTrigger>
 <TabsTrigger value={"queue"}>排队规则</TabsTrigger>
 <TabsTrigger value={"cancellation"}>取消规则</TabsTrigger></TabsList>
 <TabsContent className={"p-6 space-y-6"} value={"appointment"}><div className={"grid gap-6"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>最少提前预约时间</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={168} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.appointmentRules.minAdvanceHours ?? ''} onChange={(e) => { settingsForm.value.appointmentRules.minAdvanceHours = e.target?.value ?? e }} type={"number"} min={"0"} max={"168"} />
 <span className={"text-sm text-muted-foreground"}>小时，0 表示允许随时预约</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>最多提前预约天数</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={1} max={365} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.appointmentRules.maxAdvanceDays ?? ''} onChange={(e) => { settingsForm.value.appointmentRules.maxAdvanceDays = e.target?.value ?? e }} type={"number"} min={"1"} max={"365"} />
 <span className={"text-sm text-muted-foreground"}>天，用户最多可提前多少天预约</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>允许当天预约</Label>
-<div className={"flex items-center gap-2"}><Switch  />
+<div className={"flex items-center gap-2"}><Switch modelValue={settingsForm.value?.appointmentRules.allowSameDayBooking} onUpdate={(v) => { settingsForm.value.appointmentRules.allowSameDayBooking = v }} />
 <span className={"text-sm text-muted-foreground"}>允许用户预约当天的服务</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>每个时段最大预约数</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={1} max={10} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.appointmentRules.maxAppointmentsPerSlot ?? ''} onChange={(e) => { settingsForm.value.appointmentRules.maxAppointmentsPerSlot = e.target?.value ?? e }} type={"number"} min={"1"} max={"10"} />
 <span className={"text-sm text-muted-foreground"}>同一时段最多可预约的人数</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>时段时长</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={15} max={120} step={15} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.appointmentRules.slotDurationMinutes ?? ''} onChange={(e) => { settingsForm.value.appointmentRules.slotDurationMinutes = e.target?.value ?? e }} type={"number"} min={"15"} max={"120"} step={"15"} />
 <span className={"text-sm text-muted-foreground"}>分钟，每个预约时段的时长</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>取消截止提前时间</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={72} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.appointmentRules.cancellationDeadlineHours ?? ''} onChange={(e) => { settingsForm.value.appointmentRules.cancellationDeadlineHours = e.target?.value ?? e }} type={"number"} min={"0"} max={"72"} />
 <span className={"text-sm text-muted-foreground"}>小时，超过此时间取消将收取费用</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>取消手续费率</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={1} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.appointmentRules.cancellationFeeRate ?? ''} onChange={(e) => { settingsForm.value.appointmentRules.cancellationFeeRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"1"} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>范围：0-1，例如 0.1 表示收取 10% 手续费</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>未到场手续费率</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={1} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.appointmentRules.noShowFeeRate ?? ''} onChange={(e) => { settingsForm.value.appointmentRules.noShowFeeRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"1"} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>未到场将收取的费用比例</span></div></div>
 <div className={"flex justify-end pt-4"}><Button loading={saving.value} onClick={handleSave}> 保存设置 </Button></div></div></TabsContent>
 <TabsContent className={"p-6 space-y-6"} value={"queue"}><div className={"grid gap-6"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>自动叫号</Label>
-<div className={"flex items-center gap-2"}><Switch  />
+<div className={"flex items-center gap-2"}><Switch modelValue={settingsForm.value?.queueRules.autoCallEnabled} onUpdate={(v) => { settingsForm.value.queueRules.autoCallEnabled = v }} />
 <span className={"text-sm text-muted-foreground"}>启用后系统将自动呼叫下一位顾客</span></div></div>
 {settingsForm.value?.queueRules.autoCallEnabled ? (<div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>提前呼叫时间</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={1} max={60} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.queueRules.callAheadMinutes ?? ''} onChange={(e) => { settingsForm.value.queueRules.callAheadMinutes = e.target?.value ?? e }} type={"number"} min={"1"} max={"60"} />
 <span className={"text-sm text-muted-foreground"}>分钟，提前多久呼叫下一位顾客</span></div></div>) : null}
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>最大排队人数</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={5} max={100} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.queueRules.maxQueueSize ?? ''} onChange={(e) => { settingsForm.value.queueRules.maxQueueSize = e.target?.value ?? e }} type={"number"} min={"5"} max={"100"} />
 <span className={"text-sm text-muted-foreground"}>超过此人数后不再接受现场取号</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>VIP 优先</Label>
-<div className={"flex items-center gap-2"}><Switch  />
+<div className={"flex items-center gap-2"}><Switch modelValue={settingsForm.value?.queueRules.vipPriority} onUpdate={(v) => { settingsForm.value.queueRules.vipPriority = v }} />
 <span className={"text-sm text-muted-foreground"}>会员优先叫号</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>预计等待时间</Label>
-<div className={"flex items-center gap-2"}><Switch  />
+<div className={"flex items-center gap-2"}><Switch modelValue={settingsForm.value?.queueRules.estimatedWaitTimeEnabled} onUpdate={(v) => { settingsForm.value.queueRules.estimatedWaitTimeEnabled = v }} />
 <span className={"text-sm text-muted-foreground"}>显示预计等待时间</span></div></div>
 <div className={"flex justify-end pt-4"}><Button loading={saving.value} onClick={handleSave}> 保存设置 </Button></div></div></TabsContent>
 <TabsContent className={"p-6 space-y-6"} value={"cancellation"}><div className={"grid gap-6"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>免费取消时间</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={72} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.cancellationRules.freeCancellationHours ?? ''} onChange={(e) => { settingsForm.value.cancellationRules.freeCancellationHours = e.target?.value ?? e }} type={"number"} min={"0"} max={"72"} />
 <span className={"text-sm text-muted-foreground"}>小时前取消可免费退款</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>部分退款比例</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={1} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.cancellationRules.partialRefundRate ?? ''} onChange={(e) => { settingsForm.value.cancellationRules.partialRefundRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"1"} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>超过免费取消时间后退款比例</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>不可取消时间</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={24} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.cancellationRules.noRefundHours ?? ''} onChange={(e) => { settingsForm.value.cancellationRules.noRefundHours = e.target?.value ?? e }} type={"number"} min={"0"} max={"24"} />
 <span className={"text-sm text-muted-foreground"}>小时前取消将不退款</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>商家取消补偿</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={1} step={"0.01"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} value={settingsForm.value?.cancellationRules.merchantCancellationPenalty ?? ''} onChange={(e) => { settingsForm.value.cancellationRules.merchantCancellationPenalty = e.target?.value ?? e }} type={"number"} min={"0"} max={"1"} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>商家取消预约时补偿用户的比例</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>不可抗力政策</Label>
-<div className={"flex items-center gap-2"}><Select ><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择政策"} /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={settingsForm.value?.cancellationRules.forceMajeurePolicy} onValueChange={(v) => { settingsForm.value.cancellationRules.forceMajeurePolicy = v }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择政策"} /></SelectTrigger>
 <SelectContent >{(forceMajeureOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select>
 <span className={"text-sm text-muted-foreground"}>因不可抗力导致服务取消的处理方式</span></div></div>
 <div className={"flex justify-end pt-4"}><Button loading={saving.value} onClick={handleSave}> 保存设置 </Button></div></div></TabsContent></Tabs>)}

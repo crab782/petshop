@@ -177,9 +177,9 @@ onMounted(() => {
                     ? 'bg-green-500 text-white border-green-500' 
                     : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                 ])}>{btn.label}</button>))}</div>
-{timeType.value === 'custom' ? (<div className={"flex gap-2 ml-2"}><input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} onChange={handleCustomDateChange} />
+{timeType.value === 'custom' ? (<div className={"flex gap-2 ml-2"}><input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} value={customDateRange.value?.start ?? ''} onChange={(e) => { customDateRange.value.start = e.target.value }} onChange={handleCustomDateChange} />
 <span className={"text-xs text-gray-500"}>至</span>
-<input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} onChange={handleCustomDateChange} /></div>) : null}</div></div></CardContent></Card>
+<input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} value={customDateRange.value?.end ?? ''} onChange={(e) => { customDateRange.value.end = e.target.value }} onChange={handleCustomDateChange} /></div>) : null}</div></div></CardContent></Card>
 {loading.value ? (<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"} /></div>) : (<div className={"grid grid-cols-1 md:grid-cols-4 gap-4 mb-4"}><Card className={"stat-card"}><CardContent className={"p-5 flex items-center gap-4"}><div className={"w-[64px] h-[64px] rounded-xl bg-gradient-to-br from-green-500 to-green-400 flex items-center justify-center flex-shrink-0"}><Money className={"w-8 h-8 text-white"} /></div>
 <div className={"flex-1"}><div className={"text-sm text-gray-500 mb-2"}>总收入</div>
 <div className={"text-2xl font-semibold"}>¥
@@ -232,7 +232,7 @@ null</CardContent></Card></div>
 <td className={"px-4 py-3 text-sm"}>{(row.percentage || 0).toFixed(1)}
 %</td>
 <td className={"px-4 py-3"}><div className={"w-full h-3 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full rounded-full transition-all bg-green-500"} style={[{ width: `${row.percentage || 0}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></td></tr>))}
-{!revenueData.value?.serviceBreakdown?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={6}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
+{!revenueData.value?.serviceBreakdown?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"6"}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"update-card"}><CardContent className={"p-4"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><Calendar className={"w-4 h-4 text-green-500"} />
 <span >数据更新时间：
 {dayjs().format('YYYY-MM-DD HH:mm:ss')}</span></div></CardContent></Card></div>

@@ -151,7 +151,7 @@ null</div>
 <div className={"text-xs text-muted-foreground mt-1"}>{formatDate(record.operatedAt)}</div></div>))}</div>) : (<div className={"text-center text-muted-foreground py-8"}>暂无审批记录</div>)}
 null</div>
 {approval.value?.status === 'pending' || approval.value?.status === 'processing' ? (<div className={"p-5 bg-muted rounded-lg"}><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>审批操作</CardTitle>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[80px] mb-4 focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入审批意见（选填）"} />
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[80px] mb-4 focus:outline-none focus:ring-2 focus:ring-ring"} value={opinion.value ?? ''} onChange={(e) => { opinion.value = e.target.value }} placeholder={"请输入审批意见（选填）"} />
 <div className={"flex gap-2"}><Button className={"flex items-center gap-2"} variant={"secondary"} onClick={(e) => { handleApprove(true) }} loading={submitting.value}><Check className={"w-4 h-4"} />
  通过 </Button>
 <Button className={"flex items-center gap-2"} variant={"destructive"} onClick={(e) => { handleApprove(false) }} loading={submitting.value}><X className={"w-4 h-4"} />
@@ -199,7 +199,7 @@ null</div>
 <div className={"text-xs text-muted-foreground mt-1"}>{formatDate(record.operatedAt)}</div></div>))}</div>) : (<div className={"text-center text-muted-foreground py-8"}>暂无审批记录</div>)}
 null</div>
 {approval.value?.status === 'pending' || approval.value?.status === 'processing' ? (<div className={"p-5 bg-muted rounded-lg"}><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>审批操作</CardTitle>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[80px] mb-4 focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入审批意见（选填）"} />
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[80px] mb-4 focus:outline-none focus:ring-2 focus:ring-ring"} value={opinion.value ?? ''} onChange={(e) => { opinion.value = e.target.value }} placeholder={"请输入审批意见（选填）"} />
 <div className={"flex gap-2"}><Button className={"flex items-center gap-2"} variant={"secondary"} onClick={(e) => { handleApprove(true) }} loading={submitting.value}><Check className={"w-4 h-4"} />
  通过 </Button>
 <Button className={"flex items-center gap-2"} variant={"destructive"} onClick={(e) => { handleApprove(false) }} loading={submitting.value}><X className={"w-4 h-4"} />

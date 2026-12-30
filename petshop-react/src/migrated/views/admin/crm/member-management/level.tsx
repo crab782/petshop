@@ -28,7 +28,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Level = LevelPage
 export default function LevelPage() {
   const __vm = useCompatSetup(() => {
@@ -180,21 +179,21 @@ x</td>
  编辑 </Button>
 <Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(level) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}</tbody></table></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑等级' : '新增等级'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑等级' : '新增等级'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >等级名称</Label>
-<Input placeholder={"请输入等级名称"} /></div>
+<Input value={levelForm.name ?? ''} onChange={(e) => { levelForm.name = e.target?.value ?? e }} placeholder={"请输入等级名称"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >等级序号</Label>
-<Input type={"number"} placeholder={"等级序号"} /></div>
+<Input value={levelForm.level ?? ''} onChange={(e) => { levelForm.level = e.target?.value ?? e }} type={"number"} placeholder={"等级序号"} /></div>
 <div className={"space-y-2"}><Label >成长值要求</Label>
-<Input type={"number"} placeholder={"成长值要求"} /></div></div>
+<Input value={levelForm.minGrowthValue ?? ''} onChange={(e) => { levelForm.minGrowthValue = e.target?.value ?? e }} type={"number"} placeholder={"成长值要求"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >折扣 (%)</Label>
-<Input type={"number"} placeholder={"折扣"} /></div>
+<Input value={levelForm.discount ?? ''} onChange={(e) => { levelForm.discount = e.target?.value ?? e }} type={"number"} placeholder={"折扣"} /></div>
 <div className={"space-y-2"}><Label >积分倍率</Label>
-<Input type={"number"} step={"0.1"} placeholder={"积分倍率"} /></div></div>
+<Input value={levelForm.pointsRate ?? ''} onChange={(e) => { levelForm.pointsRate = e.target?.value ?? e }} type={"number"} step={"0.1"} placeholder={"积分倍率"} /></div></div>
 <div className={"space-y-2"}><Label >等级颜色</Label>
-<Input type={"color"} /></div>
+<Input value={levelForm.color ?? ''} onChange={(e) => { levelForm.color = e.target?.value ?? e }} type={"color"} /></div>
 <div className={"space-y-2"}><Label >等级权益</Label>
-<div className={"flex gap-2"}><Input placeholder={"输入权益后回车添加"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddBenefit)(e) }} />
+<div className={"flex gap-2"}><Input value={benefitInput.value ?? ''} onChange={(e) => { benefitInput.value = e.target?.value ?? e }} placeholder={"输入权益后回车添加"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddBenefit)(e) }} />
 <Button variant={"outline"} onClick={handleAddBenefit}>添加</Button></div>
 <div className={"flex flex-wrap gap-2 mt-2"}>{(levelForm.benefits)?.map((benefit, index) => (<Badge className={"cursor-pointer"} key={index} variant={"secondary"} onClick={(e) => { handleRemoveBenefit(index) }}>{benefit}
  × </Badge>))}</div></div></div>

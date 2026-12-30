@@ -152,7 +152,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-ms6ms4 health-package-page"}><div className={"page-header"}><h1 className={"page-title"}>健康套餐</h1>
 <p className={"page-description"}>为宠物选择适合的健康检查套餐</p></div>
-<div className={"container"}><ElTabs className={"package-tabs"}><ElTabPane label={"可选套餐"} name={"available"} />
+<div className={"container"}><ElTabs className={"package-tabs"} modelValue={activeTab.value} onUpdate={(v) => { activeTab.value = v }}><ElTabPane label={"可选套餐"} name={"available"} />
 <ElTabPane label={"我的套餐"} name={"purchased"} /></ElTabs>
 <div className={"tab-content"} loading={loading.value}><><div className={"packages-grid"}>{(healthPackages.value)?.map((pkg) => (<ElCard className={"package-card"} key={pkg.id} shadow={"hover"}><div className={"package-header"}><h3 className={"package-name"}>{pkg.name}</h3>
 {pkg.originalPrice && pkg.originalPrice > pkg.price ? (<ElTag type={"danger"} size={"small"}> 省
@@ -195,7 +195,7 @@ onMounted(() => {
 <ElButton size={"small"} round={true}> 查看详情 </ElButton>
 {pkg.status === 'active' ? (<ElButton type={"danger"} size={"small"} round={true}> 转赠他人 </ElButton>) : null}</div></div></ElCard>))}
 {purchasedPackages.value?.length === 0 ? (<ElEmpty description={"暂无购买的套餐"} />) : null}</div></></div></div>
-<ElDialog title={"购买套餐"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { purchaseDialogVisible.value = false }}>取消</ElButton>
+<ElDialog modelValue={purchaseDialogVisible.value} onUpdate={(v) => { purchaseDialogVisible.value = v }} title={"购买套餐"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { purchaseDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={confirmPurchase}>确定购买</ElButton></>)}>{selectedPackage.value ? (<div className={"purchase-dialog"}><div className={"purchase-info"}><h3 >{selectedPackage.value?.name}</h3>
 <p className={"purchase-description"}>{selectedPackage.value?.description}</p>
 <ElDivider  />
@@ -213,7 +213,7 @@ onMounted(() => {
 <ul className={"content-list"}>{(parsePackageContent(selectedPackage.value?.content))?.map((item, index) => (<li key={index}><ElIcon color={"#4CAF50"}><Check  /></ElIcon>
  
 {item}</li>))}</ul></div></div></div>) : null}</ElDialog>
-<ElDialog title={selectedPackage.value?.name} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { packageDetailVisible.value = false }}>关闭</ElButton>
+<ElDialog modelValue={packageDetailVisible.value} onUpdate={(v) => { packageDetailVisible.value = v }} title={selectedPackage.value?.name} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { packageDetailVisible.value = false }}>关闭</ElButton>
 <ElButton type={"primary"} onClick={(e) => { handlePurchase(selectedPackage.value!) }}>立即购买</ElButton></>)}>{selectedPackage.value ? (<div className={"detail-dialog"}><div className={"detail-header"}><div className={"detail-price"}><span className={"price-symbol"}>¥</span>
 <span className={"price-value"}>{selectedPackage.value?.price}</span>
 {selectedPackage.value?.originalPrice && selectedPackage.value?.originalPrice > selectedPackage.value?.price ? (<span className={"original-price"}> ¥

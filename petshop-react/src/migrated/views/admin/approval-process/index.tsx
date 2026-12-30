@@ -26,7 +26,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -297,9 +296,9 @@ onMounted(() => {
 <span className={"text-foreground"}>审批流程配置</span></div>
 <Card className={"mb-4"}><CardContent className={"pt-6"}><div className={"flex flex-wrap items-end gap-4"}><div className={"flex flex-col gap-2"}><Label >关键词搜索</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<Input className={"w-[200px] pl-9"} placeholder={"请输入流程名称或编码"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"w-[200px] pl-9"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入流程名称或编码"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"flex flex-col gap-2"}><Label >流程类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
+<Select value={typeFilter.value} onValueChange={(v) => { typeFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部类型</SelectItem>
 <SelectItem value={"leave"}>请假</SelectItem>
 <SelectItem value={"expense"}>报销</SelectItem>
@@ -309,7 +308,7 @@ onMounted(() => {
 <SelectItem value={"trip"}>出差</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部状态</SelectItem>
 <SelectItem value={"active"}>启用</SelectItem>
 <SelectItem value={"inactive"}>禁用</SelectItem></SelectContent></Select></div>
@@ -352,7 +351,7 @@ null
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} onChange={(e) => { handlePageSizeChange(pagination.value?.pageSize) }}><option value={10}>10条/页</option>
+<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} value={pagination.value?.pageSize ?? ''} onChange={(e) => { pagination.value.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(pagination.value?.pageSize) }}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
@@ -366,13 +365,13 @@ null
 <Dialog open={dialogVisible.value} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-6"}><div className={"space-y-2"}><Label >流程名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入流程名称"} maxLength={"100"} /></div>
+<Input value={formData.value?.name ?? ''} onChange={(e) => { formData.value.name = e.target?.value ?? e }} placeholder={"请输入流程名称"} maxLength={"100"} /></div>
 <div className={"space-y-2"}><Label >流程编码 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入流程编码（如：LEAVE_001）"} maxLength={"50"} /></div>
+<Input value={formData.value?.code ?? ''} onChange={(e) => { formData.value.code = e.target?.value ?? e }} placeholder={"请输入流程编码（如：LEAVE_001）"} maxLength={"50"} /></div>
 <div className={"space-y-2"}><Label >流程类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择流程类型"} /></SelectTrigger>
+<Select value={formData.value?.type} onValueChange={(v) => { formData.value.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择流程类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"leave"}>请假</SelectItem>
 <SelectItem value={"expense"}>报销</SelectItem>
 <SelectItem value={"purchase"}>采购</SelectItem>
@@ -381,7 +380,7 @@ null
 <SelectItem value={"trip"}>出差</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >流程描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入流程描述"} rows={"3"} maxLength={"500"} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.value?.description ?? ''} onChange={(e) => { formData.value.description = e.target.value }} placeholder={"请输入流程描述"} rows={"3"} maxLength={"500"} /></div>
 <div className={"space-y-2"}><Label >审批节点</Label>
 <div className={"space-y-3"}>{(formData.value?.nodes)?.map((node, index) => (<div className={"p-4 border rounded-md bg-gray-50"} key={node.nodeId}><div className={"flex justify-between items-center mb-3"}><span className={"font-semibold text-gray-900"}>节点 
 {index + 1}
@@ -389,13 +388,13 @@ null
 {node.name}</span>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { removeNode(index) }} disabled={formData.value?.nodes.length === 1}> 删除 </Button></div>
 <div className={"flex flex-wrap gap-4"}><div className={"space-y-1"}><Label className={"text-xs"}>节点名称</Label>
-<Input className={"w-[150px]"} placeholder={"节点名称"} /></div>
+<Input className={"w-[150px]"} value={node.name ?? ''} onChange={(e) => { node.name = e.target?.value ?? e }} placeholder={"节点名称"} /></div>
 <div className={"space-y-1"}><Label className={"text-xs"}>节点类型</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"类型"} /></SelectTrigger>
+<Select value={node.type} onValueChange={(v) => { node.type = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"approver"}>审批人</SelectItem>
 <SelectItem value={"cc"}>抄送</SelectItem></SelectContent></Select></div>
 <div className={"space-y-1"}><Label className={"text-xs"}>审批人类型</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"类型"} /></SelectTrigger>
+<Select value={node.approverType} onValueChange={(v) => { node.approverType = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"user"}>用户</SelectItem>
 <SelectItem value={"role"}>角色</SelectItem>
 <SelectItem value={"department"}>部门</SelectItem>

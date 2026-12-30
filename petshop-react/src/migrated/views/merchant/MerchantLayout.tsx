@@ -15,7 +15,6 @@ import './MerchantLayout.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const MerchantLayout = MerchantLayoutPage
 export default function MerchantLayoutPage() {
   const __vm = useCompatSetup(() => {
@@ -435,7 +434,7 @@ onUnmounted(() => {
 <ElSubMenu index={"/merchant/pms/analysis-parent"} vSlotTitle={() => (<><ElIcon ><DataAnalysis  /></ElIcon>
 <span >数据分析</span></>)}>{(menuItems.find(m => m.key === '/merchant/pms/analysis')?.children)?.map((subItem) => (<ElMenuItem key={subItem.key} index={subItem.key} vSlotTitle={() => (<>{subItem.label}</>)}><ElIcon ><Document  /></ElIcon></ElMenuItem>))}</ElSubMenu></ElSubMenu></ElMenu></ElAside>
 <ElMain className={"main"}><router-view  /></ElMain></ElContainer>
-<OaMessageCenter  /></ElContainer>
+<OaMessageCenter modelValue={messageCenterVisible.value} onUpdate={(v) => { messageCenterVisible.value = v }} /></ElContainer>
     ) }
   })
   return __vm.__jsx()

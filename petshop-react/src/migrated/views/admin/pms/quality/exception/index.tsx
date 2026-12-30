@@ -499,9 +499,7 @@ onMounted(() => {
   }, 100)
   
     const __compatWindowListener1 = handleResize
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -523,20 +521,20 @@ onMounted(() => {
 <div className={"bg-white rounded-lg shadow-md p-5"}><div className={"card-header flex justify-between items-center font-bold mb-4"}><span >异常状态统计</span></div>
 <div className={"chart-container h-75 w-full"} ref={__bindRef(statusChart)} /></div></div>
 <div className={"filter-section bg-white rounded-lg shadow-md p-5 mb-5"}><div className={"filter-form flex flex-wrap items-center gap-4"}><div className={"form-item flex items-center gap-2"}><label className={"text-sm text-gray-600"}>异常类型</label>
-<ElSelect className={"w-38"} placeholder={"全部类型"} clearable={true}><ElOption label={"服务质量"} value={"service_quality"} />
+<ElSelect className={"w-38"} modelValue={filterForm.exceptionType} onUpdate={(v) => { filterForm.exceptionType = v }} placeholder={"全部类型"} clearable={true}><ElOption label={"服务质量"} value={"service_quality"} />
 <ElOption label={"客户投诉"} value={"complaint"} />
 <ElOption label={"安全问题"} value={"safety"} />
 <ElOption label={"卫生问题"} value={"hygiene"} />
 <ElOption label={"价格纠纷"} value={"price"} />
 <ElOption label={"其他"} value={"other"} /></ElSelect></div>
 <div className={"form-item flex items-center gap-2"}><label className={"text-sm text-gray-600"}>商家</label>
-<ElSelect className={"w-50"} placeholder={"选择商家"} clearable={true} filterable={true}>{(merchants.value)?.map((merchant) => (<ElOption key={merchant.id} label={merchant.name} value={merchant.id} />))}</ElSelect></div>
+<ElSelect className={"w-50"} modelValue={filterForm.merchantId} onUpdate={(v) => { filterForm.merchantId = v }} placeholder={"选择商家"} clearable={true} filterable={true}>{(merchants.value)?.map((merchant) => (<ElOption key={merchant.id} label={merchant.name} value={merchant.id} />))}</ElSelect></div>
 <div className={"form-item flex items-center gap-2"}><label className={"text-sm text-gray-600"}>状态</label>
-<ElSelect className={"w-30"} placeholder={"全部状态"} clearable={true}><ElOption label={"待处理"} value={"pending"} />
+<ElSelect className={"w-30"} modelValue={filterForm.status} onUpdate={(v) => { filterForm.status = v }} placeholder={"全部状态"} clearable={true}><ElOption label={"待处理"} value={"pending"} />
 <ElOption label={"处理中"} value={"processing"} />
 <ElOption label={"已解决"} value={"resolved"} /></ElSelect></div>
 <div className={"form-item flex items-center gap-2"}><label className={"text-sm text-gray-600"}>时间范围</label>
-<ElDatePicker className={"w-60"} type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} /></div>
+<ElDatePicker className={"w-60"} modelValue={filterForm.dateRange} onUpdate={(v) => { filterForm.dateRange = v }} type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} /></div>
 <div className={"form-item flex gap-2"}><Button variant={"primary"} onClick={handleSearch}><Search className={"w-4 h-4 mr-1"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-1"} />
@@ -556,7 +554,7 @@ onMounted(() => {
 <th className={"p-3 text-left text-sm font-medium text-gray-600 w-40 cursor-pointer"} onClick={(e) => { handleSort('createdAt') }}> 发生时间 
 <ArrowUpDown className={"w-3 h-3 inline"} /></th>
 <th className={"p-3 text-left text-sm font-medium text-gray-600 w-52"}>操作</th></tr></thead>
-<tbody >{(exceptionList.value)?.map((item) => (<tr className={"border-b hover:bg-gray-50"} key={item.id}><td className={"p-3"}><input className={"rounded"} type={"checkbox"} value={item.id} /></td>
+<tbody >{(exceptionList.value)?.map((item) => (<tr className={"border-b hover:bg-gray-50"} key={item.id}><td className={"p-3"}><input className={"rounded"} type={"checkbox"} value={item.id} value={selectedExceptions.value ?? ''} onChange={(e) => { selectedExceptions.value = e.target.checked }} /></td>
 <td className={"p-3 text-sm"}>{item.id}</td>
 <td className={"p-3"}><Badge variant={getExceptionTypeBadgeVariant(item.exceptionType)}>{getExceptionTypeLabel(item.exceptionType)}</Badge></td>
 <td className={"p-3 text-sm"}>{item.merchantName}</td>
@@ -576,11 +574,11 @@ null
 {Math.ceil(pagination.total / pagination.pageSize)}
  页 </span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.currentPage >= Math.ceil(pagination.total / pagination.pageSize)} onClick={(e) => { handleCurrentChange(pagination.currentPage + 1) }}> 下一页 </Button>
-<ElSelect className={"w-20"} onChange={handleSizeChange}><ElOption label={"10 条"} value={10} />
+<ElSelect className={"w-20"} modelValue={pagination.pageSize} onUpdate={(v) => { pagination.pageSize = v }} onChange={handleSizeChange}><ElOption label={"10 条"} value={10} />
 <ElOption label={"20 条"} value={20} />
 <ElOption label={"50 条"} value={50} />
 <ElOption label={"100 条"} value={100} /></ElSelect></div></div>
-<ElDialog title={"异常详情"} width={"800px"} vSlotFooter={() => (<><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></>)}>{currentException.value ? (<ElTabs ><ElTabPane label={"基本信息"} name={"basic"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex flex-col gap-1 p-3 border rounded"}><span className={"text-sm text-gray-500"}>异常 ID</span>
+<ElDialog modelValue={detailDialogVisible.value} onUpdate={(v) => { detailDialogVisible.value = v }} title={"异常详情"} width={"800px"} vSlotFooter={() => (<><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></>)}>{currentException.value ? (<ElTabs modelValue={activeTab.value} onUpdate={(v) => { activeTab.value = v }}><ElTabPane label={"基本信息"} name={"basic"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex flex-col gap-1 p-3 border rounded"}><span className={"text-sm text-gray-500"}>异常 ID</span>
 <span className={"font-medium"}>{currentException.value?.id}</span></div>
 <div className={"flex flex-col gap-1 p-3 border rounded"}><span className={"text-sm text-gray-500"}>异常类型</span>
 <Badge variant={getExceptionTypeBadgeVariant(currentException.value?.exceptionType)}>{getExceptionTypeLabel(currentException.value?.exceptionType)}</Badge></div>
@@ -606,14 +604,14 @@ null
 <div className={"text-sm text-gray-600"}>处理说明：
 {record.description}</div>
 <div className={"text-xs text-gray-400 mt-1"}>{formatDate(record.createdAt)}</div></div>))}</div></ElTabPane></ElTabs>) : null}</ElDialog>
-<ElDialog title={"处理异常"} width={"600px"} vSlotFooter={() => (<><Button variant={"outline"} onClick={(e) => { processDialogVisible.value = false }}>取消</Button>
+<ElDialog modelValue={processDialogVisible.value} onUpdate={(v) => { processDialogVisible.value = v }} title={"处理异常"} width={"600px"} vSlotFooter={() => (<><Button variant={"outline"} onClick={(e) => { processDialogVisible.value = false }}>取消</Button>
 <Button variant={"primary"} onClick={handleSubmitProcess} disabled={submitting.value}>{submitting.value ? '提交中...' : '提交'}</Button></>)}><div className={"space-y-4"}><div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>处理状态</label>
-<ElSelect className={"w-full"}><ElOption label={"处理中"} value={"processing"} />
+<ElSelect className={"w-full"} modelValue={processForm.status} onUpdate={(v) => { processForm.status = v }}><ElOption label={"处理中"} value={"processing"} />
 <ElOption label={"已解决"} value={"resolved"} /></ElSelect></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>处理说明</label>
-<ElInput className={"w-full"} type={"textarea"} placeholder={"请输入处理说明"} rows={4} /></div>
+<ElInput className={"w-full"} modelValue={processForm.description} onUpdate={(v) => { processForm.description = v }} type={"textarea"} placeholder={"请输入处理说明"} rows={4} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>处理结果</label>
-<ElInput className={"w-full"} type={"textarea"} placeholder={"请输入处理结果"} rows={3} /></div></div></ElDialog></div>
+<ElInput className={"w-full"} modelValue={processForm.result} onUpdate={(v) => { processForm.result = v }} type={"textarea"} placeholder={"请输入处理结果"} rows={3} /></div></div></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

@@ -209,7 +209,7 @@ null</div>
 <Button className={"flex-1 text-red-600 border-red-300 hover:bg-red-50"} variant={"outline"} onClick={(e) => { handleRemoveServiceFavorite(item) }}><Trash2 className={"h-4 w-4 mr-1"} />
  取消收藏 </Button></div></Card>))}</div>)}
 null</div>
-<Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >{confirmDialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={confirmDialogVisible.value} onOpenChange={(v) => { confirmDialogVisible.value = v }}><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >{confirmDialogTitle.value}</DialogTitle></DialogHeader>
 <p className={"text-gray-600"}>{confirmDialogMessage.value}</p>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirmAction}>确定</Button></DialogFooter></DialogContent></Dialog></div>

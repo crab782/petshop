@@ -258,9 +258,7 @@ const initMapChart = () => {
     const __compatWindowListener1 = () => {
       mapChart?.resize()
     }
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 
@@ -374,7 +372,7 @@ onUnmounted(() => {
                     : 'bg-white hover:bg-gray-50'
                 ])}>{opt.label}</button>))}</div>
 {timeDimension.value === 'custom' ? (<input className={"border rounded px-3 py-2"} type={"date"} />) : null}
-<Select onValueChange={(v) => { updateMapData }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择数据类型"} /></SelectTrigger>
+<Select value={dataType.value} onValueChange={(v) => { dataType.value = v }} onValueChange={(v) => { updateMapData }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择数据类型"} /></SelectTrigger>
 <SelectContent >{(dataTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div></CardContent></Card>
 <div className={"grid grid-cols-12 gap-4"}><div className={"col-span-12 lg:col-span-9"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >{getMapTitle()}</CardTitle>
 <Badge variant={"secondary"}>{currentLevel.value}</Badge></div></CardHeader>
@@ -405,7 +403,7 @@ onUnmounted(() => {
 <span className={"font-medium"}>{formatNumber(stats.average)}</span></div>
 <div className={"flex justify-between py-2"}><span className={"text-gray-500"}>总计</span>
 <span className={"font-medium"}>{formatNumber(stats.total)}</span></div></div></CardContent></Card></div></div>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{selectedRegion.value}</DialogTitle></DialogHeader>
+<Dialog open={regionDetailVisible.value} onOpenChange={(v) => { regionDetailVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{selectedRegion.value}</DialogTitle></DialogHeader>
 <div className={"grid grid-cols-2 gap-4 text-sm"}><div className={"flex justify-between p-3 bg-gray-50 rounded"}><span className={"text-gray-500"}>区域名称</span>
 <span className={"font-medium"}>{selectedRegion.value}</span></div>
 <div className={"flex justify-between p-3 bg-gray-50 rounded"}><span className={"text-gray-500"}>数据值</span>

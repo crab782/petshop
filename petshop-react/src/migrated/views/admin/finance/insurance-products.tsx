@@ -201,12 +201,12 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-gughlg p-5"}><div className={"mb-5"}><h1 className={"text-2xl font-bold text-gray-800"}>保险产品管理</h1></div>
 <Card className={"mb-5"}><CardContent className={"p-4"}><div className={"flex items-center gap-4 flex-wrap"}><div className={"flex items-center gap-2"}><Label >产品名称</Label>
-<Input className={"w-48"} placeholder={"请输入产品名称"} /></div>
+<Input className={"w-48"} value={searchForm.name ?? ''} onChange={(e) => { searchForm.name = e.target?.value ?? e }} placeholder={"请输入产品名称"} /></div>
 <div className={"flex items-center gap-2"}><Label >保险类型</Label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></CardContent></Card>
@@ -244,7 +244,7 @@ onMounted(() => {
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {total.value}
  条记录 </div>
-<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} onChange={fetchData}><option value={10}>10条/页</option>
+<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} value={pageSize.value ?? ''} onChange={(e) => { pageSize.value = e.target.value }} onChange={fetchData}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
@@ -256,34 +256,34 @@ onMounted(() => {
 <Dialog open={dialogVisible.value} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div ><Label >产品名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input className={"mt-1"} placeholder={"请输入产品名称"} /></div>
+<Input className={"mt-1"} value={productForm.name ?? ''} onChange={(e) => { productForm.name = e.target?.value ?? e }} placeholder={"请输入产品名称"} /></div>
 <div ><Label >保险类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={productForm.type} onValueChange={(v) => { productForm.type = v }}><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div ><Label >保险公司 
 <span className={"text-red-500"}>*</span></Label>
-<Input className={"mt-1"} placeholder={"请输入保险公司"} /></div>
+<Input className={"mt-1"} value={productForm.insuranceCompany ?? ''} onChange={(e) => { productForm.insuranceCompany = e.target?.value ?? e }} placeholder={"请输入保险公司"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label >保额</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} step={"1000"} /></div>
+<Input className={"mt-1"} value={productForm.coverageAmount ?? ''} onChange={(e) => { productForm.coverageAmount = e.target?.value ?? e }} type={"number"} min={"0"} step={"1000"} /></div>
 <div ><Label >费率</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} max={"1"} step={"0.001"} /></div></div>
+<Input className={"mt-1"} value={productForm.premiumRate ?? ''} onChange={(e) => { productForm.premiumRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"1"} step={"0.001"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label >最低保费</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} step={"10"} /></div>
+<Input className={"mt-1"} value={productForm.minPremium ?? ''} onChange={(e) => { productForm.minPremium = e.target?.value ?? e }} type={"number"} min={"0"} step={"10"} /></div>
 <div ><Label >保障期限</Label>
-<div className={"flex items-center gap-2 mt-1"}><Input className={"flex-1"} type={"number"} min={"1"} />
+<div className={"flex items-center gap-2 mt-1"}><Input className={"flex-1"} value={productForm.coveragePeriod ?? ''} onChange={(e) => { productForm.coveragePeriod = e.target?.value ?? e }} type={"number"} min={"1"} />
 <span className={"text-sm text-gray-500"}>天</span></div></div></div>
 <div ><Label >等待期</Label>
-<div className={"flex items-center gap-2 mt-1"}><Input className={"w-48"} type={"number"} min={"0"} />
+<div className={"flex items-center gap-2 mt-1"}><Input className={"w-48"} value={productForm.waitingPeriod ?? ''} onChange={(e) => { productForm.waitingPeriod = e.target?.value ?? e }} type={"number"} min={"0"} />
 <span className={"text-sm text-gray-500"}>天</span></div></div>
 <div ><Label >产品描述</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入产品描述"} /></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={productForm.description ?? ''} onChange={(e) => { productForm.description = e.target.value }} rows={"3"} placeholder={"请输入产品描述"} /></div>
 <div ><Label >保险条款</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入保险条款"} /></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={productForm.terms ?? ''} onChange={(e) => { productForm.terms = e.target.value }} rows={"3"} placeholder={"请输入保险条款"} /></div>
 <div ><Label >状态</Label>
-<div className={"flex gap-4 mt-2"}><label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={"active"} />
+<div className={"flex gap-4 mt-2"}><label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={productForm.status ?? ''} onChange={(e) => { productForm.status = e.target.value }} value={"active"} />
  启用 </label>
-<label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={"inactive"} />
+<label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={productForm.status ?? ''} onChange={(e) => { productForm.status = e.target.value }} value={"inactive"} />
  禁用 </label></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button disabled={formLoading.value} onClick={handleSubmit}>{formLoading.value ? '保存中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog></div>

@@ -325,9 +325,7 @@ const handleResize = () => {
 onMounted(() => {
   fetchReportDetail()
     const __compatWindowListener1 = handleResize
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -353,7 +351,7 @@ onUnmounted(() => {
 <Button onClick={handleGenerate} disabled={generating.value}>{generating.value ? (<Loader2 className={"w-4 h-4 mr-2 animate-spin"} />) : null}
  生成报表 </Button></div></div>
 <div className={"report-content space-y-6"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >报表信息</CardTitle>
-<Select onValueChange={(val) => { selectedInstance.value = instances.value?.find(i => i.id === val) || null }}><SelectTrigger className={"w-52"}><SelectValue placeholder={"选择实例"} /></SelectTrigger>
+<Select value={instanceId.value} onValueChange={(v) => { instanceId.value = v }} onValueChange={(val) => { selectedInstance.value = instances.value?.find(i => i.id === val) || null }}><SelectTrigger className={"w-52"}><SelectValue placeholder={"选择实例"} /></SelectTrigger>
 <SelectContent >{(instances.value)?.map((instance) => (<SelectItem key={instance.id} value={instance.id}>{instance.period}</SelectItem>))}</SelectContent></Select></div></CardHeader>
 <CardContent ><div className={"grid grid-cols-3 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>报表名称</label>
 <div className={"text-sm font-medium"}>{currentReport.value?.name}</div></div>
@@ -405,7 +403,7 @@ onUnmounted(() => {
 <td className={"py-3 px-4 text-sm text-gray-900"}>{row.orders}</td>
 <td className={"py-3 px-4 text-sm text-gray-900"}>{row.users}</td>
 <td className={"py-3 px-4 text-sm text-gray-900"}>{row.conversion}</td></tr>))}</tbody></table></div></div></CardContent></Card></div>
-<Dialog ><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >导出报表</DialogTitle></DialogHeader>
+<Dialog open={exportTypeDialogVisible.value} onOpenChange={(v) => { exportTypeDialogVisible.value = v }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >导出报表</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >导出格式</Label>
 <div className={"flex gap-2"}><Button variant={exportType.value === 'pdf' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportType.value = 'pdf' }}>PDF</Button>
 <Button variant={exportType.value === 'excel' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportType.value = 'excel' }}>Excel</Button>
@@ -415,28 +413,28 @@ onUnmounted(() => {
 <div className={"flex gap-2"}><Button variant={exportFormat.value === 'A4' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportFormat.value = 'A4' }}>A4</Button>
 <Button variant={exportFormat.value === 'A3' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportFormat.value = 'A3' }}>A3</Button>
 <Button variant={exportFormat.value === 'letter' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportFormat.value = 'letter' }}>Letter</Button></div></div>) : null}
-<div className={"flex items-center space-x-2"}><Checkbox id={"includeCharts"} />
+<div className={"flex items-center space-x-2"}><Checkbox id={"includeCharts"} modelValue={includeCharts.value} onUpdate={(v) => { includeCharts.value = v }} />
 <Label className={"cursor-pointer"} htmlFor={"includeCharts"}>包含图表</Label></div>
-<div className={"flex items-center space-x-2"}><Checkbox id={"includeRawData"} />
+<div className={"flex items-center space-x-2"}><Checkbox id={"includeRawData"} modelValue={includeRawData.value} onUpdate={(v) => { includeRawData.value = v }} />
 <Label className={"cursor-pointer"} htmlFor={"includeRawData"}>包含原始数据</Label></div></div>
 <div className={"flex justify-end gap-3 mt-6"}><Button variant={"outline"} onClick={(e) => { exportTypeDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleDownload} disabled={generating.value}><Download className={"w-4 h-4 mr-2"} />
  下载 </Button></div></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >分享报表</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"shareEnabled"} />
+<Dialog open={shareDialogVisible.value} onOpenChange={(v) => { shareDialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >分享报表</DialogTitle></DialogHeader>
+<div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"shareEnabled"} modelValue={shareForm.enabled} onUpdate={(v) => { shareForm.enabled = v }} />
 <Label className={"cursor-pointer"} htmlFor={"shareEnabled"}>启用分享</Label></div>
 <><div className={"space-y-2"}><Label >分享用户</Label>
-<Select multiple={true}><SelectTrigger ><SelectValue placeholder={"选择用户"} /></SelectTrigger>
+<Select value={shareForm.users} onValueChange={(v) => { shareForm.users = v }} multiple={true}><SelectTrigger ><SelectValue placeholder={"选择用户"} /></SelectTrigger>
 <SelectContent >{(userOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >分享角色</Label>
-<Select multiple={true}><SelectTrigger ><SelectValue placeholder={"选择角色"} /></SelectTrigger>
+<Select value={shareForm.roles} onValueChange={(v) => { shareForm.roles = v }} multiple={true}><SelectTrigger ><SelectValue placeholder={"选择角色"} /></SelectTrigger>
 <SelectContent >{(roleOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label htmlFor={"expireDays"}>有效期</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-24"} id={"expireDays"} type={"number"} min={"1"} max={"365"} />
+<div className={"flex items-center gap-2"}><Input className={"w-24"} id={"expireDays"} type={"number"} value={shareForm.expireDays ?? ''} onChange={(e) => { shareForm.expireDays = e.target?.value ?? e }} min={"1"} max={"365"} />
 <span className={"text-sm text-gray-500"}>天</span></div></div>
-<div className={"flex items-center space-x-2"}><Checkbox id={"allowDownload"} />
+<div className={"flex items-center space-x-2"}><Checkbox id={"allowDownload"} modelValue={shareForm.allowDownload} onUpdate={(v) => { shareForm.allowDownload = v }} />
 <Label className={"cursor-pointer"} htmlFor={"allowDownload"}>允许下载</Label></div>
-<div className={"flex items-center space-x-2"}><Checkbox id={"allowPrint"} />
+<div className={"flex items-center space-x-2"}><Checkbox id={"allowPrint"} modelValue={shareForm.allowPrint} onUpdate={(v) => { shareForm.allowPrint = v }} />
 <Label className={"cursor-pointer"} htmlFor={"allowPrint"}>允许打印</Label></div></></div>
 <div className={"flex justify-end gap-3 mt-6"}><Button variant={"outline"} onClick={(e) => { shareDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSaveShare}>保存</Button></div></DialogContent></Dialog>

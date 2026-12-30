@@ -35,7 +35,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Tickets = TicketsPage
 export default function TicketsPage() {
   const __vm = useCompatSetup(() => {
@@ -212,15 +211,15 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-5 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"工单号/用户名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"工单号/用户名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >优先级</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.priority} onValueChange={(v) => { searchForm.priority = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(priorityOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >类别</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.category} onValueChange={(v) => { searchForm.category = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(categoryOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-end gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
@@ -253,7 +252,7 @@ onMounted(() => {
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -265,7 +264,7 @@ onMounted(() => {
 {totalPages()}</span>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >工单详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >工单详情</DialogTitle></DialogHeader>
 {currentTicket.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>工单号</span>
 <p className={"font-medium"}>{currentTicket.value?.ticketNo}</p></div>
 <div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>用户</span>
@@ -286,11 +285,11 @@ onMounted(() => {
 <div className={"space-y-2 max-h-[200px] overflow-y-auto"}>{(currentTicket.value?.messages)?.map((msg) => (<div className={"p-3 bg-muted/50 rounded-md"} key={msg.id}><div className={"flex items-center gap-2 mb-1"}><span className={"font-medium text-sm"}>{msg.senderName}</span>
 <span className={"text-xs text-muted-foreground"}>{msg.createTime}</span></div>
 <p className={"text-sm"}>{msg.content}</p></div>))}</div></div>) : null}</div>) : null}</DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >回复工单</DialogTitle></DialogHeader>
+<Dialog open={replyDialogVisible.value} onOpenChange={(v) => { replyDialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >回复工单</DialogTitle></DialogHeader>
 {currentTicket.value ? (<div className={"space-y-4"}><div className={"p-3 bg-muted/50 rounded-md"}><p className={"text-sm font-medium"}>{currentTicket.value?.title}</p>
 <p className={"text-sm text-muted-foreground mt-1"}>{currentTicket.value?.content}</p></div>
 <div className={"space-y-2"}><Label >回复内容</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} placeholder={"请输入回复内容"} /></div></div>) : null}
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} value={replyContent.value ?? ''} onChange={(e) => { replyContent.value = e.target.value }} placeholder={"请输入回复内容"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { replyDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleReply}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

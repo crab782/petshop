@@ -121,11 +121,11 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-e2apu8 app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >Webhook 事件监控</span>
 <ElButton type={"primary"} onClick={handleRefresh}><ElIcon ><RefreshCw  /></ElIcon>
- 刷新 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"事件类型"}><ElInput placeholder={"请输入事件类型"} clearable={true} /></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"待发送"} value={"pending"} />
+ 刷新 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"事件类型"}><ElInput modelValue={searchForm.eventType} onUpdate={(v) => { searchForm.eventType = v }} placeholder={"请输入事件类型"} clearable={true} /></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.status} onUpdate={(v) => { searchForm.status = v }} placeholder={"请选择状态"} clearable={true}><ElOption label={"待发送"} value={"pending"} />
 <ElOption label={"已发送"} value={"sent"} />
 <ElOption label={"发送失败"} value={"failed"} /></ElSelect></ElFormItem>
-<ElFormItem label={"时间范围"}><ElDatePicker type={"datetimerange"} range-separator={"至"} start-placeholder={"开始时间"} end-placeholder={"结束时间"} onChange={handleDateChange} /></ElFormItem>
+<ElFormItem label={"时间范围"}><ElDatePicker modelValue={dateRange.value} onUpdate={(v) => { dateRange.value = v }} type={"datetimerange"} range-separator={"至"} start-placeholder={"开始时间"} end-placeholder={"结束时间"} onChange={handleDateChange} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSearch}><ElIcon ><Search  /></ElIcon>
  搜索 </ElButton>
 <ElButton onClick={handleReset}><ElIcon ><ElCompat __tag="RefreshLeft"></ElCompat></ElIcon>
@@ -139,7 +139,7 @@ onMounted(() => {
 <ElTableColumn prop={"createdAt"} label={"创建时间"} width={"180"} />
 <ElTableColumn label={"操作"} width={"180"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { handleView(row) }}>详情</ElButton>
 {row.status === 'failed' ? (<ElButton link={true} type={"warning"} onClick={(e) => { handleRetry(row) }}>重试</ElButton>) : null}</>)} /></ElTable>
-<ElPagination total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
+<ElPagination currentPage={pagination.page} onUpdateCurrentPage={(v) => { pagination.page = v }} pageSize={pagination.size} onUpdatePageSize={(v) => { pagination.size = v }} total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
     ) }
   })
   return __vm.__jsx()

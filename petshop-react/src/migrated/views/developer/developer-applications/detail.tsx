@@ -201,7 +201,7 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-cdviwr app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >应用详情</span>
-<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElTabs ><ElTabPane label={"基本信息"} name={"basic"}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"应用 ID"}>{application.id}</ElDescriptionsItem>
+<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElTabs modelValue={activeTab.value} onUpdate={(v) => { activeTab.value = v }}><ElTabPane label={"基本信息"} name={"basic"}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"应用 ID"}>{application.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"应用名称"}>{application.name}</ElDescriptionsItem>
 <ElDescriptionsItem label={"图标"}>{application.icon ? (<ElImage src={application.icon} previewSrcList={[application.icon]} style={["width: 80px; height: 80px; border-radius: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />) : null}</ElDescriptionsItem>
 <ElDescriptionsItem label={"分类"}>{application.category}</ElDescriptionsItem>

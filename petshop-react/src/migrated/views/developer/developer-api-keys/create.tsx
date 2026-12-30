@@ -99,13 +99,13 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-nvn69g app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >创建密钥</span>
-<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"所属应用"} prop={"applicationId"}><ElSelect placeholder={"请选择应用"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"密钥名称"} prop={"keyName"}><ElInput placeholder={"请输入密钥名称"} maxLength={"50"} show-word-limit={true} /></ElFormItem>
-<ElFormItem label={"密钥类型"} prop={"type"}><ElSelect placeholder={"请选择密钥类型"}><ElOption label={"测试密钥"} value={"test"}><span >测试密钥</span>
+<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"所属应用"} prop={"applicationId"}><ElSelect modelValue={form.applicationId} onUpdate={(v) => { form.applicationId = v }} placeholder={"请选择应用"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"密钥名称"} prop={"keyName"}><ElInput modelValue={form.keyName} onUpdate={(v) => { form.keyName = v }} placeholder={"请输入密钥名称"} maxLength={"50"} show-word-limit={true} /></ElFormItem>
+<ElFormItem label={"密钥类型"} prop={"type"}><ElSelect modelValue={form.type} onUpdate={(v) => { form.type = v }} placeholder={"请选择密钥类型"}><ElOption label={"测试密钥"} value={"test"}><span >测试密钥</span>
 <ElTag size={"small"} type={"warning"} style={["margin-left: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>测试环境使用</ElTag></ElOption>
 <ElOption label={"生产密钥"} value={"production"}><span >生产密钥</span>
 <ElTag size={"small"} type={"danger"} style={["margin-left: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>生产环境使用</ElTag></ElOption></ElSelect></ElFormItem>
-<ElFormItem label={"权限范围"} prop={"permissions"}><ElSelect multiple={true} placeholder={"请选择权限范围"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"读取用户信息"} value={"user:read"} />
+<ElFormItem label={"权限范围"} prop={"permissions"}><ElSelect modelValue={form.permissions} onUpdate={(v) => { form.permissions = v }} multiple={true} placeholder={"请选择权限范围"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"读取用户信息"} value={"user:read"} />
 <ElOption label={"管理用户"} value={"user:write"} />
 <ElOption label={"读取订单"} value={"order:read"} />
 <ElOption label={"管理订单"} value={"order:write"} />
@@ -113,10 +113,10 @@ onMounted(() => {
 <ElOption label={"管理商品"} value={"product:write"} />
 <ElOption label={"读取服务"} value={"service:read"} />
 <ElOption label={"管理服务"} value={"service:write"} /></ElSelect></ElFormItem>
-<ElFormItem label={"过期时间"}><ElDatePicker type={"datetime"} placeholder={"选择过期时间（可选）"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"过期时间"}><ElDatePicker modelValue={form.expiresAt} onUpdate={(v) => { form.expiresAt = v }} type={"datetime"} placeholder={"选择过期时间（可选）"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmit} loading={submitting.value}>创建密钥</ElButton>
 <ElButton onClick={handleBack}>取消</ElButton></ElFormItem></ElForm>
-<ElDialog title={"密钥创建成功"} width={"600px"} closeOnClickModal={false} closeOnPressEscape={false} vSlotFooter={() => (<><ElButton type={"primary"} onClick={handleCloseResult}>我知道了</ElButton></>)}><ElAlert title={"请妥善保管密钥信息"} type={"warning"} description={"密钥只会显示一次，关闭后将无法再次查看，请复制保存。"} show-icon={true} style={["margin-bottom: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<ElDialog modelValue={resultDialogVisible.value} onUpdate={(v) => { resultDialogVisible.value = v }} title={"密钥创建成功"} width={"600px"} closeOnClickModal={false} closeOnPressEscape={false} vSlotFooter={() => (<><ElButton type={"primary"} onClick={handleCloseResult}>我知道了</ElButton></>)}><ElAlert title={"请妥善保管密钥信息"} type={"warning"} description={"密钥只会显示一次，关闭后将无法再次查看，请复制保存。"} show-icon={true} style={["margin-bottom: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <ElDescriptions column={1} border={true}><ElDescriptionsItem label={"密钥名称"}>{createdKey.value?.keyName}</ElDescriptionsItem>
 <ElDescriptionsItem label={"API Key"}><div style={["display: flex; justify-content: space-between; align-items: center"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><span >{createdKey.value?.apiKey}</span>
 <ElButton size={"small"} onClick={(e) => { copyToClipboard(createdKey.value?.apiKey) }}>复制</ElButton></div></ElDescriptionsItem>

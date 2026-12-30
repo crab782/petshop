@@ -18,7 +18,7 @@ const technicians = ref([
     return { __jsx: () => (
 <div className={"vs-3kq2vh pms-performance"}><ElCard shadow={"never"} vSlotHeader={() => (<><span className={"title"}>技师绩效</span></>)}><ElTable data={technicians.value} border={true} stripe={true}><ElTableColumn prop={"name"} label={"技师姓名"} width={"150"} />
 <ElTableColumn prop={"completedCount"} label={"完成单数"} width={"120"} />
-<ElTableColumn prop={"avgRating"} label={"平均评分"} width={"150"} vSlotDefault={({ row }) => (<><ElRate disabled={true} size={"small"} />
+<ElTableColumn prop={"avgRating"} label={"平均评分"} width={"150"} vSlotDefault={({ row }) => (<><ElRate modelValue={row.avgRating} onUpdate={(v) => { row.avgRating = v }} disabled={true} size={"small"} />
 <span className={"ml-2"}>{row.avgRating}</span></>)} />
 <ElTableColumn prop={"revenue"} label={"创造收入"} width={"150"} vSlotDefault={({ row }) => (<><span className={"text-primary"}>¥
 {(row.revenue / 10000).toFixed(2)}

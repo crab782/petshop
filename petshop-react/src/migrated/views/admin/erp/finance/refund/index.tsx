@@ -103,7 +103,7 @@ null</td>
 <div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条 </div>
-<div className={"flex gap-2"}><Select className={"w-[100px]"}><SelectTrigger ><SelectValue >{pagination.size}
+<div className={"flex gap-2"}><Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectTrigger ><SelectValue >{pagination.size}
  条/页</SelectValue></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10 条/页</SelectItem>
 <SelectItem value={20}>20 条/页</SelectItem>
@@ -137,7 +137,7 @@ null</td>
 <div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条 </div>
-<div className={"flex gap-2"}><Select className={"w-[100px]"}><SelectTrigger ><SelectValue >{pagination.size}
+<div className={"flex gap-2"}><Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectTrigger ><SelectValue >{pagination.size}
  条/页</SelectValue></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10 条/页</SelectItem>
 <SelectItem value={20}>20 条/页</SelectItem>
@@ -149,7 +149,7 @@ null</td>
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= Math.ceil(pagination.total / pagination.size)} onClick={(e) => { handlePageChange(pagination.page + 1) }}> 下一页 </Button></div></div></div></div>)}
 null</CardContent></Card>
-<Dialog onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >退款详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >退款详情</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>退款单号</label>
 <p className={"text-sm"}>{currentRefund.value?.refundNo}</p></div>
 <div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>订单编号</label>

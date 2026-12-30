@@ -17,7 +17,6 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -145,7 +144,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-ib6hoz min-h-screen bg-gray-50 px-4 py-8"}><div className={"text-center mb-8 pt-4"}><h1 className={"text-3xl font-bold text-gray-900 mb-3"}>会员中心</h1>
 <p className={"text-gray-600"}>尊享会员服务，享受更多优惠</p></div>
-<div className={"max-w-7xl mx-auto"}><Tabs className={"space-y-6"}><div className={"bg-white rounded-lg p-2 inline-flex"}><TabsList ><TabsTrigger value={"my-membership"}>我的会员</TabsTrigger>
+<div className={"max-w-7xl mx-auto"}><Tabs className={"space-y-6"} value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><div className={"bg-white rounded-lg p-2 inline-flex"}><TabsList ><TabsTrigger value={"my-membership"}>我的会员</TabsTrigger>
 <TabsTrigger value={"levels"}>会员等级</TabsTrigger>
 <TabsTrigger value={"history"}>会员历史</TabsTrigger></TabsList></div>
 {loading.value ? (<div className={"flex justify-center py-20"}><div className={"animate-spin rounded-full h-12 w-12 border-b-2 border-primary"} /></div>) : (<TabsContent value={"my-membership"}><div className={"space-y-6"}>{userMembership.value ? (<Card className={"overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-0"}><CardContent className={"p-6"}><div className={"flex flex-col sm:flex-row justify-between items-start gap-4"}><div className={"flex items-center gap-4"}><div className={"w-20 h-20 rounded-full bg-white/20 flex items-center justify-center"}><Gem className={"w-12 h-12"} color={"#FFD700"} /></div>
@@ -207,7 +206,7 @@ null</CardContent></Card>))}</div></TabsContent>) : null}
 <TableCell >{userMembership.value?.points}</TableCell>
 <TableCell ><Badge variant={userMembership.value?.status === 'active' ? 'success' : 'secondary'}>{userMembership.value?.status === 'active' ? '生效中' : '已过期'}</Badge></TableCell></TableRow></TableBody></Table>) : (<div className={"flex flex-col items-center justify-center py-20"}><p className={"text-gray-500"}>暂无会员记录</p></div>)}
 null</CardContent></Card></TabsContent>) : null}</Tabs></div>
-<Dialog ><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >购买会员</DialogTitle></DialogHeader>
+<Dialog open={purchaseDialogVisible.value} onOpenChange={(v) => { purchaseDialogVisible.value = v }}><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >购买会员</DialogTitle></DialogHeader>
 {selectedLevel.value ? (<div className={"space-y-4 py-4"}><div className={"text-center"}><DynamicComponent className={"w-12 h-12 inline-block"} is={getLevelIcon(2)} color={getLevelColor(2)} />
 <h3 className={"text-xl font-bold text-gray-900 mt-2"}>{selectedLevel.value?.name}</h3></div>
 <div className={"text-center"}><span className={"text-sm text-gray-500 block mb-2"}>价格</span>

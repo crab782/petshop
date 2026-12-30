@@ -237,13 +237,13 @@ onMounted(() => {
 <Card ><CardHeader className={"pb-3"}><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>任务名称</label>
 <div className={"relative w-[200px]"}><Search className={"absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-8"} placeholder={"请输入任务名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-8"} value={filterName.value ?? ''} onChange={(e) => { filterName.value = e.target?.value ?? e }} placeholder={"请输入任务名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>任务类型</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={filterType.value} onValueChange={(v) => { filterType.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 {(taskTypes)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>任务状态</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={filterStatus.value} onValueChange={(v) => { filterStatus.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"pending"}>待执行</SelectItem>
 <SelectItem value={"running"}>执行中</SelectItem>
@@ -280,27 +280,27 @@ null
 {pagination.value?.total > 0 ? (<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center gap-4"}><Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-4"}><Select value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10 / 页</SelectItem>
 <SelectItem value={"20"}>20 / 页</SelectItem>
 <SelectItem value={"50"}>50 / 页</SelectItem>
 <SelectItem value={"100"}>100 / 页</SelectItem></SelectContent></Select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.current === 1} onClick={(e) => { handlePageChange(pagination.value?.current - 1) }}> 上一页 </Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-2"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>任务名称</label>
-<Input placeholder={"请输入任务名称"} className={cn("", formErrors.value?.name ? 'border-red-500' : '')} />
+<Input value={formData.value?.name ?? ''} onChange={(e) => { formData.value.name = e.target?.value ?? e }} placeholder={"请输入任务名称"} className={cn("", formErrors.value?.name ? 'border-red-500' : '')} />
 {formErrors.value?.name ? (<p className={"text-xs text-red-500"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>任务类型</label>
-<Select ><SelectTrigger className={cn("", formErrors.value?.type ? 'border-red-500' : '')}><SelectValue placeholder={"请选择任务类型"} /></SelectTrigger>
+<Select value={formData.value?.type} onValueChange={(v) => { formData.value.type = v }}><SelectTrigger className={cn("", formErrors.value?.type ? 'border-red-500' : '')}><SelectValue placeholder={"请选择任务类型"} /></SelectTrigger>
 <SelectContent >{(taskTypes)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
 {formErrors.value?.type ? (<p className={"text-xs text-red-500"}>{formErrors.value?.type}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>任务描述</label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"} placeholder={"请输入任务描述"} rows={"3"} /></div>
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"} value={formData.value?.description ?? ''} onChange={(e) => { formData.value.description = e.target.value }} placeholder={"请输入任务描述"} rows={"3"} /></div>
 {formData.value?.type === 'scheduled' ? (<div className={"space-y-2"}><label className={"text-sm font-medium"}>Cron 表达式</label>
-<Input placeholder={"请输入 Cron 表达式，如 0 0 * * *"} /></div>) : null}
+<Input value={formData.value?.cronExpression ?? ''} onChange={(e) => { formData.value.cronExpression = e.target?.value ?? e }} placeholder={"请输入 Cron 表达式，如 0 0 * * *"} /></div>) : null}
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>执行时间</label>
-<Input type={"datetime-local"} /></div></div>
+<Input value={formData.value?.executeTime ?? ''} onChange={(e) => { formData.value.executeTime = e.target?.value ?? e }} type={"datetime-local"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

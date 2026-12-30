@@ -183,13 +183,13 @@ onMounted(() => {
 <div className={"text-2xl font-bold"}>{statistics.value?.avgDays}
 天</div></div></div>
 <div className={"flex flex-wrap gap-4 mb-4 p-4 rounded-lg border bg-muted/30"}><div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>物流商名称</label>
-<Input className={"w-48"} placeholder={"请输入物流商名称"} /></div>
+<Input className={"w-48"} value={searchForm.name ?? ''} onChange={(e) => { searchForm.name = e.target?.value ?? e }} placeholder={"请输入物流商名称"} /></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>状态</label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>启用</SelectItem>
 <SelectItem value={"inactive"}>停用</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>服务类型</label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择服务类型"} /></SelectTrigger>
+<Select value={searchForm.serviceType} onValueChange={(v) => { searchForm.serviceType = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择服务类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"express"}>普通快递</SelectItem>
 <SelectItem value={"cold_chain"}>冷链物流</SelectItem>
 <SelectItem value={"local"}>同城配送</SelectItem></SelectContent></Select></div>
@@ -252,13 +252,13 @@ null</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} onChange={fetchData}><option value={10}>10条/页</option>
+<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} value={pagination.size ?? ''} onChange={(e) => { pagination.size = e.target.value }} onChange={fetchData}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { pagination.page--; fetchData() }}>上一页</Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={(e) => { pagination.page++; fetchData() }}>下一页</Button></div></div></div></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >物流商详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >物流商详情</DialogTitle></DialogHeader>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>物流商名称</label>
 <p className={"text-sm font-medium"}>{currentLogistics.value?.name}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>物流编码</label>
@@ -286,27 +286,27 @@ null</p></div>
 <div className={"pb-4"}><p className={"text-xs text-muted-foreground"}>{track.time}</p>
 <p className={"text-sm"}>{track.content}</p></div></div>))}</div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑物流商' : '添加物流商'}</DialogTitle></DialogHeader>
+<Dialog open={editDialogVisible.value} onOpenChange={(v) => { editDialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑物流商' : '添加物流商'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>物流商名称 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入物流商名称"} /></div>
+<Input value={editForm.name ?? ''} onChange={(e) => { editForm.name = e.target?.value ?? e }} placeholder={"请输入物流商名称"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>物流编码 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入物流编码"} /></div>
+<Input value={editForm.code ?? ''} onChange={(e) => { editForm.code = e.target?.value ?? e }} placeholder={"请输入物流编码"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>服务类型 
 <span className={"text-red-500"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择服务类型"} /></SelectTrigger>
+<Select value={editForm.serviceType} onValueChange={(v) => { editForm.serviceType = v }}><SelectTrigger ><SelectValue placeholder={"请选择服务类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"express"}>普通快递</SelectItem>
 <SelectItem value={"cold_chain"}>冷链物流</SelectItem>
 <SelectItem value={"local"}>同城配送</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>联系人</label>
-<Input placeholder={"请输入联系人"} /></div>
+<Input value={editForm.contactPerson ?? ''} onChange={(e) => { editForm.contactPerson = e.target?.value ?? e }} placeholder={"请输入联系人"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>联系电话</label>
-<Input placeholder={"请输入联系电话"} /></div>
+<Input value={editForm.contactPhone ?? ''} onChange={(e) => { editForm.contactPhone = e.target?.value ?? e }} placeholder={"请输入联系电话"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>公司地址</label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} rows={"2"} placeholder={"请输入公司地址"} /></div>
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} value={editForm.address ?? ''} onChange={(e) => { editForm.address = e.target.value }} rows={"2"} placeholder={"请输入公司地址"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>备注</label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} rows={"3"} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} value={editForm.remark ?? ''} onChange={(e) => { editForm.remark = e.target.value }} rows={"3"} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { editDialogVisible.value = false }}>取消</Button>
 <Button onClick={submitEdit}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

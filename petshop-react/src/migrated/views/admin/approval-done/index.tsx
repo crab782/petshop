@@ -143,14 +143,14 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-pvm9jz p-6 space-y-6"}><Card ><CardHeader ><CardTitle className={"text-xl"}>已办审批</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4"}><div className={"flex items-center gap-2"}><label className={"text-sm font-medium"}>关键词搜索</label>
-<Input className={"w-[200px]"} placeholder={"请输入流程名称或申请人"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-[200px]"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入流程名称或申请人"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm font-medium"}>审批操作</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部操作"} /></SelectTrigger>
+<Select value={actionFilter.value} onValueChange={(v) => { actionFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部操作"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部操作</SelectItem>
 <SelectItem value={"approve"}>已同意</SelectItem>
 <SelectItem value={"reject"}>已拒绝</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm font-medium"}>审批时间</label>
-<input className={"border rounded px-3 py-2 text-sm"} type={"date"} onChange={handleSearch} /></div>
+<input className={"border rounded px-3 py-2 text-sm"} value={dateRange.value ?? ''} onChange={(e) => { dateRange.value = e.target.value }} type={"date"} onChange={handleSearch} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-1"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-1"} />
@@ -174,7 +174,7 @@ onMounted(() => {
 <div className={"flex items-center justify-between px-4 py-3 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><select className={"border rounded px-2 py-1 text-sm"} onChange={(e) => { handlePageSizeChange(pagination.value?.pageSize) }}><option value={10}>10条/页</option>
+<div className={"flex items-center gap-2"}><select className={"border rounded px-2 py-1 text-sm"} value={pagination.value?.pageSize ?? ''} onChange={(e) => { pagination.value.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(pagination.value?.pageSize) }}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
@@ -183,7 +183,7 @@ onMounted(() => {
 {pagination.value?.current}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >审批详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >审批详情</DialogTitle></DialogHeader>
 {currentDone.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-muted-foreground"}>流程名称</label>
 <p className={"text-sm"}>{currentDone.value?.processName}</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-muted-foreground"}>申请人</label>

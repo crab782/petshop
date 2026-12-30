@@ -357,7 +357,7 @@ s</div></div></div>))}</CardContent></Card></div>
 <div className={"mt-4 flex items-center gap-4"}><div className={"flex gap-1"}><Button className={"text-white border-white/30 hover:bg-white/10"} size={"sm"} variant={"outline"} onClick={playVideo}><Play className={"h-4 w-4"} /></Button>
 <Button className={"text-white border-white/30 hover:bg-white/10"} size={"sm"} variant={"outline"} onClick={pauseVideo}><Pause className={"h-4 w-4"} /></Button>
 <Button className={"text-white border-white/30 hover:bg-white/10"} size={"sm"} variant={"outline"} onClick={stopVideo}><X className={"h-4 w-4"} /></Button></div>
-<input className={"flex-1 h-2 bg-white/20 rounded-lg appearance-none cursor-pointer"} type={"range"} min={"0"} max={"100"} /></div></div>
+<input className={"flex-1 h-2 bg-white/20 rounded-lg appearance-none cursor-pointer"} type={"range"} value={playbackProgress.value ?? ''} onChange={(e) => { playbackProgress.value = e.target.value }} min={"0"} max={"100"} /></div></div>
 <div className={"bg-muted rounded p-4"}><div className={"flex justify-between items-center mb-4"}><span className={"font-medium"}>时间轴</span>
 <div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={addTextOverlay}>添加文字</Button>
 <Button size={"sm"} variant={"outline"} onClick={addAudioTrack}>添加音频</Button></div></div>
@@ -370,7 +370,7 @@ s</div></div></div>))}</CardContent></Card></div>
 <div className={"flex-1 bg-muted/50 relative min-h-[60px]"}>{(textOverlays.value)?.map((text) => (<div className={"absolute bg-green-500 text-white px-2 py-1 rounded text-xs top-2 left-0"} key={text.textId}>{text.text}</div>))}</div></div></div></div></div></div></div>
 <div className={"grid grid-cols-2 gap-5 mt-5"}><Card ><CardHeader className={"py-3"}><span className={"font-medium"}>特效与滤镜</span></CardHeader>
 <CardContent ><div className={"space-y-4"}><div className={"flex items-center gap-4"}><Label className={"w-20"}>滤镜</Label>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择滤镜"} /></SelectTrigger>
+<Select value={selectedFilter.value} onValueChange={(v) => { selectedFilter.value = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择滤镜"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"none"}>无</SelectItem>
 <SelectItem value={"grayscale"}>黑白</SelectItem>
 <SelectItem value={"vintage"}>复古</SelectItem>
@@ -378,7 +378,7 @@ s</div></div></div>))}</CardContent></Card></div>
 <SelectItem value={"warm"}>暖色调</SelectItem></SelectContent></Select>
 <Button size={"sm"} onClick={applyFilter}>应用</Button></div>
 <div className={"flex items-center gap-4"}><Label className={"w-20"}>特效</Label>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择特效"} /></SelectTrigger>
+<Select value={selectedEffect.value} onValueChange={(v) => { selectedEffect.value = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择特效"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"fade"}>淡入淡出</SelectItem>
 <SelectItem value={"zoom"}>缩放</SelectItem>
 <SelectItem value={"rotate"}>旋转</SelectItem>
@@ -386,9 +386,9 @@ s</div></div></div>))}</CardContent></Card></div>
 <Button size={"sm"} onClick={applyEffect}>应用</Button></div></div></CardContent></Card>
 <Card ><CardHeader className={"py-3"}><span className={"font-medium"}>剪辑工具</span></CardHeader>
 <CardContent ><div className={"space-y-4"}><div className={"flex items-center gap-4"}><Label className={"w-20"}>开始时间</Label>
-<Input className={"w-32"} type={"number"} min={0} max={3600} /></div>
+<Input className={"w-32"} type={"number"} value={trimStart.value ?? ''} onChange={(e) => { trimStart.value = e.target?.value ?? e }} min={0} max={3600} /></div>
 <div className={"flex items-center gap-4"}><Label className={"w-20"}>结束时间</Label>
-<Input className={"w-32"} type={"number"} min={0} max={3600} /></div>
+<Input className={"w-32"} type={"number"} value={trimEnd.value ?? ''} onChange={(e) => { trimEnd.value = e.target?.value ?? e }} min={0} max={3600} /></div>
 <Button onClick={trimSelectedClip}>裁剪选中片段</Button></div></CardContent></Card></div></CardContent>) : (<CardContent ><div className={"flex flex-col items-center justify-center min-h-[600px]"}><FileVideo className={"h-16 w-16 text-muted-foreground/50 mb-4"} />
 <p className={"text-muted-foreground mb-4"}>暂无视频项目</p>
 <Button onClick={createProject}>创建新项目</Button></div></CardContent>)}
@@ -405,21 +405,21 @@ null</Card>
 <Button disabled={uploading.value} onClick={uploadVideo}>{uploading.value ? '上传中...' : '上传'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={showTextDialog.value} onOpenChange={(e) => { showTextDialog.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >添加文字</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >文字内容</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} rows={"3"} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} value={textContent.value ?? ''} onChange={(e) => { textContent.value = e.target.value }} rows={"3"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >开始时间</Label>
-<Input type={"number"} min={0} /></div>
+<Input type={"number"} value={textStartTime.value ?? ''} onChange={(e) => { textStartTime.value = e.target?.value ?? e }} min={0} /></div>
 <div className={"space-y-2"}><Label >结束时间</Label>
-<Input type={"number"} min={0} /></div></div></div>
+<Input type={"number"} value={textEndTime.value ?? ''} onChange={(e) => { textEndTime.value = e.target?.value ?? e }} min={0} /></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showTextDialog.value = false }}>取消</Button>
 <Button onClick={confirmAddText}>确定</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={showExportDialog.value} onOpenChange={(e) => { showExportDialog.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >导出视频</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >格式</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={exportFormat.value} onValueChange={(v) => { exportFormat.value = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"mp4"}>MP4</SelectItem>
 <SelectItem value={"avi"}>AVI</SelectItem>
 <SelectItem value={"mov"}>MOV</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >质量</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={exportQuality.value} onValueChange={(v) => { exportQuality.value = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"high"}>高清 1080p</SelectItem>
 <SelectItem value={"medium"}>标清 720p</SelectItem>
 <SelectItem value={"low"}>流畅 480p</SelectItem></SelectContent></Select></div></div>

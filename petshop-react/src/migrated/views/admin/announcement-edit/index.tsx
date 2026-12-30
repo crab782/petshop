@@ -132,13 +132,13 @@ onMounted(() => {
 <span className={"text-foreground"}>{isEdit.value ? '编辑公告' : '添加公告'}</span></nav>
 <Card ><CardHeader className={"pb-3"}><CardTitle className={"text-lg"}>{isEdit.value ? '编辑公告' : '添加公告'}</CardTitle></CardHeader>
 <CardContent >{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>公告标题</label>
-<Input placeholder={"请输入公告标题"} className={cn("", formErrors.value?.title ? 'border-red-500' : '')} />
+<Input value={formData.value?.title ?? ''} onChange={(e) => { formData.value.title = e.target?.value ?? e }} placeholder={"请输入公告标题"} className={cn("", formErrors.value?.title ? 'border-red-500' : '')} />
 {formErrors.value?.title ? (<p className={"text-xs text-red-500"}>{formErrors.value?.title}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>公告类型</label>
-<Select ><SelectTrigger className={"w-[200px]"}><SelectValue  /></SelectTrigger>
+<Select value={formData.value?.type} onValueChange={(v) => { formData.value.type = v }}><SelectTrigger className={"w-[200px]"}><SelectValue  /></SelectTrigger>
 <SelectContent >{(announcementTypes)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>公告内容</label>
-<textarea placeholder={"请输入公告内容"} rows={"12"} className={cn("w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", formErrors.value?.content ? 'border-red-500' : '')} />
+<textarea value={formData.value?.content ?? ''} onChange={(e) => { formData.value.content = e.target.value }} placeholder={"请输入公告内容"} rows={"12"} className={cn("w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", formErrors.value?.content ? 'border-red-500' : '')} />
 {formErrors.value?.content ? (<p className={"text-xs text-red-500"}>{formErrors.value?.content}</p>) : null}</div>
 <div className={"flex gap-2 pt-4"}><Button variant={"outline"} onClick={handleBack}>返回</Button>
 <Button variant={"secondary"} onClick={(e) => { handleSave('draft') }} disabled={loading.value}>保存草稿</Button>

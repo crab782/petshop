@@ -13,9 +13,8 @@ import { CardContent } from '@/components/ui/card'
 import { CardHeader } from '@/components/ui/card'
 import { CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -108,28 +107,28 @@ const handleLogoUpload = () => {
               ])}>{tab.label}</button>))}</nav></div>
 <div className={"space-y-6 max-w-[700px]"}><div className={"space-y-2"}><Label htmlFor={"siteName"}>网站名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"siteName"} placeholder={"请输入网站名称"} maxLength={"100"} />
+<Input id={"siteName"} value={basicForm.siteName ?? ''} onChange={(e) => { basicForm.siteName = e.target?.value ?? e }} placeholder={"请输入网站名称"} maxLength={"100"} />
 <p className={"text-xs text-muted-foreground"}>{basicForm.siteName.length}
 /100</p></div>
 <div className={"space-y-2"}><Label htmlFor={"siteDescription"}>网站描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"siteDescription"} placeholder={"请输入网站描述"} rows={"3"} maxLength={"500"} />
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"siteDescription"} value={basicForm.siteDescription ?? ''} onChange={(e) => { basicForm.siteDescription = e.target.value }} placeholder={"请输入网站描述"} rows={"3"} maxLength={"500"} />
 <p className={"text-xs text-muted-foreground"}>{basicForm.siteDescription.length}
 /500</p></div>
 <div className={"space-y-2"}><Label htmlFor={"siteLogo"}>网站Logo</Label>
-<div className={"flex gap-3"}><Input className={"flex-1"} id={"siteLogo"} placeholder={"请输入Logo URL或点击上传"} />
+<div className={"flex gap-3"}><Input className={"flex-1"} id={"siteLogo"} value={basicForm.siteLogo ?? ''} onChange={(e) => { basicForm.siteLogo = e.target?.value ?? e }} placeholder={"请输入Logo URL或点击上传"} />
 <Button type={"button"} onClick={handleLogoUpload}><Upload className={"h-4 w-4 mr-2"} />
  上传 </Button></div>
 {basicForm.siteLogo ? (<div className={"mt-2 p-2.5 border border-dashed rounded-md inline-block"}><img className={"max-w-[200px] max-h-[80px] object-contain"} src={basicForm.siteLogo} alt={"Logo"} /></div>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"contactEmail"}>联系邮箱 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"contactEmail"} placeholder={"请输入联系邮箱"} maxLength={"100"} /></div>
+<Input id={"contactEmail"} value={basicForm.contactEmail ?? ''} onChange={(e) => { basicForm.contactEmail = e.target?.value ?? e }} placeholder={"请输入联系邮箱"} maxLength={"100"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"contactPhone"}>联系电话 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"contactPhone"} placeholder={"请输入联系电话"} maxLength={"20"} /></div>
+<Input id={"contactPhone"} value={basicForm.contactPhone ?? ''} onChange={(e) => { basicForm.contactPhone = e.target?.value ?? e }} placeholder={"请输入联系电话"} maxLength={"20"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"icpNumber"}>ICP备案号</Label>
-<Input id={"icpNumber"} placeholder={"请输入ICP备案号"} maxLength={"50"} /></div>
+<Input id={"icpNumber"} value={basicForm.icpNumber ?? ''} onChange={(e) => { basicForm.icpNumber = e.target?.value ?? e }} placeholder={"请输入ICP备案号"} maxLength={"50"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"copyright"}>版权信息</Label>
-<Input id={"copyright"} placeholder={"请输入版权信息"} maxLength={"200"} /></div></div>
+<Input id={"copyright"} value={basicForm.copyright ?? ''} onChange={(e) => { basicForm.copyright = e.target?.value ?? e }} placeholder={"请输入版权信息"} maxLength={"200"} /></div></div>
 <div className={"space-y-6 max-w-[700px]"}><div className={"flex items-center justify-between"}><Label >启用邮件服务</Label>
 <button type={"button"} role={"switch"} ariaChecked={emailForm.isEnabled} onClick={(e) => { emailForm.isEnabled = !emailForm.isEnabled }} className={cn("", [
                 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
@@ -140,10 +139,10 @@ const handleLogoUpload = () => {
                 ])} /></button></div>
 <div className={"space-y-2"}><Label htmlFor={"smtpHost"}>SMTP服务器 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"smtpHost"} placeholder={"如: smtp.gmail.com"} disabled={!emailForm.isEnabled} /></div>
+<Input id={"smtpHost"} value={emailForm.smtpHost ?? ''} onChange={(e) => { emailForm.smtpHost = e.target?.value ?? e }} placeholder={"如: smtp.gmail.com"} disabled={!emailForm.isEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"smtpPort"}>SMTP端口 
 <span className={"text-red-500"}>*</span></Label>
-<Input className={"w-[150px]"} id={"smtpPort"} type={"number"} placeholder={"端口"} disabled={!emailForm.isEnabled} /></div>
+<Input className={"w-[150px]"} id={"smtpPort"} value={emailForm.smtpPort ?? ''} onChange={(e) => { emailForm.smtpPort = e.target?.value ?? e }} type={"number"} placeholder={"端口"} disabled={!emailForm.isEnabled} /></div>
 <div className={"space-y-2"}><Label >加密方式</Label>
 <div className={"flex rounded-lg border border-input p-1 w-fit"}>{([
                   { value: 'ssl', label: 'SSL' },
@@ -158,13 +157,13 @@ const handleLogoUpload = () => {
                 ])}>{option.label}</button>))}</div></div>
 <div className={"space-y-2"}><Label htmlFor={"smtpUsername"}>SMTP用户名 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"smtpUsername"} placeholder={"请输入SMTP用户名"} disabled={!emailForm.isEnabled} /></div>
+<Input id={"smtpUsername"} value={emailForm.smtpUsername ?? ''} onChange={(e) => { emailForm.smtpUsername = e.target?.value ?? e }} placeholder={"请输入SMTP用户名"} disabled={!emailForm.isEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"smtpPassword"}>SMTP密码</Label>
-<Input id={"smtpPassword"} type={"password"} placeholder={"请输入SMTP密码（留空则不修改）"} disabled={!emailForm.isEnabled} /></div>
+<Input id={"smtpPassword"} value={emailForm.smtpPassword ?? ''} onChange={(e) => { emailForm.smtpPassword = e.target?.value ?? e }} type={"password"} placeholder={"请输入SMTP密码（留空则不修改）"} disabled={!emailForm.isEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"fromEmail"}>发件人邮箱</Label>
-<Input id={"fromEmail"} placeholder={"请输入发件人邮箱"} disabled={!emailForm.isEnabled} /></div>
+<Input id={"fromEmail"} value={emailForm.fromEmail ?? ''} onChange={(e) => { emailForm.fromEmail = e.target?.value ?? e }} placeholder={"请输入发件人邮箱"} disabled={!emailForm.isEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"fromName"}>发件人名称</Label>
-<Input id={"fromName"} placeholder={"请输入发件人名称"} disabled={!emailForm.isEnabled} /></div></div>
+<Input id={"fromName"} value={emailForm.fromName ?? ''} onChange={(e) => { emailForm.fromName = e.target?.value ?? e }} placeholder={"请输入发件人名称"} disabled={!emailForm.isEnabled} /></div></div>
 <div className={"space-y-6 max-w-[700px]"}><div className={"flex items-center justify-between"}><Label >启用短信服务</Label>
 <button type={"button"} role={"switch"} ariaChecked={smsForm.isEnabled} onClick={(e) => { smsForm.isEnabled = !smsForm.isEnabled }} className={cn("", [
                 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
@@ -187,12 +186,12 @@ const handleLogoUpload = () => {
                 ])}>{option.label}</button>))}</div></div>
 <div className={"space-y-2"}><Label htmlFor={"accessKeyId"}>AccessKey ID 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"accessKeyId"} placeholder={"请输入AccessKey ID"} disabled={!smsForm.isEnabled} /></div>
+<Input id={"accessKeyId"} value={smsForm.accessKeyId ?? ''} onChange={(e) => { smsForm.accessKeyId = e.target?.value ?? e }} placeholder={"请输入AccessKey ID"} disabled={!smsForm.isEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"accessKeySecret"}>AccessKey Secret 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"accessKeySecret"} type={"password"} placeholder={"请输入AccessKey Secret"} disabled={!smsForm.isEnabled} /></div>
+<Input id={"accessKeySecret"} value={smsForm.accessKeySecret ?? ''} onChange={(e) => { smsForm.accessKeySecret = e.target?.value ?? e }} type={"password"} placeholder={"请输入AccessKey Secret"} disabled={!smsForm.isEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"signName"}>短信签名</Label>
-<Input id={"signName"} placeholder={"请输入短信签名"} disabled={!smsForm.isEnabled} /></div></div>
+<Input id={"signName"} value={smsForm.signName ?? ''} onChange={(e) => { smsForm.signName = e.target?.value ?? e }} placeholder={"请输入短信签名"} disabled={!smsForm.isEnabled} /></div></div>
 <div className={"space-y-8"}><div className={"space-y-6"}><h3 className={"text-base font-semibold pl-2.5 border-l-3 border-l-primary border-l-[3px]"}>支付宝配置</h3>
 <div className={"space-y-6 max-w-[700px]"}><div className={"flex items-center justify-between"}><Label >启用支付宝</Label>
 <button type={"button"} role={"switch"} ariaChecked={paymentForm.alipayEnabled} onClick={(e) => { paymentForm.alipayEnabled = !paymentForm.alipayEnabled }} className={cn("", [
@@ -204,11 +203,11 @@ const handleLogoUpload = () => {
                     ])} /></button></div>
 <div className={"space-y-2"}><Label htmlFor={"alipayAppId"}>支付宝AppID 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"alipayAppId"} placeholder={"请输入支付宝AppID"} disabled={!paymentForm.alipayEnabled} /></div>
+<Input id={"alipayAppId"} value={paymentForm.alipayAppId ?? ''} onChange={(e) => { paymentForm.alipayAppId = e.target?.value ?? e }} placeholder={"请输入支付宝AppID"} disabled={!paymentForm.alipayEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"alipayPrivateKey"}>应用私钥</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"alipayPrivateKey"} placeholder={"请输入应用私钥"} rows={"4"} disabled={!paymentForm.alipayEnabled} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"alipayPrivateKey"} value={paymentForm.alipayPrivateKey ?? ''} onChange={(e) => { paymentForm.alipayPrivateKey = e.target.value }} placeholder={"请输入应用私钥"} rows={"4"} disabled={!paymentForm.alipayEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"alipayPublicKey"}>支付宝公钥</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"alipayPublicKey"} placeholder={"请输入支付宝公钥"} rows={"4"} disabled={!paymentForm.alipayEnabled} /></div></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"alipayPublicKey"} value={paymentForm.alipayPublicKey ?? ''} onChange={(e) => { paymentForm.alipayPublicKey = e.target.value }} placeholder={"请输入支付宝公钥"} rows={"4"} disabled={!paymentForm.alipayEnabled} /></div></div></div>
 <div className={"border-t pt-8 space-y-6"}><h3 className={"text-base font-semibold pl-2.5 border-l-3 border-l-primary border-l-[3px]"}>微信支付配置</h3>
 <div className={"space-y-6 max-w-[700px]"}><div className={"flex items-center justify-between"}><Label >启用微信支付</Label>
 <button type={"button"} role={"switch"} ariaChecked={paymentForm.wechatEnabled} onClick={(e) => { paymentForm.wechatEnabled = !paymentForm.wechatEnabled }} className={cn("", [
@@ -220,13 +219,13 @@ const handleLogoUpload = () => {
                     ])} /></button></div>
 <div className={"space-y-2"}><Label htmlFor={"wechatMchId"}>商户号 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"wechatMchId"} placeholder={"请输入微信商户号"} disabled={!paymentForm.wechatEnabled} /></div>
+<Input id={"wechatMchId"} value={paymentForm.wechatMchId ?? ''} onChange={(e) => { paymentForm.wechatMchId = e.target?.value ?? e }} placeholder={"请输入微信商户号"} disabled={!paymentForm.wechatEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"wechatApiKey"}>API密钥</Label>
-<Input id={"wechatApiKey"} type={"password"} placeholder={"请输入API密钥"} disabled={!paymentForm.wechatEnabled} /></div>
+<Input id={"wechatApiKey"} value={paymentForm.wechatApiKey ?? ''} onChange={(e) => { paymentForm.wechatApiKey = e.target?.value ?? e }} type={"password"} placeholder={"请输入API密钥"} disabled={!paymentForm.wechatEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"wechatCertPath"}>证书路径</Label>
-<Input id={"wechatCertPath"} placeholder={"请输入apiclient_cert.pem路径"} disabled={!paymentForm.wechatEnabled} /></div>
+<Input id={"wechatCertPath"} value={paymentForm.wechatCertPath ?? ''} onChange={(e) => { paymentForm.wechatCertPath = e.target?.value ?? e }} placeholder={"请输入apiclient_cert.pem路径"} disabled={!paymentForm.wechatEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"wechatKeyPath"}>密钥路径</Label>
-<Input id={"wechatKeyPath"} placeholder={"请输入apiclient_key.pem路径"} disabled={!paymentForm.wechatEnabled} /></div></div></div></div>
+<Input id={"wechatKeyPath"} value={paymentForm.wechatKeyPath ?? ''} onChange={(e) => { paymentForm.wechatKeyPath = e.target?.value ?? e }} placeholder={"请输入apiclient_key.pem路径"} disabled={!paymentForm.wechatEnabled} /></div></div></div></div>
 <div className={"flex justify-end pt-5 mt-5 border-t"}><Button onClick={handleSubmit} loading={submitting.value}>{!submitting.value ? (<Save className={"h-4 w-4 mr-2"} />) : null}
  保存设置 </Button></div></CardContent></Card></div>
     ) }

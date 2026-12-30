@@ -190,9 +190,9 @@ onMounted(() => {
 <div className={"vs-1rsodn"}><div className={"flex justify-between items-center mb-5"}><h3 className={"text-xl font-medium"}>{serviceType.value === 'foster' ? '宠物寄养' : '宠物医院'}</h3>
 <div className={"flex border rounded-md overflow-hidden"}><Button className={"rounded-none"} variant={serviceType.value === 'foster' ? 'default' : 'ghost'} onClick={(e) => { handleServiceTypeChange('foster') }}> 寄养服务 </Button>
 <Button className={"rounded-none border-l"} variant={serviceType.value === 'hospital' ? 'default' : 'ghost'} onClick={(e) => { handleServiceTypeChange('hospital') }}> 宠物医院 </Button></div></div>
-<div className={"flex gap-3 mb-5"}><Input className={"flex-1"} placeholder={`搜索${serviceType === 'foster' ? '寄养' : '医院'}服务`} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotPrefix={() => (<><Search className={"h-4 w-4 text-muted-foreground"} /></>)} />
+<div className={"flex gap-3 mb-5"}><Input className={"flex-1"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={`搜索${serviceType === 'foster' ? '寄养' : '医院'}服务`} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotPrefix={() => (<><Search className={"h-4 w-4 text-muted-foreground"} /></>)} />
 <Button onClick={handleSearch}>搜索</Button>
-<Select className={"w-40"} onValueChange={(v) => { handleSortChange }}><SelectTrigger ><SelectValue placeholder={"排序方式"} /></SelectTrigger>
+<Select className={"w-40"} value={sortBy.value} onValueChange={(v) => { sortBy.value = v }} onValueChange={(v) => { handleSortChange }}><SelectTrigger ><SelectValue placeholder={"排序方式"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"distance"}>距离优先</SelectItem>
 <SelectItem value={"rating"}>评分优先</SelectItem>
 <SelectItem value={"price"}>价格优先</SelectItem></SelectContent></Select></div>

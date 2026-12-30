@@ -111,7 +111,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-6adqvd installment-orders p-5"}><Card className={"mb-5"}><CardHeader ><span className={"font-medium"}>我的分期订单</span></CardHeader>
 <CardContent className={"p-4"}><div className={"flex items-center gap-4 mb-4"}><div className={"flex items-center gap-2"}><span className={"text-sm text-gray-600"}>状态筛选：</span>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部状态</SelectItem>
 <SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"approved"}>已批准</SelectItem>

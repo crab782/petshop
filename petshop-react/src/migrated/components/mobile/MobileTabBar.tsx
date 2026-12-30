@@ -7,9 +7,8 @@ import { computed } from '@/migration/compat'
 import { useRouter, useRoute } from '@/migration/compat/router'
 import { cn } from '@/lib/utils'
 import './MobileTabBar.migrated.css'
-import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 import { DynamicComponent } from '@/migration/compat/jsx'
-
+import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 const items: any = undefined
 const showBadge: any = undefined
 

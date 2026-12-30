@@ -259,20 +259,20 @@ onMounted(() => {
 <Button onClick={handleExport} disabled={loadingChart.value}><Download className={"w-4 h-4 mr-2"} />
  导出列表 </Button></div>
 <Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><Label >类型筛选</Label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >分类筛选</Label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部分类"} /></SelectTrigger>
+<Select value={searchForm.category} onValueChange={(v) => { searchForm.category = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部分类"} /></SelectTrigger>
 <SelectContent >{(categoryOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >优先级</Label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部优先级"} /></SelectTrigger>
+<Select value={searchForm.priority} onValueChange={(v) => { searchForm.priority = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部优先级"} /></SelectTrigger>
 <SelectContent >{(priorityOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >关键字</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<Input className={"w-[200px] pl-9"} placeholder={"搜索建议标题或描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"w-[200px] pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"搜索建议标题或描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-2"} />
@@ -344,13 +344,13 @@ null
  / 
 {totalPages || 1}</span>
 <Button variant={"outline"} size={"sm"} disabled={searchForm.page >= totalPages} onClick={(e) => { handlePageChange(searchForm.page + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent ><DialogHeader ><DialogTitle >采纳建议</DialogTitle>
+<Dialog open={showConfirmDialog.value} onOpenChange={(v) => { showConfirmDialog.value = v }}><DialogContent ><DialogHeader ><DialogTitle >采纳建议</DialogTitle>
 <DialogDescription > 确定要采纳该建议吗？采纳后将状态标记为"已采纳"。 </DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showConfirmDialog.value = false }}>取消</Button>
 <Button onClick={confirmApply}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent ><DialogHeader ><DialogTitle >拒绝建议</DialogTitle>
+<Dialog open={showRejectDialog.value} onOpenChange={(v) => { showRejectDialog.value = v }}><DialogContent ><DialogHeader ><DialogTitle >拒绝建议</DialogTitle>
 <DialogDescription > 请输入拒绝原因（可选） </DialogDescription></DialogHeader>
-<Input placeholder={"请输入拒绝原因"} />
+<Input value={rejectReason.value ?? ''} onChange={(e) => { rejectReason.value = e.target?.value ?? e }} placeholder={"请输入拒绝原因"} />
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showRejectDialog.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={confirmReject}>确定拒绝</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

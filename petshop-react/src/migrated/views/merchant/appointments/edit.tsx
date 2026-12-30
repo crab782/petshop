@@ -187,7 +187,7 @@ onMounted(() => {
 <h2 className={"text-xl font-semibold"}>{isEdit.value ? '编辑预约' : '新建预约'}</h2></div></div>
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2 space-y-6"}><div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>宠物信息</h3>
 {!selectedPet.value && !isEdit.value ? (<div className={"mb-6"}><div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"搜索宠物名称或主人姓名"} onFocus={(e) => { showPetSearch.value = true }} onInput={searchPetsList} /></div>
+<Input className={"pl-9"} value={petSearchKeyword.value ?? ''} onChange={(e) => { petSearchKeyword.value = e.target?.value ?? e }} placeholder={"搜索宠物名称或主人姓名"} onFocus={(e) => { showPetSearch.value = true }} onInput={searchPetsList} /></div>
 {showPetSearch.value && pets.value?.length > 0 ? (<div className={"mt-2 border rounded-lg overflow-hidden"}>{(pets.value)?.map((pet) => (<div className={"p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"} key={pet.id} onClick={(e) => { selectPet(pet) }}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
 <span className={"font-medium"}>{pet.name}</span>
 <span className={"text-muted-foreground text-sm"}>{pet.species}</span></div>
@@ -205,26 +205,26 @@ onMounted(() => {
 <div className={"text-sm text-muted-foreground"}>{selectedPet.value?.species}</div></div></div>
 {!isEdit.value ? (<Button variant={"outline"} size={"sm"} onClick={(e) => { selectedPet.value = null; form.value.petId = 0 }}> 更换 </Button>) : null}</div></div>) : null}
 <div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label htmlFor={"ownerName"}>主人姓名</Label>
-<Input id={"ownerName"} placeholder={"请输入主人姓名"} /></div>
+<Input id={"ownerName"} value={form.value?.ownerName ?? ''} onChange={(e) => { form.value.ownerName = e.target?.value ?? e }} placeholder={"请输入主人姓名"} /></div>
 <div className={"grid gap-2"}><Label htmlFor={"ownerPhone"}>联系电话</Label>
-<Input id={"ownerPhone"} placeholder={"请输入联系电话"} /></div></div></div>
+<Input id={"ownerPhone"} value={form.value?.ownerPhone ?? ''} onChange={(e) => { form.value.ownerPhone = e.target?.value ?? e }} placeholder={"请输入联系电话"} /></div></div></div>
 <div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>预约信息</h3>
 <div className={"space-y-4"}><div className={"grid gap-2"}><Label >服务项目</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择服务项目"} /></SelectTrigger>
+<Select value={form.value?.serviceId} onValueChange={(v) => { form.value.serviceId = v }}><SelectTrigger ><SelectValue placeholder={"请选择服务项目"} /></SelectTrigger>
 <SelectContent >{(services.value)?.map((service) => (<SelectItem key={service.id} value={service.id}>{service.name}
  - ¥
 {service.price}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid gap-2"}><Label >预约医生</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择医生（可选）"} /></SelectTrigger>
+<Select value={form.value?.doctorId} onValueChange={(v) => { form.value.doctorId = v }}><SelectTrigger ><SelectValue placeholder={"请选择医生（可选）"} /></SelectTrigger>
 <SelectContent ><SelectItem value={0}>不指定</SelectItem>
 {(doctors.value)?.map((doctor) => (<SelectItem key={doctor.id} value={doctor.id}>{doctor.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label htmlFor={"appointmentDate"}>预约日期</Label>
-<Input id={"appointmentDate"} type={"date"} /></div>
+<Input id={"appointmentDate"} value={form.value?.appointmentDate ?? ''} onChange={(e) => { form.value.appointmentDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"grid gap-2"}><Label >预约时间</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择时间"} /></SelectTrigger>
+<Select value={form.value?.appointmentTime} onValueChange={(v) => { form.value.appointmentTime = v }}><SelectTrigger ><SelectValue placeholder={"选择时间"} /></SelectTrigger>
 <SelectContent >{(timeSlots.value)?.map((slot) => (<SelectItem key={slot} value={slot}>{slot}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid gap-2"}><Label htmlFor={"notes"}>备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} placeholder={"请输入备注信息"} rows={3} /></div></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} value={form.value?.notes ?? ''} onChange={(e) => { form.value.notes = e.target.value }} placeholder={"请输入备注信息"} rows={"3"} /></div></div></div>
 <div className={"flex gap-3"}><Button variant={"outline"} onClick={goBack}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}><Save className={"w-4 h-4 mr-1"} />
  保存 </Button></div></div>

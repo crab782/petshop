@@ -275,11 +275,11 @@ onMounted(() => {
 <div className={"vs-4c3mk adoption-pets-page"}><div className={"page-header"}><div ><h1 className={"page-title"}>领养宠物管理</h1>
 <p className={"page-subtitle"}>维护领养宠物资料、上下架状态和领养展示信息</p></div>
 <ElButton type={"primary"} icon={Plus} onClick={openCreateDialog}>新增领养宠物</ElButton></div>
-<ElCard className={"filter-card"}><ElForm inline={true}><ElFormItem label={"关键词"}><ElInput placeholder={"名称/品种/描述"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></ElFormItem>
-<ElFormItem label={"类型"}><ElSelect placeholder={"全部类型"} clearable={true} onChange={handleSearch} style={["width: 140px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"猫"} value={"cat"} />
+<ElCard className={"filter-card"}><ElForm inline={true}><ElFormItem label={"关键词"}><ElInput modelValue={filters.keyword} onUpdate={(v) => { filters.keyword = v }} placeholder={"名称/品种/描述"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></ElFormItem>
+<ElFormItem label={"类型"}><ElSelect modelValue={filters.type} onUpdate={(v) => { filters.type = v }} placeholder={"全部类型"} clearable={true} onChange={handleSearch} style={["width: 140px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"猫"} value={"cat"} />
 <ElOption label={"狗"} value={"dog"} />
 <ElOption label={"其他"} value={"other"} /></ElSelect></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"全部状态"} clearable={true} onChange={handleSearch} style={["width: 140px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"可领养"} value={"available"} />
+<ElFormItem label={"状态"}><ElSelect modelValue={filters.status} onUpdate={(v) => { filters.status = v }} placeholder={"全部状态"} clearable={true} onChange={handleSearch} style={["width: 140px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"可领养"} value={"available"} />
 <ElOption label={"审核中"} value={"pending"} />
 <ElOption label={"已领养"} value={"adopted"} />
 <ElOption label={"已下架"} value={"offline"} /></ElSelect></ElFormItem>
@@ -299,32 +299,32 @@ null</>)} />
 <ElTableColumn label={"操作"} width={"220"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { openEditDialog(row) }}>编辑</ElButton>
 <ElButton link={true} type={"warning"} onClick={(e) => { handleToggleStatus(row) }}>{row.status === 'available' ? '下架' : '上架'}</ElButton>
 <ElButton link={true} type={"danger"} onClick={(e) => { handleDelete(row) }}>删除</ElButton></>)} /></ElTable>
-<div className={"pagination-container"}><ElPagination pageSizes={[10, 20, 50]} total={total.value} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handleSizeChange} /></div></ElCard>
-<ElDialog title={editingId.value ? '编辑领养宠物' : '新增领养宠物'} width={"760px"} destroy-on-close={true} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} loading={submitting.value} onClick={handleSubmit}>保存</ElButton></>)}><ElForm model={form} label-width={"100px"}><ElRow gutter={16}><ElCol span={12}><ElFormItem label={"名称"} required={true}><ElInput maxLength={"100"} placeholder={"请输入宠物名称"} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"类型"} required={true}><ElSelect style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"猫"} value={"cat"} />
+<div className={"pagination-container"}><ElPagination currentPage={currentPage.value} onUpdateCurrentPage={(v) => { currentPage.value = v }} pageSize={pageSize.value} onUpdatePageSize={(v) => { pageSize.value = v }} pageSizes={[10, 20, 50]} total={total.value} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handleSizeChange} /></div></ElCard>
+<ElDialog modelValue={dialogVisible.value} onUpdate={(v) => { dialogVisible.value = v }} title={editingId.value ? '编辑领养宠物' : '新增领养宠物'} width={"760px"} destroy-on-close={true} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} loading={submitting.value} onClick={handleSubmit}>保存</ElButton></>)}><ElForm model={form} label-width={"100px"}><ElRow gutter={16}><ElCol span={12}><ElFormItem label={"名称"} required={true}><ElInput modelValue={form.name} onUpdate={(v) => { form.name = v }} maxLength={"100"} placeholder={"请输入宠物名称"} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"类型"} required={true}><ElSelect modelValue={form.type} onUpdate={(v) => { form.type = v }} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"猫"} value={"cat"} />
 <ElOption label={"狗"} value={"dog"} />
 <ElOption label={"其他"} value={"other"} /></ElSelect></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"品种"}><ElInput maxLength={"100"} placeholder={"请输入品种"} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"性别"}><ElSelect style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"公"} value={"male"} />
+<ElCol span={12}><ElFormItem label={"品种"}><ElInput modelValue={form.breed} onUpdate={(v) => { form.breed = v }} maxLength={"100"} placeholder={"请输入品种"} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"性别"}><ElSelect modelValue={form.gender} onUpdate={(v) => { form.gender = v }} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"公"} value={"male"} />
 <ElOption label={"母"} value={"female"} /></ElSelect></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"年龄"}><ElInputNumber min={0} max={50} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"状态"}><ElSelect style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"可领养"} value={"available"} />
+<ElCol span={12}><ElFormItem label={"年龄"}><ElInputNumber modelValue={form.age} onUpdate={(v) => { form.age = v }} min={0} max={50} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"状态"}><ElSelect modelValue={form.status} onUpdate={(v) => { form.status = v }} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"可领养"} value={"available"} />
 <ElOption label={"审核中"} value={"pending"} />
 <ElOption label={"已领养"} value={"adopted"} />
 <ElOption label={"已下架"} value={"offline"} /></ElSelect></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"位置"}><ElInput maxLength={"255"} placeholder={"所在城市或区域"} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"联系电话"}><ElInput maxLength={"50"} placeholder={"送养人联系电话"} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"主图 URL"}><ElInput placeholder={"例如 /uploads/adoption/a.png"} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"是否绝育"}><ElSwitch  /></ElFormItem></ElCol>
-<ElCol span={24}><ElFormItem label={"图片列表"}><ElInput type={"textarea"} rows={2} placeholder={"每行或逗号分隔一个图片 URL"} /></ElFormItem></ElCol>
-<ElCol span={24}><ElFormItem label={"描述"}><ElInput type={"textarea"} rows={2} placeholder={"宠物简介"} /></ElFormItem></ElCol>
-<ElCol span={24}><ElFormItem label={"领养要求"}><ElInput type={"textarea"} rows={2} placeholder={"领养条件"} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"健康状态"}><ElInput maxLength={"255"} placeholder={"例如 良好"} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"疫苗情况"}><ElInput maxLength={"255"} placeholder={"例如 已接种"} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"性格特点"}><ElInput maxLength={"255"} placeholder={"例如 亲人、活泼"} /></ElFormItem></ElCol>
-<ElCol span={12}><ElFormItem label={"特殊需求"}><ElInput maxLength={"500"} placeholder={"无则留空"} /></ElFormItem></ElCol>
-<ElCol span={24}><ElFormItem label={"宠物故事"}><ElInput type={"textarea"} rows={2} placeholder={"宠物故事或救助背景"} /></ElFormItem></ElCol></ElRow></ElForm></ElDialog></div>
+<ElCol span={12}><ElFormItem label={"位置"}><ElInput modelValue={form.location} onUpdate={(v) => { form.location = v }} maxLength={"255"} placeholder={"所在城市或区域"} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"联系电话"}><ElInput modelValue={form.contactPhone} onUpdate={(v) => { form.contactPhone = v }} maxLength={"50"} placeholder={"送养人联系电话"} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"主图 URL"}><ElInput modelValue={form.image} onUpdate={(v) => { form.image = v }} placeholder={"例如 /uploads/adoption/a.png"} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"是否绝育"}><ElSwitch modelValue={form.sterilized} onUpdate={(v) => { form.sterilized = v }} /></ElFormItem></ElCol>
+<ElCol span={24}><ElFormItem label={"图片列表"}><ElInput modelValue={form.imagesText} onUpdate={(v) => { form.imagesText = v }} type={"textarea"} rows={2} placeholder={"每行或逗号分隔一个图片 URL"} /></ElFormItem></ElCol>
+<ElCol span={24}><ElFormItem label={"描述"}><ElInput modelValue={form.description} onUpdate={(v) => { form.description = v }} type={"textarea"} rows={2} placeholder={"宠物简介"} /></ElFormItem></ElCol>
+<ElCol span={24}><ElFormItem label={"领养要求"}><ElInput modelValue={form.adoptionRequirements} onUpdate={(v) => { form.adoptionRequirements = v }} type={"textarea"} rows={2} placeholder={"领养条件"} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"健康状态"}><ElInput modelValue={form.healthStatus} onUpdate={(v) => { form.healthStatus = v }} maxLength={"255"} placeholder={"例如 良好"} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"疫苗情况"}><ElInput modelValue={form.vaccinationStatus} onUpdate={(v) => { form.vaccinationStatus = v }} maxLength={"255"} placeholder={"例如 已接种"} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"性格特点"}><ElInput modelValue={form.personality} onUpdate={(v) => { form.personality = v }} maxLength={"255"} placeholder={"例如 亲人、活泼"} /></ElFormItem></ElCol>
+<ElCol span={12}><ElFormItem label={"特殊需求"}><ElInput modelValue={form.specialNeeds} onUpdate={(v) => { form.specialNeeds = v }} maxLength={"500"} placeholder={"无则留空"} /></ElFormItem></ElCol>
+<ElCol span={24}><ElFormItem label={"宠物故事"}><ElInput modelValue={form.story} onUpdate={(v) => { form.story = v }} type={"textarea"} rows={2} placeholder={"宠物故事或救助背景"} /></ElFormItem></ElCol></ElRow></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

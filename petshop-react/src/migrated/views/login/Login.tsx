@@ -113,11 +113,11 @@ const togglePasswordVisibility = () => {
 <p className={"text-sm text-gray-500"}>欢迎回来</p></div>
 <form className={"space-y-5"} onSubmit={(e) => { e.preventDefault(); return (handleLogin)(e) }}><div className={"space-y-2"}><Label htmlFor={"phone"}>手机号</Label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10 h-11"} id={"phone"} type={"text"} placeholder={"请输入11位手机号"} onBlur={validatePhone} /></div>
+<Input className={"pl-10 h-11"} id={"phone"} value={loginForm.phone ?? ''} onChange={(e) => { loginForm.phone = e.target?.value ?? e }} type={"text"} placeholder={"请输入11位手机号"} onBlur={validatePhone} /></div>
 {errors.phone ? (<p className={"text-sm text-red-500"}>{errors.phone}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"password"}>密码</Label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10 pr-10 h-11"} id={"password"} type={showPassword.value ? 'text' : 'password'} placeholder={"请输入密码"} onBlur={validatePassword} />
+<Input className={"pl-10 pr-10 h-11"} id={"password"} value={loginForm.password ?? ''} onChange={(e) => { loginForm.password = e.target?.value ?? e }} type={showPassword.value ? 'text' : 'password'} placeholder={"请输入密码"} onBlur={validatePassword} />
 <button className={"absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"} type={"button"} onClick={togglePasswordVisibility}>{!showPassword.value ? (<Eye className={"h-4 w-4"} />) : (<EyeOff className={"h-4 w-4"} />)}
 null</button></div>
 {errors.password ? (<p className={"text-sm text-red-500"}>{errors.password}</p>) : null}

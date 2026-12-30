@@ -150,7 +150,7 @@ onMounted(() => {
 <Button onClick={handleCreate}><Plus className={"h-4 w-4 mr-2"} />
  创建入库单 </Button></div></div>
 <div className={"flex gap-4 mb-4"}><div className={"relative flex-1"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10"} placeholder={"搜索入库单号、仓库、供应商..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"pl-10"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"搜索入库单号、仓库、供应商..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <Button variant={"outline"} onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={fetchRecords}><RefreshCw className={"h-4 w-4 mr-1"} />
  刷新 </Button></div>
@@ -163,7 +163,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>创建时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>操作</th></tr></thead>
-<tbody >{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={9}>暂无入库记录</td></tr>) : null}
+<tbody >{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}>暂无入库记录</td></tr>) : null}
 {(paginatedList.value)?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm font-medium"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm"}>{row.warehouse}</td>
 <td className={"px-4 py-3 text-sm"}>{row.supplier}</td>
@@ -184,18 +184,18 @@ onMounted(() => {
 <Button variant={"outline"} size={"sm"} disabled={page.value >= Math.ceil(total.value / size.value)} onClick={(e) => { page.value++ }}>下一页</Button></div></div></CardContent></Card>
 <Dialog open={createDialogVisible.value} onOpenChange={(e) => { createDialogVisible.value = e }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >创建入库单</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>入库仓库</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择仓库"} /></SelectTrigger>
+<Select value={createForm.value?.warehouse} onValueChange={(v) => { createForm.value.warehouse = v }}><SelectTrigger ><SelectValue placeholder={"请选择仓库"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"main"}>主仓库</SelectItem>
 <SelectItem value={"sub_a"}>分仓库 A</SelectItem>
 <SelectItem value={"sub_b"}>分仓库 B</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>入库类型</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择入库类型"} /></SelectTrigger>
+<Select value={createForm.value?.inType} onValueChange={(v) => { createForm.value.inType = v }}><SelectTrigger ><SelectValue placeholder={"请选择入库类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"purchase"}>采购入库</SelectItem>
 <SelectItem value={"return"}>退货入库</SelectItem>
 <SelectItem value={"transfer_in"}>调拨入库</SelectItem>
 <SelectItem value={"other"}>其他入库</SelectItem></SelectContent></Select></div>
 {createForm.value?.inType === 'purchase' ? (<div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>供应商</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择供应商"} /></SelectTrigger>
+<Select value={createForm.value?.supplier} onValueChange={(v) => { createForm.value.supplier = v }}><SelectTrigger ><SelectValue placeholder={"请选择供应商"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"a"}>供应商 A</SelectItem>
 <SelectItem value={"b"}>供应商 B</SelectItem>
 <SelectItem value={"c"}>供应商 C</SelectItem></SelectContent></Select></div>) : null}</div>

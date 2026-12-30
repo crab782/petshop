@@ -151,7 +151,7 @@ onUnmounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-40"}>预约时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-28"}>技师</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-44"}>操作</th></tr></thead>
-<tbody >{waitingQueue.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={7}>暂无等待叫号的预约</td></tr>) : null}
+<tbody >{waitingQueue.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}>暂无等待叫号的预约</td></tr>) : null}
 {(waitingQueue.value)?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.appointmentId}><td className={"px-4 py-3"}><span className={"inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800"}>{row.queueNumber}</span></td>
 <td className={"px-4 py-3 text-sm"}>{row.userName}</td>
 <td className={"px-4 py-3 text-sm"}>{row.petName}</td>
@@ -169,7 +169,7 @@ onUnmounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-40"}>预约时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-28"}>技师</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-32"}>操作</th></tr></thead>
-<tbody >{inServiceQueue.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={7}>暂无服务中的预约</td></tr>) : null}
+<tbody >{inServiceQueue.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}>暂无服务中的预约</td></tr>) : null}
 {(inServiceQueue.value)?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.appointmentId}><td className={"px-4 py-3"}><span className={"inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800"}>{row.queueNumber}</span></td>
 <td className={"px-4 py-3 text-sm"}>{row.userName}</td>
 <td className={"px-4 py-3 text-sm"}>{row.petName}</td>
@@ -180,7 +180,7 @@ onUnmounted(() => {
  完成服务 </Button></td></tr>))}</tbody></table></div></TabsContent></Tabs></CardContent></Card>
 <Dialog open={dialogVisible.value} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >跳过排队</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>跳过原因</label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} placeholder={"请输入跳过原因"} rows={4} /></div></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} value={remark.value ?? ''} onChange={(e) => { remark.value = e.target.value }} placeholder={"请输入跳过原因"} rows={"4"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={closeDialog}>取消</Button>
 <Button className={"bg-yellow-500 hover:bg-yellow-600"} variant={"default"} onClick={confirmSkip}>确认跳过</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

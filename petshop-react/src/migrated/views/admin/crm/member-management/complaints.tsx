@@ -34,7 +34,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Complaints = ComplaintsPage
 export default function ComplaintsPage() {
   const __vm = useCompatSetup(() => {
@@ -200,12 +199,12 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-4 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"用户名/订单号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"用户名/订单号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >投诉类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex items-end gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
@@ -234,7 +233,7 @@ onMounted(() => {
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -246,7 +245,7 @@ onMounted(() => {
 {totalPages()}</span>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >投诉详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >投诉详情</DialogTitle></DialogHeader>
 {currentComplaint.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>投诉 ID</span>
 <p className={"font-medium"}>{currentComplaint.value?.id}</p></div>
 <div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>用户</span>
@@ -265,17 +264,17 @@ onMounted(() => {
 <div className={"flex flex-wrap gap-2"}>{(currentComplaint.value?.images)?.map((img, index) => (<img className={"w-20 h-20 object-cover rounded-md"} key={index} src={img} />))}</div></div>) : null}
 {currentComplaint.value?.result ? (<div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>处理结果</span>
 <p className={"p-3 bg-muted/50 rounded-md"}>{currentComplaint.value?.result}</p></div>) : null}</div>) : null}</DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >处理投诉</DialogTitle></DialogHeader>
+<Dialog open={processDialogVisible.value} onOpenChange={(v) => { processDialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >处理投诉</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >处理结果</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} placeholder={"请输入处理结果"} /></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} value={processForm.result ?? ''} onChange={(e) => { processForm.result = e.target.value }} placeholder={"请输入处理结果"} /></div>
 <div className={"space-y-2"}><Label >补偿方式</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={processForm.compensationType} onValueChange={(v) => { processForm.compensationType = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"none"}>无补偿</SelectItem>
 <SelectItem value={"points"}>积分补偿</SelectItem>
 <SelectItem value={"coupon"}>优惠券补偿</SelectItem>
 <SelectItem value={"refund"}>退款补偿</SelectItem></SelectContent></Select></div>
 {processForm.compensationType !== 'none' ? (<div className={"space-y-2"}><Label >补偿数量/金额</Label>
-<Input type={"number"} placeholder={"请输入补偿数量或金额"} /></div>) : null}</div>
+<Input value={processForm.compensation ?? ''} onChange={(e) => { processForm.compensation = e.target?.value ?? e }} type={"number"} placeholder={"请输入补偿数量或金额"} /></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { processDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleProcess}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

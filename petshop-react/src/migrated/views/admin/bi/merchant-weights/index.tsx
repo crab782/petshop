@@ -302,8 +302,8 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-n77ttb merchant-weights"}><ElCard className={"header-card"}><div className={"header-content"}><div className={"title-section"}><h2 >商家权重管理</h2></div>
 <div className={"action-section"}><ElButton type={"primary"} onClick={openBatchAdjustDialog}> 批量调整 </ElButton></div></div></ElCard>
-<ElCard className={"filter-card"}><ElForm model={filterForm} inline={true}><ElFormItem label={"商家名称"}><ElInput placeholder={"请输入商家名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleFilter)(e) }} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"全部"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"正常"} value={"normal"} />
+<ElCard className={"filter-card"}><ElForm model={filterForm} inline={true}><ElFormItem label={"商家名称"}><ElInput modelValue={filterForm.merchantName} onUpdate={(v) => { filterForm.merchantName = v }} placeholder={"请输入商家名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleFilter)(e) }} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={filterForm.status} onUpdate={(v) => { filterForm.status = v }} placeholder={"全部"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"正常"} value={"normal"} />
 <ElOption label={"降级"} value={"demoted"} />
 <ElOption label={"冻结"} value={"frozen"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleFilter}><ElIcon ><Search  /></ElIcon>
@@ -321,24 +321,24 @@ onMounted(() => {
 <ElTableColumn label={"操作"} width={"220"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { viewHistory(row) }}> 历史 </ElButton>
 <ElButton link={true} type={"primary"} onClick={(e) => { openAdjustDialog(row) }}> 调整 </ElButton>
 <ElButton link={true} type={"danger"} onClick={(e) => { freezeMerchant(row) }}>{row.status === 'frozen' ? '解冻' : '冻结'}</ElButton></>)} /></ElTable>
-<ElPagination total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onSizeChange={fetchWeights} onCurrentChange={fetchWeights} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard>
-<ElDialog title={`调整商家权重 - ${selectedMerchant.merchantName}`} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { adjustDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={submitAdjustment} loading={submitting.value}> 确定 </ElButton></>)}><ElForm ref={__bindRef(adjustFormRef)} model={adjustForm} rules={adjustFormRules} label-width={"120px"}><ElFormItem label={"权重分数"} prop={"weightScore"}><ElSlider min={0} max={100} step={1} show-input={true} marks={{
+<ElPagination currentPage={pagination.page} onUpdateCurrentPage={(v) => { pagination.page = v }} pageSize={pagination.pageSize} onUpdatePageSize={(v) => { pagination.pageSize = v }} total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onSizeChange={fetchWeights} onCurrentChange={fetchWeights} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard>
+<ElDialog modelValue={adjustDialogVisible.value} onUpdate={(v) => { adjustDialogVisible.value = v }} title={`调整商家权重 - ${selectedMerchant.merchantName}`} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { adjustDialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={submitAdjustment} loading={submitting.value}> 确定 </ElButton></>)}><ElForm ref={__bindRef(adjustFormRef)} model={adjustForm} rules={adjustFormRules} label-width={"120px"}><ElFormItem label={"权重分数"} prop={"weightScore"}><ElSlider modelValue={adjustForm.weightScore} onUpdate={(v) => { adjustForm.weightScore = v }} min={0} max={100} step={1} show-input={true} marks={{
               0: '最低',
               30: '低',
               60: '中',
               80: '高',
               100: '最高'
             }} /></ElFormItem>
-<ElFormItem label={"搜索权重"} prop={"searchWeight"}><ElInputNumber min={0.1} max={5} step={0.1} precision={2} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<ElFormItem label={"搜索权重"} prop={"searchWeight"}><ElInputNumber modelValue={adjustForm.searchWeight} onUpdate={(v) => { adjustForm.searchWeight = v }} min={0.1} max={5} step={0.1} precision={2} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <span className={"form-tip"}>范围：0.1 - 5.0，默认 1.0</span></ElFormItem>
-<ElFormItem label={"推荐权重"} prop={"recommendWeight"}><ElInputNumber min={0.1} max={5} step={0.1} precision={2} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<ElFormItem label={"推荐权重"} prop={"recommendWeight"}><ElInputNumber modelValue={adjustForm.recommendWeight} onUpdate={(v) => { adjustForm.recommendWeight = v }} min={0.1} max={5} step={0.1} precision={2} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <span className={"form-tip"}>范围：0.1 - 5.0，默认 1.0</span></ElFormItem>
-<ElFormItem label={"调整原因"} prop={"reason"}><ElInput type={"textarea"} rows={3} placeholder={"请输入调整原因"} /></ElFormItem>
-<ElFormItem label={"生效时间"}><ElRadioGroup ><ElRadio label={"immediate"}>立即生效</ElRadio>
+<ElFormItem label={"调整原因"} prop={"reason"}><ElInput modelValue={adjustForm.reason} onUpdate={(v) => { adjustForm.reason = v }} type={"textarea"} rows={3} placeholder={"请输入调整原因"} /></ElFormItem>
+<ElFormItem label={"生效时间"}><ElRadioGroup modelValue={adjustForm.effectiveTime} onUpdate={(v) => { adjustForm.effectiveTime = v }}><ElRadio label={"immediate"}>立即生效</ElRadio>
 <ElRadio label={"scheduled"}>定时生效</ElRadio></ElRadioGroup></ElFormItem>
-{adjustForm.effectiveTime === 'scheduled' ? (<ElFormItem label={"生效时间"}><ElDatePicker type={"datetime"} placeholder={"选择生效时间"} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>) : null}</ElForm></ElDialog>
-<ElDialog title={"权重调整历史"} width={"800px"}><ElTable data={historyList.value} stripe={true} border={true}><ElTableColumn prop={"adjustTime"} label={"调整时间"} width={"160"} vSlotDefault={({ row }) => (<>{formatTime(row.adjustTime)}</>)} />
+{adjustForm.effectiveTime === 'scheduled' ? (<ElFormItem label={"生效时间"}><ElDatePicker modelValue={adjustForm.scheduledTime} onUpdate={(v) => { adjustForm.scheduledTime = v }} type={"datetime"} placeholder={"选择生效时间"} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>) : null}</ElForm></ElDialog>
+<ElDialog modelValue={historyDialogVisible.value} onUpdate={(v) => { historyDialogVisible.value = v }} title={"权重调整历史"} width={"800px"}><ElTable data={historyList.value} stripe={true} border={true}><ElTableColumn prop={"adjustTime"} label={"调整时间"} width={"160"} vSlotDefault={({ row }) => (<>{formatTime(row.adjustTime)}</>)} />
 <ElTableColumn prop={"operatorName"} label={"操作人"} width={"120"} />
 <ElTableColumn prop={"beforeScore"} label={"调整前分数"} width={"100"} align={"center"} />
 <ElTableColumn prop={"afterScore"} label={"调整后分数"} width={"100"} align={"center"} vSlotDefault={({ row }) => (<><ElTag type={getScoreTag(row.afterScore)} size={"small"}>{row.afterScore}</ElTag></>)} />
@@ -346,16 +346,16 @@ onMounted(() => {
  → 
 {row.afterSearchWeight.toFixed(2)}</span></>)} />
 <ElTableColumn prop={"reason"} label={"调整原因"} min-width={"200"} /></ElTable></ElDialog>
-<ElDialog title={"批量调整权重"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { batchAdjustDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={submitBatchAdjustment} loading={submitting.value}> 确定 </ElButton></>)}><ElForm model={batchAdjustForm} label-width={"120px"}><ElFormItem label={"调整类型"}><ElRadioGroup ><ElRadio label={"increase"}>提升</ElRadio>
+<ElDialog modelValue={batchAdjustDialogVisible.value} onUpdate={(v) => { batchAdjustDialogVisible.value = v }} title={"批量调整权重"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { batchAdjustDialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={submitBatchAdjustment} loading={submitting.value}> 确定 </ElButton></>)}><ElForm model={batchAdjustForm} label-width={"120px"}><ElFormItem label={"调整类型"}><ElRadioGroup modelValue={batchAdjustForm.type} onUpdate={(v) => { batchAdjustForm.type = v }}><ElRadio label={"increase"}>提升</ElRadio>
 <ElRadio label={"decrease"}>降低</ElRadio>
 <ElRadio label={"custom"}>自定义</ElRadio></ElRadioGroup></ElFormItem>
-{batchAdjustForm.type !== 'custom' ? (<ElFormItem label={"调整幅度"}><ElSelect style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"10%"} value={10} />
+{batchAdjustForm.type !== 'custom' ? (<ElFormItem label={"调整幅度"}><ElSelect modelValue={batchAdjustForm.percentage} onUpdate={(v) => { batchAdjustForm.percentage = v }} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"10%"} value={10} />
 <ElOption label={"20%"} value={20} />
 <ElOption label={"30%"} value={30} />
 <ElOption label={"50%"} value={50} /></ElSelect></ElFormItem>) : null}
-{batchAdjustForm.type === 'custom' ? (<ElFormItem label={"目标分数"}><ElSlider min={0} max={100} step={1} show-input={true} /></ElFormItem>) : null}
-<ElFormItem label={"调整原因"}><ElInput type={"textarea"} rows={3} placeholder={"请输入批量调整原因"} /></ElFormItem></ElForm></ElDialog></div>
+{batchAdjustForm.type === 'custom' ? (<ElFormItem label={"目标分数"}><ElSlider modelValue={batchAdjustForm.targetScore} onUpdate={(v) => { batchAdjustForm.targetScore = v }} min={0} max={100} step={1} show-input={true} /></ElFormItem>) : null}
+<ElFormItem label={"调整原因"}><ElInput modelValue={batchAdjustForm.reason} onUpdate={(v) => { batchAdjustForm.reason = v }} type={"textarea"} rows={3} placeholder={"请输入批量调整原因"} /></ElFormItem></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

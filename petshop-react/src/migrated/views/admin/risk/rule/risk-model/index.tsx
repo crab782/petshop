@@ -29,7 +29,6 @@ import {
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -225,12 +224,12 @@ onMounted(() => {
 <div className={"vs-eaeqdd p-5 space-y-5"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><Brain className={"w-5 h-5 text-violet-500"} />
  风险模型管理 </CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end mb-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>模型名称</label>
-<Input className={"w-48"} placeholder={"请输入模型名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-48"} value={queryForm.keyword ?? ''} onChange={(e) => { queryForm.keyword = e.target?.value ?? e }} placeholder={"请输入模型名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>模型类型</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.modelType} onValueChange={(v) => { queryForm.modelType = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(modelTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.status} onValueChange={(v) => { queryForm.status = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>已部署</SelectItem>
 <SelectItem value={"inactive"}>未部署</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
@@ -280,18 +279,18 @@ onMounted(() => {
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>模型名称 
 <span className={"text-destructive"}>*</span></label>
-<Input placeholder={"请输入模型名称"} /></div>
+<Input value={form.modelName ?? ''} onChange={(e) => { form.modelName = e.target?.value ?? e }} placeholder={"请输入模型名称"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>模型类型 
 <span className={"text-destructive"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择模型类型"} /></SelectTrigger>
+<Select value={form.modelType} onValueChange={(v) => { form.modelType = v }}><SelectTrigger ><SelectValue placeholder={"请选择模型类型"} /></SelectTrigger>
 <SelectContent >{(modelTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>版本号</label>
-<Input placeholder={"如: v1.0.0"} /></div></div>
+<Input value={form.version ?? ''} onChange={(e) => { form.version = e.target?.value ?? e }} placeholder={"如: v1.0.0"} /></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>描述</label>
-<textarea className={"w-full h-20 p-2 border rounded-md resize-none"} placeholder={"请输入模型描述"} /></div></div>
+<textarea className={"w-full h-20 p-2 border rounded-md resize-none"} value={form.description ?? ''} onChange={(e) => { form.description = e.target.value }} placeholder={"请输入模型描述"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button loading={formLoading.value} onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

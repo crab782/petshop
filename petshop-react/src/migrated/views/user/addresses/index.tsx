@@ -375,7 +375,7 @@ onMounted(() => {
 <div className={"vs-s16ocf addresses-page p-5 max-w-[1200px] mx-auto"}><Card ><CardHeader className={"border-b"}><div className={"flex justify-between items-center"}><CardTitle className={"text-lg font-bold"}>收货地址管理</CardTitle>
 <Button onClick={openAddDialog}><Plus className={"h-4 w-4 mr-2"} />
  添加新地址 </Button></div></CardHeader>
-<CardContent className={"pt-6"}><div className={"flex justify-between items-center mb-5 flex-wrap gap-3"}><div className={"relative"}><Input className={"w-[300px] pl-9"} placeholder={"搜索收货人、电话或地址"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<CardContent className={"pt-6"}><div className={"flex justify-between items-center mb-5 flex-wrap gap-3"}><div className={"relative"}><Input className={"w-[300px] pl-9"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索收货人、电话或地址"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} /></div>
 <span className={"text-sm text-gray-500"}> 共 
 {filteredAddressList.value?.length}
@@ -416,40 +416,40 @@ onMounted(() => {
 {!item.isDefault ? (<Button className={"text-yellow-600 border-yellow-300 hover:bg-yellow-50"} variant={"outline"} size={"sm"} onClick={(e) => { handleSetDefault(item) }}><Star className={"h-4 w-4 mr-1"} />
  设为默认 </Button>) : null}</div></div></div>))}</div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[550px]"} onClose={resetForm}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[550px]"} onClose={resetForm}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"flex flex-col gap-4 py-4"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>收货人 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入收货人姓名"} maxLength={"20"} className={cn("", formErrors.contactName ? 'border-red-500' : '')} />
+<Input value={addressForm.contactName ?? ''} onChange={(e) => { addressForm.contactName = e.target?.value ?? e }} placeholder={"请输入收货人姓名"} maxLength={"20"} className={cn("", formErrors.contactName ? 'border-red-500' : '')} />
 {formErrors.contactName ? (<span className={"text-xs text-red-500"}>{formErrors.contactName}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>联系电话 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入联系电话"} maxLength={"11"} className={cn("", formErrors.phone ? 'border-red-500' : '')} />
+<Input value={addressForm.phone ?? ''} onChange={(e) => { addressForm.phone = e.target?.value ?? e }} placeholder={"请输入联系电话"} maxLength={"11"} className={cn("", formErrors.phone ? 'border-red-500' : '')} />
 {formErrors.phone ? (<span className={"text-xs text-red-500"}>{formErrors.phone}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>省份 
 <span className={"text-red-500"}>*</span></label>
-<Select onValueChange={(v) => { handleProvinceChange }}><SelectTrigger className={cn("", formErrors.province ? 'border-red-500' : '')}><SelectValue placeholder={"请选择省份"} /></SelectTrigger>
+<Select value={addressForm.province} onValueChange={(v) => { addressForm.province = v }} onValueChange={(v) => { handleProvinceChange }}><SelectTrigger className={cn("", formErrors.province ? 'border-red-500' : '')}><SelectValue placeholder={"请选择省份"} /></SelectTrigger>
 <SelectContent >{(provinceOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
 {formErrors.province ? (<span className={"text-xs text-red-500"}>{formErrors.province}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>城市 
 <span className={"text-red-500"}>*</span></label>
-<Select disabled={!addressForm.province} onValueChange={(v) => { handleCityChange }}><SelectTrigger disabled={!addressForm.province} className={cn("", formErrors.city ? 'border-red-500' : '')}><SelectValue placeholder={"请选择城市"} /></SelectTrigger>
+<Select value={addressForm.city} onValueChange={(v) => { addressForm.city = v }} disabled={!addressForm.province} onValueChange={(v) => { handleCityChange }}><SelectTrigger disabled={!addressForm.province} className={cn("", formErrors.city ? 'border-red-500' : '')}><SelectValue placeholder={"请选择城市"} /></SelectTrigger>
 <SelectContent >{(currentCityOptions.value)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
 {formErrors.city ? (<span className={"text-xs text-red-500"}>{formErrors.city}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>区县 
 <span className={"text-red-500"}>*</span></label>
-<Select disabled={!addressForm.city}><SelectTrigger disabled={!addressForm.city} className={cn("", formErrors.district ? 'border-red-500' : '')}><SelectValue placeholder={"请选择区县"} /></SelectTrigger>
+<Select value={addressForm.district} onValueChange={(v) => { addressForm.district = v }} disabled={!addressForm.city}><SelectTrigger disabled={!addressForm.city} className={cn("", formErrors.district ? 'border-red-500' : '')}><SelectValue placeholder={"请选择区县"} /></SelectTrigger>
 <SelectContent >{(currentDistrictOptions.value)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
 {formErrors.district ? (<span className={"text-xs text-red-500"}>{formErrors.district}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>详细地址 
 <span className={"text-red-500"}>*</span></label>
-<textarea placeholder={"请输入详细地址（如街道、楼栋、门牌号等）"} maxLength={"100"} rows={"3"} className={cn("", [
+<textarea value={addressForm.detailAddress ?? ''} onChange={(e) => { addressForm.detailAddress = e.target.value }} placeholder={"请输入详细地址（如街道、楼栋、门牌号等）"} maxLength={"100"} rows={"3"} className={cn("", [
                 'flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none',
                 formErrors.detailAddress ? 'border-red-500' : ''
               ])} />
 <div className={"flex justify-between"}>{formErrors.detailAddress ? (<span className={"text-xs text-red-500"}>{formErrors.detailAddress}</span>) : null}
 <span className={"text-xs text-gray-400 ml-auto"}>{addressForm.detailAddress.length}
 /100</span></div></div>
-<div className={"flex items-center gap-2"}><Checkbox id={"isDefault"} />
+<div className={"flex items-center gap-2"}><Checkbox modelValue={addressForm.isDefault} onUpdate={(v) => { addressForm.isDefault = v }} id={"isDefault"} />
 <label className={"text-sm text-gray-700 cursor-pointer"} htmlFor={"isDefault"}>设为默认地址</label></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>保存</Button></DialogFooter></DialogContent></Dialog></div>

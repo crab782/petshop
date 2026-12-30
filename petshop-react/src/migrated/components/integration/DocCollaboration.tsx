@@ -260,7 +260,7 @@ onUnmounted(() => {
 {sessionId.value ? (<Button variant={"destructive"} onClick={leaveSession}>离开会话</Button>) : null}</div></CardHeader>
 {sessionId.value ? (<CardContent ><div className={"grid grid-cols-12 gap-5"}><div className={"col-span-9"}><div className={"bg-white rounded p-5"}><div className={"flex justify-between items-center mb-4"}><h3 className={"text-lg font-medium"}>{documentTitle.value}</h3>
 <Badge variant={getStatusVariant(sessionStatus.value)}>{sessionStatus.value}</Badge></div>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} rows={"20"} placeholder={"在此输入文档内容..."} onInput={handleContentChange} />
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} value={documentContent.value ?? ''} onChange={(e) => { documentContent.value = e.target.value }} rows={"20"} placeholder={"在此输入文档内容..."} onInput={handleContentChange} />
 <div className={"mt-4 flex gap-2"}><Button disabled={saving.value} onClick={saveContent}>{saving.value ? '保存中...' : '保存'}</Button>
 <Button variant={"outline"} disabled={syncing.value} onClick={syncState}>{syncing.value ? '同步中...' : '同步状态'}</Button></div></div></div>
 <div className={"col-span-3 space-y-4"}><Card ><CardHeader className={"py-3"}><span className={"font-medium"}>参与者 (
@@ -280,12 +280,12 @@ onUnmounted(() => {
 null</Card>
 <Dialog open={showJoinDialog.value} onOpenChange={(e) => { showJoinDialog.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >加入协作会话</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"space-y-2"}><Label >会话ID</Label>
-<Input placeholder={"请输入会话ID"} /></div></div>
+<Input value={joinSessionId.value ?? ''} onChange={(e) => { joinSessionId.value = e.target?.value ?? e }} placeholder={"请输入会话ID"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showJoinDialog.value = false }}>取消</Button>
 <Button onClick={joinSession}>加入</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={showPermissionDialogVisible.value} onOpenChange={(e) => { showPermissionDialogVisible.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >设置权限</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"space-y-2"}><Label >用户角色</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={selectedRole.value} onValueChange={(v) => { selectedRole.value = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"editor"}>编辑者</SelectItem>
 <SelectItem value={"viewer"}>查看者</SelectItem></SelectContent></Select></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showPermissionDialogVisible.value = false }}>取消</Button>

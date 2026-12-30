@@ -219,9 +219,9 @@ onMounted(() => {
 <Button variant={"default"} onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  新增流程 </Button></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 mb-6"}><div className={"flex items-center gap-2"}><label className={"text-sm font-medium"}>关键字</label>
-<Input className={"w-[200px]"} placeholder={"搜索流程名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (getProcessList)(e) }} /></div>
+<Input className={"w-[200px]"} value={queryParams.keyword ?? ''} onChange={(e) => { queryParams.keyword = e.target?.value ?? e }} placeholder={"搜索流程名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (getProcessList)(e) }} /></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={(queryParams.status)} onValueChange={(v) => { (queryParams.status) = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button variant={"default"} onClick={getProcessList}><Search className={"w-4 h-4 mr-2"} />
  查询 </Button>
@@ -244,12 +244,12 @@ onMounted(() => {
  编辑 </Button>
 <Button className={"text-destructive"} variant={"link"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Delete className={"w-3 h-3 mr-1"} />
  删除 </Button></div></td></tr>))}
-{processList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={7}>暂无数据</td></tr>) : null}</tbody></table>)}
+{processList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"7"}>暂无数据</td></tr>) : null}</tbody></table>)}
 null</div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录，每页 
-<Select ><SelectTrigger className={"w-[80px] mx-1"}><SelectValue  /></SelectTrigger>
+<Select value={(queryParams.pageSize)} onValueChange={(v) => { (queryParams.pageSize) = v }}><SelectTrigger className={"w-[80px] mx-1"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>
@@ -263,14 +263,14 @@ null</div>
 <Dialog open={dialogOpen.value} onOpenChange={(e) => { (val) => { if (!val) dialogOpen.value = false } }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle>
 <DialogDescription >配置审批流程基本信息和审批节点</DialogDescription></DialogHeader>
 <form className={"space-y-4 max-h-[60vh] overflow-y-auto pr-2"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium"}>流程名称</label>
-<Input placeholder={"请输入流程名称"} maxLength={100} />
+<Input value={formData.value?.name ?? ''} onChange={(e) => { formData.value.name = e.target?.value ?? e }} placeholder={"请输入流程名称"} maxLength={"100"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.value?.name || '').length}
 /100</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>流程类型</label>
-<Select ><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择流程类型"} /></SelectTrigger>
+<Select value={formData.value?.type} onValueChange={(v) => { formData.value.type = v }}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择流程类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>流程描述</label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入流程描述（选填）"} maxLength={500} />
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.value?.description ?? ''} onChange={(e) => { formData.value.description = e.target.value }} placeholder={"请输入流程描述（选填）"} maxLength={"500"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.value?.description || '').length}
 /500</p></div>
 <div className={"flex items-center justify-between"}><label className={"text-sm font-medium"}>状态</label>
@@ -278,9 +278,9 @@ null</div>
 <span className={"text-sm text-muted-foreground"}>{formData.value?.status === 'active' ? '启用' : '禁用'}</span></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>审批节点配置</label>
 <div className={"space-y-3"}>{(formData.value?.nodes)?.map((node, index) => (<div className={"flex items-center gap-3 p-3 rounded-md bg-muted"} key={index}><span className={"text-sm font-semibold min-w-[100px]"}>{node.nodeName}</span>
-<Select ><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"请选择审批人"} /></SelectTrigger>
+<Select value={(node.approverId)} onValueChange={(v) => { (node.approverId) = v }}><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"请选择审批人"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={(staff.id as any)}>{staff.name}</SelectItem>))}</SelectContent></Select>
-<Input className={"w-[150px]"} placeholder={"节点名称"} />
+<Input className={"w-[150px]"} value={node.nodeName ?? ''} onChange={(e) => { node.nodeName = e.target?.value ?? e }} placeholder={"节点名称"} />
 <Button className={"text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { removeNode(index) }}><X className={"w-4 h-4"} /></Button></div>))}
 <Button type={"button"} variant={"outline"} onClick={addNode}><Plus className={"w-4 h-4 mr-2"} />
  添加节点 </Button></div></div></form>

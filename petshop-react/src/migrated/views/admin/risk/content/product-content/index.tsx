@@ -315,17 +315,17 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-ism0 product-content-audit p-5"}><Card className={"filter-card mb-4"}><form className={"flex flex-wrap gap-4 p-4"} onSubmit={(e) => { e.preventDefault(); return (handleSearch)(e) }}><div className={"flex items-center gap-2"}><label className={"text-sm font-medium whitespace-nowrap"}>商品名称</label>
-<Input className={"w-[200px]"} placeholder={"搜索商品名称"} /></div>
+<Input className={"w-[200px]"} value={filterForm.productName ?? ''} onChange={(e) => { filterForm.productName = e.target?.value ?? e }} placeholder={"搜索商品名称"} /></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm font-medium whitespace-nowrap"}>店铺</label>
-<Input className={"w-[150px]"} placeholder={"店铺名称"} /></div>
+<Input className={"w-[150px]"} value={filterForm.shopName ?? ''} onChange={(e) => { filterForm.shopName = e.target?.value ?? e }} placeholder={"店铺名称"} /></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm font-medium whitespace-nowrap"}>状态</label>
-<Select className={"w-[150px]"}><SelectValue placeholder={"全部"} />
+<Select className={"w-[150px]"} value={filterForm.status} onValueChange={(v) => { filterForm.status = v }}><SelectValue placeholder={"全部"} />
 <SelectContent ><SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"on_sale"}>已上架</SelectItem>
 <SelectItem value={"off_sale"}>已下架</SelectItem>
 <SelectItem value={"needs_revision"}>需修改</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm font-medium whitespace-nowrap"}>违规类型</label>
-<Select className={"w-[150px]"}><SelectValue placeholder={"全部"} />
+<Select className={"w-[150px]"} value={filterForm.violationType} onValueChange={(v) => { filterForm.violationType = v }}><SelectValue placeholder={"全部"} />
 <SelectContent ><SelectItem value={"contraband"}>违禁品</SelectItem>
 <SelectItem value={"price_fraud"}>价格欺诈</SelectItem>
 <SelectItem value={"false_description"}>虚假描述</SelectItem>
@@ -384,12 +384,12 @@ null
 {Math.ceil(pagination.total / pagination.size)}
  页 </span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= Math.ceil(pagination.total / pagination.size)} onClick={(e) => { pagination.page < Math.ceil(pagination.total / pagination.size) && pagination.page++ }}> 下一页 </Button>
-<Select className={"w-[100px]"}><SelectValue  />
+<Select className={"w-[100px]"} value={pagination.size} onValueChange={(v) => { pagination.size = v }}><SelectValue  />
 <SelectContent ><SelectItem value={"10"}>10 条/页</SelectItem>
 <SelectItem value={"20"}>20 条/页</SelectItem>
 <SelectItem value={"50"}>50 条/页</SelectItem>
 <SelectItem value={"100"}>100 条/页</SelectItem></SelectContent></Select></div></div></Card>
-<Dialog ><DialogContent className={"max-w-[1000px]"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"max-w-[1000px]"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle></DialogHeader>
 {detailLoading.value ? (<div className={"flex justify-center items-center py-12"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"detail-content"}><div className={"grid grid-cols-3 gap-5"}><div className={"col-span-1"}><div className={"product-image-section"}><img className={"w-full rounded-lg cursor-pointer hover:opacity-90 transition-opacity"} src={currentDetail.value?.mainImage} onClick={(e) => { previewImage(currentDetail.value?.mainImage) }} />
 <div className={"thumbnail-list flex flex-wrap mt-3"}>{(currentDetail.value?.images)?.map((img, index) => (<img className={"w-[60px] h-[60px] mr-2 mb-2 rounded-md cursor-pointer hover:opacity-80 transition-opacity object-cover"} key={index} src={img} onClick={(e) => { previewImage(img) }} />))}</div></div></div>
 <div className={"col-span-2"}><div className={"border rounded-md"}><div className={"grid grid-cols-2 gap-3 p-3"}><div className={"font-medium"}>商品名称</div>
@@ -444,14 +444,14 @@ null
 <p className={"text-sm"}>未检测到违规行为</p></div>) : null}</div>
 <div className={"my-4 border-t pt-4"}><h4 className={"font-semibold mb-3"}>审核操作</h4>
 <div className={"space-y-4"}><div className={"flex items-center gap-4"}><label className={"font-medium"}>审核结果</label>
-<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"approved"} />
+<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={auditForm.result ?? ''} onChange={(e) => { auditForm.result = e.target.value }} value={"approved"} />
 <span >通过上架</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"needs_revision"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={auditForm.result ?? ''} onChange={(e) => { auditForm.result = e.target.value }} value={"needs_revision"} />
 <span >要求修改</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"off_sale"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={auditForm.result ?? ''} onChange={(e) => { auditForm.result = e.target.value }} value={"off_sale"} />
 <span >下架</span></label></div></div>
 {auditForm.result !== 'approved' ? (<div className={"flex items-start gap-4"}><label className={"font-medium mt-2"}>原因说明</label>
-<textarea className={"flex-1 min-h-[100px] p-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} placeholder={"请详细说明原因"} /></div>) : null}</div></div></div>)}
+<textarea className={"flex-1 min-h-[100px] p-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} value={auditForm.reason ?? ''} onChange={(e) => { auditForm.reason = e.target.value }} placeholder={"请详细说明原因"} /></div>) : null}</div></div></div>)}
 null
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>取消</Button>
 <Button onClick={submitAudit}>提交审核</Button></DialogFooter></DialogContent></Dialog></div>

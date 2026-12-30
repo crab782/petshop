@@ -26,7 +26,6 @@ import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -356,9 +355,7 @@ onMounted(async () => {
   
   nextTick(() => {
         const __compatWindowListener1 = handleWindowResize
-        const __compatWindowListener1 = __compatWindowListener1
     window.addEventListener('resize', __compatWindowListener1)
-    onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
     onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   })
 })
@@ -374,7 +371,7 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-353349 risk-dashboard"}><div className={"header-section"}><Card className={"header-card"}><CardContent className={"p-6"}><div className={"header-content"}><h1 className={"page-title"}>风控系统首页</h1>
-<div className={"header-actions"}><Select onValueChange={(v) => { handleTimeRangeChange }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择时间范围"} /></SelectTrigger>
+<div className={"header-actions"}><Select value={timeRange.value} onValueChange={(v) => { timeRange.value = v }} onValueChange={(v) => { handleTimeRangeChange }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择时间范围"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"today"}>今日</SelectItem>
 <SelectItem value={"week"}>近 7 天</SelectItem>
 <SelectItem value={"month"}>近 30 天</SelectItem>

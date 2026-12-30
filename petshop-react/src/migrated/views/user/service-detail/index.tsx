@@ -31,7 +31,6 @@ import './index.migrated.css'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -351,7 +350,7 @@ null</div>
 <p className={"text-gray-600 text-sm leading-relaxed m-0 pl-13"}>{review.content}</p></div>))}</div>) : (<div className={"flex flex-col items-center justify-center py-10 text-gray-400"}><p >暂无评价</p></div>)}
 null</div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >预约服务</DialogTitle></DialogHeader>
+<Dialog open={bookDialogVisible.value} onOpenChange={(v) => { bookDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >预约服务</DialogTitle></DialogHeader>
 {service.value ? (<div className={"py-4"}><div className={"bg-gray-50 rounded-lg p-4 mb-4"}><div className={"flex justify-between py-2"}><span className={"text-gray-400"}>服务名称：</span>
 <span className={"font-medium text-gray-800"}>{service.value?.name}</span></div>
 <div className={"flex justify-between py-2"}><span className={"text-gray-400"}>服务价格：</span>
@@ -360,16 +359,16 @@ null</CardContent></Card>
 <hr className={"border-gray-200 mb-4"} />
 <div className={"space-y-4"}><div ><label className={"text-sm font-medium text-gray-700 mb-2 block"}>选择宠物 
 <span className={"text-red-500"}>*</span></label>
-<Select placeholder={"请选择预约宠物"}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择预约宠物"} /></SelectTrigger>
+<Select value={selectedPetId.value} onValueChange={(v) => { selectedPetId.value = v }} placeholder={"请选择预约宠物"}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择预约宠物"} /></SelectTrigger>
 <SelectContent >{(pets.value)?.map((pet) => (<SelectItem key={pet.id} value={pet.id}>{pet.name}
  (
 {pet.type}
 ) </SelectItem>))}</SelectContent></Select></div>
 <div ><label className={"text-sm font-medium text-gray-700 mb-2 block"}>预约时间 
 <span className={"text-red-500"}>*</span></label>
-<input className={"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} type={"datetime-local"} /></div>
+<input className={"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} type={"datetime-local"} value={appointmentTime.value ?? ''} onChange={(e) => { appointmentTime.value = e.target.value }} /></div>
 <div ><label className={"text-sm font-medium text-gray-700 mb-2 block"}>备注信息</label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} rows={"3"} maxLength={"200"} placeholder={"如有特殊要求，请在此说明..."} /></div></div></div>) : null}
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} value={remark.value ?? ''} onChange={(e) => { remark.value = e.target.value }} rows={"3"} maxLength={"200"} placeholder={"如有特殊要求，请在此说明..."} /></div></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { bookDialogVisible.value = false }}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmitAppointment}>确认预约</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

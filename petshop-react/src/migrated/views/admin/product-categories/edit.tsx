@@ -131,21 +131,21 @@ onMounted(() => {
  返回 </Button>
 <h2 className={"text-xl font-semibold"}>{isEdit.value ? '编辑类目' : '新建类目'}</h2></div>
 <Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex items-center justify-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"space-y-6 max-w-[600px]"}><div className={"space-y-2"}><Label required={true}>类目名称</Label>
-<Input placeholder={"请输入类目名称"} maxLength={"50"} /></div>
+<Input value={formData.name ?? ''} onChange={(e) => { formData.name = e.target?.value ?? e }} placeholder={"请输入类目名称"} maxLength={"50"} /></div>
 <div className={"space-y-2"}><Label >上级类目</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择上级类目（不选则为一级类目）"} /></SelectTrigger>
+<Select value={formData.parentId} onValueChange={(v) => { formData.parentId = v }}><SelectTrigger ><SelectValue placeholder={"请选择上级类目（不选则为一级类目）"} /></SelectTrigger>
 <SelectContent ><SelectItem value={0}>无（一级类目）</SelectItem>
 {(categoryTree.value)?.map((category) => (<><SelectItem value={category.id}>{category.name}</SelectItem>
 <>{(category.children)?.map((child) => (<SelectItem key={child.id} value={child.id}> └ 
 {child.name}</SelectItem>))}</></>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >类目图标</Label>
-<Input placeholder={"请输入图标 URL 或图标类名"} /></div>
+<Input value={formData.icon ?? ''} onChange={(e) => { formData.icon = e.target?.value ?? e }} placeholder={"请输入图标 URL 或图标类名"} /></div>
 <div className={"space-y-2"}><Label >排序</Label>
-<Input type={"number"} placeholder={"请输入排序值（数值越大越靠前）"} min={"0"} /></div>
+<Input value={formData.sort ?? ''} onChange={(e) => { formData.sort = e.target?.value ?? e }} type={"number"} placeholder={"请输入排序值（数值越大越靠前）"} min={"0"} /></div>
 <div className={"flex items-center justify-between p-4 border rounded-lg w-48"}><Label className={"cursor-pointer"}>启用状态</Label>
-<Switch  /></div>
+<Switch modelValue={formData.status} onUpdate={(v) => { formData.status = v }} /></div>
 <div className={"space-y-2"}><Label >类目描述</Label>
-<textarea className={"flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入类目描述"} rows={"4"} maxLength={"200"} /></div>
+<textarea className={"flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.description ?? ''} onChange={(e) => { formData.description = e.target.value }} placeholder={"请输入类目描述"} rows={"4"} maxLength={"200"} /></div>
 <hr className={"border-border"} />
 <div className={"flex gap-3"}><Button type={"button"} disabled={submitLoading.value} onClick={handleSubmit}>{submitLoading.value ? '保存中...' : '保存'}</Button>
 <Button type={"button"} variant={"outline"} onClick={handleBack}>取消</Button></div></form>)}

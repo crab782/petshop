@@ -183,11 +183,11 @@ const getSeverityVariant = (severity: string) => {
             ? 'border-primary text-primary'
             : 'border-transparent text-muted-foreground hover:text-foreground'
         ])}>{tab.label}</button>))}</div>
-{activeTab.value === 'vaccine' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择宠物类型"} /></SelectTrigger>
+{activeTab.value === 'vaccine' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Select value={vaccineFilter.petType} onValueChange={(v) => { vaccineFilter.petType = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择宠物类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"dog"}>狗</SelectItem>
 <SelectItem value={"cat"}>猫</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select>
-<Input className={"w-48"} placeholder={"宠物年龄（月）"} />
+<Input className={"w-48"} value={vaccineFilter.age ?? ''} onChange={(e) => { vaccineFilter.age = e.target?.value ?? e }} placeholder={"宠物年龄（月）"} />
 <Button onClick={loadVaccines}>查询</Button></div>
 <table className={"w-full bg-white rounded-lg"}><thead ><tr className={"border-b"}><th className={"text-left py-3 px-4"}>疫苗名称</th>
 <th className={"text-left py-3 px-4"}>疫苗类型</th>
@@ -201,8 +201,8 @@ const getSeverityVariant = (severity: string) => {
 <td className={"py-3 px-4"}>{vaccine.interval}</td>
 <td className={"py-3 px-4"}>{vaccine.description}</td>
 <td className={"py-3 px-4"}><Button variant={"link"} onClick={(e) => { showVaccineDetail(vaccine) }}>详情</Button></td></tr>))}</tbody></table></div>) : null}
-{activeTab.value === 'disease' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Input className={"w-64"} placeholder={"搜索疾病关键词"} />
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择宠物类型"} /></SelectTrigger>
+{activeTab.value === 'disease' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Input className={"w-64"} value={diseaseFilter.keyword ?? ''} onChange={(e) => { diseaseFilter.keyword = e.target?.value ?? e }} placeholder={"搜索疾病关键词"} />
+<Select value={diseaseFilter.petType} onValueChange={(v) => { diseaseFilter.petType = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择宠物类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"dog"}>狗</SelectItem>
 <SelectItem value={"cat"}>猫</SelectItem></SelectContent></Select>
 <Button onClick={loadDiseases}>查询</Button></div>
@@ -216,8 +216,8 @@ const getSeverityVariant = (severity: string) => {
 <td className={"py-3 px-4"}>{disease.symptoms}</td>
 <td className={"py-3 px-4"}><Badge variant={getSeverityVariant(disease.severity)}>{disease.severity}</Badge></td>
 <td className={"py-3 px-4"}><Button variant={"link"} onClick={(e) => { showDiseaseDetail(disease) }}>详情</Button></td></tr>))}</tbody></table></div>) : null}
-{activeTab.value === 'drug' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Input className={"w-64"} placeholder={"搜索药品关键词"} />
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择药品分类"} /></SelectTrigger>
+{activeTab.value === 'drug' ? (<div ><div className={"flex items-center gap-4 mb-5"}><Input className={"w-64"} value={drugFilter.keyword ?? ''} onChange={(e) => { drugFilter.keyword = e.target?.value ?? e }} placeholder={"搜索药品关键词"} />
+<Select value={drugFilter.category} onValueChange={(v) => { drugFilter.category = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择药品分类"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"antibiotic"}>抗生素</SelectItem>
 <SelectItem value={"painkiller"}>止痛药</SelectItem>
 <SelectItem value={"vitamin"}>维生素</SelectItem>
@@ -235,13 +235,13 @@ const getSeverityVariant = (severity: string) => {
 {drug.price}</td>
 <td className={"py-3 px-4"}><Button variant={"link"} onClick={(e) => { showDrugDetail(drug) }}>详情</Button></td></tr>))}</tbody></table></div>) : null}
 {activeTab.value === 'advice' ? (<div ><Card className={"max-w-xl"}><CardContent className={"pt-6"}><div className={"space-y-4"}><div className={"space-y-2"}><Label >宠物类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"选择宠物类型"} /></SelectTrigger>
+<Select value={adviceForm.petType} onValueChange={(v) => { adviceForm.petType = v }}><SelectTrigger ><SelectValue placeholder={"选择宠物类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"dog"}>狗</SelectItem>
 <SelectItem value={"cat"}>猫</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >宠物年龄</Label>
-<Input placeholder={"输入宠物年龄（月）"} /></div>
+<Input value={adviceForm.petAge ?? ''} onChange={(e) => { adviceForm.petAge = e.target?.value ?? e }} placeholder={"输入宠物年龄（月）"} /></div>
 <div className={"space-y-2"}><Label >症状描述</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} rows={"4"} placeholder={"请详细描述宠物的症状"} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} value={adviceForm.symptoms ?? ''} onChange={(e) => { adviceForm.symptoms = e.target.value }} rows={"4"} placeholder={"请详细描述宠物的症状"} /></div>
 <Button disabled={adviceLoading.value} onClick={getMedicalAdvice}>{adviceLoading.value ? '获取中...' : '获取建议'}</Button></div>
 {medicalAdvice.value ? (<div className={"mt-8 p-5 bg-muted rounded-lg"}><h4 className={"font-medium mb-4"}>医疗建议</h4>
 <div className={"space-y-3"}><p ><strong >可能疾病：</strong>

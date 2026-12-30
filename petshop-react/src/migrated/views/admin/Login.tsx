@@ -82,11 +82,11 @@ const goToUserLogin = () => {
 <p className={"text-sm text-muted-foreground mt-2"}>欢迎回来，管理员</p></CardHeader>
 <CardContent ><form className={"space-y-5"} onSubmit={(e) => { e.preventDefault(); return (handleLogin)(e) }}><div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>用户名 / 手机号</label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input placeholder={"请输入用户名或手机号"} className={cn("pl-10", formErrors.value?.phone ? 'border-red-500' : '')} /></div>
+<Input value={loginForm.value?.phone ?? ''} onChange={(e) => { loginForm.value.phone = e.target?.value ?? e }} placeholder={"请输入用户名或手机号"} className={cn("pl-10", formErrors.value?.phone ? 'border-red-500' : '')} /></div>
 {formErrors.value?.phone ? (<p className={"text-xs text-red-500"}>{formErrors.value?.phone}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input type={"password"} placeholder={"请输入密码"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleLogin)(e) }} className={cn("pl-10", formErrors.value?.password ? 'border-red-500' : '')} /></div>
+<Input value={loginForm.value?.password ?? ''} onChange={(e) => { loginForm.value.password = e.target?.value ?? e }} type={"password"} placeholder={"请输入密码"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleLogin)(e) }} className={cn("pl-10", formErrors.value?.password ? 'border-red-500' : '')} /></div>
 {formErrors.value?.password ? (<p className={"text-xs text-red-500"}>{formErrors.value?.password}</p>) : null}</div>
 <Button className={"w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold py-3.5"} type={"button"} loading={loginLoading.value} disabled={loginLoading.value} onClick={handleLogin}>{loginLoading.value ? '登录中...' : '登录'}</Button>
 <div className={"flex items-center justify-center gap-2 mt-5"}><span className={"text-sm text-muted-foreground"}>还没有账号？</span>

@@ -3,9 +3,8 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
-import { defineProps, defineEmits } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
-
+import { defineProps, defineEmits } from '@/migration/compat'
 const modelValue: any = undefined
 const defaultValue: any = undefined
 const disabled: any = undefined
