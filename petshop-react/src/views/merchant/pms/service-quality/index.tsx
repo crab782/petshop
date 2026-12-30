@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
-import { Search, RefreshCw, Plus, Eye } from 'lucide-react'
+import { RefreshCw, Plus, Eye } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -42,7 +42,6 @@ const passStatusOptions = [
 
 const ServiceQualityPage: React.FC = () => {
   const [qualityChecks, setQualityChecks] = useState<QualityCheckItem[]>([])
-  const [loading, setLoading] = useState(false)
   const [addDialogVisible, setAddDialogVisible] = useState(false)
   const [searchKeyword, setSearchKeyword] = useState('')
   const [checkType, setCheckType] = useState('all')
@@ -153,7 +152,6 @@ const ServiceQualityPage: React.FC = () => {
   }
 
   const fetchQualityChecks = async () => {
-    setLoading(true)
     try {
       const res = await getServiceRecords({
         page: 0,
@@ -185,8 +183,6 @@ const ServiceQualityPage: React.FC = () => {
     } catch (error) {
       toast.error('获取质量检查数据失败')
       setQualityChecks([])
-    } finally {
-      setLoading(false)
     }
   }
   const fetchQualityChecksRef = useRef(fetchQualityChecks)
@@ -200,7 +196,7 @@ const ServiceQualityPage: React.FC = () => {
     setAddDialogVisible(true)
   }
 
-  const handleViewDetail = (_row: QualityCheckItem) => {
+  const handleViewDetail = () => {
     toast.info('详情功能开发中...')
   }
 
@@ -278,7 +274,7 @@ const ServiceQualityPage: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {scoreDistribution.map((item, index) => (
+              {scoreDistribution.map((item) => (
                 <div key={item.value}>
                   <div className="flex justify-between text-sm mb-1">
                     <span>{item.label}</span>

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Search, RefreshCw, Download, Plus, Eye, Check } from 'lucide-react'
+import { RefreshCw, Download, Plus, Eye, Check } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -22,14 +22,12 @@ const statusOptions = [
 const ServiceRecordsPage: React.FC = () => {
   const navigate = useNavigate()
   const [serviceRecords, setServiceRecords] = useState<ServiceRecordDTO[]>([])
-  const [loading, setLoading] = useState(false)
   const [searchKeyword, setSearchKeyword] = useState('')
   const [searchStatus, setSearchStatus] = useState('all')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
-  const [total, setTotal] = useState(0)
 
   const filteredRecords = useMemo(() => {
     let result = serviceRecords
@@ -86,7 +84,6 @@ const ServiceRecordsPage: React.FC = () => {
   }
 
   const fetchServiceRecords = async () => {
-    setLoading(true)
     try {
       const res = await getServiceRecords({
         page: page - 1,
@@ -99,17 +96,12 @@ const ServiceRecordsPage: React.FC = () => {
 
       if (res && (res as any).data && (res as any).data.list) {
         setServiceRecords((res as any).data.list)
-        setTotal((res as any).data.total || 0)
       } else {
         setServiceRecords([])
-        setTotal(0)
       }
     } catch (error) {
       toast.error('获取服务记录列表失败')
       setServiceRecords([])
-      setTotal(0)
-    } finally {
-      setLoading(false)
     }
   }
   const fetchServiceRecordsRef = useRef(fetchServiceRecords)
