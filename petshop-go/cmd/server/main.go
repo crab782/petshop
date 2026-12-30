@@ -43,6 +43,9 @@ func main() {
 		logger.Error("failed to connect database", "error", err)
 		os.Exit(1)
 	}
+	if sqlDB, err := db.DB(); err == nil {
+		defer sqlDB.Close()
+	}
 	if dir := os.Getenv("MIGRATION_DIR"); dir != "" {
 		if err := dbpkg.RunSQLDir(db, dir); err != nil {
 			logger.Error("migration failed", "error", err)
@@ -68,19 +71,15 @@ func main() {
 	csHandler := handler.NewCSHandler()
 	marketingHandler := handler.NewMarketingHandler()
 	complianceHandler := handler.NewComplianceHandler()
-	var orderHubHandler *handler.OrderHubHandler
-	orderHubHandler = handler.NewOrderHubHandler()
 	predictionHandler := handler.NewPredictionHandler()
 	categoryRepo := repository.NewCategoryRepository(db)
 	categoryService := service.NewCategoryService(categoryRepo, db)
 	categoryHandler := handler.NewCategoryHandler(categoryService)
 	merchantRepo := repository.NewMerchantRepository(db)
 	merchantService := service.NewMerchantService(merchantRepo, db)
-	_ = merchantService
 	orderHubRepo := repository.NewOrderHubRepository(db)
 	orderHubService := service.NewOrderHubService(orderHubRepo, db)
-	_ = orderHubService
-	orderHubHandler = handler.NewOrderHubHandler(orderHubService)
+	orderHubHandler := handler.NewOrderHubHandler(orderHubService)
 	promotionHandler := handler.NewPromotionHandler()
 	workflowHandler := handler.NewWorkflowHandler()
 	financeHandler := handler.NewFinanceHandler()
@@ -116,16 +115,24 @@ func main() {
 
 	// non-HTTP infra
 	sched := scheduler.NewScheduler()
-	_ = sched.Add("0 0 2 * * *", func() { log.Println("scheduled task tick") })
+	if err := sched.Add("0 0 2 * * *", func() { log.Println("scheduled task tick") }); err != nil {
+		logger.Error("failed to register scheduled task", "error", err)
+	}
 	sched.Start()
 	defer sched.Stop()
 	bus := event.NewBus()
 	bus.Subscribe("order.completed", func(e event.Event) { log.Println("async event:", e.Name) })
-	_ = bus
 	defer rdb.Close()
 
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
-	server := &http.Server{Addr: addr, Handler: router}
+	server := &http.Server{
+		Addr:              addr,
+		Handler:           router,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
 
 	go func() {
 		logger.Info("server started", "addr", addr)

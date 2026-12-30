@@ -94,6 +94,16 @@ func JWTAuth(manager *security.Manager, repo repository.AuthRepository) gin.Hand
 			if merchantID, ok := numberClaim(claims["merchantId"]); ok {
 				identity.MerchantID = merchantID
 			}
+			// Never trust a claims-based merchant token when the merchant no longer exists
+			// or is no longer approved (matches Java MerchantPermissionFilter / MerchantLogin).
+			if identity.MerchantID != 0 {
+				merchant, err := repo.FindMerchantByID(c.Request.Context(), identity.MerchantID)
+				if err != nil || merchant == nil || merchant.Status != "approved" {
+					response.Error(c, 401, 401, "Unauthorized")
+					c.Abort()
+					return
+				}
+			}
 			if perms, ok := claims["permissions"].([]any); ok {
 				for _, p := range perms {
 					if s, ok := p.(string); ok {

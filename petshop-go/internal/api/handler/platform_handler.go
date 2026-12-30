@@ -111,7 +111,16 @@ func (h *PlatformHandler) GetConfigValue(c *gin.Context) {
 	response.Success(c, "获取配置值成功", val)
 }
 func (h *PlatformHandler) GetConfigHistory(c *gin.Context) {
-	id, _ := strconv.ParseInt(c.Param("key"), 10, 64)
+	key := c.Param("key")
+	id, err := strconv.ParseInt(key, 10, 64)
+	if err != nil {
+		cfg := h.svc.GetConfigByKey(key)
+		if cfg == nil {
+			response.Error(c, 404, 404, "配置项不存在")
+			return
+		}
+		id = cfg.ID
+	}
 	response.Success(c, "success", h.svc.GetConfigHistory(id))
 }
 func (h *PlatformHandler) DeleteConfig(c *gin.Context) {

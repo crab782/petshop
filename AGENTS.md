@@ -10,3 +10,10 @@
 ## 数据库与迁移
 
 - Flyway 脚本位于 `src/main/resources/db/migration/`，按 `V<version>__<description>.sql` 命名；旧脚本归档在 `db/migration-legacy/`，不再执行。
+
+## 文档维护
+
+- 全仓库项目地图和模块位置以 `docs/PROJECT_MAP.md` 为唯一入口。
+- 文档状态与完整文档清单维护在根目录 `DOCUMENTATION_INDEX.md`。
+- 新增长期文档统一放在 `docs/` 或对应子项目的 `docs/` 目录；一次性报告在标题中注明报告日期和有效范围。
+- 改动项目结构、构建入口、主要后端或前端归属时，同步更新 `docs/PROJECT_MAP.md`。

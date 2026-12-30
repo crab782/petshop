@@ -53,7 +53,8 @@ func Open(cfg *config.Config) (*gorm.DB, error) {
 	}
 }
 
-// RunSQLDir executes *.sql files in lexical order. It is a simple migration helper.
+// RunSQLDir executes forward V*.sql migrations in lexical order.
+// Rollback scripts (R*.sql) are intentionally skipped; they are run manually.
 func RunSQLDir(database *gorm.DB, dir string) error {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -64,8 +65,9 @@ func RunSQLDir(database *gorm.DB, dir string) error {
 	}
 	names := make([]string, 0, len(entries))
 	for _, e := range entries {
-		if !e.IsDir() && strings.HasSuffix(e.Name(), ".sql") {
-			names = append(names, e.Name())
+		name := e.Name()
+		if !e.IsDir() && strings.HasPrefix(name, "V") && strings.HasSuffix(name, ".sql") {
+			names = append(names, name)
 		}
 	}
 	sort.Strings(names)
@@ -74,15 +76,88 @@ func RunSQLDir(database *gorm.DB, dir string) error {
 		if err != nil {
 			return err
 		}
-		sql := strings.TrimSpace(string(b))
-		if sql == "" {
-			continue
-		}
-		if err := database.Exec(sql).Error; err != nil {
-			return fmt.Errorf("migration %s: %w", name, err)
+		for _, stmt := range splitSQLStatements(string(b)) {
+			if err := database.Exec(stmt).Error; err != nil {
+				return fmt.Errorf("migration %s: %w", name, err)
+			}
 		}
 	}
 	return nil
+}
+
+// splitSQLStatements strips comments and splits a migration file into individual
+// statements, so drivers that disallow multiStatements can execute it safely.
+func splitSQLStatements(content string) []string {
+	content = strings.ReplaceAll(content, "\r\n", "\n")
+	var out []string
+	var buf strings.Builder
+	inLineComment := false
+	inBlockComment := false
+	inSingleQuote := false
+	inBacktick := false
+	for i := 0; i < len(content); i++ {
+		ch := content[i]
+		next := byte(0)
+		if i+1 < len(content) {
+			next = content[i+1]
+		}
+		if inLineComment {
+			if ch == '\n' {
+				inLineComment = false
+				buf.WriteByte('\n')
+			}
+			continue
+		}
+		if inBlockComment {
+			if ch == '*' && next == '/' {
+				inBlockComment = false
+				i++
+			}
+			continue
+		}
+		if inSingleQuote {
+			buf.WriteByte(ch)
+			if ch == '\\' && i+1 < len(content) {
+				i++
+				buf.WriteByte(content[i])
+			} else if ch == '\'' {
+				inSingleQuote = false
+			}
+			continue
+		}
+		if inBacktick {
+			buf.WriteByte(ch)
+			if ch == '`' {
+				inBacktick = false
+			}
+			continue
+		}
+		switch {
+		case ch == '-' && next == '-':
+			inLineComment = true
+			i++
+		case ch == '/' && next == '*':
+			inBlockComment = true
+			i++
+		case ch == '\'':
+			inSingleQuote = true
+			buf.WriteByte(ch)
+		case ch == '`':
+			inBacktick = true
+			buf.WriteByte(ch)
+		case ch == ';':
+			if s := strings.TrimSpace(buf.String()); s != "" {
+				out = append(out, s)
+			}
+			buf.Reset()
+		default:
+			buf.WriteByte(ch)
+		}
+	}
+	if s := strings.TrimSpace(buf.String()); s != "" {
+		out = append(out, s)
+	}
+	return out
 }
 
 // WithTransaction runs fn inside a database transaction and rolls back on error.

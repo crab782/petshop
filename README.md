@@ -5,6 +5,13 @@
 - 根目录的 Java（Spring Boot）项目是遗留后端，当前仍保留在仓库中。
 - `petshop-go/` 是 Go 后端，为项目的迁移方向，目标是逐步取代 Java 后端。
 
+## 文档导航
+
+- Monorepo 项目地图：[docs/PROJECT_MAP.md](./docs/PROJECT_MAP.md)
+- 项目结构、文档位置与文档状态：[DOCUMENTATION_INDEX.md](./DOCUMENTATION_INDEX.md)
+- 完整迁移文档：[docs/README.md](./docs/README.md)
+- Go 后端迁移入口：[petshop-go/docs/README.md](./petshop-go/docs/README.md)
+
 ## Docker 容器化运行
 
 项目提供两套独立的容器环境，都由 MySQL、Redis、后端、前端四个容器组成。
@@ -19,7 +26,7 @@
 ### 环境要求
 
 - JDK 17
-- Node.js 26
+- Node.js 22.12+（与前端 Vite/Vue 工具链要求一致）
 - Docker 与 Docker Compose
 - Python 3.11+（运行接口测试时需要）
 

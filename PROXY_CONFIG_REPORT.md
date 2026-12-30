@@ -149,3 +149,6 @@ curl http://localhost:5173/api/public/health
 **报告生成时间**: 2026-05-04  
 **修改版本**: v1.0  
 **报告状态**: 已完成
+# 历史快照：代理配置调整记录
+
+> 状态：历史报告，不代表当前代理配置。实际代理目标以 `vite.config.ts`、`docker-compose*.yml` 和环境变量为准。

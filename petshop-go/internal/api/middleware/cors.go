@@ -8,13 +8,18 @@ import (
 )
 
 // CORS sets CORS headers. Allowed origins come from CORS_ALLOWED_ORIGINS (comma separated).
-// If the env is empty, all origins are allowed (dev default).
-func CORS() gin.HandlerFunc {
+// In release mode or when an explicit origin list is configured, only listed origins are allowed.
+func CORS(mode string) gin.HandlerFunc {
 	allowed := AllowedOrigins(os.Getenv("CORS_ALLOWED_ORIGINS"))
-	release := os.Getenv("PETSHOP_SERVER_MODE") == "release" || os.Getenv("GIN_MODE") == "release"
+	envMode := os.Getenv("PETSHOP_SERVER_MODE")
+	if envMode == "" {
+		envMode = mode
+	}
+	release := envMode == "release" || os.Getenv("GIN_MODE") == "release"
 	allowAll := !release && (len(allowed) == 0 || (len(allowed) == 1 && allowed[0] == "*"))
 	allowedSet := map[string]bool{}
 	for _, o := range allowed {
+		o = strings.TrimSpace(o)
 		if o != "" && o != "*" {
 			allowedSet[o] = true
 		}
