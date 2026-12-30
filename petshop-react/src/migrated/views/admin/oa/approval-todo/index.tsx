@@ -138,12 +138,12 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-jjlr4a approval-todo-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"标题"}><ElInput placeholder={"请输入标题"} clearable={true} /></ElFormItem>
-<ElFormItem label={"类型"}><ElSelect placeholder={"请选择类型"} clearable={true}>{(approvalTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"优先级"}><ElSelect placeholder={"请选择优先级"} clearable={true}><ElOption label={"低"} value={"low"} />
+<div className={"vs-jjlr4a approval-todo-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"标题"}><ElInput modelValue={searchForm.value?.title} onUpdate={(v) => { searchForm.value.title = v }} placeholder={"请输入标题"} clearable={true} /></ElFormItem>
+<ElFormItem label={"类型"}><ElSelect modelValue={searchForm.value?.type} onUpdate={(v) => { searchForm.value.type = v }} placeholder={"请选择类型"} clearable={true}>{(approvalTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"优先级"}><ElSelect modelValue={searchForm.value?.priority} onUpdate={(v) => { searchForm.value.priority = v }} placeholder={"请选择优先级"} clearable={true}><ElOption label={"低"} value={"low"} />
 <ElOption label={"中"} value={"medium"} />
 <ElOption label={"高"} value={"high"} /></ElSelect></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"待处理"} value={"pending"} />
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.value?.status} onUpdate={(v) => { searchForm.value.status = v }} placeholder={"请选择状态"} clearable={true}><ElOption label={"待处理"} value={"pending"} />
 <ElOption label={"处理中"} value={"processing"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Search} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
@@ -161,7 +161,7 @@ onMounted(() => {
 <ElTableColumn label={"操作"} width={"220"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} icon={View} size={"small"} text={true} onClick={(e) => { handleView(row) }}>查看</ElButton>
 <ElButton type={"success"} icon={Check} size={"small"} text={true} onClick={(e) => { handleApprove(row) }}>批准</ElButton>
 <ElButton type={"danger"} icon={Close} size={"small"} text={true} onClick={(e) => { handleReject(row) }}>拒绝</ElButton></>)} /></ElTable>
-<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} /></div></ElCard></div>
+<div className={"pagination-wrapper"}><ElPagination currentPage={pagination.value?.current} onUpdateCurrentPage={(v) => { pagination.value.current = v }} pageSize={pagination.value?.pageSize} onUpdatePageSize={(v) => { pagination.value.pageSize = v }} pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} /></div></ElCard></div>
     ) }
   })
   return __vm.__jsx()

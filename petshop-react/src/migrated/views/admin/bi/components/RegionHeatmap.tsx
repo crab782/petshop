@@ -232,9 +232,7 @@ onMounted(() => {
   initChart()
   
     const __compatWindowListener1 = resizeChart
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 

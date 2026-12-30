@@ -474,9 +474,7 @@ const handleResize = () => {
 onMounted(() => {
   loadProductAnalysis()
     const __compatWindowListener1 = handleResize
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -490,26 +488,26 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-be8d9q product-analysis-page"}><div className={"page-header"}><h2 className={"page-title"}>商品销售分析</h2>
-<div className={"header-actions"}><div className={"flex items-center gap-2"}><Input className={"w-[140px]"} type={"date"} />
+<div className={"header-actions"}><div className={"flex items-center gap-2"}><Input className={"w-[140px]"} value={dateRange.value[0] ?? ''} onChange={(e) => { dateRange.value[0] = e.target?.value ?? e }} type={"date"} />
 <span className={"text-muted-foreground text-sm"}>至</span>
-<Input className={"w-[140px]"} type={"date"} /></div>
-<Select ><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"时间维度"} /></SelectTrigger>
+<Input className={"w-[140px]"} value={dateRange.value[1] ?? ''} onChange={(e) => { dateRange.value[1] = e.target?.value ?? e }} type={"date"} /></div>
+<Select value={timeDimension.value} onValueChange={(v) => { timeDimension.value = v }}><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"时间维度"} /></SelectTrigger>
 <SelectContent >{(timeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
 <Button onClick={loadProductAnalysis} disabled={loading.value}><RefreshCw className={"h-4 w-4 mr-2"} />
  刷新 </Button>
 <Button variant={"outline"} onClick={handleExport}><Download className={"h-4 w-4 mr-2"} />
  导出 </Button></div></div>
 <Card className={"filter-card"}><CardContent className={"pt-6"}><div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><Label >商品名称</Label>
-<Input className={"w-[200px]"} placeholder={"请输入商品名称"} /></div>
+<Input className={"w-[200px]"} value={searchForm.productName ?? ''} onChange={(e) => { searchForm.productName = e.target?.value ?? e }} placeholder={"请输入商品名称"} /></div>
 <div className={"space-y-2"}><Label >分类</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
+<Select value={searchForm.categoryId} onValueChange={(v) => { searchForm.categoryId = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
 <SelectContent >{(categoryOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >价格区间</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[100px]"} type={"number"} placeholder={"最低价"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[100px]"} value={searchForm.minPrice ?? ''} onChange={(e) => { searchForm.minPrice = e.target?.value ?? e }} type={"number"} placeholder={"最低价"} />
 <span >-</span>
-<Input className={"w-[100px]"} type={"number"} placeholder={"最高价"} /></div></div>
+<Input className={"w-[100px]"} value={searchForm.maxPrice ?? ''} onChange={(e) => { searchForm.maxPrice = e.target?.value ?? e }} type={"number"} placeholder={"最高价"} /></div></div>
 <div className={"space-y-2"}><Label >库存状态</Label>
-<Select ><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.stockStatus} onValueChange={(v) => { searchForm.stockStatus = v }}><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(stockStatusOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>

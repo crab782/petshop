@@ -20,7 +20,6 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Analytics = AnalyticsPage
 export default function AnalyticsPage() {
   const __vm = useCompatSetup(() => {
@@ -156,9 +155,7 @@ const initCharts = () => {
       couponChart?.resize()
       conversionChart?.resize()
     }
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 
@@ -179,7 +176,7 @@ onBeforeUnmount(() => {
 <span >/</span>
 <span className={"text-foreground"}>营销分析</span></nav>
 <div className={"flex items-center justify-between"}><h1 className={"text-2xl font-bold"}>营销分析</h1>
-<Select onValueChange={(v) => { loadAnalytics }}><SelectTrigger className={"w-40"}><SelectValue  /></SelectTrigger>
+<Select value={timeRange.value} onValueChange={(v) => { timeRange.value = v }} onValueChange={(v) => { loadAnalytics }}><SelectTrigger className={"w-40"}><SelectValue  /></SelectTrigger>
 <SelectContent >{(timeRangeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-1 md:grid-cols-4 gap-4"}><Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><div className={"p-3 rounded-full bg-blue-100"}><TrendingUp className={"h-6 w-6 text-blue-600"} /></div>
 <div ><p className={"text-2xl font-bold"}>{analytics.value?.totalCampaigns || 0}</p>

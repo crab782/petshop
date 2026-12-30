@@ -323,9 +323,9 @@ onMounted(() => {
 <div className={"text-lg font-bold"}>{statistics.value?.priceRange}</div></div></CardContent></Card></div>
 <Card className={"search-card mb-5"}><CardContent className={"p-4"}><div className={"flex flex-wrap items-center gap-4"}><div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>关键词搜索</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"w-64 pl-9"} placeholder={"请输入服务名称或描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"w-64 pl-9"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入服务名称或描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>服务类别</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={categoryFilter.value} onValueChange={(v) => { categoryFilter.value = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"grooming"}>美容服务</SelectItem>
 <SelectItem value={"boarding"}>寄养服务</SelectItem>
@@ -333,14 +333,14 @@ onMounted(() => {
 <SelectItem value={"training"}>训练服务</SelectItem>
 <SelectItem value={"other"}>其他服务</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>区域</Label>
-<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={regionFilter.value} onValueChange={(v) => { regionFilter.value = v }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"beijing"}>北京</SelectItem>
 <SelectItem value={"shanghai"}>上海</SelectItem>
 <SelectItem value={"guangzhou"}>广州</SelectItem>
 <SelectItem value={"shenzhen"}>深圳</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>状态</Label>
-<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"active"}>生效中</SelectItem>
 <SelectItem value={"inactive"}>已停用</SelectItem></SelectContent></Select></div>
@@ -425,45 +425,45 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>条/页</span>
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑价格指导' : '新增价格指导'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑价格指导' : '新增价格指导'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >服务名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入服务名称"} /></div>
+<Input value={priceGuideForm.value?.serviceName ?? ''} onChange={(e) => { priceGuideForm.value.serviceName = e.target?.value ?? e }} placeholder={"请输入服务名称"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >服务类别 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={priceGuideForm.value?.category} onValueChange={(v) => { priceGuideForm.value.category = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"grooming"}>美容服务</SelectItem>
 <SelectItem value={"boarding"}>寄养服务</SelectItem>
 <SelectItem value={"medical"}>医疗服务</SelectItem>
 <SelectItem value={"training"}>训练服务</SelectItem>
 <SelectItem value={"other"}>其他服务</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >区域</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={priceGuideForm.value?.region} onValueChange={(v) => { priceGuideForm.value.region = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"beijing"}>北京</SelectItem>
 <SelectItem value={"shanghai"}>上海</SelectItem>
 <SelectItem value={"guangzhou"}>广州</SelectItem>
 <SelectItem value={"shenzhen"}>深圳</SelectItem></SelectContent></Select></div></div>
 <div className={"grid grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >最低价格</Label>
 <div className={"flex items-center gap-1"}><span className={"text-muted-foreground"}>¥</span>
-<Input type={"number"} min={0} /></div></div>
+<Input value={priceGuideForm.value?.minPrice ?? ''} onChange={(e) => { priceGuideForm.value.minPrice = e.target?.value ?? e }} type={"number"} min={0} /></div></div>
 <div className={"space-y-2"}><Label >最高价格</Label>
 <div className={"flex items-center gap-1"}><span className={"text-muted-foreground"}>¥</span>
-<Input type={"number"} min={0} /></div></div>
+<Input value={priceGuideForm.value?.maxPrice ?? ''} onChange={(e) => { priceGuideForm.value.maxPrice = e.target?.value ?? e }} type={"number"} min={0} /></div></div>
 <div className={"space-y-2"}><Label >建议价格</Label>
 <div className={"flex items-center gap-1"}><span className={"text-muted-foreground"}>¥</span>
-<Input type={"number"} min={0} /></div></div></div>
+<Input value={priceGuideForm.value?.suggestedPrice ?? ''} onChange={(e) => { priceGuideForm.value.suggestedPrice = e.target?.value ?? e }} type={"number"} min={0} /></div></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >计价单位</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={priceGuideForm.value?.unit} onValueChange={(v) => { priceGuideForm.value.unit = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"次"}>次</SelectItem>
 <SelectItem value={"小时"}>小时</SelectItem>
 <SelectItem value={"天"}>天</SelectItem>
 <SelectItem value={"只"}>只</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={priceGuideForm.value?.status} onValueChange={(v) => { priceGuideForm.value.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>生效中</SelectItem>
 <SelectItem value={"inactive"}>已停用</SelectItem></SelectContent></Select></div></div>
 <div className={"space-y-2"}><Label >描述说明</Label>
-<Textarea rows={3} placeholder={"请输入描述说明"} /></div></div>
+<Textarea value={priceGuideForm.value?.description ?? ''} onChange={(e) => { priceGuideForm.value.description = e.target?.value ?? e }} rows={3} placeholder={"请输入描述说明"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}>{isEdit.value ? '更新' : '创建'}</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

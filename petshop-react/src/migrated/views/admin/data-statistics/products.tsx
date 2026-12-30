@@ -389,9 +389,7 @@ onMounted(() => {
   
   loadData()
     const __compatWindowListener1 = handleResize
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -409,11 +407,11 @@ onBeforeUnmount(() => {
 <Button variant={"outline"} onClick={(e) => { $router.back() }}><ArrowLeft className={"h-4 w-4 mr-2"} />
  返回 </Button></div></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><Label >开始日期</Label>
-<DatePicker className={"w-[180px]"} placeholder={"开始日期"} /></div>
+<DatePicker className={"w-[180px]"} modelValue={startDate.value} onUpdate={(v) => { startDate.value = v }} placeholder={"开始日期"} /></div>
 <div className={"space-y-2"}><Label >结束日期</Label>
-<DatePicker className={"w-[180px]"} placeholder={"结束日期"} /></div>
+<DatePicker className={"w-[180px]"} modelValue={endDate.value} onUpdate={(v) => { endDate.value = v }} placeholder={"结束日期"} /></div>
 <div className={"space-y-2"}><Label >商品类目</Label>
-<Select onValueChange={(v) => { loadData }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类目"} /></SelectTrigger>
+<Select value={categoryFilter.value} onValueChange={(v) => { categoryFilter.value = v }} onValueChange={(v) => { loadData }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类目"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"食品粮草"}>食品粮草</SelectItem>
 <SelectItem value={"清洁用品"}>清洁用品</SelectItem>
 <SelectItem value={"玩具用品"}>玩具用品</SelectItem>

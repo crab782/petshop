@@ -241,10 +241,10 @@ onMounted(() => {
 <Separator  />
 <div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>定价策略</h3>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >基础价格</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} step={1} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} value={pricingForm.value?.basePrice ?? ''} onChange={(e) => { pricingForm.value.basePrice = e.target?.value ?? e }} min={"0"} step={"1"} />
 <span className={"text-sm text-gray-500"}>服务的标准价格</span></div></div>
 <div className={"space-y-2"}><Label >会员价格</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} step={1} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} value={pricingForm.value?.memberPrice ?? ''} onChange={(e) => { pricingForm.value.memberPrice = e.target?.value ?? e }} min={"0"} step={"1"} />
 <span className={"text-sm text-gray-500"}>会员专享价格，建议低于基础价格</span></div></div>
 <div className={"space-y-2"}><Label >时段价格</Label>
 <div className={"space-y-2"}><Button size={"sm"} onClick={handleAddTimePeriod}><Plus className={"w-4 h-4 mr-2"} />
@@ -264,29 +264,29 @@ x</TableCell>
 <TableCell ><div className={"flex items-center gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEditTimePeriod(row) }}>编辑</Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDeleteTimePeriod(index) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div></TableCell></TableRow>))}
-{pricingForm.value?.timePeriodPrices.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={6}>暂无时段价格</TableCell></TableRow>) : null}</TableBody></Table></div></div></div>
+{pricingForm.value?.timePeriodPrices.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"6"}>暂无时段价格</TableCell></TableRow>) : null}</TableBody></Table></div></div></div>
 <div className={"flex items-center gap-2"}><Button disabled={saving.value} onClick={handleSavePricing}><Save className={"w-4 h-4 mr-2"} />
  
 {saving.value ? '保存中...' : '保存定价策略'}</Button></div></div></div>
 <Separator  />
 <div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>预约规则</h3>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >提前预约时间 (小时)</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={720} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} value={bookingRulesForm.value?.advanceBookingHours ?? ''} onChange={(e) => { bookingRulesForm.value.advanceBookingHours = e.target?.value ?? e }} min={"0"} max={"720"} />
 <span className={"text-sm text-gray-500"}>用户需提前多久预约</span></div></div>
 <div className={"space-y-2"}><Label >取消政策</Label>
-<Select ><SelectTrigger className={"w-[200px]"}><SelectValue  /></SelectTrigger>
+<Select value={bookingRulesForm.value?.cancellationPolicy} onValueChange={(v) => { bookingRulesForm.value.cancellationPolicy = v }}><SelectTrigger className={"w-[200px]"}><SelectValue  /></SelectTrigger>
 <SelectContent >{(cancellationPolicyOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 {bookingRulesForm.value?.cancellationPolicy === 'partial' ? (<div className={"space-y-2"}><Label >取消费率</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={1} step={"0.1"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} value={bookingRulesForm.value?.cancellationFeeRate ?? ''} onChange={(e) => { bookingRulesForm.value.cancellationFeeRate = e.target?.value ?? e }} min={"0"} max={"1"} step={"0.1"} />
 <span className={"text-sm text-gray-500"}>取消时收取的费用比例（0-1）</span></div></div>) : null}
 <div className={"space-y-2"}><Label >最小提前预约 (小时)</Label>
-<Input className={"w-[200px]"} type={"number"} min={0} max={168} /></div>
+<Input className={"w-[200px]"} type={"number"} value={bookingRulesForm.value?.bookingRules.minAdvanceHours ?? ''} onChange={(e) => { bookingRulesForm.value.bookingRules.minAdvanceHours = e.target?.value ?? e }} min={"0"} max={"168"} /></div>
 <div className={"space-y-2"}><Label >最大提前预约 (天)</Label>
-<Input className={"w-[200px]"} type={"number"} min={1} max={365} /></div>
+<Input className={"w-[200px]"} type={"number"} value={bookingRulesForm.value?.bookingRules.maxAdvanceDays ?? ''} onChange={(e) => { bookingRulesForm.value.bookingRules.maxAdvanceDays = e.target?.value ?? e }} min={"1"} max={"365"} /></div>
 <div className={"flex items-center justify-between space-y-0"}><Label >允许当天预约</Label>
-<Switch  /></div>
+<Switch modelValue={bookingRulesForm.value?.bookingRules.allowSameDayBooking} onUpdate={(v) => { bookingRulesForm.value.bookingRules.allowSameDayBooking = v }} /></div>
 <div className={"space-y-2"}><Label >休息日</Label>
-<div className={"flex flex-wrap gap-2"}>{(weekDayOptions)?.map((day) => (<label className={"flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50"} key={day.value}><input className={"rounded"} type={"checkbox"} value={day.value} />
+<div className={"flex flex-wrap gap-2"}>{(weekDayOptions)?.map((day) => (<label className={"flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50"} key={day.value}><input className={"rounded"} type={"checkbox"} value={day.value} value={bookingRulesForm.value?.bookingRules.restDays ?? ''} onChange={(e) => { bookingRulesForm.value.bookingRules.restDays = e.target.checked }} />
  
 {day.label}</label>))}</div></div>
 <div className={"flex items-center gap-2"}><Button disabled={saving.value} onClick={handleSaveBookingRules}><Save className={"w-4 h-4 mr-2"} />
@@ -303,10 +303,10 @@ x</TableCell>
 <Separator  />
 <div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>定价策略</h3>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >基础价格</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} step={1} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} value={pricingForm.value?.basePrice ?? ''} onChange={(e) => { pricingForm.value.basePrice = e.target?.value ?? e }} min={"0"} step={"1"} />
 <span className={"text-sm text-gray-500"}>服务的标准价格</span></div></div>
 <div className={"space-y-2"}><Label >会员价格</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} step={1} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} value={pricingForm.value?.memberPrice ?? ''} onChange={(e) => { pricingForm.value.memberPrice = e.target?.value ?? e }} min={"0"} step={"1"} />
 <span className={"text-sm text-gray-500"}>会员专享价格，建议低于基础价格</span></div></div>
 <div className={"space-y-2"}><Label >时段价格</Label>
 <div className={"space-y-2"}><Button size={"sm"} onClick={handleAddTimePeriod}><Plus className={"w-4 h-4 mr-2"} />
@@ -326,46 +326,46 @@ x</TableCell>
 <TableCell ><div className={"flex items-center gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEditTimePeriod(row) }}>编辑</Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDeleteTimePeriod(index) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div></TableCell></TableRow>))}
-{pricingForm.value?.timePeriodPrices.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={6}>暂无时段价格</TableCell></TableRow>) : null}</TableBody></Table></div></div></div>
+{pricingForm.value?.timePeriodPrices.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"6"}>暂无时段价格</TableCell></TableRow>) : null}</TableBody></Table></div></div></div>
 <div className={"flex items-center gap-2"}><Button disabled={saving.value} onClick={handleSavePricing}><Save className={"w-4 h-4 mr-2"} />
  
 {saving.value ? '保存中...' : '保存定价策略'}</Button></div></div></div>
 <Separator  />
 <div className={"space-y-4"}><h3 className={"text-lg font-semibold"}>预约规则</h3>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >提前预约时间 (小时)</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={720} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} value={bookingRulesForm.value?.advanceBookingHours ?? ''} onChange={(e) => { bookingRulesForm.value.advanceBookingHours = e.target?.value ?? e }} min={"0"} max={"720"} />
 <span className={"text-sm text-gray-500"}>用户需提前多久预约</span></div></div>
 <div className={"space-y-2"}><Label >取消政策</Label>
-<Select ><SelectTrigger className={"w-[200px]"}><SelectValue  /></SelectTrigger>
+<Select value={bookingRulesForm.value?.cancellationPolicy} onValueChange={(v) => { bookingRulesForm.value.cancellationPolicy = v }}><SelectTrigger className={"w-[200px]"}><SelectValue  /></SelectTrigger>
 <SelectContent >{(cancellationPolicyOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 {bookingRulesForm.value?.cancellationPolicy === 'partial' ? (<div className={"space-y-2"}><Label >取消费率</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} max={1} step={"0.1"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} value={bookingRulesForm.value?.cancellationFeeRate ?? ''} onChange={(e) => { bookingRulesForm.value.cancellationFeeRate = e.target?.value ?? e }} min={"0"} max={"1"} step={"0.1"} />
 <span className={"text-sm text-gray-500"}>取消时收取的费用比例（0-1）</span></div></div>) : null}
 <div className={"space-y-2"}><Label >最小提前预约 (小时)</Label>
-<Input className={"w-[200px]"} type={"number"} min={0} max={168} /></div>
+<Input className={"w-[200px]"} type={"number"} value={bookingRulesForm.value?.bookingRules.minAdvanceHours ?? ''} onChange={(e) => { bookingRulesForm.value.bookingRules.minAdvanceHours = e.target?.value ?? e }} min={"0"} max={"168"} /></div>
 <div className={"space-y-2"}><Label >最大提前预约 (天)</Label>
-<Input className={"w-[200px]"} type={"number"} min={1} max={365} /></div>
+<Input className={"w-[200px]"} type={"number"} value={bookingRulesForm.value?.bookingRules.maxAdvanceDays ?? ''} onChange={(e) => { bookingRulesForm.value.bookingRules.maxAdvanceDays = e.target?.value ?? e }} min={"1"} max={"365"} /></div>
 <div className={"flex items-center justify-between space-y-0"}><Label >允许当天预约</Label>
-<Switch  /></div>
+<Switch modelValue={bookingRulesForm.value?.bookingRules.allowSameDayBooking} onUpdate={(v) => { bookingRulesForm.value.bookingRules.allowSameDayBooking = v }} /></div>
 <div className={"space-y-2"}><Label >休息日</Label>
-<div className={"flex flex-wrap gap-2"}>{(weekDayOptions)?.map((day) => (<label className={"flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50"} key={day.value}><input className={"rounded"} type={"checkbox"} value={day.value} />
+<div className={"flex flex-wrap gap-2"}>{(weekDayOptions)?.map((day) => (<label className={"flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50"} key={day.value}><input className={"rounded"} type={"checkbox"} value={day.value} value={bookingRulesForm.value?.bookingRules.restDays ?? ''} onChange={(e) => { bookingRulesForm.value.bookingRules.restDays = e.target.checked }} />
  
 {day.label}</label>))}</div></div>
 <div className={"flex items-center gap-2"}><Button disabled={saving.value} onClick={handleSaveBookingRules}><Save className={"w-4 h-4 mr-2"} />
  
 {saving.value ? '保存中...' : '保存预约规则'}</Button></div></div></div></CardContent>) : null}</Card>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >时段价格</DialogTitle></DialogHeader>
+<Dialog open={timePeriodDialogVisible.value} onOpenChange={(v) => { timePeriodDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >时段价格</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >时段类型</Label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={currentTimePeriod.value?.period} onValueChange={(v) => { currentTimePeriod.value.period = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent >{(periodOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >开始时间</Label>
-<Input type={"time"} /></div>
+<Input value={currentTimePeriod.value?.startTime ?? ''} onChange={(e) => { currentTimePeriod.value.startTime = e.target?.value ?? e }} type={"time"} /></div>
 <div className={"space-y-2"}><Label >结束时间</Label>
-<Input type={"time"} /></div>
+<Input value={currentTimePeriod.value?.endTime ?? ''} onChange={(e) => { currentTimePeriod.value.endTime = e.target?.value ?? e }} type={"time"} /></div>
 <div className={"space-y-2"}><Label >价格倍数</Label>
-<Input type={"number"} min={0} max={10} step={"0.1"} /></div>
+<Input type={"number"} value={currentTimePeriod.value?.priceMultiplier ?? ''} onChange={(e) => { currentTimePeriod.value.priceMultiplier = e.target?.value ?? e }} min={"0"} max={"10"} step={"0.1"} /></div>
 <div className={"space-y-2"}><Label >说明</Label>
-<Input placeholder={"例如：周末高峰时段"} /></div></div>
+<Input value={currentTimePeriod.value?.description ?? ''} onChange={(e) => { currentTimePeriod.value.description = e.target?.value ?? e }} placeholder={"例如：周末高峰时段"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { timePeriodDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSaveTimePeriod}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

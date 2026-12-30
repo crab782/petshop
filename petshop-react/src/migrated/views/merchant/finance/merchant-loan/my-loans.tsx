@@ -247,7 +247,7 @@ onMounted(() => {
 <div className={"text-3xl font-bold text-gray-600"}>{loanStats.value?.completedLoans}</div></CardHeader></Card>
 <Card ><CardHeader className={"pb-3"}><CardTitle className={"text-sm font-medium text-muted-foreground"}>逾期</CardTitle>
 <div className={"text-3xl font-bold text-red-600"}>{loanStats.value?.overdueLoans}</div></CardHeader></Card></div>
-<Card ><CardContent className={"p-0"}><Tabs onValueChange={(v) => { handleTabChange }}><TabsList className={"grid w-full grid-cols-2"}><TabsTrigger value={"loans"}>我的贷款</TabsTrigger>
+<Card ><CardContent className={"p-0"}><Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }} onValueChange={(v) => { handleTabChange }}><TabsList className={"grid w-full grid-cols-2"}><TabsTrigger value={"loans"}>我的贷款</TabsTrigger>
 <TabsTrigger value={"applications"}>申请记录</TabsTrigger></TabsList>
 <TabsContent className={"p-4"} value={"loans"}>{loansLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
@@ -363,7 +363,7 @@ null</TabsContent>
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={applicationsPage.value >= Math.ceil(applicationsTotal.value / 10)} onClick={(e) => { handleApplicationsPageChange(applicationsPage.value + 1) }}> 下一页 </Button></div></div></div>)}
 null</TabsContent></Tabs></CardContent></Card>
-<Dialog onOpenChange={closeRepayDialog}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >还款</DialogTitle></DialogHeader>
+<Dialog open={repayDialogVisible.value} onOpenChange={(v) => { repayDialogVisible.value = v }} onOpenChange={closeRepayDialog}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >还款</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"grid gap-2"}><label className={"text-sm font-medium"}>贷款编号</label>
 <span className={"text-sm"}>{currentLoan.value?.loanNo}</span></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>贷款金额</label>
@@ -371,12 +371,12 @@ null</TabsContent></Tabs></CardContent></Card>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>月供金额</label>
 <span className={"text-sm"}>{formatMoney(currentLoan.value?.monthlyPayment || 0)}</span></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>还款方式</label>
-<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={"current"} />
+<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={repayForm.value?.type ?? ''} onChange={(e) => { repayForm.value.type = e.target.value }} value={"current"} />
 <span className={"text-sm"}>当期还款</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={"prepay"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={repayForm.value?.type ?? ''} onChange={(e) => { repayForm.value.type = e.target.value }} value={"prepay"} />
 <span className={"text-sm"}>提前还款</span></label></div></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>还款金额</label>
-{repayForm.value?.type === 'prepay' ? (<span className={"text-sm font-medium"}>{formatMoney(prepaymentAmount.value)}</span>) : (<input className={"flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"} type={"number"} min={0} />)}
+{repayForm.value?.type === 'prepay' ? (<span className={"text-sm font-medium"}>{formatMoney(prepaymentAmount.value)}</span>) : (<input className={"flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"} type={"number"} value={repayForm.value?.amount ?? ''} onChange={(e) => { repayForm.value.amount = e.target.value }} min={0} />)}
 null</div></div>
 <DialogFooter ><Button variant={"outline"} onClick={closeRepayDialog}>取消</Button>
 <Button onClick={confirmRepay} disabled={repayLoading.value}>{repayLoading.value ? '处理中...' : '确认还款'}</Button></DialogFooter></DialogContent></Dialog></div>

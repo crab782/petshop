@@ -168,9 +168,9 @@ const formatDuration = (duration: number) => {
     return { __jsx: () => (
 <div className={"vs-fe7nhj"}><div className={"mb-5"}><h3 className={"text-lg font-medium"}>路线导航</h3></div>
 <Card className={"mb-5"}><CardContent className={"pt-6"}><div className={"space-y-4"}><div className={"flex items-center gap-4"}><Label className={"w-20"}>起点</Label>
-<Input className={"cursor-pointer"} placeholder={"请选择起点"} readOnly={true} onClick={selectOrigin} vSlotPrefix={() => (<><MapPin className={"h-4 w-4 text-muted-foreground"} /></>)} /></div>
+<Input className={"cursor-pointer"} value={form.value?.originName ?? ''} onChange={(e) => { form.value.originName = e.target?.value ?? e }} placeholder={"请选择起点"} readOnly={true} onClick={selectOrigin} vSlotPrefix={() => (<><MapPin className={"h-4 w-4 text-muted-foreground"} /></>)} /></div>
 <div className={"flex items-center gap-4"}><Label className={"w-20"}>终点</Label>
-<Input className={"cursor-pointer"} placeholder={"请选择终点"} readOnly={true} onClick={selectDestination} vSlotPrefix={() => (<><MapPin className={"h-4 w-4 text-muted-foreground"} /></>)} /></div>
+<Input className={"cursor-pointer"} value={form.value?.destinationName ?? ''} onChange={(e) => { form.value.destinationName = e.target?.value ?? e }} placeholder={"请选择终点"} readOnly={true} onClick={selectDestination} vSlotPrefix={() => (<><MapPin className={"h-4 w-4 text-muted-foreground"} /></>)} /></div>
 <div className={"flex items-center gap-4"}><Label className={"w-20"}>出行方式</Label>
 <div className={"flex border rounded-md overflow-hidden"}><Button className={"rounded-none"} variant={form.value?.mode === 'driving' ? 'default' : 'ghost'} onClick={(e) => { form.value.mode = 'driving' }}><Car className={"h-4 w-4 mr-1"} />
  驾车 </Button>

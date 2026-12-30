@@ -167,22 +167,22 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-phn29 merchant-exit-list-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >退出管理列表</span></div></>)}><ElForm className={"filter-form"} inline={true} model={queryParams} style={["margin-bottom: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"审核状态"}><ElSelect placeholder={"请选择"} clearable={true} onChange={handleQuery}><ElOption label={"全部"} value={true} />
+<div className={"vs-phn29 merchant-exit-list-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >退出管理列表</span></div></>)}><ElForm className={"filter-form"} inline={true} model={queryParams} style={["margin-bottom: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"审核状态"}><ElSelect modelValue={queryParams.reviewStatus} onUpdate={(v) => { queryParams.reviewStatus = v }} placeholder={"请选择"} clearable={true} onChange={handleQuery}><ElOption label={"全部"} value={true} />
 <ElOption label={"申请中"} value={"applying"} />
 <ElOption label={"审核中"} value={"reviewing"} />
 <ElOption label={"已批准"} value={"approved"} />
 <ElOption label={"已驳回"} value={"rejected"} />
 <ElOption label={"已完成"} value={"completed"} /></ElSelect></ElFormItem>
-<ElFormItem label={"退出类型"}><ElSelect placeholder={"请选择"} clearable={true} onChange={handleQuery}><ElOption label={"全部"} value={true} />
+<ElFormItem label={"退出类型"}><ElSelect modelValue={queryParams.exitType} onUpdate={(v) => { queryParams.exitType = v }} placeholder={"请选择"} clearable={true} onChange={handleQuery}><ElOption label={"全部"} value={true} />
 <ElOption label={"主动退出"} value={"voluntary"} />
 <ElOption label={"强制清退"} value={"forced"} /></ElSelect></ElFormItem>
-<ElFormItem label={"退出状态"}><ElSelect placeholder={"请选择"} clearable={true} onChange={handleQuery}><ElOption label={"全部"} value={true} />
+<ElFormItem label={"退出状态"}><ElSelect modelValue={queryParams.status} onUpdate={(v) => { queryParams.status = v }} placeholder={"请选择"} clearable={true} onChange={handleQuery}><ElOption label={"全部"} value={true} />
 <ElOption label={"正常"} value={"active"} />
 <ElOption label={"已冻结"} value={"frozen"} />
 <ElOption label={"结算中"} value={"settling"} />
 <ElOption label={"已注销"} value={"cancelled"} /></ElSelect></ElFormItem>
-<ElFormItem label={"关键字"}><ElInput placeholder={"搜索退出原因"} clearable={true} onChange={handleQuery} /></ElFormItem>
-<ElFormItem label={"时间范围"}><ElDatePicker type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={handleDateChange} /></ElFormItem>
+<ElFormItem label={"关键字"}><ElInput modelValue={queryParams.keyword} onUpdate={(v) => { queryParams.keyword = v }} placeholder={"搜索退出原因"} clearable={true} onChange={handleQuery} /></ElFormItem>
+<ElFormItem label={"时间范围"}><ElDatePicker modelValue={dateRange.value} onUpdate={(v) => { dateRange.value = v }} type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={handleDateChange} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleQuery}><ElIcon ><Search  /></ElIcon>
  查询 </ElButton>
 <ElButton onClick={handleReset}><ElIcon ><Refresh  /></ElIcon>
@@ -199,8 +199,8 @@ onMounted(() => {
 {row.status === 'frozen' ? (<ElButton type={"success"} link={true} onClick={(e) => { handleUnfreeze(row) }}> 解冻 </ElButton>) : null}
 {row.reviewStatus === 'applying' || row.reviewStatus === 'reviewing' ? (<ElButton type={"success"} link={true} onClick={(e) => { handleReview(row, 'approved') }}> 通过 </ElButton>) : null}
 {row.reviewStatus === 'applying' || row.reviewStatus === 'reviewing' ? (<ElButton type={"danger"} link={true} onClick={(e) => { handleReview(row, 'rejected') }}> 驳回 </ElButton>) : null}</>)} /></ElTable>
-<ElPagination className={"pagination"} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} total={pagination.total} onSizeChange={handleSizeChange} onCurrentChange={handleCurrentChange} /></ElCard>
-<ElDialog title={"退出申请详情"} width={"800px"}>{currentExit.value ? (<ElDescriptions column={2} border={true}><ElDescriptionsItem label={"退出申请编号"}>{currentExit.value?.id}</ElDescriptionsItem>
+<ElPagination className={"pagination"} currentPage={pagination.currentPage} onUpdateCurrentPage={(v) => { pagination.currentPage = v }} pageSize={pagination.pageSize} onUpdatePageSize={(v) => { pagination.pageSize = v }} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} total={pagination.total} onSizeChange={handleSizeChange} onCurrentChange={handleCurrentChange} /></ElCard>
+<ElDialog modelValue={detailDialogVisible.value} onUpdate={(v) => { detailDialogVisible.value = v }} title={"退出申请详情"} width={"800px"}>{currentExit.value ? (<ElDescriptions column={2} border={true}><ElDescriptionsItem label={"退出申请编号"}>{currentExit.value?.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"商户ID"}>{currentExit.value?.merchantId}</ElDescriptionsItem>
 <ElDescriptionsItem label={"退出类型"}>{currentExit.value?.exitTypeLabel}</ElDescriptionsItem>
 <ElDescriptionsItem label={"退出原因"}>{currentExit.value?.exitReason}</ElDescriptionsItem>
@@ -216,10 +216,10 @@ onMounted(() => {
 <ElDescriptionsItem label={"账户已关闭"}><ElTag type={currentExit.value?.accountClosed ? 'success' : 'info'}>{currentExit.value?.accountClosed ? '是' : '否'}</ElTag></ElDescriptionsItem>
 <ElDescriptionsItem label={"关闭时间"}>{currentExit.value?.closedAt || '-'}</ElDescriptionsItem>
 <ElDescriptionsItem label={"关闭原因"}>{currentExit.value?.closureReason || '-'}</ElDescriptionsItem></ElDescriptions>) : null}</ElDialog>
-<ElDialog title={reviewForm.reviewResult === 'approved' ? '通过审核' : '驳回申请'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { reviewDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={submitReview} loading={submitting.value}>确定</ElButton></>)}><ElForm model={reviewForm} label-width={"100px"}><ElFormItem label={"审核结果"}><ElRadioGroup ><ElRadio label={"approved"}>通过</ElRadio>
+<ElDialog modelValue={reviewDialogVisible.value} onUpdate={(v) => { reviewDialogVisible.value = v }} title={reviewForm.reviewResult === 'approved' ? '通过审核' : '驳回申请'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { reviewDialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={submitReview} loading={submitting.value}>确定</ElButton></>)}><ElForm model={reviewForm} label-width={"100px"}><ElFormItem label={"审核结果"}><ElRadioGroup modelValue={reviewForm.reviewResult} onUpdate={(v) => { reviewForm.reviewResult = v }}><ElRadio label={"approved"}>通过</ElRadio>
 <ElRadio label={"rejected"}>驳回</ElRadio></ElRadioGroup></ElFormItem>
-<ElFormItem label={"审核意见"}><ElInput type={"textarea"} rows={4} placeholder={"请填写审核意见"} /></ElFormItem></ElForm></ElDialog></div>
+<ElFormItem label={"审核意见"}><ElInput modelValue={reviewForm.reviewComment} onUpdate={(v) => { reviewForm.reviewComment = v }} type={"textarea"} rows={4} placeholder={"请填写审核意见"} /></ElFormItem></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

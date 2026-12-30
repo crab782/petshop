@@ -447,37 +447,37 @@ null
 <Dialog open={vaccinationDialogVisible.value} onOpenChange={(e) => { vaccinationDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >添加免疫记录</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>疫苗名称 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入疫苗名称"} className={cn("", { 'border-red-500': vaccinationErrors.vaccineName })} />
+<Input value={vaccinationForm.vaccineName ?? ''} onChange={(e) => { vaccinationForm.vaccineName = e.target?.value ?? e }} placeholder={"请输入疫苗名称"} className={cn("", { 'border-red-500': vaccinationErrors.vaccineName })} />
 {vaccinationErrors.vaccineName ? (<span className={"text-xs text-red-500"}>{vaccinationErrors.vaccineName}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>接种时间 
 <span className={"text-red-500"}>*</span></label>
-<Input type={"datetime-local"} className={cn("", { 'border-red-500': vaccinationErrors.vaccinationTime })} />
+<Input type={"datetime-local"} value={vaccinationForm.vaccinationTime ?? ''} onChange={(e) => { vaccinationForm.vaccinationTime = e.target?.value ?? e }} className={cn("", { 'border-red-500': vaccinationErrors.vaccinationTime })} />
 {vaccinationErrors.vaccinationTime ? (<span className={"text-xs text-red-500"}>{vaccinationErrors.vaccinationTime}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>接种医院 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入接种医院"} className={cn("", { 'border-red-500': vaccinationErrors.hospital })} />
+<Input value={vaccinationForm.hospital ?? ''} onChange={(e) => { vaccinationForm.hospital = e.target?.value ?? e }} placeholder={"请输入接种医院"} className={cn("", { 'border-red-500': vaccinationErrors.hospital })} />
 {vaccinationErrors.hospital ? (<span className={"text-xs text-red-500"}>{vaccinationErrors.hospital}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>下次接种时间</label>
-<Input type={"datetime-local"} /></div>
+<Input type={"datetime-local"} value={vaccinationForm.nextVaccinationTime ?? ''} onChange={(e) => { vaccinationForm.nextVaccinationTime = e.target?.value ?? e }} /></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>备注</label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-none"} placeholder={"请输入备注（可选）"} rows={"3"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-none"} value={vaccinationForm.remark ?? ''} onChange={(e) => { vaccinationForm.remark = e.target.value }} placeholder={"请输入备注（可选）"} rows={"3"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { vaccinationDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmitVaccination}>确定</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={lostDialogVisible.value} onOpenChange={(e) => { lostDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >宠物丢失登记</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>丢失时间 
 <span className={"text-red-500"}>*</span></label>
-<Input type={"datetime-local"} className={cn("", { 'border-red-500': lostErrors.lostTime })} />
+<Input type={"datetime-local"} value={lostForm.lostTime ?? ''} onChange={(e) => { lostForm.lostTime = e.target?.value ?? e }} className={cn("", { 'border-red-500': lostErrors.lostTime })} />
 {lostErrors.lostTime ? (<span className={"text-xs text-red-500"}>{lostErrors.lostTime}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>丢失地点 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入丢失地点"} className={cn("", { 'border-red-500': lostErrors.lostLocation })} />
+<Input value={lostForm.lostLocation ?? ''} onChange={(e) => { lostForm.lostLocation = e.target?.value ?? e }} placeholder={"请输入丢失地点"} className={cn("", { 'border-red-500': lostErrors.lostLocation })} />
 {lostErrors.lostLocation ? (<span className={"text-xs text-red-500"}>{lostErrors.lostLocation}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>联系电话 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入联系电话"} className={cn("", { 'border-red-500': lostErrors.contactPhone })} />
+<Input value={lostForm.contactPhone ?? ''} onChange={(e) => { lostForm.contactPhone = e.target?.value ?? e }} placeholder={"请输入联系电话"} className={cn("", { 'border-red-500': lostErrors.contactPhone })} />
 {lostErrors.contactPhone ? (<span className={"text-xs text-red-500"}>{lostErrors.contactPhone}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium"}>丢失描述</label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-none"} placeholder={"请详细描述丢失情况"} rows={"4"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-none"} value={lostForm.description ?? ''} onChange={(e) => { lostForm.description = e.target.value }} placeholder={"请详细描述丢失情况"} rows={"4"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { lostDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmitLost}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

@@ -169,7 +169,7 @@ null</TableCell>
 <Button onClick={handleAddPet}><Plus className={"w-4 h-4 mr-2"} />
  添加宠物 </Button></div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >确认删除</DialogTitle>
+<Dialog open={deleteDialogVisible.value} onOpenChange={(v) => { deleteDialogVisible.value = v }}><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >确认删除</DialogTitle>
 <DialogDescription > 确定要删除宠物 "
 {deletingPet.value?.name}
 " 吗？删除后无法恢复，相关的病历记录也会被删除。 </DialogDescription></DialogHeader>

@@ -93,8 +93,8 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-xpjcmx pms-appointments-list"}><ElCard shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><span className={"title"}>预约列表</span></div></>)}><ElForm className={"search-form"} model={searchForm.value} inline={true}><ElFormItem label={"关键字"}><ElInput placeholder={"预约编号/用户名称/宠物名称"} clearable={true} style={["width: 240px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"全部状态"} clearable={true} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"待处理"} value={"pending"} />
+<div className={"vs-xpjcmx pms-appointments-list"}><ElCard shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><span className={"title"}>预约列表</span></div></>)}><ElForm className={"search-form"} model={searchForm.value} inline={true}><ElFormItem label={"关键字"}><ElInput modelValue={searchForm.value?.keyword} onUpdate={(v) => { searchForm.value.keyword = v }} placeholder={"预约编号/用户名称/宠物名称"} clearable={true} style={["width: 240px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.value?.status} onUpdate={(v) => { searchForm.value.status = v }} placeholder={"全部状态"} clearable={true} style={["width: 120px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"待处理"} value={"pending"} />
 <ElOption label={"已确认"} value={"confirmed"} />
 <ElOption label={"已完成"} value={"completed"} />
 <ElOption label={"已取消"} value={"cancelled"} /></ElSelect></ElFormItem>
@@ -116,7 +116,7 @@ onMounted(() => {
 <ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { handleViewDetail(row) }}>详情</ElButton>
 {row.status === 'pending' ? (<ElButton link={true} type={"success"} onClick={(e) => { handleConfirm(row) }}> 确认 </ElButton>) : null}
 {['pending', 'confirmed'].includes(row.status) ? (<ElButton link={true} type={"danger"} onClick={(e) => { handleCancel(row) }}> 取消 </ElButton>) : null}</>)} /></ElTable>
-<div className={"pagination-container mt-4 flex justify-end"}><ElPagination pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} total={100} /></div></ElCard></div>
+<div className={"pagination-container mt-4 flex justify-end"}><ElPagination currentPage={currentPage.value} onUpdateCurrentPage={(v) => { currentPage.value = v }} pageSize={pageSize.value} onUpdatePageSize={(v) => { pageSize.value = v }} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} total={100} /></div></ElCard></div>
     ) }
   })
   return __vm.__jsx()

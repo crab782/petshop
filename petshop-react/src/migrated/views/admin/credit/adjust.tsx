@@ -147,23 +147,23 @@ onMounted(() => {
 <span className={"value"}>{credit.value?.adjustReason || '无'}</span></div>
 <div className={"info-row"}><span className={"label"}>调整时间</span>
 <span className={"value"}>{formatDateTime(credit.value?.adjustTime || '')}</span></div></div>
-<div className={"mt-6 flex justify-end"}><Dialog ><DialogTrigger asChild={true}><Button variant={"default"}><Edit className={"w-4 h-4 mr-1"} />
+<div className={"mt-6 flex justify-end"}><Dialog open={adjustDialogVisible.value} onOpenChange={(v) => { adjustDialogVisible.value = v }}><DialogTrigger asChild={true}><Button variant={"default"}><Edit className={"w-4 h-4 mr-1"} />
  调整信用 </Button></DialogTrigger>
 <DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >调整商户信用</DialogTitle>
 <DialogDescription > 请谨慎调整商户信用分数，调整后将记录日志 </DialogDescription></DialogHeader>
 <form className={"space-y-4"} onSubmit={(e) => { e.preventDefault(); return (handleAdjust)(e) }}><div className={"space-y-2"}><Label htmlFor={"adjustScore"}>调整分数 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex items-center gap-2"}><span className={"text-sm text-gray-500"}>-</span>
-<Input id={"adjustScore"} type={"number"} placeholder={"输入调整分数（-20 到 +20）"} min={"-20"} max={"20"} className={cn("", { 'border-red-500': formErrors.value?.adjustScore })} />
+<Input id={"adjustScore"} value={adjustForm.value?.adjustScore ?? ''} onChange={(e) => { adjustForm.value.adjustScore = e.target?.value ?? e }} type={"number"} placeholder={"输入调整分数（-20 到 +20）"} min={"-20"} max={"20"} className={cn("", { 'border-red-500': formErrors.value?.adjustScore })} />
 <span className={"text-sm text-gray-500"}>+</span></div>
 {formErrors.value?.adjustScore ? (<p className={"text-sm text-red-500"}>{formErrors.value?.adjustScore}</p>) : null}
 <p className={"text-xs text-gray-500"}>正数加分，负数扣分，范围：-20 到 +20</p></div>
 <div className={"space-y-2"}><Label htmlFor={"adjustReason"}>调整原因 
 <span className={"text-red-500"}>*</span></Label>
-<textarea id={"adjustReason"} placeholder={"请输入调整原因"} className={cn("flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", { 'border-red-500': formErrors.value?.adjustReason })} />
+<textarea id={"adjustReason"} value={adjustForm.value?.adjustReason ?? ''} onChange={(e) => { adjustForm.value.adjustReason = e.target.value }} placeholder={"请输入调整原因"} className={cn("flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", { 'border-red-500': formErrors.value?.adjustReason })} />
 {formErrors.value?.adjustReason ? (<p className={"text-sm text-red-500"}>{formErrors.value?.adjustReason}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"approvalRemark"}>审批备注</Label>
-<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} id={"approvalRemark"} placeholder={"可选，填写审批备注"} /></div>
+<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} id={"approvalRemark"} value={adjustForm.value?.approvalRemark ?? ''} onChange={(e) => { adjustForm.value.approvalRemark = e.target.value }} placeholder={"可选，填写审批备注"} /></div>
 <DialogFooter ><Button type={"button"} variant={"outline"} onClick={(e) => { adjustDialogVisible.value = false }}> 取消 </Button>
 <Button type={"submit"} variant={"default"}> 确认调整 </Button></DialogFooter></form></DialogContent></Dialog></div></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><AlertCircle className={"w-5 h-5"} />
@@ -192,23 +192,23 @@ onMounted(() => {
 <span className={"value"}>{credit.value?.adjustReason || '无'}</span></div>
 <div className={"info-row"}><span className={"label"}>调整时间</span>
 <span className={"value"}>{formatDateTime(credit.value?.adjustTime || '')}</span></div></div>
-<div className={"mt-6 flex justify-end"}><Dialog ><DialogTrigger asChild={true}><Button variant={"default"}><Edit className={"w-4 h-4 mr-1"} />
+<div className={"mt-6 flex justify-end"}><Dialog open={adjustDialogVisible.value} onOpenChange={(v) => { adjustDialogVisible.value = v }}><DialogTrigger asChild={true}><Button variant={"default"}><Edit className={"w-4 h-4 mr-1"} />
  调整信用 </Button></DialogTrigger>
 <DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >调整商户信用</DialogTitle>
 <DialogDescription > 请谨慎调整商户信用分数，调整后将记录日志 </DialogDescription></DialogHeader>
 <form className={"space-y-4"} onSubmit={(e) => { e.preventDefault(); return (handleAdjust)(e) }}><div className={"space-y-2"}><Label htmlFor={"adjustScore"}>调整分数 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex items-center gap-2"}><span className={"text-sm text-gray-500"}>-</span>
-<Input id={"adjustScore"} type={"number"} placeholder={"输入调整分数（-20 到 +20）"} min={"-20"} max={"20"} className={cn("", { 'border-red-500': formErrors.value?.adjustScore })} />
+<Input id={"adjustScore"} value={adjustForm.value?.adjustScore ?? ''} onChange={(e) => { adjustForm.value.adjustScore = e.target?.value ?? e }} type={"number"} placeholder={"输入调整分数（-20 到 +20）"} min={"-20"} max={"20"} className={cn("", { 'border-red-500': formErrors.value?.adjustScore })} />
 <span className={"text-sm text-gray-500"}>+</span></div>
 {formErrors.value?.adjustScore ? (<p className={"text-sm text-red-500"}>{formErrors.value?.adjustScore}</p>) : null}
 <p className={"text-xs text-gray-500"}>正数加分，负数扣分，范围：-20 到 +20</p></div>
 <div className={"space-y-2"}><Label htmlFor={"adjustReason"}>调整原因 
 <span className={"text-red-500"}>*</span></Label>
-<textarea id={"adjustReason"} placeholder={"请输入调整原因"} className={cn("flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", { 'border-red-500': formErrors.value?.adjustReason })} />
+<textarea id={"adjustReason"} value={adjustForm.value?.adjustReason ?? ''} onChange={(e) => { adjustForm.value.adjustReason = e.target.value }} placeholder={"请输入调整原因"} className={cn("flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", { 'border-red-500': formErrors.value?.adjustReason })} />
 {formErrors.value?.adjustReason ? (<p className={"text-sm text-red-500"}>{formErrors.value?.adjustReason}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"approvalRemark"}>审批备注</Label>
-<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} id={"approvalRemark"} placeholder={"可选，填写审批备注"} /></div>
+<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} id={"approvalRemark"} value={adjustForm.value?.approvalRemark ?? ''} onChange={(e) => { adjustForm.value.approvalRemark = e.target.value }} placeholder={"可选，填写审批备注"} /></div>
 <DialogFooter ><Button type={"button"} variant={"outline"} onClick={(e) => { adjustDialogVisible.value = false }}> 取消 </Button>
 <Button type={"submit"} variant={"default"}> 确认调整 </Button></DialogFooter></form></DialogContent></Dialog></div></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><AlertCircle className={"w-5 h-5"} />

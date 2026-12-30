@@ -123,16 +123,16 @@ onMounted(() => {
 <h2 className={"text-xl font-semibold flex-1"}>创建审批</h2></div></CardHeader>
 <CardContent ><div className={"space-y-6 max-w-xl"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>审批类型 
 <span className={"text-red-500"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择审批类型"} /></SelectTrigger>
+<Select value={formData.type} onValueChange={(v) => { formData.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择审批类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>审批名称 
 <span className={"text-red-500"}>*</span></label>
-<input className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入审批名称"} maxLength={100} />
+<input className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"} value={formData.name ?? ''} onChange={(e) => { formData.name = e.target.value }} placeholder={"请输入审批名称"} maxLength={"100"} />
 <div className={"text-xs text-muted-foreground text-right"}>{formData.name?.length || 0}
 /100</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>申请原因 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[120px] focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入申请原因"} maxLength={1000} />
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[120px] focus:outline-none focus:ring-2 focus:ring-ring"} value={formData.reason ?? ''} onChange={(e) => { formData.reason = e.target.value }} placeholder={"请输入申请原因"} maxLength={"1000"} />
 <div className={"text-xs text-muted-foreground text-right"}>{formData.reason?.length || 0}
 /1000</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>附件上传</label>
@@ -147,7 +147,7 @@ onMounted(() => {
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>审批节点配置</label>
 <div className={"space-y-3"}>{(formData.nodes)?.map((node, index) => (<div className={"flex items-center gap-3 p-3 bg-muted rounded-md"} key={index}><span className={"text-sm font-medium w-16"}>节点 
 {index + 1}</span>
-<Select ><SelectTrigger className={"flex-1"}><SelectValue placeholder={"请选择审批人"} /></SelectTrigger>
+<Select value={node.approverId} onValueChange={(v) => { node.approverId = v }}><SelectTrigger className={"flex-1"}><SelectValue placeholder={"请选择审批人"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={staff.id}>{staff.name}</SelectItem>))}</SelectContent></Select>
 {formData.nodes.length > 1 ? (<Button className={"text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { removeNode(index) }}><Trash2 className={"w-4 h-4"} /></Button>) : null}</div>))}
 <Button className={"flex items-center gap-2"} variant={"outline"} onClick={addNode}><Plus className={"w-4 h-4"} />

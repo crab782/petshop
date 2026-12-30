@@ -310,12 +310,12 @@ watch([page, pageSize, filteredSuppliers], () => {
 <Button onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  新增供应商 </Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4 mb-4"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>关键字</label>
-<Input className={"w-56"} placeholder={"名称/联系人/电话"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-56"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"名称/联系人/电话"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>供应类别</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"全部类别"} /></SelectTrigger>
+<Select value={searchCategory.value} onValueChange={(v) => { searchCategory.value = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"全部类别"} /></SelectTrigger>
 <SelectContent >{(categoryOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm font-medium text-gray-700"}>状态</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={searchStatus.value} onValueChange={(v) => { searchStatus.value = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>合作中</SelectItem>
 <SelectItem value={"inactive"}>已停用</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>搜索</Button>
@@ -360,32 +360,32 @@ watch([page, pageSize, filteredSuppliers], () => {
 {totalPages.value}</span>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { setPage.value(page.value + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { setPage.value(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{currentSupplier.value ? '编辑供应商' : '新增供应商'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{currentSupplier.value ? '编辑供应商' : '新增供应商'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>供应商名称 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入供应商名称"} /></div>
+<Input value={supplierForm.value?.name ?? ''} onChange={(e) => { supplierForm.value.name = e.target?.value ?? e }} placeholder={"请输入供应商名称"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>联系人 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入联系人"} /></div>
+<Input value={supplierForm.value?.contact ?? ''} onChange={(e) => { supplierForm.value.contact = e.target?.value ?? e }} placeholder={"请输入联系人"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>联系电话 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入联系电话"} /></div>
+<Input value={supplierForm.value?.phone ?? ''} onChange={(e) => { supplierForm.value.phone = e.target?.value ?? e }} placeholder={"请输入联系电话"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>邮箱</label>
-<Input placeholder={"请输入邮箱"} /></div>
+<Input value={supplierForm.value?.email ?? ''} onChange={(e) => { supplierForm.value.email = e.target?.value ?? e }} placeholder={"请输入邮箱"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>供应类别</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择供应类别"} /></SelectTrigger>
+<Select value={supplierForm.value?.category} onValueChange={(v) => { supplierForm.value.category = v }}><SelectTrigger ><SelectValue placeholder={"请选择供应类别"} /></SelectTrigger>
 <SelectContent >{(categoryOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>状态</label>
-<Select ><SelectTrigger ><SelectValue  /></SelectTrigger>
+<Select value={supplierForm.value?.status} onValueChange={(v) => { supplierForm.value.status = v }}><SelectTrigger ><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>合作中</SelectItem>
 <SelectItem value={"inactive"}>已停用</SelectItem></SelectContent></Select></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>地址</label>
-<Input placeholder={"请输入地址"} /></div>
+<Input value={supplierForm.value?.address ?? ''} onChange={(e) => { supplierForm.value.address = e.target?.value ?? e }} placeholder={"请输入地址"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>备注</label>
-<textarea className={"w-full min-h-[80px] px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full min-h-[80px] px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} value={supplierForm.value?.remark ?? ''} onChange={(e) => { supplierForm.value.remark = e.target.value }} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>保存</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >供应商详情</DialogTitle></DialogHeader>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >供应商详情</DialogTitle></DialogHeader>
 {currentSupplier.value ? (<div className={"space-y-4"}><div className={"flex items-center gap-4 pb-4 border-b"}><div className={"w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center"}><Building className={"w-8 h-8 text-blue-600"} /></div>
 <div ><h3 className={"text-lg font-semibold"}>{currentSupplier.value?.name}</h3>
 <div className={"flex items-center gap-2 mt-1"}><Badge variant={"outline"}>{getCategoryLabel(currentSupplier.value?.category)}</Badge>

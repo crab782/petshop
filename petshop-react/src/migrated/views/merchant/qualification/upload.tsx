@@ -149,17 +149,17 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-b6ma3s qualification-upload-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >{isEdit.value ? '编辑资质' : '上传资质'}</span>
 <ElButton onClick={(e) => { $router.back() }}><ElIcon ><Back  /></ElIcon>
- 返回 </ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={formData} rules={formRules} label-width={"120px"} loading={submitLoading.value} style={["max-width: 800px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"资质类型"} prop={"qualificationType"}><ElSelect placeholder={"请选择资质类型"} onChange={handleTypeChange}><ElOption label={"营业执照"} value={"business_license"} />
+ 返回 </ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={formData} rules={formRules} label-width={"120px"} loading={submitLoading.value} style={["max-width: 800px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"资质类型"} prop={"qualificationType"}><ElSelect modelValue={formData.qualificationType} onUpdate={(v) => { formData.qualificationType = v }} placeholder={"请选择资质类型"} onChange={handleTypeChange}><ElOption label={"营业执照"} value={"business_license"} />
 <ElOption label={"食品经营许可证"} value={"food_license"} />
 <ElOption label={"动物检疫合格证"} value={"animal_quarantine"} />
 <ElOption label={"兽药经营许可证"} value={"veterinary_license"} />
 <ElOption label={"宠物服务经营许可证"} value={"pet_service"} /></ElSelect></ElFormItem>
-<ElFormItem label={"资质名称"} prop={"qualificationName"}><ElInput placeholder={"请输入资质名称"} /></ElFormItem>
+<ElFormItem label={"资质名称"} prop={"qualificationName"}><ElInput modelValue={formData.qualificationName} onUpdate={(v) => { formData.qualificationName = v }} placeholder={"请输入资质名称"} /></ElFormItem>
 <ElFormItem label={"资质文件"} prop={"fileUrl"}><ElUpload className={"upload-demo"} action={"/api/upload"} onSuccess={handleUploadSuccess} onError={handleUploadError} beforeUpload={beforeUpload} vSlotTip={() => (<><div className={"el-upload__tip"}> 支持 jpg、png、pdf 格式，文件大小不超过 10MB </div></>)}><ElButton type={"primary"}><ElIcon ><Upload  /></ElIcon>
  点击上传 </ElButton></ElUpload>
 {formData.fileUrl ? (<div className={"file-preview"}><ElImage src={formData.fileUrl} fit={"contain"} style={["width: 200px; height: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>) : null}</ElFormItem>
-<ElFormItem label={"发证日期"} prop={"issueDate"}><ElDatePicker type={"date"} placeholder={"请选择发证日期"} format={"YYYY-MM-DD"} value-format={"YYYY-MM-DD"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"有效期至"} prop={"expiryDate"}><ElDatePicker type={"date"} placeholder={"请选择有效期至"} format={"YYYY-MM-DD"} value-format={"YYYY-MM-DD"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"发证日期"} prop={"issueDate"}><ElDatePicker modelValue={formData.issueDate} onUpdate={(v) => { formData.issueDate = v }} type={"date"} placeholder={"请选择发证日期"} format={"YYYY-MM-DD"} value-format={"YYYY-MM-DD"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"有效期至"} prop={"expiryDate"}><ElDatePicker modelValue={formData.expiryDate} onUpdate={(v) => { formData.expiryDate = v }} type={"date"} placeholder={"请选择有效期至"} format={"YYYY-MM-DD"} value-format={"YYYY-MM-DD"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"OCR识别"}><ElButton type={"info"} onClick={handleOCR} disabled={!formData.fileUrl || submittingOCR.value}><ElIcon ><Aim  /></ElIcon>
  
 {submittingOCR.value ? '识别中...' : 'OCR识别'}</ElButton>

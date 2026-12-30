@@ -231,12 +231,12 @@ null</ElCard>
 <ElDescriptionsItem label={"领养原因"} span={2}>{application.value?.adoptionReason}</ElDescriptionsItem>
 <ElDescriptionsItem label={"养宠经验"} span={2}>{application.value?.petExperience || '无'}</ElDescriptionsItem></ElDescriptions></>)} /></div>) : (<ElEmpty description={"您还没有提交申请"} />)}
 null</ElTabPane></ElTabs></ElCard>
-<ElDialog title={"申请领养"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { applicationDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} loading={applicationLoading.value} onClick={handleSubmitApplication}> 提交申请 </ElButton></>)}><ElForm model={applicationForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"领养原因"} required={true}><ElInput type={"textarea"} rows={4} placeholder={"请详细说明您为什么想领养这只宠物，以及您将如何照顾它"} maxLength={"500"} show-word-limit={true} /></ElFormItem>
-<ElFormItem label={"养宠经验"} required={true}><ElInput type={"textarea"} rows={3} placeholder={"请描述您的养宠经验（如有）"} maxLength={"500"} show-word-limit={true} /></ElFormItem>
-<ElFormItem label={"联系电话"} required={true}><ElInput placeholder={"请输入您的联系电话"} maxLength={"20"} /></ElFormItem>
-<ElFormItem label={"居住地址"} required={true}><ElInput type={"textarea"} rows={2} placeholder={"请输入您的详细居住地址"} maxLength={"255"} show-word-limit={true} /></ElFormItem>
-<ElFormItem label={"家人支持"} required={true}><ElCheckbox > 我已获得家人的同意和支持 </ElCheckbox></ElFormItem>
+<ElDialog modelValue={applicationDialogVisible.value} onUpdate={(v) => { applicationDialogVisible.value = v }} title={"申请领养"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { applicationDialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} loading={applicationLoading.value} onClick={handleSubmitApplication}> 提交申请 </ElButton></>)}><ElForm model={applicationForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"领养原因"} required={true}><ElInput modelValue={applicationForm.value?.reason} onUpdate={(v) => { applicationForm.value.reason = v }} type={"textarea"} rows={4} placeholder={"请详细说明您为什么想领养这只宠物，以及您将如何照顾它"} maxLength={"500"} show-word-limit={true} /></ElFormItem>
+<ElFormItem label={"养宠经验"} required={true}><ElInput modelValue={applicationForm.value?.experience} onUpdate={(v) => { applicationForm.value.experience = v }} type={"textarea"} rows={3} placeholder={"请描述您的养宠经验（如有）"} maxLength={"500"} show-word-limit={true} /></ElFormItem>
+<ElFormItem label={"联系电话"} required={true}><ElInput modelValue={applicationForm.value?.phone} onUpdate={(v) => { applicationForm.value.phone = v }} placeholder={"请输入您的联系电话"} maxLength={"20"} /></ElFormItem>
+<ElFormItem label={"居住地址"} required={true}><ElInput modelValue={applicationForm.value?.address} onUpdate={(v) => { applicationForm.value.address = v }} type={"textarea"} rows={2} placeholder={"请输入您的详细居住地址"} maxLength={"255"} show-word-limit={true} /></ElFormItem>
+<ElFormItem label={"家人支持"} required={true}><ElCheckbox modelValue={applicationForm.value?.familySupport} onUpdate={(v) => { applicationForm.value.familySupport = v }}> 我已获得家人的同意和支持 </ElCheckbox></ElFormItem>
 <ElAlert title={"温馨提示"} description={"提交申请后，送养人会查看您的申请信息并与您联系。请确保信息真实有效。"} type={"info"} closable={false} show-icon={true} /></ElForm></ElDialog></div>
     ) }
   })

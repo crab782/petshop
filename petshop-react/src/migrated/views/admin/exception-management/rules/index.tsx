@@ -241,51 +241,51 @@ onMounted(() => {
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}
 {rules.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"11"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[800px] max-h-[90vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"sm:max-w-[800px] max-h-[90vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>规则名称 
 <span className={"text-red-500"}>*</span></label>
-<Input placeholder={"请输入规则名称"} /></div>
+<Input value={ruleForm.name ?? ''} onChange={(e) => { ruleForm.name = e.target?.value ?? e }} placeholder={"请输入规则名称"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>优先级 
 <span className={"text-red-500"}>*</span></label>
-<Input type={"number"} min={0} max={100} /></div>
+<Input value={ruleForm.priority ?? ''} onChange={(e) => { ruleForm.priority = e.target?.value ?? e }} type={"number"} min={0} max={100} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>异常类型 
 <span className={"text-red-500"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择异常类型"} /></SelectTrigger>
+<Select value={ruleForm.type} onValueChange={(v) => { ruleForm.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择异常类型"} /></SelectTrigger>
 <SelectContent >{(exceptionTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>异常级别 
 <span className={"text-red-500"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择异常级别"} /></SelectTrigger>
+<Select value={ruleForm.level} onValueChange={(v) => { ruleForm.level = v }}><SelectTrigger ><SelectValue placeholder={"请选择异常级别"} /></SelectTrigger>
 <SelectContent >{(exceptionLevelOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"col-span-2 space-y-2"}><label className={"text-sm font-medium"}>规则描述</label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入规则描述"} rows={3} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={ruleForm.description ?? ''} onChange={(e) => { ruleForm.description = e.target.value }} placeholder={"请输入规则描述"} rows={3} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>模块</label>
-<Input placeholder={"匹配模块，留空匹配所有"} /></div>
+<Input value={ruleForm.module ?? ''} onChange={(e) => { ruleForm.module = e.target?.value ?? e }} placeholder={"匹配模块，留空匹配所有"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>错误码模式</label>
-<Input placeholder={"错误码正则表达式"} /></div>
+<Input value={ruleForm.errorCodePattern ?? ''} onChange={(e) => { ruleForm.errorCodePattern = e.target?.value ?? e }} placeholder={"错误码正则表达式"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>触发阈值</label>
-<Input type={"number"} min={1} /></div>
+<Input value={ruleForm.threshold ?? ''} onChange={(e) => { ruleForm.threshold = e.target?.value ?? e }} type={"number"} min={1} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>时间窗口 (秒)</label>
-<Input type={"number"} min={1} /></div>
+<Input value={ruleForm.timeWindow ?? ''} onChange={(e) => { ruleForm.timeWindow = e.target?.value ?? e }} type={"number"} min={1} /></div>
 <div className={"col-span-2 space-y-2"}><label className={"text-sm font-medium"}>自动分配</label>
-<div className={"flex items-center gap-3"}><Switch  />
+<div className={"flex items-center gap-3"}><Switch modelValue={ruleForm.autoAssign} onUpdate={(v) => { ruleForm.autoAssign = v }} />
 <span className={"text-sm text-muted-foreground"}>启用后自动分配给指定处理人</span></div></div>
 <div className={"col-span-2 space-y-2"}><label className={"text-sm font-medium"}>通知方式</label>
-<div className={"flex items-center gap-6"}><label className={"flex items-center gap-2 cursor-pointer"}><Checkbox  />
+<div className={"flex items-center gap-6"}><label className={"flex items-center gap-2 cursor-pointer"}><Checkbox modelValue={ruleForm.notifyEmail} onUpdate={(v) => { ruleForm.notifyEmail = v }} />
 <Mail className={"h-4 w-4"} />
 <span className={"text-sm"}>邮件通知</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><Checkbox  />
+<label className={"flex items-center gap-2 cursor-pointer"}><Checkbox modelValue={ruleForm.notifySms} onUpdate={(v) => { ruleForm.notifySms = v }} />
 <MessageSquare className={"h-4 w-4"} />
 <span className={"text-sm"}>短信通知</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><Checkbox  />
+<label className={"flex items-center gap-2 cursor-pointer"}><Checkbox modelValue={ruleForm.notifyDingtalk} onUpdate={(v) => { ruleForm.notifyDingtalk = v }} />
 <Bell className={"h-4 w-4"} />
 <span className={"text-sm"}>钉钉通知</span></label></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>升级级别</label>
-<Input type={"number"} min={1} max={5} /></div>
+<Input value={ruleForm.escalationLevel ?? ''} onChange={(e) => { ruleForm.escalationLevel = e.target?.value ?? e }} type={"number"} min={1} max={5} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>升级阈值</label>
-<Input type={"number"} min={1} /></div></div>
+<Input value={ruleForm.escalationThreshold ?? ''} onChange={(e) => { ruleForm.escalationThreshold = e.target?.value ?? e }} type={"number"} min={1} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSave}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
+<Dialog open={confirmDialog.value?.visible} onOpenChange={(v) => { confirmDialog.value.visible = v }}><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialog.value.visible = false }}> 取消 </Button>
 <Button variant={"destructive"} onClick={handleConfirm}> 确定 </Button></DialogFooter></DialogContent></Dialog></div>

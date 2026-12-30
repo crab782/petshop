@@ -287,20 +287,20 @@ onMounted(() => {
 null</TableCell></TableRow>))}</TableBody></Table>
 {!loading.value && exportRecords.value?.length === 0 ? (<div className={"text-center py-8 text-gray-500"}> 暂无导出记录 </div>) : null}</div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >导出数据</DialogTitle></DialogHeader>
+<Dialog open={exportDialogVisible.value} onOpenChange={(v) => { exportDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >导出数据</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >导出类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select onValueChange={(v) => { handleExportTypeChange }}><SelectTrigger ><SelectValue placeholder={"请选择导出类型"} /></SelectTrigger>
+<Select value={exportForm.type} onValueChange={(v) => { exportForm.type = v }} onValueChange={(v) => { handleExportTypeChange }}><SelectTrigger ><SelectValue placeholder={"请选择导出类型"} /></SelectTrigger>
 <SelectContent >{(exportTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div>
 {exportForm.type === 'merchants' ? (<div className={"space-y-2"}><Label >商家 ID</Label>
-<Input type={"number"} min={1} placeholder={"请输入商家 ID"} /></div>) : null}
+<Input value={exportForm.merchantId ?? ''} onChange={(e) => { exportForm.merchantId = e.target?.value ?? e }} type={"number"} min={1} placeholder={"请输入商家 ID"} /></div>) : null}
 {exportForm.type === 'surveys' ? (<div className={"space-y-2"}><Label >调查 ID</Label>
-<Input type={"number"} min={1} placeholder={"请输入调查 ID"} /></div>) : null}
+<Input value={exportForm.surveyId ?? ''} onChange={(e) => { exportForm.surveyId = e.target?.value ?? e }} type={"number"} min={1} placeholder={"请输入调查 ID"} /></div>) : null}
 <div className={"space-y-2"}><Label >日期范围 
 <span className={"text-red-500"}>*</span></Label>
-<div className={"flex items-center gap-2"}><input className={"flex-1 p-2 border rounded-md"} type={"date"} />
+<div className={"flex items-center gap-2"}><input className={"flex-1 p-2 border rounded-md"} type={"date"} value={exportForm.startDate ?? ''} onChange={(e) => { exportForm.startDate = e.target.value }} />
 <span className={"text-gray-500"}>至</span>
-<input className={"flex-1 p-2 border rounded-md"} type={"date"} /></div></div>
+<input className={"flex-1 p-2 border rounded-md"} type={"date"} value={exportForm.endDate ?? ''} onChange={(e) => { exportForm.endDate = e.target.value }} /></div></div>
 <div className={"space-y-2"}><Label >导出格式</Label>
 <div className={"flex items-center gap-2"}><span className={"text-sm"}>Excel (.xlsx)</span>
 <Badge variant={"outline"}>仅支持 Excel 格式</Badge></div></div>

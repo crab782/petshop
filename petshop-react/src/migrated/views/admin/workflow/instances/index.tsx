@@ -189,7 +189,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-lqvjyp p-5"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >流程实例管理</CardTitle></div></CardHeader>
 <CardContent ><div className={"flex items-center space-x-4 mb-5"}><div className={"flex items-center space-x-2"}><Label >流程状态</Label>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.value?.status} onValueChange={(v) => { searchForm.value.status = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"RUNNING"}>运行中</SelectItem>
 <SelectItem value={"SUSPENDED"}>已挂起</SelectItem>
@@ -227,7 +227,7 @@ null</td>
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}
  条记录 </div>
-<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} onChange={loadData}><option value={10}>10条/页</option>
+<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} value={pagination.size ?? ''} onChange={(e) => { pagination.size = e.target.value }} onChange={loadData}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
@@ -260,7 +260,7 @@ null</td>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialogVisible.value = false }}>取消</Button>
 <Button onClick={confirmAction}>确定</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={promptDialogVisible.value} onOpenChange={(e) => { promptDialogVisible.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >{promptTitle.value}</DialogTitle></DialogHeader>
-<div ><Input placeholder={promptPlaceholder.value} /></div>
+<div ><Input value={promptValue.value ?? ''} onChange={(e) => { promptValue.value = e.target?.value ?? e }} placeholder={promptPlaceholder.value} /></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { promptDialogVisible.value = false }}>取消</Button>
 <Button onClick={promptAction}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

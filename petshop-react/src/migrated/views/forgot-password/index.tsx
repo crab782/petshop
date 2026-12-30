@@ -123,23 +123,23 @@ onUnmounted(() => {
 <CardTitle className={"text-2xl"}>忘记密码</CardTitle>
 <CardDescription >通过邮箱验证码重置密码</CardDescription></CardHeader>
 <CardContent className={"space-y-6"}><div className={"space-y-2"}><Label htmlFor={"email"}>邮箱地址</Label>
-<Input id={"email"} type={"email"} placeholder={"请输入注册邮箱"} /></div>
+<Input id={"email"} value={resetForm.value?.email ?? ''} onChange={(e) => { resetForm.value.email = e.target?.value ?? e }} type={"email"} placeholder={"请输入注册邮箱"} /></div>
 <Button block={true} disabled={!canSendCode.value} loading={sending.value} onClick={handleSendCode}><SendHorizontal className={"w-4 h-4 mr-2"} />
  
 {countdown.value > 0 ? `${countdown}秒后重发` : '发送验证码'}</Button>
 <div className={"space-y-2"}><Label htmlFor={"code"}>验证码</Label>
-<Input id={"code"} type={"text"} placeholder={"请输入6位验证码"} maxLength={"6"} /></div>
+<Input id={"code"} value={resetForm.value?.code ?? ''} onChange={(e) => { resetForm.value.code = e.target?.value ?? e }} type={"text"} placeholder={"请输入6位验证码"} maxLength={"6"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"newPassword"}>新密码</Label>
 <div className={"relative"}><Lock className={"absolute left-3 top-3 w-4 h-4 text-gray-400"} />
-<Input className={"pl-10"} id={"newPassword"} type={"password"} placeholder={"请输入新密码（至少6位）"} /></div></div>
+<Input className={"pl-10"} id={"newPassword"} value={resetForm.value?.newPassword ?? ''} onChange={(e) => { resetForm.value.newPassword = e.target?.value ?? e }} type={"password"} placeholder={"请输入新密码（至少6位）"} /></div></div>
 <div className={"space-y-2"}><Label htmlFor={"confirmPassword"}>确认密码</Label>
-<Input id={"confirmPassword"} type={"password"} placeholder={"请再次输入新密码"} />
+<Input id={"confirmPassword"} value={resetForm.value?.confirmPassword ?? ''} onChange={(e) => { resetForm.value.confirmPassword = e.target?.value ?? e }} type={"password"} placeholder={"请再次输入新密码"} />
 {resetForm.value?.confirmPassword && resetForm.value?.newPassword !== resetForm.value?.confirmPassword ? (<p className={"text-sm text-red-500"}> 两次输入的密码不一致 </p>) : null}</div>
 <Button block={true} size={"lg"} loading={loading.value} disabled={!canReset.value} onClick={handleReset}><KeyRound className={"w-4 h-4 mr-2"} />
  重置密码 </Button></CardContent>
 <CardFooter className={"flex justify-center border-t pt-6"}><Button variant={"ghost"} onClick={handleBackToLogin}><ArrowLeft className={"w-4 h-4 mr-2"} />
  返回登录 </Button></CardFooter></Card>
-<Dialog ><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >重置成功</DialogTitle>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >重置成功</DialogTitle>
 <DialogDescription > 您的密码已重置成功，请使用新密码登录。 </DialogDescription></DialogHeader>
 <DialogFooter ><Button onClick={(e) => { router.push('/login') }}>去登录</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

@@ -251,7 +251,7 @@ null
 <Card ><CardHeader ><CardTitle >芯片信息</CardTitle></CardHeader>
 <CardContent ><div className={"max-w-lg space-y-6"}><div className={"flex flex-col gap-1.5"}><Label >芯片编码 
 <span className={"text-red-500"}>*</span></Label>
-<div className={"flex gap-2"}><Input placeholder={"请输入15位数字芯片编码"} maxLength={"15"} className={cn("flex-1", { 'border-red-500': formErrors.chipCode })} />
+<div className={"flex gap-2"}><Input value={formData.chipCode ?? ''} onChange={(e) => { formData.chipCode = e.target?.value ?? e }} placeholder={"请输入15位数字芯片编码"} maxLength={"15"} className={cn("flex-1", { 'border-red-500': formErrors.chipCode })} />
 <Button variant={"outline"} onClick={handleScanChip}><QrCode className={"w-4 h-4 mr-2"} />
  扫码录入 </Button></div>
 {formErrors.chipCode ? (<span className={"text-sm text-red-500"}>{formErrors.chipCode}</span>) : null}
@@ -259,7 +259,7 @@ null
 <span >芯片编码为15位数字，可通过扫描芯片二维码自动录入</span></div></div>
 <div className={"flex flex-col gap-1.5"}><Label >芯片品牌 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger className={cn("", { 'border-red-500': formErrors.brand })}><SelectValue placeholder={"请选择芯片品牌"} /></SelectTrigger>
+<Select value={formData.brand} onValueChange={(v) => { formData.brand = v }}><SelectTrigger className={cn("", { 'border-red-500': formErrors.brand })}><SelectValue placeholder={"请选择芯片品牌"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"瑞沃德"}>瑞沃德</SelectItem>
 <SelectItem value={"英诺特"}>英诺特</SelectItem>
 <SelectItem value={"达尔文"}>达尔文</SelectItem>
@@ -267,11 +267,11 @@ null
 {formErrors.brand ? (<span className={"text-sm text-red-500"}>{formErrors.brand}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >植入时间 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"datetime-local"} className={cn("", { 'border-red-500': formErrors.implantTime })} />
+<Input type={"datetime-local"} value={formData.implantTime ?? ''} onChange={(e) => { formData.implantTime = e.target?.value ?? e }} className={cn("", { 'border-red-500': formErrors.implantTime })} />
 {formErrors.implantTime ? (<span className={"text-sm text-red-500"}>{formErrors.implantTime}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >植入位置 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger className={cn("", { 'border-red-500': formErrors.implantLocation })}><SelectValue placeholder={"请选择植入位置"} /></SelectTrigger>
+<Select value={formData.implantLocation} onValueChange={(v) => { formData.implantLocation = v }}><SelectTrigger className={cn("", { 'border-red-500': formErrors.implantLocation })}><SelectValue placeholder={"请选择植入位置"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"颈部皮下"}>颈部皮下</SelectItem>
 <SelectItem value={"背部皮下"}>背部皮下</SelectItem>
 <SelectItem value={"左耳后"}>左耳后</SelectItem>
@@ -279,7 +279,7 @@ null
 <SelectItem value={"其他位置"}>其他位置</SelectItem></SelectContent></Select>
 {formErrors.implantLocation ? (<span className={"text-sm text-red-500"}>{formErrors.implantLocation}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >备注说明</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} placeholder={"请输入备注说明（可选）"} maxLength={"200"} rows={"3"} />
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} value={formData.remark ?? ''} onChange={(e) => { formData.remark = e.target.value }} placeholder={"请输入备注说明（可选）"} maxLength={"200"} rows={"3"} />
 <span className={"text-xs text-muted-foreground"}>{formData.remark.length}
 /200</span></div>
 <div className={"flex gap-4 pt-4"}><Button loading={submitLoading.value} onClick={handleSubmit}>{isEdit.value ? '保存修改' : '立即录入'}</Button>
@@ -288,7 +288,7 @@ null
 <div className={"py-6"}><div className={"flex flex-col items-center gap-4 text-center"}><QrCode className={"w-16 h-16 text-muted-foreground opacity-50"} />
 <div ><p className={"text-sm font-medium mb-1"}>扫码设备连接中</p>
 <p className={"text-xs text-muted-foreground"}>请使用扫码枪扫描芯片二维码，或手动输入芯片编码</p></div>
-<Input className={"w-full"} placeholder={"或手动输入芯片编码"} maxLength={"15"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleScanConfirm)(e) }} /></div></div>
+<Input className={"w-full"} value={scanInput.value ?? ''} onChange={(e) => { scanInput.value = e.target?.value ?? e }} placeholder={"或手动输入芯片编码"} maxLength={"15"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleScanConfirm)(e) }} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { scanDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleScanConfirm}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

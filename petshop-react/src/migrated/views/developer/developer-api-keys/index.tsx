@@ -125,11 +125,11 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-zhu3ym app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >密钥管理</span>
 <ElButton type={"primary"} onClick={handleCreate}><ElIcon ><Plus  /></ElIcon>
- 创建密钥 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"应用"}><ElSelect placeholder={"选择应用"} clearable={true}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"启用"} value={"active"} />
+ 创建密钥 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"应用"}><ElSelect modelValue={searchForm.applicationId} onUpdate={(v) => { searchForm.applicationId = v }} placeholder={"选择应用"} clearable={true}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.status} onUpdate={(v) => { searchForm.status = v }} placeholder={"请选择状态"} clearable={true}><ElOption label={"启用"} value={"active"} />
 <ElOption label={"禁用"} value={"inactive"} />
 <ElOption label={"已撤销"} value={"revoked"} /></ElSelect></ElFormItem>
-<ElFormItem label={"类型"}><ElSelect placeholder={"请选择类型"} clearable={true}><ElOption label={"测试"} value={"test"} />
+<ElFormItem label={"类型"}><ElSelect modelValue={searchForm.type} onUpdate={(v) => { searchForm.type = v }} placeholder={"请选择类型"} clearable={true}><ElOption label={"测试"} value={"test"} />
 <ElOption label={"生产"} value={"production"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSearch}><ElIcon ><Search  /></ElIcon>
  搜索 </ElButton>
@@ -147,7 +147,7 @@ onMounted(() => {
 <ElTableColumn label={"操作"} width={"220"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"warning"} onClick={(e) => { handleRotate(row) }}>轮换</ElButton>
 <ElButton link={true} type={"danger"} onClick={(e) => { handleRevoke(row) }}>撤销</ElButton>
 <ElButton link={true} type={"danger"} onClick={(e) => { handleDelete(row) }}>删除</ElButton></>)} /></ElTable>
-<ElPagination total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
+<ElPagination currentPage={pagination.page} onUpdateCurrentPage={(v) => { pagination.page = v }} pageSize={pagination.size} onUpdatePageSize={(v) => { pagination.size = v }} total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
     ) }
   })
   return __vm.__jsx()

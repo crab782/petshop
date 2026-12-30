@@ -28,9 +28,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -326,7 +325,7 @@ onMounted(() => {
 <span >/</span>
 <span className={"text-foreground font-medium"}> 商家审核 </span></nav>
 <Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap items-center gap-4"}><div className={"flex-1 min-w-[250px]"}><div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-10"} placeholder={"搜索商家名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-10"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索商家名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
 <div className={"flex gap-2 ml-auto"}><Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} disabled={selectedIds.value?.length === 0} loading={auditLoading.value} onClick={handleBatchApprove}><Check className={"h-4 w-4 mr-2"} />
@@ -362,7 +361,7 @@ onMounted(() => {
 {total.value}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handleSizeChange(pageSize.value) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={pageSize.value ?? ''} onChange={(e) => { pageSize.value = e.target.value }} onChange={(e) => { handleSizeChange(pageSize.value) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -374,7 +373,7 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>{totalPages.value || 1}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={currentPage.value >= totalPages.value} onClick={(e) => { handlePageChange(currentPage.value + 1) }}><ElCompat __tag="ChevronRight"></ElCompat></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={currentPage.value >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ElCompat __tag="ChevronsRight"></ElCompat></Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >商家详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >商家详情</DialogTitle></DialogHeader>
 {selectedMerchant.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家ID</label>
 <p className={"text-sm"}>{selectedMerchant.value?.id}</p></div>
 <div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家名称</label>
@@ -394,7 +393,7 @@ onMounted(() => {
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
 <Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} loading={auditLoading.value} onClick={handleApprove}> 审核通过 </Button>
 <Button variant={"destructive"} loading={auditLoading.value} onClick={(e) => { handleAudit(selectedMerchant.value!) }}> 审核拒绝 </Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >商家审核</DialogTitle></DialogHeader>
+<Dialog open={auditDialogVisible.value} onOpenChange={(v) => { auditDialogVisible.value = v }}><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >商家审核</DialogTitle></DialogHeader>
 {selectedMerchant.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家ID</label>
 <p className={"text-sm"}>{selectedMerchant.value?.id}</p></div>
 <div className={"space-y-1"}><label className={"text-sm font-medium text-muted-foreground"}>商家名称</label>
@@ -410,11 +409,11 @@ onMounted(() => {
 {(selectedMerchant.value as any).licenseImage ? (<div className={"space-y-2"}><h4 className={"text-sm font-medium text-muted-foreground"}>营业执照</h4>
 <img className={"max-w-full max-h-[300px] rounded-md border"} src={(selectedMerchant.value as any).licenseImage} alt={"License"} /></div>) : null}
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>拒绝原因</label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} rows={3} /></div></div>) : null}
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={rejectReason.value ?? ''} onChange={(e) => { rejectReason.value = e.target.value }} placeholder={"请输入拒绝原因（审核拒绝时必填）"} rows={3} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} loading={auditLoading.value} onClick={handleApprove}> 通过 </Button>
 <Button variant={"destructive"} loading={auditLoading.value} onClick={handleReject}> 拒绝 </Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
+<Dialog open={confirmDialog.value?.visible} onOpenChange={(v) => { confirmDialog.value.visible = v }}><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialog.value.visible = false }}> 取消 </Button>
 <Button variant={confirmDialog.value?.type === 'danger' ? 'destructive' : 'default'} onClick={handleConfirm} className={cn("", { 'bg-green-600 hover:bg-green-700': confirmDialog.value?.type === 'success' })}> 确定 </Button></DialogFooter></DialogContent></Dialog></div>

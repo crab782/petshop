@@ -227,7 +227,7 @@ null
 <span className={"text-red-500"}>实际值：
 {condition.actualValue}</span></div></div></div>))}</td></tr>))}</tbody></table></div></div>) : null}
 {validationResult.value?.passed && validationResult.value?.passedRules.length === 0 ? (<div className={"py-8 text-center text-muted-foreground"}> 该类目下暂无准入规则 </div>) : null}</CardContent></Card>) : null}
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >选择商家</DialogTitle></DialogHeader>
+<Dialog open={merchantDialogVisible.value} onOpenChange={(v) => { merchantDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >选择商家</DialogTitle></DialogHeader>
 <div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-20"}>商家 ID</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>商家名称</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-28"}>联系人</th>
@@ -236,7 +236,7 @@ null
 <td className={"py-3 px-4 text-sm"}>{merchant.name}</td>
 <td className={"py-3 px-4 text-sm"}>{merchant.contactPerson}</td>
 <td className={"py-3 px-4 text-sm"}>{merchant.phone}</td></tr>))}</tbody></table></div></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >选择类目</DialogTitle></DialogHeader>
+<Dialog open={categoryDialogVisible.value} onOpenChange={(v) => { categoryDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >选择类目</DialogTitle></DialogHeader>
 <div className={"max-h-[400px] overflow-y-auto"}>{(categoryTree.value)?.map((node) => (<div key={node.id}><div className={"py-2 px-3 hover:bg-muted rounded cursor-pointer"} onClick={(e) => { handleSelectCategory(node) }}>{node.name}</div>
 {node.children && node.children.length > 0 ? (<div className={"ml-4"}>{(node.children)?.map((child) => (<div className={"py-2 px-3 hover:bg-muted rounded cursor-pointer"} key={child.id} onClick={(e) => { handleSelectCategory(child) }}>{child.name}</div>))}</div>) : null}</div>))}</div></DialogContent></Dialog></div>
     ) }

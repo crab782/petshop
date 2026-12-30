@@ -285,13 +285,13 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-wvbu6g delivery-method-config-management"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/admin/dashboard' }}>首页</ElBreadcrumbItem>
 <ElBreadcrumbItem >交付方式配置</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入方式名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
-<ElFormItem label={"交付类型"}><ElSelect placeholder={"全部类型"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
+<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput modelValue={searchQuery.value} onUpdate={(v) => { searchQuery.value = v }} placeholder={"请输入方式名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"交付类型"}><ElSelect modelValue={typeFilter.value} onUpdate={(v) => { typeFilter.value = v }} placeholder={"全部类型"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"自提"} value={"pickup"} />
 <ElOption label={"配送"} value={"delivery"} />
 <ElOption label={"快递"} value={"shipping"} />
 <ElOption label={"虚拟交付"} value={"virtual"} /></ElSelect></ElFormItem>
-<ElFormItem label={"状态筛选"}><ElSelect placeholder={"全部状态"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
+<ElFormItem label={"状态筛选"}><ElSelect modelValue={enabledFilter.value} onUpdate={(v) => { enabledFilter.value = v }} placeholder={"全部状态"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"启用"} value={"true"} />
 <ElOption label={"禁用"} value={"false"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSearch}><ElIcon ><Search  /></ElIcon>
@@ -316,21 +316,21 @@ null</>)} />
 {row.enabled ? (<ElButton type={"warning"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 禁用 </ElButton>) : (<ElButton type={"success"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 启用 </ElButton>)}
 null
 <ElPopconfirm title={"确定要删除该方式吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={() => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
-<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
-<ElDialog title={editMode.value ? '编辑交付方式' : '添加交付方式'} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"方式名称"} prop={"name"}><ElInput placeholder={"请输入方式名称"} /></ElFormItem>
-<ElFormItem label={"方式编码"} prop={"code"}><ElInput placeholder={"请输入方式编码（可选）"} /></ElFormItem>
-<ElFormItem label={"交付类型"} prop={"type"}><ElSelect placeholder={"请选择交付类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"自提"} value={"pickup"} />
+<div className={"pagination-wrapper"}><ElPagination currentPage={pagination.value?.current} onUpdateCurrentPage={(v) => { pagination.value.current = v }} pageSize={pagination.value?.pageSize} onUpdatePageSize={(v) => { pagination.value.pageSize = v }} pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
+<ElDialog modelValue={dialogVisible.value} onUpdate={(v) => { dialogVisible.value = v }} title={editMode.value ? '编辑交付方式' : '添加交付方式'} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"方式名称"} prop={"name"}><ElInput modelValue={formData.value?.name} onUpdate={(v) => { formData.value.name = v }} placeholder={"请输入方式名称"} /></ElFormItem>
+<ElFormItem label={"方式编码"} prop={"code"}><ElInput modelValue={formData.value?.code} onUpdate={(v) => { formData.value.code = v }} placeholder={"请输入方式编码（可选）"} /></ElFormItem>
+<ElFormItem label={"交付类型"} prop={"type"}><ElSelect modelValue={formData.value?.type} onUpdate={(v) => { formData.value.type = v }} placeholder={"请选择交付类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"自提"} value={"pickup"} />
 <ElOption label={"配送"} value={"delivery"} />
 <ElOption label={"快递"} value={"shipping"} />
 <ElOption label={"虚拟交付"} value={"virtual"} /></ElSelect></ElFormItem>
-<ElFormItem label={"排序"} prop={"sortOrder"}><ElInputNumber min={0} max={999} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"费用"} prop={"fee"}><ElInputNumber min={0} precision={2} step={0.1} placeholder={"0 表示免费"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"包邮门槛"} prop={"freeThreshold"}><ElInputNumber min={0} precision={2} step={10} placeholder={"0 表示不包邮"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"描述"} prop={"description"}><ElInput type={"textarea"} rows={2} placeholder={"请输入方式描述"} /></ElFormItem>
-<ElFormItem label={"买家说明"} prop={"buyerInstructions"}><ElInput type={"textarea"} rows={3} placeholder={"请输入买家操作说明"} /></ElFormItem>
-<ElFormItem label={"卖家说明"} prop={"sellerInstructions"}><ElInput type={"textarea"} rows={3} placeholder={"请输入卖家操作说明"} /></ElFormItem>
-<ElFormItem label={"状态"} prop={"enabled"}><ElSwitch active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog></div>
+<ElFormItem label={"排序"} prop={"sortOrder"}><ElInputNumber modelValue={formData.value?.sortOrder} onUpdate={(v) => { formData.value.sortOrder = v }} min={0} max={999} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"费用"} prop={"fee"}><ElInputNumber modelValue={formData.value?.fee} onUpdate={(v) => { formData.value.fee = v }} min={0} precision={2} step={0.1} placeholder={"0 表示免费"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"包邮门槛"} prop={"freeThreshold"}><ElInputNumber modelValue={formData.value?.freeThreshold} onUpdate={(v) => { formData.value.freeThreshold = v }} min={0} precision={2} step={10} placeholder={"0 表示不包邮"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"描述"} prop={"description"}><ElInput modelValue={formData.value?.description} onUpdate={(v) => { formData.value.description = v }} type={"textarea"} rows={2} placeholder={"请输入方式描述"} /></ElFormItem>
+<ElFormItem label={"买家说明"} prop={"buyerInstructions"}><ElInput modelValue={formData.value?.buyerInstructions} onUpdate={(v) => { formData.value.buyerInstructions = v }} type={"textarea"} rows={3} placeholder={"请输入买家操作说明"} /></ElFormItem>
+<ElFormItem label={"卖家说明"} prop={"sellerInstructions"}><ElInput modelValue={formData.value?.sellerInstructions} onUpdate={(v) => { formData.value.sellerInstructions = v }} type={"textarea"} rows={3} placeholder={"请输入卖家操作说明"} /></ElFormItem>
+<ElFormItem label={"状态"} prop={"enabled"}><ElSwitch modelValue={formData.value?.enabled} onUpdate={(v) => { formData.value.enabled = v }} active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

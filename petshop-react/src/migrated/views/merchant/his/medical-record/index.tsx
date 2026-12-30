@@ -177,17 +177,17 @@ onMounted(() => {
 <Button variant={"outline"} onClick={handleExport}><Download className={"h-4 w-4 mr-2"} />
  导出 </Button></div></div>
 <Card className={"mb-6"}><CardContent className={"p-4"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><Label >关键字</Label>
-<Input className={"w-48"} placeholder={"宠物名称/主人姓名"} /></div>
+<Input className={"w-48"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"宠物名称/主人姓名"} /></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"initial"}>初诊</SelectItem>
 <SelectItem value={"treatment"}>治疗中</SelectItem>
 <SelectItem value={"completed"}>已完成</SelectItem>
 <SelectItem value={"archived"}>已归档</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >开始日期</Label>
-<Input className={"w-36"} type={"date"} /></div>
+<Input className={"w-36"} value={searchForm.startDate ?? ''} onChange={(e) => { searchForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"space-y-2"}><Label >结束日期</Label>
-<Input className={"w-36"} type={"date"} /></div>
+<Input className={"w-36"} value={searchForm.endDate ?? ''} onChange={(e) => { searchForm.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
@@ -217,7 +217,7 @@ onMounted(() => {
  打印 </Button>
 <Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-3 w-3 mr-1"} />
  删除 </Button></div></td></tr>))}
-{!recordsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={9}> 暂无数据 </td></tr>) : null}</tbody></table>)}
+{!recordsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table>)}
 null
 <div className={"flex items-center justify-between px-4 py-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}

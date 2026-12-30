@@ -278,20 +278,20 @@ onMounted(() => {
 <p className={"text-2xl font-bold"}>{warningStats.value?.resolved}</p></div></div></CardContent></Card></div>
 <Card ><CardHeader ><CardTitle >筛选条件</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><Label >预警级别</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部级别"} /></SelectTrigger>
+<Select value={filterLevel.value} onValueChange={(v) => { filterLevel.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部级别"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"low"}>低</SelectItem>
 <SelectItem value={"medium"}>中</SelectItem>
 <SelectItem value={"high"}>高</SelectItem>
 <SelectItem value={"critical"}>严重</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >预警类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
+<Select value={filterType.value} onValueChange={(v) => { filterType.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"revenue"}>营收预警</SelectItem>
 <SelectItem value={"order"}>订单预警</SelectItem>
 <SelectItem value={"user"}>用户预警</SelectItem>
 <SelectItem value={"product"}>商品预警</SelectItem>
 <SelectItem value={"system"}>系统预警</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >处理状态</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={filterStatus.value} onValueChange={(v) => { filterStatus.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待处理</SelectItem>
 <SelectItem value={"processing"}>处理中</SelectItem>
 <SelectItem value={"resolved"}>已解决</SelectItem></SelectContent></Select></div>
@@ -328,12 +328,12 @@ onMounted(() => {
 <div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.page === 1} onClick={(e) => { handlePageChange(pagination.value?.page - 1) }}> 上一页 </Button>
 <span className={"text-sm"}>{pagination.value?.page}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.page * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.page + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >处理预警</DialogTitle></DialogHeader>
+<Dialog open={processDialogVisible.value} onOpenChange={(v) => { processDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >处理预警</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >处理说明</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} rows={"4"} placeholder={"请输入处理说明"} /></div></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} value={processForm.value?.note ?? ''} onChange={(e) => { processForm.value.note = e.target.value }} rows={"4"} placeholder={"请输入处理说明"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { processDialogVisible.value = false }}>取消</Button>
 <Button onClick={submitProcess}>提交</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[800px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >预警规则设置</DialogTitle></DialogHeader>
+<Dialog open={showRuleDialog.value} onOpenChange={(v) => { showRuleDialog.value = v }}><DialogContent className={"max-w-[800px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >预警规则设置</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"mb-4"}><Button size={"sm"} onClick={handleAddRule}><Plus className={"w-4 h-4 mr-2"} />
  添加规则 </Button></div>
 <Table ><TableHeader ><TableRow ><TableHead className={"w-[150px]"}>规则名称</TableHead>
@@ -350,7 +350,7 @@ onMounted(() => {
  
 {row.threshold}</TableCell>
 <TableCell ><Badge size={"sm"} className={cn("", levelBadgeMap[row.level] || 'bg-gray-100 text-gray-800')}>{getLevelText(row.level)}</Badge></TableCell>
-<TableCell ><Switch onUpdate={(v) => { handleToggleRule(row) }} /></TableCell>
+<TableCell ><Switch modelValue={row.enabled} onUpdate={(v) => { row.enabled = v }} onUpdate={(v) => { handleToggleRule(row) }} /></TableCell>
 <TableCell className={"text-right space-x-2"}><Button size={"sm"} onClick={(e) => { handleEditRule(row) }}>编辑</Button>
 <Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDeleteRule(row) }}>删除</Button></TableCell></TableRow>))}</TableBody></Table></div></DialogContent></Dialog>
 <Dialog open={!!currentWarning.value && !!currentWarning.value.id} onOpenChange={(e) => { (open: boolean) => { if (!open) currentWarning.value = null } }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >预警详情</DialogTitle></DialogHeader>

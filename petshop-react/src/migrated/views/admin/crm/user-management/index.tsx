@@ -47,7 +47,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -340,24 +339,24 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-9"} placeholder={"用户名/手机号/邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-9"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"用户名/手机号/邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >手机号</Label>
-<Input placeholder={"请输入手机号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input value={searchForm.phone ?? ''} onChange={(e) => { searchForm.phone = e.target?.value ?? e }} placeholder={"请输入手机号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-2"}><Label >邮箱</Label>
-<Input placeholder={"请输入邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input value={searchForm.email ?? ''} onChange={(e) => { searchForm.email = e.target?.value ?? e }} placeholder={"请输入邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >风险等级</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.riskLevel} onValueChange={(v) => { searchForm.riskLevel = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(riskLevelOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >标签</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.tagId} onValueChange={(v) => { searchForm.tagId = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(allTags.value)?.map((tag) => (<SelectItem key={tag.id} value={tag.id}>{tag.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >开始日期</Label>
-<Input type={"date"} /></div>
+<Input value={searchForm.startDate ?? ''} onChange={(e) => { searchForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"space-y-2"}><Label >结束日期</Label>
-<Input type={"date"} /></div></div>
+<Input value={searchForm.endDate ?? ''} onChange={(e) => { searchForm.endDate = e.target?.value ?? e }} type={"date"} /></div></div>
 <div className={"flex gap-2 mt-4"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
@@ -410,7 +409,7 @@ null</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={10}>10</SelectItem>
 <SelectItem value={20}>20</SelectItem>
 <SelectItem value={50}>50</SelectItem>
@@ -422,7 +421,7 @@ null</div></td></tr>))}</tbody></table></div>
 {totalPages()}</span>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >用户标签管理</DialogTitle></DialogHeader>
+<Dialog open={tagDialogVisible.value} onOpenChange={(v) => { tagDialogVisible.value = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >用户标签管理</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >用户标签</Label>
 <div className={"flex flex-wrap gap-2"}>{(allTags.value)?.map((tag) => (<label className={"flex items-center gap-2 cursor-pointer"} key={tag.id}><Checkbox checked={selectedTagIds.value?.includes(tag.id)} onCheckedChange={(e) => { (checked) => {
                     if (checked) {
@@ -436,11 +435,11 @@ null</div></td></tr>))}</tbody></table></div>
  新建标签 </Button>
 <Button variant={"outline"} onClick={(e) => { tagDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSaveTags}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[400px]"}><DialogHeader ><DialogTitle >新建标签</DialogTitle></DialogHeader>
+<Dialog open={tagFormVisible.value} onOpenChange={(v) => { tagFormVisible.value = v }}><DialogContent className={"sm:max-w-[400px]"}><DialogHeader ><DialogTitle >新建标签</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >标签名称</Label>
-<Input placeholder={"请输入标签名称"} /></div>
+<Input value={newTagForm.name ?? ''} onChange={(e) => { newTagForm.name = e.target?.value ?? e }} placeholder={"请输入标签名称"} /></div>
 <div className={"space-y-2"}><Label >标签颜色</Label>
-<Input type={"color"} /></div></div>
+<Input value={newTagForm.color ?? ''} onChange={(e) => { newTagForm.color = e.target?.value ?? e }} type={"color"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { tagFormVisible.value = false }}>取消</Button>
 <Button onClick={handleSaveNewTag}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

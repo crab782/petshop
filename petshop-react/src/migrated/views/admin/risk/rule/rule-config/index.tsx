@@ -235,12 +235,12 @@ onMounted(() => {
 <div className={"vs-faxdl9 p-5 space-y-5"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><Settings className={"w-5 h-5 text-indigo-500"} />
  规则配置管理 </CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end mb-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>规则名称</label>
-<Input className={"w-48"} placeholder={"请输入规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-48"} value={queryForm.keyword ?? ''} onChange={(e) => { queryForm.keyword = e.target?.value ?? e }} placeholder={"请输入规则名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>规则类型</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.ruleType} onValueChange={(v) => { queryForm.ruleType = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(ruleTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={queryForm.status} onValueChange={(v) => { queryForm.status = v }} onValueChange={(v) => { handleSearch }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>启用</SelectItem>
 <SelectItem value={"inactive"}>禁用</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
@@ -274,27 +274,27 @@ onMounted(() => {
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>规则名称 
 <span className={"text-destructive"}>*</span></label>
-<Input placeholder={"请输入规则名称"} /></div>
+<Input value={form.ruleName ?? ''} onChange={(e) => { form.ruleName = e.target?.value ?? e }} placeholder={"请输入规则名称"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>规则类型 
 <span className={"text-destructive"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择规则类型"} /></SelectTrigger>
+<Select value={form.ruleType} onValueChange={(v) => { form.ruleType = v }}><SelectTrigger ><SelectValue placeholder={"请选择规则类型"} /></SelectTrigger>
 <SelectContent >{(ruleTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>规则级别</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择规则级别"} /></SelectTrigger>
+<Select value={form.ruleLevel} onValueChange={(v) => { form.ruleLevel = v }}><SelectTrigger ><SelectValue placeholder={"请选择规则级别"} /></SelectTrigger>
 <SelectContent >{(ruleLevelOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={form.status} onValueChange={(v) => { form.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>启用</SelectItem>
 <SelectItem value={"inactive"}>禁用</SelectItem></SelectContent></Select></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>描述</label>
-<textarea className={"w-full h-20 p-2 border rounded-md resize-none"} placeholder={"请输入描述"} /></div>
+<textarea className={"w-full h-20 p-2 border rounded-md resize-none"} value={form.description ?? ''} onChange={(e) => { form.description = e.target.value }} placeholder={"请输入描述"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>触发条件 (JSON格式)</label>
-<textarea className={"w-full h-24 p-2 border rounded-md resize-none font-mono text-sm"} placeholder={"{\"amount\": 10000, \"timeRange\": \"24h\"}"} /></div>
+<textarea className={"w-full h-24 p-2 border rounded-md resize-none font-mono text-sm"} value={form.conditions ?? ''} onChange={(e) => { form.conditions = e.target.value }} placeholder={"{\"amount\": 10000, \"timeRange\": \"24h\"}"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>执行动作 (JSON格式)</label>
-<textarea className={"w-full h-24 p-2 border rounded-md resize-none font-mono text-sm"} placeholder={"{\"alert\": true, \"block\": false}"} /></div></div>
+<textarea className={"w-full h-24 p-2 border rounded-md resize-none font-mono text-sm"} value={form.actions ?? ''} onChange={(e) => { form.actions = e.target.value }} placeholder={"{\"alert\": true, \"block\": false}"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button loading={formLoading.value} onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

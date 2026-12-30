@@ -187,7 +187,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-oov255 audit-page"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/admin' }}>首页</ElBreadcrumbItem>
 <ElBreadcrumbItem >店铺审核</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"search-card"} shadow={"hover"}><div className={"search-bar"}><ElInput placeholder={"搜索店铺名称"} prefixIcon={Search} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["max-width: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<ElCard className={"search-card"} shadow={"hover"}><div className={"search-bar"}><ElInput modelValue={searchKeyword.value} onUpdate={(v) => { searchKeyword.value = v }} placeholder={"搜索店铺名称"} prefixIcon={Search} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["max-width: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <ElButton type={"primary"} icon={Search} onClick={handleSearch}>搜索</ElButton>
 <div className={"batch-actions"}><ElButton type={"success"} disabled={selectedRows.value?.length === 0} loading={auditLoading.value} onClick={handleBatchApprove}> 批量通过 </ElButton>
 <ElButton type={"danger"} disabled={selectedRows.value?.length === 0} loading={auditLoading.value} onClick={handleBatchReject}> 批量拒绝 </ElButton></div></div></ElCard>
@@ -202,7 +202,7 @@ onMounted(() => {
 <ElButton type={"primary"} size={"small"} icon={View} onClick={(e) => { handleViewDetail(row) }}> 查看详情 </ElButton></>)} /></ElTable>
 {total.value > 0 ? (<ElPagination currentPage={currentPage.value} pageSize={pageSize.value} total={total.value} layout={"total, sizes, prev, pager, next, jumper"} onSizeChange={handleSizeChange} onCurrentChange={handlePageChange} style={["margin-top: 20px; justify-content: flex-end;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />) : null}
 {!loading.value && shops.value?.length === 0 ? (<ElEmpty description={"暂无待审核店铺"} />) : null}</ElCard>
-<ElDialog title={"店铺详情"} width={"600px"} vSlotFooter={() => (<><div className={"dialog-footer"}><ElButton onClick={(e) => { detailDialogVisible.value = false }}>关闭</ElButton>
+<ElDialog modelValue={detailDialogVisible.value} onUpdate={(v) => { detailDialogVisible.value = v }} title={"店铺详情"} width={"600px"} vSlotFooter={() => (<><div className={"dialog-footer"}><ElButton onClick={(e) => { detailDialogVisible.value = false }}>关闭</ElButton>
 <ElButton type={"success"} loading={auditLoading.value} onClick={handleApprove}> 审核通过 </ElButton>
 <ElButton type={"danger"} loading={auditLoading.value} onClick={(e) => { handleAudit(selectedShop.value!) }}> 审核拒绝 </ElButton></div></>)}>{selectedShop.value ? (<div className={"shop-detail"}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"店铺ID"}>{selectedShop.value?.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"店铺名称"}>{selectedShop.value?.name}</ElDescriptionsItem>
@@ -213,7 +213,7 @@ onMounted(() => {
 <ElDescriptionsItem label={"申请时间"} span={2}>{selectedShop.value?.createTime}</ElDescriptionsItem></ElDescriptions>
 {selectedShop.value?.licenseImage ? (<div className={"license-section"}><h4 >营业执照</h4>
 <ElImage src={selectedShop.value?.licenseImage} previewSrcList={[selectedShop.value?.licenseImage]} fit={"contain"} style={["max-width: 100%; max-height: 300px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>) : null}</div>) : null}</ElDialog>
-<ElDialog title={"店铺审核"} width={"600px"} vSlotFooter={() => (<><div className={"dialog-footer"}><ElButton onClick={(e) => { auditDialogVisible.value = false }}>取消</ElButton>
+<ElDialog modelValue={auditDialogVisible.value} onUpdate={(v) => { auditDialogVisible.value = v }} title={"店铺审核"} width={"600px"} vSlotFooter={() => (<><div className={"dialog-footer"}><ElButton onClick={(e) => { auditDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"success"} loading={auditLoading.value} onClick={handleApprove}> 通过 </ElButton>
 <ElButton type={"danger"} loading={auditLoading.value} onClick={handleReject}> 拒绝 </ElButton></div></>)}>{selectedShop.value ? (<div className={"audit-content"}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"店铺ID"}>{selectedShop.value?.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"店铺名称"}>{selectedShop.value?.name}</ElDescriptionsItem>
@@ -223,7 +223,7 @@ onMounted(() => {
 <ElDescriptionsItem label={"描述"} span={2}>{selectedShop.value?.description || '-'}</ElDescriptionsItem></ElDescriptions>
 {selectedShop.value?.licenseImage ? (<div className={"license-section"}><h4 >营业执照</h4>
 <ElImage src={selectedShop.value?.licenseImage} previewSrcList={[selectedShop.value?.licenseImage]} fit={"contain"} style={["max-width: 100%; max-height: 300px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>) : null}
-<ElForm className={"reject-form"} label-position={"top"}><ElFormItem label={"拒绝原因"}><ElInput type={"textarea"} rows={3} placeholder={"请输入拒绝原因（审核拒绝时必填）"} /></ElFormItem></ElForm></div>) : null}</ElDialog></div>
+<ElForm className={"reject-form"} label-position={"top"}><ElFormItem label={"拒绝原因"}><ElInput modelValue={rejectReason.value} onUpdate={(v) => { rejectReason.value = v }} type={"textarea"} rows={3} placeholder={"请输入拒绝原因（审核拒绝时必填）"} /></ElFormItem></ElForm></div>) : null}</ElDialog></div>
     ) }
   })
   return __vm.__jsx()

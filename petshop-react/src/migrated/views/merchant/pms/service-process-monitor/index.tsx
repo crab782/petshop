@@ -127,8 +127,8 @@ onMounted(() => {
 <div className={"text-3xl font-bold text-blue-600"}>{processMonitorList.value?.filter(r => r.status === 'in_progress').length}</div></div>
 <div ><div className={"text-sm text-gray-500 mb-1"}>已完成</div>
 <div className={"text-3xl font-bold text-green-600"}>{processMonitorList.value?.filter(r => r.status === 'completed').length}</div></div></div>
-<div className={"flex flex-wrap gap-3 mb-6"}><Input className={"w-40"} placeholder={"搜索技师"} />
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"状态"} /></SelectTrigger>
+<div className={"flex flex-wrap gap-3 mb-6"}><Input className={"w-40"} value={searchTechnician.value ?? ''} onChange={(e) => { searchTechnician.value = e.target?.value ?? e }} placeholder={"搜索技师"} />
+<Select value={searchStatus.value} onValueChange={(v) => { searchStatus.value = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>
 <Button variant={"outline"} onClick={resetFilters}><RefreshCw className={"w-4 h-4 mr-2"} />
  重置 </Button></div>
@@ -151,11 +151,11 @@ onMounted(() => {
 <TableCell ><Badge variant={getStatusType(row.status)}>{getStatusText(row.status)}</Badge></TableCell>
 <TableCell ><div className={"flex items-center gap-2"}><div className={"flex-1 h-2 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full bg-blue-500 rounded-full transition-all"} style={[{ width: row.status === 'completed' ? '100%' : row.status === 'in_progress' ? '60%' : '0%' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"text-xs text-gray-500"}>{row.status === 'completed' ? '100%' : row.status === 'in_progress' ? '60%' : '0%'}</span></div></TableCell></TableRow>))}
-{paginatedRecords.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={9}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
+{paginatedRecords.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"9"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}>共 
 {totalCount.value}
  条记录</div>
-<div className={"flex items-center gap-2"}><Select ><SelectTrigger className={"w-24"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-2"}><Select value={pageSize.value} onValueChange={(v) => { pageSize.value = v }}><SelectTrigger className={"w-24"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10/页</SelectItem>
 <SelectItem value={"20"}>20/页</SelectItem>
 <SelectItem value={"50"}>50/页</SelectItem></SelectContent></Select>

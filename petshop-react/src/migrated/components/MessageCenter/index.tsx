@@ -10,9 +10,8 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { defineProps, defineEmits } from '@/migration/compat'
 import { DynamicComponent } from '@/migration/compat/jsx'
-
+import { defineProps, defineEmits } from '@/migration/compat'
 const visible: any = undefined
 
 
@@ -214,7 +213,7 @@ onUnmounted(() => {
 <div className={"p-4"}><div className={"mb-4 text-center"}><Badge className={"text-sm"} variant={"destructive"}> 未读 
 {unreadCount.value}
  条 </Badge></div>
-<Tabs ><TabsList className={"w-full mb-4"}><TabsTrigger className={"flex-1"} value={"all"}> 全部 </TabsTrigger>
+<Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList className={"w-full mb-4"}><TabsTrigger className={"flex-1"} value={"all"}> 全部 </TabsTrigger>
 {(typeMap)?.map((typeInfo, type) => (<TabsTrigger className={"flex-1 relative"} key={type} value={type}>{typeInfo.label}
  
 {unreadCountByType.value[type] > 0 ? (<Badge className={"ml-1 text-xs"} variant={"destructive"}>{unreadCountByType.value[type]}</Badge>) : null}</TabsTrigger>))}</TabsList>

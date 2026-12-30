@@ -159,13 +159,13 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-o44pgv min-h-screen bg-gray-50 px-4 py-8"}><div className={"max-w-7xl mx-auto"}><Card ><CardHeader ><CardTitle >我的评价</CardTitle></CardHeader>
-<CardContent className={"space-y-6"}><div className={"flex flex-col sm:flex-row gap-4"}><div className={"flex-1"}><Select ><SelectTrigger ><SelectValue placeholder={"评价类型"} /></SelectTrigger>
+<CardContent className={"space-y-6"}><div className={"flex flex-col sm:flex-row gap-4"}><div className={"flex-1"}><Select value={filterType.value} onValueChange={(v) => { filterType.value = v }}><SelectTrigger ><SelectValue placeholder={"评价类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部类型</SelectItem>
 <SelectItem value={"service"}>服务评价</SelectItem>
 <SelectItem value={"product"}>商品评价</SelectItem></SelectContent></Select></div>
-<div className={"flex-1"}><div className={"flex gap-2"}><Input type={"date"} placeholder={"开始日期"} />
+<div className={"flex-1"}><div className={"flex gap-2"}><Input type={"date"} value={dateRange.value![0] ?? ''} onChange={(e) => { dateRange.value![0] = e.target?.value ?? e }} placeholder={"开始日期"} />
 <span className={"flex items-center text-gray-500"}>至</span>
-<Input type={"date"} placeholder={"结束日期"} /></div></div>
+<Input type={"date"} value={dateRange.value![1] ?? ''} onChange={(e) => { dateRange.value![1] = e.target?.value ?? e }} placeholder={"结束日期"} /></div></div>
 <div className={"flex gap-2"}><Button onClick={handleFilter}>筛选</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></div>
 {loading.value ? (<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-24 text-center"}>评价编号</TableHead>
@@ -194,7 +194,7 @@ null
 {total.value > 0 ? (<div className={"flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
 {total.value}
  条记录，每页 
-<Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-20 inline-flex"}><SelectValue  /></SelectTrigger>
+<Select value={pageSize.value} onValueChange={(v) => { pageSize.value = v }} onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-20 inline-flex"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"5"}>5</SelectItem>
 <SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
@@ -205,12 +205,12 @@ null
 {currentPage.value}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { currentPage.value++ }}>下一页</Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >编辑评价</DialogTitle></DialogHeader>
+<Dialog open={editDialogVisible.value} onOpenChange={(v) => { editDialogVisible.value = v }}><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >编辑评价</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >评分</Label>
 <div className={"flex gap-2"}>{(5)?.map((star) => (<button key={star} onClick={(e) => { editForm.value.rating = star }} className={cn("text-3xl focus:outline-none", star <= editForm.value?.rating ? 'text-yellow-500' : 'text-gray-300')}>{star <= editForm.value?.rating ? '★' : '☆'}</button>))}</div>
 <div className={"text-sm text-gray-500"}>{['极差', '失望', '一般', '满意', '惊喜'][editForm.value?.rating - 1]}</div></div>
 <div className={"space-y-2"}><Label htmlFor={"edit-comment"}>评价内容</Label>
-<Input className={"min-h-24"} id={"edit-comment"} type={"textarea"} placeholder={"请输入评价内容"} maxLength={"500"} />
+<Input className={"min-h-24"} id={"edit-comment"} value={editForm.value?.comment ?? ''} onChange={(e) => { editForm.value.comment = e.target?.value ?? e }} type={"textarea"} placeholder={"请输入评价内容"} maxLength={"500"} />
 <div className={"text-sm text-gray-500 text-right"}>{editForm.value?.comment.length}
 /500</div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { editDialogVisible.value = false }}>取消</Button>

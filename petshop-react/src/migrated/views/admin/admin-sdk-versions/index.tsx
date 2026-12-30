@@ -121,13 +121,13 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-jk6enj app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >SDK 版本管理</span>
 <ElButton type={"primary"} onClick={handleCreate}><ElIcon ><Plus  /></ElIcon>
- 发布新版本 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"语言"}><ElSelect placeholder={"请选择语言"} clearable={true}><ElOption label={"JavaScript/TypeScript"} value={"javascript"} />
+ 发布新版本 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"语言"}><ElSelect modelValue={searchForm.language} onUpdate={(v) => { searchForm.language = v }} placeholder={"请选择语言"} clearable={true}><ElOption label={"JavaScript/TypeScript"} value={"javascript"} />
 <ElOption label={"Python"} value={"python"} />
 <ElOption label={"Java"} value={"java"} />
 <ElOption label={"Go"} value={"go"} />
 <ElOption label={"PHP"} value={"php"} />
 <ElOption label={"C#"} value={"csharp"} /></ElSelect></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"已发布"} value={"published"} />
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.status} onUpdate={(v) => { searchForm.status = v }} placeholder={"请选择状态"} clearable={true}><ElOption label={"已发布"} value={"published"} />
 <ElOption label={"已废弃"} value={"deprecated"} />
 <ElOption label={"最新版本"} value={"latest"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSearch}><ElIcon ><Search  /></ElIcon>
@@ -145,7 +145,7 @@ null</>)} />
 <ElTableColumn label={"操作"} width={"220"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { handleEdit(row) }}>编辑</ElButton>
 {!row.isLatest ? (<ElButton link={true} type={"success"} onClick={(e) => { handleMarkLatest(row) }}>设为最新</ElButton>) : null}
 <ElButton link={true} type={"danger"} onClick={(e) => { handleDelete(row) }}>删除</ElButton></>)} /></ElTable>
-<ElPagination total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
+<ElPagination currentPage={pagination.page} onUpdateCurrentPage={(v) => { pagination.page = v }} pageSize={pagination.size} onUpdatePageSize={(v) => { pagination.size = v }} total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
     ) }
   })
   return __vm.__jsx()

@@ -276,10 +276,10 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-qc8ifx p-5"}><div className={"flex flex-col gap-5"}><Card ><div className={"p-4"}><div className={"flex flex-wrap gap-3"}><div className={"flex items-center gap-2"}><Search className={"w-4 h-4 text-gray-400"} />
-<Input className={"w-50"} placeholder={"请输入人员姓名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
-<Select className={"w-40"} placeholder={"全部人员"}>{(userOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</Select>
-<Select className={"w-40"} placeholder={"全部周期"}>{(periodOptions)?.map((period) => (<SelectItem key={period} value={period}>{period}</SelectItem>))}</Select>
-<Select className={"w-30"} placeholder={"全部等级"}><SelectItem value={"A"}>A</SelectItem>
+<Input className={"w-50"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入人员姓名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Select className={"w-40"} value={userFilter.value} onValueChange={(v) => { userFilter.value = v }} placeholder={"全部人员"}>{(userOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</Select>
+<Select className={"w-40"} value={periodFilter.value} onValueChange={(v) => { periodFilter.value = v }} placeholder={"全部周期"}>{(periodOptions)?.map((period) => (<SelectItem key={period} value={period}>{period}</SelectItem>))}</Select>
+<Select className={"w-30"} value={gradeFilter.value} onValueChange={(v) => { gradeFilter.value = v }} placeholder={"全部等级"}><SelectItem value={"A"}>A</SelectItem>
 <SelectItem value={"B"}>B</SelectItem>
 <SelectItem value={"C"}>C</SelectItem>
 <SelectItem value={"D"}>D</SelectItem>
@@ -322,7 +322,7 @@ null</TableCell>
 <div className={"flex justify-between items-center mt-4 pt-4 border-t"}><span className={"text-sm text-gray-500"}>共 
 {pagination.value?.total}
  条</span>
-<div className={"flex gap-2"}><Select className={"w-20"} onChange={loadPerformances}><SelectItem value={"10"}>10/页</SelectItem>
+<div className={"flex gap-2"}><Select className={"w-20"} value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onChange={loadPerformances}><SelectItem value={"10"}>10/页</SelectItem>
 <SelectItem value={"20"}>20/页</SelectItem>
 <SelectItem value={"50"}>50/页</SelectItem>
 <SelectItem value={"100"}>100/页</SelectItem></Select>
@@ -331,7 +331,7 @@ null</TableCell>
 {pagination.value?.current}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { () => handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div></Card></div>
-<Dialog ><div className={"fixed inset-0 z-50 flex items-center justify-center bg-black/50"}><div className={"bg-white rounded-lg shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto"}><div className={"p-6 border-b flex justify-between items-center"}><h3 className={"text-lg font-semibold text-gray-900"}>{isEditKPI.value ? '编辑 KPI' : 'KPI 设置'}</h3>
+<Dialog open={kpiDialogVisible.value} onOpenChange={(v) => { kpiDialogVisible.value = v }}><div className={"fixed inset-0 z-50 flex items-center justify-center bg-black/50"}><div className={"bg-white rounded-lg shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto"}><div className={"p-6 border-b flex justify-between items-center"}><h3 className={"text-lg font-semibold text-gray-900"}>{isEditKPI.value ? '编辑 KPI' : 'KPI 设置'}</h3>
 <Button onClick={handleAddKPI}><Plus className={"w-4 h-4 mr-2"} />
  添加 KPI </Button></div>
 <div className={"p-6"}><Table ><TableHeader ><TableRow ><TableHead >指标名称</TableHead>
@@ -351,7 +351,7 @@ null</TableCell>
 <TableCell ><div className={"flex gap-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleEditKPI(row) }}>编辑</Button>
 <Button variant={"link"} size={"sm"} onClick={(e) => { handleDeleteKPI(row) }}>删除</Button></div></TableCell></TableRow>))}</TableBody></Table></div>
 <div className={"p-6 border-t flex justify-end gap-2"}><Button variant={"outline"} onClick={(e) => { kpiDialogVisible.value = false }}>关闭</Button></div></div></div></Dialog>
-<Dialog ><div className={"fixed inset-0 z-50 flex items-center justify-center bg-black/50"}><div className={"bg-white rounded-lg shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto"}><div className={"p-6 border-b"}><h3 className={"text-lg font-semibold text-gray-900"}>绩效统计</h3></div>
+<Dialog open={statsDialogVisible.value} onOpenChange={(v) => { statsDialogVisible.value = v }}><div className={"fixed inset-0 z-50 flex items-center justify-center bg-black/50"}><div className={"bg-white rounded-lg shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto"}><div className={"p-6 border-b"}><h3 className={"text-lg font-semibold text-gray-900"}>绩效统计</h3></div>
 <div className={"p-6"}><div className={"grid grid-cols-3 gap-4"}><div className={"text-center p-4 bg-gray-50 rounded-lg"}><div className={"text-sm text-gray-500 mb-2"}>平均总分</div>
 <div className={"text-3xl font-bold text-blue-500"}>{statsData.value?.avgTotalScore || 0}
 分</div></div>

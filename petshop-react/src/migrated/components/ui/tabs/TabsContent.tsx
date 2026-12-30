@@ -5,9 +5,8 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { inject, computed } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { defineProps, Ref } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
-
+import { defineProps, Ref } from '@/migration/compat'
 
 
 

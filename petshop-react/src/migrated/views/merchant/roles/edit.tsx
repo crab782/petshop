@@ -121,11 +121,11 @@ onMounted(() => {
 <Button variant={"outline"} onClick={handleBack}>返回</Button></div></CardHeader>
 <CardContent ><div className={"space-y-6"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>角色名称 
 <span className={"text-red-500"}>*</span></label>
-<input className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入角色名称"} maxLength={50} />
+<input className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"} value={form.name ?? ''} onChange={(e) => { form.name = e.target.value }} placeholder={"请输入角色名称"} maxLength={"50"} />
 <div className={"text-xs text-muted-foreground text-right"}>{form.name.length}
 /50</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>描述</label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[100px] focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入角色描述"} maxLength={255} />
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[100px] focus:outline-none focus:ring-2 focus:ring-ring"} value={form.description ?? ''} onChange={(e) => { form.description = e.target.value }} placeholder={"请输入角色描述"} maxLength={"255"} />
 <div className={"text-xs text-muted-foreground text-right"}>{form.description.length}
 /255</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>权限选择 

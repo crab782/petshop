@@ -439,7 +439,7 @@ onMounted(() => {
  任务进度</h4>
 <div className={"progress-section"}><ElProgress percentage={task.value?.progress} strokeWidth={20} textInside={true} />
 <div className={"progress-actions"}><ElButton type={"primary"} size={"small"} onClick={handleUpdateProgress} disabled={task.value?.status === 'completed' || task.value?.status === 'cancelled'}> 更新进度 </ElButton></div></div></div>
-{showProgressSlider.value ? (<div className={"progress-slider-section"}><ElSlider min={0} max={100} step={5} />
+{showProgressSlider.value ? (<div className={"progress-slider-section"}><ElSlider modelValue={progressValue.value} onUpdate={(v) => { progressValue.value = v }} min={0} max={100} step={5} />
 <div className={"slider-actions"}><ElButton size={"small"} onClick={(e) => { showProgressSlider.value = false }}>取消</ElButton>
 <ElButton type={"primary"} size={"small"} loading={submitLoading.value} onClick={confirmProgressUpdate}> 确认 </ElButton></div></div>) : null}
 <div className={"section"}><h4 >操作</h4>
@@ -456,7 +456,7 @@ onMounted(() => {
 {taskLogs.value?.length === 0 ? (<div className={"empty-text"}> 暂无日志记录 </div>) : null}</ElCard>
 <ElCard className={"comments-card"} shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span ><ElIcon ><ElCompat __tag="ChatDotRound"></ElCompat></ElIcon>
  评论</span>
-<ElButton type={"primary"} size={"small"} onClick={(e) => { showCommentInput.value = !showCommentInput.value }}>{showCommentInput.value ? '取消' : '添加评论'}</ElButton></div></>)}>{showCommentInput.value ? (<div className={"comment-input-section"}><ElInput type={"textarea"} rows={3} placeholder={"请输入评论内容"} maxLength={"1000"} show-word-limit={true} />
+<ElButton type={"primary"} size={"small"} onClick={(e) => { showCommentInput.value = !showCommentInput.value }}>{showCommentInput.value ? '取消' : '添加评论'}</ElButton></div></>)}>{showCommentInput.value ? (<div className={"comment-input-section"}><ElInput modelValue={commentText.value} onUpdate={(v) => { commentText.value = v }} type={"textarea"} rows={3} placeholder={"请输入评论内容"} maxLength={"1000"} show-word-limit={true} />
 <div className={"comment-actions"}><ElButton type={"primary"} loading={submitLoading.value} onClick={handleAddComment}> 提交评论 </ElButton></div></div>) : null}
 <div className={"comments-list"}>{(taskComments.value)?.map((comment) => (<div className={"comment-item"} key={comment.id}><div className={"comment-header"}><span className={"comment-author"}>{comment.authorName}</span>
 <span className={"comment-time"}>{formatDateTime(comment.createdAt)}</span></div>

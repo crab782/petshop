@@ -165,7 +165,7 @@ null</CardContent></Card>
 <td className={"p-3 text-sm"}>{formatDate(row.validUntil)}</td>
 <td className={"p-3 text-center"}><Button className={"p-0 h-auto text-primary"} variant={"link"} onClick={(e) => { viewDetail(row) }}> 查看详情 </Button></td></tr>))}</tbody></table></div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >评估详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >评估详情</DialogTitle></DialogHeader>
 {currentDetail.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4 mb-4"}><div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>评估ID</div>
 <div className={"px-4 py-3 text-sm flex-1"}>{currentDetail.value?.id}</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>信用评分</div>

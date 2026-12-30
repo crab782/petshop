@@ -82,40 +82,40 @@ onMounted(() => {
 重置</Button>
 <Button onClick={handleSubmit} disabled={submitting.value}><Save className={"mr-2 h-4 w-4"} />
 保存</Button></div></div></CardHeader>
-<CardContent ><Tabs ><TabsList >{(tabConfig)?.map((tab) => (<TabsTrigger key={tab.key} value={tab.key}><DynamicComponent className={"mr-2 h-4 w-4"} is={tab.icon} />
+<CardContent ><Tabs value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList >{(tabConfig)?.map((tab) => (<TabsTrigger key={tab.key} value={tab.key}><DynamicComponent className={"mr-2 h-4 w-4"} is={tab.icon} />
  
 {tab.label}</TabsTrigger>))}</TabsList>
 <TabsContent className={"mt-6"} value={"basic"}><div className={"space-y-6"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >平台名称 
 <span className={"text-destructive"}>*</span></Label>
-<Input placeholder={"请输入平台名称"} maxLength={"100"} /></div>
+<Input value={platformInfo.platformName ?? ''} onChange={(e) => { platformInfo.platformName = e.target?.value ?? e }} placeholder={"请输入平台名称"} maxLength={"100"} /></div>
 <div className={"space-y-2"}><Label >平台域名</Label>
-<Input placeholder={"请输入平台域名"} maxLength={"100"} /></div></div>
+<Input value={platformInfo.domainName ?? ''} onChange={(e) => { platformInfo.domainName = e.target?.value ?? e }} placeholder={"请输入平台域名"} maxLength={"100"} /></div></div>
 <div className={"space-y-2"}><Label >平台简介</Label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入平台简介"} rows={"4"} /></div>
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={platformInfo.description ?? ''} onChange={(e) => { platformInfo.description = e.target.value }} placeholder={"请输入平台简介"} rows={"4"} /></div>
 <div className={"space-y-2"}><Label >平台 Logo</Label>
-<Input placeholder={"请输入平台 Logo URL"} maxLength={"500"} /></div>
+<Input value={platformInfo.logoUrl ?? ''} onChange={(e) => { platformInfo.logoUrl = e.target?.value ?? e }} placeholder={"请输入平台 Logo URL"} maxLength={"500"} /></div>
 <div className={"space-y-2"}><Label >平台图标</Label>
-<Input placeholder={"请输入平台图标 URL"} maxLength={"500"} /></div></div></TabsContent>
+<Input value={platformInfo.iconUrl ?? ''} onChange={(e) => { platformInfo.iconUrl = e.target?.value ?? e }} placeholder={"请输入平台图标 URL"} maxLength={"500"} /></div></div></TabsContent>
 <TabsContent className={"mt-6"} value={"contact"}><div className={"space-y-6"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >联系电话</Label>
-<Input placeholder={"请输入联系电话"} maxLength={"20"} /></div>
+<Input value={platformInfo.contactPhone ?? ''} onChange={(e) => { platformInfo.contactPhone = e.target?.value ?? e }} placeholder={"请输入联系电话"} maxLength={"20"} /></div>
 <div className={"space-y-2"}><Label >联系邮箱</Label>
-<Input placeholder={"请输入联系邮箱"} maxLength={"100"} /></div></div>
+<Input value={platformInfo.contactEmail ?? ''} onChange={(e) => { platformInfo.contactEmail = e.target?.value ?? e }} placeholder={"请输入联系邮箱"} maxLength={"100"} /></div></div>
 <div className={"space-y-2"}><Label >平台地址</Label>
-<Input placeholder={"请输入平台地址"} maxLength={"200"} /></div>
+<Input value={platformInfo.address ?? ''} onChange={(e) => { platformInfo.address = e.target?.value ?? e }} placeholder={"请输入平台地址"} maxLength={"200"} /></div>
 <div className={"space-y-2"}><Label >客服 QQ</Label>
-<Input placeholder={"请输入客服 QQ"} maxLength={"20"} /></div>
+<Input value={platformInfo.customerServiceQQ ?? ''} onChange={(e) => { platformInfo.customerServiceQQ = e.target?.value ?? e }} placeholder={"请输入客服 QQ"} maxLength={"20"} /></div>
 <div className={"space-y-2"}><Label >客服微信</Label>
-<Input placeholder={"请输入客服微信"} maxLength={"50"} /></div></div></TabsContent>
+<Input value={platformInfo.customerServiceWechat ?? ''} onChange={(e) => { platformInfo.customerServiceWechat = e.target?.value ?? e }} placeholder={"请输入客服微信"} maxLength={"50"} /></div></div></TabsContent>
 <TabsContent className={"mt-6"} value={"business"}><div className={"space-y-6"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >营业执照号</Label>
-<Input placeholder={"请输入营业执照号"} maxLength={"50"} /></div>
+<Input value={platformInfo.businessLicense ?? ''} onChange={(e) => { platformInfo.businessLicense = e.target?.value ?? e }} placeholder={"请输入营业执照号"} maxLength={"50"} /></div>
 <div className={"space-y-2"}><Label >法人代表</Label>
-<Input placeholder={"请输入法人代表"} maxLength={"50"} /></div></div>
+<Input value={platformInfo.legalPerson ?? ''} onChange={(e) => { platformInfo.legalPerson = e.target?.value ?? e }} placeholder={"请输入法人代表"} maxLength={"50"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >注册时间</Label>
-<Input placeholder={"例如：2020-01-01"} maxLength={"20"} /></div>
+<Input value={platformInfo.registrationDate ?? ''} onChange={(e) => { platformInfo.registrationDate = e.target?.value ?? e }} placeholder={"例如：2020-01-01"} maxLength={"20"} /></div>
 <div className={"space-y-2"}><Label >注册资本</Label>
-<Input placeholder={"例如：100万元"} maxLength={"50"} /></div></div>
+<Input value={platformInfo.registeredCapital ?? ''} onChange={(e) => { platformInfo.registeredCapital = e.target?.value ?? e }} placeholder={"例如：100万元"} maxLength={"50"} /></div></div>
 <div className={"space-y-2"}><Label >经营范围</Label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入经营范围"} rows={"4"} /></div></div></TabsContent></Tabs></CardContent></Card></div>
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={platformInfo.businessScope ?? ''} onChange={(e) => { platformInfo.businessScope = e.target.value }} placeholder={"请输入经营范围"} rows={"4"} /></div></div></TabsContent></Tabs></CardContent></Card></div>
     ) }
   })
   return __vm.__jsx()

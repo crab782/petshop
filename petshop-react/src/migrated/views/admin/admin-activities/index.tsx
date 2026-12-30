@@ -277,9 +277,9 @@ onMounted(() => {
 <Card ><CardHeader className={"pb-3"}><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>关键词搜索</label>
 <div className={"relative w-[200px]"}><Search className={"absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-8"} placeholder={"请输入活动标题"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-8"} value={searchForm.value?.keyword ?? ''} onChange={(e) => { searchForm.value.keyword = e.target?.value ?? e }} placeholder={"请输入活动标题"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态筛选</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={searchForm.value?.status} onValueChange={(v) => { searchForm.value.status = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部状态</SelectItem>
 <SelectItem value={"active"}>进行中</SelectItem>
 <SelectItem value={"draft"}>草稿</SelectItem>
@@ -321,28 +321,28 @@ null
 {pagination.value?.total > 0 ? (<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}>共 
 {pagination.value?.total}
  条记录</div>
-<div className={"flex items-center gap-4"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
+<div className={"flex items-center gap-4"}><Select value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10 / 页</SelectItem>
 <SelectItem value={"20"}>20 / 页</SelectItem>
 <SelectItem value={"50"}>50 / 页</SelectItem>
 <SelectItem value={"100"}>100 / 页</SelectItem></SelectContent></Select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.current === 1} onClick={(e) => { handlePageChange(pagination.value?.current - 1) }}> 上一页 </Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>活动标题</label>
-<Input placeholder={"请输入活动标题"} className={cn("", formErrors.value?.title ? 'border-red-500' : '')} />
+<Input value={formData.value?.title ?? ''} onChange={(e) => { formData.value.title = e.target?.value ?? e }} placeholder={"请输入活动标题"} className={cn("", formErrors.value?.title ? 'border-red-500' : '')} />
 {formErrors.value?.title ? (<p className={"text-xs text-red-500"}>{formErrors.value?.title}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>活动描述</label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"} placeholder={"请输入活动描述"} rows={"4"} /></div>
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"} value={formData.value?.description ?? ''} onChange={(e) => { formData.value.description = e.target.value }} placeholder={"请输入活动描述"} rows={"4"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>开始时间</label>
-<Input type={"datetime-local"} className={cn("", formErrors.value?.startTime ? 'border-red-500' : '')} />
+<Input value={formData.value?.startTime ?? ''} onChange={(e) => { formData.value.startTime = e.target?.value ?? e }} type={"datetime-local"} className={cn("", formErrors.value?.startTime ? 'border-red-500' : '')} />
 {formErrors.value?.startTime ? (<p className={"text-xs text-red-500"}>{formErrors.value?.startTime}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>结束时间</label>
-<Input type={"datetime-local"} className={cn("", formErrors.value?.endTime ? 'border-red-500' : '')} />
+<Input value={formData.value?.endTime ?? ''} onChange={(e) => { formData.value.endTime = e.target?.value ?? e }} type={"datetime-local"} className={cn("", formErrors.value?.endTime ? 'border-red-500' : '')} />
 {formErrors.value?.endTime ? (<p className={"text-xs text-red-500"}>{formErrors.value?.endTime}</p>) : null}</div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>保存</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >删除确认</DialogTitle></DialogHeader>
+<Dialog open={showDeleteConfirm.value} onOpenChange={(v) => { showDeleteConfirm.value = v }}><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >删除确认</DialogTitle></DialogHeader>
 <p className={"py-4 text-sm"}> 确定要删除活动 "
 {pendingDeleteRow.value?.title}
 " 吗？此操作不可恢复！ </p>

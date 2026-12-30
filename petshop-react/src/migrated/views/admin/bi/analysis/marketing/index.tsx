@@ -466,9 +466,7 @@ const handleResize = () => {
 onMounted(() => {
   loadMarketingAnalysis()
     const __compatWindowListener1 = handleResize
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -482,13 +480,13 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-j9ynn6 marketing-analysis-page"}><div className={"page-header"}><h2 className={"page-title"}>营销效果分析</h2>
-<div className={"header-actions"}><ElDatePicker type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={loadMarketingAnalysis} style={["width: 240px; margin-right: 12px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div className={"header-actions"}><ElDatePicker modelValue={dateRange.value} onUpdate={(v) => { dateRange.value = v }} type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={loadMarketingAnalysis} style={["width: 240px; margin-right: 12px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <ElButton type={"primary"} icon={Refresh} onClick={loadMarketingAnalysis} loading={loading.value}> 刷新 </ElButton>
 <ElButton type={"success"} icon={Download} onClick={handleExport}> 导出 </ElButton></div></div>
-<ElCard className={"filter-card"} shadow={"hover"} style={["margin-bottom: 24px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElForm className={"filter-form"} inline={true} model={searchForm}><ElFormItem label={"活动名称"}><ElInput placeholder={"请输入活动名称"} clearable={true} style={["width: 200px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"活动类型"}><ElSelect placeholder={"请选择"} clearable={true} style={["width: 120px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(campaignTypeOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择"} clearable={true} style={["width: 100px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(statusOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"渠道"}><ElSelect placeholder={"请选择"} clearable={true} style={["width: 100px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(channelOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
+<ElCard className={"filter-card"} shadow={"hover"} style={["margin-bottom: 24px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElForm className={"filter-form"} inline={true} model={searchForm}><ElFormItem label={"活动名称"}><ElInput modelValue={searchForm.campaignName} onUpdate={(v) => { searchForm.campaignName = v }} placeholder={"请输入活动名称"} clearable={true} style={["width: 200px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"活动类型"}><ElSelect modelValue={searchForm.campaignType} onUpdate={(v) => { searchForm.campaignType = v }} placeholder={"请选择"} clearable={true} style={["width: 120px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(campaignTypeOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.status} onUpdate={(v) => { searchForm.status = v }} placeholder={"请选择"} clearable={true} style={["width: 100px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(statusOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"渠道"}><ElSelect modelValue={searchForm.channel} onUpdate={(v) => { searchForm.channel = v }} placeholder={"请选择"} clearable={true} style={["width: 100px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(channelOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>搜索</ElButton>
 <ElButton onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
 <ElRow className={"statistics-row"} gutter={20}>{(statisticsCards.value)?.map((stat, index) => (<ElCol span={4} key={index}><ElCard className={"statistic-card"} shadow={"hover"}><div className={"statistic-content"}><div className={"statistic-label"}>{stat.title}</div>

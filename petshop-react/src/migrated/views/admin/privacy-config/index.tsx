@@ -272,10 +272,10 @@ onMounted(() => {
 <span className={"text-gray-900 font-medium"}>隐私配置</span></nav>
 <Card ><CardHeader ><CardTitle >搜索条件</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><Label >配置类型</Label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.value?.type} onValueChange={(v) => { searchForm.value.type = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >分类</Label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.value?.category} onValueChange={(v) => { searchForm.value.category = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(categoryOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
  搜索 </Button>
@@ -322,26 +322,26 @@ null
 <div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.current === 1} onClick={(e) => { handlePageChange(pagination.value?.current - 1) }}> 上一页 </Button>
 <span className={"text-sm"}>{pagination.value?.current}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[700px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[700px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >配置类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择配置类型"} /></SelectTrigger>
+<Select value={formData.value?.type} onValueChange={(v) => { formData.value.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择配置类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >配置键 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入配置键"} maxLength={"100"} /></div>
+<Input value={formData.value?.key ?? ''} onChange={(e) => { formData.value.key = e.target?.value ?? e }} placeholder={"请输入配置键"} maxLength={"100"} /></div>
 <div className={"space-y-2"}><Label >配置值 
 <span className={"text-red-500"}>*</span></Label>
-<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} rows={"3"} placeholder={"请输入配置值"} /></div>
+<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} value={formData.value?.value ?? ''} onChange={(e) => { formData.value.value = e.target.value }} rows={"3"} placeholder={"请输入配置值"} /></div>
 <div className={"space-y-2"}><Label >描述</Label>
-<textarea className={"w-full min-h-[60px] p-2 border rounded-md resize-none"} rows={"2"} maxLength={"500"} placeholder={"请输入描述信息"} /></div>
-<div className={"space-y-2"}><div className={"flex items-center gap-2"}><Switch  />
+<textarea className={"w-full min-h-[60px] p-2 border rounded-md resize-none"} value={formData.value?.description ?? ''} onChange={(e) => { formData.value.description = e.target.value }} rows={"2"} maxLength={"500"} placeholder={"请输入描述信息"} /></div>
+<div className={"space-y-2"}><div className={"flex items-center gap-2"}><Switch modelValue={formData.value?.required} onUpdate={(v) => { formData.value.required = v }} />
 <Label >是否必需</Label></div>
 <p className={"text-xs text-gray-500"}>必需配置项用户必须同意才能使用服务</p></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"enabled"} />
+<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={formData.value?.status ?? ''} onChange={(e) => { formData.value.status = e.target.value }} value={"enabled"} />
 <span >启用</span></label>
-<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"disabled"} />
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={formData.value?.status ?? ''} onChange={(e) => { formData.value.status = e.target.value }} value={"disabled"} />
 <span >禁用</span></label></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button disabled={formLoading.value} onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>

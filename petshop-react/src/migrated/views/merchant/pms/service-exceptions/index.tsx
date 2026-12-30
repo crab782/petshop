@@ -380,20 +380,20 @@ onMounted(() => {
  刷新 </Button></div></div>
 <div className={"flex flex-wrap gap-3 items-end mb-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>搜索</label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-9 w-[200px]"} placeholder={"搜索异常描述/类型"} onKeyUp={(e) => { if (e.key !== "Enter") return; page.value = 1 }} /></div></div>
+<Input className={"pl-9 w-[200px]"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索异常描述/类型"} onKeyUp={(e) => { if (e.key !== "Enter") return; page.value = 1 }} /></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>异常类型</label>
-<Select ><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"异常类型"} /></SelectTrigger>
+<Select value={filterType.value} onValueChange={(v) => { filterType.value = v }}><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"异常类型"} /></SelectTrigger>
 <SelectContent >{(exceptionTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>严重程度</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"严重程度"} /></SelectTrigger>
+<Select value={filterSeverity.value} onValueChange={(v) => { filterSeverity.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"严重程度"} /></SelectTrigger>
 <SelectContent >{(severityLevelOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理状态</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"处理状态"} /></SelectTrigger>
+<Select value={filterStatus.value} onValueChange={(v) => { filterStatus.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"处理状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>日期范围</label>
-<div className={"flex items-center gap-2"}><input className={"px-2 py-1.5 border border-gray-300 rounded-md text-sm"} type={"date"} />
+<div className={"flex items-center gap-2"}><input className={"px-2 py-1.5 border border-gray-300 rounded-md text-sm"} type={"date"} value={dateStart.value ?? ''} onChange={(e) => { dateStart.value = e.target.value }} />
 <span className={"text-gray-400"}>-</span>
-<input className={"px-2 py-1.5 border border-gray-300 rounded-md text-sm"} type={"date"} /></div></div>
+<input className={"px-2 py-1.5 border border-gray-300 rounded-md text-sm"} type={"date"} value={dateEnd.value ?? ''} onChange={(e) => { dateEnd.value = e.target.value }} /></div></div>
 <Button variant={"outline"} onClick={resetFilters}>重置</Button></div>
 {loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : ((exceptions.value?.length === 0 ? (<div className={"text-center py-8"}><div className={"w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center"}><AlertTriangle className={"w-8 h-8 text-gray-400"} /></div>
 <p className={"text-gray-500"}>暂无服务异常数据</p></div>) : (<div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[80px]"}>异常ID</th>
@@ -448,23 +448,23 @@ null
 {totalPages.value}</span>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(page.value + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >上报服务异常</DialogTitle></DialogHeader>
+<Dialog open={reportDialogVisible.value} onOpenChange={(v) => { reportDialogVisible.value = v }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >上报服务异常</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>异常类型 
 <span className={"text-red-500"}>*</span></label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择异常类型"} /></SelectTrigger>
+<Select value={reportForm.value?.exceptionType} onValueChange={(v) => { reportForm.value.exceptionType = v }}><SelectTrigger ><SelectValue placeholder={"请选择异常类型"} /></SelectTrigger>
 <SelectContent >{(exceptionTypeOptions.filter(o => o.value !== 'all'))?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>关联记录</label>
-<Input type={"number"} placeholder={"请输入关联服务记录 ID（选填）"} /></div>
+<Input value={reportForm.value?.recordId ?? ''} onChange={(e) => { reportForm.value.recordId = e.target?.value ?? e }} type={"number"} placeholder={"请输入关联服务记录 ID（选填）"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>严重程度 
 <span className={"text-red-500"}>*</span></label>
-<div className={"flex gap-4"}>{([{v:'low',l:'低'},{v:'medium',l:'中'},{v:'high',l:'高'},{v:'critical',l:'严重'}])?.map((opt) => (<label className={"flex items-center gap-2 cursor-pointer"} key={opt.v}><input type={"radio"} value={opt.v} />
+<div className={"flex gap-4"}>{([{v:'low',l:'低'},{v:'medium',l:'中'},{v:'high',l:'高'},{v:'critical',l:'严重'}])?.map((opt) => (<label className={"flex items-center gap-2 cursor-pointer"} key={opt.v}><input type={"radio"} value={opt.v} value={reportForm.value?.severityLevel ?? ''} onChange={(e) => { reportForm.value.severityLevel = e.target.value }} />
 <span className={"text-sm"}>{opt.l}</span></label>))}</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>异常描述 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={4} placeholder={"请详细描述异常情况"} /></div></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} value={reportForm.value?.description ?? ''} onChange={(e) => { reportForm.value.description = e.target.value }} rows={"4"} placeholder={"请详细描述异常情况"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { reportDialogVisible.value = false }}>取消</Button>
 <Button className={"bg-amber-500 hover:bg-amber-600"} onClick={submitReport}>提交上报</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >处理服务异常</DialogTitle></DialogHeader>
+<Dialog open={handleDialogVisible.value} onOpenChange={(v) => { handleDialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >处理服务异常</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"grid grid-cols-3 gap-4 text-sm bg-gray-50 p-4 rounded-lg"}><div ><strong className={"text-gray-500"}>异常类型</strong>
 <p >{currentException.value ? getExceptionTypeName(currentException.value?.exceptionType) : '-'}</p></div>
 <div ><strong className={"text-gray-500"}>异常描述</strong>
@@ -473,14 +473,14 @@ null
 {currentException.value ? (<p ><Badge className={cn("", getSeverityClass(currentException.value?.severityLevel))}>{getSeverityLabel(currentException.value?.severityLevel)}</Badge></p>) : null}</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理方案 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={3} placeholder={"请输入处理方案"} /></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} value={handleForm.value?.handlePlan ?? ''} onChange={(e) => { handleForm.value.handlePlan = e.target.value }} rows={"3"} placeholder={"请输入处理方案"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理过程</label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={3} placeholder={"请输入处理过程"} /></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} value={handleForm.value?.handleProcess ?? ''} onChange={(e) => { handleForm.value.handleProcess = e.target.value }} rows={"3"} placeholder={"请输入处理过程"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理结果</label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={3} placeholder={"请输入处理结果"} /></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} value={handleForm.value?.handleResult ?? ''} onChange={(e) => { handleForm.value.handleResult = e.target.value }} rows={"3"} placeholder={"请输入处理结果"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理状态 
 <span className={"text-red-500"}>*</span></label>
-<div className={"flex gap-4"}>{([{v:'processing',l:'处理中'},{v:'resolved',l:'已解决'},{v:'closed',l:'已关闭'}])?.map((opt) => (<label className={"flex items-center gap-2 cursor-pointer"} key={opt.v}><input type={"radio"} value={opt.v} />
+<div className={"flex gap-4"}>{([{v:'processing',l:'处理中'},{v:'resolved',l:'已解决'},{v:'closed',l:'已关闭'}])?.map((opt) => (<label className={"flex items-center gap-2 cursor-pointer"} key={opt.v}><input type={"radio"} value={opt.v} value={handleForm.value?.status ?? ''} onChange={(e) => { handleForm.value.status = e.target.value }} />
 <span className={"text-sm"}>{opt.l}</span></label>))}</div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { handleDialogVisible.value = false }}>取消</Button>
 <Button className={"bg-primary"} onClick={submitHandle}>提交处理</Button></DialogFooter></DialogContent></Dialog></div>

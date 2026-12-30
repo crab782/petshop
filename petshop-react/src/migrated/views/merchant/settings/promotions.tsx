@@ -281,18 +281,18 @@ onMounted(() => {
  新增活动 </Button></div>
 <Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>活动名称</label>
-<Input className={"w-[200px]"} placeholder={"请输入活动名称"} /></div>
+<Input className={"w-[200px]"} value={searchForm.name ?? ''} onChange={(e) => { searchForm.name = e.target?.value ?? e }} placeholder={"请输入活动名称"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>活动类型</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>活动状态</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"mr-1 h-4 w-4"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"mr-1 h-4 w-4"} />
  重置 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"p-0"}><Tabs className={"w-full"}><div className={"p-4 border-b"}><TabsList ><TabsTrigger value={"all"}>全部</TabsTrigger>
+<Card ><CardContent className={"p-0"}><Tabs className={"w-full"} value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><div className={"p-4 border-b"}><TabsList ><TabsTrigger value={"all"}>全部</TabsTrigger>
 <TabsTrigger value={"active"}>进行中</TabsTrigger>
 <TabsTrigger value={"pending"}>未开始</TabsTrigger>
 <TabsTrigger value={"ended"}>已结束</TabsTrigger></TabsList></div>
@@ -316,7 +316,7 @@ onMounted(() => {
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</TabsContent>
 <TabsContent className={"m-0"} value={"active"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
 <TableHead >活动名称</TableHead>
@@ -337,7 +337,7 @@ null</TabsContent>
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
 <TabsContent className={"m-0"} value={"pending"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
 <TableHead >活动名称</TableHead>
 <TableHead className={"w-[100px]"}>类型</TableHead>
@@ -357,7 +357,7 @@ null</TabsContent>
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
 <TabsContent className={"m-0"} value={"ended"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
 <TableHead >活动名称</TableHead>
 <TableHead className={"w-[100px]"}>类型</TableHead>
@@ -377,39 +377,39 @@ null</TabsContent>
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>
 {pagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.total}
  条</span>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchPromotions() }}> 上一页 </Button>
 <span className={"flex items-center px-3 text-sm"}>{pagination.page}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; fetchPromotions() }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>活动名称</Label>
-<Input className={"col-span-3"} placeholder={"请输入活动名称"} /></div>
+<Input className={"col-span-3"} value={promotionForm.name ?? ''} onChange={(e) => { promotionForm.name = e.target?.value ?? e }} placeholder={"请输入活动名称"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>活动类型</Label>
-<Select ><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={promotionForm.type} onValueChange={(v) => { promotionForm.type = v }}><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions.filter(o => o.value))?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>活动描述</Label>
-<textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入活动描述"} /></div>
+<textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={promotionForm.description ?? ''} onChange={(e) => { promotionForm.description = e.target.value }} placeholder={"请输入活动描述"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>开始时间</Label>
-<Input className={"col-span-3"} type={"datetime-local"} /></div>
+<Input className={"col-span-3"} value={promotionForm.startDate ?? ''} onChange={(e) => { promotionForm.startDate = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>结束时间</Label>
-<Input className={"col-span-3"} type={"datetime-local"} /></div>
+<Input className={"col-span-3"} value={promotionForm.endDate ?? ''} onChange={(e) => { promotionForm.endDate = e.target?.value ?? e }} type={"datetime-local"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>折扣类型</Label>
-<Select ><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择折扣类型"} /></SelectTrigger>
+<Select value={promotionForm.discountType} onValueChange={(v) => { promotionForm.discountType = v }}><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择折扣类型"} /></SelectTrigger>
 <SelectContent >{(discountTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>折扣值</Label>
-<Input className={"col-span-3"} type={"number"} placeholder={"百分比或固定金额"} /></div>
+<Input className={"col-span-3"} value={promotionForm.discountValue ?? ''} onChange={(e) => { promotionForm.discountValue = e.target?.value ?? e }} type={"number"} placeholder={"百分比或固定金额"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>最低消费</Label>
-<Input className={"col-span-3"} type={"number"} placeholder={"0 表示无限制"} /></div>
+<Input className={"col-span-3"} value={promotionForm.minPurchase ?? ''} onChange={(e) => { promotionForm.minPurchase = e.target?.value ?? e }} type={"number"} placeholder={"0 表示无限制"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>最大优惠</Label>
-<Input className={"col-span-3"} type={"number"} placeholder={"0 表示无限制"} /></div>
+<Input className={"col-span-3"} value={promotionForm.maxDiscount ?? ''} onChange={(e) => { promotionForm.maxDiscount = e.target?.value ?? e }} type={"number"} placeholder={"0 表示无限制"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>适用范围</Label>
-<Select ><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择适用范围"} /></SelectTrigger>
+<Select value={promotionForm.applicableScope} onValueChange={(v) => { promotionForm.applicableScope = v }}><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择适用范围"} /></SelectTrigger>
 <SelectContent >{(applicableScopeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>启用状态</Label>
-<div className={"col-span-3 flex items-center gap-2"}><Switch  />
+<div className={"col-span-3 flex items-center gap-2"}><Switch modelValue={promotionForm.isActive} onUpdate={(v) => { promotionForm.isActive = v }} />
 <span className={"text-sm text-muted-foreground"}>{promotionForm.isActive ? '已启用' : '已禁用'}</span></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog></div>

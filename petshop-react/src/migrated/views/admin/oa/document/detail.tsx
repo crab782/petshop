@@ -242,7 +242,7 @@ onMounted(async () => {
 <ElCard className={"detail-card"} shadow={"hover"} loading={loading.value} vSlotHeader={() => (<><div className={"card-header"}><ElButton icon={ArrowLeft} onClick={handleBack}>返回</ElButton>
 <div className={"header-actions"}>{documentData.value?.status === 'draft' || documentData.value?.status === 'archived' ? (<ElButton type={"warning"} icon={Edit} onClick={handleEdit}> 编辑 </ElButton>) : null}
 {documentData.value?.status === 'published' ? (<ElButton type={"warning"} icon={RefreshLeft} onClick={handleWithdraw}> 撤回 </ElButton>) : null}
-<ElButton icon={Print} onClick={handlePrint}>打印</ElButton></div></div></>)}>{documentData.value ? (<ElTabs ><ElTabPane label={"公文详情"} name={"detail"}><div className={"document-content"}><div className={"document-header"}><h1 className={"document-title"}>{documentData.value?.title}</h1>
+<ElButton icon={Print} onClick={handlePrint}>打印</ElButton></div></div></>)}>{documentData.value ? (<ElTabs modelValue={activeTab.value} onUpdate={(v) => { activeTab.value = v }}><ElTabPane label={"公文详情"} name={"detail"}><div className={"document-content"}><div className={"document-header"}><h1 className={"document-title"}>{documentData.value?.title}</h1>
 <div className={"document-meta"}><div className={"meta-item"}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
 <span >发文字号：
 {documentData.value?.docNumber}</span></div>
@@ -283,7 +283,7 @@ onMounted(async () => {
 <ElTableColumn prop={"readTime"} label={"阅读时间"} width={"180"} vSlotDefault={({ row }) => (<>{formatDate(row.readTime)}</>)} />
 <ElTableColumn prop={"readDuration"} label={"阅读时长"} width={"120"} vSlotDefault={({ row }) => (<>{formatDuration(row.readDuration)}</>)} />
 <ElTableColumn prop={"status"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={row.status === 'read' ? 'success' : 'warning'} size={"small"}>{row.status === 'read' ? '已读' : '未读'}</ElTag></>)} /></ElTable>
-<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={readRecordsPagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handleReadRecordsPageChange} onSizeChange={handleReadRecordsPageSizeChange} /></div></div></ElTabPane></ElTabs>) : null}</ElCard></div>
+<div className={"pagination-wrapper"}><ElPagination currentPage={readRecordsPagination.value?.current} onUpdateCurrentPage={(v) => { readRecordsPagination.value.current = v }} pageSize={readRecordsPagination.value?.pageSize} onUpdatePageSize={(v) => { readRecordsPagination.value.pageSize = v }} pageSizes={[10, 20, 50, 100]} total={readRecordsPagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handleReadRecordsPageChange} onSizeChange={handleReadRecordsPageSizeChange} /></div></div></ElTabPane></ElTabs>) : null}</ElCard></div>
     ) }
   })
   return __vm.__jsx()

@@ -406,20 +406,20 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-621acv attendance-container p-6 space-y-6"}><Tabs className={"w-full"}><TabsList className={"grid w-full grid-cols-4"}><TabsTrigger value={"attendance"}>考勤记录</TabsTrigger>
+<div className={"vs-621acv attendance-container p-6 space-y-6"}><Tabs className={"w-full"} value={activeTab.value} onValueChange={(v) => { activeTab.value = v }}><TabsList className={"grid w-full grid-cols-4"}><TabsTrigger value={"attendance"}>考勤记录</TabsTrigger>
 <TabsTrigger value={"leave"}>请假管理</TabsTrigger>
 <TabsTrigger value={"schedule"}>排班管理</TabsTrigger>
 <TabsTrigger value={"stats"}>考勤统计</TabsTrigger></TabsList>
 <TabsContent className={"space-y-4"} value={"attendance"}><Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>员工</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
+<Select value={attendanceForm.staffId} onValueChange={(v) => { attendanceForm.staffId = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={staff.id}>{staff.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>日期范围</label>
-<div className={"flex gap-2 items-center"}><Input className={"w-[150px]"} type={"date"} />
+<div className={"flex gap-2 items-center"}><Input className={"w-[150px]"} value={attendanceForm.dateRange[0] ?? ''} onChange={(e) => { attendanceForm.dateRange[0] = e.target?.value ?? e }} type={"date"} />
 <span >至</span>
-<Input className={"w-[150px]"} type={"date"} /></div></div>
+<Input className={"w-[150px]"} value={attendanceForm.dateRange[1] ?? ''} onChange={(e) => { attendanceForm.dateRange[1] = e.target?.value ?? e }} type={"date"} /></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={attendanceForm.status} onValueChange={(v) => { attendanceForm.status = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent >{(attendanceStatusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleAttendanceSearch}><Search className={"mr-1 h-4 w-4"} />
  搜索 </Button>
@@ -449,7 +449,7 @@ onMounted(() => {
 <TableCell >{row.lateMinutes || '-'}</TableCell>
 <TableCell >{row.earlyLeaveMinutes || '-'}</TableCell>
 <TableCell className={"max-w-[200px] truncate"}>{row.remarks || '-'}</TableCell></TableRow>))}
-{attendanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={10}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{attendanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
 {attendancePagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {attendancePagination.total}
@@ -459,18 +459,18 @@ null
 <Button variant={"outline"} size={"sm"} disabled={attendancePagination.page * attendancePagination.pageSize >= attendancePagination.total} onClick={(e) => { attendancePagination.page++; fetchAttendance() }}> 下一页 </Button></div></div>) : null}</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"leave"}><Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>员工</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
+<Select value={leaveForm.staffId} onValueChange={(v) => { leaveForm.staffId = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={staff.id}>{staff.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>请假类型</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={leaveForm.leaveType} onValueChange={(v) => { leaveForm.leaveType = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(leaveTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>审批状态</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={leaveForm.status} onValueChange={(v) => { leaveForm.status = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent >{(leaveStatusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>日期范围</label>
-<div className={"flex gap-2 items-center"}><Input className={"w-[150px]"} type={"date"} />
+<div className={"flex gap-2 items-center"}><Input className={"w-[150px]"} value={leaveForm.dateRange[0] ?? ''} onChange={(e) => { leaveForm.dateRange[0] = e.target?.value ?? e }} type={"date"} />
 <span >至</span>
-<Input className={"w-[150px]"} type={"date"} /></div></div>
+<Input className={"w-[150px]"} value={leaveForm.dateRange[1] ?? ''} onChange={(e) => { leaveForm.dateRange[1] = e.target?.value ?? e }} type={"date"} /></div></div>
 <div className={"flex gap-2"}><Button onClick={handleLeaveSearch}><Search className={"mr-1 h-4 w-4"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleLeaveReset}><RefreshCw className={"mr-1 h-4 w-4"} />
@@ -500,7 +500,7 @@ null
 <TableCell ><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewLeave(row) }}>详情</Button>
 {row.status === 'pending' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleApproveLeave(row, true) }}>通过</Button>) : null}
 {row.status === 'pending' ? (<Button className={"text-red-600"} variant={"link"} size={"sm"} onClick={(e) => { handleApproveLeave(row, false) }}>拒绝</Button>) : null}</div></TableCell></TableRow>))}
-{leaveList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={10}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{leaveList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
 {leavePagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {leavePagination.total}
@@ -510,12 +510,12 @@ null
 <Button variant={"outline"} size={"sm"} disabled={leavePagination.page * leavePagination.pageSize >= leavePagination.total} onClick={(e) => { leavePagination.page++; fetchLeave() }}> 下一页 </Button></div></div>) : null}</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"schedule"}><Card ><CardHeader ><CardTitle >搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>员工</label>
-<Select ><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
+<Select value={scheduleForm.staffId} onValueChange={(v) => { scheduleForm.staffId = v }}><SelectTrigger className={"w-[180px]"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={staff.id}>{staff.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>日期范围</label>
-<div className={"flex gap-2 items-center"}><Input className={"w-[150px]"} type={"date"} />
+<div className={"flex gap-2 items-center"}><Input className={"w-[150px]"} value={scheduleForm.dateRange[0] ?? ''} onChange={(e) => { scheduleForm.dateRange[0] = e.target?.value ?? e }} type={"date"} />
 <span >至</span>
-<Input className={"w-[150px]"} type={"date"} /></div></div>
+<Input className={"w-[150px]"} value={scheduleForm.dateRange[1] ?? ''} onChange={(e) => { scheduleForm.dateRange[1] = e.target?.value ?? e }} type={"date"} /></div></div>
 <Button onClick={handleCreateSchedule}><Plus className={"mr-1 h-4 w-4"} />
  添加排班 </Button></div></CardContent></Card>
 <Card ><CardContent className={"p-0"}>{scheduleLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
@@ -538,11 +538,11 @@ null
 <TableCell className={"max-w-[200px] truncate"}>{row.notes || '-'}</TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleEditSchedule(row) }}>编辑</Button>
 <Button className={"text-red-600"} variant={"link"} size={"sm"} onClick={(e) => { handleDeleteSchedule(row) }}>删除</Button></div></TableCell></TableRow>))}
-{scheduleList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{scheduleList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"stats"}><Card ><CardHeader ><CardTitle >考勤统计</CardTitle></CardHeader>
 <CardContent ><div className={"flex gap-4 mb-6"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>统计月份</label>
-<Input className={"w-[180px]"} type={"month"} onChange={fetchAttendanceStats} /></div></div>
+<Input className={"w-[180px]"} value={statsMonth.value ?? ''} onChange={(e) => { statsMonth.value = e.target?.value ?? e }} type={"month"} onChange={fetchAttendanceStats} /></div></div>
 {statsLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<Table ><TableHeader ><TableRow ><TableHead >员工姓名</TableHead>
 <TableHead >应出勤天数</TableHead>
@@ -566,21 +566,21 @@ null</CardContent></Card></TabsContent>
 <TableCell ><div className={"flex items-center gap-2"}><Progress className={"w-[100px]"} modelValue={row.attendanceRate * 100} />
 <span className={"text-sm"}>{(row.attendanceRate * 100).toFixed(0)}
 %</span></div></TableCell></TableRow>))}
-{attendanceStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={10}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{attendanceStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</CardContent></Card></TabsContent></Tabs>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >请假申请</DialogTitle></DialogHeader>
+<Dialog open={leaveDialogVisible.value} onOpenChange={(v) => { leaveDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >请假申请</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>员工</label>
-<Select ><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
+<Select value={leaveCreateForm.staffId} onValueChange={(v) => { leaveCreateForm.staffId = v }}><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择员工"} /></SelectTrigger>
 <SelectContent >{(staffList.value)?.map((staff) => (<SelectItem key={staff.id} value={staff.id}>{staff.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>请假类型</label>
-<Select ><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={leaveCreateForm.leaveType} onValueChange={(v) => { leaveCreateForm.leaveType = v }}><SelectTrigger className={"col-span-3"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(leaveTypeOptions.filter(o => o.value))?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>开始日期</label>
-<Input className={"col-span-3"} type={"date"} /></div>
+<Input className={"col-span-3"} value={leaveCreateForm.startDate ?? ''} onChange={(e) => { leaveCreateForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>结束日期</label>
-<Input className={"col-span-3"} type={"date"} /></div>
+<Input className={"col-span-3"} value={leaveCreateForm.endDate ?? ''} onChange={(e) => { leaveCreateForm.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>请假原因</label>
-<textarea className={"col-span-3 flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入请假原因"} /></div></div>
+<textarea className={"col-span-3 flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={leaveCreateForm.reason ?? ''} onChange={(e) => { leaveCreateForm.reason = e.target.value }} placeholder={"请输入请假原因"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { leaveDialogVisible.value = false }}>取消</Button>
 <Button onClick={confirmCreateLeave}>提交</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

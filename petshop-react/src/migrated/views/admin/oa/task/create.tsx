@@ -18,7 +18,6 @@ import { FileUpload } from '@/components/ui/file-upload'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Create = CreatePage
 export default function CreatePage() {
   const __vm = useCompatSetup(() => {
@@ -178,39 +177,39 @@ onMounted(() => {
  返回 </Button></div></CardHeader>
 <CardContent ><div className={"space-y-6 max-w-3xl"}><div className={"space-y-2"}><Label htmlFor={"title"}>任务标题 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"title"} placeholder={"请输入任务标题"} maxLength={"200"} />
+<Input id={"title"} value={formData.value?.title ?? ''} onChange={(e) => { formData.value.title = e.target?.value ?? e }} placeholder={"请输入任务标题"} maxLength={"200"} />
 <p className={"text-xs text-muted-foreground text-right"}>{formData.value?.title.length}
 /200</p></div>
 <div className={"space-y-2"}><Label >任务类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择任务类型"} /></SelectTrigger>
+<Select value={formData.value?.type} onValueChange={(v) => { formData.value.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择任务类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >优先级 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择优先级"} /></SelectTrigger>
+<Select value={formData.value?.priority} onValueChange={(v) => { formData.value.priority = v }}><SelectTrigger ><SelectValue placeholder={"请选择优先级"} /></SelectTrigger>
 <SelectContent >{(priorityOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}><div className={"flex items-center gap-2"}><span className={cn("", ['w-2 h-2 rounded-full', getPriorityColor(item.value)])} />
  
 {item.label}</div></SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >执行人 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择执行人"} /></SelectTrigger>
+<Select value={formData.value?.assigneeId} onValueChange={(v) => { formData.value.assigneeId = v }}><SelectTrigger ><SelectValue placeholder={"请选择执行人"} /></SelectTrigger>
 <SelectContent >{(assigneeOptions.value)?.map((person) => (<SelectItem key={person.id} value={person.id}>{person.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >开始时间</Label>
-<Input type={"datetime-local"} onChange={(e) => { handleStartTimeChange(formData.value?.startDate) }} /></div>
+<Input type={"datetime-local"} value={formData.value?.startDate ?? ''} onChange={(e) => { formData.value.startDate = e.target?.value ?? e }} onChange={(e) => { handleStartTimeChange(formData.value?.startDate) }} /></div>
 <div className={"space-y-2"}><Label >截止日期 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"datetime-local"} onChange={(e) => { handleDueDateChange(formData.value?.dueDate) }} /></div>
+<Input type={"datetime-local"} value={formData.value?.dueDate ?? ''} onChange={(e) => { formData.value.dueDate = e.target?.value ?? e }} onChange={(e) => { handleDueDateChange(formData.value?.dueDate) }} /></div>
 <div className={"space-y-2"}><Label >预计工时</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-40"} type={"number"} min={0} max={1000} step={0.5} />
+<div className={"flex items-center gap-2"}><Input className={"w-40"} type={"number"} value={formData.value?.estimatedHours ?? ''} onChange={(e) => { formData.value.estimatedHours = e.target?.value ?? e }} min={0} max={1000} step={0.5} />
 <span className={"text-sm text-muted-foreground"}>小时</span></div></div>
 <div className={"space-y-2"}><Label >任务描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入任务描述"} rows={"6"} maxLength={"2000"} />
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.value?.description ?? ''} onChange={(e) => { formData.value.description = e.target.value }} placeholder={"请输入任务描述"} rows={"6"} maxLength={"2000"} />
 <p className={"text-xs text-muted-foreground text-right"}>{formData.value?.description.length}
 /2000</p></div>
 <div className={"space-y-2"}><Label >标签</Label>
 <div className={"flex flex-wrap gap-2 mb-2"}>{(formData.value?.tags)?.map((tag) => (<Badge className={"cursor-pointer"} key={tag} variant={"secondary"} onClick={(e) => { handleRemoveTag(tag) }}>{tag}
  
 <X className={"w-3 h-3 ml-1"} /></Badge>))}</div>
-{formData.value?.tags.length < 10 ? (<div className={"flex gap-2"}><Input className={"w-48"} placeholder={"输入标签后按回车"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddTag)(e) }} />
+{formData.value?.tags.length < 10 ? (<div className={"flex gap-2"}><Input className={"w-48"} value={tagInput.value ?? ''} onChange={(e) => { tagInput.value = e.target?.value ?? e }} placeholder={"输入标签后按回车"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddTag)(e) }} />
 <Button variant={"outline"} size={"sm"} onClick={handleAddTag}>添加</Button></div>) : null}</div>
 <div className={"space-y-2"}><Label >任务附件</Label>
 <FileUpload onUpload={handleFileUpload} />

@@ -165,9 +165,7 @@ const initChart = (refKey: keyof typeof chartRefs, option: EChartsOption) => {
     const __compatWindowListener1 = () => {
       chart?.resize()
     }
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 
@@ -551,7 +549,7 @@ onUnmounted(() => {
     return { __jsx: () => (
 <div className={"vs-uzlxpd bi-predictions space-y-6"}><div className={"flex justify-between items-center"}><h2 className={"text-2xl font-bold text-gray-900 flex items-center gap-2"}><TrendingUp className={"w-6 h-6"} />
  预测分析 </h2>
-<div className={"flex gap-3 items-center"}><Select onValueChange={(v) => { handlePeriodChange }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"选择周期"} /></SelectTrigger>
+<div className={"flex gap-3 items-center"}><Select value={predictionPeriod.value} onValueChange={(v) => { predictionPeriod.value = v }} onValueChange={(v) => { handlePeriodChange }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"选择周期"} /></SelectTrigger>
 <SelectContent >{(periodOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select>
 <Button variant={"outline"} onClick={handleOpenConfig}><Settings className={"w-4 h-4 mr-2"} />
  配置 </Button>
@@ -621,15 +619,15 @@ onUnmounted(() => {
 <div className={"w-full border border-gray-200 rounded-lg p-4 bg-white"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></>
 {!loading.value && ((!revenueData.value && activeTab.value === 'revenue') || (!orderData.value && activeTab.value === 'order') || (!userData.value && activeTab.value === 'user')) ? (<div className={"text-center py-12 text-gray-500"}> 暂无预测数据 </div>) : null}</div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent ><DialogHeader ><DialogTitle >预测配置</DialogTitle></DialogHeader>
+<Dialog open={showConfigDialog.value} onOpenChange={(v) => { showConfigDialog.value = v }}><DialogContent ><DialogHeader ><DialogTitle >预测配置</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >置信水平: 
 {configForm.confidenceLevel}
 %</Label>
-<input className={"w-full"} type={"range"} min={"80"} max={"99"} step={"1"} /></div>
+<input className={"w-full"} type={"range"} value={configForm.confidenceLevel ?? ''} onChange={(e) => { configForm.confidenceLevel = e.target.value }} min={"80"} max={"99"} step={"1"} /></div>
 <div className={"flex items-center justify-between"}><Label >季节性因素</Label>
-<input className={"h-4 w-4"} type={"checkbox"} /></div>
+<input className={"h-4 w-4"} type={"checkbox"} value={configForm.includeSeasonality ?? ''} onChange={(e) => { configForm.includeSeasonality = e.target.checked }} /></div>
 <div className={"space-y-2"}><Label >预测算法</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择算法"} /></SelectTrigger>
+<Select value={configForm.algorithm} onValueChange={(v) => { configForm.algorithm = v }}><SelectTrigger ><SelectValue placeholder={"请选择算法"} /></SelectTrigger>
 <SelectContent >{(algorithmOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showConfigDialog.value = false }}>取消</Button>
 <Button onClick={(e) => { showConfigDialog.value = false; handleRefresh() }}>保存并刷新</Button></DialogFooter></DialogContent></Dialog></div>

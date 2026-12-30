@@ -64,6 +64,16 @@
 - 仅修改共享 compat 层（Select/defineProps/composables/stores 映射）与生成器，**未触碰其他代理负责模块的页面文件**；全量 404 项测试与其他模块页面渲染冒烟通过可证无回归。
 - 未删除文件、未 push、`petshop-vue/` 零改动。
 
+### 3.7 合并后补充（远程两轮新提交 62 个）
+
+- `npm install` 同步远程新增依赖 `recharts@3.11.3`（远程新写 OAHome 等页面引用，未装包曾致 build 失败，装包后 build ✓ 31.55s）。
+- 新增永久测试 `src/migration/__tests__/merchant-m123-render.test.tsx`（37 用例，M1/M2/M3 全页面渲染回归，60s 超时内稳定通过）。
+- 二次冲突：Badge/Button 重复 `cn` 导入（采用我方生成版本后手工清理）；medical-record/edit 残留远程合并标记（取远程手写修复版并清理标记，保留 Array.isArray 守卫侧）；10 个生成文件被远程合并标记污染 → **以当前生成器重新生成**（含全部修复）。
+- **L-17（新增，合并基线预存）**：3 个测试失败随远程 46 提交的合并进入（stash 对照验证于合并基线即失败，非本工作引入）：
+  1. `router-migration.test`「component 都有 views.ts 映射」：远程在 oa.ts 等新增 `component: "@/views/..."` 路由引用，但 `views.ts` 的 reactViewMap 无对应 `@/views/...` 键（仅 `../views/...` 形式，735 个）——需为新增路由补 views.ts 映射键；
+  2. `merchant-complex-pages.test` 2 项「navigation (except hash changes)」：远程新写的商家订单页在 jsdom 中触发 window.location 导航（jsdom 不支持），需测试侧 stub 或页面改用 router.navigate。
+- 生成器本身在一次合并中亦被污染（冲突标记），已按我方实现侧解决并重新生成受污染文件。
+
 ---
 
 ## 条目 2 — R2-d 嵌套 v-if / v-else 分支恢复

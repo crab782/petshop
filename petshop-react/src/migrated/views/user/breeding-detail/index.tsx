@@ -240,11 +240,11 @@ null</ElCard>
 <ElDescriptionsItem label={"联系地址"} span={2}>{existingAppointment.value?.contactAddress}</ElDescriptionsItem>
 <ElDescriptionsItem label={"备注"} span={2}>{existingAppointment.value?.notes || '无'}</ElDescriptionsItem></ElDescriptions></>)} /></div>) : (<ElEmpty description={"您还没有提交预约"} />)}
 null</ElTabPane></ElTabs></ElCard>
-<ElDialog title={"预约配对"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { appointmentDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} loading={appointmentLoading.value} onClick={handleSubmitAppointment}> 提交预约 </ElButton></>)}><ElForm model={appointmentForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"联系电话"} required={true}><ElInput placeholder={"请输入您的联系电话"} maxLength={"20"} /></ElFormItem>
-<ElFormItem label={"联系地址"} required={true}><ElInput type={"textarea"} rows={2} placeholder={"请输入您的详细地址，方便商家安排"} maxLength={"255"} show-word-limit={true} /></ElFormItem>
-<ElFormItem label={"期望日期"} required={true}><ElDatePicker type={"date"} placeholder={"选择期望日期"} disabledDate={(time: Date) => time.getTime() < Date.now() - 86400000} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"备注说明"}><ElInput type={"textarea"} rows={3} placeholder={"请填写您的特殊要求或其他说明"} maxLength={"500"} show-word-limit={true} /></ElFormItem>
+<ElDialog modelValue={appointmentDialogVisible.value} onUpdate={(v) => { appointmentDialogVisible.value = v }} title={"预约配对"} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { appointmentDialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} loading={appointmentLoading.value} onClick={handleSubmitAppointment}> 提交预约 </ElButton></>)}><ElForm model={appointmentForm.value} label-width={"100px"} label-position={"top"}><ElFormItem label={"联系电话"} required={true}><ElInput modelValue={appointmentForm.value?.userPhone} onUpdate={(v) => { appointmentForm.value.userPhone = v }} placeholder={"请输入您的联系电话"} maxLength={"20"} /></ElFormItem>
+<ElFormItem label={"联系地址"} required={true}><ElInput modelValue={appointmentForm.value?.contactAddress} onUpdate={(v) => { appointmentForm.value.contactAddress = v }} type={"textarea"} rows={2} placeholder={"请输入您的详细地址，方便商家安排"} maxLength={"255"} show-word-limit={true} /></ElFormItem>
+<ElFormItem label={"期望日期"} required={true}><ElDatePicker modelValue={appointmentForm.value?.preferredDate} onUpdate={(v) => { appointmentForm.value.preferredDate = v }} type={"date"} placeholder={"选择期望日期"} disabledDate={(time: Date) => time.getTime() < Date.now() - 86400000} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"备注说明"}><ElInput modelValue={appointmentForm.value?.notes} onUpdate={(v) => { appointmentForm.value.notes = v }} type={"textarea"} rows={3} placeholder={"请填写您的特殊要求或其他说明"} maxLength={"500"} show-word-limit={true} /></ElFormItem>
 <ElAlert title={"温馨提示"} description={"提交预约后，商家会与您联系确认具体时间和地点。请保持电话畅通。"} type={"info"} closable={false} show-icon={true} /></ElForm></ElDialog></div>
     ) }
   })

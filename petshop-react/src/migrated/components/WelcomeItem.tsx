@@ -6,7 +6,6 @@ import './WelcomeItem.migrated.css'
 import { SlotCompat } from '@/migration/compat/jsx'
 
 
-
 export const WelcomeItem = WelcomeItemPage
 export default function WelcomeItemPage() {
   const __vm = useCompatSetup(() => {

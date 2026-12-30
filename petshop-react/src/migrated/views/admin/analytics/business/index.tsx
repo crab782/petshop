@@ -84,10 +84,10 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-fwp6vg p-5"}><div className={"flex justify-between items-center mb-5"}><h2 className={"m-0 text-xl text-gray-800"}>业务统计分析</h2>
-<div className={"flex gap-3 items-center"}><div className={"flex gap-2 items-center"}><input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} type={"date"} />
+<div className={"flex gap-3 items-center"}><div className={"flex gap-2 items-center"}><input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={startDate.value ?? ''} onChange={(e) => { startDate.value = e.target.value }} type={"date"} />
 <span className={"text-gray-500"}>至</span>
-<input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} type={"date"} /></div>
-<Select onValueChange={(v) => { fetchData }}><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"指标类型"} /></SelectTrigger>
+<input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} value={endDate.value ?? ''} onChange={(e) => { endDate.value = e.target.value }} type={"date"} /></div>
+<Select value={metricType.value} onValueChange={(v) => { metricType.value = v }} onValueChange={(v) => { fetchData }}><SelectTrigger className={"w-[140px]"}><SelectValue placeholder={"指标类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"order"}>订单</SelectItem>
 <SelectItem value={"revenue"}>收入</SelectItem>

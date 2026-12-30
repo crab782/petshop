@@ -105,8 +105,8 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-5t6mn7 meeting-room-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"会议室名称"}><ElInput placeholder={"请输入会议室名称"} clearable={true} /></ElFormItem>
-<ElFormItem label={"状态"}><ElSelect placeholder={"请选择状态"} clearable={true}><ElOption label={"可用"} value={"available"} />
+<div className={"vs-5t6mn7 meeting-room-container"}><ElCard className={"search-card"}><ElForm model={searchForm.value} inline={true} label-width={"80px"}><ElFormItem label={"会议室名称"}><ElInput modelValue={searchForm.value?.name} onUpdate={(v) => { searchForm.value.name = v }} placeholder={"请输入会议室名称"} clearable={true} /></ElFormItem>
+<ElFormItem label={"状态"}><ElSelect modelValue={searchForm.value?.status} onUpdate={(v) => { searchForm.value.status = v }} placeholder={"请选择状态"} clearable={true}><ElOption label={"可用"} value={"available"} />
 <ElOption label={"使用中"} value={"occupied"} />
 <ElOption label={"维护中"} value={"maintenance"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>

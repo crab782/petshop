@@ -340,24 +340,24 @@ onMounted(() => {
 <div className={"border-t"} />
 <div className={"grid grid-cols-1 gap-4 md:grid-cols-2"}><div className={"space-y-2"}><Label htmlFor={"projectName"}>项目名称 
 <span className={"text-destructive"}>*</span></Label>
-<Input id={"projectName"} placeholder={"请输入项目名称"} maxLength={"100"} /></div>
+<Input id={"projectName"} value={formData.projectName ?? ''} onChange={(e) => { formData.projectName = e.target?.value ?? e }} placeholder={"请输入项目名称"} maxLength={"100"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"projectType"}>项目类型 
 <span className={"text-destructive"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择项目类型"} /></SelectTrigger>
+<Select value={formData.projectType} onValueChange={(v) => { formData.projectType = v }}><SelectTrigger ><SelectValue placeholder={"请选择项目类型"} /></SelectTrigger>
 <SelectContent >{(projectTypeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2 md:col-span-2"}><Label htmlFor={"description"}>项目描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} placeholder={"请输入项目描述"} rows={"4"} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} value={formData.description ?? ''} onChange={(e) => { formData.description = e.target.value }} placeholder={"请输入项目描述"} rows={"4"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"startDate"}>开始日期 
 <span className={"text-destructive"}>*</span></Label>
-<DatePicker id={"startDate"} placeholder={"选择开始日期"} /></div>
+<DatePicker id={"startDate"} modelValue={formData.startDate} onUpdate={(v) => { formData.startDate = v }} placeholder={"选择开始日期"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"endDate"}>结束日期 
 <span className={"text-destructive"}>*</span></Label>
-<DatePicker id={"endDate"} placeholder={"选择结束日期"} /></div>
+<DatePicker id={"endDate"} modelValue={formData.endDate} onUpdate={(v) => { formData.endDate = v }} placeholder={"选择结束日期"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"budget"}>项目预算</Label>
 <div className={"relative"}><span className={"absolute left-3 top-2.5 text-muted-foreground"}>¥</span>
-<Input className={"pl-7"} id={"budget"} type={"number"} min={"0"} step={"1000"} placeholder={"0.00"} /></div></div>
+<Input className={"pl-7"} id={"budget"} value={formData.budget ?? ''} onChange={(e) => { formData.budget = e.target?.value ?? e }} type={"number"} min={"0"} step={"1000"} placeholder={"0.00"} /></div></div>
 <div className={"space-y-2"}><Label htmlFor={"managerId"}>项目负责人</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择负责人"} /></SelectTrigger>
+<Select value={formData.managerId} onValueChange={(v) => { formData.managerId = v }}><SelectTrigger ><SelectValue placeholder={"请选择负责人"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"1"}>张三</SelectItem>
 <SelectItem value={"2"}>李四</SelectItem>
 <SelectItem value={"3"}>王五</SelectItem></SelectContent></Select></div></div></div>
@@ -365,11 +365,11 @@ onMounted(() => {
 <h3 className={"text-lg font-semibold"}>目标与预期</h3></div>
 <div className={"border-t"} />
 <div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"targetAudience"}>目标受众</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"targetAudience"} placeholder={"请描述目标受众群体"} rows={"3"} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"targetAudience"} value={formData.targetAudience ?? ''} onChange={(e) => { formData.targetAudience = e.target.value }} placeholder={"请描述目标受众群体"} rows={"3"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"expectedResult"}>预期结果</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"expectedResult"} placeholder={"请描述预期达成的结果"} rows={"3"} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"expectedResult"} value={formData.expectedResult ?? ''} onChange={(e) => { formData.expectedResult = e.target.value }} placeholder={"请描述预期达成的结果"} rows={"3"} /></div>
 {isEditMode.value ? (<div className={"space-y-2"}><Label htmlFor={"actualResult"}>实际结果</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"actualResult"} placeholder={"请描述实际达成的结果"} rows={"3"} /></div>) : null}</div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"actualResult"} value={formData.actualResult ?? ''} onChange={(e) => { formData.actualResult = e.target.value }} placeholder={"请描述实际达成的结果"} rows={"3"} /></div>) : null}</div></div>
 {isEditMode.value ? (<div className={"space-y-4"}><div className={"flex items-center justify-between"}><div className={"flex items-center space-x-2"}><FileText className={"h-5 w-5 text-primary"} />
 <h3 className={"text-lg font-semibold"}>任务分解</h3></div>
 <Button type={"button"} size={"sm"} onClick={handleAddTask}><Plus className={"mr-1 h-4 w-4"} />
@@ -396,22 +396,22 @@ onMounted(() => {
 {isEditMode.value ? '保存修改' : '创建项目'}</Button>
 <Button type={"button"} variant={"outline"} onClick={handleSaveDraft} disabled={submitting.value}> 保存草稿 </Button>
 <Button type={"button"} variant={"outline"} onClick={handleCancel}> 取消 </Button></div></form></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >添加任务</DialogTitle>
+<Dialog open={taskDialogOpen.value} onOpenChange={(v) => { taskDialogOpen.value = v }}><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >添加任务</DialogTitle>
 <DialogDescription > 填写任务信息以添加到项目中 </DialogDescription></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label htmlFor={"taskName"}>任务名称 
 <span className={"text-destructive"}>*</span></Label>
-<Input id={"taskName"} placeholder={"请输入任务名称"} /></div>
+<Input id={"taskName"} value={taskFormData.taskName ?? ''} onChange={(e) => { taskFormData.taskName = e.target?.value ?? e }} placeholder={"请输入任务名称"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"taskDescription"}>任务描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"taskDescription"} placeholder={"请输入任务描述"} rows={"3"} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"taskDescription"} value={taskFormData.description ?? ''} onChange={(e) => { taskFormData.description = e.target.value }} placeholder={"请输入任务描述"} rows={"3"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"taskAssignee"}>负责人</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择负责人"} /></SelectTrigger>
+<Select value={taskFormData.assigneeId} onValueChange={(v) => { taskFormData.assigneeId = v }}><SelectTrigger ><SelectValue placeholder={"请选择负责人"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"1"}>张三</SelectItem>
 <SelectItem value={"2"}>李四</SelectItem>
 <SelectItem value={"3"}>王五</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label htmlFor={"taskDueDate"}>截止日期</Label>
-<DatePicker id={"taskDueDate"} placeholder={"选择截止日期"} /></div>
+<DatePicker id={"taskDueDate"} modelValue={taskFormData.dueDate} onUpdate={(v) => { taskFormData.dueDate = v }} placeholder={"选择截止日期"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"taskPriority"}>优先级</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择优先级"} /></SelectTrigger>
+<Select value={taskFormData.priority} onValueChange={(v) => { taskFormData.priority = v }}><SelectTrigger ><SelectValue placeholder={"请选择优先级"} /></SelectTrigger>
 <SelectContent >{(priorityOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { taskDialogOpen.value = false }}>取消</Button>
 <Button onClick={handleSaveTask}>确定</Button></DialogFooter></DialogContent></Dialog></div>

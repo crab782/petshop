@@ -164,7 +164,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-w7tp3l p-5"}><div className={"mb-5"}><h1 className={"text-2xl font-bold text-gray-800"}>贷款产品管理</h1></div>
 <Card className={"mb-5"}><CardContent className={"p-4"}><div className={"flex items-center gap-4"}><div className={"flex items-center gap-2"}><Label >状态</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(statusOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></CardContent></Card>
@@ -204,27 +204,27 @@ onMounted(() => {
 <Dialog open={dialogVisible.value} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div ><Label >产品名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input className={"mt-1"} placeholder={"请输入产品名称"} /></div>
+<Input className={"mt-1"} value={productForm.name ?? ''} onChange={(e) => { productForm.name = e.target?.value ?? e }} placeholder={"请输入产品名称"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label >最小金额</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} step={"10000"} /></div>
+<Input className={"mt-1"} value={productForm.minAmount ?? ''} onChange={(e) => { productForm.minAmount = e.target?.value ?? e }} type={"number"} min={"0"} step={"10000"} /></div>
 <div ><Label >最大金额</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} step={"10000"} /></div></div>
+<Input className={"mt-1"} value={productForm.maxAmount ?? ''} onChange={(e) => { productForm.maxAmount = e.target?.value ?? e }} type={"number"} min={"0"} step={"10000"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label >最短期限</Label>
-<div className={"flex items-center gap-2 mt-1"}><Input className={"flex-1"} type={"number"} min={"1"} max={"60"} />
+<div className={"flex items-center gap-2 mt-1"}><Input className={"flex-1"} value={productForm.minPeriod ?? ''} onChange={(e) => { productForm.minPeriod = e.target?.value ?? e }} type={"number"} min={"1"} max={"60"} />
 <span className={"text-sm text-gray-500"}>月</span></div></div>
 <div ><Label >最长期限</Label>
-<div className={"flex items-center gap-2 mt-1"}><Input className={"flex-1"} type={"number"} min={"1"} max={"60"} />
+<div className={"flex items-center gap-2 mt-1"}><Input className={"flex-1"} value={productForm.maxPeriod ?? ''} onChange={(e) => { productForm.maxPeriod = e.target?.value ?? e }} type={"number"} min={"1"} max={"60"} />
 <span className={"text-sm text-gray-500"}>月</span></div></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label >最低利率</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} max={"1"} step={"0.01"} /></div>
+<Input className={"mt-1"} value={productForm.minInterestRate ?? ''} onChange={(e) => { productForm.minInterestRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"1"} step={"0.01"} /></div>
 <div ><Label >最高利率</Label>
-<Input className={"mt-1"} type={"number"} min={"0"} max={"1"} step={"0.01"} /></div></div>
+<Input className={"mt-1"} value={productForm.maxInterestRate ?? ''} onChange={(e) => { productForm.maxInterestRate = e.target?.value ?? e }} type={"number"} min={"0"} max={"1"} step={"0.01"} /></div></div>
 <div ><Label >申请条件</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入申请条件"} /></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={productForm.requirement ?? ''} onChange={(e) => { productForm.requirement = e.target.value }} rows={"3"} placeholder={"请输入申请条件"} /></div>
 <div ><Label >状态</Label>
-<div className={"flex gap-4 mt-2"}><label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={"active"} />
+<div className={"flex gap-4 mt-2"}><label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={productForm.status ?? ''} onChange={(e) => { productForm.status = e.target.value }} value={"active"} />
  启用 </label>
-<label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={"inactive"} />
+<label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={productForm.status ?? ''} onChange={(e) => { productForm.status = e.target.value }} value={"inactive"} />
  禁用 </label></div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button disabled={formLoading.value} onClick={handleSubmit}>{formLoading.value ? '保存中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog></div>

@@ -259,21 +259,21 @@ onMounted(() => {
 <div className={"flex-1"}><Card ><CardHeader ><CardTitle >基本信息</CardTitle></CardHeader>
 <CardContent ><div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label htmlFor={"name"}>报表名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"name"} placeholder={"请输入报表名称"} /></div>
+<Input id={"name"} value={reportForm.name ?? ''} onChange={(e) => { reportForm.name = e.target?.value ?? e }} placeholder={"请输入报表名称"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"category"}>报表类别 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择报表类别"} /></SelectTrigger>
+<Select value={reportForm.category} onValueChange={(v) => { reportForm.category = v }}><SelectTrigger ><SelectValue placeholder={"请选择报表类别"} /></SelectTrigger>
 <SelectContent >{(categoryOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label htmlFor={"type"}>报表类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择报表类型"} /></SelectTrigger>
+<Select value={reportForm.type} onValueChange={(v) => { reportForm.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择报表类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label htmlFor={"status"}>状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={reportForm.status} onValueChange={(v) => { reportForm.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"draft"}>草稿</SelectItem>
 <SelectItem value={"published"}>已发布</SelectItem></SelectContent></Select></div></div>
 <div className={"space-y-2"}><Label htmlFor={"description"}>报表描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} rows={"3"} placeholder={"请输入报表描述"} /></div></div></CardContent></Card>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} value={reportForm.description ?? ''} onChange={(e) => { reportForm.description = e.target.value }} rows={"3"} placeholder={"请输入报表描述"} /></div></div></CardContent></Card>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >数据配置</CardTitle></div></CardHeader>
 <CardContent ><div className={"space-y-6"}><div ><div className={"flex justify-between items-center mb-4"}><h4 className={"font-medium"}>指标配置</h4>
 <Button variant={"outline"} size={"sm"} onClick={handleAddMetric}><Plus className={"w-4 h-4 mr-2"} />
@@ -283,17 +283,17 @@ onMounted(() => {
 <Button className={"text-red-600"} variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveMetric(index) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div>
 <div className={"grid grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >指标字段</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={metric.field} onValueChange={(v) => { metric.field = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(metricOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >聚合方式</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={metric.aggregation} onValueChange={(v) => { metric.aggregation = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"sum"}>求和</SelectItem>
 <SelectItem value={"avg"}>平均值</SelectItem>
 <SelectItem value={"max"}>最大值</SelectItem>
 <SelectItem value={"min"}>最小值</SelectItem>
 <SelectItem value={"count"}>计数</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >别名</Label>
-<Input placeholder={"显示名称"} /></div></div></div>))}</div>
+<Input value={metric.alias ?? ''} onChange={(e) => { metric.alias = e.target?.value ?? e }} placeholder={"显示名称"} /></div></div></div>))}</div>
 <div ><div className={"flex justify-between items-center mb-4"}><h4 className={"font-medium"}>维度配置</h4>
 <Button variant={"outline"} size={"sm"} onClick={handleAddDimension}><Plus className={"w-4 h-4 mr-2"} />
  添加维度 </Button></div>
@@ -302,10 +302,10 @@ onMounted(() => {
 <Button className={"text-red-600"} variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveDimension(index) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >维度字段</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={dimension.field} onValueChange={(v) => { dimension.field = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(dimensionOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >别名</Label>
-<Input placeholder={"显示名称"} /></div></div></div>))}</div></div></CardContent></Card>
+<Input value={dimension.alias ?? ''} onChange={(e) => { dimension.alias = e.target?.value ?? e }} placeholder={"显示名称"} /></div></div></div>))}</div></div></CardContent></Card>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >图表配置</CardTitle>
 <Button variant={"outline"} size={"sm"} onClick={handleAddChart}><Plus className={"w-4 h-4 mr-2"} />
  添加图表 </Button></div></CardHeader>
@@ -314,15 +314,15 @@ onMounted(() => {
 <Button className={"text-red-600"} variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveChart(index) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div>
 <div className={"grid grid-cols-2 gap-4 mb-4"}><div className={"space-y-2"}><Label >图表标题</Label>
-<Input placeholder={"请输入图表标题"} /></div>
+<Input value={chart.title ?? ''} onChange={(e) => { chart.title = e.target?.value ?? e }} placeholder={"请输入图表标题"} /></div>
 <div className={"space-y-2"}><Label >图表类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={chart.type} onValueChange={(v) => { chart.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(chartTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div></div>))}</CardContent></Card>
 <Card ><CardHeader ><CardTitle >定时设置</CardTitle></CardHeader>
-<CardContent ><div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"schedule-enabled"} />
+<CardContent ><div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"schedule-enabled"} modelValue={reportForm.schedule!.enabled} onUpdate={(v) => { reportForm.schedule!.enabled = v }} />
 <Label className={"cursor-pointer"} htmlFor={"schedule-enabled"}>启用定时生成</Label></div>
 {reportForm.schedule?.enabled ? (<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"cron"}>生成时间 (Cron 表达式)</Label>
-<Input id={"cron"} placeholder={"0 9 * * * (每天 9 点)"} />
+<Input id={"cron"} value={reportForm.schedule.cron ?? ''} onChange={(e) => { reportForm.schedule.cron = e.target?.value ?? e }} placeholder={"0 9 * * * (每天 9 点)"} />
 <div className={"text-xs text-gray-500"}> 常用表达式：
 <br  />
  每天 9 点：0 9 * * *
@@ -332,7 +332,7 @@ onMounted(() => {
  每月 1 日 9 点：0 9 1 * * </div></div></div>) : null}</div></CardContent></Card>
 <div className={"flex justify-between mt-6"}><Button variant={"outline"} onClick={handlePrevStep} disabled={activeStep.value === 0}> 上一步 </Button>
 <Button onClick={handleNextStep} disabled={activeStep.value === steps.length - 1}> 下一步 </Button></div></div></div>
-<Dialog ><DialogContent className={"max-w-4xl max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >报表预览</DialogTitle></DialogHeader>
+<Dialog open={previewVisible.value} onOpenChange={(v) => { previewVisible.value = v }}><DialogContent className={"max-w-4xl max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >报表预览</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>报表名称</label>
 <div className={"text-sm font-medium"}>{reportForm.name || '-'}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>报表类别</label>

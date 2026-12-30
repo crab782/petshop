@@ -162,7 +162,7 @@ onMounted(() => {
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.total}
  条</span>
-<div className={"flex gap-2"}><select className={"rounded-md border px-2 py-1 text-sm"} onChange={fetchData}><option value={10}>10条/页</option>
+<div className={"flex gap-2"}><select className={"rounded-md border px-2 py-1 text-sm"} value={pagination.pageSize ?? ''} onChange={(e) => { pagination.pageSize = e.target.value }} onChange={fetchData}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>

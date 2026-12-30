@@ -87,7 +87,7 @@ onMounted(() => {
 <div className={"vs-8hyhzy p-5"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >我的理赔</CardTitle>
 <Button onClick={handleSearch}>刷新</Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end mb-5"}><div className={"space-y-2"}><Label >理赔状态</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"submitted"}>已提交</SelectItem>
 <SelectItem value={"under_review"}>审核中</SelectItem>
 <SelectItem value={"approved"}>已批准</SelectItem>
@@ -128,7 +128,7 @@ null
 {pagination.page}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={handleNextPage}>下一页</Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >理赔详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >理赔详情</DialogTitle></DialogHeader>
 {currentClaim.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>理赔号</div>
 <div className={"px-4 py-3 text-sm flex-1"}>{currentClaim.value?.claimNumber}</div></div>
 <div className={"flex border rounded-md"}><div className={"bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-28"}>保单号</div>

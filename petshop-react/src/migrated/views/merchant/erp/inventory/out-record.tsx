@@ -148,7 +148,7 @@ onMounted(() => {
 <Button onClick={handleAdd}><Plus className={"h-4 w-4 mr-2"} />
  新增出库 </Button></div>
 <div className={"flex gap-4 mb-4"}><div className={"relative flex-1"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-10"} placeholder={"搜索商品名称、操作人..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"pl-10"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"搜索商品名称、操作人..."} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <Button variant={"outline"} onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={fetchRecords}><RefreshCw className={"h-4 w-4 mr-1"} />
  刷新 </Button></div>
@@ -160,7 +160,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>用途</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-44"}>出库时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-40"}>操作</th></tr></thead>
-<tbody >{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={8}>暂无出库记录</td></tr>) : null}
+<tbody >{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"8"}>暂无出库记录</td></tr>) : null}
 {(paginatedList.value)?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm text-gray-500"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm font-medium text-orange-600"}>{row.quantity}</td>
@@ -182,15 +182,15 @@ onMounted(() => {
 <Button variant={"outline"} size={"sm"} disabled={page.value >= Math.ceil(total.value / size.value)} onClick={(e) => { page.value++ }}>下一页</Button></div></div></CardContent></Card>
 <Dialog open={dialogVisible.value} onOpenChange={(e) => { dialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >{isEdit.value ? '编辑出库记录' : '新增出库记录'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>商品名称</label>
-<Input placeholder={"请输入商品名称"} /></div>
+<Input value={form.value?.productName ?? ''} onChange={(e) => { form.value.productName = e.target?.value ?? e }} placeholder={"请输入商品名称"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>数量</label>
-<Input type={"number"} placeholder={"请输入数量"} /></div>
+<Input value={form.value?.quantity ?? ''} onChange={(e) => { form.value.quantity = e.target?.value ?? e }} type={"number"} placeholder={"请输入数量"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>单位</label>
-<Input placeholder={"请输入单位"} /></div></div>
+<Input value={form.value?.unit ?? ''} onChange={(e) => { form.value.unit = e.target?.value ?? e }} placeholder={"请输入单位"} /></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>用途</label>
-<Input placeholder={"请输入用途"} /></div>
+<Input value={form.value?.purpose ?? ''} onChange={(e) => { form.value.purpose = e.target?.value ?? e }} placeholder={"请输入用途"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>备注</label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} placeholder={"请输入备注"} rows={3} /></div></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} value={form.value?.remark ?? ''} onChange={(e) => { form.value.remark = e.target.value }} placeholder={"请输入备注"} rows={"3"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={closeDialog}>取消</Button>
 <Button variant={"default"} onClick={submitForm}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

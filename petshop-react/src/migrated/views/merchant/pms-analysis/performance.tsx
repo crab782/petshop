@@ -113,9 +113,9 @@ onMounted(() => { fetchPerformance() })
                     ? 'bg-blue-500 text-white border-blue-500' 
                     : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                 ])}>{btn.label}</button>))}</div>
-{timeType.value === 'custom' ? (<div className={"flex gap-2 ml-2"}><input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} onChange={handleCustomDateChange} />
+{timeType.value === 'custom' ? (<div className={"flex gap-2 ml-2"}><input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} value={customDateRange.value?.start ?? ''} onChange={(e) => { customDateRange.value.start = e.target.value }} onChange={handleCustomDateChange} />
 <span className={"text-xs text-gray-500"}>至</span>
-<input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} onChange={handleCustomDateChange} /></div>) : null}</div></div></CardContent></Card>
+<input className={"px-2 py-1.5 border rounded text-xs"} type={"date"} value={customDateRange.value?.end ?? ''} onChange={(e) => { customDateRange.value.end = e.target.value }} onChange={handleCustomDateChange} /></div>) : null}</div></div></CardContent></Card>
 {loading.value ? (<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>) : ((performanceData.value?.technicians?.length ? (<div className={"grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"}><Card className={"chart-card"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><Ranking className={"w-5 h-5 text-blue-500"} />
 <span >技师服务量排行</span></div></CardHeader>
 <CardContent className={"p-4"}><div className={"flex items-end justify-around h-[200px] gap-4 py-5"}>{(performanceData.value?.technicians.slice(0, 8))?.map((tech) => (<div className={"flex flex-col items-center flex-1"} key={tech.technicianName}><div className={"w-10 h-[150px] bg-gray-100 rounded flex items-end justify-center"}><div className={"w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded-t transition-all duration-300 min-h-1"} style={[{ height: `${Math.min((tech.serviceCount / (performanceData.technicians[0]?.serviceCount || 1)) * 150, 150)}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
@@ -157,7 +157,7 @@ onMounted(() => { fetchPerformance() })
 <td className={"px-4 py-3 text-sm"}>{(tech.completionRate || 0).toFixed(1)}
 %</td>
 <td className={"px-4 py-3"}><div className={"w-full h-3 bg-gray-200 rounded-full overflow-hidden"}><div className={cn("h-full rounded-full transition-all", getProgressColor(tech.averageRating))} style={[{ width: `${tech.completionRate || 0}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></td></tr>))}
-{!performanceData.value?.technicians?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={7}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
+{!performanceData.value?.technicians?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"update-card"}><CardContent className={"p-4"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><Calendar className={"w-4 h-4 text-green-500"} />
 <span >数据更新时间：
 {dayjs().format('YYYY-MM-DD HH:mm:ss')}</span></div></CardContent></Card></div>

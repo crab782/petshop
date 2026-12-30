@@ -140,21 +140,21 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-om9p3k exception-audit-page space-y-6"}><Card ><CardHeader className={"pb-4"}><CardTitle className={"text-lg"}>审计日志搜索</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>异常 ID</label>
-<Input className={"w-[150px]"} type={"number"} placeholder={"异常 ID"} /></div>
+<Input className={"w-[150px]"} value={searchForm.exceptionId ?? ''} onChange={(e) => { searchForm.exceptionId = e.target?.value ?? e }} type={"number"} placeholder={"异常 ID"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>规则 ID</label>
-<Input className={"w-[150px]"} type={"number"} placeholder={"规则 ID"} /></div>
+<Input className={"w-[150px]"} value={searchForm.ruleId ?? ''} onChange={(e) => { searchForm.ruleId = e.target?.value ?? e }} type={"number"} placeholder={"规则 ID"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>操作人 ID</label>
-<Input className={"w-[150px]"} type={"number"} placeholder={"操作人 ID"} /></div>
+<Input className={"w-[150px]"} value={searchForm.operatorId ?? ''} onChange={(e) => { searchForm.operatorId = e.target?.value ?? e }} type={"number"} placeholder={"操作人 ID"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>操作类型</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.action} onValueChange={(v) => { searchForm.action = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(actionOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>目标类型</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.targetType} onValueChange={(v) => { searchForm.targetType = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(targetTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>开始日期</label>
-<Input className={"w-[160px]"} type={"date"} /></div>
+<Input className={"w-[160px]"} value={searchForm.startDate ?? ''} onChange={(e) => { searchForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>结束日期</label>
-<Input className={"w-[160px]"} type={"date"} /></div>
+<Input className={"w-[160px]"} value={searchForm.endDate ?? ''} onChange={(e) => { searchForm.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
@@ -187,7 +187,7 @@ onMounted(() => {
 {total.value}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handlePageSizeChange(searchForm.pageSize) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={searchForm.pageSize ?? ''} onChange={(e) => { searchForm.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(searchForm.pageSize) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>

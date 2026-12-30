@@ -225,10 +225,10 @@ onMounted(() => {
 <div className={"vs-hiyrsh p-6"}><h2 className={"text-2xl font-bold text-gray-900 mb-6"}>{ruleForm.id ? '编辑告警规则' : '创建告警规则'}</h2>
 <Card ><CardContent className={"pt-6"}><div className={"space-y-6"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><div className={"space-y-2"}><Label htmlFor={"name"}>规则名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"name"} placeholder={"请输入规则名称"} /></div>
+<Input id={"name"} value={ruleForm.name ?? ''} onChange={(e) => { ruleForm.name = e.target?.value ?? e }} placeholder={"请输入规则名称"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"type"}>规则类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择规则类型"} /></SelectTrigger>
+<Select value={ruleForm.type} onValueChange={(v) => { ruleForm.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择规则类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"revenue"}>营收预警</SelectItem>
 <SelectItem value={"order"}>订单预警</SelectItem>
 <SelectItem value={"inventory"}>库存预警</SelectItem>
@@ -237,15 +237,15 @@ onMounted(() => {
 <SelectItem value={"system"}>系统预警</SelectItem>
 <SelectItem value={"security"}>安全预警</SelectItem></SelectContent></Select></div></div>
 <div className={"space-y-2"}><Label htmlFor={"description"}>规则描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} rows={"3"} placeholder={"请输入规则描述"} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} value={ruleForm.description ?? ''} onChange={(e) => { ruleForm.description = e.target.value }} rows={"3"} placeholder={"请输入规则描述"} /></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><div className={"space-y-2"}><Label htmlFor={"category"}>分类 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
+<Select value={ruleForm.category} onValueChange={(v) => { ruleForm.category = v }}><SelectTrigger ><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"business"}>业务</SelectItem>
 <SelectItem value={"technical"}>技术</SelectItem>
 <SelectItem value={"security"}>安全</SelectItem>
 <SelectItem value={"compliance"}>合规</SelectItem></SelectContent></Select></div>
-<div className={"flex items-center space-x-2 pt-8"}><Checkbox id={"enabled"} />
+<div className={"flex items-center space-x-2 pt-8"}><Checkbox id={"enabled"} modelValue={ruleForm.enabled} onUpdate={(v) => { ruleForm.enabled = v }} />
 <Label className={"cursor-pointer"} htmlFor={"enabled"}>启用状态</Label></div></div>
 <div className={"border-t pt-6"}><h3 className={"text-lg font-semibold mb-4"}>告警条件</h3>
 <Button className={"mb-4"} variant={"outline"} size={"sm"} onClick={handleAddCondition}><Plus className={"w-4 h-4 mr-2"} />
@@ -256,20 +256,20 @@ onMounted(() => {
  删除 </Button></div>
 <div className={"grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4"}><div className={"space-y-2"}><Label >监控指标 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择指标"} /></SelectTrigger>
+<Select value={condition.metric} onValueChange={(v) => { condition.metric = v }}><SelectTrigger ><SelectValue placeholder={"请选择指标"} /></SelectTrigger>
 <SelectContent >{(metrics)?.map((metric) => (<SelectItem key={metric.value} value={metric.value}>{metric.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >聚合方式</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={condition.aggregation} onValueChange={(v) => { condition.aggregation = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(aggregations)?.map((agg) => (<SelectItem key={agg.value} value={agg.value}>{agg.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >操作符 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={condition.operator} onValueChange={(v) => { condition.operator = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(operators)?.map((op) => (<SelectItem key={op.value} value={op.value}>{op.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >阈值 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"number"} step={"0.1"} /></div>
+<Input type={"number"} value={condition.threshold ?? ''} onChange={(e) => { condition.threshold = e.target?.value ?? e }} step={"0.1"} /></div>
 <div className={"space-y-2"}><Label >持续时间 (分钟)</Label>
-<Input type={"number"} min={"0"} /></div></div></div>))}</div>
+<Input type={"number"} value={condition.duration ?? ''} onChange={(e) => { condition.duration = e.target?.value ?? e }} min={"0"} /></div></div></div>))}</div>
 <div className={"border-t pt-6"}><h3 className={"text-lg font-semibold mb-4"}>通知配置</h3>
 <Button className={"mb-4"} variant={"outline"} size={"sm"} onClick={handleAddAction}><Plus className={"w-4 h-4 mr-2"} />
  添加通知 </Button>
@@ -279,7 +279,7 @@ onMounted(() => {
  删除 </Button></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >通知类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={action.type} onValueChange={(v) => { action.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent >{(actionTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div>
 {action.type !== 'auto_resolve' ? (<div className={"space-y-2"}><Label >接收人</Label>
 <Input value={getActionRecipients(action)} placeholder={"请输入接收人邮箱或手机号"} /></div>) : null}</div>
@@ -287,21 +287,21 @@ onMounted(() => {
 <div className={"flex flex-wrap gap-4"}>{(notificationChannels)?.map((channel) => (<label className={"flex items-center space-x-2 cursor-pointer"} key={channel.value}><Checkbox checked={(action.config as any).channels?.includes(channel.value)} onCheckedChange={(e) => { toggleChannel(action, channel.value) }} />
 <span className={"text-sm"}>{channel.label}</span></label>))}</div></div>) : null}</div>))}</div>
 <div className={"border-t pt-6"}><h3 className={"text-lg font-semibold mb-4"}>高级设置</h3>
-<div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"schedule-enabled"} />
+<div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"schedule-enabled"} modelValue={ruleForm.schedule!.enabled} onUpdate={(v) => { ruleForm.schedule!.enabled = v }} />
 <Label className={"cursor-pointer"} htmlFor={"schedule-enabled"}>启用时间计划</Label></div>
 {ruleForm.schedule?.enabled ? (<div className={"bg-gray-50 rounded-lg p-4"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4 mb-4"}><div className={"space-y-2"}><Label >开始时间</Label>
-<Input type={"time"} /></div>
+<Input type={"time"} value={ruleForm.schedule.startTime ?? ''} onChange={(e) => { ruleForm.schedule.startTime = e.target?.value ?? e }} /></div>
 <div className={"space-y-2"}><Label >结束时间</Label>
-<Input type={"time"} /></div></div>
+<Input type={"time"} value={ruleForm.schedule.endTime ?? ''} onChange={(e) => { ruleForm.schedule.endTime = e.target?.value ?? e }} /></div></div>
 <div ><Label className={"mb-2 block"}>生效日期</Label>
 <div className={"flex flex-wrap gap-4"}>{(['周一', '周二', '周三', '周四', '周五', '周六', '周日'])?.map((day, idx) => (<label className={"flex items-center space-x-2 cursor-pointer"} key={idx}><Checkbox checked={ruleForm.schedule?.daysOfWeek?.includes(idx === 6 ? 0 : idx + 1)} onCheckedChange={(e) => { toggleDayOfWeek(idx === 6 ? 0 : idx + 1) }} />
 <span className={"text-sm"}>{day}</span></label>))}</div></div></div>) : null}
-<div className={"flex items-center space-x-2"}><Checkbox id={"throttle-enabled"} />
+<div className={"flex items-center space-x-2"}><Checkbox id={"throttle-enabled"} modelValue={ruleForm.throttle!.enabled} onUpdate={(v) => { ruleForm.throttle!.enabled = v }} />
 <Label className={"cursor-pointer"} htmlFor={"throttle-enabled"}>启用频率限制</Label></div>
 {ruleForm.throttle?.enabled ? (<div className={"bg-gray-50 rounded-lg p-4"}><div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >时间窗口 (分钟)</Label>
-<Input type={"number"} min={"1"} /></div>
+<Input type={"number"} value={ruleForm.throttle.window ?? ''} onChange={(e) => { ruleForm.throttle.window = e.target?.value ?? e }} min={"1"} /></div>
 <div className={"space-y-2"}><Label >最大告警数</Label>
-<Input type={"number"} min={"1"} /></div></div></div>) : null}</div></div>
+<Input type={"number"} value={ruleForm.throttle.maxAlerts ?? ''} onChange={(e) => { ruleForm.throttle.maxAlerts = e.target?.value ?? e }} min={"1"} /></div></div></div>) : null}</div></div>
 <div className={"flex justify-end gap-3 pt-6 border-t"}><Button variant={"outline"} onClick={handleCancel}>取消</Button>
 <Button variant={"secondary"} onClick={handleTestRule} disabled={!ruleForm.id}> 测试规则 </Button>
 <Button onClick={handleSubmit} disabled={saving.value}> 保存 </Button></div></div></CardContent></Card></div>

@@ -246,7 +246,7 @@ null
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}
  条记录 </div>
-<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} onChange={loadData}><option value={10}>10条/页</option>
+<div className={"flex items-center space-x-2"}><select className={"border border-gray-300 rounded-md px-2 py-1 text-sm"} value={pagination.size ?? ''} onChange={(e) => { pagination.size = e.target.value }} onChange={loadData}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
@@ -276,27 +276,27 @@ null
 <div className={"text-gray-600"}>{comment.message}</div></div>))}
 {comments.value?.length === 0 ? (<div className={"text-center text-gray-400 py-8"}> 暂无评论 </div>) : null}</div></div>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-3"}>添加评论</h4>
-<textarea className={"w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入评论内容"} /></div></div>) : null}
+<textarea className={"w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={newComment.value ?? ''} onChange={(e) => { newComment.value = e.target.value }} rows={"3"} placeholder={"请输入评论内容"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { taskDialogVisible.value = false }}>取消</Button>
 <Button disabled={!newComment.value?.trim()} onClick={addComment}>添加评论</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={completeDialogVisible.value} onOpenChange={(e) => { completeDialogVisible.value = e }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >办理任务</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"flex items-center space-x-4"}><Label >审批意见</Label>
-<div className={"flex space-x-4"}><label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={true} />
+<div className={"flex space-x-4"}><label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={completeForm.value?.approved ?? ''} onChange={(e) => { completeForm.value.approved = e.target.value }} value={true} />
  同意 </label>
-<label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={false} />
+<label className={"flex items-center"}><input className={"mr-2"} type={"radio"} value={completeForm.value?.approved ?? ''} onChange={(e) => { completeForm.value.approved = e.target.value }} value={false} />
  拒绝 </label></div></div>
 <div ><Label >审批备注</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入审批备注"} /></div></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={completeForm.value?.comment ?? ''} onChange={(e) => { completeForm.value.comment = e.target.value }} rows={"3"} placeholder={"请输入审批备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { completeDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={submitComplete}>{submitting.value ? '提交中...' : '提交'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={transferDialogVisible.value} onOpenChange={(e) => { transferDialogVisible.value = e }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >转办任务</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div ><Label >目标用户</Label>
-<Select ><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择用户"} /></SelectTrigger>
+<Select value={transferForm.value?.targetUserId} onValueChange={(v) => { transferForm.value.targetUserId = v }}><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择用户"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"user1"}>张三</SelectItem>
 <SelectItem value={"user2"}>李四</SelectItem>
 <SelectItem value={"user3"}>王五</SelectItem></SelectContent></Select></div>
 <div ><Label >转办原因</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入转办原因"} /></div></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={transferForm.value?.reason ?? ''} onChange={(e) => { transferForm.value.reason = e.target.value }} rows={"3"} placeholder={"请输入转办原因"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { transferDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={submitTransfer}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

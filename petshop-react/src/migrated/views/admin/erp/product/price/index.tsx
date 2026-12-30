@@ -24,7 +24,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -232,13 +231,13 @@ onMounted(() => {
 <span >商品管理</span>
 <span >/</span>
 <span className={"text-foreground"}>价格管理</span></div>
-<Card className={"mb-4"}><div className={"flex flex-wrap gap-4 p-4"}><div className={"flex items-center gap-2"}><Input className={"w-64"} placeholder={"搜索商品名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"价格类型"} /></SelectTrigger>
+<Card className={"mb-4"}><div className={"flex flex-wrap gap-4 p-4"}><div className={"flex items-center gap-2"}><Input className={"w-64"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索商品名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Select value={priceTypeFilter.value} onValueChange={(v) => { priceTypeFilter.value = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"价格类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"cost"}>成本价</SelectItem>
 <SelectItem value={"wholesale"}>批发价</SelectItem>
 <SelectItem value={"retail"}>零售价</SelectItem>
 <SelectItem value={"promotion"}>促销价</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"approved"}>已通过</SelectItem>
 <SelectItem value={"rejected"}>已驳回</SelectItem></SelectContent></Select>
@@ -262,7 +261,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
 <tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"11"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>) : ((products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"11"}>暂无价格管理记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+ 加载中... </div></td></tr>) : ((products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"11"}>暂无价格管理记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={selectedRows.value ?? ''} onChange={(e) => { selectedRows.value = e.target.checked }} value={row} /></td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.merchantName}</td>
@@ -280,7 +279,7 @@ onMounted(() => {
  审核 </Button>) : null}
 <Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewHistory(row) }}><Eye className={"w-4 h-4 mr-1"} />
  历史 </Button></div></td></tr>)))))}
-{products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"11"}>暂无价格管理记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+{products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"11"}>暂无价格管理记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={selectedRows.value ?? ''} onChange={(e) => { selectedRows.value = e.target.checked }} value={row} /></td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.merchantName}</td>
@@ -298,7 +297,7 @@ onMounted(() => {
  审核 </Button>) : null}
 <Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewHistory(row) }}><Eye className={"w-4 h-4 mr-1"} />
  历史 </Button></div></td></tr>)))}
-{(products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+{(products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={selectedRows.value ?? ''} onChange={(e) => { selectedRows.value = e.target.checked }} value={row} /></td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.merchantName}</td>
@@ -319,13 +318,13 @@ onMounted(() => {
 {total.value > 0 ? (<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}>共 
 {total.value}
  条记录</div>
-<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} onChange={fetchProductPriceList}><option value={10}>10条/页</option>
+<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} value={pageSize.value ?? ''} onChange={(e) => { pageSize.value = e.target.value }} onChange={fetchProductPriceList}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={currentPage.value <= 1} onClick={(e) => { currentPage.value--; fetchProductPriceList() }}>上一页</Button>
 <Button variant={"outline"} size={"sm"} disabled={currentPage.value * pageSize.value >= total.value} onClick={(e) => { currentPage.value++; fetchProductPriceList() }}>下一页</Button></div></div></div>) : null}</Card>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >价格审核</DialogTitle></DialogHeader>
+<Dialog open={approveDialogVisible.value} onOpenChange={(v) => { approveDialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >价格审核</DialogTitle></DialogHeader>
 {selectedProduct.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品名称</label>
 <p className={"text-sm font-medium"}>{selectedProduct.value?.productName}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商家</label>
@@ -343,11 +342,11 @@ onMounted(() => {
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>生效日期</label>
 <p className={"text-sm font-medium"}>{selectedProduct.value?.effectiveDate}</p></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>审核意见</label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} rows={"3"} placeholder={"请输入审核意见（选填）"} maxLength={"200"} /></div></div>) : null}
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} value={approveForm.value?.reviewComment ?? ''} onChange={(e) => { approveForm.value.reviewComment = e.target.value }} rows={"3"} placeholder={"请输入审核意见（选填）"} maxLength={"200"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { approveDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={handleReject} disabled={formLoading.value}>驳回</Button>
 <Button onClick={handleApproveSubmit} disabled={formLoading.value}>通过</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >价格变更历史</DialogTitle></DialogHeader>
+<Dialog open={historyDialogVisible.value} onOpenChange={(v) => { historyDialogVisible.value = v }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >价格变更历史</DialogTitle></DialogHeader>
 {selectedProduct.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品名称</label>
 <p className={"text-sm font-medium"}>{selectedProduct.value?.productName}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商家</label>
@@ -367,12 +366,12 @@ onMounted(() => {
 <td className={"px-4 py-3 text-sm border-b"}>{history.operator}</td>
 <td className={"px-4 py-3 text-sm border-b"}><Badge variant={getStatusVariant(history.status)}>{getStatusText(history.status)}</Badge></td></tr>))}</tbody></table></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { historyDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >批量审核</DialogTitle></DialogHeader>
+<Dialog open={batchApproveDialogVisible.value} onOpenChange={(v) => { batchApproveDialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >批量审核</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><p className={"text-sm text-muted-foreground"}>已选择 
 {selectedRows.value?.length}
  条记录进行批量审核</p>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>审核意见</label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} rows={"3"} placeholder={"请输入审核意见（选填）"} maxLength={"200"} /></div></div>
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} value={batchApproveForm.value?.reviewComment ?? ''} onChange={(e) => { batchApproveForm.value.reviewComment = e.target.value }} rows={"3"} placeholder={"请输入审核意见（选填）"} maxLength={"200"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { batchApproveDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={handleBatchReject} disabled={formLoading.value}>批量驳回</Button>
 <Button onClick={handleBatchApproveSubmit} disabled={formLoading.value}>批量通过</Button></DialogFooter></DialogContent></Dialog></div>

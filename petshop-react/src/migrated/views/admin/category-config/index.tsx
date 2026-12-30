@@ -433,8 +433,8 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-5v9kxo category-config-management"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/admin/dashboard' }}>首页</ElBreadcrumbItem>
 <ElBreadcrumbItem >分类配置管理</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入分类名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
-<ElFormItem label={"状态筛选"}><ElSelect placeholder={"全部状态"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
+<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput modelValue={searchQuery.value} onUpdate={(v) => { searchQuery.value = v }} placeholder={"请输入分类名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"状态筛选"}><ElSelect modelValue={enabledFilter.value} onUpdate={(v) => { enabledFilter.value = v }} placeholder={"全部状态"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"启用"} value={"true"} />
 <ElOption label={"禁用"} value={"false"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSearch}><ElIcon ><Search  /></ElIcon>
@@ -458,27 +458,27 @@ null</>)} />
 {row.enabled ? (<ElButton type={"warning"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 禁用 </ElButton>) : (<ElButton type={"success"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 启用 </ElButton>)}
 null
 <ElPopconfirm title={"确定要删除该分类吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={() => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
-<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
-<ElDialog title={editMode.value ? '编辑分类' : '添加分类'} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"分类名称"} prop={"name"}><ElInput placeholder={"请输入分类名称"} /></ElFormItem>
-<ElFormItem label={"分类编码"} prop={"code"}><ElInput placeholder={"请输入分类编码（可选）"} /></ElFormItem>
-<ElFormItem label={"分类图标"} prop={"icon"}><ElInput placeholder={"请输入图标名称（如：User, Home 等）"} /></ElFormItem>
-<ElFormItem label={"父级分类"} prop={"parentId"}><ElSelect placeholder={"请选择父级分类"} clearable={true} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(parentCategories.value)?.map((cat) => (<ElOption key={cat.id} label={cat.name} value={cat.id} disabled={editMode.value && formData.value?.id === cat.id} />))}</ElSelect></ElFormItem>
-<ElFormItem label={"分类层级"} prop={"level"}><ElSelect placeholder={"请选择分类层级"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption value={1} label={"一级分类"} />
+<div className={"pagination-wrapper"}><ElPagination currentPage={pagination.value?.current} onUpdateCurrentPage={(v) => { pagination.value.current = v }} pageSize={pagination.value?.pageSize} onUpdatePageSize={(v) => { pagination.value.pageSize = v }} pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
+<ElDialog modelValue={dialogVisible.value} onUpdate={(v) => { dialogVisible.value = v }} title={editMode.value ? '编辑分类' : '添加分类'} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"分类名称"} prop={"name"}><ElInput modelValue={formData.value?.name} onUpdate={(v) => { formData.value.name = v }} placeholder={"请输入分类名称"} /></ElFormItem>
+<ElFormItem label={"分类编码"} prop={"code"}><ElInput modelValue={formData.value?.code} onUpdate={(v) => { formData.value.code = v }} placeholder={"请输入分类编码（可选）"} /></ElFormItem>
+<ElFormItem label={"分类图标"} prop={"icon"}><ElInput modelValue={formData.value?.icon} onUpdate={(v) => { formData.value.icon = v }} placeholder={"请输入图标名称（如：User, Home 等）"} /></ElFormItem>
+<ElFormItem label={"父级分类"} prop={"parentId"}><ElSelect modelValue={formData.value?.parentId} onUpdate={(v) => { formData.value.parentId = v }} placeholder={"请选择父级分类"} clearable={true} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(parentCategories.value)?.map((cat) => (<ElOption key={cat.id} label={cat.name} value={cat.id} disabled={editMode.value && formData.value?.id === cat.id} />))}</ElSelect></ElFormItem>
+<ElFormItem label={"分类层级"} prop={"level"}><ElSelect modelValue={formData.value?.level} onUpdate={(v) => { formData.value.level = v }} placeholder={"请选择分类层级"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption value={1} label={"一级分类"} />
 <ElOption value={2} label={"二级分类"} />
 <ElOption value={3} label={"三级分类"} /></ElSelect></ElFormItem>
-<ElFormItem label={"排序"} prop={"sortOrder"}><ElInputNumber min={0} max={999} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"分类描述"} prop={"description"}><ElInput type={"textarea"} rows={3} placeholder={"请输入分类描述"} /></ElFormItem>
-<ElFormItem label={"状态"} prop={"enabled"}><ElSwitch active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog>
-<ElDialog title={`特殊规则配置 - ${currentCategory?.name || ''}`} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { rulesDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSaveRules}>保存</ElButton></>)}><ElForm label-width={"150px"}><ElFormItem label={"效期管理"}><ElSwitch active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
-<ElFormItem label={"冷链运输"}><ElSwitch active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
-<ElFormItem label={"处方审核"}><ElSwitch active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
-<ElFormItem label={"尺码选择"}><ElSwitch active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
-<ElFormItem label={"大件商品"}><ElSwitch active-text={"是"} inactive-text={"否"} /></ElFormItem>
-<ElFormItem label={"开封可退"}><ElSwitch active-text={"支持"} inactive-text={"不支持"} /></ElFormItem>
-<ElFormItem label={"限购数量"}><ElInputNumber min={0} max={999} placeholder={"0 表示不限购"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
-<ElFormItem label={"区域限售"}><ElSelect multiple={true} placeholder={"请选择限售区域"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"北京市"} value={"北京市"} />
+<ElFormItem label={"排序"} prop={"sortOrder"}><ElInputNumber modelValue={formData.value?.sortOrder} onUpdate={(v) => { formData.value.sortOrder = v }} min={0} max={999} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"分类描述"} prop={"description"}><ElInput modelValue={formData.value?.description} onUpdate={(v) => { formData.value.description = v }} type={"textarea"} rows={3} placeholder={"请输入分类描述"} /></ElFormItem>
+<ElFormItem label={"状态"} prop={"enabled"}><ElSwitch modelValue={formData.value?.enabled} onUpdate={(v) => { formData.value.enabled = v }} active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog>
+<ElDialog modelValue={rulesDialogVisible.value} onUpdate={(v) => { rulesDialogVisible.value = v }} title={`特殊规则配置 - ${currentCategory?.name || ''}`} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { rulesDialogVisible.value = false }}>取消</ElButton>
+<ElButton type={"primary"} onClick={handleSaveRules}>保存</ElButton></>)}><ElForm label-width={"150px"}><ElFormItem label={"效期管理"}><ElSwitch modelValue={specialRulesForm.value?.needExpiryManagement} onUpdate={(v) => { specialRulesForm.value.needExpiryManagement = v }} active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
+<ElFormItem label={"冷链运输"}><ElSwitch modelValue={specialRulesForm.value?.needColdChain} onUpdate={(v) => { specialRulesForm.value.needColdChain = v }} active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
+<ElFormItem label={"处方审核"}><ElSwitch modelValue={specialRulesForm.value?.needPrescription} onUpdate={(v) => { specialRulesForm.value.needPrescription = v }} active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
+<ElFormItem label={"尺码选择"}><ElSwitch modelValue={specialRulesForm.value?.needSizeSelection} onUpdate={(v) => { specialRulesForm.value.needSizeSelection = v }} active-text={"需要"} inactive-text={"不需要"} /></ElFormItem>
+<ElFormItem label={"大件商品"}><ElSwitch modelValue={specialRulesForm.value?.isLargeItem} onUpdate={(v) => { specialRulesForm.value.isLargeItem = v }} active-text={"是"} inactive-text={"否"} /></ElFormItem>
+<ElFormItem label={"开封可退"}><ElSwitch modelValue={specialRulesForm.value?.returnAfterOpen} onUpdate={(v) => { specialRulesForm.value.returnAfterOpen = v }} active-text={"支持"} inactive-text={"不支持"} /></ElFormItem>
+<ElFormItem label={"限购数量"}><ElInputNumber modelValue={specialRulesForm.value?.purchaseLimit} onUpdate={(v) => { specialRulesForm.value.purchaseLimit = v }} min={0} max={999} placeholder={"0 表示不限购"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElFormItem label={"区域限售"}><ElSelect modelValue={specialRulesForm.value?.restrictedRegions} onUpdate={(v) => { specialRulesForm.value.restrictedRegions = v }} multiple={true} placeholder={"请选择限售区域"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"北京市"} value={"北京市"} />
 <ElOption label={"上海市"} value={"上海市"} />
 <ElOption label={"广东省"} value={"广东省"} />
 <ElOption label={"浙江省"} value={"浙江省"} />
@@ -486,7 +486,7 @@ null
 <ElOption label={"西藏自治区"} value={"西藏自治区"} />
 <ElOption label={"新疆维吾尔自治区"} value={"新疆维吾尔自治区"} />
 <ElOption label={"内蒙古自治区"} value={"内蒙古自治区"} /></ElSelect></ElFormItem>
-<ElFormItem label={"特殊提示"}><ElInput type={"textarea"} rows={3} placeholder={"请输入特殊提示信息"} /></ElFormItem></ElForm></ElDialog></div>
+<ElFormItem label={"特殊提示"}><ElInput modelValue={specialRulesForm.value?.customPrompt} onUpdate={(v) => { specialRulesForm.value.customPrompt = v }} type={"textarea"} rows={3} placeholder={"请输入特殊提示信息"} /></ElFormItem></ElForm></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

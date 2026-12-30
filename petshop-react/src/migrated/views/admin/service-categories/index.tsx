@@ -144,7 +144,7 @@ onMounted(() => {
  批量导入 </Button>
 <Button variant={"outline"} onClick={handleExport}><Download className={"w-4 h-4 mr-2"} />
  批量导出 </Button></div></div>
-<Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-center"}><div className={"flex-1 min-w-[250px] max-w-[400px]"}><Input placeholder={"请输入类目名称或编码"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-center"}><div className={"flex-1 min-w-[250px] max-w-[400px]"}><Input value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"请输入类目名称或编码"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-2"} />

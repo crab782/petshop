@@ -11,7 +11,6 @@ import './BILayout.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const BILayout = BILayoutPage
 export default function BILayoutPage() {
   const __vm = useCompatSetup(() => {

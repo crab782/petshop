@@ -20,7 +20,6 @@ import { FileUpload } from '@/components/ui/file-upload'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Create = CreatePage
 export default function CreatePage() {
   const __vm = useCompatSetup(() => {
@@ -187,15 +186,15 @@ onMounted(() => {
  返回 </Button></div></CardHeader>
 <CardContent ><div className={"space-y-6 max-w-3xl"}><div className={"space-y-2"}><Label htmlFor={"theme"}>会议主题 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"theme"} placeholder={"请输入会议主题"} maxLength={"100"} />
+<Input id={"theme"} value={formData.value?.theme ?? ''} onChange={(e) => { formData.value.theme = e.target?.value ?? e }} placeholder={"请输入会议主题"} maxLength={"100"} />
 <p className={"text-xs text-muted-foreground text-right"}>{formData.value?.theme.length}
 /100</p></div>
 <div className={"space-y-2"}><Label >会议类型</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择会议类型"} /></SelectTrigger>
+<Select value={formData.value?.type} onValueChange={(v) => { formData.value.type = v }}><SelectTrigger ><SelectValue placeholder={"请选择会议类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >会议室 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择会议室"} /></SelectTrigger>
+<Select value={formData.value?.roomId} onValueChange={(v) => { formData.value.roomId = v }}><SelectTrigger ><SelectValue placeholder={"请选择会议室"} /></SelectTrigger>
 <SelectContent >{(meetingRoomList.value)?.map((room) => (<SelectItem key={room.id} value={room.id}><div className={"flex items-center gap-4"}><span >{room.name}</span>
 <span className={"text-xs text-muted-foreground"}>{room.location}</span>
 <span className={"text-xs text-muted-foreground"}>容纳：
@@ -203,12 +202,12 @@ onMounted(() => {
 人</span></div></SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >开始时间 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"datetime-local"} onChange={(e) => { handleStartTimeChange(formData.value?.startTime) }} /></div>
+<Input type={"datetime-local"} value={formData.value?.startTime ?? ''} onChange={(e) => { formData.value.startTime = e.target?.value ?? e }} onChange={(e) => { handleStartTimeChange(formData.value?.startTime) }} /></div>
 <div className={"space-y-2"}><Label >结束时间 
 <span className={"text-red-500"}>*</span></Label>
-<Input type={"datetime-local"} onChange={(e) => { handleEndTimeChange(formData.value?.endTime) }} /></div>
+<Input type={"datetime-local"} value={formData.value?.endTime ?? ''} onChange={(e) => { formData.value.endTime = e.target?.value ?? e }} onChange={(e) => { handleEndTimeChange(formData.value?.endTime) }} /></div>
 <div className={"space-y-2"}><Label >会议内容</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入会议内容/议程"} rows={"6"} maxLength={"2000"} />
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={formData.value?.content ?? ''} onChange={(e) => { formData.value.content = e.target.value }} placeholder={"请输入会议内容/议程"} rows={"6"} maxLength={"2000"} />
 <p className={"text-xs text-muted-foreground text-right"}>{formData.value?.content.length}
 /2000</p></div>
 <div className={"space-y-2"}><Label >参会人员</Label>

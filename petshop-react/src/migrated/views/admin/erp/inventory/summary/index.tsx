@@ -68,16 +68,16 @@ onMounted(() => { fetchData() })
 <span className={"text-sm"}>缺货商品数</span></div>
 <div className={"text-2xl font-bold text-red-500"}>{statistics.value?.outOfStockCount}</div></div></div>
 <div className={"flex flex-wrap gap-4 mb-4 p-4 rounded-lg border bg-muted/30"}><div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>商品名称</label>
-<Input className={"w-48"} placeholder={"请输入商品名称"} /></div>
+<Input className={"w-48"} value={searchForm.productName ?? ''} onChange={(e) => { searchForm.productName = e.target?.value ?? e }} placeholder={"请输入商品名称"} /></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>商品分类</label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
+<Select value={searchForm.category} onValueChange={(v) => { searchForm.category = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"product"}>商品</SelectItem>
 <SelectItem value={"medicine"}>药品</SelectItem>
 <SelectItem value={"consumable"}>耗材</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>仓库</label>
-<Input className={"w-36"} placeholder={"请输入仓库名称"} /></div>
+<Input className={"w-36"} value={searchForm.warehouse ?? ''} onChange={(e) => { searchForm.warehouse = e.target?.value ?? e }} placeholder={"请输入仓库名称"} /></div>
 <div className={"flex items-center gap-2"}><label className={"text-sm text-muted-foreground"}>库存状态</label>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={searchForm.stockStatus} onValueChange={(v) => { searchForm.stockStatus = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"normal"}>正常</SelectItem>
 <SelectItem value={"warning"}>预警</SelectItem>
 <SelectItem value={"out_of_stock"}>缺货</SelectItem></SelectContent></Select></div>
@@ -147,13 +147,13 @@ null</td>
 <div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条记录 </div>
-<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} onChange={fetchData}><option value={10}>10条/页</option>
+<div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} value={pagination.size ?? ''} onChange={(e) => { pagination.size = e.target.value }} onChange={fetchData}><option value={10}>10条/页</option>
 <option value={20}>20条/页</option>
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { pagination.page--; fetchData() }}>上一页</Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={(e) => { pagination.page++; fetchData() }}>下一页</Button></div></div></div></Card>
-<Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >库存详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >库存详情</DialogTitle></DialogHeader>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品编码</label>
 <p className={"text-sm font-medium"}>{currentInventory.value?.productCode}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品名称</label>

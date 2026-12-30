@@ -302,22 +302,22 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-1dsigv exception-list-page space-y-6"}><Card ><CardHeader className={"pb-4"}><CardTitle className={"text-lg"}>异常搜索</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>关键字</label>
-<Input className={"w-[240px]"} placeholder={"搜索标题、描述、错误码"} /></div>
+<Input className={"w-[240px]"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"搜索标题、描述、错误码"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>异常类型</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.type} onValueChange={(v) => { searchForm.type = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(exceptionTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>异常级别</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.level} onValueChange={(v) => { searchForm.level = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(exceptionLevelOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>状态</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent >{(exceptionStatusOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>模块</label>
-<Input className={"w-[150px]"} placeholder={"模块名称"} /></div>
+<Input className={"w-[150px]"} value={searchForm.module ?? ''} onChange={(e) => { searchForm.module = e.target?.value ?? e }} placeholder={"模块名称"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>发生时间</label>
-<Input className={"w-[160px]"} type={"date"} /></div>
+<Input className={"w-[160px]"} value={searchForm.startDate ?? ''} onChange={(e) => { searchForm.startDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex flex-col gap-2"}><label className={"text-sm font-medium"}>至</label>
-<Input className={"w-[160px]"} type={"date"} /></div>
+<Input className={"w-[160px]"} value={searchForm.endDate ?? ''} onChange={(e) => { searchForm.endDate = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
@@ -363,7 +363,7 @@ onMounted(() => {
 {total.value}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handlePageSizeChange(searchForm.pageSize) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={searchForm.pageSize ?? ''} onChange={(e) => { searchForm.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(searchForm.pageSize) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -375,8 +375,8 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>{totalPages.value}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={searchForm.page >= totalPages.value} onClick={(e) => { handlePageChange(searchForm.page + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={searchForm.page >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{promptDialog.value?.title}</DialogTitle></DialogHeader>
-<div className={"py-4"}><textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={promptDialog.value?.placeholder} /></div>
+<Dialog open={promptDialog.value?.visible} onOpenChange={(v) => { promptDialog.value.visible = v }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >{promptDialog.value?.title}</DialogTitle></DialogHeader>
+<div className={"py-4"}><textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} value={promptDialog.value?.value ?? ''} onChange={(e) => { promptDialog.value.value = e.target.value }} placeholder={promptDialog.value?.placeholder} /></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { promptDialog.value.visible = false }}> 取消 </Button>
 <Button onClick={handlePromptConfirm}> 确定 </Button></DialogFooter></DialogContent></Dialog></div>
     ) }

@@ -281,9 +281,7 @@ const resizeCharts = () => {
 onMounted(() => {
   fetchStats()
     const __compatWindowListener1 = resizeCharts
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -296,9 +294,9 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-5qnu15 p-6"}><div className={"flex justify-between items-center mb-6"}><h2 className={"text-xl font-semibold text-gray-800"}>排班统计报表</h2>
-<div className={"flex gap-2 items-center"}><DatePicker className={"w-40"} placeholder={"开始日期"} />
+<div className={"flex gap-2 items-center"}><DatePicker className={"w-40"} modelValue={startDate.value} onUpdate={(v) => { startDate.value = v }} placeholder={"开始日期"} />
 <span className={"text-gray-500"}>至</span>
-<DatePicker className={"w-40"} placeholder={"结束日期"} />
+<DatePicker className={"w-40"} modelValue={endDate.value} onUpdate={(v) => { endDate.value = v }} placeholder={"结束日期"} />
 <Button onClick={handleDateRangeChange}>查询</Button>
 <Button variant={"default"} onClick={exportReport}><Download className={"w-4 h-4 mr-1"} />
  导出报表 </Button></div></div>
@@ -313,7 +311,7 @@ onUnmounted(() => {
 <div className={"flex items-center gap-1 text-sm"}><span className={cn("", trendClass(totalWorkHoursTrend.value))}>{formatTrend(totalWorkHoursTrend.value)}</span>
 <span className={"text-gray-500"}>较上期</span></div></CardContent></Card>
 <Card ><CardContent className={"p-4"}><div className={"flex justify-between items-center mb-3"}><span className={"text-sm text-gray-500"}>人均工时</span>
-<Badge variant={"default"}>小时</Badge></div>
+<Badge variant={"warning"}>小时</Badge></div>
 <div className={"text-3xl font-bold text-gray-800 mb-2"}>{stats.value?.avgWorkHours}</div>
 <div className={"flex items-center gap-1 text-sm"}><span className={cn("", trendClass(avgWorkHoursTrend.value))}>{formatTrend(avgWorkHoursTrend.value)}</span>
 <span className={"text-gray-500"}>较上期</span></div></CardContent></Card>

@@ -212,11 +212,11 @@ onMounted(() => {
 <span className={"text-foreground font-medium"}>运营人员管理</span></nav>
 <Card ><CardHeader ><CardTitle >人员搜索</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"relative w-[200px]"}><Search className={"absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-8"} placeholder={"请输入姓名/电话/邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Input className={"pl-8"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入姓名/电话/邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>正常</SelectItem>
 <SelectItem value={"disabled"}>禁用</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部部门"} /></SelectTrigger>
+<Select value={departmentFilter.value} onValueChange={(v) => { departmentFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部部门"} /></SelectTrigger>
 <SelectContent >{(departmentOptions)?.map((dept) => (<SelectItem key={dept.value} value={dept.value}>{dept.label}</SelectItem>))}</SelectContent></Select>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"mr-2 h-4 w-4"} />
 搜索</Button>

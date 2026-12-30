@@ -256,9 +256,9 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-hda4uk p-6"}><Card className={"mb-4"}><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>搜索模板</label>
-<Input className={"w-64"} placeholder={"搜索模板名称或描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Input className={"w-64"} value={searchForm.keyword ?? ''} onChange={(e) => { searchForm.keyword = e.target?.value ?? e }} placeholder={"搜索模板名称或描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>类目</label>
-<Select ><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择类目"} /></SelectTrigger>
+<Select value={searchForm.category} onValueChange={(v) => { searchForm.category = v }}><SelectTrigger className={"w-40"}><SelectValue placeholder={"选择类目"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"grooming"}>宠物美容</SelectItem>
 <SelectItem value={"medical"}>宠物医疗</SelectItem>
 <SelectItem value={"training"}>宠物训练</SelectItem>
@@ -266,7 +266,7 @@ onMounted(() => {
 <SelectItem value={"photography"}>宠物摄影</SelectItem>
 <SelectItem value={"other"}>其他</SelectItem></SelectContent></Select></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>状态</label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"选择状态"} /></SelectTrigger>
+<Select value={searchForm.status} onValueChange={(v) => { searchForm.status = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"enabled"}>启用</SelectItem>
 <SelectItem value={"disabled"}>禁用</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
@@ -324,7 +324,7 @@ null
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { handlePageChange(pagination.page - 1) }}> 上一页 </Button>
 <span className={"px-3 py-1 text-sm text-muted-foreground"}>{pagination.page}</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { handlePageChange(pagination.page + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"py-4"}><p className={"text-muted-foreground"}>{dialogContent.value}</p></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={(e) => { dialogVisible.value = false }}>确定</Button></DialogFooter></DialogContent></Dialog></div>

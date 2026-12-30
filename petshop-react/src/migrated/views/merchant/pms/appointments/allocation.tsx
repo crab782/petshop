@@ -58,7 +58,7 @@ const handleAllocate = (appointment: Appointment, technicianId: number) => {
 <ElTableColumn prop={"serviceName"} label={"服务项目"} width={"150"} />
 <ElTableColumn prop={"appointmentTime"} label={"预约时间"} width={"160"} />
 <ElTableColumn prop={"technicianName"} label={"已分配技师"} width={"120"} vSlotDefault={({ row }) => (<>{row.technicianName || '未分配'}</>)} />
-<ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row }) => (<><ElSelect placeholder={"选择技师"} size={"small"} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(technicians.value)?.map((tech) => (<ElOption key={tech.id} label={tech.name} value={tech.name} disabled={tech.status === 'busy'} />))}</ElSelect>
+<ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row }) => (<><ElSelect modelValue={row.technicianName} onUpdate={(v) => { row.technicianName = v }} placeholder={"选择技师"} size={"small"} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(technicians.value)?.map((tech) => (<ElOption key={tech.id} label={tech.name} value={tech.name} disabled={tech.status === 'busy'} />))}</ElSelect>
 <ElButton type={"primary"} size={"small"} onClick={(e) => { handleAllocate(row, 1) }}> 分配 </ElButton></>)} /></ElTable></div>
 <div className={"technicians-panel mt-4"}><h3 >技师状态</h3>
 <ElTable data={technicians.value} border={true} stripe={true}><ElTableColumn prop={"name"} label={"技师姓名"} width={"150"} />

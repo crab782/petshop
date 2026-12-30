@@ -345,14 +345,14 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle >筛选条件</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4"}><div className={"space-y-2"}><Label >关键词搜索</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
-<Input className={"pl-10 w-[300px]"} placeholder={"搜索资质名称、商家名称或证书编号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-10 w-[300px]"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索资质名称、商家名称或证书编号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><Label >资质类型</Label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"资质类型"} /></SelectTrigger>
+<Select value={qualificationTypeFilter.value} onValueChange={(v) => { qualificationTypeFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"资质类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"technician"}>技师资格</SelectItem>
 <SelectItem value={"veterinarian"}>兽医资格</SelectItem>
 <SelectItem value={"other"}>其他资质</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >审核状态</Label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"审核状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"审核状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"approved"}>已通过</SelectItem>
 <SelectItem value={"rejected"}>已拒绝</SelectItem>
@@ -413,7 +413,7 @@ null
 <div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} disabled={currentPage.value === 1} onClick={(e) => { handlePageChange(currentPage.value - 1) }}> 上一页 </Button>
 <span className={"text-sm"}>{currentPage.value}</span>
 <Button variant={"outline"} size={"sm"} disabled={currentPage.value * pageSize.value >= total.value} onClick={(e) => { handlePageChange(currentPage.value + 1) }}> 下一页 </Button></div></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[700px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >资质详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[700px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >资质详情</DialogTitle></DialogHeader>
 {selectedQualification.value ? (<div className={"py-4 space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>资质 ID</span>
 <p className={"font-medium"}>{selectedQualification.value?.id}</p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>商家名称</span>
@@ -439,7 +439,7 @@ null
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
 {selectedQualification.value?.status === 'pending' ? (<Button variant={"success"} disabled={auditLoading.value} onClick={handleApprove}> 审核通过 </Button>) : null}
 {selectedQualification.value?.status === 'pending' ? (<Button variant={"destructive"} disabled={auditLoading.value} onClick={(e) => { handleAudit(selectedQualification.value!) }}> 审核拒绝 </Button>) : null}</DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >资质审核</DialogTitle></DialogHeader>
+<Dialog open={auditDialogVisible.value} onOpenChange={(v) => { auditDialogVisible.value = v }}><DialogContent className={"max-w-[600px] max-h-[80vh] overflow-y-auto"}><DialogHeader ><DialogTitle >资质审核</DialogTitle></DialogHeader>
 {selectedQualification.value ? (<div className={"py-4 space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>资质 ID</span>
 <p className={"font-medium"}>{selectedQualification.value?.id}</p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>商家名称</span>
@@ -451,11 +451,11 @@ null
 {selectedQualification.value?.images && selectedQualification.value?.images.length > 0 ? (<div ><h4 className={"text-sm font-medium text-gray-700 mb-2"}>资质证书图片</h4>
 <div className={"flex flex-wrap gap-3"}>{(selectedQualification.value?.images)?.map((image, index) => (<img className={"w-[150px] h-[150px] object-contain border rounded cursor-pointer hover:opacity-80 transition-opacity"} key={index} src={image} onClick={(e) => { window.open(image, '_blank') }} />))}</div></div>) : null}
 <div className={"space-y-2"}><Label >拒绝原因</Label>
-<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} rows={"3"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} /></div></div>) : null}
+<textarea className={"w-full min-h-[80px] p-2 border rounded-md resize-none"} value={rejectReason.value ?? ''} onChange={(e) => { rejectReason.value = e.target.value }} rows={"3"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button variant={"success"} disabled={auditLoading.value} onClick={handleApprove}> 通过 </Button>
 <Button variant={"destructive"} disabled={auditLoading.value} onClick={handleReject}> 拒绝 </Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >即将到期资质（30 天内）</DialogTitle></DialogHeader>
+<Dialog open={expiringDialogVisible.value} onOpenChange={(v) => { expiringDialogVisible.value = v }}><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >即将到期资质（30 天内）</DialogTitle></DialogHeader>
 <Table ><TableHeader ><TableRow ><TableHead >商家名称</TableHead>
 <TableHead >资质名称</TableHead>
 <TableHead >证书编号</TableHead>

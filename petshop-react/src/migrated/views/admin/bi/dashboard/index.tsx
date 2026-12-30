@@ -42,7 +42,6 @@ import type {
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -568,9 +567,7 @@ onMounted(async () => {
     await loadAllData()
     setupAutoRefresh()
         const __compatWindowListener1 = handleResize
-        const __compatWindowListener1 = __compatWindowListener1
     window.addEventListener('resize', __compatWindowListener1)
-    onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
     onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   } finally {
     chartLoading.value = false
@@ -589,9 +586,9 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-n204bz p-6"}><div className={"flex justify-between items-center mb-6"}><h2 className={"text-2xl font-bold text-gray-900"}>BI 数据看板</h2>
-<div className={"flex gap-3 items-center"}><div className={"flex gap-2 items-center"}><Input className={"w-36"} type={"date"} />
+<div className={"flex gap-3 items-center"}><div className={"flex gap-2 items-center"}><Input className={"w-36"} type={"date"} value={dateRange.value[0] ?? ''} onChange={(e) => { dateRange.value[0] = e.target?.value ?? e }} />
 <span className={"text-gray-500"}>至</span>
-<Input className={"w-36"} type={"date"} /></div>
+<Input className={"w-36"} type={"date"} value={dateRange.value[1] ?? ''} onChange={(e) => { dateRange.value[1] = e.target?.value ?? e }} /></div>
 <Button onClick={loadAllData} disabled={loading.value}><Clock className={"w-4 h-4 mr-2"} />
  刷新 </Button></div></div>
 <Card className={"mb-6"}><CardHeader className={"pb-2"}><div className={"flex justify-between items-center"}><div className={"flex items-center gap-2"}><TrendingUp className={"w-5 h-5 text-blue-500"} />

@@ -161,11 +161,11 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-g88mpi user-book min-h-screen p-5 bg-gray-50"}><div className={"page-header mb-6 text-center"}><h1 className={"page-title text-3xl font-bold text-gray-800 m-0 mb-2"}>我的预约记录</h1>
 <p className={"page-desc text-sm text-gray-500 m-0"}>查看和管理您的服务预约</p></div>
-<div className={"book-content max-w-[1200px] mx-auto"}><Card className={"filter-card mb-6 rounded-lg"}><CardContent className={"p-4"}><div className={"filter-section flex items-center flex-wrap gap-4 py-2"}><div className={"search-box flex-1 min-w-[200px]"}><div className={"relative"}><Input className={"pl-9"} placeholder={"搜索预约编号、服务名称或商家"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<div className={"book-content max-w-[1200px] mx-auto"}><Card className={"filter-card mb-6 rounded-lg"}><CardContent className={"p-4"}><div className={"filter-section flex items-center flex-wrap gap-4 py-2"}><div className={"search-box flex-1 min-w-[200px]"}><div className={"relative"}><Input className={"pl-9"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索预约编号、服务名称或商家"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} /></div></div>
-<div className={"date-filter flex items-center gap-2"}><Input className={"w-[150px]"} type={"date"} />
+<div className={"date-filter flex items-center gap-2"}><Input className={"w-[150px]"} value={dateRange.value?.start ?? ''} onChange={(e) => { dateRange.value.start = e.target?.value ?? e }} type={"date"} />
 <span className={"text-gray-500"}>至</span>
-<Input className={"w-[150px]"} type={"date"} /></div>
+<Input className={"w-[150px]"} value={dateRange.value?.end ?? ''} onChange={(e) => { dateRange.value.end = e.target?.value ?? e }} type={"date"} /></div>
 <div className={"status-filter flex items-center gap-3"}><span className={"filter-label text-sm text-gray-600 font-medium"}>状态：</span>
 <div className={"filter-buttons flex flex-wrap gap-2"}>{(statusOptions)?.map((option) => (<Button key={option.value} variant={statusFilter.value === option.value ? 'default' : 'outline'} size={"sm"} onClick={(e) => { statusFilter.value = option.value }}>{option.label}</Button>))}</div></div></div></CardContent></Card>
 <Card className={"appointments-card rounded-lg mb-6"}><CardContent className={"p-0"}>{loading.value ? (<div className={"flex justify-center py-16"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>) : ((filteredAppointments.value?.length === 0 ? (<div className={"text-center py-16 text-gray-500"}> 暂无预约记录 </div>) : (<div className={"overflow-x-auto"}><table className={"appointments-table w-full"}><thead ><tr className={"border-b border-gray-200 bg-gray-50"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>预约编号</th>
@@ -213,13 +213,13 @@ null</CardContent></Card>
 <div className={"stat-label text-sm text-gray-500 mt-2"}>已确认</div></Card>
 <Card className={"stat-card text-center p-5 rounded-lg"}><div className={"stat-value text-3xl font-bold text-green-500"}>{Array.isArray(appointments.value) ? appointments.value?.filter((a: any) => a.status === 'completed').length : 0}</div>
 <div className={"stat-label text-sm text-gray-500 mt-2"}>已完成</div></Card></div></div></div>
-<Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >确认取消预约</DialogTitle></DialogHeader>
+<Dialog open={cancelDialogVisible.value} onOpenChange={(v) => { cancelDialogVisible.value = v }}><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >确认取消预约</DialogTitle></DialogHeader>
 <div className={"cancel-dialog-content text-center py-5"}><X className={"warning-icon w-12 h-12 text-yellow-500 mx-auto mb-4"} />
 <p className={"text-base text-gray-800 my-2"}>确定要取消该预约吗？</p>
 <p className={"warning-text text-sm text-gray-500"}>此操作不可恢复</p></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { cancelDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={confirmCancel}>确认取消</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >预约详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >预约详情</DialogTitle></DialogHeader>
 {currentAppointment.value ? (<div className={"detail-content py-2"}><div className={"space-y-3"}><div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>预约编号</span>
 <span className={"flex-1 text-sm text-gray-800"}>#
 {currentAppointment.value?.id}</span></div>

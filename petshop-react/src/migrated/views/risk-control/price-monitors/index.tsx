@@ -323,14 +323,14 @@ onMounted(() => {
 <Card ><CardHeader className={"pb-4"}><CardTitle className={"text-xl"}>价格监控</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4 mb-6"}><div className={"flex-1 min-w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>商品名称</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-10"} placeholder={"请输入商品名称"} /></div></div>
+<Input className={"pl-10"} value={searchForm.productName ?? ''} onChange={(e) => { searchForm.productName = e.target?.value ?? e }} placeholder={"请输入商品名称"} /></div></div>
 <div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>商家名称</Label>
-<Input placeholder={"请输入商家名称"} /></div>
+<Input value={searchForm.merchantName ?? ''} onChange={(e) => { searchForm.merchantName = e.target?.value ?? e }} placeholder={"请输入商家名称"} /></div>
 <div className={"w-[150px]"}><Label className={"text-sm font-medium mb-2 block"}>异常级别</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择级别"} /></SelectTrigger>
+<Select value={searchForm.abnormalLevel} onValueChange={(v) => { searchForm.abnormalLevel = v }}><SelectTrigger ><SelectValue placeholder={"请选择级别"} /></SelectTrigger>
 <SelectContent >{(abnormalLevelOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"w-[150px]"}><Label className={"text-sm font-medium mb-2 block"}>1 元秒杀</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={searchForm.isFlashSale} onValueChange={(v) => { searchForm.isFlashSale = v }}><SelectTrigger ><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"true"}>是</SelectItem>
 <SelectItem value={"false"}>否</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
@@ -372,7 +372,7 @@ null</td>
 {pagination.total}
  条</span>
 <span >每页</span>
-<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
+<select className={"h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"} value={pagination.pageSize ?? ''} onChange={(e) => { pagination.pageSize = e.target.value }} onChange={(e) => { handlePageSizeChange(pagination.pageSize) }}><option value={10}>10</option>
 <option value={20}>20</option>
 <option value={50}>50</option>
 <option value={100}>100</option></select>
@@ -384,7 +384,7 @@ null</td>
 <span className={"text-sm text-muted-foreground"}>{totalPages.value}</span></div>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >价格异常详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >价格异常详情</DialogTitle></DialogHeader>
 {currentMonitor.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>商品名称</Label>
 <div className={"font-medium"}>{currentMonitor.value?.productName}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>商家名称</Label>
@@ -407,7 +407,7 @@ null</div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>状态</Label>
 <Badge className={cn("", getStatusColor(currentMonitor.value?.status))}>{getStatusLabel(currentMonitor.value?.status)}</Badge></div></div>
 <div className={"space-y-2"}><Label htmlFor={"handleReason"}>处理说明</Label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"handleReason"} rows={"4"} placeholder={"请输入处理说明"} /></div></div>) : null}
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"handleReason"} value={handleReason.value ?? ''} onChange={(e) => { handleReason.value = e.target.value }} rows={"4"} placeholder={"请输入处理说明"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 {currentMonitor.value?.status === 'pending' ? (<Button className={"bg-green-600 hover:bg-green-700"} onClick={handleApprove}><Check className={"h-4 w-4 mr-2"} />
  批准 </Button>) : null}
@@ -415,7 +415,7 @@ null</div>
  调整 </Button>) : null}
 {currentMonitor.value?.status === 'pending' ? (<Button variant={"destructive"} onClick={handleRemove}><Trash2 className={"h-4 w-4 mr-2"} />
  移除 </Button>) : null}</DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
+<Dialog open={confirmDialog.value?.visible} onOpenChange={(v) => { confirmDialog.value.visible = v }}><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialog.value.visible = false }}> 取消 </Button>
 <Button variant={"destructive"} onClick={handleConfirm}> 确定 </Button></DialogFooter></DialogContent></Dialog></div>

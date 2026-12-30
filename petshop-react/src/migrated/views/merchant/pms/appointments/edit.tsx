@@ -44,14 +44,14 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-ff8vrv pms-appointments-edit"}><ElCard shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><span className={"title"}>{appointmentId ? '编辑预约' : '新增预约'}</span>
-<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm model={form.value} label-width={"100px"} style={["max-width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"用户名称"}><ElInput placeholder={"请输入用户名称"} vSlotPrefix={() => (<><ElIcon ><User  /></ElIcon></>)} /></ElFormItem>
-<ElFormItem label={"宠物名称"}><ElInput placeholder={"请输入宠物名称"} vSlotPrefix={() => (<><ElIcon ><User  /></ElIcon></>)} /></ElFormItem>
-<ElFormItem label={"服务项目"}><ElSelect placeholder={"请选择服务项目"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"宠物洗澡"} value={"bath"} />
+<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm model={form.value} label-width={"100px"} style={["max-width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"用户名称"}><ElInput modelValue={form.value?.userName} onUpdate={(v) => { form.value.userName = v }} placeholder={"请输入用户名称"} vSlotPrefix={() => (<><ElIcon ><User  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"宠物名称"}><ElInput modelValue={form.value?.petName} onUpdate={(v) => { form.value.petName = v }} placeholder={"请输入宠物名称"} vSlotPrefix={() => (<><ElIcon ><User  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"服务项目"}><ElSelect modelValue={form.value?.serviceName} onUpdate={(v) => { form.value.serviceName = v }} placeholder={"请选择服务项目"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"宠物洗澡"} value={"bath"} />
 <ElOption label={"宠物美容"} value={"beauty"} />
 <ElOption label={"宠物医疗"} value={"medical"} /></ElSelect></ElFormItem>
-<ElFormItem label={"预约时间"}><ElDatePicker type={"datetime"} placeholder={"选择预约时间"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Clock  /></ElIcon></>)} /></ElFormItem>
-<ElFormItem label={"预约金额"}><ElInputNumber min={0} precision={2} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Money  /></ElIcon></>)} /></ElFormItem>
-<ElFormItem label={"备注"}><ElInput type={"textarea"} rows={4} placeholder={"请输入备注信息"} vSlotPrefix={() => (<><ElIcon ><Document  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"预约时间"}><ElDatePicker modelValue={form.value?.appointmentTime} onUpdate={(v) => { form.value.appointmentTime = v }} type={"datetime"} placeholder={"选择预约时间"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Clock  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"预约金额"}><ElInputNumber modelValue={form.value?.totalPrice} onUpdate={(v) => { form.value.totalPrice = v }} min={0} precision={2} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Money  /></ElIcon></>)} /></ElFormItem>
+<ElFormItem label={"备注"}><ElInput modelValue={form.value?.notes} onUpdate={(v) => { form.value.notes = v }} type={"textarea"} rows={4} placeholder={"请输入备注信息"} vSlotPrefix={() => (<><ElIcon ><Document  /></ElIcon></>)} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSave}>保存</ElButton>
 <ElButton onClick={handleBack}>取消</ElButton></ElFormItem></ElForm></ElCard></div>
     ) }

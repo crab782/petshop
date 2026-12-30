@@ -211,7 +211,6 @@ function resolveVueImport(spec, currentFile) {
   // 且不依赖 normalize 的 useCompatSetup 锚点——该锚点已因 __bindRef 合并导入而失效）
   if (spec === '@element-plus/icons-vue') return { spec: '@/migration/compat/vue-packages', elementPlusIcons: true }
   if (spec === 'radix-vue') return { spec: '@/migration/compat/vue-packages', radixCompat: true }
-<<<<<<< HEAD
   // 组合式函数改用 compat 实现（基于 compat 响应式，可在 setup 闭包内安全调用，无 Rules-of-Hooks 问题）
   // 兼容子路径导入（@/composables/usePagination 等）统一归一到 compat barrel
   if (/^@\/composables(\/\w+)?$/.test(spec)) return { spec: '@/migration/compat/composables' }
@@ -222,10 +221,6 @@ function resolveVueImport(spec, currentFile) {
     const pascal = storeName.replace(/(^|[-_])(\w)/g, (_, __, c) => c.toUpperCase())
     return { spec: '@/migration/compat/stores', storeAccessor: `get${pascal}Store` }
   }
-=======
-  if (/^@\/composables(\/use(Pagination|Search|Form|Async|Toast))?$/.test(spec)) return { spec: '@/migration/compat/hooks' }
-  if (/^@\/composables/.test(spec)) return { spec: spec.replace('@/composables', '@/hooks') }
->>>>>>> origin/main
   if (/^@\/directives/.test(spec)) return { spec: '@/migration/compat' }
   if (!spec.endsWith('.vue')) return { spec }
 
@@ -610,11 +605,15 @@ class TemplateGenerator {
           let valueExpr = isCheckbox ? 'e.target.checked' : 'e.target.value'
           if (modifiers.includes('number')) valueExpr = `Number(${valueExpr})`
           if (modifiers.includes('trim')) valueExpr = `String(${valueExpr}).trim()`
-          attrs.push(`value={${exp} ?? ''}`)
-          attrs.push(`onChange={(e) => { ${exp} = ${valueExpr} }}`)
+          // Vue 源可能在 v-model 表达式上写 `as any` 强转（如 (queryParams.status as any)），
+          // 赋值目标不能是 cast 表达式，剥离后再生成 value/onUpdate
+          const writableExp = exp.replace(/\s+as any\b/g, '')
+          attrs.push(`value={${writableExp} ?? ''}`)
+          attrs.push(`onChange={(e) => { ${writableExp} = ${valueExpr} }}`)
         } else if (['Select', 'Tabs', 'RadioGroup', 'DropdownMenu'].includes(tagName)) {
-          attrs.push(`value={${exp}}`)
-          attrs.push(`onValueChange={(v) => { ${exp} = v }}`)
+          const writableExp = exp.replace(/\s+as any\b/g, '')
+          attrs.push(`value={${writableExp}}`)
+          attrs.push(`onValueChange={(v) => { ${writableExp} = v }}`)
         } else if (['Input', 'Textarea'].includes(tagName)) {
           attrs.push(`value={${exp} ?? ''}`)
           attrs.push(`onChange={(e) => { ${exp} = e.target?.value ?? e }}`)

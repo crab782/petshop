@@ -172,9 +172,9 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-m6stb user-announcements max-w-[1000px] mx-auto"}><h1 className={"page-title text-2xl font-bold text-gray-800 m-0 mb-6"}>平台公告</h1>
-<Card className={"filter-card mb-4"}><CardContent className={"p-4"}><div className={"filter-row flex items-center flex-wrap gap-3"}><div className={"relative"}><Input className={"w-[300px] pl-9"} placeholder={"搜索公告标题或内容"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<Card className={"filter-card mb-4"}><CardContent className={"p-4"}><div className={"filter-row flex items-center flex-wrap gap-3"}><div className={"relative"}><Input className={"w-[300px] pl-9"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索公告标题或内容"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} /></div>
-<Select onValueChange={(v) => { handleCategoryChange }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"公告分类"} /></SelectTrigger>
+<Select value={selectedCategory.value} onValueChange={(v) => { selectedCategory.value = v }} onValueChange={(v) => { handleCategoryChange }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"公告分类"} /></SelectTrigger>
 <SelectContent >{(categories)?.map((cat) => (<SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>))}</SelectContent></Select></div></CardContent></Card>
 <Card className={"list-card mb-6"}><CardHeader className={"pb-0"}><div className={"card-header flex justify-between items-center"}><span className={"font-medium"}>公告列表</span>
 <span className={"total-count text-sm text-gray-500"}>共 
@@ -201,7 +201,7 @@ onMounted(() => {
 {isRead(item.id) ? (<span className={"read-status flex items-center gap-1 text-green-500"}><Check className={"w-3 h-3"} />
  已读 </span>) : null}</div></div></div>))}</div>)}
 null</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >公告详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >公告详情</DialogTitle></DialogHeader>
 <div className={"announcement-detail py-2"}><div className={"detail-header text-center mb-4"}><Badge className={cn("text-xs mb-3", getCategoryType(currentAnnouncement.category || 'other'))}>{getCategoryLabel(currentAnnouncement.category || 'other')}</Badge>
 <h2 className={"detail-title text-xl font-bold text-gray-800 my-3"}>{currentAnnouncement.title}</h2>
 <div className={"detail-time text-sm text-gray-500 flex items-center justify-center gap-1"}><Clock className={"w-4 h-4"} />

@@ -303,13 +303,13 @@ onMounted(() => {
 <Dialog open={editVisible.value} onOpenChange={(e) => { editVisible.value = e }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{editForm.id ? '编辑模板' : '新建模板'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div ><Label >模板名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input className={"mt-1"} placeholder={"请输入模板名称"} /></div>
+<Input className={"mt-1"} value={editForm.name ?? ''} onChange={(e) => { editForm.name = e.target?.value ?? e }} placeholder={"请输入模板名称"} /></div>
 <div ><Label >模板编码 
 <span className={"text-red-500"}>*</span></Label>
-<Input className={"mt-1"} placeholder={"请输入模板编码"} disabled={!!editForm.id} /></div></div>
+<Input className={"mt-1"} value={editForm.code ?? ''} onChange={(e) => { editForm.code = e.target?.value ?? e }} placeholder={"请输入模板编码"} disabled={!!editForm.id} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label >模板类型 
 <span className={"text-red-500"}>*</span></Label>
-<Select ><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
+<Select value={editForm.type} onValueChange={(v) => { editForm.type = v }}><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"system"}>系统消息</SelectItem>
 <SelectItem value={"order"}>订单消息</SelectItem>
 <SelectItem value={"payment"}>支付消息</SelectItem>
@@ -319,26 +319,26 @@ onMounted(() => {
 <SelectItem value={"marketing"}>营销消息</SelectItem></SelectContent></Select></div>
 <div ><Label >发送渠道 
 <span className={"text-red-500"}>*</span></Label>
-<Select multiple={true}><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择渠道"} /></SelectTrigger>
+<Select value={editForm.channelList} onValueChange={(v) => { editForm.channelList = v }} multiple={true}><SelectTrigger className={"mt-1"}><SelectValue placeholder={"请选择渠道"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"in_app"}>站内信</SelectItem>
 <SelectItem value={"email"}>邮件</SelectItem>
 <SelectItem value={"sms"}>短信</SelectItem></SelectContent></Select></div></div>
 <div ><Label >标题模板 
 <span className={"text-red-500"}>*</span></Label>
-<Input className={"mt-1"} placeholder={"请输入标题模板，支持变量如 {userName}"} /></div>
+<Input className={"mt-1"} value={editForm.title ?? ''} onChange={(e) => { editForm.title = e.target?.value ?? e }} placeholder={"请输入标题模板，支持变量如 {userName}"} /></div>
 <div ><Label >内容模板 
 <span className={"text-red-500"}>*</span></Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"5"} placeholder={"请输入内容模板，支持变量如 {orderNo}、{amount}"} /></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={editForm.content ?? ''} onChange={(e) => { editForm.content = e.target.value }} rows={"5"} placeholder={"请输入内容模板，支持变量如 {orderNo}、{amount}"} /></div>
 <div ><Label >变量说明</Label>
-<Input className={"mt-1"} placeholder={"JSON格式，如 {\"userName\": \"用户名\"}"} /></div>
+<Input className={"mt-1"} value={editForm.variables ?? ''} onChange={(e) => { editForm.variables = e.target?.value ?? e }} placeholder={"JSON格式，如 {\"userName\": \"用户名\"}"} /></div>
 <div ><Label >描述</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"2"} placeholder={"模板描述"} /></div></div>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} value={editForm.description ?? ''} onChange={(e) => { editForm.description = e.target.value }} rows={"2"} placeholder={"模板描述"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { editVisible.value = false }}>取消</Button>
 <Button disabled={saving.value} onClick={handleSave}>{saving.value ? '保存中...' : '保存'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={previewVisible.value} onOpenChange={(e) => { previewVisible.value = e }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >模板预览</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div ><Label >变量值</Label>
 {(previewForm.variables)?.map((value, key) => (<div className={"mt-2"} key={key}><div className={"flex items-center"}><span className={"w-24 text-sm text-gray-500"}>{key}</span>
-<Input className={"flex-1"} placeholder={`请输入 ${key}`} /></div></div>))}</div>
+<Input className={"flex-1"} value={previewForm.variables[key] ?? ''} onChange={(e) => { previewForm.variables[key] = e.target?.value ?? e }} placeholder={`请输入 ${key}`} /></div></div>))}</div>
 <Button onClick={doPreview}>预览</Button>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-3"}>预览结果</h4>
 <div className={"border rounded-lg p-4 space-y-2"}><div ><span className={"text-sm text-gray-500"}>标题：</span>

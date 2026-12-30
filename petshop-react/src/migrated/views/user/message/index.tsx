@@ -338,7 +338,7 @@ onMounted(() => {
 <div className={"text-center"}><div className={"text-2xl font-bold text-red-500"}>{stats.value?.failedCount}</div>
 <div className={"text-sm text-gray-500 mt-1"}>发送失败</div></div></div></CardContent></Card>
 <Card className={"filter-card mb-5"}><CardContent className={"p-4"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"flex flex-col gap-1.5"}><label className={"text-sm text-gray-600"}>消息类型</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
+<Select value={filterForm.type} onValueChange={(v) => { filterForm.type = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"system"}>系统消息</SelectItem>
 <SelectItem value={"order"}>订单消息</SelectItem>
 <SelectItem value={"payment"}>支付消息</SelectItem>
@@ -346,17 +346,17 @@ onMounted(() => {
 <SelectItem value={"promotion"}>促销消息</SelectItem>
 <SelectItem value={"reminder"}>提醒消息</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm text-gray-600"}>阅读状态</label>
-<Select ><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.isRead} onValueChange={(v) => { filterForm.isRead = v }}><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"false"}>未读</SelectItem>
 <SelectItem value={"true"}>已读</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm text-gray-600"}>优先级</label>
-<Select ><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={filterForm.priority} onValueChange={(v) => { filterForm.priority = v }}><SelectTrigger className={"w-[100px]"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"1"}>低</SelectItem>
 <SelectItem value={"2"}>普通</SelectItem>
 <SelectItem value={"3"}>高</SelectItem>
 <SelectItem value={"4"}>紧急</SelectItem></SelectContent></Select></div>
 <div className={"flex flex-col gap-1.5"}><label className={"text-sm text-gray-600"}> </label>
-<div className={"relative"}><Input className={"w-[200px] pl-9"} placeholder={"搜索消息"} />
+<div className={"relative"}><Input className={"w-[200px] pl-9"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索消息"} />
 <Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} /></div></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-1"} />
 搜索 </Button>
@@ -396,7 +396,7 @@ null
 {(totalPages.value)?.map((page) => (<>{page === 1 || page === totalPages.value || (page >= pagination.page - 1 && page <= pagination.page + 1) ? (<Button variant={page === pagination.page ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>) : ((page === pagination.page - 2 || page === pagination.page + 2 ? (<span className={"px-2"}>...</span>) : null))}
 {page === pagination.page - 2 || page === pagination.page + 2 ? (<span className={"px-2"}>...</span>) : null}</>))}
 <Button variant={"outline"} size={"icon"} disabled={pagination.page === totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"w-4 h-4"} /></Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >消息详情</DialogTitle></DialogHeader>
+<Dialog open={detailVisible.value} onOpenChange={(v) => { detailVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >消息详情</DialogTitle></DialogHeader>
 {currentMessage.value ? (<div className={"py-2"}><div className={"space-y-3"}><div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>消息标题</span>
 <span className={"flex-1 text-sm text-gray-800"}>{currentMessage.value?.title}</span></div>
 <div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>消息类型</span>
@@ -409,7 +409,7 @@ null
 <div className={"message-content flex-1 max-h-[300px] overflow-y-auto leading-relaxed"} /></div></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>关闭</Button>
 {currentMessage.value && !currentMessage.value.isRead ? (<Button onClick={(e) => { handleMarkRead(currentMessage.value) }}> 标记已读 </Button>) : null}</DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >{confirmDialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={confirmDialogVisible.value} onOpenChange={(v) => { confirmDialogVisible.value = v }}><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >{confirmDialogTitle.value}</DialogTitle></DialogHeader>
 <p className={"text-gray-600"}>{confirmDialogMessage.value}</p>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleConfirmAction}>确定</Button></DialogFooter></DialogContent></Dialog></div>

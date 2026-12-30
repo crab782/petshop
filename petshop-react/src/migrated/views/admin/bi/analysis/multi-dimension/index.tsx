@@ -299,9 +299,7 @@ const handleResize = () => {
 onMounted(() => {
   loadMultiDimensionAnalysis()
     const __compatWindowListener1 = handleResize
-    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
-  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
@@ -312,9 +310,9 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-gvlf0m multi-dimension-analysis-page p-5 space-y-6"}><div className={"flex justify-between items-center"}><h2 className={"text-2xl font-bold text-gray-900"}>多维度分析</h2>
-<div className={"flex items-center gap-3"}><input className={"border rounded px-3 py-2"} type={"date"} />
+<div className={"flex items-center gap-3"}><input className={"border rounded px-3 py-2"} type={"date"} value={dateRange.value[0] ?? ''} onChange={(e) => { dateRange.value[0] = e.target.value }} />
 <span className={"text-gray-500"}>至</span>
-<input className={"border rounded px-3 py-2"} type={"date"} />
+<input className={"border rounded px-3 py-2"} type={"date"} value={dateRange.value[1] ?? ''} onChange={(e) => { dateRange.value[1] = e.target.value }} />
 <Button onClick={loadMultiDimensionAnalysis} disabled={loading.value}><RefreshCw className={cn("w-4 h-4 mr-2", { 'animate-spin': loading.value })} />
  刷新 </Button>
 <Button variant={"secondary"} onClick={handleExport}><Download className={"w-4 h-4 mr-2"} />

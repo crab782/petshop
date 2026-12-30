@@ -267,9 +267,9 @@ onMounted(() => {
 <div className={"text-2xl font-bold"}>{statistics.value?.categoryCount}</div></div></CardContent></Card></div>
 <Card className={"search-card mb-5"}><CardContent className={"p-4"}><div className={"flex flex-wrap items-center gap-4"}><div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>关键词搜索</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
-<Input className={"w-64 pl-9"} placeholder={"请输入分类名称或编码"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"w-64 pl-9"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入分类名称或编码"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>状态</Label>
-<Select ><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-28"}><SelectValue placeholder={"全部"} /></SelectTrigger>
 <SelectContent ><SelectItem value={true}>全部</SelectItem>
 <SelectItem value={"active"}>启用</SelectItem>
 <SelectItem value={"inactive"}>停用</SelectItem></SelectContent></Select></div>
@@ -331,27 +331,27 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>条/页</span>
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑分类' : '新增分类'}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑分类' : '新增分类'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >分类名称 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入分类名称"} /></div>
+<Input value={categoryForm.value?.name ?? ''} onChange={(e) => { categoryForm.value.name = e.target?.value ?? e }} placeholder={"请输入分类名称"} /></div>
 <div className={"space-y-2"}><Label >分类编码 
 <span className={"text-red-500"}>*</span></Label>
-<Input placeholder={"请输入分类编码"} /></div>
+<Input value={categoryForm.value?.code ?? ''} onChange={(e) => { categoryForm.value.code = e.target?.value ?? e }} placeholder={"请输入分类编码"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >上级分类</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择上级分类"} /></SelectTrigger>
+<Select value={categoryForm.value?.parentId} onValueChange={(v) => { categoryForm.value.parentId = v }}><SelectTrigger ><SelectValue placeholder={"请选择上级分类"} /></SelectTrigger>
 <SelectContent ><SelectItem value={undefined}>无（一级分类）</SelectItem>
 {(categoryList.value?.filter(c => !c.parentId))?.map((cat) => (<SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><Label >排序</Label>
-<Input type={"number"} min={0} /></div></div>
+<Input value={categoryForm.value?.sort ?? ''} onChange={(e) => { categoryForm.value.sort = e.target?.value ?? e }} type={"number"} min={0} /></div></div>
 <div className={"space-y-2"}><Label >分类图标</Label>
-<Input placeholder={"请输入图标名称或URL"} /></div>
+<Input value={categoryForm.value?.icon ?? ''} onChange={(e) => { categoryForm.value.icon = e.target?.value ?? e }} placeholder={"请输入图标名称或URL"} /></div>
 <div className={"space-y-2"}><Label >状态</Label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
+<Select value={categoryForm.value?.status} onValueChange={(v) => { categoryForm.value.status = v }}><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>启用</SelectItem>
 <SelectItem value={"inactive"}>停用</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label >描述</Label>
-<Textarea rows={3} placeholder={"请输入分类描述"} /></div></div>
+<Textarea value={categoryForm.value?.description ?? ''} onChange={(e) => { categoryForm.value.description = e.target?.value ?? e }} rows={3} placeholder={"请输入分类描述"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}>{isEdit.value ? '更新' : '创建'}</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

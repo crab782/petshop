@@ -42,7 +42,6 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -262,15 +261,15 @@ onMounted(() => {
 <Card ><CardHeader ><CardTitle >筛选搜索</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>关键词搜索</label>
 <div className={"relative w-[200px]"}><Search className={"absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-8"} placeholder={"请输入人员姓名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
+<Input className={"pl-8"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入人员姓名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>人员筛选</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部人员"} /></SelectTrigger>
+<Select value={userFilter.value} onValueChange={(v) => { userFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部人员"} /></SelectTrigger>
 <SelectContent >{(userOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>月份筛选</label>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部月份"} /></SelectTrigger>
+<Select value={monthFilter.value} onValueChange={(v) => { monthFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部月份"} /></SelectTrigger>
 <SelectContent >{(monthOptions)?.map((month) => (<SelectItem key={month} value={month}>{month}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>状态筛选</label>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待发放</SelectItem>
 <SelectItem value={"paid"}>已发放</SelectItem>
 <SelectItem value={"error"}>异常</SelectItem></SelectContent></Select></div>
@@ -332,25 +331,25 @@ null</div>
 {pagination.value?.current}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></CardContent></Card>
-<Dialog ><DialogContent ><DialogHeader ><DialogTitle >计算薪资</DialogTitle></DialogHeader>
+<Dialog open={calculateDialogVisible.value} onOpenChange={(v) => { calculateDialogVisible.value = v }}><DialogContent ><DialogHeader ><DialogTitle >计算薪资</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>选择人员</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择人员"} /></SelectTrigger>
+<Select value={selectedUserId.value} onValueChange={(v) => { selectedUserId.value = v }}><SelectTrigger ><SelectValue placeholder={"请选择人员"} /></SelectTrigger>
 <SelectContent >{(userOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>选择月份</label>
-<Select ><SelectTrigger ><SelectValue placeholder={"请选择月份"} /></SelectTrigger>
+<Select value={selectedMonth.value} onValueChange={(v) => { selectedMonth.value = v }}><SelectTrigger ><SelectValue placeholder={"请选择月份"} /></SelectTrigger>
 <SelectContent >{(monthOptions)?.map((month) => (<SelectItem key={month} value={month}>{month}</SelectItem>))}</SelectContent></Select></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { calculateDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmitCalculate}>计算</Button></DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >薪资设置</DialogTitle></DialogHeader>
+<Dialog open={settingsDialogVisible.value} onOpenChange={(v) => { settingsDialogVisible.value = v }}><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >薪资设置</DialogTitle></DialogHeader>
 <div className={"rounded-md border"}>{!loading.value ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[150px]"}>角色</TableHead>
 <TableHead className={"w-[150px]"}>基本工资</TableHead>
 <TableHead className={"w-[150px]"}>绩效系数</TableHead>
 <TableHead className={"w-[150px]"}>提成比例</TableHead>
 <TableHead className={"w-[100px]"}>操作</TableHead></TableRow></TableHeader>
 <TableBody >{(salarySettings.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.roleName}</TableCell>
-<TableCell ><Input type={"number"} min={0} step={"0.01"} /></TableCell>
-<TableCell ><Input type={"number"} min={0} max={2} step={"0.1"} /></TableCell>
-<TableCell ><Input type={"number"} min={0} max={1} step={"0.01"} /></TableCell>
+<TableCell ><Input type={"number"} value={row.baseSalary ?? ''} onChange={(e) => { row.baseSalary = e.target?.value ?? e }} min={0} step={"0.01"} /></TableCell>
+<TableCell ><Input type={"number"} value={row.performanceCoefficient ?? ''} onChange={(e) => { row.performanceCoefficient = e.target?.value ?? e }} min={0} max={2} step={"0.1"} /></TableCell>
+<TableCell ><Input type={"number"} value={row.commissionRate ?? ''} onChange={(e) => { row.commissionRate = e.target?.value ?? e }} min={0} max={1} step={"0.01"} /></TableCell>
 <TableCell ><Button size={"sm"} onClick={(e) => { handleUpdateSetting(row) }}>保存</Button></TableCell></TableRow>))}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div></DialogContent></Dialog></div>
     ) }

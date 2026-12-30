@@ -33,9 +33,8 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination'
 import './index.migrated.css'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -268,14 +267,14 @@ onMounted(() => {
 <span >店铺管理</span>
 <span >/</span>
 <span className={"font-medium text-foreground"}>店铺审核</span></div>
-<Card ><CardHeader className={"py-4"}><div className={"flex flex-wrap items-center gap-3"}><Input className={"max-w-[300px]"} placeholder={"搜索店铺名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
-<Select ><SelectTrigger className={"max-w-[150px]"}><SelectValue placeholder={"审核状态"} /></SelectTrigger>
+<Card ><CardHeader className={"py-4"}><div className={"flex flex-wrap items-center gap-3"}><Input className={"max-w-[300px]"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索店铺名称"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<Select value={auditStatusFilter.value} onValueChange={(v) => { auditStatusFilter.value = v }}><SelectTrigger className={"max-w-[150px]"}><SelectValue placeholder={"审核状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"approved"}>已通过</SelectItem>
 <SelectItem value={"rejected"}>已拒绝</SelectItem></SelectContent></Select>
-<Input className={"max-w-[120px]"} type={"date"} placeholder={"开始日期"} />
+<Input className={"max-w-[120px]"} type={"date"} value={dateRange.value[0] ?? ''} onChange={(e) => { dateRange.value[0] = e.target?.value ?? e }} placeholder={"开始日期"} />
 <span className={"text-muted-foreground"}>至</span>
-<Input className={"max-w-[120px]"} type={"date"} placeholder={"结束日期"} />
+<Input className={"max-w-[120px]"} type={"date"} value={dateRange.value[1] ?? ''} onChange={(e) => { dateRange.value[1] = e.target?.value ?? e }} placeholder={"结束日期"} />
 <Button onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
@@ -323,11 +322,11 @@ onMounted(() => {
  / 
 {Math.ceil(total.value / pageSize.value)}</PaginationLink></PaginationItem>
 <PaginationItem ><PaginationNext href={"#"} onClick={(e) => { e.preventDefault(); handlePageChange(currentPage.value + 1) }} className={cn("", { 'pointer-events-none opacity-50': currentPage.value >= Math.ceil(total.value / pageSize.value) })} /></PaginationItem></PaginationContent></Pagination>
-<Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
+<Select value={pageSize.value} onValueChange={(v) => { pageSize.value = v }} onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10/页</SelectItem>
 <SelectItem value={"20"}>20/页</SelectItem>
 <SelectItem value={"50"}>50/页</SelectItem></SelectContent></Select></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >店铺详情</DialogTitle></DialogHeader>
+<Dialog open={detailDialogVisible.value} onOpenChange={(v) => { detailDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >店铺详情</DialogTitle></DialogHeader>
 {selectedShop.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >审核 ID</Label>
 <p className={"text-sm"}>{selectedShop.value?.id}</p></div>
 <div className={"space-y-1"}><Label >店铺名称</Label>
@@ -357,7 +356,7 @@ onMounted(() => {
 <DialogFooter ><Button onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
 {selectedShop.value?.auditStatus === 'pending' ? (<Button variant={"success"} loading={auditLoading.value} onClick={handleApprove}> 审核通过 </Button>) : null}
 {selectedShop.value?.auditStatus === 'pending' ? (<Button variant={"destructive"} loading={auditLoading.value} onClick={(e) => { handleAudit(selectedShop.value!) }}> 审核拒绝 </Button>) : null}</DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >店铺审核</DialogTitle></DialogHeader>
+<Dialog open={auditDialogVisible.value} onOpenChange={(v) => { auditDialogVisible.value = v }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >店铺审核</DialogTitle></DialogHeader>
 {selectedShop.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >审核 ID</Label>
 <p className={"text-sm"}>{selectedShop.value?.id}</p></div>
 <div className={"space-y-1"}><Label >店铺名称</Label>
@@ -373,7 +372,7 @@ onMounted(() => {
 {selectedShop.value?.licenseImage ? (<div className={"space-y-2"}><Label >营业执照</Label>
 <img className={"max-w-full max-h-[300px] object-contain rounded-md border"} src={selectedShop.value?.licenseImage} alt={"营业执照"} /></div>) : null}
 <div className={"space-y-2"}><Label htmlFor={"reject-reason"}>拒绝原因</Label>
-<Textarea id={"reject-reason"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} rows={3} /></div></div>) : null}
+<Textarea id={"reject-reason"} value={rejectReason.value ?? ''} onChange={(e) => { rejectReason.value = e.target?.value ?? e }} placeholder={"请输入拒绝原因（审核拒绝时必填）"} rows={3} /></div></div>) : null}
 <DialogFooter ><Button onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button variant={"success"} loading={auditLoading.value} onClick={handleApprove}> 通过 </Button>
 <Button variant={"destructive"} loading={auditLoading.value} onClick={handleReject}> 拒绝 </Button></DialogFooter></DialogContent></Dialog></div>

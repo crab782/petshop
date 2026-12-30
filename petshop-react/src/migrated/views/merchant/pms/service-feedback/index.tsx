@@ -271,7 +271,7 @@ onMounted(() => {
 <div className={"flex gap-2 mb-4 border-b"}>{(typeOptions)?.map((tab) => (<button key={tab.value} onClick={(e) => { filterType.value = tab.value }} className={cn("", ['px-3 py-2 text-sm font-medium border-b-2 transition', filterType.value === tab.value ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'])}>{tab.label}</button>))}</div>
 <div className={"flex gap-3 items-end mb-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>搜索</label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
-<Input className={"pl-9 w-[250px]"} placeholder={"搜索用户/服务/反馈内容"} onKeyUp={(e) => { if (e.key !== "Enter") return; page.value = 1 }} /></div></div>
+<Input className={"pl-9 w-[250px]"} value={searchKeyword.value ?? ''} onChange={(e) => { searchKeyword.value = e.target?.value ?? e }} placeholder={"搜索用户/服务/反馈内容"} onKeyUp={(e) => { if (e.key !== "Enter") return; page.value = 1 }} /></div></div>
 <Button variant={"outline"} onClick={resetFilters}>重置</Button></div>
 {loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : ((feedbacks.value?.length === 0 ? (<div className={"text-center py-8"}><div className={"w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center"}><MessageSquare className={"w-8 h-8 text-gray-400"} /></div>
 <p className={"text-gray-500"}>暂无服务反馈数据</p></div>) : (<div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[60px]"}>重要</th>
@@ -330,7 +330,7 @@ null
 {totalPages.value}</span>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(page.value + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div>) : null}</CardContent></Card>
-<Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >{currentFeedback.value?.responded ? '追加回复' : '回复反馈'}</DialogTitle></DialogHeader>
+<Dialog open={replyDialogVisible.value} onOpenChange={(v) => { replyDialogVisible.value = v }}><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >{currentFeedback.value?.responded ? '追加回复' : '回复反馈'}</DialogTitle></DialogHeader>
 {currentFeedback.value ? (<div className={"space-y-4 py-4"}><div className={"bg-gray-50 p-4 rounded-lg space-y-2 text-sm text-gray-600"}><p ><strong >用户:</strong>
  
 {currentFeedback.value?.userName}</p>
@@ -345,7 +345,7 @@ null
 <p className={"bg-white p-3 rounded border-l-4 border-green-500"}>{currentFeedback.value?.responseContent}</p></div>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>回复内容 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={4} placeholder={"请输入回复内容"} /></div></div>) : null}
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} value={replyContent.value ?? ''} onChange={(e) => { replyContent.value = e.target.value }} rows={"4"} placeholder={"请输入回复内容"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { replyDialogVisible.value = false }}>取消</Button>
 <Button className={"bg-primary"} onClick={submitReply}>提交回复</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

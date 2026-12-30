@@ -106,7 +106,7 @@ onMounted(() => {
 <ElButton link={true} type={"primary"} onClick={(e) => { handleEdit(app) }}>编辑</ElButton>
 <ElButton link={true} type={"danger"} onClick={(e) => { handleDelete(app) }}>删除</ElButton></div></ElCard></ElCol>))}</ElRow>
 {applications.value?.length === 0 ? (<ElEmpty description={"暂无应用，请点击右上角创建应用"} />) : null}
-<ElPagination total={pagination.total} pageSizes={[6, 12, 24]} layout={"total, sizes, prev, pager, next"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: center"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
+<ElPagination currentPage={pagination.page} onUpdateCurrentPage={(v) => { pagination.page = v }} pageSize={pagination.size} onUpdatePageSize={(v) => { pagination.size = v }} total={pagination.total} pageSizes={[6, 12, 24]} layout={"total, sizes, prev, pager, next"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: center"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
     ) }
   })
   return __vm.__jsx()
