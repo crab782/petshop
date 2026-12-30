@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 interface UseLoadingOptions {
   delay?: number // 延迟显示 loading 的时间（毫秒）
@@ -22,8 +22,8 @@ export function useLoading({
 }: UseLoadingOptions = {}): UseLoadingReturn {
   const [isLoading, setIsLoading] = useState(false)
   const [showLoading, setShowLoading] = useState(false)
-  const startTimeRef = useState<number | null>(null)
-  const timerRef = useState<NodeJS.Timeout | null>(null)
+  const startTimeRef = useRef<number | null>(null)
+  const timerRef = useRef<NodeJS.Timeout | null>(null)
 
   // 启动加载
   const startLoading = useCallback(() => {
