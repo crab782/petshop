@@ -27,13 +27,20 @@ import {
   type Product,
   type Review,
 } from '@/api/user'
+import { uploadFile } from '@/api/upload'
 import { ImageGallery, ProductTypeTag, VideoPlayer } from '@/components/business'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
-import { Modal } from '@/components/ui/Modal'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/Dialog'
 import {
   Select,
   SelectContent,
@@ -211,15 +218,28 @@ const ProductDetailPage = () => {
   }
 
   const handleCreateOrder = async () => {
-    if (!product || !selectedAddressId) {
+    if (!product) return
+    if (!selectedAddressId) {
       toast.warning('请选择收货地址')
       return
     }
     try {
-      await createOrder({ productId: product.id, addressId: selectedAddressId, quantity })
+      const result = await createOrder({
+        items: [{ productId: product.id, quantity }],
+        addressId: selectedAddressId,
+        deliveryMethod: product.deliveryMethod || 'logistics',
+        prescriptionUrl: prescriptionImage || undefined,
+        customInfo: customFieldValue || undefined,
+        specialAttributes: selectedSize || undefined,
+      })
+      const orderId = Number(result?.orderId ?? result?.id ?? 0)
       toast.success('订单创建成功')
       setBuyDialogVisible(false)
-      navigate('/user/orders')
+      if (orderId) {
+        navigate(`/user/pay?orderId=${orderId}`)
+      } else {
+        navigate('/user/orders')
+      }
     } catch {
       toast.error('创建订单失败')
     }
@@ -245,25 +265,32 @@ const ProductDetailPage = () => {
     }
   }
 
-  const handlePrescriptionUpload = (event: ChangeEvent<HTMLInputElement>) => {
+  const handlePrescriptionUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
+    if (!file.type.startsWith('image/')) {
+      toast.error('请选择图片文件')
+      return
+    }
     if (file.size > 5 * 1024 * 1024) {
       toast.error('图片大小不能超过 5MB')
       return
     }
     setPrescriptionUploading(true)
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      setPrescriptionImage(e.target?.result as string)
-      setPrescriptionUploading(false)
+    try {
+      const res = await uploadFile(file, 'prescriptions')
+      if (!res?.url) {
+        toast.error('处方上传失败，未返回图片地址')
+        return
+      }
+      setPrescriptionImage(res.url)
       toast.success('处方上传成功')
-    }
-    reader.onerror = () => {
-      setPrescriptionUploading(false)
+    } catch {
       toast.error('处方上传失败')
+    } finally {
+      setPrescriptionUploading(false)
+      event.target.value = ''
     }
-    reader.readAsDataURL(file)
   }
 
   const getCategoryPath = () =>
@@ -272,7 +299,7 @@ const ProductDetailPage = () => {
   return (
     <div className="max-w-[1200px] mx-auto">
       <nav className="flex items-center gap-2 text-sm text-gray-500 mb-5">
-        <Link to="/user/shop" className="hover:text-primary">宠物商店</Link>
+        <Link to="/user/services/list" className="hover:text-primary">宠物商店</Link>
         <ChevronRight className="w-4 h-4" />
         {getCategoryPath().map((category, index) => (
           <span key={index} className="flex items-center gap-2">
@@ -293,12 +320,17 @@ const ProductDetailPage = () => {
             <div className="product-content">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
                 <div className="md:col-span-5">
-                  <img
-                    src={product.image || 'https://placeholder.com/400x400'}
-                    alt={product.name}
-                    className="w-full h-[400px] object-cover rounded-lg cursor-pointer"
-                    onClick={() => navigate(`/user/product/${product.id}`)}
-                  />
+                  {product.image ? (
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-[400px] object-cover rounded-lg"
+                    />
+                  ) : (
+                    <div className="w-full h-[400px] rounded-lg bg-gray-100 flex items-center justify-center text-7xl">
+                      🐾
+                    </div>
+                  )}
                 </div>
                 <div className="md:col-span-7">
                   <div className="product-info">
@@ -683,18 +715,11 @@ const ProductDetailPage = () => {
         </CardContent>
       </Card>
 
-      <Modal
-        open={buyDialogVisible}
-        onCancel={() => setBuyDialogVisible(false)}
-        title="确认订单"
-        width={500}
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setBuyDialogVisible(false)}>取消</Button>
-            <Button onClick={handleCreateOrder}>确认下单</Button>
-          </>
-        }
-      >
+      <Dialog open={buyDialogVisible} onOpenChange={setBuyDialogVisible}>
+        <DialogContent className="max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>确认订单</DialogTitle>
+          </DialogHeader>
         <div className="py-4">
           <div className="bg-gray-50 rounded-lg p-4 mb-4">
             <div className="flex justify-between py-2"><span className="text-gray-400">商品</span><span className="font-medium">{product?.name}</span></div>
@@ -727,7 +752,12 @@ const ProductDetailPage = () => {
             </Select>
           </div>
         </div>
-      </Modal>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBuyDialogVisible(false)}>取消</Button>
+            <Button onClick={handleCreateOrder}>确认下单</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

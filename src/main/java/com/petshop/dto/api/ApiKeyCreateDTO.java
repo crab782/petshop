@@ -2,6 +2,7 @@ package com.petshop.dto.api;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +18,7 @@ import lombok.NoArgsConstructor;
 @Schema(description = "API 密钥创建请求")
 public class ApiKeyCreateDTO {
 
-    @NotBlank(message = "应用 ID 不能为空")
+    @NotNull(message = "应用 ID 不能为空")
     @Schema(description = "应用 ID", required = true)
     private Integer appId;
 

@@ -613,7 +613,7 @@ const ServiceList = () => {
                         <Button
                           type="button"
                           className="w-full"
-                          onClick={() => navigate(`/user/product/${item.id}`)}
+                          onClick={() => navigate(`/user/product/detail/${item.id}`)}
                         >
                           查看详情
                         </Button>

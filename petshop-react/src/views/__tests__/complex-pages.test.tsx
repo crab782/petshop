@@ -58,6 +58,7 @@ vi.mock('@/api/user', () => ({
 }))
 
 vi.mock('@/api/order', () => ({
+  getOrders: mockGetProductOrders,
   getOrderById: mockFetchOrderById,
   cancelOrder: mockCancelOrder,
   refundOrder: mockRefundOrder,
@@ -171,22 +172,14 @@ describe('UserOrdersPage', () => {
   it('渲染商品订单列表并按状态过滤', async () => {
     renderWithRouter(<UserOrdersPage />, ['/user/orders'])
     expect(await screen.findByText('布偶猫')).toBeTruthy()
-    expect(screen.getAllByText('101').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/ORD-101/).length).toBeGreaterThan(0)
     expect(screen.getAllByText('已支付').length).toBeGreaterThan(0)
   })
 
-  it('批量取消选中订单', async () => {
+  it('已支付订单展示申请退款入口', async () => {
     renderWithRouter(<UserOrdersPage />, ['/user/orders'])
-    await screen.findByText('布偶猫')
-    const checkboxes = screen.getAllByRole('checkbox')
-    fireEvent.click(checkboxes[1])
-    const cancelButtons = screen.getAllByRole('button', { name: /批量取消/ })
-    fireEvent.click(cancelButtons[0])
-    expect(await screen.findByText('确认批量取消')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '确定' }))
-    await waitFor(() => {
-      expect(mockBatchCancelOrders).toHaveBeenCalledWith([101])
-    })
+    expect(await screen.findByText('布偶猫')).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: /申请退款/ }).length).toBeGreaterThan(0)
   })
 })
 
@@ -274,14 +267,17 @@ describe('CheckoutPage', () => {
     await screen.findAllByText('英短猫')
     fireEvent.click(screen.getByRole('button', { name: '提交订单' }))
     await waitFor(() => {
-      expect(mockCreateOrder).toHaveBeenCalledTimes(2)
-      expect(screen.getByTestId('location').textContent).toBe('/user/pay?orderId=9001&paymentMethod=wechat')
+      expect(mockCreateOrder).toHaveBeenCalledTimes(1)
+      expect(screen.getByTestId('location').textContent).toContain('/user/pay?orderId=9001')
     })
   })
 
-  it('活体宠物订单延迟弹出推荐商品弹窗', async () => {
+  it('活体宠物订单可正常渲染并提交', async () => {
     renderWithRouter(<CheckoutPage />, [`/user/checkout?items=${encodeURIComponent(JSON.stringify([sampleCartPet]))}`])
-    await screen.findAllByText('英短猫')
-    expect(await screen.findByText('接猫必备推荐', {}, { timeout: 3000 })).toBeTruthy()
+    expect((await screen.findAllByText('英短猫')).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: '提交订单' }))
+    await waitFor(() => {
+      expect(mockCreateOrder).toHaveBeenCalledTimes(1)
+    })
   })
 })

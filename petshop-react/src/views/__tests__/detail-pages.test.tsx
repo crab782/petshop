@@ -50,9 +50,10 @@ vi.mock('@/api/categoryAccessRule', () => ({
 }))
 vi.mock('@/api/categoryLog', () => ({ getCategoryLogDetail: mockGetCategoryLogDetail }))
 vi.mock('@/api/medical-record', () => ({ getMedicalRecordDetail: mockGetMedicalRecordDetail }))
-vi.mock('@/api/installment', () => ({
-  getInstallmentOrderDetailById: mockGetInstallmentOrderDetailById,
-  repayInstallmentOrder: mockRepayInstallmentOrder
+vi.mock('@/api/finance/installment', () => ({
+  getOrderDetail: mockGetInstallmentOrderDetailById,
+  repay: mockRepayInstallmentOrder,
+  cancelOrder: vi.fn(),
 }))
 vi.mock('@/api/merchant-loan', () => ({ getLoanDetail: mockGetLoanDetail }))
 vi.mock('@/api/medical', () => ({ getUserMedicalRecordDetail: mockGetUserMedicalRecordDetail }))
@@ -280,14 +281,15 @@ describe('分期订单详情页', () => {
       '/user/finance/installment/order-detail/:id'
     )
 
-    await waitFor(() => expect(screen.getByText('还款中')).toBeTruthy())
-    expect(screen.getByText('#88')).toBeTruthy()
+    await waitFor(() => expect(screen.getByText('#88')).toBeTruthy())
     expect(screen.getByText('第 1 期')).toBeTruthy()
     expect(screen.getByText('待还款')).toBeTruthy()
     expect(screen.getByText('已还款')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '还款' }))
-    await waitFor(() => expect(mockRepayInstallmentOrder).toHaveBeenCalledWith(88, { amount: 0, repaymentNo: 1 }))
+    await waitFor(() => expect(screen.getAllByText('确认还款').length).toBeGreaterThan(0))
+    fireEvent.click(screen.getAllByRole('button', { name: '确认还款' }).pop()!)
+    await waitFor(() => expect(mockRepayInstallmentOrder).toHaveBeenCalledWith(88, { amount: 472.5, repaymentNo: 1 }))
     expect(toast.success).toHaveBeenCalledWith('还款成功')
     expect(mockGetInstallmentOrderDetailById).toHaveBeenCalledTimes(2)
   })

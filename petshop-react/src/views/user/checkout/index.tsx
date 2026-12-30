@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState , useRef } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AlertTriangle, Store, MapPin } from 'lucide-react'
@@ -6,7 +6,6 @@ import { Card, CardHeader, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { ProductTypeTag } from '@/components/business/ProductTypeTag'
 import { DeliveryMethodSelector, type DeliveryMethod } from '@/components/business/DeliveryMethodSelector'
-import RecommendProductsDialog, { type RecommendProduct } from '@/components/business/RecommendProductsDialog'
 import { getAddresses, createOrder, type Address } from '@/api/user'
 import './checkout.css'
 
@@ -66,11 +65,11 @@ const ProductImage = ({ item }: { item: CheckoutItem }) => {
   const [failed, setFailed] = useState(false)
   return (
     <div className="relative w-20 h-20 rounded overflow-hidden flex-shrink-0 bg-gray-100">
-      {failed ? (
+      {failed || !item.productImage ? (
         <div className="absolute inset-0 flex items-center justify-center text-3xl"><span>🐾</span></div>
       ) : (
         <img
-          src={item.productImage || 'https://placeholder.com/80x80'}
+          src={item.productImage}
           alt={item.productName}
           className="w-full h-full object-cover"
           onError={() => setFailed(true)}
@@ -92,9 +91,6 @@ export default function CheckoutPage() {
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('wechat')
   const [selectedDeliveryMethod, setSelectedDeliveryMethod] = useState('')
   const [cartItems, setCartItems] = useState<CheckoutItem[]>([])
-  const [showRecommendDialog, setShowRecommendDialog] = useState(false)
-  const [recommendProducts, setRecommendProducts] = useState<RecommendProduct[]>([])
-  const [hasShownRecommend, setHasShownRecommend] = useState(false)
 
   const hasLivePets = useMemo(() => cartItems.some((item) => item.productType === 'live_pet'), [cartItems])
   const hasMixedCart = useMemo(
@@ -212,22 +208,6 @@ export default function CheckoutPage() {
     if (initialHasLivePets && !initialHasMixedCart) setSelectedDeliveryMethod('pet_specific_logistics')
     else if (!initialHasLivePets) setSelectedDeliveryMethod('logistics')
     else setSelectedDeliveryMethod('')
-
-    const timer = window.setTimeout(() => {
-      if (hasShownRecommend) return
-      if (initialHasLivePets) {
-        setRecommendProducts([
-          { id: 1, name: '接猫必备包 - 基础款', price: 199.00, image: 'https://placeholder.com/80x80', productType: 'pet_supplies', category: '用品', sales: 1200 },
-          { id: 2, name: '宠物航空箱', price: 158.00, image: 'https://placeholder.com/80x80', productType: 'pet_supplies', category: '用品', sales: 856 },
-          { id: 3, name: '宠物专用消毒液', price: 45.00, image: 'https://placeholder.com/80x80', productType: 'pet_supplies', category: '用品', sales: 2300 },
-        ])
-        setShowRecommendDialog(true)
-        setHasShownRecommend(true)
-      }
-    }, 1000)
-    return () => window.clearTimeout(timer)
-    // 页面初始化 only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleSubmitOrder = async () => {
@@ -241,21 +221,20 @@ export default function CheckoutPage() {
     }
     setSubmitting(true)
     try {
-      let firstOrderId: number | null = null
-      for (const item of cartItems) {
-        const result = await createOrder({
-          productId: item.productId,
-          addressId: selectedAddressId!,
-          quantity: item.quantity,
-        })
-        if (!firstOrderId) {
-          firstOrderId = result?.id ?? result
-        }
-      }
-      if (firstOrderId) {
+      const result = await createOrder({
+        items: cartItems.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+        addressId: selectedDeliveryMethod === 'pickup' ? undefined : selectedAddressId || undefined,
+        paymentMethod: selectedPaymentMethod,
+        remark: remark.trim() || undefined,
+        deliveryMethod: selectedDeliveryMethod || deliveryGroups[0]?.method || undefined,
+        prescriptionUrl: cartItems.find((item) => item.prescriptionImage)?.prescriptionImage,
+        customInfo: cartItems.find((item) => item.customInfo)?.customInfo,
+      })
+      const orderId = Number(result?.orderId ?? result?.id ?? 0)
+      if (orderId) {
         navigate({
           pathname: '/user/pay',
-          search: `?orderId=${firstOrderId}&paymentMethod=${selectedPaymentMethod}`,
+          search: `?orderId=${orderId}&payMethod=${selectedPaymentMethod}`,
         })
       } else {
         toast.error('订单提交失败')
@@ -527,13 +506,6 @@ export default function CheckoutPage() {
         </CardContent>
       </Card>
 
-      <RecommendProductsDialog
-        open={showRecommendDialog}
-        recommendProducts={recommendProducts}
-        title="接猫必备推荐"
-        onAddToCart={(productId) => console.log('添加推荐商品到购物车:', productId)}
-        onClose={() => setShowRecommendDialog(false)}
-      />
     </div>
   )
 }

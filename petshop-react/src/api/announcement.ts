@@ -8,7 +8,8 @@ export interface Announcement {
   id: number
   title: string
   content: string
-  status: 'published' | 'draft'
+  status: 'published' | 'draft' | string
+  isPinned?: boolean
   publishTime: string
   createdAt?: string
   updatedAt?: string

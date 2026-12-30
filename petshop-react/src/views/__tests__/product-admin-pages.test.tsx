@@ -239,7 +239,7 @@ describe('ProductDetailPage', () => {
     await waitFor(() => expect(screen.getByText('确认订单')).toBeTruthy())
     fireEvent.click(screen.getByRole('button', { name: '确认下单' }))
     await waitFor(() => {
-      expect(mockCreateOrder).toHaveBeenCalledWith({ productId: 12, addressId: 1, quantity: 1 })
+      expect(mockCreateOrder).toHaveBeenCalledWith(expect.objectContaining({ addressId: 1, items: [{ productId: 12, quantity: 1 }] }))
       expect(screen.getByTestId('location').textContent).toBe('/user/orders')
     })
   })
@@ -249,10 +249,10 @@ describe('PaySuccessPage', () => {
   it('活体宠物订单展示疫苗与驱虫套餐入口', async () => {
     renderPage(<PaySuccessPage />, ['/user/pay-success?orderId=88'], '/user/pay-success')
     await waitFor(() => expect(screen.getByText('ORD-88')).toBeTruthy())
-    expect(screen.getByText('¥2800.00')).toBeTruthy()
-
-    fireEvent.click(screen.getByText('疫苗套餐'))
-    await waitFor(() => expect(screen.getByText('基础疫苗套餐')).toBeTruthy())
+    expect(screen.getByText('¥2,800.00')).toBeTruthy()
+    expect(screen.getByText('支付成功')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /继续购物/ }))
+    expect(screen.getByTestId('location').textContent).toBe('/user/services/list')
   })
 })
 

@@ -45,6 +45,9 @@ public class SdkVersionDTO {
     @Schema(description = "是否启用")
     private Boolean enabled;
 
+    @Schema(description = "下载次数")
+    private Integer downloadCount;
+
     @Schema(description = "发布时间")
     private LocalDateTime releasedAt;
 

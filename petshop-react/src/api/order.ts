@@ -94,15 +94,20 @@ export interface CreateOrderItem {
 
 export interface CreateOrderRequest {
   productId?: number
-  addressId: number
+  addressId?: number
   quantity?: number
   paymentMethod?: string
   remark?: string
+  deliveryMethod?: string
+  tradeMode?: string
+  prescriptionUrl?: string
+  customInfo?: string
+  specialAttributes?: string
   items?: CreateOrderItem[]
 }
 
 export const createOrder = (data: CreateOrderRequest) => {
-  return api.post<{ orderId?: number; id?: number }>('/api/user/orders', data)
+  return api.post<{ orderId?: number; orderNo?: string; id?: number }>('/api/user/orders', data)
 }
 
 export interface MerchantOrderQuery {

@@ -192,8 +192,12 @@ export default function UserCartPage() {
     setLoading(true)
     try {
       const res = await getCart()
-      setCartItems((res || []).map((item) => ({
+      setCartItems((Array.isArray(res) ? res : []).map((item) => ({
         ...item,
+        productName: item.productName || `商品 #${item.productId ?? item.id}`,
+        merchantName: item.merchantName || '商家',
+        price: Number(item.price) || 0,
+        quantity: Number(item.quantity) || 0,
         category: item.category || '通用',
         isNearExpiry: item.isNearExpiry || false,
         prescriptionRequired: item.prescriptionRequired || false,
@@ -409,7 +413,7 @@ export default function UserCartPage() {
             <div className="flex flex-col items-center justify-center py-20 text-gray-400">
               <ShoppingCart className="w-16 h-16 mb-4 text-gray-300" />
               <p className="text-sm mb-4">购物车是空的</p>
-              <Button onClick={() => navigate('/user/shop')}>去逛逛</Button>
+              <Button onClick={() => navigate('/user/services/list')}>去逛逛</Button>
             </div>
           ) : (
             <div className="flex gap-5 cart-layout">

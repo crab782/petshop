@@ -28,69 +28,69 @@ export interface CreditLevelInfo {
 }
 
 export function getMyCreditScore(): Promise<CreditAssessment> {
-  return request.get('/finance/credit/my-score')
+  return request.get('/api/finance/credit/my-score')
 }
 
 export function assessCredit(userId?: number, merchantId?: number): Promise<CreditAssessment> {
-  return request.post('/finance/credit/assess', null, {
+  return request.post('/api/finance/credit/assess', null, {
     params: { userId, merchantId }
   })
 }
 
 export function getAssessmentById(id: number): Promise<CreditAssessment> {
-  return request.get(`/finance/credit/${id}`)
+  return request.get(`/api/finance/credit/${id}`)
 }
 
 export function getUserAssessments(userId: number): Promise<CreditAssessment[]> {
-  return request.get(`/finance/credit/user/${userId}`)
+  return request.get(`/api/finance/credit/user/${userId}`)
 }
 
 export function getMerchantAssessments(merchantId: number): Promise<CreditAssessment[]> {
-  return request.get(`/finance/credit/merchant/${merchantId}`)
+  return request.get(`/api/finance/credit/merchant/${merchantId}`)
 }
 
 export function getByCreditLevel(creditLevel: string): Promise<CreditAssessment[]> {
-  return request.get(`/finance/credit/level/${creditLevel}`)
+  return request.get(`/api/finance/credit/level/${creditLevel}`)
 }
 
 export function getByRiskLevel(riskLevel: string): Promise<CreditAssessment[]> {
-  return request.get(`/finance/credit/risk/${riskLevel}`)
+  return request.get(`/api/finance/credit/risk/${riskLevel}`)
 }
 
 export function getByTimeRange(startTime: string, endTime: string): Promise<CreditAssessment[]> {
-  return request.get('/finance/credit/time-range', {
+  return request.get('/api/finance/credit/time-range', {
     params: { startTime, endTime }
   })
 }
 
 export function getByScoreBelow(score: number): Promise<CreditAssessment[]> {
-  return request.get(`/finance/credit/score-below/${score}`)
+  return request.get(`/api/finance/credit/score-below/${score}`)
 }
 
 export function getByScoreRange(minScore: number, maxScore: number): Promise<CreditAssessment[]> {
-  return request.get('/finance/credit/score-range', {
+  return request.get('/api/finance/credit/score-range', {
     params: { minScore, maxScore }
   })
 }
 
 export function getCreditStatistics(): Promise<CreditStatistics> {
-  return request.get('/finance/credit/statistics')
+  return request.get('/api/finance/credit/statistics')
 }
 
 export function calculateCreditScore(userId?: number, merchantId?: number): Promise<number> {
-  return request.get('/finance/credit/calculate-score', {
+  return request.get('/api/finance/credit/calculate-score', {
     params: { userId, merchantId }
   })
 }
 
 export function getCreditLevelInfo(score: number): Promise<CreditLevelInfo> {
-  return request.get('/finance/credit/level-info', {
+  return request.get('/api/finance/credit/level-info', {
     params: { score }
   })
 }
 
 export function deleteAssessment(id: number): Promise<boolean> {
-  return request.delete(`/finance/credit/${id}`)
+  return request.delete(`/api/finance/credit/${id}`)
 }
 
 export const CREDIT_LEVELS = [

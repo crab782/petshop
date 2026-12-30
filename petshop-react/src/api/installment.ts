@@ -87,15 +87,15 @@ export interface RepayInstallmentRequest {
 }
 
 export function getAvailableInstallmentPlans(amount: number): Promise<InstallmentPlan[]> {
-  return api.get('/finance/installment/plans', { params: { amount } })
+  return api.get('/api/finance/installment/plans', { params: { amount } })
 }
 
 export function getAllInstallmentPlans(): Promise<InstallmentPlan[]> {
-  return api.get('/finance/installment/plans/all')
+  return api.get('/api/finance/installment/plans/all')
 }
 
 export function getInstallmentPlanById(id: number): Promise<InstallmentPlan> {
-  return api.get(`/finance/installment/plans/${id}`)
+  return api.get(`/api/finance/installment/plans/${id}`)
 }
 
 export function calculateInstallment(
@@ -103,35 +103,35 @@ export function calculateInstallment(
   amount: number,
   periods: number
 ): Promise<InstallmentCalculation> {
-  return api.get('/finance/installment/calculate', {
+  return api.get('/api/finance/installment/calculate', {
     params: { planId, amount, periods }
   })
 }
 
 export function createInstallmentOrder(data: CreateInstallmentOrderRequest): Promise<InstallmentOrder> {
-  return api.post('/finance/installment/order', data)
+  return api.post('/api/finance/installment/order', data)
 }
 
 export function getInstallmentOrderDetailById(id: number): Promise<InstallmentOrderDetail> {
-  return api.get(`/finance/installment/order/${id}`)
+  return api.get(`/api/finance/installment/order/${id}`)
 }
 
 export function getMyInstallmentOrders(status?: string): Promise<InstallmentOrder[]> {
-  return api.get('/finance/installment/order/my', { params: { status } })
+  return api.get('/api/finance/installment/order/my', { params: { status } })
 }
 
 export function getInstallmentRepaymentPlan(orderId: number): Promise<InstallmentRepayment[]> {
-  return api.get(`/finance/installment/order/${orderId}/repayments`)
+  return api.get(`/api/finance/installment/order/${orderId}/repayments`)
 }
 
 export function repayInstallmentOrder(orderId: number, data: RepayInstallmentRequest): Promise<InstallmentRepayment> {
-  return api.post(`/finance/installment/order/${orderId}/repay`, data)
+  return api.post(`/api/finance/installment/order/${orderId}/repay`, data)
 }
 
 export function cancelInstallmentOrder(orderId: number): Promise<InstallmentOrder> {
-  return api.post(`/finance/installment/order/${orderId}/cancel`)
+  return api.post(`/api/finance/installment/order/${orderId}/cancel`)
 }
 
 export function getPendingInstallmentRepayments(): Promise<InstallmentRepayment[]> {
-  return api.get('/finance/installment/repayments/pending')
+  return api.get('/api/finance/installment/repayments/pending')
 }

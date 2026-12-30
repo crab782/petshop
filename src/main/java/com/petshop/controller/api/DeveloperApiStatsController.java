@@ -28,28 +28,40 @@ public class DeveloperApiStatsController {
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
         
+        ApiStatsDTO dto = buildStats(appId, startTime, endTime);
+        return ResponseEntity.ok(ApiResponse.success(dto));
+    }
+
+    private ApiStatsDTO buildStats(Integer appId, String startTime, String endTime) {
         Object stats = apiGatewayService.getApiAccessStats(appId, startTime, endTime);
-        
+
         ApiStatsDTO dto = new ApiStatsDTO();
         dto.setAppId(appId);
         dto.setStartTime(startTime);
         dto.setEndTime(endTime);
-        
+
         if (stats instanceof java.util.Map) {
             java.util.Map<?, ?> map = (java.util.Map<?, ?>) stats;
             dto.setTotalCalls(map.get("totalRequests") != null ? ((Number) map.get("totalRequests")).longValue() : 0L);
             dto.setSuccessCalls(map.get("successRequests") != null ? ((Number) map.get("successRequests")).longValue() : 0L);
             dto.setFailedCalls(map.get("failedRequests") != null ? ((Number) map.get("failedRequests")).longValue() : 0L);
             dto.setAvgResponseTime(map.get("avgResponseTime") != null ? ((Number) map.get("avgResponseTime")).longValue() : 0L);
+            Object trend = map.get("callTrend");
+            if (trend != null) {
+                try {
+                    dto.setCallTrend(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(trend));
+                } catch (Exception ignored) {
+                    dto.setCallTrend(null);
+                }
+            }
         }
-        
+
         if (dto.getTotalCalls() > 0) {
             dto.setSuccessRate((double) dto.getSuccessCalls() / dto.getTotalCalls() * 100);
         } else {
             dto.setSuccessRate(0.0);
         }
-        
-        return ResponseEntity.ok(ApiResponse.success(dto));
+        return dto;
     }
 
     @GetMapping("/app/{appId}/daily")
@@ -58,16 +70,7 @@ public class DeveloperApiStatsController {
             @Parameter(description = "应用 ID", required = true) @PathVariable Integer appId,
             @Parameter(description = "日期") @RequestParam String date) {
         
-        ApiStatsDTO dto = new ApiStatsDTO();
-        dto.setAppId(appId);
-        dto.setStartTime(date + " 00:00:00");
-        dto.setEndTime(date + " 23:59:59");
-        dto.setTotalCalls(0L);
-        dto.setSuccessCalls(0L);
-        dto.setFailedCalls(0L);
-        dto.setSuccessRate(0.0);
-        dto.setAvgResponseTime(0L);
-        
+        ApiStatsDTO dto = buildStats(appId, date + " 00:00:00", date + " 23:59:59");
         return ResponseEntity.ok(ApiResponse.success(dto));
     }
 }

@@ -32,7 +32,7 @@ export const rootRoutes: VueRouteRecord[] = [
     {
       path: '/forbidden',
       name: '403',
-      component: () => import("@/views/error/Forbidden"),
+      component: "../views/error/Forbidden.vue",
       meta: { title: '无权访问' },
     },
     {
@@ -1300,13 +1300,13 @@ export const rootRoutes: VueRouteRecord[] = [
         {
           path: 'operations/shop-qualification',
           name: 'shopQualification',
-          component: () => import('@/views/admin/operations/shop-qualification'),
+          component: "../views/admin/operations/shop-qualification/index.vue",
           meta: { title: '店铺资质管理', icon: 'Files', permission: 'admin:operations:shop-qualification' },
         },
         {
           path: 'operations/shop-closure',
           name: 'shopClosure',
-          component: () => import('@/migrated/views/admin/operations/shop-closure'),
+          component: "../views/admin/operations/shop-closure/index.vue",
           meta: { title: '店铺关闭管理', icon: 'SwitchButton', permission: 'admin:operations:shop-closure' },
         },
         // 用户运营

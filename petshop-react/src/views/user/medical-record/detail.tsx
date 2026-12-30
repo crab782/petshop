@@ -4,99 +4,89 @@ import { toast } from 'sonner'
 import {
   ArrowLeft,
   Download,
-  Printer,
   FileText,
-  Clock,
+  Loader2,
+  PawPrint,
+  Printer,
   User,
-  House,
-  File,
-  PawPrint
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
-import { getUserMedicalRecordDetail } from '@/api/medical'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { getUserMedicalRecordDetail, type MedicalRecord } from '@/api/medical'
 import styles from './detail.module.css'
 
-interface UserMedicalRecordView {
-  id: number
-  petName?: string
-  visitDate?: string
-  departmentName?: string
-  doctorName?: string
-  status: string
-  symptoms?: string
-  diagnosis?: string
-  treatment?: string
-  followUpDate?: string
-  attachments?: Array<{
-    id: number
-    fileName: string
-    fileType: string
-    fileSize: number
-    fileUrl: string
-    createdAt: string
-  }>
+const statusTexts: Record<string, string> = {
+  in_treatment: '治疗中',
+  hospitalized: '住院中',
+  discharged: '已出院',
+  referred: '已转诊',
+  completed: '已完成',
 }
 
-const getStatusBadgeVariant = (
-  status: string
-): 'success' | 'warning' | 'secondary' | 'destructive' => {
+const getStatusVariant = (
+  status?: string
+): 'default' | 'success' | 'warning' | 'secondary' | 'destructive' => {
   switch (status) {
     case 'completed':
+    case 'discharged':
       return 'success'
-    case 'pending':
+    case 'in_treatment':
+      return 'default'
+    case 'hospitalized':
       return 'warning'
-    case 'cancelled':
-      return 'destructive'
+    case 'referred':
+      return 'secondary'
     default:
       return 'secondary'
   }
 }
 
-const getStatusText = (status: string) => {
-  switch (status) {
-    case 'completed':
-      return '已完成'
-    case 'pending':
-      return '进行中'
-    case 'cancelled':
-      return '已取消'
-    default:
-      return status
-  }
+const formatDate = (value?: string) => {
+  if (!value) return '-'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleString('zh-CN')
+}
+
+type RecordWithExtras = MedicalRecord & {
+  doctorName?: string
+  diagnosis?: string
+  treatment?: string
+  visitDate?: string
+  followUpDate?: string
+  attachments?: Array<{
+    id: number
+    fileName: string
+    fileType?: string
+    fileSize?: number
+    fileUrl: string
+    createdAt?: string
+    uploadedAt?: string
+  }>
 }
 
 const UserMedicalRecordDetail = () => {
   const navigate = useNavigate()
   const { id: rawId } = useParams<{ id: string }>()
   const [loading, setLoading] = useState(false)
-  const [medicalRecord, setMedicalRecord] = useState<UserMedicalRecordView | null>(null)
+  const [record, setRecord] = useState<RecordWithExtras | null>(null)
 
   useEffect(() => {
     const recordId = Number(rawId)
     if (!Number.isFinite(recordId) || recordId <= 0) {
       toast.error('无效的医疗记录 ID')
-      setMedicalRecord(null)
-      navigate(-1)
+      setRecord(null)
+      setLoading(false)
       return
     }
-
     let active = true
     setLoading(true)
-    setMedicalRecord(null)
+    setRecord(null)
     getUserMedicalRecordDetail(recordId)
-      .then((res: any) => {
+      .then((res) => {
         if (!active) return
-        const data = res?.code === 200 ? res.data : res
-        setMedicalRecord({
-          ...data,
-          visitDate: data.visitDate || data.createdAt,
-          doctorName: data.doctorName || data.veterinarianName,
-          symptoms: data.symptoms || data.chiefComplaint,
-          diagnosis: data.diagnosis || data.initialDiagnosis,
-          treatment: data.treatment || data.treatmentPlan,
-          attachments: data.attachments || []
-        })
+        setRecord((res as unknown as RecordWithExtras) || null)
       })
       .catch(() => {
         if (active) toast.error('获取医疗记录详情失败')
@@ -104,11 +94,10 @@ const UserMedicalRecordDetail = () => {
       .finally(() => {
         if (active) setLoading(false)
       })
-
     return () => {
       active = false
     }
-  }, [rawId, navigate])
+  }, [rawId])
 
   const handleBack = () => navigate(-1)
   const handlePrint = () => window.print()
@@ -119,262 +108,325 @@ const UserMedicalRecordDetail = () => {
     link.click()
   }
 
-  const attachments = medicalRecord?.attachments || []
+  const attachments = record?.attachments || []
+  const prescriptions = record?.prescriptions || []
+  const examinations = record?.examinations || []
+
+  const soapSections = record
+    ? [
+        {
+          letter: 'S',
+          label: '主观资料 (Subjective)',
+          value: record.chiefComplaint || '无',
+          badge: 'bg-green-500',
+        },
+        {
+          letter: 'O',
+          label: '客观资料 (Objective)',
+          value: record.physicalExamination || record.presentIllnessHistory || '无',
+          badge: 'bg-blue-500',
+        },
+        {
+          letter: 'A',
+          label: '评估 (Assessment)',
+          value: record.initialDiagnosis || record.diagnosis || '无',
+          badge: 'bg-amber-500',
+        },
+        {
+          letter: 'P',
+          label: '计划 (Plan)',
+          value: record.treatmentPlan || record.treatment || record.advice || '无',
+          badge: 'bg-purple-500',
+        },
+      ]
+    : []
 
   return (
-    <div className={`min-h-screen bg-gray-50 px-4 py-8 ${styles.page}`}>
+    <div className={`min-h-screen bg-muted/30 px-4 py-8 ${styles.page}`}>
       {loading ? (
-        <div className="max-w-7xl mx-auto flex justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+        <div className="mx-auto flex max-w-6xl items-center justify-center py-20 text-muted-foreground">
+          <Loader2 className="mr-2 h-6 w-6 animate-spin" />
+          加载中...
         </div>
-      ) : (
-        medicalRecord && (
-          <div className="max-w-7xl mx-auto space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white rounded-lg p-6 shadow-sm">
-              <div className="flex items-center gap-4">
-                <Button variant="outline" size="icon" onClick={handleBack}>
-                  <ArrowLeft className="w-5 h-5" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">医疗记录详情</h1>
-                  <p className="text-sm text-gray-500 mt-1">就诊编号：{medicalRecord.id}</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button onClick={handlePrint}>
-                  <Printer className="w-4 h-4 mr-2" />
-                  打印
-                </Button>
+      ) : record ? (
+        <div className="mx-auto max-w-6xl space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-background p-6 shadow-sm">
+            <div className="flex items-center gap-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="返回"
+                onClick={handleBack}
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+              <div>
+                <h1 className="text-2xl font-bold">医疗记录详情</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  病历编号：{record.recordNo || record.id}
+                </p>
               </div>
             </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-6">
-                <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-                  <div className="flex flex-row items-center justify-between p-6 pb-3">
-                    <h3 className="text-lg font-semibold">基本信息</h3>
-                    <Badge variant={getStatusBadgeVariant(medicalRecord.status)} className="text-base px-3 py-1">
-                      {getStatusText(medicalRecord.status)}
-                    </Badge>
-                  </div>
-                  <div className="p-6 pt-0">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                        <PawPrint className="w-4 h-4 text-gray-400" />
-                        <div>
-                          <span className="text-sm text-gray-500">宠物名称</span>
-                          <p className="font-medium text-gray-900">{medicalRecord.petName}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                        <Clock className="w-4 h-4 text-gray-400" />
-                        <div>
-                          <span className="text-sm text-gray-500">就诊日期</span>
-                          <p className="font-medium text-gray-900">{medicalRecord.visitDate}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                        <House className="w-4 h-4 text-gray-400" />
-                        <div>
-                          <span className="text-sm text-gray-500">科室</span>
-                          <p className="font-medium text-gray-900">{medicalRecord.departmentName}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                        <User className="w-4 h-4 text-gray-400" />
-                        <div>
-                          <span className="text-sm text-gray-500">医生</span>
-                          <p className="font-medium text-gray-900">{medicalRecord.doctorName}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-                  <div className="p-6 pb-2">
-                    <h3 className="text-lg font-semibold">SOAP 病历记录</h3>
-                  </div>
-                  <div className="p-6 space-y-4 pt-2">
-                    {[
-                      { letter: 'S', label: '主观资料 (Subjective)', value: medicalRecord.symptoms, badge: 'bg-green-500', border: 'border-green-500' },
-                      { letter: 'O', label: '客观资料 (Objective)', value: medicalRecord.diagnosis, badge: 'bg-blue-500', border: 'border-blue-500' },
-                      { letter: 'A', label: '评估 (Assessment)', value: medicalRecord.diagnosis, badge: 'bg-amber-500', border: 'border-amber-500' },
-                      { letter: 'P', label: '计划 (Plan)', value: medicalRecord.treatment, badge: 'bg-purple-500', border: 'border-purple-500' }
-                    ].map((section) => (
-                      <div
-                        key={section.letter}
-                        className={`p-4 bg-gray-50 rounded-lg border-l-4 ${section.border}`}
-                      >
-                        <div className="flex items-center gap-3 mb-2">
-                          <span
-                            className={`w-7 h-7 rounded-full ${section.badge} text-white flex items-center justify-center text-sm font-bold`}
-                          >
-                            {section.letter}
-                          </span>
-                          <span className="font-medium text-gray-900">{section.label}</span>
-                        </div>
-                        <p className="text-sm text-gray-600 leading-relaxed">{section.value || '无'}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {attachments.length > 0 && (
-                  <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-                    <div className="p-6 pb-2 flex items-center gap-2">
-                      <File className="w-5 h-5" />
-                      <h3 className="text-lg font-semibold">附件列表</h3>
-                    </div>
-                    <div className="p-4">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b">
-                            <th className="p-3 text-left font-medium">文件名</th>
-                            <th className="p-3 text-left font-medium w-28">类型</th>
-                            <th className="p-3 text-left font-medium w-24">大小</th>
-                            <th className="p-3 text-left font-medium w-40">上传时间</th>
-                            <th className="p-3 text-center font-medium w-28">操作</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {attachments.map((row) => (
-                            <tr key={row.id} className="border-b last:border-0">
-                              <td className="p-3 font-medium">{row.fileName}</td>
-                              <td className="p-3">{row.fileType}</td>
-                              <td className="p-3">{(row.fileSize / 1024).toFixed(2)} KB</td>
-                              <td className="p-3 text-sm text-gray-500">{row.createdAt}</td>
-                              <td className="p-3 text-center">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleDownload(row.fileUrl, row.fileName)}
-                                >
-                                  <Download className="w-4 h-4 mr-1" />
-                                  下载
-                                </Button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-
-                <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-                  <div className="p-6 pb-2">
-                    <h3 className="text-lg font-semibold">相关处方</h3>
-                  </div>
-                  <div className="p-6">
-                    {!attachments.length ? (
-                      <div className="flex flex-col items-center justify-center py-10 text-gray-500">
-                        <FileText className="w-12 h-12 text-gray-300 mb-3" />
-                        <p>暂无处方记录</p>
-                      </div>
-                    ) : (
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b">
-                            <th className="p-3 text-left font-medium">处方名称</th>
-                            <th className="p-3 text-center font-medium w-28">操作</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {attachments.map((row) => (
-                            <tr key={row.id} className="border-b last:border-0">
-                              <td className="p-3 font-medium">{row.fileName}</td>
-                              <td className="p-3 text-center">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleDownload(row.fileUrl, row.fileName)}
-                                >
-                                  <Download className="w-4 h-4 mr-1" />
-                                  下载
-                                </Button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    )}
-                  </div>
-                </div>
-
-                <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-                  <div className="p-6 pb-2">
-                    <h3 className="text-lg font-semibold">相关检查</h3>
-                  </div>
-                  <div className="p-6">
-                    <div className="flex flex-col items-center justify-center py-10 text-gray-500">
-                      <FileText className="w-12 h-12 text-gray-300 mb-3" />
-                      <p>暂无检查记录</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-6">
-                <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-                  <div className="p-6 pb-2">
-                    <h3 className="text-lg font-semibold">就诊摘要</h3>
-                  </div>
-                  <div className="p-6 space-y-4">
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <span className="text-sm text-gray-500">就诊日期</span>
-                      <p className="font-medium text-gray-900">{medicalRecord.visitDate}</p>
-                    </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <span className="text-sm text-gray-500">科室</span>
-                      <p className="font-medium text-gray-900">{medicalRecord.departmentName}</p>
-                    </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <span className="text-sm text-gray-500">医生</span>
-                      <p className="font-medium text-gray-900">{medicalRecord.doctorName}</p>
-                    </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <span className="text-sm text-gray-500">状态</span>
-                      <div className="mt-1">
-                        <Badge variant={getStatusBadgeVariant(medicalRecord.status)}>
-                          {getStatusText(medicalRecord.status)}
-                        </Badge>
-                      </div>
-                    </div>
-                    {medicalRecord.followUpDate && (
-                      <div className="p-3 bg-gray-50 rounded-lg">
-                        <span className="text-sm text-gray-500">复诊日期</span>
-                        <p className="font-medium text-gray-900">{medicalRecord.followUpDate}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-                  <div className="p-6 pb-2">
-                    <h3 className="text-lg font-semibold">快捷操作</h3>
-                  </div>
-                  <div className="p-6 space-y-3">
-                    <Button className="w-full" onClick={handlePrint}>
-                      <Printer className="w-4 h-4 mr-2" />
-                      打印病历
-                    </Button>
-                    <Button variant="outline" className="w-full" onClick={handleBack}>
-                      <ArrowLeft className="w-4 h-4 mr-2" />
-                      返回列表
-                    </Button>
-                  </div>
-                </div>
-              </div>
+            <div className="flex gap-2">
+              <Button type="button" onClick={handlePrint}>
+                <Printer className="mr-2 h-4 w-4" />
+                打印
+              </Button>
+              <Button type="button" variant="outline" onClick={() => navigate('/user/medical-record')}>
+                返回列表
+              </Button>
             </div>
           </div>
-        )
-      )}
 
-      {!loading && !medicalRecord && (
-        <div className="max-w-7xl mx-auto flex flex-col items-center justify-center py-20">
-          <FileText className="w-16 h-16 text-gray-300 mb-4" />
-          <p className="text-gray-500">医疗记录不存在</p>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              <Card>
+                <CardHeader className="flex-row items-center justify-between space-y-0">
+                  <CardTitle className="text-lg">基本信息</CardTitle>
+                  <Badge variant={getStatusVariant(record.status)}>
+                    {statusTexts[record.status] || record.status || '-'}
+                  </Badge>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+                      <PawPrint className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <div className="text-sm text-muted-foreground">宠物名称</div>
+                        <div className="font-medium">{record.petName || '-'}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+                      <FileText className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <div className="text-sm text-muted-foreground">就诊日期</div>
+                        <div className="font-medium">{formatDate(record.createdAt || record.visitDate)}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+                      <PawPrint className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <div className="text-sm text-muted-foreground">科室</div>
+                        <div className="font-medium">{record.departmentName || '-'}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <div className="text-sm text-muted-foreground">主治医生</div>
+                        <div className="font-medium">
+                          {record.veterinarianName || record.doctorName || '-'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+                      <PawPrint className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <div className="text-sm text-muted-foreground">宠物信息</div>
+                        <div className="font-medium">
+                          {[record.petType, record.petBreed, record.petGender]
+                            .filter(Boolean)
+                            .join(' / ') || '-'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      <div>
+                        <div className="text-sm text-muted-foreground">主人</div>
+                        <div className="font-medium">
+                          {record.petOwner || '-'}
+                          {record.ownerPhone ? `（${record.ownerPhone}）` : ''}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">SOAP 病历记录</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {soapSections.map((section) => (
+                    <div key={section.letter} className="rounded-lg border-l-4 bg-muted/50 p-4">
+                      <div className="mb-2 flex items-center gap-3">
+                        <span
+                          className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold text-white ${section.badge}`}
+                        >
+                          {section.letter}
+                        </span>
+                        <span className="font-medium">{section.label}</span>
+                      </div>
+                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                        {section.value}
+                      </p>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">相关处方</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {prescriptions.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
+                      <FileText className="mb-3 h-12 w-12 opacity-40" />
+                      <p>暂无处方记录</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      {prescriptions.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-2 border-b py-2 last:border-b-0"
+                        >
+                          <div>
+                            <div className="font-medium">
+                              {item.prescriptionNo || `处方 #${item.id}`}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {item.usage} {item.frequency} {item.duration}
+                              {item.durationUnit}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span>¥{Number(item.totalAmount || 0).toFixed(2)}</span>
+                            <Badge variant="outline">{item.status}</Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">相关检查</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {examinations.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
+                      <FileText className="mb-3 h-12 w-12 opacity-40" />
+                      <p>暂无检查记录</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {examinations.map((item) => (
+                        <div key={item.id} className="rounded-lg border p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-medium">{item.examinationName}</span>
+                            <Badge variant="outline">{item.status}</Badge>
+                          </div>
+                          {item.conclusion && (
+                            <p className="mt-2 text-sm text-muted-foreground">{item.conclusion}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {attachments.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">附件</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    {attachments.map((file) => (
+                      <div
+                        key={file.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
+                      >
+                        <div>
+                          <div className="font-medium">{file.fileName}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {file.fileType || '文件'} · {file.fileSize ? `${(file.fileSize / 1024).toFixed(1)} KB` : '-'} ·{' '}
+                            {formatDate(file.uploadedAt || file.createdAt)}
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDownload(file.fileUrl, file.fileName)}
+                        >
+                          <Download className="mr-1 h-4 w-4" />
+                          下载
+                        </Button>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">就诊摘要</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                  <div className="rounded-lg bg-muted/50 p-3">
+                    <div className="text-muted-foreground">初步诊断</div>
+                    <div className="mt-1 font-medium">
+                      {record.initialDiagnosis || record.diagnosis || '-'}
+                    </div>
+                  </div>
+                  {record.advice && (
+                    <div className="rounded-lg bg-muted/50 p-3">
+                      <div className="text-muted-foreground">医嘱</div>
+                      <div className="mt-1 font-medium">{record.advice}</div>
+                    </div>
+                  )}
+                  {record.presentIllnessHistory && (
+                    <div className="rounded-lg bg-muted/50 p-3">
+                      <div className="text-muted-foreground">现病史</div>
+                      <div className="mt-1 font-medium">{record.presentIllnessHistory}</div>
+                    </div>
+                  )}
+                  {(record.temperature || record.weight) && (
+                    <div className="rounded-lg bg-muted/50 p-3">
+                      <div className="text-muted-foreground">体征</div>
+                      <div className="mt-1 font-medium">
+                        体温 {record.temperature ?? '-'}℃ · 体重 {record.weight ?? '-'}kg
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">快捷操作</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Button type="button" className="w-full" onClick={handlePrint}>
+                    <Printer className="mr-2 h-4 w-4" />
+                    打印病历
+                  </Button>
+                  <Button type="button" variant="outline" className="w-full" onClick={handleBack}>
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    返回
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-center py-20 text-muted-foreground">
+          <FileText className="mb-4 h-16 w-16 opacity-30" />
+          <p className="mb-4">医疗记录不存在</p>
+          <Button type="button" onClick={() => navigate('/user/medical-record')}>
+            返回病历列表
+          </Button>
         </div>
       )}
     </div>

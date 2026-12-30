@@ -17,6 +17,7 @@ export interface Pet {
   bodyType?: string
   furColor?: string
   personality?: string
+  healthCondition?: string
   userId: number
 }
 
@@ -36,6 +37,10 @@ export interface Appointment {
   petType?: string
   createdAt?: string
   updatedAt?: string
+  remark?: string
+  merchantAddress?: string
+  merchantPhone?: string
+  serviceType?: string
 }
 
 export interface Service {
@@ -156,7 +161,7 @@ export const getPetById = (id: number) => {
   return api.get<Pet>(`/api/user/pets/${id}`)
 }
 
-export const addPet = (data: Omit<Pet, 'id'>) => {
+export const addPet = (data: Omit<Pet, 'id' | 'userId'> & { userId?: number }) => {
   return api.post<Pet>('/api/user/pets', data)
 }
 
@@ -185,8 +190,8 @@ export const getUserAppointments = (params?: {
   }>('/api/user/appointments', { params })
 }
 
-export const cancelAppointment = (id: number) => {
-  return api.put(`/api/user/appointments/${id}/cancel`)
+export const cancelAppointment = (id: number, reason?: string) => {
+  return api.post(`/api/user/appointments/${id}/cancel`, null, { params: { reason } })
 }
 
 export const createUserAppointment = (data: {
@@ -198,8 +203,19 @@ export const createUserAppointment = (data: {
   return api.post('/api/user/appointments', data)
 }
 
-export const getServices = (params?: { type?: string; serviceType?: string }) => {
-  return api.get<Service[]>('/api/services', { params })
+export const getServices = (params?: {
+  type?: string
+  serviceType?: string
+  name?: string
+  status?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return api
+    .get<Service[] | { data?: Service[]; list?: Service[] }>('/api/services', {
+      params: { page: 0, pageSize: 100, ...params },
+    })
+    .then((res) => (Array.isArray(res) ? res : res?.data || res?.list || []))
 }
 
 export const getServiceById = (id: number) => {
@@ -230,10 +246,12 @@ export interface FavoriteMerchant {
   id: number
   merchantId: number
   merchantName: string
-  merchantLogo: string
-  merchantAddress: string
-  merchantPhone: string
-  createdAt: string
+  merchantLogo?: string | null
+  merchantAddress?: string | null
+  merchantPhone?: string | null
+  /** 后端 FavoriteDTO 返回 createTime */
+  createTime?: string
+  createdAt?: string
 }
 
 export const getFavorites = () => {
@@ -252,12 +270,12 @@ export interface FavoriteService {
   id: number
   serviceId: number
   serviceName: string
-  serviceImage: string
+  serviceImage?: string | null
   servicePrice: number
-  serviceDuration: number
+  serviceDuration?: number | null
   merchantId: number
   merchantName: string
-  createdAt: string
+  createdAt?: string
 }
 
 export const getServiceFavorites = () => {
@@ -358,8 +376,30 @@ export const addReview = (data: Review) => {
   return api.post('/api/user/reviews', data)
 }
 
-export const getUserReviews = (params?: { type?: string; startDate?: string; endDate?: string }) => {
-  return api.get<Review[]>('/api/user/reviews', { params })
+/** 后端 /api/user/reviews 返回 MyBatis-Plus Page<ReviewDTO> */
+export interface ReviewRecord {
+  id: number
+  appointmentId?: number
+  merchantId?: number
+  merchantName?: string
+  serviceId?: number
+  serviceName?: string
+  userName?: string
+  rating: number
+  comment: string
+  createTime: string
+}
+
+export interface PageResult<T> {
+  records: T[]
+  total: number
+  current?: number
+  size?: number
+  pages?: number
+}
+
+export const getUserReviews = (params?: { rating?: number; page?: number; size?: number }) => {
+  return api.get<PageResult<ReviewRecord>>('/api/user/reviews', { params })
 }
 
 export const updateReview = (id: number, data: { rating: number; comment: string }) => {
@@ -537,7 +577,24 @@ export const getMerchantList = (params?: {
   page?: number
   pageSize?: number
 }) => {
-  return api.get<{ data: MerchantListItem[]; total: number }>('/api/merchants', { params })
+  return api
+    .get<MerchantInfo[] | { data?: MerchantInfo[]; total?: number }>('/api/merchants', { params })
+    .then((res) => {
+      const data = (Array.isArray(res) ? res : res?.data || []).map((item) => ({
+        ...item,
+        id: item.id,
+        name: item.name,
+        logo: item.logo,
+        address: item.address,
+        phone: item.phone,
+        status: item.status,
+        rating: item.rating,
+        serviceCount: item.serviceCount || 0,
+        isFavorited: item.isFavorited,
+      })) as MerchantListItem[]
+      const total = Array.isArray(res) ? data.length : res?.total ?? data.length
+      return { data, total }
+    })
 }
 
 export interface UserReview {
@@ -559,7 +616,7 @@ export const getUserReviewsList = (params?: {
   page?: number
   size?: number
 }) => {
-  return api.get<{ data: UserReview[]; total: number }>('/api/user/reviews', { params })
+  return api.get<PageResult<ReviewRecord>>('/api/user/reviews', { params })
 }
 
 export interface HomeStats {
@@ -612,7 +669,29 @@ export interface AppointmentDetail {
 }
 
 export const getAppointmentById = (id: number) => {
-  return api.get<AppointmentDetail>(`/api/user/appointments/${id}`)
+  return api
+    .get<AppointmentDetail | { appointment?: Appointment }>(`/api/user/appointments/${id}`)
+    .then((res) => {
+      const raw = res as { appointment?: Appointment; queueInfo?: Record<string, unknown> }
+      if (raw?.appointment) {
+        const a = raw.appointment
+        return {
+          ...a,
+          servicePrice: a.totalPrice || 0,
+          serviceDuration: 0,
+          merchantPhone: a.merchantPhone || '',
+          merchantAddress: a.merchantAddress || '',
+          petId: a.petId || 0,
+          petName: a.petName || '',
+          petType: '',
+          totalPrice: a.totalPrice || 0,
+          notes: a.remark || a.notes,
+          createdAt: '',
+          updatedAt: '',
+        } as AppointmentDetail
+      }
+      return res as AppointmentDetail
+    })
 }
 
 export interface AppointmentStats {
@@ -680,17 +759,27 @@ export const searchMerchants = (keyword: string) => {
 }
 
 export interface QueueStatus {
+  queueId?: number
   queueNumber: number
   position: number
-  estimatedWaitTime: number
-  peopleAhead: number
+  estimatedWaitMinutes?: number
+  estimatedWaitTime?: number
+  peopleAhead?: number
   status: string
+  currentServingNumber?: number
+  checkInType?: string
+  checkInAt?: string
+  serviceName?: string
+  merchantName?: string
 }
 
 export interface CurrentQueue {
-  currentServing: number
-  totalWaiting: number
-  averageWaitTime: number
+  currentServingNumber?: number
+  waitingCount?: number
+  merchantName?: string
+  currentServing?: number
+  totalWaiting?: number
+  averageWaitTime?: number
 }
 
 export const checkIn = (appointmentId: number) => {
@@ -709,8 +798,40 @@ export const getPetDetail = getPetById
 export const getPets = getUserPets
 export const createPet = addPet
 
-export const getTodayAppointment = () => {
-  return api.get<AppointmentDetail>('/api/user/appointments/today')
+export const getTodayAppointment = async (): Promise<AppointmentDetail | null> => {
+  const start = new Date()
+  start.setHours(0, 0, 0, 0)
+  const end = new Date()
+  end.setHours(23, 59, 59, 999)
+  const res = await getUserAppointments({
+    startDate: start.toISOString().slice(0, 19),
+    endDate: end.toISOString().slice(0, 19),
+    page: 1,
+    pageSize: 20,
+  })
+  const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : []
+  const today = new Date().toDateString()
+  const match =
+    list.find(
+      (item) =>
+        new Date(item.appointmentTime).toDateString() === today &&
+        ['paid', 'checked_in', 'in_service'].includes(item.status)
+    ) || list.find((item) => new Date(item.appointmentTime).toDateString() === today)
+  if (!match) return null
+  return {
+    ...match,
+    servicePrice: match.totalPrice || 0,
+    serviceDuration: 0,
+    merchantPhone: match.merchantPhone || '',
+    merchantAddress: match.merchantAddress || '',
+    petId: match.petId || 0,
+    petName: match.petName || '',
+    petType: match.petType || '',
+    totalPrice: match.totalPrice || 0,
+    notes: match.remark || match.notes,
+    createdAt: match.createdAt || '',
+    updatedAt: match.updatedAt || '',
+  } as AppointmentDetail
 }
 
 export const getOrderDetail = getOrderById
@@ -1121,8 +1242,18 @@ export const getSearchHistory = () => {
 
 // ==================== 订单主链路补充 API（对齐 Vue src/api/user.ts） ====================
 
-export const createOrder = (data: { productId: number; addressId: number; quantity: number }) => {
-  return api.post('/api/user/orders', data)
+export const createOrder = (data: {
+  productId?: number
+  addressId?: number
+  quantity?: number
+  paymentMethod?: string
+  remark?: string
+  deliveryMethod?: string
+  prescriptionUrl?: string
+  customInfo?: string
+  items?: { productId: number; quantity: number }[]
+}) => {
+  return api.post<{ orderId?: number; orderNo?: string }>('/api/user/orders', data)
 }
 
 export const cancelOrder = (id: number) => {
