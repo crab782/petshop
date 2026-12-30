@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, watch } from '@/migration/compat'
 import { Download, TrendingUp, Banknote, ShoppingCart, Package, ArrowUp, ArrowDown, Trophy, Star } from '@/migration/compat/icons'
 import { getMerchantRevenueStats, exportRevenueStats, type RevenueStats, type RevenueQuery, type RevenueOrderItem, type TopServiceItem, type TopProductItem } from '@/api/merchant'
-import { useAsync } from '@/hooks'
+import { useAsync } from '@/migration/compat/hooks'
 import dayjs from 'dayjs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -157,9 +157,9 @@ onMounted(() => {
                   ? 'bg-blue-500 text-white border-blue-500' 
                   : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
               ])}>{btn.label}</button>))}</div>
-{timeType.value === 'custom' ? (<div className={"flex gap-2"}><input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} onChange={handleCustomDateChange} />
+{timeType.value === 'custom' ? (<div className={"flex gap-2"}><input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} value={customDateRange.value?.start ?? ''} onChange={(e) => { customDateRange.value.start = e.target.value }} onChange={handleCustomDateChange} />
 <span className={"text-sm text-gray-500"}>至</span>
-<input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} onChange={handleCustomDateChange} /></div>) : null}</div></CardContent></Card>
+<input className={"px-3 py-2 border rounded-md text-sm"} type={"date"} value={customDateRange.value?.end ?? ''} onChange={(e) => { customDateRange.value.end = e.target.value }} onChange={handleCustomDateChange} /></div>) : null}</div></CardContent></Card>
 {loading.value ? (<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"} /></div>) : (<div className={"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4"}><Card className={"stat-card"}><CardContent className={"p-4 flex items-start gap-4"}><div className={"stat-icon-wrapper revenue-icon"}><Banknote className={"stat-icon"} /></div>
 <div className={"flex-1"}><div className={"stat-label"}>本月总收入</div>
 <div className={"stat-value"}>¥

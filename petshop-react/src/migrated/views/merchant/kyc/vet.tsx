@@ -79,8 +79,9 @@ const handleOCR = async () => {
       idCardFront: form.idCardFront,
       idCardBack: form.idCardBack
     })
-    if (res.data.code === 200) {
-      const ocrData = res.data.data
+    const raw: any = res
+    const ocrData = raw?.code === 200 ? raw.data : raw?.data ?? raw
+    if (ocrData) {
       form.legalName = ocrData.name || ''
       form.idCardNumber = ocrData.idNumber || ''
       ElMessage.success('OCR 识别成功')
@@ -101,13 +102,12 @@ const handleFaceRecognition = async () => {
       facePhoto: form.facePhoto,
       idCardPhoto: form.idCardFront
     })
-    if (res.data.code === 200) {
-      const result = res.data.data
-      if (result.passed) {
-        ElMessage.success(`人脸比对成功，相似度：${result.similarity}%`)
-      } else {
-        ElMessage.error('人脸比对失败，请重新上传照片')
-      }
+    const raw: any = res
+    const result = raw?.code === 200 ? raw.data : raw?.data ?? raw
+    if (result?.passed) {
+      ElMessage.success(`人脸比对成功，相似度：${result.similarity}%`)
+    } else {
+      ElMessage.error('人脸比对失败，请重新上传照片')
     }
   } catch (error) {
     ElMessage.error('人脸比对失败')
@@ -119,11 +119,9 @@ const handleSubmit = async () => {
   submitting.value = true
 
   try {
-    const res = await submitKYC(form)
-    if (res.data.code === 200) {
-      ElMessage.success('认证申请已提交，请等待审核')
-      router.push('/merchant/kyc')
-    }
+    await submitKYC(form)
+    ElMessage.success('认证申请已提交，请等待审核')
+    router.push('/merchant/kyc')
   } catch (error) {
     ElMessage.error('提交失败')
   } finally {
@@ -139,18 +137,18 @@ null</ElUpload></ElFormItem></ElCol>
 null</ElUpload></ElFormItem></ElCol></ElRow>
 <ElFormItem label={"OCR 识别"}><ElButton type={"primary"} onClick={handleOCR}>自动识别</ElButton></ElFormItem>
 <ElDivider content-position={"left"}>基本信息</ElDivider>
-<ElFormItem label={"姓名"} prop={"legalName"}><ElInput placeholder={"请输入姓名"} /></ElFormItem>
-<ElFormItem label={"身份证号"} prop={"idCardNumber"}><ElInput placeholder={"请输入身份证号码"} maxLength={"18"} /></ElFormItem>
+<ElFormItem label={"姓名"} prop={"legalName"}><ElInput modelValue={form.legalName} onUpdate={(v) => { form.legalName = v }} placeholder={"请输入姓名"} /></ElFormItem>
+<ElFormItem label={"身份证号"} prop={"idCardNumber"}><ElInput modelValue={form.idCardNumber} onUpdate={(v) => { form.idCardNumber = v }} placeholder={"请输入身份证号码"} maxLength={"18"} /></ElFormItem>
 <ElDivider content-position={"left"}>人脸识别</ElDivider>
 <ElFormItem label={"人脸照片"} prop={"facePhoto"}><ElUpload className={"face-uploader"} action={"#"} autoUpload={false} onChange={handleFaceChange} showFileList={false}>{form.facePhoto ? (<img className={"face-image"} src={form.facePhoto} />) : (<ElIcon className={"face-uploader-icon"}><Camera  /></ElIcon>)}
 null</ElUpload>
 <ElButton type={"primary"} onClick={handleFaceRecognition}>人脸比对</ElButton></ElFormItem>
 <ElDivider content-position={"left"}>银行账户信息</ElDivider>
-<ElFormItem label={"银行名称"} prop={"bankName"}><ElInput placeholder={"请输入开户银行名称"} /></ElFormItem>
-<ElFormItem label={"银行账号"} prop={"bankAccount"}><ElInput placeholder={"请输入银行账号"} /></ElFormItem>
-<ElFormItem label={"账户名称"} prop={"bankAccountName"}><ElInput placeholder={"请输入银行账户名称"} /></ElFormItem>
+<ElFormItem label={"银行名称"} prop={"bankName"}><ElInput modelValue={form.bankName} onUpdate={(v) => { form.bankName = v }} placeholder={"请输入开户银行名称"} /></ElFormItem>
+<ElFormItem label={"银行账号"} prop={"bankAccount"}><ElInput modelValue={form.bankAccount} onUpdate={(v) => { form.bankAccount = v }} placeholder={"请输入银行账号"} /></ElFormItem>
+<ElFormItem label={"账户名称"} prop={"bankAccountName"}><ElInput modelValue={form.bankAccountName} onUpdate={(v) => { form.bankAccountName = v }} placeholder={"请输入银行账户名称"} /></ElFormItem>
 <ElDivider content-position={"left"}>执业资格信息</ElDivider>
-<ElFormItem label={"执业证书编号"}><ElInput placeholder={"请输入执业兽医资格证书编号"} /></ElFormItem>
+<ElFormItem label={"执业证书编号"}><ElInput modelValue={vetCertificate.value} onUpdate={(v) => { vetCertificate.value = v }} placeholder={"请输入执业兽医资格证书编号"} /></ElFormItem>
 <ElFormItem label={"资格证书"}><ElUpload className={"certificate-uploader"} action={"#"} autoUpload={false} onChange={handleCertificateChange} showFileList={false}>{certificateUrl.value ? (<img className={"certificate-image"} src={certificateUrl.value} />) : (<ElIcon className={"certificate-uploader-icon"}><Document  /></ElIcon>)}
 null</ElUpload></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} onClick={handleSubmit} loading={submitting.value}>提交认证</ElButton>
