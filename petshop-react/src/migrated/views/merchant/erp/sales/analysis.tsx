@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/erp/sales/analysis.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, onUnmounted } from '@/migration/compat'
 import { TrendingUp, BarChart, PieChart, LineChart, Users, ShoppingCart } from '@/migration/compat/icons'
@@ -390,16 +390,16 @@ onUnmounted(() => {
 <SelectItem value={"quarter"}>本季度</SelectItem></SelectContent></Select></div></CardHeader></Card>
 <Card className={"mb-4"}><CardHeader ><CardTitle className={"flex items-center gap-2"}><LineChart className={"w-5 h-5 text-blue-500"} />
  销售趋势分析 </CardTitle></CardHeader>
-<CardContent ><div className={"h-80 w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(trendChartRef)} className={"h-80 w-full"} /></CardContent></Card>
 <div className={"grid grid-cols-2 gap-4 mb-4"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><BarChart className={"w-5 h-5 text-green-500"} />
  分类销售对比 </CardTitle></CardHeader>
-<CardContent ><div className={"h-72 w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(categoryChartRef)} className={"h-72 w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><Users className={"w-5 h-5 text-yellow-500"} />
  客户结构分析 </CardTitle></CardHeader>
-<CardContent ><div className={"h-72 w-full"} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(customerChartRef)} className={"h-72 w-full"} /></CardContent></Card></div>
 <Card className={"mb-4"}><CardHeader ><CardTitle className={"flex items-center gap-2"}><ShoppingCart className={"w-5 h-5 text-purple-500"} />
  商品销售分析 </CardTitle></CardHeader>
-<CardContent ><div className={"h-72 w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(productChartRef)} className={"h-72 w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><TrendingUp className={"w-5 h-5 text-blue-500"} />
  分类增长分析 </CardTitle></CardHeader>
 <CardContent ><div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-600"}>分类名称</th>

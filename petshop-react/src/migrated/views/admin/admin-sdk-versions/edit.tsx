@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/admin-sdk-versions/edit.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElForm, ElFormItem, ElInput, ElOption, ElSelect } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { getRouter, getRoute } from '@/migration/compat/router'
@@ -88,7 +88,7 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-tqspj7 app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >{isEdit.value ? '编辑 SDK 版本' : '发布 SDK 版本'}</span>
-<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"编程语言"} prop={"language"}><ElSelect placeholder={"请选择编程语言"}><ElOption label={"JavaScript/TypeScript"} value={"javascript"} />
+<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"编程语言"} prop={"language"}><ElSelect placeholder={"请选择编程语言"}><ElOption label={"JavaScript/TypeScript"} value={"javascript"} />
 <ElOption label={"Python"} value={"python"} />
 <ElOption label={"Java"} value={"java"} />
 <ElOption label={"Go"} value={"go"} />

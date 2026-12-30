@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/oa/material/upload.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElAlert, ElButton, ElCard, ElCol, ElCompat, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElProgress, ElRadio, ElRow, ElScrollbar, ElSelect, ElTag, ElTree, ElUpload } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, onUnmounted, computed } from '@/migration/compat'
@@ -19,6 +19,7 @@ import { DynamicComponent } from '@/migration/compat/jsx'
 
 export default function UploadPage() {
   const __vm = useCompatSetup(() => {
+const uploadRef = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */
 type UploadProps = any
 const router = getRouter()
 const route = getRoute()
@@ -262,7 +263,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-indfm4 upload-container"}><ElCard className={"header-card"}><div className={"header-content"}><ElButton icon={ArrowLeft} text={true} onClick={handleBack}> 返回 </ElButton>
 <span className={"page-title"}>上传素材</span></div></ElCard>
-<ElRow gutter={20} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCol span={12}><ElCard className={"form-card"} vSlotHeader={({ data, node }) => (<><span >基本信息</span></>)}><ElForm model={form.value} rules={rules} label-width={"100px"} label-position={"top"}><ElFormItem label={"素材分类"} prop={"categoryId"}><ElScrollbar height={"300px"}><ElTree data={categoryTree.value} props={{
+<ElRow gutter={20} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCol span={12}><ElCard className={"form-card"} vSlotHeader={({ data, node }) => (<><span >基本信息</span></>)}><ElForm ref={__bindRef(formRef)} model={form.value} rules={rules} label-width={"100px"} label-position={"top"}><ElFormItem label={"素材分类"} prop={"categoryId"}><ElScrollbar height={"300px"}><ElTree data={categoryTree.value} props={{
                     children: 'children',
                     label: 'name'
                   }} expandOnClickNode={false} defaultExpandedKeys={expandedKeys.value} node-key={"id"} onNodeClick={handleCategorySelect} vSlotDefault={({ data, node }) => (<><span className={cn("tree-node", { selected: form.value?.categoryId === data.id })}><ElIcon ><Folder  /></ElIcon>
@@ -282,7 +283,7 @@ onMounted(() => {
 <ElOption label={"运营部"} value={"4"} /></ElSelect></ElFormItem>
 <ElFormItem label={"标签"} prop={"tags"}><div className={"tags-container"}>{(form.value?.tags)?.map((tag) => (<ElTag key={tag} closable={true} onClose={(e) => { handleRemoveTag(tag) }} style={["margin-right: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{tag}</ElTag>))}
 <ElInput className={"tag-input"} placeholder={"输入标签后按回车"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleAddTag)(e) }} /></div></ElFormItem></ElForm></ElCard></ElCol>
-<ElCol span={12}><ElCard className={"upload-card"} vSlotHeader={({ data, node }) => (<><span >文件上传</span></>)}><div className={"upload-area"}><ElUpload autoUpload={false} onChange={handleFileChange} onRemove={handleRemove} beforeUpload={handleBeforeUpload} limit={1} drag={true} vSlotTip={({ data, node }) => (<><div className={"el-upload__tip"}> 支持单个文件上传，最大 500MB </div></>)}><ElIcon className={"el-icon--upload"}><Upload  /></ElIcon>
+<ElCol span={12}><ElCard className={"upload-card"} vSlotHeader={({ data, node }) => (<><span >文件上传</span></>)}><div className={"upload-area"}><ElUpload ref={__bindRef(uploadRef)} autoUpload={false} onChange={handleFileChange} onRemove={handleRemove} beforeUpload={handleBeforeUpload} limit={1} drag={true} vSlotTip={({ data, node }) => (<><div className={"el-upload__tip"}> 支持单个文件上传，最大 500MB </div></>)}><ElIcon className={"el-icon--upload"}><Upload  /></ElIcon>
 <div className={"el-upload__text"}> 将文件拖到此处，或
 <em >点击上传</em></div></ElUpload></div>
 <div className={"file-info"}><div className={"file-detail"}><ElIcon size={40}><ElCompat __tag="Document"></ElCompat>

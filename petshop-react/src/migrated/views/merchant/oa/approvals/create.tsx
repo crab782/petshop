@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/approvals/create.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, __compatRefs, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { getRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
@@ -16,7 +16,9 @@ import { createApproval, getStaffList } from '@/api/oa'
 export const Create = CreatePage
 export default function CreatePage() {
   const __vm = useCompatSetup(() => {
-const $refs = {}
+const fileInput = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */
+const $refs = __compatRefs({ get fileInput() { return fileInput } })
+/* $refs 已由模板 ref 补丁提供真实实现 */
 const router = getRouter()
 const submitting = ref(false)
 
@@ -129,7 +131,7 @@ onMounted(() => {
 <div className={"text-sm text-muted-foreground"}>将文件拖到此处，或
 <em className={"text-primary"}>点击上传</em></div>
 <div className={"text-xs text-muted-foreground mt-1"}>只能上传 jpg/png/pdf 文件，且不超过 10MB</div>
-<input className={"hidden"} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileUpload} /></div>
+<input ref={__bindRef(fileInput)} className={"hidden"} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileUpload} /></div>
 <div className={"space-y-2"}>{(formData.attachments)?.map((file, index) => (<div className={"flex items-center justify-between p-3 bg-muted rounded-md"} key={index}><div className={"flex items-center gap-2"}><FileText className={"w-4 h-4 text-muted-foreground"} />
 <span className={"text-sm"}>{file}</span></div>
 <Button className={"text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { removeAttachment(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}</div></div>

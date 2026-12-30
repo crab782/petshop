@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/erp/sales/average-order.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElCard, ElCol, ElDescriptions, ElDescriptionsItem, ElDivider, ElIcon, ElRadioButton, ElRadioGroup, ElRow, ElTag, ElTimeline, ElTimelineItem } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
@@ -289,9 +289,9 @@ onUnmounted(() => {
 <div className={"stat-trend"}> 占比：
 <span >{stats.value?.medianPercentage}
 %</span></div></div></div></ElCard></ElCol></ElRow>
-<ElRow className={"mb-4"} gutter={20}><ElCol span={16}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >客单价趋势</span>
+<ElRow className={"mb-4"} gutter={20}><ElCol span={16}><ElCard vSlotHeader={() => (<><div ref={__bindRef(trendChartRef)} className={"card-header"}><span >客单价趋势</span>
 <ElRadioGroup size={"small"}><ElRadioButton label={"7"}>近 7 天</ElRadioButton>
-<ElRadioButton label={"30"}>近 30 天</ElRadioButton></ElRadioGroup></div></>)}><div className={"chart-container"} /></ElCard></ElCol>
+<ElRadioButton label={"30"}>近 30 天</ElRadioButton></ElRadioGroup></div></>)}><div ref={__bindRef(customerChartRef)} className={"chart-container"} /></ElCard></ElCol>
 <ElCol span={8}><ElCard vSlotHeader={() => (<><span >客户价值分层</span></>)}><div className={"chart-container-small"} /></ElCard></ElCol></ElRow>
 <ElRow ><ElCol span={24}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >提升客单价建议</span></div></>)}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"当前客单价"}><ElTag type={"primary"}>¥
 {stats.value?.avgOrderValue}</ElTag></ElDescriptionsItem>

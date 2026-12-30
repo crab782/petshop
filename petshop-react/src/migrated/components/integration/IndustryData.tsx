@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/IndustryData.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, __compatFnRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted, nextTick } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -15,6 +15,7 @@ import * as echarts from 'echarts'
 export const IndustryData = IndustryDataPage
 export default function IndustryDataPage() {
   const __vm = useCompatSetup(() => {
+const __compatFnRefs = new Map()
 const tabs = [
   { name: 'price', label: '市场价格' },
   { name: 'trend', label: '趋势分析' },
@@ -240,7 +241,7 @@ onMounted(() => {
 <div className={"text-center"}><div className={"text-sm text-muted-foreground mb-1"}>最低价格</div>
 <div className={"text-2xl font-bold"}>¥
 {marketPrice.value?.minPrice}</div></div></div>
-<div className={"mb-8"}><div style={["width: 100%; height: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<div className={"mb-8"}><div ref={__bindRef(priceChartRef)} style={["width: 100%; height: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <table className={"w-full"}><thead ><tr className={"border-b"}><th className={"text-left py-3 px-4"}>日期</th>
 <th className={"text-left py-3 px-4"}>价格</th>
 <th className={"text-left py-3 px-4"}>涨跌幅</th></tr></thead>
@@ -273,7 +274,7 @@ null</CardContent></Card></div>
 <div className={"text-center"}><div className={"text-sm text-muted-foreground mb-1"}>用户增长率</div>
 <div className={"text-2xl font-bold"}>{trendAnalysis.value?.userGrowth}
 %</div></div></div>
-<div className={"mb-8"}><div style={["width: 100%; height: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<div className={"mb-8"}><div ref={__bindRef(trendChartRef)} style={["width: 100%; height: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <div className={"bg-muted rounded-lg p-5"}><h4 className={"font-medium mb-3"}>趋势洞察</h4>
 <ul className={"space-y-2"}>{(trendAnalysis.value?.insights)?.map((insight, index) => (<li className={"py-2 border-b last:border-b-0"} key={index}>{insight}</li>))}</ul></div></div>
 null</CardContent></Card></div>
@@ -294,7 +295,7 @@ null</CardContent></Card></div>
 <div className={"border-t pt-6 my-6"}>{(dataReport.value?.sections)?.map((section, index) => (<div className={"mb-6"} key={index}><h4 className={"font-medium mb-3"}>{section.title}</h4>
 <div className={"text-muted-foreground"} /></div>))}</div>
 <div className={"border-t pt-6"}>{(dataReport.value?.charts)?.map((chart, index) => (<div className={"mb-6"} key={index}><h4 className={"font-medium mb-3"}>{chart.title}</h4>
-<div ref={el => setChartRef(el, `report-chart-${index}`)} style={["width: 100%; height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>))}</div></div>
+<div ref={__compatFnRef(__compatFnRefs, 'dref0', el => setChartRef(el, `report-chart-${index}`))} style={["width: 100%; height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>))}</div></div>
 null</CardContent></Card></div></div>
     ) }
   })

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/data-statistics/products.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, onBeforeUnmount, computed } from '@/migration/compat'
 import { toast } from 'sonner'
 import * as echarts from 'echarts'
@@ -422,17 +422,17 @@ onBeforeUnmount(() => {
 <Button className={"bg-green-600 hover:bg-green-700 text-white"} variant={"outline"} onClick={handleExport}><Download className={"h-4 w-4 mr-2"} />
  导出报表 </Button></div></div></CardContent></Card>
 <Card ><CardHeader ><CardTitle >商品增长趋势</CardTitle></CardHeader>
-<CardContent ><div className={"h-[350px] w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(trendChartRef)} className={"h-[350px] w-full"} /></CardContent></Card>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><Card ><CardHeader ><CardTitle >商品类目分布</CardTitle></CardHeader>
-<CardContent ><div className={"h-[350px] w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(categoryChartRef)} className={"h-[350px] w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >商品状态分布</CardTitle></CardHeader>
-<CardContent ><div className={"h-[350px] w-full"} />
+<CardContent ><div ref={__bindRef(statusChartRef)} className={"h-[350px] w-full"} />
 <div className={"mt-5 p-4 bg-muted/50 rounded-md"}>{(statusLegend.value)?.map((item) => (<div className={"flex items-center gap-3 py-2 border-b border-border last:border-0"} key={item.name}><span className={"w-3 h-3 rounded-full flex-shrink-0"} style={[{ backgroundColor: item.color }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <span className={"flex-1 text-sm text-muted-foreground"}>{item.name}</span>
 <span className={"text-sm font-semibold text-foreground"}>{item.value}
  个</span></div>))}</div></CardContent></Card></div>
 <Card ><CardHeader ><CardTitle >商品销量 TOP10</CardTitle></CardHeader>
-<CardContent ><div className={"h-[350px] w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(salesRankChartRef)} className={"h-[350px] w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >商品数据表格</CardTitle></CardHeader>
 <CardContent ><Table ><TableHeader ><TableRow ><TableHead className={"w-[120px]"}>日期</TableHead>
 <TableHead className={"w-[100px]"}>新增商品</TableHead>

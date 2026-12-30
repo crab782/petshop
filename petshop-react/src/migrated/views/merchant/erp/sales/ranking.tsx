@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/erp/sales/ranking.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, onUnmounted } from '@/migration/compat'
 import { Trophy, TrendingUp, Medal, Crown } from '@/migration/compat/icons'
@@ -213,7 +213,7 @@ null</div>
 <div className={"text-sm font-semibold text-red-600"}>{formatCurrency(product.amount)}</div></div>))}</div></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><TrendingUp className={"w-5 h-5 text-green-500"} />
  分类销售排行 </CardTitle></CardHeader>
-<CardContent ><div className={"h-80 w-full"} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(categoryChartRef)} className={"h-80 w-full"} /></CardContent></Card></div>
 <Card className={"mt-4"}><CardHeader ><CardTitle className={"flex items-center gap-2"}><Medal className={"w-5 h-5 text-purple-500"} />
  员工销售排行 </CardTitle></CardHeader>
 <CardContent ><div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-20"}>排名</th>

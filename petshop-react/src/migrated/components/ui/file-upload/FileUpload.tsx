@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/ui/file-upload/FileUpload.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed } from '@/migration/compat'
 import { Upload, X, File as FileIcon } from '@/migration/compat/icons'
@@ -129,7 +129,7 @@ const dropZoneClass = computed(() =>
 )
 
     return { __jsx: () => (
-<div className={cn("vs-p3g01n", wrapperClass.value)}><div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={handleClick} className={cn("", dropZoneClass.value)}><input className={"hidden"} type={"file"} accept={accept} multiple={multiple} disabled={disabled} onChange={handleFileChange} />
+<div className={cn("vs-p3g01n", wrapperClass.value)}><div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={handleClick} className={cn("", dropZoneClass.value)}><input ref={__bindRef(fileInputRef)} className={"hidden"} type={"file"} accept={accept} multiple={multiple} disabled={disabled} onChange={handleFileChange} />
 <Upload className={"h-10 w-10 text-muted-foreground"} />
 <p className={"mt-2 text-sm text-muted-foreground"}> 拖拽文件到此处或点击上传 </p>
 <p className={"mt-1 text-xs text-muted-foreground"}> 支持的文件类型：

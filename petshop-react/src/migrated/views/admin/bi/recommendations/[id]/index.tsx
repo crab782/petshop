@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/recommendations/[id]/index.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElCompat, ElDescriptions, ElDescriptionsItem, ElDialog, ElEmpty, ElForm, ElFormItem, ElIcon, ElInput, ElProgress, ElRate, ElRow, ElTag, ElTimeline, ElTimelineItem } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { getRouter, getRoute } from '@/migration/compat/router'
@@ -360,7 +360,7 @@ onMounted(() => {
 <ElTag size={"small"} effect={"plain"}>{categoryMap[recommendation.value?.category]}</ElTag></div></div></>)}><div className={"detail-section"}><h4 className={"section-title"}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
  建议描述 </h4>
 <p className={"description"}>{recommendation.value?.description}</p></div>
-<div className={"detail-section"}><h4 className={"section-title"}><ElIcon ><ElCompat __tag="DataLine"></ElCompat></ElIcon>
+<div ref={__bindRef(chartRef)} className={"detail-section"}><h4 className={"section-title"}><ElIcon ><ElCompat __tag="DataLine"></ElCompat></ElIcon>
  预期影响 </h4>
 <ElDescriptions column={2} border={true}>{(recommendation.value?.expectedImpact)?.map((impact, index) => (<ElDescriptionsItem key={index} label={impact.metric}><ElTag type={"success"} size={"small"}>{impact.value}
 {impact.unit}</ElTag>

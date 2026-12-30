@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobileList.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, onUnmounted, watch } from '@/migration/compat'
 import { cn } from '@/lib/utils'
@@ -18,7 +18,7 @@ const index: any = undefined
 
 
 export const MobileList = MobileListPage
-export default function MobileListPage() {
+export default React.forwardRef(function MobileListPage(_props, __exposeRef) {
   const __vm = useCompatSetup(() => {
 interface ListItem {
   id: string | number
@@ -187,18 +187,16 @@ onMounted(() => {
   }
 })
 
-defineExpose({
-  scrollToIndex,
-  scrollToGroup,
-})
+defineExpose({ get scrollToIndex() { return scrollToIndex }, get scrollToGroup() { return scrollToGroup } })
 
     return { __jsx: () => (
-<div className={"vs-hxhgc3 mobile-list relative"}><div className={"overflow-y-auto scrollbar-hide"} onScroll={handleScroll} style={[{ height: containerHeight.value }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div style={[{ height: virtualScroll ? totalHeight.value : 'auto' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><>{(visibleItems.value)?.map((group, gIndex) => (<div className={"relative"} key={gIndex}><div className={cn("sticky top-0 z-10 px-4 py-2 text-sm font-medium text-muted-foreground bg-muted/50", { 'sticky': stickyHeader })}>{group.group}</div>
+<div className={"vs-hxhgc3 mobile-list relative"}><div ref={__bindRef(containerRef)} className={"overflow-y-auto scrollbar-hide"} onScroll={handleScroll} style={[{ height: containerHeight.value }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div style={[{ height: virtualScroll ? totalHeight.value : 'auto' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><>{(visibleItems.value)?.map((group, gIndex) => (<div className={"relative"} key={gIndex}><div className={cn("sticky top-0 z-10 px-4 py-2 text-sm font-medium text-muted-foreground bg-muted/50", { 'sticky': stickyHeader })}>{group.group}</div>
 <div className={"flex items-center px-4 bg-background border-b border-border last:border-b-0 active:bg-accent/50 transition-colors touch-manipulation"} key={item.id} onClick={(e) => { handleItemClick(item, index) }} style={[{ height: `${ITEM_HEIGHT}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><SlotCompat name={"item"} item={item} index={index}><span className={"text-foreground"}>{item}</span></SlotCompat></div></div>))}</>
 <>{(groupedItems.value)?.map((items, key) => (<div className={"relative"} key={key}><div className={cn("sticky top-0 z-10 px-4 py-2 text-sm font-medium text-muted-foreground bg-muted/50", { 'sticky': stickyHeader })}>{key}</div>
 {(items)?.map((item, index) => (<div className={"flex items-center px-4 bg-background border-b border-border last:border-b-0 active:bg-accent/50 transition-colors touch-manipulation"} key={item.id} onClick={(e) => { handleItemClick(item, index) }} style={[{ height: `${ITEM_HEIGHT}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><SlotCompat name={"item"} item={item} index={index}><span className={"text-foreground"}>{item}</span></SlotCompat></div>))}</div>))}</></div></div>
 <div className={"absolute right-1 top-1/2 -translate-y-1/2 flex flex-col items-center z-20"}>{(indexList.value)?.map((key) => (<button className={"w-6 h-6 flex items-center justify-center text-xs text-muted-foreground hover:text-primary active:bg-accent rounded touch-manipulation"} key={key} onClick={(e) => { handleIndexClick(key) }}>{key.slice(0, 1)}</button>))}</div></div>
     ) }
   })
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})

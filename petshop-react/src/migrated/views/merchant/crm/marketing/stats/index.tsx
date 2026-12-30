@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/crm/marketing/stats/index.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, nextTick } from '@/migration/compat'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
@@ -371,10 +371,10 @@ onBeforeUnmount(() => {
 null
 <div className={"grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4"}><Card className={"rounded-xl lg:col-span-3"}><CardHeader ><CardTitle className={"flex items-center gap-2 text-base"}><LineChart className={"h-4 w-4 text-blue-500"} />
  活动效果趋势 </CardTitle></CardHeader>
-<CardContent ><div className={"w-full"} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(campaignChartRef)} className={"w-full"} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card>
 <Card className={"rounded-xl"}><CardHeader ><CardTitle className={"flex items-center gap-2 text-base"}><PieChart className={"h-4 w-4 text-blue-500"} />
  优惠券核销率 </CardTitle></CardHeader>
-<CardContent ><div className={"w-full"} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(couponChartRef)} className={"w-full"} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
 <Card className={"rounded-xl mb-4"}><CardHeader ><CardTitle className={"flex items-center gap-2 text-base"}><TrendingUp className={"h-4 w-4 text-blue-500"} />
  活动效果分析 </CardTitle></CardHeader>
 <CardContent ><Table ><TableHeader ><TableRow ><TableHead className={"min-w-[150px]"}>活动名称</TableHead>
@@ -387,7 +387,7 @@ null
 <TableCell ><Badge variant={"outline"}>{row.type}</Badge></TableCell>
 <TableCell >{row.participants}</TableCell>
 <TableCell ><span className={"text-green-600 font-semibold"}>¥
-{row.Number(revenue ?? 0).toLocaleString()}</span></TableCell>
+{row.revenue.toLocaleString()}</span></TableCell>
 <TableCell ><Badge className={cn("", row.roi >= 3 ? 'bg-green-100 text-green-700' : row.roi >= 2 ? 'bg-orange-100 text-orange-700' : 'bg-red-100 text-red-700')}>{row.roi}</Badge></TableCell>
 <TableCell ><div className={"w-full bg-gray-200 rounded-full h-2"}><div className={cn("h-2 rounded-full", row.roi >= 3 ? 'bg-green-500' : row.roi >= 2 ? 'bg-orange-500' : 'bg-red-500')} style={[{ width: `${Math.min(row.roi / 5 * 100, 100)}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></TableCell></TableRow>))}</TableBody></Table></CardContent></Card>
 <div className={"grid grid-cols-1 lg:grid-cols-2 gap-4"}><Card className={"rounded-xl"}><CardHeader ><CardTitle className={"flex items-center gap-2 text-base"}><Megaphone className={"h-4 w-4 text-blue-500"} />
@@ -405,7 +405,7 @@ null
 % </Badge></TableCell></TableRow>))}</TableBody></Table></CardContent></Card>
 <Card className={"rounded-xl"}><CardHeader ><CardTitle className={"flex items-center gap-2 text-base"}><TrendingUp className={"h-4 w-4 text-blue-500"} />
  ROI 分布 </CardTitle></CardHeader>
-<CardContent ><div className={"w-full"} style={["height: 280px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div></div>
+<CardContent ><div ref={__bindRef(roiChartRef)} className={"w-full"} style={["height: 280px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div></div>
     ) }
   })
   return __vm.__jsx()

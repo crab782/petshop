@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/oa/task/edit.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElCompat, ElDatePicker, ElForm, ElFormItem, ElIcon, ElInput, ElInputNumber, ElOption, ElSelect, ElTag, ElUpload } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, reactive } from '@/migration/compat'
@@ -182,7 +182,7 @@ onMounted(() => {
 <ElBreadcrumbItem >编辑任务</ElBreadcrumbItem></ElBreadcrumb>
 <ElCard className={"form-card"} loading={loading.value} shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >编辑任务</span>
 <ElButton onClick={handleBack}><ElIcon ><ArrowLeft  /></ElIcon>
- 返回 </ElButton></div></>)}><ElForm model={formData} rules={rules} label-width={"120px"}><ElFormItem label={"任务标题"} prop={"title"}><ElInput placeholder={"请输入任务标题"} clearable={true} maxLength={"200"} show-word-limit={true} /></ElFormItem>
+ 返回 </ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={formData} rules={rules} label-width={"120px"}><ElFormItem label={"任务标题"} prop={"title"}><ElInput placeholder={"请输入任务标题"} clearable={true} maxLength={"200"} show-word-limit={true} /></ElFormItem>
 <ElFormItem label={"任务类型"} prop={"type"}><ElSelect placeholder={"请选择任务类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(typeOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
 <ElFormItem label={"优先级"} prop={"priority"}><ElSelect placeholder={"请选择优先级"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(priorityOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value}><span className={cn("", ['priority-indicator', `priority-${item.value}`])} />
  

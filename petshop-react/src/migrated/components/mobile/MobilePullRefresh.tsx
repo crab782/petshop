@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobilePullRefresh.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, onUnmounted } from '@/migration/compat'
 import { cn } from '@/lib/utils'
@@ -142,7 +142,7 @@ onUnmounted(() => {
 null
 null
 <span className={"text-sm"}>{statusText.value}</span></div></div>
-<div className={"transition-transform duration-300"} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} style={[{ transform: `translateY(${distance}px)` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><SlotCompat  /></div></div>
+<div ref={__bindRef(containerRef)} className={"transition-transform duration-300"} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} style={[{ transform: `translateY(${distance}px)` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><SlotCompat  /></div></div>
     ) }
   })
   return __vm.__jsx()

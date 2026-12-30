@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const require = createRequire(import.meta.url)
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -17,6 +17,7 @@ const reactRoot = path.join(repo, 'petshop-react/src')
 
 const { parse: parseSfc } = require(path.join(repo, 'petshop-vue/node_modules/@vue/compiler-sfc'))
 const { parse: parseTemplate, NodeTypes } = require(path.join(repo, 'petshop-vue/node_modules/@vue/compiler-dom'))
+const ts = require(path.join(root, 'node_modules/typescript'))
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
@@ -119,6 +120,83 @@ function pascal(str) {
   return str.replace(/(^|[-_])(\w)/g, (_, __, c) => c.toUpperCase())
 }
 
+/**
+ * 复刻 fix-generated-handlers.mjs 对 JSX 的修复，使重新生成结果与既有文件一致：
+ * 1. onUpdate:open/checked 嵌套处理器展开并改名为 onOpenChange/onCheckedChange
+ * 2. (e) => { (e) => e.preventDefault() } 双层包裹修复
+ * 3. $event → e
+ */
+function applyHandlerFixes(code) {
+  const map = { open: 'onOpenChange', checked: 'onCheckedChange' }
+  code = code.replace(
+    /onUpdate:(open|checked)=\{\(e\) => \{ \((\w+)(?::[^)]*)?\) => ([^}]+) \}\}/g,
+    (_, kind, param, body) => `${map[kind]}={(${param}) => { ${body} }}`
+  )
+  code = code.replace(/onUpdate:(open|checked)=/g, (_, kind) => `${map[kind]}=`)
+  code = code.replace(/\(e\) => \{ \(e\) => e\.preventDefault\(\) \}/g, '(e) => { e.preventDefault() }')
+  code = code.replace(/\$event/g, 'e')
+  return code
+}
+
+/**
+ * 复刻 guard-generated-jsx-access.mjs：为 JSX 表达式中的 ref.value.xxx 读取补充 ?.，
+ * 仅处理 JSX 表达式（非事件处理器内部、非赋值目标），与既有文件口径一致。
+ */
+function applyJsxOptionalGuards(jsx) {
+  const WRAP = 'const __compatGuardExpr = <CompatGuardWrap>'
+  const wrapped = WRAP + jsx + '</CompatGuardWrap>'
+  const sf = ts.createSourceFile('gen.tsx', wrapped, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const edits = []
+
+  function isInsideHandler(node) {
+    let current = node.parent
+    while (current) {
+      if ((ts.isArrowFunction(current) || ts.isFunctionExpression(current)) && ts.isJsxAttribute(current.parent)) return true
+      current = current.parent
+    }
+    return false
+  }
+
+  function isAssignmentTarget(node) {
+    let current = node
+    while (current.parent && (ts.isPropertyAccessExpression(current.parent) || ts.isElementAccessExpression(current.parent))) {
+      current = current.parent
+    }
+    const parent = current.parent
+    if (ts.isBinaryExpression(parent) && parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+      return parent.left === current
+    }
+    if (ts.isPostfixUnaryExpression(parent) || ts.isPrefixUnaryExpression(parent) || ts.isDeleteExpression(parent)) return true
+    return false
+  }
+
+  function visit(node) {
+    if (ts.isJsxExpression(node) && node.expression && !isInsideHandler(node)) {
+      const walkExpr = (expr) => {
+        if (ts.isPropertyAccessExpression(expr) && !expr.questionDotToken) {
+          const base = expr.expression
+          if (ts.isPropertyAccessExpression(base) && base.name.text === 'value' && !isAssignmentTarget(expr)) {
+            edits.push(base.getEnd())
+          }
+        }
+        ts.forEachChild(expr, walkExpr)
+      }
+      walkExpr(node.expression)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+
+  if (!edits.length) return jsx
+  const offset = WRAP.length
+  let next = jsx
+  for (const pos of [...new Set(edits)].sort((a, b) => b - a)) {
+    const p = pos - offset
+    if (p >= 0 && next[p] === '.') next = next.slice(0, p) + '?.' + next.slice(p + 1)
+  }
+  return next
+}
+
 function camel(str) {
   return str.replace(/[-_]([a-z])/g, (_, c) => c.toUpperCase())
 }
@@ -215,10 +293,30 @@ class TemplateGenerator {
     this.usedElTags = usedElTags
     this.slotContext = slotContext
     this.usesCn = false
+    // 模板 ref 处理状态
+    this.autoRefs = new Set()          // 模板使用但 script 未声明的 ref，需在 setup 顶部自动声明
+    this.usesBindRef = false           // 生成了 __bindRef 绑定
+    this.usesIndexedRef = false        // 生成了 v-for 内索引绑定
+    this.forIndexStack = []            // v-for 索引变量栈
+    this.usedJsxCompat = new Set()     // 需要从 @/migration/compat/jsx 导入的兼容组件
+    this.fnRefSites = new Map()        // 动态函数 ref：siteId → 处理器表达式
+    this.usesFnRef = false             // 生成了 __compatFnRef 稳定化绑定
   }
 
   expr(raw) {
     return rewriteExpr(raw.trim(), this.refNames)
+  }
+
+  /** 静态模板 ref → JSX ref 绑定；未声明的 ref 记录为待自动声明 */
+  refAttr(refName) {
+    this.usesBindRef = true
+    if (!this.refNames.has(refName)) this.autoRefs.add(refName)
+    const indexVar = this.forIndexStack[this.forIndexStack.length - 1]
+    if (indexVar) {
+      this.usesIndexedRef = true
+      return `ref={__bindIndexedRef(${refName}, ${indexVar})}`
+    }
+    return `ref={__bindRef(${refName})}`
   }
 
   gen(node, isRoot = false, scopeVars = new Set()) {
@@ -245,8 +343,8 @@ class TemplateGenerator {
     if (node.tag === 'template') {
       const slotProp = node.props.find((p) => p.type === 7 && (p.name === 'slot' || p.name.startsWith('slot:')))
       if (slotProp) {
-        const slotName = slotProp.name === 'slot' ? 'default' : slotProp.name.slice(5)
-        const scopeParam = slotProp.value?.content || ''
+        const slotName = slotProp.name === 'slot' ? (slotProp.arg?.content || 'default') : slotProp.name.slice(5)
+        const scopeParam = slotProp.value?.content || slotProp.exp?.content || ''
         const param = scopeParam.trim() ? `(${scopeParam.trim()})` : '()'
         this.slotContext.push({ slotName, param })
         const inner = this.genChildren(node.children, scopeVars)
@@ -262,7 +360,11 @@ class TemplateGenerator {
           const rhs = this.expr(m[2].trim())
           const nextScope = new Set(scopeVars)
           lhs.split(',').forEach((v) => nextScope.add(v.trim().replace(/^\{|\}$/g, '')))
+          const parts = lhs.split(',').map((v) => v.trim())
+          const indexVar = parts.length >= 2 ? parts[1] : null
+          if (indexVar) this.forIndexStack.push(indexVar)
           const inner = this.genChildren(node.children, nextScope)
+          if (indexVar) this.forIndexStack.pop()
           return `{(${rhs})?.map((${lhs}) => (<>${inner}</>))}`
         }
       }
@@ -298,7 +400,11 @@ class TemplateGenerator {
         const rhs = this.expr(m[2].trim())
         const nextScope = new Set(scopeVars)
         lhs.split(',').forEach((v) => nextScope.add(v.trim()))
+        const parts = lhs.split(',').map((v) => v.trim())
+        const indexVar = parts.length >= 2 ? parts[1] : null
+        if (indexVar) this.forIndexStack.push(indexVar)
         const item = this.genPlainElement(node, false, nextScope)
+        if (indexVar) this.forIndexStack.pop()
         result = `{(${rhs})?.map((${lhs}) => (${item}))}`
       }
     }
@@ -309,7 +415,17 @@ class TemplateGenerator {
     const tag = node.tag
     const isHtml = HTML_TAGS.has(tag) || /^[a-z]/.test(tag) && !tag.startsWith('el-')
     let tagName = tag
-    if (tag.startsWith('el-')) {
+    if (tag === 'slot') {
+      // Vue <slot> 出口 → SlotCompat 兼容组件（与既有迁移文件口径一致）
+      tagName = 'SlotCompat'
+      this.usedJsxCompat.add('SlotCompat')
+    } else if (tag === 'router-link') {
+      tagName = 'RouterLinkCompat'
+      this.usedJsxCompat.add('RouterLinkCompat')
+    } else if (tag === 'component') {
+      tagName = 'DynamicComponent'
+      this.usedJsxCompat.add('DynamicComponent')
+    } else if (tag.startsWith('el-')) {
       tagName = 'El' + pascal(tag.replace(/^el-/, ''))
       this.usedElTags.add(tagName)
     } else if (!isHtml) {
@@ -335,7 +451,12 @@ class TemplateGenerator {
         else if (name === 'style' && prop.value?.content) styleParts.push(JSON.stringify(prop.value.content))
         else if (/^on[a-z]/.test(name) && EVENT_MAP[name]) {
           attrs.push(`${EVENT_MAP[name]}={() => {}}`)
-        } else if (name === 'ref' || (name === 'key' && !prop.value)) {
+        } else if (name === 'ref') {
+          // Vue 静态模板 ref：ref="formRef" → ref={__bindRef(formRef)}
+          const refName = prop.value?.content
+          if (refName && /^[A-Za-z_$][\w$]*$/.test(refName)) attrs.push(this.refAttr(refName))
+          continue
+        } else if (name === 'key' && !prop.value) {
           continue
         } else {
           const mapped = ATTR_MAP[name] || name
@@ -371,6 +492,25 @@ class TemplateGenerator {
         if (arg === 'class') { dynamicClasses.push(exp); continue }
         if (arg === 'style') { styleParts.push(exp); continue }
         if (arg === 'key') { attrs.push(`key={${exp || 'undefined'}}`); continue }
+        if (arg === 'ref') {
+          // 动态 ref：:ref="(el) => ..." 函数 ref 需稳定化（内联箭头身份每次渲染变化会导致
+          // 反复 detach/attach + ref 写入触发 forceUpdate 的死循环），提升到 setup 级缓存；
+          // :ref="refName" 对象 ref 走稳定回调绑定
+          const raw = (prop.exp?.content || '').trim()
+          if (!raw) continue
+          if (/^[\w$]+$/.test(raw)) {
+            attrs.push(this.refAttr(raw))
+          } else {
+            const siteId = `dref${this.fnRefSites.size}`
+            const indexVar = this.forIndexStack[this.forIndexStack.length - 1]
+            const cacheKey = indexVar ? `'${siteId}_' + ${indexVar}` : `'${siteId}'`
+            const body = this.expr(raw)
+            this.fnRefSites.set(siteId, body)
+            this.usesFnRef = true
+            attrs.push(`ref={__compatFnRef(__compatFnRefs, ${cacheKey}, ${body})}`)
+          }
+          continue
+        }
         attrs.push(`${ATTR_MAP[arg] || camel(arg)}={${exp || 'true'}}`)
         continue
       }
@@ -470,7 +610,8 @@ class TemplateGenerator {
         const slotProp = child.props.find((p) => p.type === 7 && p.name === 'slot')
         if (slotProp) {
           const name = slotProp.arg?.content || (slotProp.name === 'slot' ? 'default' : slotProp.name.slice(5))
-          const param = slotProp.value?.content ? `(${this.expr(slotProp.value.content)})` : '()'
+          const scopeContent = slotProp.value?.content || slotProp.exp?.content || ''
+          const param = scopeContent ? `(${this.expr(scopeContent)})` : '()'
           this.slotContext.push({ slotName: name, param })
           const content = this.genChildren(child.children, localScope)
           this.slotContext.pop()
@@ -531,20 +672,40 @@ function generateComponent(vueFile, relFromVue) {
     gen = new TemplateGenerator(refNames, scopeClass, importedNames, usedElTags, slotContext)
     const parts = children.map((child) => gen.gen(child, true)).filter(Boolean)
     jsx = parts.length === 1 ? parts[0] : `<>${parts.join('\n')}</>`
+    // 复刻原后处理管线对 JSX 的修复，保证重新生成与既有文件一致（含 ref 绑定外零差异）
+    jsx = applyHandlerFixes(jsx)
+    jsx = applyJsxOptionalGuards(jsx)
   }
+
+  // 模板 ref 计划：收集模板中出现的 ref 名（静态 + 对象式动态），未在 script 声明的需自动声明
+  const templateRefNames = new Set()
+  if (descriptor.template?.content) {
+    const tpl = descriptor.template.content
+    for (const m of tpl.matchAll(/(?<![:\w])ref="([A-Za-z_$][\w$]*)"/g)) templateRefNames.add(m[1])
+    for (const m of tpl.matchAll(/:ref="([\w$]+)"/g)) templateRefNames.add(m[1])
+  }
+  const autoRefNames = [...templateRefNames].filter((n) => !refNames.has(n))
+  const usesRefsProxy = /\$refs\s*\./.test(script) || /\$refs\s*\./.test(descriptor.template?.content || '')
+  const hasDefineExpose = /\bdefineExpose\s*\(/.test(script)
 
   const imports = []
   imports.push("// @ts-nocheck")
   imports.push(`/* 由 petshop-vue 自动迁移生成：${relFromVue} */`)
   imports.push("import * as React from 'react'")
-  imports.push("import { useCompatSetup } from '@/migration/compat'")
+  const compatHelpers = ['useCompatSetup']
+  if (gen?.usesBindRef || gen?.usesIndexedRef) compatHelpers.push('__bindRef')
+  if (gen?.usesIndexedRef) compatHelpers.push('__bindIndexedRef')
+  if (usesRefsProxy) compatHelpers.push('__compatRefs')
+  if (gen?.usesFnRef) compatHelpers.push('__compatFnRef')
+  imports.push(`import { ${[...new Set(compatHelpers)].join(', ')} } from '@/migration/compat'`)
   if (usedElTags.size) imports.push(`import { ${[...usedElTags].sort().join(', ')} } from '@/migration/compat/element'`)
+  if (gen?.usedJsxCompat?.size) imports.push(`import { ${[...gen.usedJsxCompat].sort().join(', ')} } from '@/migration/compat/jsx'`)
   if (gen?.usesCn) imports.push("import { cn } from '@/lib/utils'")
 
   const rewrittenScript = rewriteImports(script.trim(), vueFile)
   // ES import 必须位于模块顶层，将 setup 中的 import 语句提升到文件顶部
   const hoistedImports = []
-  const setupBody = rewrittenScript
+  let setupBody = rewrittenScript
     .replace(/^import\s+['"][^'"]+['"];?\s*$/gm, (stmt) => {
       hoistedImports.push(stmt.trim())
       return ''
@@ -554,6 +715,42 @@ function generateComponent(vueFile, relFromVue) {
       return ''
     })
     .replace(/^export\s+default\s+[\s\S]*$/gm, '')
+
+  // defineExpose({ a, b }) 中的 let 绑定需转为 getter，保证组件实例读取的是最新值
+  if (hasDefineExpose) {
+    setupBody = setupBody.replace(/defineExpose\(\s*\{([^{}]*)\}\s*\)/g, (full, inner) => {
+      const entries = inner.split(',').map((s) => s.trim()).filter(Boolean)
+      const rewritten = entries.map((entry) => {
+        if (/^[A-Za-z_$][\w$]*$/.test(entry)) return `get ${entry}() { return ${entry} }`
+        return entry
+      })
+      return `defineExpose({ ${rewritten.join(', ')} })`
+    })
+  }
+
+  // 模板 ref 自动声明（script 未定义的 ref）与 $refs 代理，置于 setup 顶部
+  const refPreLines = []
+  for (const refName of autoRefNames) {
+    refPreLines.push(`const ${refName} = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */`)
+  }
+  if (usesRefsProxy) {
+    const proxyNames = [...templateRefNames]
+    if (proxyNames.length) {
+      const getters = proxyNames.map((n) => `get ${n}() { return ${n} }`).join(', ')
+      refPreLines.push(`const $refs = __compatRefs({ ${getters} })`)
+    }
+  }
+  if (gen?.usesFnRef) {
+    // 动态函数 ref 的稳定缓存（setup 仅执行一次；__compatFnRef 按调用点+索引缓存回调，
+    // 丢弃后续渲染的新箭头，保持 React 回调身份稳定，避免 detach/attach 循环）
+    refPreLines.push('const __compatFnRefs = new Map()')
+  }
+  if (refPreLines.length) {
+    setupBody = refPreLines.join('\n') + '\n' + setupBody
+    // 自动声明使用 ref()，若 script 未从 vue 导入 ref 则补一条导入
+    const hasRefImport = hoistedImports.some((s) => /import\s*\{[^}]*\bref\b[^}]*\}\s*from/.test(s))
+    if (!hasRefImport) imports.push("import { ref } from '@/migration/compat'")
+  }
   imports.push(...hoistedImports)
 
   const styles = (descriptor.styles || []).map((s) => scopeCss(s.content || '', scopeClass)).filter(Boolean)
@@ -567,17 +764,26 @@ function generateComponent(vueFile, relFromVue) {
   const namedExport = importedNames.has(named) ? '' : `export const ${named} = ${name}\n`
   const scriptExports = [...(descriptor.script?.content || '').matchAll(/^export\s+(?:const|let|function|class)\s+([A-Za-z_$][\w$]*)/gm)]
     .map((m) => `export const ${m[1]} = ${name}\n`).join('')
-  const body = `
-${namedExport}${scriptExports}export default function ${name}() {
-  const __vm = useCompatSetup(() => {
+  const setupFn = `  const __vm = useCompatSetup(() => {
 ${setupBody.trim()}
 
     return { __jsx: () => (
 ${jsx}
     ) }
-  })
+  })`
+  const componentDecl = hasDefineExpose
+    ? `export default React.forwardRef(function ${name}(_props, __exposeRef) {
+${setupFn}
+  // defineExpose 暴露的对象通过 ref 提供给父组件（对应 Vue 组件实例 ref）
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})`
+    : `export default function ${name}() {
+${setupFn}
+  return __vm.__jsx()
+}`
+  const body = `
+${namedExport}${scriptExports}${componentDecl}
 `
   return {
     tsx: imports.join('\n') + '\n' + body,
@@ -630,4 +836,9 @@ function main() {
   }
 }
 
-main()
+// 作为模块导入时（供 fix-template-refs.mjs 等补丁脚本复用）不执行 main
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  main()
+}
+
+export { generateComponent }

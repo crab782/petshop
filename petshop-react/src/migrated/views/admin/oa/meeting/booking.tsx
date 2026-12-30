@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/oa/meeting/booking.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElDatePicker, ElDescriptions, ElDescriptionsItem, ElEmpty, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElSelect, ElTag } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed } from '@/migration/compat'
@@ -248,7 +248,7 @@ onMounted(() => {
 <ElBreadcrumbItem to={{ path: '/admin/oa/meeting' }}>会议管理</ElBreadcrumbItem>
 <ElBreadcrumbItem >预订会议室</ElBreadcrumbItem></ElBreadcrumb>
 <ElCard className={"form-card"} shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><h2 >预订会议室</h2>
-<ElButton onClick={handleCancel}> 返回列表 </ElButton></div></>)}><ElForm className={"booking-form"} model={formData.value} rules={rules} label-width={"120px"}><ElFormItem label={"会议主题"} prop={"theme"}><ElInput placeholder={"请输入会议主题"} clearable={true} style={["width: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
+<ElButton onClick={handleCancel}> 返回列表 </ElButton></div></>)}><ElForm ref={__bindRef(formRef)} className={"booking-form"} model={formData.value} rules={rules} label-width={"120px"}><ElFormItem label={"会议主题"} prop={"theme"}><ElInput placeholder={"请输入会议主题"} clearable={true} style={["width: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"会议类型"} prop={"type"}><ElSelect placeholder={"请选择会议类型"} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(typeOptions)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
 <ElFormItem label={"会议内容"} prop={"content"}><ElInput type={"textarea"} rows={4} placeholder={"请输入会议内容（可选）"} style={["width: 600px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"选择会议室"} required={true}><div className={"room-selector"}>{(filteredRooms.value)?.map((room) => (<ElCard key={room.id} shadow={"hover"} onClick={(e) => { handleRoomSelect(room.id) }} className={cn("", ['room-card', { selected: selectedRoomId.value === room.id }])}><div className={"room-info"}><div className={"room-header"}><h4 >{room.name}</h4>

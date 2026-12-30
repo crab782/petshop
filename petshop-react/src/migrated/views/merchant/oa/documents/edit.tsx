@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/documents/edit.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { getRoute, getRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
@@ -119,7 +119,7 @@ onMounted(async () => {
 <div className={"vs-fa1m4p p-6 max-w-5xl mx-auto"}><Card className={"shadow-sm"}><CardHeader className={"flex flex-row items-center gap-4 pb-4"}><Button variant={"ghost"} size={"sm"} onClick={goBack}><ArrowLeft className={"w-4 h-4 mr-2"} />
  返回 </Button>
 <CardTitle className={"text-xl"}>编辑公文</CardTitle></CardHeader>
-<CardContent ><form className={"space-y-6"}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>公文标题</label>
+<CardContent ><form ref={__bindRef(formRef)} className={"space-y-6"}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>公文标题</label>
 <Input placeholder={"请输入公文标题"} maxLength={"255"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.title || '').length}
 /255</p></div>

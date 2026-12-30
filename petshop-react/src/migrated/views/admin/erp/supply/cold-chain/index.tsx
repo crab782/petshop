@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/erp/supply/cold-chain/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -201,7 +201,7 @@ null</p></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>收货地址</label>
 <p className={"text-sm font-medium"}>{currentOrder.value?.toAddress}</p></div></div>
 <div className={"mt-4 pt-4 border-t"}><h4 className={"text-sm font-medium mb-3"}>温度记录</h4>
-<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-muted/50"}><th className={"px-3 py-2 text-left text-sm font-medium border-b"}>记录时间</th>
+<div ref={__bindRef(chartRef)} className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-muted/50"}><th className={"px-3 py-2 text-left text-sm font-medium border-b"}>记录时间</th>
 <th className={"px-3 py-2 text-center text-sm font-medium border-b"}>温度</th>
 <th className={"px-3 py-2 text-left text-sm font-medium border-b"}>位置</th>
 <th className={"px-3 py-2 text-center text-sm font-medium border-b"}>状态</th></tr></thead>

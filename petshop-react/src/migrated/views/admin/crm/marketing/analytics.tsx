@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/crm/marketing/analytics.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, nextTick, onBeforeUnmount } from '@/migration/compat'
 import { toast } from 'sonner'
 import { TrendingUp, Users, ShoppingCart, DollarSign } from '@/migration/compat/icons'
@@ -192,9 +192,9 @@ onBeforeUnmount(() => {
 <div ><p className={"text-2xl font-bold"}>¥
 {(analytics.value?.totalRevenue || 0).toFixed(2)}</p>
 <p className={"text-sm text-muted-foreground"}>活动收入</p></div></div></CardContent></Card></div>
-<div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><Card ><CardContent className={"pt-6"}><div className={"h-[300px]"} /></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"h-[300px]"} /></CardContent></Card></div>
-<Card ><CardContent className={"pt-6"}><div className={"h-[300px]"} /></CardContent></Card>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><Card ><CardContent className={"pt-6"}><div ref={__bindRef(campaignChartRef)} className={"h-[300px]"} /></CardContent></Card>
+<Card ><CardContent className={"pt-6"}><div ref={__bindRef(couponChartRef)} className={"h-[300px]"} /></CardContent></Card></div>
+<Card ><CardContent className={"pt-6"}><div ref={__bindRef(conversionChartRef)} className={"h-[300px]"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"text-lg"}>活动效果排行</CardTitle></CardHeader>
 <CardContent ><div className={"border rounded-lg overflow-hidden"}><table className={"w-full"}><thead className={"bg-muted/50"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium"}>排名</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>活动名称</th>

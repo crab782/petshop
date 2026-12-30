@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/delivery-method-config/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElInputNumber, ElOption, ElPagination, ElPopconfirm, ElSelect, ElSwitch, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -317,7 +317,7 @@ null
 <ElPopconfirm title={"确定要删除该方式吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={({ row }) => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
 <div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
 <ElDialog title={editMode.value ? '编辑交付方式' : '添加交付方式'} width={"700px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"方式名称"} prop={"name"}><ElInput placeholder={"请输入方式名称"} /></ElFormItem>
+<ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"方式名称"} prop={"name"}><ElInput placeholder={"请输入方式名称"} /></ElFormItem>
 <ElFormItem label={"方式编码"} prop={"code"}><ElInput placeholder={"请输入方式编码（可选）"} /></ElFormItem>
 <ElFormItem label={"交付类型"} prop={"type"}><ElSelect placeholder={"请选择交付类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"自提"} value={"pickup"} />
 <ElOption label={"配送"} value={"delivery"} />

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/erp/purchase/report.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, onUnmounted, computed } from '@/migration/compat'
 import { Download, TrendingUp, PieChart, LineChart, BarChart } from '@/migration/compat/icons'
@@ -395,13 +395,13 @@ onUnmounted(() => {
 <SelectItem value={"year"}>近 1 年</SelectItem></SelectContent></Select></div></div></CardContent></Card>
 <div className={"grid grid-cols-3 gap-4 mb-4"}><Card className={"col-span-2"}><CardHeader ><CardTitle className={"flex items-center gap-2"}><BarChart className={"w-5 h-5 text-blue-500"} />
  月度采购金额统计 </CardTitle></CardHeader>
-<CardContent ><div className={"h-80 w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(purchaseChartRef)} className={"h-80 w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><PieChart className={"w-5 h-5 text-blue-500"} />
  供应商采购金额占比 </CardTitle></CardHeader>
-<CardContent ><div className={"h-80 w-full"} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(supplierChartRef)} className={"h-80 w-full"} /></CardContent></Card></div>
 <Card className={"mb-4"}><CardHeader ><CardTitle className={"flex items-center gap-2"}><LineChart className={"w-5 h-5 text-blue-500"} />
  主要商品价格趋势 </CardTitle></CardHeader>
-<CardContent ><div className={"h-96 w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(priceTrendChartRef)} className={"h-96 w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><TrendingUp className={"w-5 h-5 text-blue-500"} />
  采购商品 Top 10 </CardTitle></CardHeader>
 <CardContent ><div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-16"}>排名</th>

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/risk/warning/record/index.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -593,13 +593,13 @@ onMounted(() => {
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
 <div className={"grid grid-cols-2 gap-5"}><Card ><CardHeader ><CardTitle >预警趋势</CardTitle></CardHeader>
-<CardContent ><div style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(trendChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >预警级别分布</CardTitle></CardHeader>
-<CardContent ><div style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(levelChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
 <div className={"grid grid-cols-2 gap-5"}><Card ><CardHeader ><CardTitle >预警类型分布</CardTitle></CardHeader>
-<CardContent ><div style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(typeChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >响应时间统计</CardTitle></CardHeader>
-<CardContent ><div style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(responseTimeChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
 <Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >预警详情</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警名称</label>
 <div className={"font-medium"}>{currentRecord.value?.warningConfigName}</div></div>

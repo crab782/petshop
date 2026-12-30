@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/exit/apply.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElAlert, ElButton, ElCard, ElDescriptions, ElDescriptionsItem, ElDivider, ElForm, ElFormItem, ElInput, ElOption, ElRadio, ElRadioGroup, ElSelect, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { getRouter } from '@/migration/compat/router'
@@ -86,7 +86,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-7pw2t0 merchant-exit-apply-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >申请退出</span></div></>)}><ElForm model={formData.value} rules={rules} label-width={"120px"} loading={loading.value}><ElAlert title={eligibilityMessage.value} type={eligibilityCheck.value?.eligible ? 'success' : 'warning'} show-icon={true} closable={false} style={["margin-bottom: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div className={"vs-7pw2t0 merchant-exit-apply-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >申请退出</span></div></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={rules} label-width={"120px"} loading={loading.value}><ElAlert title={eligibilityMessage.value} type={eligibilityCheck.value?.eligible ? 'success' : 'warning'} show-icon={true} closable={false} style={["margin-bottom: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <ElFormItem label={"退出类型"} prop={"exitType"}><ElRadioGroup ><ElRadio label={"voluntary"}>主动退出</ElRadio>
 <ElRadio label={"forced"} disabled={true}>强制清退（平台操作）</ElRadio></ElRadioGroup></ElFormItem>
 <ElFormItem label={"退出原因"} prop={"exitReason"}><ElSelect placeholder={"请选择退出原因"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"经营不善，主动退出"} value={"经营不善，主动退出"} />

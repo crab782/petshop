@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi-dashboard/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted, onUnmounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -246,7 +246,7 @@ null
 <AlertDescription >{alert.message}</AlertDescription></Alert>))}</div>
 <div className={"grid grid-cols-2 gap-5 mt-5"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >区域分布</CardTitle>
 <Badge className={"text-xs"} variant={"secondary"}>每 10 秒更新</Badge></div></CardHeader>
-<CardContent ><div className={"h-72"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(regionChartRef)} className={"h-72"} /></CardContent></Card>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >商家排行榜 TOP 10</CardTitle>
 <Badge className={"text-xs"} variant={"secondary"}>每 30 秒更新</Badge></div></CardHeader>
 <CardContent ><div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead className={"w-12"}>排名</TableHead>

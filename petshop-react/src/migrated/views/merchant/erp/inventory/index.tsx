@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/erp/inventory/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
 import { getRouter } from '@/migration/compat/router'
@@ -227,7 +227,7 @@ onUnmounted(() => {
 <span className={"text-sm text-muted-foreground ml-1"}>件</span></p></div></CardContent></Card></div>
 <div className={"grid grid-cols-1 lg:grid-cols-4 gap-6"}><div className={"lg:col-span-3"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><TrendingUp className={"w-5 h-5 text-blue-500"} />
  近 7 天库存趋势 </CardTitle></CardHeader>
-<CardContent ><div className={"h-[320px] w-full"} />
+<CardContent ><div ref={__bindRef(chartRef)} className={"h-[320px] w-full"} />
 <div className={"h-[320px] flex items-center justify-center"}><p className={"text-muted-foreground"}>加载中...</p></div>
 <div className={"h-[320px] flex items-center justify-center"}><p className={"text-muted-foreground"}>暂无趋势数据</p></div></CardContent></Card></div>
 <div className={"lg:col-span-1"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><ShoppingCart className={"w-5 h-5 text-blue-500"} />

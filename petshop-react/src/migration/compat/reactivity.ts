@@ -22,6 +22,8 @@ export interface CompatInstance {
   unmountedFns: Array<() => any>
   effectFns: Array<() => (() => void) | void>
   providedKeys: any[]
+  /** defineExpose 记录的对外暴露对象，供组件模板 ref（forwardRef）读取 */
+  exposed?: any
 }
 
 let activeCollector: Set<ReactiveCell> | null = null
@@ -340,7 +342,74 @@ export function withDefaults<T extends object, D extends object>(props: T, defau
 export function defineEmits<T = any>(): T {
   return (() => {}) as T
 }
-export function defineExpose(): void {}
+export function defineExpose(exposed?: any): void {
+  if (exposed && activeInstance) activeInstance.exposed = exposed
+}
+
+/**
+ * 模板 ref 绑定：把 JSX ref 回调收到的 DOM 节点 / 组件实例写入兼容 ref 的 .value。
+ * 返回按 ref 对象缓存的稳定回调，保证 React 重渲染时不会反复触发 detach/attach。
+ */
+export function __bindRef(refObj: { value?: any }): (node: any) => void {
+  const holder = refObj as any
+  if (!holder.__compatBindFn) {
+    holder.__compatBindFn = (node: any) => { holder.value = node }
+  }
+  return holder.__compatBindFn
+}
+
+/**
+ * v-for 内的模板 ref：按索引写入数组 ref，保持 Vue「ref in v-for 得到数组」语义。
+ * 卸载时该索引位保留为 null，避免后续元素移位导致索引错乱。
+ */
+export function __bindIndexedRef(refObj: { value?: any }, index: number | string): (node: any) => void {
+  const holder = refObj as any
+  if (!holder.__compatBindByIndex) holder.__compatBindByIndex = new Map()
+  const cache: Map<string, (node: any) => void> = holder.__compatBindByIndex
+  const key = String(index)
+  if (!cache.has(key)) {
+    cache.set(key, (node: any) => {
+      const arr = Array.isArray(holder.value) ? holder.value.slice() : []
+      arr[Number(index)] = node
+      holder.value = arr
+    })
+  }
+  return cache.get(key)!
+}
+
+/**
+ * $refs 语义：读取属性时自动解包模板 ref（返回 .value），与 Vue 的 $refs 行为一致。
+ * 以 getter 传入模板 ref，避免在 setup 顶部引用尚未初始化的 const（TDZ）。
+ */
+export function __compatRefs(record: Record<string, any>): Record<string, any> {
+  return new Proxy(record, {
+    get(target, prop) {
+      const value = Reflect.get(target, prop)
+      return value && typeof value === 'object' && '__cell' in value ? value.value : value
+    },
+    has(target, prop) {
+      return Reflect.has(target, prop)
+    },
+  })
+}
+
+/**
+ * 动态函数式 ref 的稳定化：Vue 中 :ref 内联箭头只在挂载/卸载时触发，
+ * 而 React 每次渲染若回调身份变化会反复 detach/attach 并触发重渲染死循环。
+ * 生成器把 :ref 处理器提升到 setup 作用域的缓存 Map 中，按 (调用点, 索引) 缓存稳定回调。
+ */
+export function __compatFnRef(
+  cache: Map<string, (el: any) => void>,
+  key: string,
+  handler: (el: any) => void
+): (el: any) => void {
+  let fn = cache.get(key)
+  if (!fn) {
+    fn = (el: any) => handler(el)
+    cache.set(key, fn)
+  }
+  return fn
+}
 export function defineOptions(): void {}
 export function defineModel<T = any>(options?: { default?: T }): Ref<T> {
   return ref(options?.default as T)

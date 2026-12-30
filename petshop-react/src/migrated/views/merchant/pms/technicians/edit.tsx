@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/pms/technicians/edit.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
 import { getRoute, getRouter } from '@/migration/compat/router'
@@ -315,13 +315,13 @@ onMounted(() => {
 <div ><Label className={"mb-2 block"}>头像</Label>
 <div className={"flex items-center gap-4"}><div className={"w-40 h-40 border-2 border-dashed rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors"} onClick={triggerAvatarUpload}><img className={"w-full h-full object-cover rounded-lg"} src={avatarUrl.value} />
 null</div>
-<input className={"hidden"} type={"file"} accept={"image/*"} onChange={handleAvatarChange} /></div>
+<input ref={__bindRef(avatarInput)} className={"hidden"} type={"file"} accept={"image/*"} onChange={handleAvatarChange} /></div>
 <p className={"text-sm text-gray-500 mt-2"}>支持 JPG/PNG 格式，大小不超过 2MB</p></div>
 <div ><Label className={"mb-2 block"}>作品展示</Label>
 <div className={"grid grid-cols-3 md:grid-cols-6 gap-4"}>{(portfolioFiles.value)?.map((file, index) => (<div className={"relative group w-24 h-24 border rounded-lg overflow-hidden"} key={index}><img className={"w-full h-full object-cover"} src={file.preview} />
 <button className={"absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white"} type={"button"} onClick={(e) => { removePortfolio(index) }}><X className={"w-5 h-5"} /></button></div>))}
 <div className={"w-24 h-24 border-2 border-dashed rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors"} onClick={triggerPortfolioUpload}><Plus className={"w-6 h-6 text-gray-400"} /></div>
-<input className={"hidden"} type={"file"} accept={"image/*"} multiple={true} onChange={handlePortfolioChange} /></div>
+<input ref={__bindRef(portfolioInput)} className={"hidden"} type={"file"} accept={"image/*"} multiple={true} onChange={handlePortfolioChange} /></div>
 <p className={"text-sm text-gray-500 mt-2"}>支持 JPG/PNG 格式，最多上传 9 张</p></div>
 <div className={"flex gap-4"}><Button type={"submit"} disabled={submitting.value}>{submitting.value ? '保存中...' : '保存'}</Button>
 <Button type={"button"} variant={"outline"} onClick={handleBack}>取消</Button></div></form></CardContent></Card></div>

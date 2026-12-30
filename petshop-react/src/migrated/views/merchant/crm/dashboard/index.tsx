@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/crm/dashboard/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, onUnmounted, nextTick } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -371,13 +371,13 @@ onUnmounted(() => {
 {repurchaseStats.value?.avgRepurchaseCycle || 0}
 天</div></div></div></CardContent></Card></div>
 <div className={"grid grid-cols-2 gap-5 mb-6"}><Card ><CardContent className={"pt-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>客户增长趋势</h3>
-<div className={"h-[300px]"} /></CardContent></Card>
+<div ref={__bindRef(growthChartRef)} className={"h-[300px]"} /></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>会员等级分布</h3>
-<div className={"h-[300px]"} /></CardContent></Card></div>
+<div ref={__bindRef(levelChartRef)} className={"h-[300px]"} /></CardContent></Card></div>
 <div className={"grid grid-cols-2 gap-5 mb-6"}><Card ><CardContent className={"pt-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>客户满意度趋势</h3>
-<div className={"h-[300px]"} /></CardContent></Card>
+<div ref={__bindRef(satisfactionChartRef)} className={"h-[300px]"} /></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>周复购率</h3>
-<div className={"h-[300px]"} /></CardContent></Card></div>
+<div ref={__bindRef(repurchaseChartRef)} className={"h-[300px]"} /></CardContent></Card></div>
 <div className={"grid grid-cols-3 gap-5"}><div className={"col-span-2"}><Card ><CardContent className={"pt-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}>营销活动效果排行</h3>
 <div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-600"}>活动名称</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-gray-600"}>活动类型</th>

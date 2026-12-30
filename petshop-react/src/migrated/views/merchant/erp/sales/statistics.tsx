@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/erp/sales/statistics.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, onUnmounted } from '@/migration/compat'
 import { TrendingUp, DollarSign, ShoppingCart, Users, BarChart, PieChart, LineChart } from '@/migration/compat/icons'
@@ -316,10 +316,10 @@ onUnmounted(() => {
 <SelectContent ><SelectItem value={"today"}>今日</SelectItem>
 <SelectItem value={"week"}>本周</SelectItem>
 <SelectItem value={"month"}>本月</SelectItem></SelectContent></Select></div></CardHeader>
-<CardContent ><div className={"h-80 w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(hourlyChartRef)} className={"h-80 w-full"} /></CardContent></Card>
 <div className={"grid grid-cols-2 gap-4"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><PieChart className={"w-5 h-5 text-blue-500"} />
  销售分类占比 </CardTitle></CardHeader>
-<CardContent ><div className={"h-72 w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(categoryChartRef)} className={"h-72 w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><TrendingUp className={"w-5 h-5 text-blue-500"} />
  热销商品 Top 5 </CardTitle></CardHeader>
 <CardContent ><div className={"space-y-4"}>{(stats.value?.topProducts || [])?.map((product, index) => (<div className={"flex items-center gap-4"} key={index}><div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold", index < 3 ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800')}>{index + 1}</div>

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/pms/project/edit/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { getRouter, getRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
@@ -335,7 +335,7 @@ onMounted(() => {
 <CardDescription >{isEditMode.value ? '修改项目信息' : '创建新的运营项目'}</CardDescription></div>
 <Button variant={"outline"} onClick={handleCancel}><ArrowLeft className={"mr-2 h-4 w-4"} />
  返回 </Button></CardHeader>
-<CardContent ><form className={"space-y-6"}><div className={"space-y-4"}><div className={"flex items-center space-x-2"}><FileText className={"h-5 w-5 text-primary"} />
+<CardContent ><form ref={__bindRef(formRef)} className={"space-y-6"}><div className={"space-y-4"}><div className={"flex items-center space-x-2"}><FileText className={"h-5 w-5 text-primary"} />
 <h3 className={"text-lg font-semibold"}>基本信息</h3></div>
 <div className={"border-t"} />
 <div className={"grid grid-cols-1 gap-4 md:grid-cols-2"}><div className={"space-y-2"}><Label htmlFor={"projectName"}>项目名称 

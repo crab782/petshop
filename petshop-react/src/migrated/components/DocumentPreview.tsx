@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/DocumentPreview.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, onUnmounted, watch } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -281,7 +281,7 @@ watch(() => props.previewId, () => {
 })
 
     return { __jsx: () => (
-<div className={"vs-1cffkd flex flex-col h-full bg-muted/30"}><div className={"flex items-center justify-between px-5 py-3 bg-background border-b"}><div className={"flex items-center gap-3"}><span className={"text-base font-medium"}>{previewData.value?.originalFileName || '文档预览'}</span>
+<div ref={__bindRef(containerRef)} className={"vs-1cffkd flex flex-col h-full bg-muted/30"}><div className={"flex items-center justify-between px-5 py-3 bg-background border-b"}><div className={"flex items-center gap-3"}><span className={"text-base font-medium"}>{previewData.value?.originalFileName || '文档预览'}</span>
 <span className={"text-xs text-muted-foreground"}>{previewData.value?.fileFormat?.toUpperCase()}
  · 
 {formatFileSize(previewData.value?.fileSize)}</span></div>
@@ -318,7 +318,7 @@ watch(() => props.previewId, () => {
                 : 'border-transparent hover:bg-muted'
             ))}><img className={"max-w-full border rounded"} src={thumb.thumbnailUrl} alt={`第${thumb.pageNumber}页`} />
 <span className={"mt-1 text-xs text-muted-foreground"}>{thumb.pageNumber}</span></div>))}</div></div>
-<div className={"flex-1 relative overflow-hidden"}><div className={"flex flex-col items-center justify-center h-full text-muted-foreground"}><Loader2 className={"h-12 w-12 animate-spin mb-2"} />
+<div ref={__bindRef(contentRef)} className={"flex-1 relative overflow-hidden"}><div className={"flex flex-col items-center justify-center h-full text-muted-foreground"}><Loader2 className={"h-12 w-12 animate-spin mb-2"} />
 <span >文档加载中...</span></div>
 null
 null</div>

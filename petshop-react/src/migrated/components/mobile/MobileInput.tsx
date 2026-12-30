@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobileInput.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, watch } from '@/migration/compat'
 import { cn } from '@/lib/utils'
@@ -18,7 +18,7 @@ const error: any = undefined
 
 
 export const MobileInput = MobileInputPage
-export default function MobileInputPage() {
+export default React.forwardRef(function MobileInputPage(_props, __exposeRef) {
   const __vm = useCompatSetup(() => {
 type InputType = 'text' | 'password' | 'number' | 'tel' | 'email' | 'url' | 'search'
 
@@ -144,16 +144,12 @@ const blur = () => {
   inputRef.value?.blur()
 }
 
-defineExpose({
-  focus,
-  blur,
-  inputRef,
-})
+defineExpose({ get focus() { return focus }, get blur() { return blur }, get inputRef() { return inputRef } })
 
     return { __jsx: () => (
 <div className={"vs-y8oo8r mobile-input w-full"}><label className={"block text-sm font-medium text-foreground mb-2"}>{label}</label>
 <div className={cn("", wrapperClasses.value)}><div className={"mr-2 flex-shrink-0"}><SlotCompat name={"prefix"} /></div>
-<input type={inputType.value} value={inputValue.value} placeholder={placeholder} disabled={disabled} readOnly={readonly} maxLength={maxlength} onFocus={handleFocus} onBlur={handleBlur} onInput={handleInput} className={cn("", inputClasses.value)} />
+<input ref={__bindRef(inputRef)} type={inputType.value} value={inputValue.value} placeholder={placeholder} disabled={disabled} readOnly={readonly} maxLength={maxlength} onFocus={handleFocus} onBlur={handleBlur} onInput={handleInput} className={cn("", inputClasses.value)} />
 <div className={"flex items-center gap-2 ml-2 flex-shrink-0"}><button className={"p-1 rounded-full hover:bg-accent active:bg-accent/50 transition-colors touch-manipulation"} type={"button"} onClick={handleClear}><svg className={"w-5 h-5 text-muted-foreground"} fill={"currentColor"} viewBox={"0 0 20 20"}><path fillRule={"evenodd"} d={"M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"} clipRule={"evenodd"} /></svg></button>
 <button className={"p-1 rounded-full hover:bg-accent active:bg-accent/50 transition-colors touch-manipulation"} type={"button"} onClick={togglePassword}><svg className={"w-5 h-5 text-muted-foreground"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M15 12a3 3 0 11-6 0 3 3 0 016 0z"} />
 <path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"} /></svg>
@@ -166,5 +162,6 @@ null
 {maxlength}</span></div></div>
     ) }
   })
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})
