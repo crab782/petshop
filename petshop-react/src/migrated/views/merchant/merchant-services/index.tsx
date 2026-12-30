@@ -18,7 +18,7 @@ import {
   batchDeleteServices,
   type MerchantService
 } from '@/api/merchant'
-import { usePagination } from '@/hooks/usePagination'
+import { usePagination } from '@/migration/compat/hooks'
 
 export const Index = IndexPage
 export default function IndexPage() {
@@ -300,13 +300,13 @@ onMounted(() => {
 <Button onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  添加服务 </Button></div>
 <div className={"bg-white p-4 rounded-lg shadow mb-4"}><div className={"flex flex-wrap gap-4 items-end"}><div ><label className={"block text-sm font-medium mb-1"}>服务名称</label>
-<input className={"w-[180px] px-3 py-2 border rounded-md"} type={"text"} placeholder={"请输入服务名称"} /></div>
+<input className={"w-[180px] px-3 py-2 border rounded-md"} value={searchForm.value?.keyword ?? ''} onChange={(e) => { searchForm.value.keyword = e.target.value }} type={"text"} placeholder={"请输入服务名称"} /></div>
 <div ><label className={"block text-sm font-medium mb-1"}>价格区间</label>
-<div className={"flex gap-2 items-center"}><input className={"w-[100px] px-3 py-2 border rounded-md"} type={"number"} placeholder={"最低价"} />
+<div className={"flex gap-2 items-center"}><input className={"w-[100px] px-3 py-2 border rounded-md"} value={searchForm.value?.minPrice ?? ''} onChange={(e) => { searchForm.value.minPrice = e.target.value }} type={"number"} placeholder={"最低价"} />
 <span >-</span>
-<input className={"w-[100px] px-3 py-2 border rounded-md"} type={"number"} placeholder={"最高价"} /></div></div>
+<input className={"w-[100px] px-3 py-2 border rounded-md"} value={searchForm.value?.maxPrice ?? ''} onChange={(e) => { searchForm.value.maxPrice = e.target.value }} type={"number"} placeholder={"最高价"} /></div></div>
 <div ><label className={"block text-sm font-medium mb-1"}>状态</label>
-<select className={"w-[120px] px-3 py-2 border rounded-md"}><option value={true}>全部</option>
+<select className={"w-[120px] px-3 py-2 border rounded-md"} value={searchForm.value?.status ?? ''} onChange={(e) => { searchForm.value.status = e.target.value }}><option value={true}>全部</option>
 <option value={"enabled"}>启用</option>
 <option value={"disabled"}>禁用</option></select></div>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"w-4 h-4 mr-2"} />
@@ -358,26 +358,26 @@ null</div>
 {page.value}
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={page.value * pageSize.value >= total.value} onClick={(e) => { handlePageChange(page.value + 1) }}> 下一页 </Button></div></div>
-<Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div ><label className={"block text-sm font-medium mb-1"}>服务名称 
 <span className={"text-red-500"}>*</span></label>
-<input type={"text"} placeholder={"请输入服务名称"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.name })} />
+<input value={serviceForm.value?.name ?? ''} onChange={(e) => { serviceForm.value.name = e.target.value }} type={"text"} placeholder={"请输入服务名称"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.name })} />
 {formErrors.value?.name ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.name}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>服务价格 
 <span className={"text-red-500"}>*</span></label>
-<input type={"number"} placeholder={"请输入服务价格"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.price })} />
+<input value={serviceForm.value?.price ?? ''} onChange={(e) => { serviceForm.value.price = Number(e.target.value) }} type={"number"} placeholder={"请输入服务价格"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.price })} />
 {formErrors.value?.price ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.price}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>服务时长 
 <span className={"text-red-500"}>*</span></label>
-<input type={"number"} placeholder={"请输入服务时长（分钟）"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.duration })} />
+<input value={serviceForm.value?.duration ?? ''} onChange={(e) => { serviceForm.value.duration = Number(e.target.value) }} type={"number"} placeholder={"请输入服务时长（分钟）"} className={cn("w-full px-3 py-2 border rounded-md", { 'border-red-500': formErrors.value?.duration })} />
 {formErrors.value?.duration ? (<p className={"text-red-500 text-sm mt-1"}>{formErrors.value?.duration}</p>) : null}</div>
 <div ><label className={"block text-sm font-medium mb-1"}>服务类型</label>
-<select className={"w-full px-3 py-2 border rounded-md"}><option value={true}>请选择</option>
+<select className={"w-full px-3 py-2 border rounded-md"} value={serviceForm.value?.category ?? ''} onChange={(e) => { serviceForm.value.category = e.target.value }}><option value={true}>请选择</option>
 {(serviceTypes)?.map((type) => (<option key={type} value={type}>{type}</option>))}</select></div>
 <div ><label className={"block text-sm font-medium mb-1"}>描述</label>
-<textarea className={"w-full px-3 py-2 border rounded-md"} rows={"3"} placeholder={"请输入服务描述"} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md"} value={serviceForm.value?.description ?? ''} onChange={(e) => { serviceForm.value.description = e.target.value }} rows={"3"} placeholder={"请输入服务描述"} /></div>
 <div ><label className={"block text-sm font-medium mb-1"}>图片URL</label>
-<input className={"w-full px-3 py-2 border rounded-md"} type={"text"} placeholder={"请输入图片URL"} /></div></div>
+<input className={"w-full px-3 py-2 border rounded-md"} value={serviceForm.value?.image ?? ''} onChange={(e) => { serviceForm.value.image = e.target.value }} type={"text"} placeholder={"请输入图片URL"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={submitForm}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

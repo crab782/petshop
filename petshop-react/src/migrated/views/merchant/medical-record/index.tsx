@@ -9,8 +9,8 @@ import { Badge } from '@/components/ui/badge'
 import { Plus, Edit, Trash2, Search, RotateCcw, Eye } from '@/migration/compat/icons'
 import { toast } from 'sonner'
 import { getMerchantMedicalRecords, deleteMerchantMedicalRecord, type MedicalRecord } from '@/api/merchant-medical'
-import { usePagination } from '@/hooks/usePagination'
-import { useSearch } from '@/hooks/useSearch'
+import { usePagination } from '@/migration/compat/hooks'
+import { useSearch } from '@/migration/compat/hooks'
 
 export const Index = IndexPage
 export default function IndexPage() {
@@ -168,11 +168,11 @@ onMounted(() => {
 <Button onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  新建病历 </Button></div>
 <div className={"bg-gray-50 p-4 rounded-lg mb-4"}><div className={"flex flex-wrap gap-4 items-end"}><div ><label className={"block text-sm font-medium mb-1"}>关键字</label>
-<input className={"w-[200px] px-3 py-2 border rounded-md"} type={"text"} placeholder={"请输入病历编号、宠物名称或诊断"} /></div>
+<input className={"w-[200px] px-3 py-2 border rounded-md"} value={keyword.value ?? ''} onChange={(e) => { keyword.value = e.target.value }} type={"text"} placeholder={"请输入病历编号、宠物名称或诊断"} /></div>
 <div ><label className={"block text-sm font-medium mb-1"}>就诊日期</label>
-<div className={"flex gap-2"}><input className={"px-3 py-2 border rounded-md"} type={"date"} placeholder={"开始日期"} />
+<div className={"flex gap-2"}><input className={"px-3 py-2 border rounded-md"} value={dateRange.value!.start ?? ''} onChange={(e) => { dateRange.value!.start = e.target.value }} type={"date"} placeholder={"开始日期"} />
 <span className={"self-center"}>至</span>
-<input className={"px-3 py-2 border rounded-md"} type={"date"} placeholder={"结束日期"} /></div></div>
+<input className={"px-3 py-2 border rounded-md"} value={dateRange.value!.end ?? ''} onChange={(e) => { dateRange.value!.end = e.target.value }} type={"date"} placeholder={"结束日期"} /></div></div>
 <div ><label className={"block text-sm font-medium mb-1"}>状态</label>
 <select className={"w-[120px] px-3 py-2 border rounded-md"} value={filters.value?.status || 'all'} onChange={(e) => { setFilter.value('status', (e.target as HTMLSelectElement).value) }}><option value={"all"}>全部</option>
 <option value={"pending"}>待处理</option>
