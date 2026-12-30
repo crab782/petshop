@@ -1,0 +1,24 @@
+
+.vs-uv8rdt .meeting-container {
+  padding: 20px;
+}
+
+.vs-uv8rdt .search-card {
+  margin-bottom: 20px;
+}
+
+.vs-uv8rdt .table-card {
+  margin-bottom: 20px;
+}
+
+.vs-uv8rdt .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-uv8rdt .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}

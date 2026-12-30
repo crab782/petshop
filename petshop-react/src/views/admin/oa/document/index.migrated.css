@@ -1,0 +1,61 @@
+
+.vs-k6vutn .document-container {
+  padding: 0;
+}
+
+.vs-k6vutn .search-card {
+  margin-top: 20px;
+}
+
+.vs-k6vutn .table-card {
+  margin-top: 20px;
+}
+
+.vs-k6vutn .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-k6vutn .header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vs-k6vutn .title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+}
+
+.vs-k6vutn .header-right .selected-count {
+  color: #409eff;
+  font-size: 14px;
+}
+
+.vs-k6vutn .read-stat {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.vs-k6vutn .read-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #67c23a;
+}
+
+.vs-k6vutn .unread-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #909399;
+}
+
+.vs-k6vutn .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
