@@ -171,6 +171,7 @@ petshop-react/
 文档维护入口：
 
 - 项目结构与模块归属：[PROJECT_MAP.md](./PROJECT_MAP.md)
+- 前端与移动端工程分工、复用与小程序开发：[FRONTEND_GUIDE.md](./FRONTEND_GUIDE.md)
 - 文档位置与过期状态：[DOCUMENTATION_INDEX.md](../DOCUMENTATION_INDEX.md)
 - Java 到 Go迁移导航：[README.md](./README.md)
 - Go审计：[petshop-go/audit/审计进度.md](../petshop-go/audit/审计进度.md)

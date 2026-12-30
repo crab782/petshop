@@ -135,6 +135,7 @@
 | [petshop-android/README.md](./petshop-android/README.md) | 专题参考 | Android 工程说明 |
 | [petshop-android/docs/APK构建指南.md](./petshop-android/docs/APK构建指南.md) | 专题参考 | APK 命令行构建链路、工具链安装与 2026-12-30 修复记录（含存量类型错误等已知问题） |
 | [petshop-uniapp/docs/BUILD_EVAL_REPORT_2026-12-30.md](./petshop-uniapp/docs/BUILD_EVAL_REPORT_2026-12-30.md) | 一次性报告 | 2026-12-30：移动端三候选盘点与 uni-app H5 构建修复；含 Vant 多端限制与 UI 选型建议 |
+| [docs/FRONTEND_GUIDE.md](./docs/FRONTEND_GUIDE.md) | 长期指南 | 前端与移动端工程分工、选型结论、Web 资产复用路径与 uni-app 小程序开发要点 |
 | [petshop-uniapp/docs/](./petshop-uniapp/docs/) | 专题参考 | uni-app 部署、测试和安全文档 |
 | [petshop-rust/tests/README.md](./petshop-rust/tests/README.md) | 待核验 | Rust 测试说明需结合当前构建和依赖验证 |
 | [tests/performance/README.md](./tests/performance/README.md) | 专题参考 | 性能测试入口；根测试入口还包括 unit、fixtures、testdata 和 report |
