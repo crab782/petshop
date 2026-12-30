@@ -117,25 +117,34 @@ public class MerchantTierServiceImpl extends ServiceImpl<MerchantTierMapper, Mer
     public MerchantTierDTO adjustTier(TierAdjustRequest request) {
         log.info("手动调整商户分层，merchantId: {}, targetTier: {}", request.getMerchantId(), request.getTargetTier());
 
-        MerchantTier tier = baseMapper.selectByMerchantId(request.getMerchantId());
-        if (tier == null) {
-            throw new RuntimeException("商户分层不存在");
+        String targetTier = request.getTargetTier();
+        if (TierLevel.getByCode(targetTier) == null) {
+            throw new IllegalArgumentException("无效的目标分层等级：" + targetTier);
         }
 
-        String previousTier = tier.getTierLevel();
-        String targetTier = request.getTargetTier();
+        MerchantTier tier = baseMapper.selectByMerchantId(request.getMerchantId());
+        String previousTier = tier == null ? null : tier.getTierLevel();
 
-        if (previousTier.equals(targetTier)) {
+        if (targetTier.equals(previousTier)) {
             return convertToDTO(tier);
         }
 
-        String changeType = isUpgrade(previousTier, targetTier) ? "UPGRADE" : "DOWNGRADE";
-
+        if (tier == null) {
+            tier = new MerchantTier();
+            tier.setMerchantId(request.getMerchantId());
+            tier.setMonthlyGmv(BigDecimal.ZERO);
+            tier.setAutoUpgrade(true);
+            tier.setAutoDowngrade(true);
+        }
         tier.setTierLevel(targetTier);
         tier.setTierStartTime(LocalDateTime.now());
         tier.setTrafficBoost(getTrafficBoostByTier(targetTier));
         tier.setCommissionRate(getCommissionRateByTier(targetTier));
-        updateById(tier);
+        if (tier.getId() == null) {
+            save(tier);
+        } else {
+            updateById(tier);
+        }
 
         saveTierChangeLog(request.getMerchantId(), previousTier, targetTier,
                 "MANUAL_ADJUST", request.getReason(), tier.getMonthlyGmv(), null);
@@ -213,12 +222,21 @@ public class MerchantTierServiceImpl extends ServiceImpl<MerchantTierMapper, Mer
         Map<String, BigDecimal> tierPercentage = new LinkedHashMap<>();
         Map<String, BigDecimal> tierGmvSum = new LinkedHashMap<>();
 
+        for (TierLevel tier : TierLevel.values()) {
+            tierMerchantCount.put(tier.getCode(), 0);
+        }
+
         int totalMerchants = 0;
         BigDecimal totalGmv = BigDecimal.ZERO;
 
         for (Map<String, Object> row : tierCounts) {
-            String tier = row.get("tier_level").toString();
-            int count = ((Number) row.get("count")).intValue();
+            Object tierValue = row.get("tier_level") != null ? row.get("tier_level") : row.get("tierLevel");
+            Object countValue = row.get("count") != null ? row.get("count") : row.get("COUNT");
+            if (tierValue == null || !(countValue instanceof Number)) {
+                continue;
+            }
+            String tier = tierValue.toString();
+            int count = ((Number) countValue).intValue();
             tierMerchantCount.put(tier, count);
             totalMerchants += count;
         }
@@ -252,17 +270,49 @@ public class MerchantTierServiceImpl extends ServiceImpl<MerchantTierMapper, Mer
         statistics.setTierGmvSum(tierGmvSum);
 
         List<MerchantTier> allTiers = baseMapper.selectAllTiers();
-        BigDecimal avgCommission = allTiers.stream()
-                .map(MerchantTier::getCommissionRate)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .divide(BigDecimal.valueOf(allTiers.size()), 2, BigDecimal.ROUND_HALF_UP);
+        long rateCount = allTiers.stream().filter(t -> t.getCommissionRate() != null).count();
+        BigDecimal avgCommission = BigDecimal.ZERO;
+        if (rateCount > 0) {
+            BigDecimal rateSum = allTiers.stream()
+                    .map(MerchantTier::getCommissionRate)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            avgCommission = rateSum.divide(BigDecimal.valueOf(rateCount), 2, BigDecimal.ROUND_HALF_UP);
+        }
         statistics.setAvgCommissionRate(avgCommission);
 
         statistics.setUpgradeCountThisMonth(tierChangeLogMapper.countUpgradeThisMonth());
         statistics.setDowngradeCountThisMonth(tierChangeLogMapper.countDowngradeThisMonth());
 
+        Map<String, Object> changeStats = new LinkedHashMap<>();
+        changeStats.put("upgrade", statistics.getUpgradeCountThisMonth());
+        changeStats.put("downgrade", statistics.getDowngradeCountThisMonth());
+        statistics.setTierChangeStats(changeStats);
+
         return statistics;
+    }
+
+    @Override
+    public List<Map<String, Object>> getTierRules() {
+        List<Map<String, Object>> rules = new ArrayList<>();
+        for (TierLevel tier : TierLevel.values()) {
+            Map<String, Object> rule = new LinkedHashMap<>();
+            rule.put("level", tier.getCode());
+            rule.put("name", tier.getDescription());
+            rule.put("minGmv", getMinGmvForTier(tier.getCode()));
+            rule.put("trafficBoost", getTrafficBoostByTier(tier.getCode()));
+            rule.put("commissionRate", getCommissionRateByTier(tier.getCode()));
+            String creditRequirement = switch (tier.getCode()) {
+                case "DIAMOND" -> "EXCELLENT";
+                case "PLATINUM" -> "EXCELLENT";
+                case "GOLD" -> "GOOD";
+                case "SILVER" -> "GOOD";
+                default -> "ANY";
+            };
+            rule.put("creditRequirement", creditRequirement);
+            rules.add(rule);
+        }
+        return rules;
     }
 
     @Override

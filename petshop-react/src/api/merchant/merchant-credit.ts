@@ -1,5 +1,13 @@
 import request from '../request'
 
+export interface PageResult<T> {
+  records: T[]
+  total: number
+  pageNum?: number
+  pageSize?: number
+  [key: string]: any
+}
+
 export interface MerchantCredit {
   id: number
   merchantId: number
@@ -17,6 +25,10 @@ export interface MerchantCredit {
   adjustTime?: string
   adjustBy?: number
   adjustByName?: string
+  creditAmount?: number
+  usedAmount?: number
+  availableAmount?: number
+  status?: string
   createdTime?: string
   updatedTime?: string
 }
@@ -45,39 +57,26 @@ export interface CreditAdjustRequest {
   approvalRemark?: string
 }
 
+export interface ScoreDistributionItem {
+  range: string
+  count: number
+}
+
+export interface CreditTrendPoint {
+  date: string
+  count: number
+  averageScore: number
+}
+
 export interface CreditStatistics {
   totalMerchants: number
   averageScore: number
   levelDistribution: Record<string, number>
-}
-
-export function getCreditByMerchantId(merchantId: number): Promise<MerchantCredit> {
-  return request.get(`/merchant/credit/${merchantId}`)
-}
-
-export function getCreditScoreDetail(merchantId: number): Promise<MerchantCredit> {
-  return request.get('/merchant/credit/score', { params: { merchantId } })
-}
-
-export function adjustCredit(id: number, data: CreditAdjustRequest): Promise<MerchantCredit> {
-  return request.put(`/merchant/credit/${id}/adjust`, data)
-}
-
-export function getCreditList(params: {
-  merchantName?: string
-  creditLevel?: string
-  pageNum: number
-  pageSize: number
-}): Promise<MerchantCredit[]> {
-  return request.get('/merchant/credit/list', { params })
-}
-
-export function getCreditStatistics(): Promise<CreditStatistics> {
-  return request.get('/merchant/credit/statistics')
-}
-
-export function getCreditLogs(merchantId: number): Promise<CreditScoreLog[]> {
-  return request.get(`/merchant/credit/${merchantId}/logs`)
+  scoreDistribution?: ScoreDistributionItem[]
+  trend?: CreditTrendPoint[]
+  totalCreditAmount?: number
+  totalUsedAmount?: number
+  totalAvailableAmount?: number
 }
 
 export const CREDIT_LEVELS = [
@@ -88,23 +87,59 @@ export const CREDIT_LEVELS = [
   { level: 'BAD', name: '差', min: 0, max: 59, color: '#909399' }
 ]
 
+export function getCreditByMerchantId(merchantId: number): Promise<MerchantCredit> {
+  return request.get(`/api/merchant/credit/${merchantId}`)
+}
+
+export function getCreditScoreDetail(merchantId: number): Promise<MerchantCredit> {
+  return request.get('/api/merchant/credit/score', { params: { merchantId } })
+}
+
+export function adjustCredit(id: number, data: CreditAdjustRequest): Promise<MerchantCredit> {
+  return request.put(`/api/merchant/credit/${id}/adjust`, data)
+}
+
+export function getCreditList(params: {
+  merchantName?: string
+  creditLevel?: string
+  pageNum: number
+  pageSize: number
+}): Promise<PageResult<MerchantCredit>> {
+  return request.get('/api/merchant/credit/list', { params })
+}
+
+export function getCreditStatistics(): Promise<CreditStatistics> {
+  return request.get('/api/merchant/credit/statistics')
+}
+
+export function getCreditLogs(merchantId: number): Promise<CreditScoreLog[]> {
+  return request.get(`/api/merchant/credit/${merchantId}/logs`)
+}
+
+export function getCreditLogList(params: {
+  merchantId?: number
+  eventType?: string
+  pageNum: number
+  pageSize: number
+}): Promise<PageResult<CreditScoreLog>> {
+  return request.get('/api/merchant/credit/logs', { params })
+}
+
 export function getCreditLevelColor(level: string): string {
-  const levelInfo = CREDIT_LEVELS.find(l => l.level === level)
-  return levelInfo?.color || '#909399'
+  return CREDIT_LEVELS.find(l => l.level === level)?.color || '#909399'
 }
 
 export function getCreditLevelName(level: string): string {
-  const levelInfo = CREDIT_LEVELS.find(l => l.level === level)
-  return levelInfo?.name || '未知'
+  return CREDIT_LEVELS.find(l => l.level === level)?.name || '未知'
 }
 
 export function getCreditLevelTagType(level: string): string {
   const typeMap: Record<string, string> = {
-    'EXCELLENT': 'success',
-    'GOOD': '',
-    'AVERAGE': 'warning',
-    'POOR': 'danger',
-    'BAD': 'info'
+    EXCELLENT: 'success',
+    GOOD: '',
+    AVERAGE: 'warning',
+    POOR: 'danger',
+    BAD: 'info'
   }
   return typeMap[level] || 'info'
 }

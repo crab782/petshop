@@ -143,6 +143,16 @@ public interface MerchantExitService extends IService<MerchantExit> {
     boolean closeAccount(Integer merchantId, Integer operatorId, String closureReason);
 
     /**
+     * 退出申请统计（管理端）
+     * <p>
+     * 按审核状态与退出状态统计退出申请数量
+     * </p>
+     *
+     * @return 统计结果 Map
+     */
+    Map<String, Object> getStatistics();
+
+    /**
      * 自动注销长期未经营商户（定时任务）
      * <p>
      * 检测 180 天无订单的商户，提前 30 天通知后自动注销

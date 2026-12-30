@@ -10,9 +10,9 @@ export interface CollectionRecord {
   overdueDays: number
   collectionMethod: string
   collectionStatus: string
-  collectorId: number
+  collectorId: number | null
   collectionNote: string
-  promisedPaymentDate: string
+  promisedPaymentDate: string | null
   createdAt: string
   updatedAt: string
 }
@@ -37,101 +37,101 @@ export interface CollectionQueryParams {
 }
 
 export function getRecords(params?: CollectionQueryParams): Promise<CollectionRecord[]> {
-  return request.get('/finance/collection/records', { params })
+  return request.get('/api/finance/collection/records', { params })
 }
 
-export function createRecord(data: CollectionRecord): Promise<CollectionRecord> {
-  return request.post('/finance/collection/record', data)
+export function createRecord(data: Partial<CollectionRecord>): Promise<CollectionRecord> {
+  return request.post('/api/finance/collection/record', data)
 }
 
-export function updateRecord(id: number, data: CollectionRecord): Promise<CollectionRecord> {
-  return request.put(`/finance/collection/record/${id}`, data)
+export function updateRecord(id: number, data: Partial<CollectionRecord>): Promise<CollectionRecord> {
+  return request.put(`/api/finance/collection/record/${id}`, data)
 }
 
 export function getRecordById(id: number): Promise<CollectionRecord> {
-  return request.get(`/finance/collection/record/${id}`)
+  return request.get(`/api/finance/collection/record/${id}`)
 }
 
 export function updateStatus(id: number, status: string, note?: string): Promise<CollectionRecord> {
-  return request.put(`/finance/collection/record/${id}/status`, null, {
+  return request.put(`/api/finance/collection/record/${id}/status`, null, {
     params: { status, note }
   })
 }
 
 export function setPromisedPaymentDate(id: number, promisedDate: string): Promise<CollectionRecord> {
-  return request.put(`/finance/collection/record/${id}/promised-date`, null, {
+  return request.put(`/api/finance/collection/record/${id}/promised-date`, null, {
     params: { promisedDate }
   })
 }
 
 export function assignCollector(id: number, collectorId: number): Promise<CollectionRecord> {
-  return request.put(`/finance/collection/record/${id}/assign`, null, {
+  return request.put(`/api/finance/collection/record/${id}/assign`, null, {
     params: { collectorId }
   })
 }
 
 export function getUserRecords(userId: number): Promise<CollectionRecord[]> {
-  return request.get(`/finance/collection/user/${userId}`)
+  return request.get(`/api/finance/collection/user/${userId}`)
 }
 
 export function getMerchantRecords(merchantId: number): Promise<CollectionRecord[]> {
-  return request.get(`/finance/collection/merchant/${merchantId}`)
+  return request.get(`/api/finance/collection/merchant/${merchantId}`)
 }
 
 export function getByStatus(status: string): Promise<CollectionRecord[]> {
-  return request.get(`/finance/collection/status/${status}`)
+  return request.get(`/api/finance/collection/status/${status}`)
 }
 
 export function getByMethod(method: string): Promise<CollectionRecord[]> {
-  return request.get(`/finance/collection/method/${method}`)
+  return request.get(`/api/finance/collection/method/${method}`)
 }
 
 export function getByLoan(loanType: string, loanId: number): Promise<CollectionRecord[]> {
-  return request.get('/finance/collection/loan', {
+  return request.get('/api/finance/collection/loan', {
     params: { loanType, loanId }
   })
 }
 
 export function getByCollector(collectorId: number): Promise<CollectionRecord[]> {
-  return request.get(`/finance/collection/collector/${collectorId}`)
+  return request.get(`/api/finance/collection/collector/${collectorId}`)
 }
 
 export function getByOverdueDays(days: number): Promise<CollectionRecord[]> {
-  return request.get(`/finance/collection/overdue-days/${days}`)
+  return request.get(`/api/finance/collection/overdue-days/${days}`)
 }
 
 export function getByOverdueAmount(amount: number): Promise<CollectionRecord[]> {
-  return request.get(`/finance/collection/overdue-amount/${amount}`)
+  return request.get(`/api/finance/collection/overdue-amount/${amount}`)
 }
 
 export function getReminders(days: number = 3): Promise<CollectionRecord[]> {
-  return request.get('/finance/collection/reminders', {
+  return request.get('/api/finance/collection/reminders', {
     params: { days }
   })
 }
 
 export function sendReminder(id: number): Promise<boolean> {
-  return request.post(`/finance/collection/record/${id}/send-reminder`)
+  return request.post(`/api/finance/collection/record/${id}/send-reminder`)
 }
 
 export function getStatistics(): Promise<CollectionStatistics> {
-  return request.get('/finance/collection/statistics')
+  return request.get('/api/finance/collection/statistics')
 }
 
 export function getUserOverdueAmount(userId: number): Promise<number> {
-  return request.get(`/finance/collection/user/${userId}/overdue-amount`)
+  return request.get(`/api/finance/collection/user/${userId}/overdue-amount`)
 }
 
 export function getMerchantOverdueAmount(merchantId: number): Promise<number> {
-  return request.get(`/finance/collection/merchant/${merchantId}/overdue-amount`)
+  return request.get(`/api/finance/collection/merchant/${merchantId}/overdue-amount`)
 }
 
 export function deleteRecord(id: number): Promise<boolean> {
-  return request.delete(`/finance/collection/record/${id}`)
+  return request.delete(`/api/finance/collection/record/${id}`)
 }
 
 export function batchDeleteRecords(ids: number[]): Promise<boolean> {
-  return request.delete('/finance/collection/records', { data: ids })
+  return request.delete('/api/finance/collection/records', { data: ids })
 }
 
 export const COLLECTION_STATUS = [
@@ -154,21 +154,21 @@ export const LOAN_TYPES = [
 ]
 
 export function getStatusLabel(status: string): string {
-  const item = COLLECTION_STATUS.find(s => s.value === status)
+  const item = COLLECTION_STATUS.find((s) => s.value === status)
   return item ? item.label : '未知'
 }
 
 export function getStatusColor(status: string): string {
-  const item = COLLECTION_STATUS.find(s => s.value === status)
+  const item = COLLECTION_STATUS.find((s) => s.value === status)
   return item ? item.color : '#909399'
 }
 
 export function getMethodLabel(method: string): string {
-  const item = COLLECTION_METHODS.find(m => m.value === method)
+  const item = COLLECTION_METHODS.find((m) => m.value === method)
   return item ? item.label : '未知'
 }
 
 export function getLoanTypeLabel(loanType: string): string {
-  const item = LOAN_TYPES.find(l => l.value === loanType)
+  const item = LOAN_TYPES.find((l) => l.value === loanType)
   return item ? item.label : '未知'
 }

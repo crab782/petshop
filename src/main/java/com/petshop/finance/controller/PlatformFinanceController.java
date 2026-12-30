@@ -60,7 +60,8 @@ public class PlatformFinanceController {
 
             Map<String, Object> insuranceStats = new HashMap<>();
             insuranceStats.put("totalPolicies", insurancePolicyService.countByStatus("active"));
-            insuranceStats.put("pendingClaims", insuranceClaimService.countByStatus("pending"));
+            insuranceStats.put("pendingClaims",
+                    insuranceClaimService.countByStatus("submitted") + insuranceClaimService.countByStatus("under_review"));
             overview.put("insurance", insuranceStats);
 
             Map<String, Object> installmentStats = new HashMap<>();
@@ -345,6 +346,39 @@ public class PlatformFinanceController {
         }
     }
 
+    @DeleteMapping("/insurance/products/{id}")
+    public ResponseEntity<ApiResponse<Boolean>> deleteInsuranceProduct(@PathVariable Integer id) {
+        try {
+            insuranceProductService.delete(id);
+            return ResponseEntity.ok(ApiResponse.success(true, "保险产品删除成功"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error("删除保险产品失败：" + e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/installment/plans/{id}")
+    public ResponseEntity<ApiResponse<Boolean>> deleteInstallmentPlan(@PathVariable Integer id) {
+        try {
+            installmentPlanService.delete(id);
+            return ResponseEntity.ok(ApiResponse.success(true, "分期方案删除成功"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error("删除分期方案失败：" + e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/merchant-loan/products/{id}")
+    public ResponseEntity<ApiResponse<Boolean>> deleteMerchantLoanProduct(@PathVariable Integer id) {
+        try {
+            merchantLoanProductService.delete(id);
+            return ResponseEntity.ok(ApiResponse.success(true, "贷款产品删除成功"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error("删除贷款产品失败：" + e.getMessage()));
+        }
+    }
+
     @GetMapping("/installment/plans")
     public ResponseEntity<ApiResponse<List<InstallmentPlan>>> getInstallmentPlans() {
         try {
@@ -477,7 +511,9 @@ public class PlatformFinanceController {
             @RequestParam(defaultValue = "10") int size) {
         try {
             Pageable pageable = PageRequest.of(page, size);
-            Page<InsuranceClaimDTO> claims = insuranceClaimService.findAll(pageable);
+            Page<InsuranceClaimDTO> claims = (status != null && !status.isEmpty())
+                    ? insuranceClaimService.findByStatus(status, pageable)
+                    : insuranceClaimService.findAll(pageable);
             return ResponseEntity.ok(ApiResponse.success(claims));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
