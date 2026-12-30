@@ -7,6 +7,7 @@ import { DialogTitle } from '@/components/ui/dialog'
 import { SlotCompat } from '@/migration/compat/jsx'
 
 
+
 export const AlertDialogHeader = AlertDialogHeaderPage
 export default function AlertDialogHeaderPage() {
   const __vm = useCompatSetup(() => {

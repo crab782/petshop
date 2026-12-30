@@ -22,6 +22,7 @@ import { X, FileText } from '@/migration/compat/icons'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Create = CreatePage
 export default function CreatePage() {
   const __vm = useCompatSetup(() => {

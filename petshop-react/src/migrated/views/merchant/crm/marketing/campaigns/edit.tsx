@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from '@/migration/compat/icons'
 import { getCampaignDetail, createCampaign, updateCampaign, type MarketingCampaign } from '@/api/crm'
 import { toast } from 'sonner'
 

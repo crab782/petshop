@@ -35,6 +35,7 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Tickets = TicketsPage
 export default function TicketsPage() {
   const __vm = useCompatSetup(() => {

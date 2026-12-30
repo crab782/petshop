@@ -129,14 +129,14 @@ onMounted(() => {
 <Button onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  添加 </Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 mb-4"}><div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>规则名称</Label>
-<Input className={"w-48"} placeholder={"请输入规则名称"} /></div>
+<Input className={"w-48"} value={queryParams.ruleName ?? ''} onChange={(e) => { queryParams.ruleName = e.target?.value ?? e }} placeholder={"请输入规则名称"} /></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>规则类型</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.ruleType} onValueChange={(v) => { queryParams.ruleType = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"API"}>API 限流</SelectItem>
 <SelectItem value={"IP"}>IP 限流</SelectItem>
 <SelectItem value={"USER"}>用户限流</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>状态</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.enabled} onValueChange={(v) => { queryParams.enabled = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"true"}>启用</SelectItem>
 <SelectItem value={"false"}>禁用</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleQuery}>查询</Button>
@@ -151,22 +151,9 @@ onMounted(() => {
 <TableHead className={"w-20"}>状态</TableHead>
 <TableHead className={"w-20"}>优先级</TableHead>
 <TableHead className={"w-36"}>操作</TableHead></TableRow></TableHeader>
-<<<<<<< HEAD
 <TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null))}
 {tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}
 {(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
-=======
-<TableBody >{loading.value ? (
-  <TableRow >
-    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell>
-  </TableRow>
-) : (tableData.value ?? []).length === 0 ? (
-  <TableRow >
-    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell>
-  </TableRow>
-) : (
-  (tableData.value ?? []).map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
->>>>>>> c271976efdbb8bfc83f0dccf586b60607afae6a0
 <TableCell >{row.ruleName}</TableCell>
 <TableCell >{row.ruleType}</TableCell>
 <TableCell className={"max-w-48 truncate"} title={row.apiPattern}>{row.apiPattern}</TableCell>
@@ -176,13 +163,12 @@ onMounted(() => {
 <TableCell ><Switch modelValue={row.enabled} onUpdate={(v) => { toggleStatus(row, v) }} /></TableCell>
 <TableCell >{row.priority}</TableCell>
 <TableCell ><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
-<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></TableCell></TableRow>))}
-}</TableBody></Table></div>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></TableCell></TableRow>))}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>
 <div className={"flex items-center gap-4"}><div className={"flex items-center gap-2"}><span className={"text-sm"}>每页</span>
-<Select onValueChange={(v) => { handleQuery }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<Select value={queryParams.pageSize} onValueChange={(v) => { queryParams.pageSize = v }} onValueChange={(v) => { handleQuery }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>

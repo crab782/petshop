@@ -22,6 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {

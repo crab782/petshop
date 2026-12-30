@@ -20,6 +20,7 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Statistics = StatisticsPage
 export default function StatisticsPage() {
   const __vm = useCompatSetup(() => {
@@ -127,7 +128,9 @@ const initCharts = () => {
       ratingChart?.resize()
       trendChart?.resize()
     }
+    const __compatWindowListener1 = __compatWindowListener1
   window.addEventListener('resize', __compatWindowListener1)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 }
 

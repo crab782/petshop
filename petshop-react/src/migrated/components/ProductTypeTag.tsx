@@ -7,8 +7,9 @@ import { computed } from '@/migration/compat'
 import { PawPrint, Package } from '@/migration/compat/icons'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { DynamicComponent } from '@/migration/compat/jsx'
 import { defineProps } from '@/migration/compat'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 
 
 

@@ -27,6 +27,7 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Campaigns = CampaignsPage
 export default function CampaignsPage() {
   const __vm = useCompatSetup(() => {

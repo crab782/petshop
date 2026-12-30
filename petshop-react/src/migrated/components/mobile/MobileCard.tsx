@@ -5,8 +5,9 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { computed } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { SlotCompat } from '@/migration/compat/jsx'
 import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
 const image: any = undefined
 const title: any = undefined
 const tag: any = undefined

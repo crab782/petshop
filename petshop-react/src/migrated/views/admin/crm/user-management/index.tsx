@@ -47,6 +47,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {

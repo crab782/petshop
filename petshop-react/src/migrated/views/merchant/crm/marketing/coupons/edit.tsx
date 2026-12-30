@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/Dialog'
-import { Copy } from 'lucide-react'
+import { Copy } from '@/migration/compat/icons'
 import { getCouponDetail, getCoupons, createCoupon, updateCoupon, type Coupon } from '@/api/crm'
 import { toast } from 'sonner'
 
