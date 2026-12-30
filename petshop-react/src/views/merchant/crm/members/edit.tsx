@@ -10,7 +10,8 @@ import { toast } from 'sonner'
 const MemberEdit = () => {
   const navigate = useNavigate()
   const { id } = useParams()
-  const memberId = Number(id) || 0
+  const memberId = Number(id)
+  const hasValidMemberId = Number.isFinite(memberId) && memberId > 0
 
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -83,10 +84,10 @@ const MemberEdit = () => {
   }
 
   useEffect(() => {
-    if (memberId) {
+    if (hasValidMemberId) {
       fetchMemberDetailRef.current()
     }
-  }, [memberId, fetchMemberDetailRef])
+  }, [memberId, hasValidMemberId, fetchMemberDetailRef])
 
   return (
     <div className="p-6">

@@ -209,7 +209,7 @@ export const rootRoutes: VueRouteRecord[] = [
           meta: { title: '商家详情' },
         },
         {
-          path: 'merchant/',
+          path: 'merchant',
           redirect: '/user/home',
         },
         {
@@ -243,7 +243,7 @@ export const rootRoutes: VueRouteRecord[] = [
           meta: { title: '订单详情' },
         },
         {
-          path: 'orders/detail/',
+          path: 'orders/detail',
           redirect: '/user/orders/detail/1',
         },
         {
@@ -1351,6 +1351,10 @@ export const rootRoutes: VueRouteRecord[] = [
       component: "../views/developer/DeveloperLayout.vue",
       meta: { requiresAuth: true, role: 'user' },
       children: [
+        {
+          path: '',
+          redirect: '/developer/applications',
+        },
         ...DeveloperRoutes.children,
       ],
     },

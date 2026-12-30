@@ -10,8 +10,8 @@ import { toast } from 'sonner'
 const MedicalRecordEdit = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const isEdit = !!id
   const recordId = Number(id)
+  const isEdit = Number.isFinite(recordId) && recordId > 0
 
   const [formData, setFormData] = useState<Partial<MedicalRecord>>({
     petId: undefined,

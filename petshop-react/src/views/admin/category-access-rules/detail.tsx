@@ -31,19 +31,23 @@ const conditionTypeMap: Record<string, string> = {
 const CategoryAccessRuleDetail = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const id = searchParams.get('id') || ''
+  const idParam = searchParams.get('id') || ''
+  const ruleId = idParam
+  const hasValidId = !!idParam
   const [loading, setLoading] = useState(false)
   const [ruleDetail, setRuleDetail] = useState<CategoryAccessRule | null>(null)
 
   useEffect(() => {
-    if (!id) {
+    if (!hasValidId) {
       toast.error('规则 ID 不能为空')
+      setRuleDetail(null)
+      setLoading(false)
       return
     }
 
     let active = true
     setLoading(true)
-    getCategoryAccessRuleDetail(id)
+    getCategoryAccessRuleDetail(ruleId)
       .then((data: any) => {
         if (!active) return
         setRuleDetail(data?.code === 200 ? data.data : data)
@@ -60,7 +64,7 @@ const CategoryAccessRuleDetail = () => {
     return () => {
       active = false
     }
-  }, [id])
+  }, [hasValidId, ruleId])
 
   const handleBack = () => navigate({ pathname: '/admin/category-access-rules' })
 

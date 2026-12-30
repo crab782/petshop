@@ -7,6 +7,8 @@ import { getInstallmentOrderDetail, repayInstallment, type InstallmentOrderDetai
 const InstallmentOrderDetailPage: React.FC = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const orderId = Number(id)
+  const hasValidId = Number.isFinite(orderId) && orderId > 0
   const [loading, setLoading] = useState(true)
   const [repaying, setRepaying] = useState(false)
   const [order, setOrder] = useState<InstallmentOrderDetail | null>(null)
@@ -41,15 +43,19 @@ const InstallmentOrderDetailPage: React.FC = () => {
 
   const loadOrderDetailRef = useRef<any>(undefined)
   useEffect(() => {
-    if (id) {
+    if (hasValidId) {
       loadOrderDetailRef.current()
+    } else {
+      setOrder(null)
+      setLoading(false)
     }
-  }, [id])
+  }, [hasValidId, orderId])
 
   const loadOrderDetail = async () => {
+    if (!hasValidId) return
     setLoading(true)
     try {
-      const data = await getInstallmentOrderDetail(parseInt(id!))
+      const data = await getInstallmentOrderDetail(orderId)
       setOrder((data as any).data)
     } catch {
       message.error('加载订单详情失败')
@@ -66,7 +72,7 @@ const InstallmentOrderDetailPage: React.FC = () => {
       onOk: async () => {
         setRepaying(true)
         try {
-          await repayInstallment(parseInt(id!), amount)
+          await repayInstallment(orderId, amount)
           message.success('还款成功')
           loadOrderDetail()
         } catch {

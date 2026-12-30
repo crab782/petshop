@@ -112,19 +112,22 @@ const formatDate = (date?: string) => (date ? new Date(date).toLocaleDateString(
 const MerchantLoanDetail = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const loanId = Number(id)
+  const hasValidId = Number.isFinite(loanId) && loanId > 0
   const [loading, setLoading] = useState(false)
   const [loanDetail, setLoanDetail] = useState<LoanDetailView | null>(null)
 
   useEffect(() => {
-    if (!id) {
+    if (!hasValidId) {
       toast.error('贷款ID不存在')
-      navigate(-1)
+      setLoanDetail(null)
+      setLoading(false)
       return
     }
 
     let active = true
     setLoading(true)
-    getLoanDetail(parseInt(id, 10))
+    getLoanDetail(loanId)
       .then((res: any) => {
         if (active) setLoanDetail(normalizeLoanDetail(res))
       })
@@ -140,7 +143,7 @@ const MerchantLoanDetail = () => {
     return () => {
       active = false
     }
-  }, [id, navigate])
+      }, [loanId, hasValidId, navigate])
 
   const goBack = () => navigate(-1)
 

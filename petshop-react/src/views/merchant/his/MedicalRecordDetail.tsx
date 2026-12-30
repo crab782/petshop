@@ -23,7 +23,10 @@ const MedicalRecordDetail = () => {
   }
 
   const fetchDetail = useCallback(async () => {
-    if (!recordId) return
+    if (!Number.isFinite(recordId) || recordId <= 0) {
+      setRecord(null)
+      return
+    }
     setDetailLoading(true)
     try {
       const res = await getMedicalRecordDetail(recordId)

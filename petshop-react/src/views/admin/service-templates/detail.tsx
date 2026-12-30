@@ -109,7 +109,9 @@ const formatDuration = (minutes: number) => {
 const ServiceTemplateDetail = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const id = searchParams.get('id') || ''
+  const idParam = searchParams.get('id') || ''
+  const templateId = Number(idParam)
+  const hasValidId = !!idParam && Number.isFinite(templateId) && templateId > 0
   const [loading, setLoading] = useState(false)
   const [previewVisible, setPreviewVisible] = useState(false)
   const [templateData, setTemplateData] = useState<TemplateData>({
@@ -133,15 +135,15 @@ const ServiceTemplateDetail = () => {
   })
 
   useEffect(() => {
-    if (!id) {
-      toast.error('模板 ID 不能为空')
+    if (!hasValidId) {
+      toast.error('模板 ID 不能为空或无效')
       navigate(-1)
       return
     }
 
     let active = true
     setLoading(true)
-    getServiceTemplateDetail(id)
+    getServiceTemplateDetail(templateId)
       .then((res: any) => {
         if (!active) return
         const data = res?.data || res
@@ -154,7 +156,7 @@ const ServiceTemplateDetail = () => {
         if (active) setLoading(false)
       })
 
-    getServiceTemplateUsageStats(id)
+    getServiceTemplateUsageStats(templateId)
       .then((res: any) => {
         if (!active) return
         const data = res?.data || res
@@ -165,7 +167,7 @@ const ServiceTemplateDetail = () => {
     return () => {
       active = false
     }
-  }, [id, navigate])
+  }, [hasValidId, templateId, navigate])
 
   const totalDuration = (templateData.serviceItems || []).reduce((sum, item) => sum + item.duration, 0)
   const totalPrice = (templateData.serviceItems || []).reduce((sum, item) => sum + item.price, 0)

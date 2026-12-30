@@ -7,6 +7,8 @@ import { getMedicalRecordDetail, type MedicalRecordDetail } from '../../api/user
 const MedicalRecordDetailPage: React.FC = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const recordId = Number(id)
+  const hasValidId = Number.isFinite(recordId) && recordId > 0
   const [loading, setLoading] = useState(true)
   const [record, setRecord] = useState<MedicalRecordDetail | null>(null)
 
@@ -31,15 +33,19 @@ const MedicalRecordDetailPage: React.FC = () => {
 
   const loadRecordDetailRef = useRef<any>(undefined)
   useEffect(() => {
-    if (id) {
+    if (hasValidId) {
       loadRecordDetailRef.current()
+    } else {
+      setRecord(null)
+      setLoading(false)
     }
-  }, [id])
+  }, [hasValidId, recordId])
 
   const loadRecordDetail = async () => {
+    if (!hasValidId) return
     setLoading(true)
     try {
-      const res = await getMedicalRecordDetail(parseInt(id!))
+      const res = await getMedicalRecordDetail(recordId)
       setRecord((res as any).data)
     } catch {
       message.error('加载病历详情失败')

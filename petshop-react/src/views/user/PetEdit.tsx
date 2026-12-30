@@ -11,6 +11,8 @@ const PetEdit: React.FC = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const isEdit = id !== 'add'
+  const petId = isEdit ? Number(id) : NaN
+  const hasValidId = isEdit ? Number.isFinite(petId) && petId > 0 : true
   
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -28,15 +30,18 @@ const PetEdit: React.FC = () => {
 
   const fetchPetDetailRef = useRef<any>(undefined)
   useEffect(() => {
-    if (isEdit && id) {
+    if (isEdit && hasValidId) {
       fetchPetDetailRef.current()
+    } else if (isEdit) {
+      setLoading(false)
     }
-  }, [id, isEdit])
+  }, [id, isEdit, hasValidId])
 
   const fetchPetDetail = async () => {
+    if (!hasValidId) return
     setLoading(true)
     try {
-      const response = await getPetById(Number(id))
+      const response = await getPetById(petId)
       const pet = (response as any).data
       if (pet) {
         form.setFieldsValue({
@@ -62,8 +67,8 @@ const PetEdit: React.FC = () => {
   const handleSubmit = async (values: any) => {
     setSubmitting(true)
     try {
-      if (isEdit) {
-        await updatePet(Number(id), values)
+      if (isEdit && hasValidId) {
+        await updatePet(petId, values)
         message.success('更新成功')
       } else {
         await addPet(values)

@@ -65,7 +65,9 @@ const ServiceCategoryEdit = () => {
   const [searchParams] = useSearchParams()
   const idParam = searchParams.get('id')
   const parentIdParam = searchParams.get('parentId')
-  const isEdit = !!idParam
+  const categoryId = Number(idParam)
+  const hasValidId = !!idParam && Number.isFinite(categoryId) && categoryId > 0
+  const isEdit = hasValidId
   const pageTitle = isEdit ? '编辑服务类目' : '新增服务类目'
 
   const [loading, setLoading] = useState(false)
@@ -85,10 +87,10 @@ const ServiceCategoryEdit = () => {
     }
   }
 
-  const loadCategoryDetail = async (id: string) => {
+  const loadCategoryDetail = async (id: number) => {
     setLoading(true)
     try {
-      const data = await getServiceCategoryDetail(parseInt(id, 10))
+      const data = await getServiceCategoryDetail(id)
       setForm({
         id: data.id,
         name: data.name,
@@ -130,13 +132,18 @@ const ServiceCategoryEdit = () => {
           level: parent ? (parent.level || 1) + 1 : 1,
         }))
       }
-      if (idParam && active) await loadCategoryDetail(idParam)
+      if (idParam && !hasValidId) {
+        toast.error('类目ID无效')
+        navigate({ pathname: '/admin/service-categories' })
+        return
+      }
+      if (hasValidId && active) await loadCategoryDetail(categoryId)
     }
     void init()
     return () => {
       active = false
     }
-  }, [idParam, parentIdParam])
+  }, [idParam, parentIdParam, hasValidId, categoryId, navigate])
 
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {}

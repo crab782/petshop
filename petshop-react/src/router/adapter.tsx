@@ -54,10 +54,28 @@ function renderElement(record: VueRouteRecord, fullPath = ''): RouteObject['elem
 function decorate(nodes: RouteTreeNode[]): ReactRouteObject[] {
   return nodes.map((node) => {
     const { fullPath, record, children, ...rest } = node
+    const decoratedChildren = children ? decorate(children) : undefined
+
+    // Parent with a non-self redirect and children: keep the parent as an Outlet layout.
+    // Put the redirect on an index child. A Navigate on the parent would block children.
+    const isSelfRedirect = !!record.redirect && normalizePath(record.redirect) === normalizePath(fullPath)
+    const hasChildren = !!decoratedChildren?.length
+    if (record.redirect && !isSelfRedirect && hasChildren) {
+      const hasIndexChild = decoratedChildren.some((c) => c.index || c.path === '' || c.path === undefined)
+      const nextChildren = hasIndexChild
+        ? decoratedChildren
+        : [{ index: true, element: <Navigate to={record.redirect} replace /> }, ...decoratedChildren]
+      return {
+        ...rest,
+        element: renderElement({ ...record, redirect: undefined }, fullPath),
+        children: nextChildren,
+      }
+    }
+
     return {
       ...rest,
       element: renderElement(record, fullPath),
-      children: children ? decorate(children) : undefined,
+      children: decoratedChildren,
     }
   })
 }

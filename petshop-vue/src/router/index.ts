@@ -1355,6 +1355,10 @@ const router = createRouter({
       component: () => import('../views/developer/DeveloperLayout.vue'),
       meta: { requiresAuth: true, role: 'user' },
       children: [
+        {
+          path: '',
+          redirect: '/developer/applications',
+        },
         ...DeveloperRoutes.children,
       ],
     },

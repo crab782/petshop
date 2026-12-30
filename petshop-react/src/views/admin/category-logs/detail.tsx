@@ -62,19 +62,22 @@ const getMethodClass = (method: string) => {
 const CategoryLogDetail = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const id = searchParams.get('id') || ''
+  const idParam = searchParams.get('id') || ''
+  const hasValidId = !!idParam
   const [loading, setLoading] = useState(false)
   const [logDetail, setLogDetail] = useState<CategoryLog | null>(null)
 
   useEffect(() => {
-    if (!id) {
+    if (!hasValidId) {
       toast.error('日志 ID 不能为空')
+      setLogDetail(null)
+      setLoading(false)
       return
     }
 
     let active = true
     setLoading(true)
-    getCategoryLogDetail(id)
+    getCategoryLogDetail(idParam)
       .then((res: any) => {
         if (!active) return
         if (res?.code !== undefined && res.code !== 200) {
@@ -95,7 +98,7 @@ const CategoryLogDetail = () => {
     return () => {
       active = false
     }
-  }, [id])
+  }, [idParam, hasValidId])
 
   const handleBack = () => navigate({ pathname: '/admin/category-logs' })
 

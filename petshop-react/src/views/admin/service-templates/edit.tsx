@@ -69,7 +69,9 @@ const ServiceTemplateEdit = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const idParam = searchParams.get('id')
-  const isEdit = !!idParam
+  const templateId = Number(idParam)
+  const hasValidId = !!idParam && Number.isFinite(templateId) && templateId > 0
+  const isEdit = hasValidId
 
   const [submitLoading, setSubmitLoading] = useState(false)
   const [previewVisible, setPreviewVisible] = useState(false)
@@ -94,11 +96,16 @@ const ServiceTemplateEdit = () => {
       setFormData((prev) => ({ ...prev, serviceItems: [emptyServiceItem(0)] }))
       return
     }
+    if (!hasValidId) {
+      toast.error('模板ID无效')
+      navigate('/admin/service-templates')
+      return
+    }
 
     let active = true
     const loadTemplate = async () => {
       try {
-        const res = await getServiceTemplateDetail(idParam)
+        const res = await getServiceTemplateDetail(templateId)
         if (!active) return
         const template = res?.data ?? (res as unknown as FormData)
         setFormData({
@@ -115,7 +122,7 @@ const ServiceTemplateEdit = () => {
     return () => {
       active = false
     }
-  }, [idParam])
+  }, [idParam, hasValidId, navigate, templateId])
 
   const updateField = <K extends keyof FormData>(key: K, value: FormData[K]) => {
     setFormData((prev) => ({ ...prev, [key]: value }))
@@ -184,8 +191,8 @@ const ServiceTemplateEdit = () => {
         ...formData,
         serviceItems: formData.serviceItems.map((item, index) => ({ ...item, sort: index })),
       }
-      if (isEdit && idParam) {
-        await updateServiceTemplate(idParam, data)
+      if (isEdit && hasValidId) {
+        await updateServiceTemplate(templateId, data)
         toast.success('更新成功')
       } else {
         await createServiceTemplate(data)

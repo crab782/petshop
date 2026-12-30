@@ -7,6 +7,8 @@ import { getAdoptionDetail, type AdoptionPet } from '../../api/user'
 const AdoptionDetail: React.FC = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const petId = Number(id)
+  const hasValidId = Number.isFinite(petId) && petId > 0
   const [loading, setLoading] = useState(true)
   const [pet, setPet] = useState<AdoptionPet | null>(null)
 
@@ -30,15 +32,19 @@ const AdoptionDetail: React.FC = () => {
 
   const loadPetDetailRef = useRef<any>(undefined)
   useEffect(() => {
-    if (id) {
+    if (hasValidId) {
       loadPetDetailRef.current()
+    } else {
+      setPet(null)
+      setLoading(false)
     }
-  }, [id])
+  }, [hasValidId, petId])
 
   const loadPetDetail = async () => {
+    if (!hasValidId) return
     setLoading(true)
     try {
-      const res = await getAdoptionDetail(parseInt(id!))
+      const res = await getAdoptionDetail(petId)
       setPet((res as any).data)
     } catch {
       message.error('加载宠物详情失败')

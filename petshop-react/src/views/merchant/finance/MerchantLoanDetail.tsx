@@ -35,6 +35,8 @@ interface MerchantLoanDetail {
 const MerchantLoanDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const loanId = Number(id)
+  const hasValidId = Number.isFinite(loanId) && loanId > 0
   const [loading, setLoading] = useState(false);
   const [loanDetail, setLoanDetail] = useState<MerchantLoanDetail | null>(null);
 
@@ -63,15 +65,16 @@ const MerchantLoanDetail: React.FC = () => {
   };
 
   const loadLoanDetail = async () => {
-    if (!id) {
+    if (!hasValidId) {
       toast.error('贷款 ID 不存在');
-      navigate(-1);
+      setLoanDetail(null)
+      setLoading(false)
       return;
     }
 
     setLoading(true);
     try {
-      const res = await fetch(`/api/merchant/loan/detail/${id}`);
+      const res = await fetch(`/api/merchant/loan/detail/${loanId}`);
       const data = await res.json();
       setLoanDetail(data.data);
     } catch (error) {
@@ -84,8 +87,13 @@ const MerchantLoanDetail: React.FC = () => {
   loadLoanDetailRef.current = loadLoanDetail
 
   useEffect(() => {
-    loadLoanDetailRef.current();
-  }, [id, loadLoanDetailRef]);
+    if (hasValidId) {
+      loadLoanDetailRef.current();
+    } else {
+      setLoanDetail(null)
+      setLoading(false)
+    }
+  }, [id, hasValidId, loadLoanDetailRef]);
 
   if (loading) {
     return (

@@ -185,7 +185,8 @@ export default function ProductEditPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const rawId = paramId || searchParams.get('id')
-  const productId = rawId ? Number(rawId) : null
+  const parsedId = rawId ? Number(rawId) : null
+  const productId = parsedId !== null && Number.isFinite(parsedId) && parsedId > 0 ? parsedId : null
   const isEdit = !!productId
 
   const [formData, setFormData] = useState<ProductForm>(createInitialForm)
@@ -213,7 +214,12 @@ export default function ProductEditPage() {
   }, [])
 
   useEffect(() => {
-    if (!productId) return
+    if (!productId) {
+      setFormData(createInitialForm())
+      setErrors({})
+      setFetchLoading(false)
+      return
+    }
     let active = true
     setFetchLoading(true)
     getProductById(productId)

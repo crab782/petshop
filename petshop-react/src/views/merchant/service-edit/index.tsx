@@ -57,7 +57,8 @@ const MerchantServiceEdit = () => {
   const params = useParams()
   const [searchParams] = useSearchParams()
   const idParam = params.id || searchParams.get('id')
-  const serviceId = idParam ? Number(idParam) : null
+  const parsedId = idParam ? Number(idParam) : null
+  const serviceId = parsedId !== null && Number.isFinite(parsedId) && parsedId > 0 ? parsedId : null
   const isEdit = !!serviceId
   const pageTitle = isEdit ? '编辑服务' : '添加服务'
 

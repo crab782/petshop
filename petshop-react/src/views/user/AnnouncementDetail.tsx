@@ -21,23 +21,32 @@ interface Announcement {
 const AnnouncementDetail: React.FC = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const announcementId = Number(id)
+  const hasValidId = Number.isFinite(announcementId) && announcementId > 0
   const [loading, setLoading] = useState(false)
   const [announcement, setAnnouncement] = useState<Announcement | null>(null)
 
   const fetchAnnouncementRef = useRef<any>(undefined)
   useEffect(() => {
-    fetchAnnouncementRef.current()
-  }, [id])
+    if (hasValidId) {
+      fetchAnnouncementRef.current()
+    } else {
+      setAnnouncement(null)
+      setLoading(false)
+    }
+  }, [hasValidId, announcementId])
 
   const fetchAnnouncement = async () => {
-    if (!id) return
+    if (!hasValidId) return
 
     setLoading(true)
     try {
-      const response = await fetch(`/api/user/announcements/${id}`)
+      const response = await fetch(`/api/user/announcements/${announcementId}`)
       const data = await response.json()
       if (data.code === 200 && data.data) {
         setAnnouncement(data.data)
+      } else {
+        setAnnouncement(null)
       }
     } catch {
       message.error('获取公告详情失败')

@@ -10,7 +10,8 @@ import { toast } from 'sonner'
 const CustomerEdit = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const memberId = Number(searchParams.get('id')) || 0
+  const memberId = Number(searchParams.get('id'))
+  const hasValidMemberId = Number.isFinite(memberId) && memberId > 0
 
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -83,10 +84,10 @@ const CustomerEdit = () => {
   }
 
   useEffect(() => {
-    if (memberId) {
+    if (hasValidMemberId) {
       fetchMemberDetailRef.current()
     }
-  }, [memberId, fetchMemberDetailRef])
+  }, [memberId, hasValidMemberId, fetchMemberDetailRef])
 
   return (
     <div className="customer-edit-page p-6">

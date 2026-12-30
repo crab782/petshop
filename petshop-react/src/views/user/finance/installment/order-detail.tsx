@@ -56,14 +56,18 @@ const formatDate = (dateStr: string) => (dateStr ? new Date(dateStr).toLocaleDat
 const InstallmentOrderDetailPage = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
-  const orderId = parseInt(id || '0', 10)
+  const orderId = Number(id)
+  const hasValidOrderId = Number.isFinite(orderId) && orderId > 0
   const [order, setOrder] = useState<InstallmentOrderDetail | null>(null)
   const [loading, setLoading] = useState(false)
   const [repaying, setRepaying] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
   const loadOrderDetail = useCallback(async () => {
-    if (!orderId) return
+    if (!hasValidOrderId) {
+      setOrder(null)
+      return
+    }
     setLoading(true)
     try {
       const data: any = await getInstallmentOrderDetailById(orderId)
@@ -74,7 +78,7 @@ const InstallmentOrderDetailPage = () => {
     } finally {
       setLoading(false)
     }
-  }, [orderId])
+  }, [orderId, hasValidOrderId])
 
   useEffect(() => {
     loadOrderDetail()

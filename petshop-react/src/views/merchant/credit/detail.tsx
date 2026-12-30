@@ -44,6 +44,11 @@ const MerchantCreditDetail = () => {
   const [logs, setLogs] = useState<CreditScoreLog[]>([])
 
   useEffect(() => {
+    if (!Number.isFinite(creditId) || creditId <= 0) {
+      setCredit(null)
+      setLogs([])
+      return
+    }
     let active = true
     setLoading(true)
     getCreditScoreDetail(creditId)

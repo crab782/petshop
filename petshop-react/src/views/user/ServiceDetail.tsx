@@ -48,6 +48,8 @@ import { getUserPets, type Pet } from '../../api/user'
 const ServiceDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const serviceId = Number(id)
+  const hasValidId = Number.isFinite(serviceId) && serviceId > 0
   const [service, setService] = useState<Service | null>(null)
   const [merchant, setMerchant] = useState<MerchantInfo | null>(null)
   const [reviews, setReviews] = useState<MerchantReview[]>([])
@@ -60,10 +62,13 @@ const ServiceDetail: React.FC = () => {
   const loadServiceDetailRef = useRef<(serviceId: number) => Promise<void>>(async () => {})
 
   useEffect(() => {
-    if (id) {
-      void loadServiceDetailRef.current(parseInt(id))
+    if (hasValidId) {
+      void loadServiceDetailRef.current(serviceId)
+    } else {
+      setService(null)
+      setLoading(false)
     }
-  }, [id])
+  }, [hasValidId, serviceId])
 
   const loadServiceDetail = async (serviceId: number) => {
     try {
@@ -106,7 +111,7 @@ const ServiceDetail: React.FC = () => {
     try {
       const response = await getMerchantServicesById(merchantId)
       if ((response as any).code === 200 && (response as any).data) {
-        setRelatedServices((response as any).data.filter(s => s.id !== parseInt(id!)).slice(0, 4))
+        setRelatedServices((response as any).data.filter(s => s.id !== serviceId).slice(0, 4))
       }
     } catch (error) {
       console.error('Failed to load related services:', error)
@@ -137,7 +142,7 @@ const ServiceDetail: React.FC = () => {
     try {
       const values = await appointmentForm.validateFields()
       const response = await createUserAppointment({
-        serviceId: parseInt(id!),
+        serviceId: serviceId,
         petId: values.petId,
         appointmentTime: dayjs(values.appointmentTime).format('YYYY-MM-DD HH:mm:ss'),
         notes: values.notes

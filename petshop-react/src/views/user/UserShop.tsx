@@ -16,6 +16,8 @@ import type { Service, Product, MerchantInfo, MerchantReview } from '../../api/u
 const UserShop: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const shopId = Number(id)
+  const hasValidId = Number.isFinite(shopId) && shopId > 0
   
   const [loading, setLoading] = useState(false)
   const [merchantInfo, setMerchantInfo] = useState<MerchantInfo | null>(null)
@@ -27,19 +29,24 @@ const UserShop: React.FC = () => {
 
   const fetchShopInfoRef = useRef<any>(undefined)
   useEffect(() => {
-    fetchShopInfoRef.current()
-  }, [id])
+    if (hasValidId) {
+      fetchShopInfoRef.current()
+    } else {
+      setMerchantInfo(null)
+      setLoading(false)
+    }
+  }, [id, hasValidId])
 
   const fetchShopInfo = async () => {
-    if (!id) return
+    if (!hasValidId) return
 
     setLoading(true)
     try {
       const [infoRes, servicesRes, productsRes, reviewsRes] = await Promise.all([
-        getMerchantInfoById(Number(id)),
-        getMerchantServicesById(Number(id)),
-        getMerchantProductsById(Number(id)),
-        getMerchantReviewsById(Number(id))
+        getMerchantInfoById(shopId),
+        getMerchantServicesById(shopId),
+        getMerchantProductsById(shopId),
+        getMerchantReviewsById(shopId)
       ])
 
       setMerchantInfo((infoRes as any).data || null)
@@ -50,7 +57,7 @@ const UserShop: React.FC = () => {
       // Check if favorited
       const favoritesRes = await fetch('/api/user/favorites')
       const favorites = await favoritesRes.json()
-      const isFav = (favorites.data || []).some((f: any) => f.merchantId === Number(id))
+      const isFav = (favorites.data || []).some((f: any) => f.merchantId === shopId)
       setIsFavorited(isFav)
     } catch {
       message.error('获取店铺信息失败')
@@ -63,11 +70,11 @@ const UserShop: React.FC = () => {
   const handleToggleFavorite = async () => {
     try {
       if (isFavorited) {
-        await removeFavorite(Number(id))
+        await removeFavorite(shopId)
         setIsFavorited(false)
         message.success('已取消收藏')
       } else {
-        await addFavorite(Number(id))
+        await addFavorite(shopId)
         setIsFavorited(true)
         message.success('收藏成功')
       }

@@ -85,6 +85,7 @@ const ExceptionDetail = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const exceptionId = Number(id)
+  const hasValidId = Number.isFinite(exceptionId) && exceptionId > 0
   const [loading, setLoading] = useState(false)
   const [exception, setException] = useState<ExceptionRecord | null>(null)
   const [handlingHistory, setHandlingHistory] = useState<ExceptionHandlingRecord[]>([])
@@ -92,6 +93,7 @@ const ExceptionDetail = () => {
   const [processing, setProcessing] = useState(false)
 
   const fetchHandlingHistory = async () => {
+    if (!hasValidId) return
     try {
       const res = await getExceptionHandlingHistory(exceptionId)
       setHandlingHistory(res || [])
@@ -101,6 +103,11 @@ const ExceptionDetail = () => {
   }
 
   const fetchExceptionDetail = async () => {
+    if (!hasValidId) {
+      setException(null)
+      setLoading(false)
+      return
+    }
     setLoading(true)
     try {
       const res: any = await getExceptionDetail(exceptionId)
@@ -114,10 +121,16 @@ const ExceptionDetail = () => {
   }
 
   useEffect(() => {
+    if (!hasValidId) {
+      setException(null)
+      setHandlingHistory([])
+      setLoading(false)
+      return
+    }
     fetchExceptionDetail()
     fetchHandlingHistory()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exceptionId])
+  }, [exceptionId, hasValidId])
 
   const submitAction = async (action: 'process' | 'resolve' | 'ignore', warningText: string, successText: string, failText: string) => {
     if (!comment.trim()) {

@@ -7,6 +7,8 @@ import { getAuctionDetail, placeBid, type AuctionItem } from '../../api/user'
 const AuctionDetail: React.FC = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const auctionId = Number(id)
+  const hasValidId = Number.isFinite(auctionId) && auctionId > 0
   const [loading, setLoading] = useState(true)
   const [bidding, setBidding] = useState(false)
   const [item, setItem] = useState<AuctionItem | null>(null)
@@ -33,24 +35,28 @@ const AuctionDetail: React.FC = () => {
   }
 
   const loadAuctionDetail = useCallback(async () => {
-    if (!id) return
+    if (!hasValidId) return
     setLoading(true)
     try {
-      const res = await getAuctionDetail(parseInt(id))
-      setItem((res as any).data)
-      setBidAmount((res as any).data.currentPrice + (res as any).data.bidIncrement)
+      const res = await getAuctionDetail(auctionId)
+      const data = (res as any).data
+      setItem(data)
+      if (data) setBidAmount(data.currentPrice + data.bidIncrement)
     } catch {
       message.error('加载拍卖详情失败')
     } finally {
       setLoading(false)
     }
-  }, [id])
+  }, [auctionId, hasValidId])
 
   useEffect(() => {
-    if (id) {
+    if (hasValidId) {
       void loadAuctionDetail()
+    } else {
+      setItem(null)
+      setLoading(false)
     }
-  }, [id, loadAuctionDetail])
+  }, [hasValidId, loadAuctionDetail])
 
   useEffect(() => {
     if (item && item.status === 'active') {

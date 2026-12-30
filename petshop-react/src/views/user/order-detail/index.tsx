@@ -126,6 +126,7 @@ export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const orderId = Number(id)
+  const hasValidOrderId = Number.isFinite(orderId) && orderId > 0
 
   const [loading, setLoading] = useState(false)
   const [orderDetail, setOrderDetail] = useState<OrderDetail | null>(null)
@@ -139,12 +140,14 @@ export default function OrderDetailPage() {
   const [auctionCountdown, setAuctionCountdown] = useState('')
 
   const fetchOrderDetail = useCallback(async () => {
+    if (!hasValidOrderId) {
+      setOrderDetail(null)
+      toast.error('订单ID不存在')
+      setLoading(false)
+      return
+    }
     setLoading(true)
     try {
-      if (!orderId) {
-        toast.error('订单ID不存在')
-        return
-      }
       const res = await getOrderById(orderId)
       setOrderDetail(res)
     } catch (error) {
@@ -153,7 +156,7 @@ export default function OrderDetailPage() {
     } finally {
       setLoading(false)
     }
-  }, [orderId])
+  }, [orderId, hasValidOrderId])
 
   useEffect(() => {
     void fetchOrderDetail()

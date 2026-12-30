@@ -44,6 +44,8 @@ const { TabPane } = Tabs
 const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const productId = Number(id)
+  const hasValidId = Number.isFinite(productId) && productId > 0
   const [product, setProduct] = useState<Product | null>(null)
   const [merchant, setMerchant] = useState<MerchantInfo | null>(null)
   const [reviews, setReviews] = useState<Review[]>([])
@@ -56,10 +58,13 @@ const ProductDetail: React.FC = () => {
   const loadProductDetailRef = useRef<(productId: number) => Promise<void>>(async () => {})
 
   useEffect(() => {
-    if (id) {
-      void loadProductDetailRef.current(parseInt(id))
+    if (hasValidId) {
+      void loadProductDetailRef.current(productId)
+    } else {
+      setProduct(null)
+      setLoading(false)
     }
-  }, [id])
+  }, [hasValidId, productId])
 
   const loadProductDetail = async (productId: number) => {
     try {

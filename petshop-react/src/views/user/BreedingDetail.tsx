@@ -7,6 +7,8 @@ import { getBreedingDetail, type BreedingPet } from '../../api/user'
 const BreedingDetail: React.FC = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
+  const petId = Number(id)
+  const hasValidId = Number.isFinite(petId) && petId > 0
   const [loading, setLoading] = useState(true)
   const [pet, setPet] = useState<BreedingPet | null>(null)
 
@@ -37,15 +39,19 @@ const BreedingDetail: React.FC = () => {
 
   const loadPetDetailRef = useRef<any>(undefined)
   useEffect(() => {
-    if (id) {
+    if (hasValidId) {
       loadPetDetailRef.current()
+    } else {
+      setPet(null)
+      setLoading(false)
     }
-  }, [id])
+  }, [hasValidId, petId])
 
   const loadPetDetail = async () => {
+    if (!hasValidId) return
     setLoading(true)
     try {
-      const res = await getBreedingDetail(parseInt(id!))
+      const res = await getBreedingDetail(petId)
       setPet((res as any).data)
     } catch {
       message.error('加载配种详情失败')

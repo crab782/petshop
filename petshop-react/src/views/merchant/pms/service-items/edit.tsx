@@ -36,8 +36,10 @@ const unitOptions = [
 const ServiceItemEditPage: React.FC = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const isEdit = !!searchParams.get('id')
-  const editId = searchParams.get('id')
+  const editIdParam = searchParams.get('id')
+  const editId = Number(editIdParam)
+  const hasValidEditId = !!editIdParam && Number.isFinite(editId) && editId > 0
+  const isEdit = hasValidEditId
 
   const [formData, setFormData] = useState<ServiceItemCreateRequest & { id?: number; status?: 0 | 1 }>({
     name: '',
@@ -133,8 +135,8 @@ const ServiceItemEditPage: React.FC = () => {
         categoryId: formData.categoryId || undefined
       }
 
-      if (isEdit && editId) {
-        await updateServiceItem(Number(editId), data as ServiceItemUpdateRequest)
+      if (isEdit && hasValidEditId) {
+        await updateServiceItem(editId, data as ServiceItemUpdateRequest)
         toast.success('服务项目更新成功')
       } else {
         await createServiceItem(data as ServiceItemCreateRequest)
@@ -155,11 +157,11 @@ const ServiceItemEditPage: React.FC = () => {
   }
 
   const loadServiceItemDetail = async () => {
-    if (!editId) return
+    if (!hasValidEditId) return
 
     setLoading(true)
     try {
-      const detail = await getServiceItemDetail(Number(editId))
+      const detail = await getServiceItemDetail(editId)
       const data = (detail as any).data
       setFormData({
         id: data.id,
