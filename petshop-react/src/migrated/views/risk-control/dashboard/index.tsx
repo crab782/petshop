@@ -14,7 +14,6 @@ import { AdminCard } from '@/components/StatCard'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -256,8 +255,8 @@ onMounted(() => {
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2"}><Card ><CardHeader className={"pb-2"}><div className={"flex justify-between items-center"}><CardTitle className={"text-lg"}>最新预警</CardTitle>
 <Button className={"text-primary"} variant={"ghost"} size={"sm"}> 查看全部 
 <ChevronRight className={"h-4 w-4 ml-1"} /></Button></div></CardHeader>
-<CardContent ><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<CardContent ><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-10 px-3 text-left align-middle font-medium w-[100px]"}>类型</th>
 <th className={"h-10 px-3 text-left align-middle font-medium min-w-[200px]"}>内容</th>
 <th className={"h-10 px-3 text-left align-middle font-medium w-[80px]"}>级别</th>
@@ -270,7 +269,7 @@ onMounted(() => {
 <td className={"p-3"}><Badge className={cn("", getStatusColor(warning.status))}>{getStatusLabel(warning.status)}</Badge></td>
 <td className={"p-3 text-muted-foreground"}>{warning.createdAt}</td>
 <td className={"p-3"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleWarningClick(warning) }}><Eye className={"h-4 w-4"} /></Button></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"6"}> 暂无预警信息 </td></tr></tbody></table></div></CardContent></Card></div>
+{recentWarnings.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"6"}> 暂无预警信息 </td></tr>) : null}</tbody></table></div></CardContent></Card></div>
 <div className={"space-y-6"}><Card ><CardHeader className={"pb-2"}><CardTitle className={"text-lg"}>风险类型分布</CardTitle></CardHeader>
 <CardContent ><div className={"space-y-4"}>{(riskTypeDistribution.value)?.map((item, index) => (<div className={"space-y-2"} key={index}><div className={"flex justify-between items-center text-sm"}><span className={"font-medium"}>{item.type}</span>
 <span className={"text-muted-foreground"}>{item.count}

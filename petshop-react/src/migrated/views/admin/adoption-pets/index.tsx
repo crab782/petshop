@@ -285,7 +285,7 @@ onMounted(() => {
 <ElOption label={"已下架"} value={"offline"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={RefreshCw} onClick={resetFilters}>重置</ElButton></ElFormItem></ElForm></ElCard>
-<ElCard ><ElTable loading={loading.value} data={petList.value} border={true}><ElTableColumn label={"图片"} width={"90"} vSlotDefault={({ row }) => (<><ElImage className={"pet-thumb"} src={row.image} fit={"cover"} previewSrcList={[row.image]} />
+<ElCard ><ElTable loading={loading.value} data={petList.value} border={true}><ElTableColumn label={"图片"} width={"90"} vSlotDefault={({ row }) => (<>{row.image ? (<ElImage className={"pet-thumb"} src={row.image} fit={"cover"} previewSrcList={[row.image]} />) : (<span className={"empty-text"}>无</span>)}
 null</>)} />
 <ElTableColumn prop={"name"} label={"名称"} min-width={"120"} />
 <ElTableColumn label={"类型"} width={"80"} vSlotDefault={({ row }) => (<>{typeLabels[row.type] || row.type}</>)} />
@@ -300,7 +300,7 @@ null</>)} />
 <ElButton link={true} type={"warning"} onClick={(e) => { handleToggleStatus(row) }}>{row.status === 'available' ? '下架' : '上架'}</ElButton>
 <ElButton link={true} type={"danger"} onClick={(e) => { handleDelete(row) }}>删除</ElButton></>)} /></ElTable>
 <div className={"pagination-container"}><ElPagination pageSizes={[10, 20, 50]} total={total.value} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handleSizeChange} /></div></ElCard>
-<ElDialog title={editingId.value ? '编辑领养宠物' : '新增领养宠物'} width={"760px"} destroy-on-close={true} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={editingId.value ? '编辑领养宠物' : '新增领养宠物'} width={"760px"} destroy-on-close={true} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} loading={submitting.value} onClick={handleSubmit}>保存</ElButton></>)}><ElForm model={form} label-width={"100px"}><ElRow gutter={16}><ElCol span={12}><ElFormItem label={"名称"} required={true}><ElInput maxLength={"100"} placeholder={"请输入宠物名称"} /></ElFormItem></ElCol>
 <ElCol span={12}><ElFormItem label={"类型"} required={true}><ElSelect style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"猫"} value={"cat"} />
 <ElOption label={"狗"} value={"dog"} />

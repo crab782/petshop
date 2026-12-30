@@ -30,7 +30,7 @@ const handleSubmit = () => {
 <ElCard className={"mb-6"}><ElForm label-width={"120px"}><ElFormItem label={"手术室"}><ElSelect placeholder={"请选择手术室"}><ElOption label={"手术室 A"} value={"1"} />
 <ElOption label={"手术室 B"} value={"2"} /></ElSelect></ElFormItem>
 <ElFormItem label={"日期"}><ElDatePicker type={"date"} placeholder={"选择日期"} /></ElFormItem></ElForm></ElCard>
-<ElCard vSlotHeader={({ row }) => (<><div className={"flex justify-between"}><h3 className={"text-lg font-semibold"}>排班列表</h3>
+<ElCard vSlotHeader={() => (<><div className={"flex justify-between"}><h3 className={"text-lg font-semibold"}>排班列表</h3>
 <ElButton type={"primary"} size={"small"} onClick={handleSubmit}>添加排班</ElButton></div></>)}><ElTable data={schedule.value} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"petName"} label={"宠物名称"} />
 <ElTableColumn prop={"surgeryName"} label={"手术名称"} />
 <ElTableColumn prop={"startTime"} label={"开始时间"} />

@@ -8,8 +8,11 @@ import { TrendingUp, TrendingDown, Minus } from '@/migration/compat/icons'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { withDefaults, defineProps } from '@/migration/compat'
-const value: any = undefined
 const title: any = undefined
+const autoRefresh: any = undefined
+const lastUpdated: any = undefined
+const unit: any = undefined
+const changeRate: any = undefined
 
 
 
@@ -36,7 +39,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const formattedValue = computed(() => {
   if (typeof props.value === 'number') {
-    return props.Number(value ?? 0).toLocaleString()
+    return props.value.toLocaleString()
   }
   return props.value
 })
@@ -63,11 +66,11 @@ const formattedUpdateTime = computed(() => {
 
     return { __jsx: () => (
 <Card className={"vs-bu1cn0 realtime-metric-card transition-all hover:-translate-y-1 hover:shadow-lg"}><CardContent className={"p-4"}><div className={"flex justify-between items-center mb-3"}><span className={"text-sm text-gray-500 font-medium"}>{title}</span>
-<Badge className={"text-xs"} variant={"outline"}>{formattedUpdateTime.value}</Badge></div>
+{autoRefresh && lastUpdated ? (<Badge className={"text-xs"} variant={"outline"}>{formattedUpdateTime.value}</Badge>) : null}</div>
 <div className={"mb-3"}><span className={"text-3xl font-bold text-gray-900 leading-none"}>{formattedValue.value}</span>
-<span className={"text-sm text-gray-400 ml-1"}>{displayUnit.value}</span></div>
-<div className={"flex items-center gap-1"}><TrendingUp className={cn("w-4 h-4", trendColor.value)} />
-null
+{unit ? (<span className={"text-sm text-gray-400 ml-1"}>{displayUnit.value}</span>) : null}</div>
+<div className={"flex items-center gap-1"}>{changeRate > 0 ? (<TrendingUp className={cn("w-4 h-4", trendColor.value)} />) : ((changeRate < 0 ? (<TrendingDown className={cn("w-4 h-4", trendColor.value)} />) : (<Minus className={"w-4 h-4 text-gray-400"} />)))}
+{changeRate < 0 ? (<TrendingDown className={cn("w-4 h-4", trendColor.value)} />) : (<Minus className={"w-4 h-4 text-gray-400"} />)}
 null
 <span className={cn("text-sm font-medium", trendColor.value)}>{formattedChangeRate.value}</span></div></CardContent></Card>
     ) }

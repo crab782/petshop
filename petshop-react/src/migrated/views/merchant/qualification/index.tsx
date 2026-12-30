@@ -2,21 +2,22 @@
 /* 由 petshop-vue 自动迁移生成：views/merchant/qualification/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElButton, ElCard, ElForm, ElFormItem, ElIcon, ElOption, ElPagination, ElSelect, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { ElMessage } from '@/migration/compat/element'
-const { Plus, Search, Refresh } = ElementPlusIcons
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { getQualificationList } from '@/api/merchant/merchant-qualification'
 import './index.migrated.css'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const $router = getRouter()
-const router = getRouter()
+const $router = useRouter()
+const { Plus, Search, Refresh } = ElementPlusIcons
+
+const router = useRouter()
 
 const loading = ref(false)
 const qualificationList = ref<any[]>([])
@@ -106,7 +107,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-tn5j1x qualification-list-container"}><ElCard vSlotHeader={({ row }) => (<><div className={"card-header"}><span >资质管理</span>
+<div className={"vs-tn5j1x qualification-list-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >资质管理</span>
 <div ><ElButton type={"primary"} onClick={(e) => { $router.push('/merchant/qualification/upload') }}><ElIcon ><Plus  /></ElIcon>
  上传资质 </ElButton></div></div></>)}><ElForm className={"filter-form"} inline={true} model={queryParams}><ElFormItem label={"资质状态"}><ElSelect placeholder={"请选择"} clearable={true} onChange={handleQuery}><ElOption label={"全部"} value={true} />
 <ElOption label={"待提交"} value={"pending"} />
@@ -127,8 +128,8 @@ onMounted(() => {
 <ElTableColumn prop={"remainingDays"} label={"剩余天数"} width={"100"} vSlotDefault={({ row }) => (<><span className={cn("", { 'text-danger': row.remainingDays < 30 && row.remainingDays >= 0 })}>{row.remainingDays !== null ? row.remainingDays + '天' : '-'}</span></>)} />
 <ElTableColumn prop={"createdTime"} label={"创建时间"} width={"180"} />
 <ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} link={true} onClick={(e) => { handleView(row) }}>查看</ElButton>
-<ElButton type={"primary"} link={true} onClick={(e) => { handleEdit(row) }}> 编辑 </ElButton>
-<ElButton type={"warning"} link={true} onClick={(e) => { handleReview(row) }}> 审核 </ElButton></>)} /></ElTable>
+{row.status === 'pending' ? (<ElButton type={"primary"} link={true} onClick={(e) => { handleEdit(row) }}> 编辑 </ElButton>) : null}
+{row.status === 'submitted' ? (<ElButton type={"warning"} link={true} onClick={(e) => { handleReview(row) }}> 审核 </ElButton>) : null}</>)} /></ElTable>
 <ElPagination className={"pagination"} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} total={pagination.total} onSizeChange={handleSizeChange} onCurrentChange={handleCurrentChange} /></ElCard></div>
     ) }
   })

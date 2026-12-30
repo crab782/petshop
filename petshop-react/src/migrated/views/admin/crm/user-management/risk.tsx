@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/crm/user-management/risk.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Eye, AlertTriangle, CircleCheck, XCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '@/migration/compat/icons'
@@ -44,7 +44,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
 
 
 export const Risk = RiskPage
@@ -376,7 +375,7 @@ onBeforeUnmount(() => {
 <Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><div className={"p-3 rounded-full bg-green-100"}><CircleCheck className={"h-6 w-6 text-green-600"} /></div>
 <div ><p className={"text-2xl font-bold"}>{riskStats.value?.lowRiskUsers || 0}</p>
 <p className={"text-sm text-muted-foreground"}>低风险用户</p></div></div></CardContent></Card></div>
-<Card ><CardContent className={"pt-6"}><div ref={__bindRef(riskChartRef)} className={"h-[300px]"} /></CardContent></Card>
+<Card ><CardContent className={"pt-6"}><div className={"h-[300px]"} ref={__bindRef(riskChartRef)} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
@@ -401,8 +400,8 @@ onBeforeUnmount(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>消费统计</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>注册时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>) : ((riskUsers.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null))}
+{riskUsers.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null}
 {(riskUsers.value)?.map((user) => (<tr className={"hover:bg-muted/50"} key={user.id}><td className={"px-4 py-3"}><input className={"h-4 w-4"} type={"checkbox"} checked={selectedIds.value?.includes(user.id)} onChange={(e) => { toggleSelect(user) }} /></td>
 <td className={"px-4 py-3 text-sm"}>{user.id}</td>
 <td className={"px-4 py-3 text-sm"}>{user.username}</td>
@@ -446,14 +445,14 @@ null
 <th className={"px-4 py-3 text-left text-sm font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>处罚</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>时间</th>
-<th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
+{userViolations.value?.some(v => v.status === 'pending') ? (<th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th>) : null}</tr></thead>
 <tbody className={"divide-y"}>{(userViolations.value)?.map((violation) => (<tr className={"hover:bg-muted/50"} key={violation.id}><td className={"px-4 py-3 text-sm"}>{violation.type}</td>
 <td className={"px-4 py-3 text-sm"}>{violation.description}</td>
 <td className={"px-4 py-3"}><Badge variant={getRiskLevelBadge(violation.level).variant}>{getRiskLevelBadge(violation.level).label}</Badge></td>
 <td className={"px-4 py-3"}><Badge variant={violation.status === 'processed' ? 'default' : 'secondary'}>{violation.status === 'pending' ? '待处理' : '已处理'}</Badge></td>
 <td className={"px-4 py-3 text-sm"}>{violation.penalty}</td>
 <td className={"px-4 py-3 text-sm"}>{violation.createTime}</td>
-<td className={"px-4 py-3"}><Button size={"sm"} onClick={(e) => { handleProcessViolation(violation) }}> 处理 </Button></td></tr>))}</tbody></table></div></div></DialogContent></Dialog></div>
+{userViolations.value?.some(v => v.status === 'pending') ? (<td className={"px-4 py-3"}>{violation.status === 'pending' ? (<Button size={"sm"} onClick={(e) => { handleProcessViolation(violation) }}> 处理 </Button>) : null}</td>) : null}</tr>))}</tbody></table></div></div></DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

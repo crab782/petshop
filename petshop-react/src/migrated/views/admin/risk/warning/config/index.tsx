@@ -369,11 +369,11 @@ onMounted(() => {
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>描述</label>
 <textarea className={"w-full h-20 p-2 border rounded-md resize-none"} placeholder={"请输入描述"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>通知方式</label>
-<div className={"flex flex-wrap gap-2"}>{(notifyMethodOptions)?.map((item) => (<Button key={item.value} variant={form.notifyMethods.includes(item.value) ? 'default' : 'outline'} size={"sm"} onClick={(e) => { toggleNotifyMethod(item.value) }}><Check className={"w-4 h-4 mr-1"} />
+<div className={"flex flex-wrap gap-2"}>{(notifyMethodOptions)?.map((item) => (<Button key={item.value} variant={form.notifyMethods.includes(item.value) ? 'default' : 'outline'} size={"sm"} onClick={(e) => { toggleNotifyMethod(item.value) }}>{form.notifyMethods.includes(item.value) ? (<Check className={"w-4 h-4 mr-1"} />) : null}
  
 {item.label}</Button>))}</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>通知对象</label>
-<div className={"flex flex-wrap gap-2"}>{(notifyTargetOptions)?.map((item) => (<Button key={item.value} variant={form.notifyTargets.includes(item.value) ? 'default' : 'outline'} size={"sm"} onClick={(e) => { toggleNotifyTarget(item.value) }}><Check className={"w-4 h-4 mr-1"} />
+<div className={"flex flex-wrap gap-2"}>{(notifyTargetOptions)?.map((item) => (<Button key={item.value} variant={form.notifyTargets.includes(item.value) ? 'default' : 'outline'} size={"sm"} onClick={(e) => { toggleNotifyTarget(item.value) }}>{form.notifyTargets.includes(item.value) ? (<Check className={"w-4 h-4 mr-1"} />) : null}
  
 {item.label}</Button>))}</div></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>

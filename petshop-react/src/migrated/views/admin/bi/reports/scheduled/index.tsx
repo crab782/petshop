@@ -287,8 +287,8 @@ onMounted(() => {
 <td className={"py-3 px-4 text-sm text-gray-900 truncate max-w-[180px]"}>{row.name}</td>
 <td className={"py-3 px-4"}><Badge variant={"outline"}>{row.category}</Badge></td>
 <td className={"py-3 px-4 text-sm text-gray-900"}>{periodTypeMap[row.type] || row.type}</td>
-<td className={"py-3 px-4"}><div ><Badge className={"bg-green-100 text-green-700"}>已启用</Badge>
-<div className={"text-xs text-gray-500 mt-1"}>{formatCron(row.schedule.cron)}</div></div>
+<td className={"py-3 px-4"}>{row.schedule?.enabled ? (<div ><Badge className={"bg-green-100 text-green-700"}>已启用</Badge>
+<div className={"text-xs text-gray-500 mt-1"}>{formatCron(row.schedule.cron)}</div></div>) : (<Badge variant={"secondary"}>未启用</Badge>)}
 null</td>
 <td className={"py-3 px-4 text-sm text-gray-500"}>{formatDate(row.lastGeneratedAt)}</td>
 <td className={"py-3 px-4 text-sm text-gray-500"}>{formatDate(row.nextGenerateAt)}</td>
@@ -334,7 +334,7 @@ null</td>
 <Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >定期报表配置</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"flex items-center space-x-2"}><Checkbox id={"enabled"} />
 <Label className={"cursor-pointer"} htmlFor={"enabled"}>启用定时生成</Label></div>
-<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"cron"}>生成时间</Label>
+{configForm.enabled ? (<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"cron"}>生成时间</Label>
 <Input id={"cron"} placeholder={"Cron 表达式，如：0 9 * * * (每天 9 点)"} />
 <div className={"text-xs text-gray-500"}> 常用表达式：
 <br  />
@@ -345,12 +345,12 @@ null</td>
  每月 1 日 9 点：0 9 1 * * </div></div>
 <div className={"flex items-center space-x-2"}><Checkbox id={"emailEnabled"} />
 <Label className={"cursor-pointer"} htmlFor={"emailEnabled"}>邮件通知</Label></div>
-<div className={"space-y-2"}><Label htmlFor={"emails"}>接收邮箱</Label>
-<Input id={"emails"} placeholder={"多个邮箱用逗号分隔"} /></div>
+{configForm.emailEnabled ? (<div className={"space-y-2"}><Label htmlFor={"emails"}>接收邮箱</Label>
+<Input id={"emails"} placeholder={"多个邮箱用逗号分隔"} /></div>) : null}
 <div className={"flex items-center space-x-2"}><Checkbox id={"smsEnabled"} />
 <Label className={"cursor-pointer"} htmlFor={"smsEnabled"}>短信通知</Label></div>
-<div className={"space-y-2"}><Label htmlFor={"phones"}>接收手机</Label>
-<Input id={"phones"} placeholder={"多个手机号用逗号分隔"} /></div></div></div>
+{configForm.smsEnabled ? (<div className={"space-y-2"}><Label htmlFor={"phones"}>接收手机</Label>
+<Input id={"phones"} placeholder={"多个手机号用逗号分隔"} /></div>) : null}</div>) : null}</div>
 <div className={"flex justify-end gap-3 mt-6"}><Button variant={"outline"} onClick={(e) => { configDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSaveConfig}>保存</Button></div></DialogContent></Dialog></div>
     ) }

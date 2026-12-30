@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Edit, Check, FileText, ArrowLeft, Clock, DollarSign, BarChart3, Info, Store, Percent, MessageSquare } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -69,8 +69,8 @@ interface ApplyForm {
   remark: string
 }
 
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const loading = ref(false)
 const applyLoading = ref(false)
 const applyDialogVisible = ref(false)
@@ -209,7 +209,93 @@ onMounted(() => {
  编辑模板 </Button>
 <Button onClick={handleApply}><Check className={"h-4 w-4 mr-2"} />
  应用此模板 </Button></div></div>
-<div className={"flex items-center justify-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex items-center justify-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2 space-y-6"}><Card ><CardHeader ><div className={"flex items-center gap-4"}><h2 className={"text-xl font-semibold"}>{templateData.name}</h2>
+<Badge variant={getCategoryVariant(templateData.category)}>{getCategoryLabel(templateData.category)}</Badge></div></CardHeader>
+<CardContent className={"space-y-6"}><div className={"flex items-start gap-3 p-4 bg-muted/50 rounded-lg"}><FileText className={"h-5 w-5 text-primary flex-shrink-0 mt-0.5"} />
+<span className={"text-muted-foreground"}>{templateData.description || '暂无描述'}</span></div>
+<div className={"grid grid-cols-2 md:grid-cols-4 gap-4 py-4"}><div className={"text-center"}><div className={"text-2xl font-bold text-foreground"}>{templateData.serviceItems.length}</div>
+<div className={"text-sm text-muted-foreground"}>服务项数量</div></div>
+<div className={"text-center"}><div className={"text-2xl font-bold text-foreground"}>{formatDuration(totalDuration.value)}</div>
+<div className={"text-sm text-muted-foreground"}>总时长</div></div>
+<div className={"text-center"}><div className={"text-2xl font-bold text-red-500"}>¥
+{totalPrice.value?.toFixed(2)}</div>
+<div className={"text-sm text-muted-foreground"}>总价格</div></div>
+<div className={"text-center"}><div className={"text-2xl font-bold text-foreground"}>{templateData.usageCount}</div>
+<div className={"text-sm text-muted-foreground"}>使用次数</div></div></div>
+<hr className={"border-border"} />
+<div ><h3 className={"text-lg font-semibold mb-4"}>服务项明细</h3>
+<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-16"}>序号</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>服务名称</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>服务描述</th>
+<th className={"py-3 px-4 text-right text-sm font-medium text-muted-foreground w-28"}>价格</th>
+<th className={"py-3 px-4 text-right text-sm font-medium text-muted-foreground w-28"}>时长</th></tr></thead>
+<tbody >{(sortedServiceItems.value)?.map((item, index) => (<tr className={"border-b last:border-0 hover:bg-muted/50"} key={index}><td className={"py-3 px-4 text-sm text-center"}>{index + 1}</td>
+<td className={"py-3 px-4 text-sm font-medium"}>{item.name}</td>
+<td className={"py-3 px-4 text-sm text-muted-foreground"}>{item.description || '-'}</td>
+<td className={"py-3 px-4 text-sm text-right text-red-500 font-medium"}>¥
+{item.price.toFixed(2)}</td>
+<td className={"py-3 px-4 text-sm text-right"}>{item.duration}
+分钟</td></tr>))}</tbody></table></div></div>
+<hr className={"border-border"} />
+<div ><h4 className={"text-base font-semibold mb-4"}>价格明细</h4>
+<div className={"space-y-2"}><div className={"flex justify-between py-2 border-b"}><span className={"text-muted-foreground"}>服务项数量</span>
+<span >{templateData.serviceItems.length}
+ 个</span></div>
+<div className={"flex justify-between py-2 border-b"}><span className={"text-muted-foreground"}>总时长</span>
+<span >{formatDuration(totalDuration.value)}</span></div>
+<div className={"flex justify-between py-2 border-b"}><span className={"text-muted-foreground"}>原价总计</span>
+<span className={"line-through text-muted-foreground"}>¥
+{totalPrice.value?.toFixed(2)}</span></div>
+<div className={"flex justify-between py-2 border-b"}><span className={"text-muted-foreground"}>优惠</span>
+<span className={"text-red-500"}>-¥0.00</span></div>
+<div className={"flex justify-between py-2 font-semibold"}><span >应付总额</span>
+<span className={"text-red-500 text-lg"}>¥
+{totalPrice.value?.toFixed(2)}</span></div></div></div></CardContent></Card>
+<Card ><CardHeader ><CardTitle >模板使用说明</CardTitle></CardHeader>
+<CardContent ><div className={"space-y-4"}><div className={"flex gap-4"}><div className={"flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium"}>1</div>
+<div ><h4 className={"font-medium"}>确认模板信息</h4>
+<p className={"text-sm text-muted-foreground"}>仔细查看模板包含的服务项、价格和时长，确保符合您的需求。</p></div></div>
+<div className={"flex gap-4"}><div className={"flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium"}>2</div>
+<div ><h4 className={"font-medium"}>点击应用模板</h4>
+<p className={"text-sm text-muted-foreground"}>点击右上角"应用此模板"按钮，开始创建服务。</p></div></div>
+<div className={"flex gap-4"}><div className={"flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium"}>3</div>
+<div ><h4 className={"font-medium"}>自定义配置</h4>
+<p className={"text-sm text-muted-foreground"}>根据实际需求调整服务项的价格、时长等信息。</p></div></div>
+<div className={"flex gap-4"}><div className={"flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium"}>4</div>
+<div ><h4 className={"font-medium"}>完成创建</h4>
+<p className={"text-sm text-muted-foreground"}>确认信息无误后保存，模板将自动应用到您的店铺。</p></div></div></div></CardContent></Card></div>
+<div className={"space-y-6"}><Card ><CardHeader ><CardTitle >应用模板</CardTitle></CardHeader>
+<CardContent className={"space-y-4"}><div className={"space-y-2"}><Label >模板名称</Label>
+<div className={"text-sm"}>{templateData.name}</div></div>
+<div className={"space-y-2"}><Label >适用类目</Label>
+<Badge variant={getCategoryVariant(templateData.category)}>{getCategoryLabel(templateData.category)}</Badge></div>
+<div className={"space-y-2"}><Label >服务项数量</Label>
+<div className={"text-sm"}>{templateData.serviceItems.length}
+ 个</div></div>
+<div className={"space-y-2"}><Label >总时长</Label>
+<div className={"text-sm"}>{formatDuration(totalDuration.value)}</div></div>
+<div className={"space-y-2"}><Label >总价格</Label>
+<div className={"text-lg font-bold text-red-500"}>¥
+{totalPrice.value?.toFixed(2)}</div></div>
+<div className={"space-y-2"}><Label >使用次数</Label>
+<div className={"text-sm"}>{templateData.usageCount}
+ 次</div></div>
+<hr className={"border-border"} />
+<div className={"flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg"}><Info className={"h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5"} />
+<p className={"text-sm text-blue-700 dark:text-blue-300"}>应用模板后，您可以根据实际需求对服务项进行个性化调整。</p></div>
+<Button className={"w-full"} size={"lg"} onClick={handleApply}><Check className={"h-4 w-4 mr-2"} />
+ 立即应用 </Button></CardContent></Card>
+<Card ><CardHeader ><CardTitle >温馨提示</CardTitle></CardHeader>
+<CardContent ><ul className={"space-y-2 text-sm text-muted-foreground"}><li className={"flex items-start gap-2"}><span className={"text-primary"}>•</span>
+ 模板应用后会自动创建相应的服务项目 </li>
+<li className={"flex items-start gap-2"}><span className={"text-primary"}>•</span>
+ 您可以根据实际需求调整价格和服务内容 </li>
+<li className={"flex items-start gap-2"}><span className={"text-primary"}>•</span>
+ 同一模板可以多次应用创建不同服务 </li>
+<li className={"flex items-start gap-2"}><span className={"text-primary"}>•</span>
+ 模板使用次数越多，说明越受商家欢迎 </li>
+<li className={"flex items-start gap-2"}><span className={"text-primary"}>•</span>
+ 如有疑问，可联系客服获取帮助 </li></ul></CardContent></Card></div></div>)}
 null
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >应用模板</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label required={true}>选择店铺</Label>

@@ -195,7 +195,28 @@ onMounted(() => {
 <Button variant={statusFilter.value === 'pending' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { statusFilter.value = 'pending' }}> 待审核 </Button>
 <Button variant={statusFilter.value === 'approved' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { statusFilter.value = 'approved' }}> 通过 </Button>
 <Button variant={statusFilter.value === 'violation' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { statusFilter.value = 'violation' }}> 违规 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+<Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"border-b bg-muted/50"}><th className={"p-3 text-left w-20"}>评价ID</th>
+<th className={"p-3 text-left w-28"}>用户名称</th>
+<th className={"p-3 text-left"}>服务/商品</th>
+<th className={"p-3 text-left"}>商家名称</th>
+<th className={"p-3 text-left w-32"}>评分</th>
+<th className={"p-3 text-left"}>内容</th>
+<th className={"p-3 text-left w-24"}>状态</th>
+<th className={"p-3 text-left w-56"}>操作</th></tr></thead>
+<tbody >{(filteredList.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"p-3 text-sm"}>{row.id}</td>
+<td className={"p-3 text-sm"}>{row.userName}</td>
+<td className={"p-3 text-sm"}>{row.serviceName}</td>
+<td className={"p-3 text-sm"}>{row.merchantName}</td>
+<td className={"p-3 text-yellow-500 text-sm"}>{renderStars(row.rating)}</td>
+<td className={"p-3 text-sm truncate max-w-[200px]"}>{row.comment}</td>
+<td className={"p-3"}><Badge variant={statusMap[row.status]?.variant || 'outline'}>{statusMap[row.status]?.label || row.status}</Badge></td>
+<td className={"p-3"}><div className={"flex gap-2"}>{row.status === 'pending' ? (<Button className={"bg-green-600 hover:bg-green-700"} size={"sm"} onClick={(e) => { handleApprove(row) }}><Check className={"h-3.5 w-3.5 mr-1"} />
+ 通过 </Button>) : null}
+{row.status === 'pending' ? (<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleViolation(row) }}><X className={"h-3.5 w-3.5 mr-1"} />
+ 违规 </Button>) : null}
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { confirmDelete(row) }}><Trash2 className={"h-3.5 w-3.5 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{filteredList.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null}</tbody></table></div>)}
 null</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >违规处理</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>选择违规原因</label>

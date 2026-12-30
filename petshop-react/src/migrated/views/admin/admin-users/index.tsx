@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { getAllUsers, updateUserStatus, deleteUser, batchUpdateUserStatus, batchDeleteUsers } from '@/api/admin'
 import type { User } from '@/api/admin'
 import { Search, RefreshCw, Check, X, Eye, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Home, Users } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,11 +24,10 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const userList = ref<User[]>([])
@@ -315,8 +314,8 @@ onMounted(() => {
 <Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} size={"sm"} disabled={selectedUsers.value?.length === 0} onClick={handleBatchEnable}> 批量启用 </Button>
 <Button className={"bg-yellow-600 hover:bg-yellow-700"} variant={"default"} size={"sm"} disabled={selectedUsers.value?.length === 0} onClick={handleBatchDisable}> 批量禁用 </Button>
 <Button variant={"destructive"} size={"sm"} disabled={selectedUsers.value?.length === 0} onClick={handleBatchDelete}> 批量删除 </Button></div>
-<div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[55px]"}><Checkbox modelValue={selectedUsers.value?.length === paginatedUsers.value?.length && paginatedUsers.value?.length > 0} onUpdate={(v) => { toggleSelectAll }} /></th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>用户ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium min-w-[120px]"}>用户名</th>
@@ -331,15 +330,16 @@ onMounted(() => {
 <td className={"p-4 text-muted-foreground"}>{user.email || '-'}</td>
 <td className={"p-4 text-muted-foreground"}>{user.phone || '-'}</td>
 <td className={"p-4 text-muted-foreground"}>{user.createTime}</td>
-<td className={"p-4"}><Badge className={"bg-green-100 text-green-800 hover:bg-green-100"} variant={"default"}><Check className={"h-3 w-3 mr-1"} />
- 正常 </Badge>
+<td className={"p-4"}>{user.status === '正常' ? (<Badge className={"bg-green-100 text-green-800 hover:bg-green-100"} variant={"default"}><Check className={"h-3 w-3 mr-1"} />
+ 正常 </Badge>) : (<Badge variant={"destructive"}><X className={"h-3 w-3 mr-1"} />
+ 禁用 </Badge>)}
 null</td>
 <td className={"p-4"}><div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { router.push({ name: 'admin-user-detail', params: { id: user.id } }) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
-<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleStatusChange(user) }}> 禁用 </Button>
+{user.status === '正常' ? (<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleStatusChange(user) }}> 禁用 </Button>) : (<Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} size={"sm"} onClick={(e) => { handleStatusChange(user) }}> 启用 </Button>)}
 null
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(user) }}> 删除 </Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr></tbody></table></div></div>
+{paginatedUsers.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {pagination.value?.total}
  条</span>

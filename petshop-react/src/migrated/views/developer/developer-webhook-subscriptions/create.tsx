@@ -1,10 +1,10 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/developer/developer-webhook-subscriptions/create.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElButton, ElCard, ElForm, ElFormItem, ElInput, ElOption, ElSelect } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { getWebhookSubscriptionById, createWebhookSubscription, updateWebhookSubscription } from '@/api/open-api/webhook'
 import { getMyApplications, type Application } from '@/api/open-api/application'
@@ -17,8 +17,8 @@ export default function CreatePage() {
   const __vm = useCompatSetup(() => {
 type FormInstance = any
 type FormRules = any
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const formRef = ref<FormInstance>()
 

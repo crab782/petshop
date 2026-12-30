@@ -5,13 +5,13 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import './index.migrated.css'
 import { ref } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const $router = getRouter()
+const $router = useRouter()
 const operatingRooms = ref([
   {
     id: 1,

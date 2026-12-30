@@ -13,7 +13,7 @@ import {
   type TaskStatus
 } from '@/api/admin/oa/task'
 import { Eye, Check, Clock } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,11 +25,10 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const MyTasks = MyTasksPage
 export default function MyTasksPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -269,8 +268,8 @@ onMounted(() => {
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>进度</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>状态</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
-<tbody className={"bg-white divide-y divide-gray-200"}><tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>加载中...</td></tr>
-null
+<tbody className={"bg-white divide-y divide-gray-200"}>{loading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>加载中...</td></tr>) : ((paginatedList().length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null))}
+{paginatedList().length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null}
 {(paginatedList())?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.id}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.title}</td>
 <td className={"px-6 py-4 whitespace-nowrap"}><Badge variant={getPriorityVariant(row.priority)}>{getPriorityLabel(row.priority)}</Badge></td>
@@ -281,10 +280,10 @@ null
 <td className={"px-6 py-4 whitespace-nowrap"}><Badge variant={getStatusVariant(row.status)}>{getStatusLabel(row.status)}</Badge></td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm space-x-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"w-4 h-4 mr-1"} />
  详情 </Button>
-<Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} size={"sm"} onClick={(e) => { handleCompleteTask(row) }}><Check className={"w-4 h-4 mr-1"} />
- 完成 </Button>
-<Button variant={"outline"} size={"sm"} onClick={(e) => { handleUpdateProgress(row) }}><Clock className={"w-4 h-4 mr-1"} />
- 进度 </Button></td></tr>))}</tbody></table></div>
+{row.status === 'in_progress' || row.status === 'todo' ? (<Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} size={"sm"} onClick={(e) => { handleCompleteTask(row) }}><Check className={"w-4 h-4 mr-1"} />
+ 完成 </Button>) : null}
+{row.status !== 'completed' && row.status !== 'cancelled' ? (<Button variant={"outline"} size={"sm"} onClick={(e) => { handleUpdateProgress(row) }}><Clock className={"w-4 h-4 mr-1"} />
+ 进度 </Button>) : null}</td></tr>))}</tbody></table></div>
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.value?.total}
  条记录 </div>

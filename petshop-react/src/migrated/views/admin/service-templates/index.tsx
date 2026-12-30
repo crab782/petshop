@@ -273,18 +273,44 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card className={"mb-4"}><CardContent className={"pt-4 pb-4"}><div className={"flex items-center gap-3"}><span className={"text-sm text-muted-foreground"}>已选择 
+{selectedTemplates.value?.size > 0 ? (<Card className={"mb-4"}><CardContent className={"pt-4 pb-4"}><div className={"flex items-center gap-3"}><span className={"text-sm text-muted-foreground"}>已选择 
 {selectedTemplates.value?.size}
  项</span>
 <Button variant={"destructive"} size={"sm"} onClick={handleBatchDelete}><Trash2 className={"h-3 w-3 mr-1"} />
- 批量删除 </Button></div></CardContent></Card>
+ 批量删除 </Button></div></CardContent></Card>) : null}
 <Card ><CardContent className={"pt-6"}><div className={"flex justify-between items-center mb-4"}><div className={"flex gap-2"}><Button onClick={handleCreate}><Plus className={"h-4 w-4 mr-2"} />
  新建模板 </Button>
 <Button variant={"outline"} onClick={handleBatchImport}><Upload className={"h-4 w-4 mr-2"} />
  批量导入 </Button>
 <Button variant={"outline"} onClick={handleBatchExport}><Download className={"h-4 w-4 mr-2"} />
  批量导出 </Button></div></div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left w-12"}><input className={"rounded"} type={"checkbox"} checked={allSelected.value} onChange={(e) => { handleSelectAll((e.target as HTMLInputElement).checked) }} /></th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>模板名称</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>描述</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-28"}>类目</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>服务项数量</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>使用次数</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>状态</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-40"}>创建时间</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-64"}>操作</th></tr></thead>
+<tbody >{(templateList.value)?.map((row) => (<tr className={"border-b last:border-0 hover:bg-muted/50"} key={row.id}><td className={"py-3 px-4"}><input className={"rounded"} type={"checkbox"} checked={selectedTemplates.value?.has(row.id)} onChange={(e) => { handleSelectRow(row.id, (e.target as HTMLInputElement).checked) }} /></td>
+<td className={"py-3 px-4 text-sm font-medium"}>{row.name}</td>
+<td className={"py-3 px-4 text-sm text-muted-foreground"}>{row.description || '-'}</td>
+<td className={"py-3 px-4"}><Badge variant={getCategoryVariant(row.category)}>{getCategoryLabel(row.category)}</Badge></td>
+<td className={"py-3 px-4 text-sm text-center"}>{row.serviceItemCount}</td>
+<td className={"py-3 px-4 text-sm text-center"}>{row.usageCount}</td>
+<td className={"py-3 px-4 text-center"}><Badge variant={row.status === 'enabled' ? 'success' : 'secondary'}>{row.status === 'enabled' ? '启用' : '禁用'}</Badge></td>
+<td className={"py-3 px-4 text-sm text-center"}>{formatDate(row.createdAt)}</td>
+<td className={"py-3 px-4"}><div className={"flex gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"h-3 w-3 mr-1"} />
+ 详情 </Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-3 w-3 mr-1"} />
+ 编辑 </Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleCopy(row) }}><Copy className={"h-3 w-3 mr-1"} />
+ 复制 </Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleToggleStatus(row) }}>{row.status === 'enabled' ? '禁用' : '启用'}</Button>
+<Button className={"text-destructive hover:text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-3 w-3 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{templateList.value?.length === 0 ? (<tr ><td className={"py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : null}</tbody></table></div>)}
 null
 <div className={"flex justify-between items-center mt-4"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.total}

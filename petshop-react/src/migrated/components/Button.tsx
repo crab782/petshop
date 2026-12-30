@@ -6,13 +6,12 @@ import { cn } from '@/lib/utils'
 import { computed } from '@/migration/compat'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 const type: any = undefined
 const size: any = undefined
 const disabled: any = undefined
 const loading: any = undefined
-
 
 
 

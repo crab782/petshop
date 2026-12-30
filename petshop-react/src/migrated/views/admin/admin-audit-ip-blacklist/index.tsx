@@ -143,8 +143,8 @@ onMounted(() => {
 <TableHead className={"w-20"}>命中次数</TableHead>
 <TableHead className={"w-40"}>创建时间</TableHead>
 <TableHead className={"w-36"}>操作</TableHead></TableRow></TableHeader>
-<TableBody ><TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 加载中... </TableCell></TableRow>
-null
+<TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null))}
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}
 {(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
 <TableCell >{row.ipAddress}</TableCell>
 <TableCell >{row.blockType}</TableCell>

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -18,13 +18,13 @@ import { SelectValue } from '@/components/ui/select'
 import { SelectContent } from '@/components/ui/select'
 import { SelectItem } from '@/components/ui/select'
 import { getMerchantMedicalRecordById, createMerchantMedicalRecord, updateMerchantMedicalRecord } from '@/api/merchant-medical'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync } from '@/hooks'
 
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const isEdit = computed(() => !!route.params.id)
 const recordId = computed(() => Number(route.params.id))
 
@@ -78,7 +78,7 @@ const {
   data: recordData,
   loading: detailLoading,
   execute: fetchDetail
-} = createAsync<any>(() => getMerchantMedicalRecordById(recordId.value))
+} = useAsync<any>(() => getMerchantMedicalRecordById(recordId.value))
 
 const fillFormData = () => {
   if (!recordData.value) return
@@ -209,7 +209,67 @@ onMounted(async () => {
 <div className={"vs-5v8e54 p-6"}><div className={"flex justify-between items-center mb-6"}><h2 className={"text-2xl font-bold text-gray-800"}>{isEdit.value ? '编辑病历' : '新建病历'}</h2>
 <Button variant={"outline"} onClick={(e) => { router.back() }}><ArrowLeft className={"h-4 w-4 mr-2"} />
  返回 </Button></div>
-<Card ><CardContent className={"p-12 text-center text-gray-500"}> 加载中... </CardContent></Card>
+{detailLoading.value ? (<Card ><CardContent className={"p-12 text-center text-gray-500"}> 加载中... </CardContent></Card>) : (<Card ><CardContent className={"p-6"}><div className={"space-y-6"}><div className={"border-b pb-3"}><h3 className={"text-lg font-semibold text-gray-800"}>基本信息</h3></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >宠物名称 
+<span className={"text-red-500"}>*</span></Label>
+<Input placeholder={"请输入宠物名称"} className={cn("", formErrors.petName ? 'border-red-500' : '')} />
+{formErrors.petName ? (<p className={"text-red-500 text-sm"}>{formErrors.petName}</p>) : null}</div>
+<div className={"space-y-2"}><Label >宠物类型 
+<span className={"text-red-500"}>*</span></Label>
+<Select className={cn("", formErrors.petType ? 'border-red-500' : '')}><SelectTrigger ><SelectValue placeholder={"请选择宠物类型"} /></SelectTrigger>
+<SelectContent >{(petTypeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select>
+{formErrors.petType ? (<p className={"text-red-500 text-sm"}>{formErrors.petType}</p>) : null}</div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >宠物品种</Label>
+<Input placeholder={"请输入宠物品种"} /></div>
+<div className={"space-y-2"}><Label >宠物年龄 (岁)</Label>
+<Input type={"number"} min={"0"} max={"50"} step={"0.1"} placeholder={"请输入年龄"} /></div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >宠物性别</Label>
+<div className={"flex gap-4 pt-2"}>{(genderOptions)?.map((option) => (<label className={"flex items-center gap-2 cursor-pointer"} key={option.value}><input className={"h-4 w-4"} type={"radio"} value={option.value} />
+<span >{option.label}</span></label>))}</div></div>
+<div className={"space-y-2"}><Label >宠物体重 (kg)</Label>
+<Input type={"number"} min={"0"} max={"500"} step={"0.01"} placeholder={"请输入体重"} /></div></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >主人姓名 
+<span className={"text-red-500"}>*</span></Label>
+<Input placeholder={"请输入主人姓名"} className={cn("", formErrors.ownerName ? 'border-red-500' : '')} />
+{formErrors.ownerName ? (<p className={"text-red-500 text-sm"}>{formErrors.ownerName}</p>) : null}</div>
+<div className={"space-y-2"}><Label >联系电话</Label>
+<Input placeholder={"请输入联系电话"} /></div></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>病情信息</h3></div>
+<div className={"space-y-2"}><Label >主诉 
+<span className={"text-red-500"}>*</span></Label>
+<textarea rows={"3"} placeholder={"请输入主诉内容"} className={cn("flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none", formErrors.chiefComplaint ? 'border-red-500' : '')} />
+{formErrors.chiefComplaint ? (<p className={"text-red-500 text-sm"}>{formErrors.chiefComplaint}</p>) : null}</div>
+<div className={"space-y-2"}><Label >现病史</Label>
+<textarea className={"flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} rows={"3"} placeholder={"请输入现病史"} /></div>
+<div className={"space-y-2"}><Label >既往病史</Label>
+<textarea className={"flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} rows={"3"} placeholder={"请输入既往病史"} /></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>体格检查</h3></div>
+<div className={"grid grid-cols-1 md:grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >体温 (℃)</Label>
+<Input type={"number"} min={"30"} max={"45"} step={"0.1"} placeholder={"请输入体温"} /></div>
+<div className={"space-y-2"}><Label >心率 (次/分)</Label>
+<Input type={"number"} min={"0"} max={"500"} placeholder={"请输入心率"} /></div>
+<div className={"space-y-2"}><Label >呼吸 (次/分)</Label>
+<Input type={"number"} min={"0"} max={"200"} placeholder={"请输入呼吸频率"} /></div></div>
+<div className={"space-y-2"}><Label >检查描述</Label>
+<textarea className={"flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} rows={"3"} placeholder={"请输入体格检查描述"} /></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>诊断信息</h3></div>
+<div className={"space-y-2"}><Label >初步诊断 
+<span className={"text-red-500"}>*</span></Label>
+<textarea rows={"3"} placeholder={"请输入初步诊断"} className={cn("flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none", formErrors.initialDiagnosis ? 'border-red-500' : '')} />
+{formErrors.initialDiagnosis ? (<p className={"text-red-500 text-sm"}>{formErrors.initialDiagnosis}</p>) : null}</div>
+<div className={"space-y-2"}><Label >确诊诊断</Label>
+<textarea className={"flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} rows={"3"} placeholder={"请输入确诊诊断（可选）"} /></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>治疗方案</h3></div>
+<div className={"space-y-2"}><Label >治疗方案</Label>
+<textarea className={"flex h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} rows={"4"} placeholder={"请输入治疗方案"} /></div>
+<div className={"space-y-2"}><Label >医嘱建议</Label>
+<textarea className={"flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} rows={"3"} placeholder={"请输入医嘱建议"} /></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>病历状态</h3></div>
+<div className={"space-y-2"}><Label >状态</Label>
+<div className={"flex flex-wrap gap-4 pt-2"}>{(statusOptions)?.map((option) => (<label className={"flex items-center gap-2 cursor-pointer"} key={option.value}><input className={"h-4 w-4"} type={"radio"} value={option.value} />
+<span >{option.label}</span></label>))}</div></div>
+<div className={"flex justify-end gap-3 pt-6"}><Button variant={"outline"} onClick={handleCancel}>取消</Button>
+<Button onClick={handleSubmit} loading={detailLoading.value}>{isEdit.value ? '保存' : '创建'}</Button></div></div></CardContent></Card>)}
 null</div>
     ) }
   })

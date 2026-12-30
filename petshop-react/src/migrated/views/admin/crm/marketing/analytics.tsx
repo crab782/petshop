@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/crm/marketing/analytics.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ref, onMounted, nextTick, onBeforeUnmount } from '@/migration/compat'
 import { toast } from 'sonner'
 import { TrendingUp, Users, ShoppingCart, DollarSign } from '@/migration/compat/icons'
@@ -18,7 +18,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
 
 
 export const Analytics = AnalyticsPage
@@ -192,9 +191,9 @@ onBeforeUnmount(() => {
 <div ><p className={"text-2xl font-bold"}>¥
 {(analytics.value?.totalRevenue || 0).toFixed(2)}</p>
 <p className={"text-sm text-muted-foreground"}>活动收入</p></div></div></CardContent></Card></div>
-<div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><Card ><CardContent className={"pt-6"}><div ref={__bindRef(campaignChartRef)} className={"h-[300px]"} /></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div ref={__bindRef(couponChartRef)} className={"h-[300px]"} /></CardContent></Card></div>
-<Card ><CardContent className={"pt-6"}><div ref={__bindRef(conversionChartRef)} className={"h-[300px]"} /></CardContent></Card>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><Card ><CardContent className={"pt-6"}><div className={"h-[300px]"} ref={__bindRef(campaignChartRef)} /></CardContent></Card>
+<Card ><CardContent className={"pt-6"}><div className={"h-[300px]"} ref={__bindRef(couponChartRef)} /></CardContent></Card></div>
+<Card ><CardContent className={"pt-6"}><div className={"h-[300px]"} ref={__bindRef(conversionChartRef)} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"text-lg"}>活动效果排行</CardTitle></CardHeader>
 <CardContent ><div className={"border rounded-lg overflow-hidden"}><table className={"w-full"}><thead className={"bg-muted/50"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium"}>排名</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>活动名称</th>
@@ -203,7 +202,7 @@ onBeforeUnmount(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>转化人数</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>转化率</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>收入</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"7"}> 暂无数据 </td></tr>
+<tbody className={"divide-y"}>{!analytics.value?.campaignRanking || analytics.value?.campaignRanking.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"7"}> 暂无数据 </td></tr>) : null}
 {(analytics.value?.campaignRanking)?.map((campaign, index) => (<tr className={"hover:bg-muted/50"} key={campaign.id}><td className={"px-4 py-3 text-sm"}>{index + 1}</td>
 <td className={"px-4 py-3 text-sm"}>{campaign.name}</td>
 <td className={"px-4 py-3 text-sm"}>{campaign.type}</td>

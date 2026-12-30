@@ -346,8 +346,48 @@ onMounted(() => {
 <div className={"filter-actions flex justify-end pt-3 border-t border-gray-200"}><span className={"total-count text-sm text-gray-600"}>共 
 {total.value}
  条提醒</span></div></div></CardContent></Card>
-<div className={"reminders-content"}><div className={"flex justify-center py-8"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>
-null
+<div className={"reminders-content"}>{loading.value ? (<div className={"flex justify-center py-8"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>) : ((filteredReminders.value?.length === 0 ? (<div className={"text-center py-8 text-gray-500"}> 暂无提醒 </div>) : (<div className={"overflow-x-auto"}><table className={"reminders-table w-full"}><thead ><tr className={"border-b border-gray-200 bg-gray-50"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]"}>类型</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]"}>宠物</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 min-w-[200px]"}>提醒内容</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[180px]"}>提醒时间</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]"}>状态</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[220px]"}>操作</th></tr></thead>
+<tbody >{(filteredReminders.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3"}><Badge className={"text-xs"} style={[{ backgroundColor: getTypeColor(row.reminderType) + '20', color: getTypeColor(row.reminderType), borderColor: getTypeColor(row.reminderType) }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{getTypeLabel(row.reminderType)}</Badge></td>
+<td className={"px-4 py-3"}><div className={"pet-cell flex items-center gap-2"}><Avatar className={"w-8 h-8"} src={pets.value?.find(p => p.id === row.petId)?.avatar} />
+<span >{row.petName}</span></div></td>
+<td className={"px-4 py-3"}><div className={"reminder-content flex flex-col gap-1"}><div className={"reminder-title font-medium text-gray-800"}>{row.reminderTitle}</div>
+{row.reminderContent ? (<div className={"reminder-desc text-xs text-gray-500"}>{row.reminderContent}</div>) : null}</div></td>
+<td className={"px-4 py-3"}><div className={"datetime-cell flex items-center gap-2 text-sm text-gray-600"}><Calendar className={"w-4 h-4"} />
+<span >{row.reminderTime}</span></div></td>
+<td className={"px-4 py-3"}><Badge className={cn("text-xs", getStatusTagType(row.status))}>{getStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}>{row.status === 'pending' ? (<Button className={"flex items-center gap-1 text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleMarkCompleted(row) }}><Check className={"w-4 h-4"} />
+ 完成 </Button>) : null}
+{row.status === 'pending' ? (<Button className={"flex items-center gap-1 text-yellow-600 hover:text-yellow-700 hover:bg-yellow-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleMarkSent(row) }}> 已提醒 </Button>) : null}
+<Button className={"flex items-center gap-1"} variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Pencil className={"w-4 h-4"} />
+ 编辑 </Button>
+<Button className={"flex items-center gap-1 text-red-500 hover:text-red-600 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4"} />
+ 删除 </Button></div></td></tr>))}</tbody></table></div>)))}
+{filteredReminders.value?.length === 0 ? (<div className={"text-center py-8 text-gray-500"}> 暂无提醒 </div>) : (<div className={"overflow-x-auto"}><table className={"reminders-table w-full"}><thead ><tr className={"border-b border-gray-200 bg-gray-50"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]"}>类型</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]"}>宠物</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 min-w-[200px]"}>提醒内容</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[180px]"}>提醒时间</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]"}>状态</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[220px]"}>操作</th></tr></thead>
+<tbody >{(filteredReminders.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3"}><Badge className={"text-xs"} style={[{ backgroundColor: getTypeColor(row.reminderType) + '20', color: getTypeColor(row.reminderType), borderColor: getTypeColor(row.reminderType) }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{getTypeLabel(row.reminderType)}</Badge></td>
+<td className={"px-4 py-3"}><div className={"pet-cell flex items-center gap-2"}><Avatar className={"w-8 h-8"} src={pets.value?.find(p => p.id === row.petId)?.avatar} />
+<span >{row.petName}</span></div></td>
+<td className={"px-4 py-3"}><div className={"reminder-content flex flex-col gap-1"}><div className={"reminder-title font-medium text-gray-800"}>{row.reminderTitle}</div>
+{row.reminderContent ? (<div className={"reminder-desc text-xs text-gray-500"}>{row.reminderContent}</div>) : null}</div></td>
+<td className={"px-4 py-3"}><div className={"datetime-cell flex items-center gap-2 text-sm text-gray-600"}><Calendar className={"w-4 h-4"} />
+<span >{row.reminderTime}</span></div></td>
+<td className={"px-4 py-3"}><Badge className={cn("text-xs", getStatusTagType(row.status))}>{getStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}>{row.status === 'pending' ? (<Button className={"flex items-center gap-1 text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleMarkCompleted(row) }}><Check className={"w-4 h-4"} />
+ 完成 </Button>) : null}
+{row.status === 'pending' ? (<Button className={"flex items-center gap-1 text-yellow-600 hover:text-yellow-700 hover:bg-yellow-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleMarkSent(row) }}> 已提醒 </Button>) : null}
+<Button className={"flex items-center gap-1"} variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Pencil className={"w-4 h-4"} />
+ 编辑 </Button>
+<Button className={"flex items-center gap-1 text-red-500 hover:text-red-600 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4"} />
+ 删除 </Button></div></td></tr>))}</tbody></table></div>)}
 null
 <div className={"pagination-container flex justify-end mt-6 py-4"}><div className={"flex items-center gap-4"}><span className={"text-sm text-gray-600"}>共 
 {total.value}
@@ -358,8 +398,8 @@ null
 <SelectItem value={"50"}>50 条/页</SelectItem>
 <SelectItem value={"100"}>100 条/页</SelectItem></SelectContent></Select>
 <div className={"flex items-center gap-1"}><Button variant={"outline"} size={"icon"} disabled={currentPage.value === 1} onClick={(e) => { handlePageChange(currentPage.value - 1) }}><ChevronLeft className={"w-4 h-4"} /></Button>
-{(totalPages.value)?.map((page) => (<><Button variant={page === currentPage.value ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>
-null</>))}
+{(totalPages.value)?.map((page) => (<>{page === 1 || page === totalPages.value || (page >= currentPage.value - 1 && page <= currentPage.value + 1) ? (<Button variant={page === currentPage.value ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>) : ((page === currentPage.value - 2 || page === currentPage.value + 2 ? (<span className={"px-2"}>...</span>) : null))}
+{page === currentPage.value - 2 || page === currentPage.value + 2 ? (<span className={"px-2"}>...</span>) : null}</>))}
 <Button variant={"outline"} size={"icon"} disabled={currentPage.value === totalPages.value} onClick={(e) => { handlePageChange(currentPage.value + 1) }}><ChevronRight className={"w-4 h-4"} /></Button></div></div></div></div></div>
 <Dialog onOpenChange={(v) => { !v && resetForm() }}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"flex items-center gap-4"}><label className={"w-[100px] text-sm text-gray-600"}>宠物 

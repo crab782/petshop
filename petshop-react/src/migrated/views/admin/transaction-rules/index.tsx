@@ -380,7 +380,7 @@ onMounted(() => {
 <Dialog onClose={resetForm}><div className={"fixed inset-0 z-50 flex items-center justify-center bg-black/50"}><div className={"bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto"}><div className={"p-6 border-b"}><h3 className={"text-lg font-semibold text-gray-900"}>{dialogTitle.value}</h3></div>
 <div className={"p-6 space-y-4"}><div ><Label >规则名称</Label>
 <Input placeholder={"请输入规则名称"} maxLength={"100"} className={cn("", formErrors.name ? 'border-red-500' : '')} />
-<p className={"text-sm text-red-500 mt-1"}>{formErrors.name}</p></div>
+{formErrors.name ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.name}</p>) : null}</div>
 <div ><Label >描述</Label>
 <textarea className={"w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"} placeholder={"请输入规则描述"} rows={"3"} maxLength={"500"} /></div>
 <div className={"border-t pt-4"}><div className={"flex items-center gap-2 mb-4"}><CreditCard className={"w-4 h-4"} />
@@ -411,17 +411,17 @@ onMounted(() => {
 <div className={"space-y-3"}><div ><Label >最小交易金额</Label>
 <div className={"flex items-center gap-2"}><input type={"number"} min={0} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.minAmount ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>元</span></div>
-<p className={"text-sm text-red-500 mt-1"}>{formErrors.minAmount}</p>
+{formErrors.minAmount ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.minAmount}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>单笔订单的最小金额</p></div>
 <div ><Label >最大交易金额</Label>
 <div className={"flex items-center gap-2"}><input type={"number"} min={0} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.maxAmount ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>元</span></div>
-<p className={"text-sm text-red-500 mt-1"}>{formErrors.maxAmount}</p>
+{formErrors.maxAmount ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.maxAmount}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>单笔订单的最大金额</p></div>
 <div ><Label >日交易限额</Label>
 <div className={"flex items-center gap-2"}><input type={"number"} min={0} className={cn("w-full rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500", formErrors.dailyLimit ? 'border-red-500' : 'border')} />
 <span className={"text-sm text-gray-500"}>元</span></div>
-<p className={"text-sm text-red-500 mt-1"}>{formErrors.dailyLimit}</p>
+{formErrors.dailyLimit ? (<p className={"text-sm text-red-500 mt-1"}>{formErrors.dailyLimit}</p>) : null}
 <p className={"text-xs text-gray-500 mt-1"}>单个用户每日累计交易限额</p></div></div></div>
 <div className={"border-t pt-4"}><div className={"flex items-center gap-2 mb-4"}><h4 className={"text-base font-semibold text-gray-900"}>其他设置</h4></div>
 <div className={"flex items-center gap-2"}><Label >状态</Label>

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Printer, Download, RefreshCw, Plus, Eye, Edit, Trash2 } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -18,12 +18,12 @@ import { SelectValue } from '@/components/ui/select'
 import { SelectContent } from '@/components/ui/select'
 import { SelectItem } from '@/components/ui/select'
 import { getMerchantMedicalRecords, deleteMerchantMedicalRecord } from '@/api/merchant-medical'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync } from '@/hooks'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const searchForm = reactive({
   keyword: '',
@@ -42,7 +42,7 @@ const {
   data: recordsData,
   loading: tableLoading,
   execute: fetchRecords
-} = createAsync<any>(async () => {
+} = useAsync<any>(async () => {
   const params: any = {
     page: pagination.page,
     pageSize: pagination.pageSize,
@@ -191,8 +191,33 @@ onMounted(() => {
 <div className={"flex gap-2"}><Button onClick={handleSearch}>搜索</Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"p-0"}><div className={"flex items-center justify-center py-12"}><RefreshCw className={"h-6 w-6 animate-spin text-gray-400"} />
-<span className={"ml-2 text-gray-500"}>加载中...</span></div>
+<Card ><CardContent className={"p-0"}>{tableLoading.value ? (<div className={"flex items-center justify-center py-12"}><RefreshCw className={"h-6 w-6 animate-spin text-gray-400"} />
+<span className={"ml-2 text-gray-500"}>加载中...</span></div>) : (<table className={"w-full"}><thead ><tr className={"border-b bg-gray-50"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>病历编号</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>宠物名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>宠物类型</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>主人姓名</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>主诉</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>初步诊断</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>状态</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>创建时间</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>操作</th></tr></thead>
+<tbody >{(recordsData.value)?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm"}>{row.petName}</td>
+<td className={"px-4 py-3 text-sm"}>{row.petType}</td>
+<td className={"px-4 py-3 text-sm"}>{row.ownerName}</td>
+<td className={"px-4 py-3 text-sm"}>{row.chiefComplaint}</td>
+<td className={"px-4 py-3 text-sm"}>{row.initialDiagnosis}</td>
+<td className={"px-4 py-3 text-sm"}><span className={cn("", `px-2 py-1 rounded text-xs font-medium ${statusMap[row.status]?.class}`)}>{statusMap[row.status]?.text}</span></td>
+<td className={"px-4 py-3 text-sm text-gray-500"}>{row.createTime}</td>
+<td className={"px-4 py-3 text-sm"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleView(row) }}><Eye className={"h-3 w-3 mr-1"} />
+ 查看 </Button>
+<Button size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-3 w-3 mr-1"} />
+ 编辑 </Button>
+<Button size={"sm"} variant={"secondary"} onClick={(e) => { handlePrint(row) }}><Printer className={"h-3 w-3 mr-1"} />
+ 打印 </Button>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-3 w-3 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{!recordsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table>)}
 null
 <div className={"flex items-center justify-between px-4 py-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}

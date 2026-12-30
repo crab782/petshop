@@ -126,7 +126,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-24"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-24"}>评分</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-24"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}>暂无技师数据</td></tr>
+<tbody >{filteredTechnicians.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}>暂无技师数据</td></tr>) : null}
 {(filteredTechnicians.value)?.map((tech) => (<tr className={"border-b hover:bg-gray-50"} key={tech.id}><td className={"px-4 py-3"}><input className={"h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"} type={"radio"} checked={selectedTechnician.value === tech.id} onChange={(e) => { selectedTechnician.value = tech.id }} /></td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-3"}><div className={"h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center"}><User className={"h-5 w-5 text-blue-500"} /></div>
 <span className={"font-medium text-sm"}>{tech.name}</span></div></td>
@@ -145,7 +145,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>服务项目</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-44"}>预约时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-24"}>状态</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"6"}>暂无待分配预约</td></tr>
+<tbody >{appointmentList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"6"}>暂无待分配预约</td></tr>) : null}
 {(appointmentList.value)?.map((apt) => (<tr className={"border-b hover:bg-gray-50"} key={apt.appointmentId}><td className={"px-4 py-3"}><input className={"h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"} type={"radio"} checked={selectedAppointment.value === apt.appointmentId} onChange={(e) => { selectedAppointment.value = apt.appointmentId }} /></td>
 <td className={"px-4 py-3 text-sm"}>{apt.userName}</td>
 <td className={"px-4 py-3 text-sm"}>{apt.petName}</td>

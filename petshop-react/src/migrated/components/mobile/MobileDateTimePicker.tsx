@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobileDateTimePicker.vue */
 import * as React from 'react'
-import { __bindIndexedRef, __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef, __bindIndexedRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, watch, onMounted, nextTick } from '@/migration/compat'
 import { cn } from '@/lib/utils'
@@ -336,10 +336,10 @@ const pickerClasses = computed(() =>
     return { __jsx: () => (
 <div className={"vs-3q5hum mobile-datetime-picker"}><div onClick={handleCancel} className={cn("", overlayClasses.value)} />
 <div className={cn("", pickerClasses.value)}><div className={"flex items-center justify-between px-4 py-3 border-b border-border"}><button className={"text-muted-foreground text-base min-h-[44px] px-2 touch-manipulation"} onClick={handleCancel}>{cancelText}</button>
-<span className={"text-base font-medium text-foreground"}>{title}</span>
+{title ? (<span className={"text-base font-medium text-foreground"}>{title}</span>) : null}
 <button className={"text-primary text-base font-medium min-h-[44px] px-2 touch-manipulation"} onClick={handleConfirm}>{confirmText}</button></div>
 <div className={"flex relative overflow-hidden"} style={[{ height: `${ITEM_HEIGHT * VISIBLE_ITEMS}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[44px] border-y border-primary/30 bg-primary/5 pointer-events-none z-0"} />
-{(columns.value)?.map((column, colIndex) => (<div ref={__bindIndexedRef(columnRefs, colIndex)} className={"flex-1 relative overflow-y-auto snap-y snap-mandatory scrollbar-hide"} key={colIndex} onScroll={(e) => { handleScroll(e, colIndex) }} style={[{ scrollSnapType: 'y mandatory' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"py-[88px]"}>{(column.values)?.map((value, idx) => (<div key={idx} className={cn("h-[44px] flex items-center justify-center text-base snap-center transition-all duration-150", [
+{(columns.value)?.map((column, colIndex) => (<div className={"flex-1 relative overflow-y-auto snap-y snap-mandatory scrollbar-hide"} key={colIndex} ref={__bindIndexedRef(columnRefs, colIndex)} onScroll={(e) => { handleScroll(e, colIndex) }} style={[{ scrollSnapType: 'y mandatory' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"py-[88px]"}>{(column.values)?.map((value, idx) => (<div key={idx} className={cn("h-[44px] flex items-center justify-center text-base snap-center transition-all duration-150", [
                 currentIndexes.value[colIndex] === idx
                   ? 'text-foreground font-medium'
                   : 'text-muted-foreground',

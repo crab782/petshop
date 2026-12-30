@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Save, Search, User, PawPrint } from '@/migration/compat/icons'
 import { searchPets, type Pet } from '@/api/pet'
@@ -25,8 +25,8 @@ import './admit.migrated.css'
 export const Admit = AdmitPage
 export default function AdmitPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -134,9 +134,9 @@ onMounted(() => {
  返回 </Button>
 <h2 className={"text-xl font-semibold"}>住院登记</h2></div></div>
 <div className={"grid grid-cols-1 lg:grid-cols-3 gap-6"}><div className={"lg:col-span-2"}><div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>宠物信息</h3>
-<div className={"mb-6"}><div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"} />
+{!selectedPet.value ? (<div className={"mb-6"}><div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"} />
 <Input className={"pl-9"} placeholder={"搜索宠物名称或主人姓名"} onFocus={(e) => { showPetSearch.value = true }} onInput={searchPetsList} /></div>
-<div className={"mt-2 border rounded-lg overflow-hidden"}>{(pets.value)?.map((pet) => (<div className={"p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"} key={pet.id} onClick={(e) => { selectPet(pet) }}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
+{showPetSearch.value && pets.value?.length > 0 ? (<div className={"mt-2 border rounded-lg overflow-hidden"}>{(pets.value)?.map((pet) => (<div className={"p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"} key={pet.id} onClick={(e) => { selectPet(pet) }}><div className={"flex items-center gap-2"}><PawPrint className={"w-4 h-4 text-muted-foreground"} />
 <span className={"font-medium"}>{pet.name}</span>
 <span className={"text-muted-foreground text-sm"}>{pet.species}
  - 
@@ -146,7 +146,17 @@ onMounted(() => {
 {pet.ownerName}
  (
 {pet.ownerPhone}
-) </div></div>))}</div></div>
+) </div></div>))}</div>) : null}</div>) : (<div className={"mb-6 p-4 rounded-lg bg-gray-50/50"}><div className={"flex items-center justify-between"}><div className={"flex items-center gap-3"}><div className={"w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center"}><PawPrint className={"w-6 h-6 text-primary"} /></div>
+<div ><div className={"font-semibold"}>{selectedPet.value?.name}</div>
+<div className={"text-sm text-muted-foreground"}>{selectedPet.value?.species}
+ - 
+{selectedPet.value?.breed}
+ · 
+{selectedPet.value?.gender === 'male' ? '公' : '母'}
+ · 
+{selectedPet.value?.age}
+岁 </div></div></div>
+<Button variant={"outline"} size={"sm"} onClick={(e) => { selectedPet.value = null; form.value.petId = 0 }}> 更换 </Button></div></div>)}
 null
 <div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label htmlFor={"ownerName"}>主人姓名</Label>
 <Input id={"ownerName"} placeholder={"请输入主人姓名"} /></div>

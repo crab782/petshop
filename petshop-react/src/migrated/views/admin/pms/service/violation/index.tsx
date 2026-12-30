@@ -12,7 +12,7 @@ import {
   type ViolationRecord,
   type ViolationHandleRequest
 } from '@/api/pms/service-control'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 import {
   Search,
   RefreshCw,
@@ -52,7 +52,7 @@ const loading = ref(false)
 const violationList = ref<ViolationRecord[]>([])
 const searchQuery = ref('')
 
-const { page, pageSize, total, setPage, setPageSize, setTotal } = createPagination(1, 10)
+const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const statusFilter = ref('')
 const violationTypeFilter = ref('')
@@ -313,21 +313,45 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left font-medium"}>罚款金额</th>
 <th className={"px-4 py-3 text-left font-medium"}>发现时间</th>
 <th className={"px-4 py-3 text-left font-medium"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>
-null
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>) : ((paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3"}>{item.serviceName}</td>
+<td className={"px-4 py-3"}><Badge variant={"outline"}>{getViolationTypeText(item.violationType)}</Badge></td>
+<td className={"px-4 py-3 max-w-xs truncate"}>{item.description}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.penaltyAmount ? (<span className={"text-red-500 font-bold"}> ¥
+{item.penaltyAmount}</span>) : (<span className={"text-muted-foreground"}>-</span>)}
+null</td>
+<td className={"px-4 py-3"}>{item.createdAt}</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button>
+{item.status !== 'closed' ? (<Button size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button>) : null}</div></td></tr>)))))}
+{paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3"}>{item.serviceName}</td>
+<td className={"px-4 py-3"}><Badge variant={"outline"}>{getViolationTypeText(item.violationType)}</Badge></td>
+<td className={"px-4 py-3 max-w-xs truncate"}>{item.description}</td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.penaltyAmount ? (<span className={"text-red-500 font-bold"}> ¥
+{item.penaltyAmount}</span>) : (<span className={"text-muted-foreground"}>-</span>)}
+null</td>
+<td className={"px-4 py-3"}>{item.createdAt}</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button>
+{item.status !== 'closed' ? (<Button size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button>) : null}</div></td></tr>)))}
 {(paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
 <td className={"px-4 py-3"}>{item.merchantName}</td>
 <td className={"px-4 py-3"}>{item.serviceName}</td>
 <td className={"px-4 py-3"}><Badge variant={"outline"}>{getViolationTypeText(item.violationType)}</Badge></td>
 <td className={"px-4 py-3 max-w-xs truncate"}>{item.description}</td>
 <td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
-<td className={"px-4 py-3"}><span className={"text-red-500 font-bold"}> ¥
-{item.penaltyAmount}</span>
+<td className={"px-4 py-3"}>{item.penaltyAmount ? (<span className={"text-red-500 font-bold"}> ¥
+{item.penaltyAmount}</span>) : (<span className={"text-muted-foreground"}>-</span>)}
 null</td>
 <td className={"px-4 py-3"}>{item.createdAt}</td>
 <td className={"px-4 py-3"}><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
-<Button size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button></div></td></tr>))}</tbody></table></div>
+{item.status !== 'closed' ? (<Button size={"sm"} onClick={(e) => { handleProcess(item) }}> 处理 </Button>) : null}</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between px-4 py-3 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>
@@ -340,7 +364,7 @@ null</td>
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >违规详情</DialogTitle></DialogHeader>
-<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>违规 ID</Label>
+{currentViolation.value ? (<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>违规 ID</Label>
 <div >{currentViolation.value?.id}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>商家名称</Label>
 <div >{currentViolation.value?.merchantName}</div></div>
@@ -358,11 +382,11 @@ null</td>
 <div >{currentViolation.value?.handlerName || '-'}</div></div>
 <div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>违规描述</Label>
 <div >{currentViolation.value?.description}</div></div>
-<div className={"space-y-1"}><Label className={"text-muted-foreground"}>处罚类型</Label>
-<div >{currentViolation.value?.penaltyType}</div></div>
-<div className={"space-y-1"}><Label className={"text-muted-foreground"}>罚款金额</Label>
+{currentViolation.value?.penaltyType ? (<div className={"space-y-1"}><Label className={"text-muted-foreground"}>处罚类型</Label>
+<div >{currentViolation.value?.penaltyType}</div></div>) : null}
+{currentViolation.value?.penaltyAmount ? (<div className={"space-y-1"}><Label className={"text-muted-foreground"}>罚款金额</Label>
 <div className={"text-red-500 font-bold"}>¥
-{currentViolation.value?.penaltyAmount}</div></div></div></DialogContent></Dialog>
+{currentViolation.value?.penaltyAmount}</div></div>) : null}</div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-lg"}><DialogHeader ><DialogTitle >处理违规</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"flex items-center gap-2"}><Label >当前状态</Label>
 <Badge variant={getStatusBadgeVariant(currentViolation.value?.status || 'pending')}>{getStatusText(currentViolation.value?.status || 'pending')}</Badge></div>
@@ -374,15 +398,15 @@ null</td>
 <span >已处罚</span></label>
 <label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={"closed"} />
 <span >已关闭</span></label></div></div>
-<div className={"space-y-2"}><Label >处罚类型</Label>
+{handleForm.value?.status === 'penalized' ? (<div className={"space-y-2"}><Label >处罚类型</Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择处罚类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"warning"}>警告</SelectItem>
 <SelectItem value={"fine"}>罚款</SelectItem>
 <SelectItem value={"suspension"}>停业整顿</SelectItem>
-<SelectItem value={"ban"}>永久封禁</SelectItem></SelectContent></Select></div>
-<div className={"space-y-2"}><Label >罚款金额</Label>
+<SelectItem value={"ban"}>永久封禁</SelectItem></SelectContent></Select></div>) : null}
+{handleForm.value?.penaltyType === 'fine' ? (<div className={"space-y-2"}><Label >罚款金额</Label>
 <div className={"flex items-center gap-2"}><Input className={"w-40"} type={"number"} min={0} step={"100"} />
-<span className={"text-muted-foreground"}>元</span></div></div>
+<span className={"text-muted-foreground"}>元</span></div></div>) : null}
 <div className={"space-y-2"}><Label >处理结果说明 
 <span className={"text-red-500"}>*</span></Label>
 <Textarea rows={4} placeholder={"请输入处理结果说明"} /></div></div>

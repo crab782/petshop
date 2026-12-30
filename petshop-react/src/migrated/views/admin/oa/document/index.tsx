@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElDatePicker, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElPagination, ElSelect, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Search, Plus, Edit, Trash2, Eye, Download, RefreshCw, Clock, Check } from '@/migration/compat/icons'
 import { getDocuments, deleteDocument, publishDocument, archiveDocument, withdrawDocument } from '@/api/admin/oa/document'
 import './index.migrated.css'
@@ -31,7 +31,7 @@ interface Document {
   updatedAt: string
 }
 
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const searchForm = ref({
@@ -234,11 +234,11 @@ onMounted(() => {
 <ElFormItem label={"发布日期"}><ElDatePicker type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} value-format={"YYYY-MM-DD"} style={["width: 240px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Refresh} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
-<ElCard className={"table-card"} vSlotHeader={({ row }) => (<><div className={"card-header"}><div className={"header-left"}><span className={"title"}>公文列表</span>
+<ElCard className={"table-card"} vSlotHeader={() => (<><div className={"card-header"}><div className={"header-left"}><span className={"title"}>公文列表</span>
 <ElButton type={"primary"} icon={Plus} onClick={handleAdd}>新建公文</ElButton></div>
-<div className={"header-right"}><span className={"selected-count"}>已选择 
+{selectedRows.value?.length > 0 ? (<div className={"header-right"}><span className={"selected-count"}>已选择 
 {selectedRows.value?.length}
- 项</span></div></div></>)}><ElTable loading={loading.value} data={tableData.value} border={true} stripe={true} onSelectionChange={handleSelectionChange}><ElTableColumn type={"selection"} width={"55"} />
+ 项</span></div>) : null}</div></>)}><ElTable loading={loading.value} data={tableData.value} border={true} stripe={true} onSelectionChange={handleSelectionChange}><ElTableColumn type={"selection"} width={"55"} />
 <ElTableColumn prop={"id"} label={"ID"} width={"80"} />
 <ElTableColumn prop={"title"} label={"标题"} min-width={"250"} show-overflow-tooltip={true} />
 <ElTableColumn prop={"docNumber"} label={"文号"} width={"150"} />
@@ -255,9 +255,9 @@ onMounted(() => {
 <ElTableColumn prop={"publishDate"} label={"发布日期"} width={"120"} vSlotDefault={({ row }) => (<>{formatDate(row.publishDate)}</>)} />
 <ElTableColumn label={"操作"} width={"280"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} icon={View} size={"small"} text={true} onClick={(e) => { handleView(row) }}>查看</ElButton>
 <ElButton type={"primary"} icon={Edit} size={"small"} text={true} onClick={(e) => { handleEdit(row) }}>编辑</ElButton>
-<ElButton type={"success"} size={"small"} text={true} onClick={(e) => { handlePublish(row) }}>发布</ElButton>
-null
-<ElButton type={"info"} size={"small"} text={true} onClick={(e) => { handleArchive(row) }}>归档</ElButton>
+{row.status === 'draft' ? (<ElButton type={"success"} size={"small"} text={true} onClick={(e) => { handlePublish(row) }}>发布</ElButton>) : ((row.status === 'published' ? (<ElButton type={"warning"} size={"small"} text={true} onClick={(e) => { handleWithdraw(row) }}>撤回</ElButton>) : null))}
+{row.status === 'published' ? (<ElButton type={"warning"} size={"small"} text={true} onClick={(e) => { handleWithdraw(row) }}>撤回</ElButton>) : null}
+{row.status === 'published' ? (<ElButton type={"info"} size={"small"} text={true} onClick={(e) => { handleArchive(row) }}>归档</ElButton>) : null}
 <ElButton type={"danger"} icon={Delete} size={"small"} text={true} onClick={(e) => { handleDelete(row) }}>删除</ElButton></>)} /></ElTable>
 <div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard></div>
     ) }

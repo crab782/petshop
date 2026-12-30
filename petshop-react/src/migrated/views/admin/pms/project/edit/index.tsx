@@ -1,9 +1,9 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/pms/project/edit/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Plus, Trash2, Save, FileText } from '@/migration/compat/icons'
 import type {
@@ -41,8 +41,8 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 // 表单引用
 const formRef = ref<HTMLFormElement>()
@@ -335,7 +335,7 @@ onMounted(() => {
 <CardDescription >{isEditMode.value ? '修改项目信息' : '创建新的运营项目'}</CardDescription></div>
 <Button variant={"outline"} onClick={handleCancel}><ArrowLeft className={"mr-2 h-4 w-4"} />
  返回 </Button></CardHeader>
-<CardContent ><form ref={__bindRef(formRef)} className={"space-y-6"}><div className={"space-y-4"}><div className={"flex items-center space-x-2"}><FileText className={"h-5 w-5 text-primary"} />
+<CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-4"}><div className={"flex items-center space-x-2"}><FileText className={"h-5 w-5 text-primary"} />
 <h3 className={"text-lg font-semibold"}>基本信息</h3></div>
 <div className={"border-t"} />
 <div className={"grid grid-cols-1 gap-4 md:grid-cols-2"}><div className={"space-y-2"}><Label htmlFor={"projectName"}>项目名称 
@@ -368,9 +368,9 @@ onMounted(() => {
 <textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"targetAudience"} placeholder={"请描述目标受众群体"} rows={"3"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"expectedResult"}>预期结果</Label>
 <textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"expectedResult"} placeholder={"请描述预期达成的结果"} rows={"3"} /></div>
-<div className={"space-y-2"}><Label htmlFor={"actualResult"}>实际结果</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"actualResult"} placeholder={"请描述实际达成的结果"} rows={"3"} /></div></div></div>
-<div className={"space-y-4"}><div className={"flex items-center justify-between"}><div className={"flex items-center space-x-2"}><FileText className={"h-5 w-5 text-primary"} />
+{isEditMode.value ? (<div className={"space-y-2"}><Label htmlFor={"actualResult"}>实际结果</Label>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"actualResult"} placeholder={"请描述实际达成的结果"} rows={"3"} /></div>) : null}</div></div>
+{isEditMode.value ? (<div className={"space-y-4"}><div className={"flex items-center justify-between"}><div className={"flex items-center space-x-2"}><FileText className={"h-5 w-5 text-primary"} />
 <h3 className={"text-lg font-semibold"}>任务分解</h3></div>
 <Button type={"button"} size={"sm"} onClick={handleAddTask}><Plus className={"mr-1 h-4 w-4"} />
  添加任务 </Button></div>
@@ -390,7 +390,7 @@ onMounted(() => {
 <TableCell ><Badge variant={getTaskStatusVariant(task.status) as any}>{getTaskStatusLabel(task.status)}</Badge></TableCell>
 <TableCell className={"text-right"}><div className={"flex justify-end space-x-2"}><Button variant={"ghost"} size={"sm"}>编辑</Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleDeleteTask(task) }}><Trash2 className={"h-4 w-4 text-destructive"} /></Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={7}> 暂无任务，请添加任务 </TableCell></TableRow></TableBody></Table></div></div>
+{tasks.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={7}> 暂无任务，请添加任务 </TableCell></TableRow>) : null}</TableBody></Table></div></div>) : null}
 <div className={"flex items-center space-x-2 border-t pt-4"}><Button type={"button"} onClick={handleSubmit} disabled={submitting.value}><Save className={"mr-2 h-4 w-4"} />
  
 {isEditMode.value ? '保存修改' : '创建项目'}</Button>

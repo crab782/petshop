@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi-dashboard/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted, onUnmounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -214,7 +214,7 @@ onUnmounted(() => {
 <Badge variant={"success"}>实时</Badge></div></CardHeader>
 <CardContent ><div className={"text-3xl font-bold text-gray-800 my-2"}> ¥ 
 {formatNumber(metrics.todayRevenue)}</div>
-<div className={cn("flex items-center text-sm", getTrendClass(metrics.revenueTrend))}><ArrowUp className={"w-4 h-4 mr-1"} />
+<div className={cn("flex items-center text-sm", getTrendClass(metrics.revenueTrend))}>{metrics.revenueTrend > 0 ? (<ArrowUp className={"w-4 h-4 mr-1"} />) : (<ArrowDown className={"w-4 h-4 mr-1"} />)}
 null
  
 {Math.abs(metrics.revenueTrend || 0)}
@@ -223,7 +223,7 @@ null
 <Badge variant={"warning"}>实时</Badge></div></CardHeader>
 <CardContent ><div className={"text-3xl font-bold text-gray-800 my-2"}>{metrics.todayAppointments}
  单 </div>
-<div className={cn("flex items-center text-sm", getTrendClass(metrics.appointmentTrend))}><ArrowUp className={"w-4 h-4 mr-1"} />
+<div className={cn("flex items-center text-sm", getTrendClass(metrics.appointmentTrend))}>{metrics.appointmentTrend > 0 ? (<ArrowUp className={"w-4 h-4 mr-1"} />) : (<ArrowDown className={"w-4 h-4 mr-1"} />)}
 null
  
 {Math.abs(metrics.appointmentTrend || 0)}
@@ -232,7 +232,7 @@ null
 <Badge >实时</Badge></div></CardHeader>
 <CardContent ><div className={"text-3xl font-bold text-gray-800 my-2"}>{metrics.todayOrders}
  单 </div>
-<div className={cn("flex items-center text-sm", getTrendClass(metrics.orderTrend))}><ArrowUp className={"w-4 h-4 mr-1"} />
+<div className={cn("flex items-center text-sm", getTrendClass(metrics.orderTrend))}>{metrics.orderTrend > 0 ? (<ArrowUp className={"w-4 h-4 mr-1"} />) : (<ArrowDown className={"w-4 h-4 mr-1"} />)}
 null
  
 {Math.abs(metrics.orderTrend || 0)}
@@ -242,11 +242,11 @@ null
 <CardContent ><div className={"text-3xl font-bold text-gray-800 my-2"}>{formatNumber(metrics.totalUsers)}</div>
 <div className={"text-xs text-gray-400 mt-1"}> 商家数：
 {formatNumber(metrics.totalMerchants)}</div></CardContent></Card></div>
-<div className={"mt-5 space-y-2"}>{(alerts)?.map((alert) => (<Alert key={alert.id} variant={getAlertVariant(alert.alertLevel)}><AlertTitle >{alert.title}</AlertTitle>
-<AlertDescription >{alert.message}</AlertDescription></Alert>))}</div>
+{alerts.length > 0 ? (<div className={"mt-5 space-y-2"}>{(alerts)?.map((alert) => (<Alert key={alert.id} variant={getAlertVariant(alert.alertLevel)}><AlertTitle >{alert.title}</AlertTitle>
+<AlertDescription >{alert.message}</AlertDescription></Alert>))}</div>) : null}
 <div className={"grid grid-cols-2 gap-5 mt-5"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >区域分布</CardTitle>
 <Badge className={"text-xs"} variant={"secondary"}>每 10 秒更新</Badge></div></CardHeader>
-<CardContent ><div ref={__bindRef(regionChartRef)} className={"h-72"} /></CardContent></Card>
+<CardContent ><div className={"h-72"} ref={__bindRef(regionChartRef)} /></CardContent></Card>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >商家排行榜 TOP 10</CardTitle>
 <Badge className={"text-xs"} variant={"secondary"}>每 30 秒更新</Badge></div></CardHeader>
 <CardContent ><div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead className={"w-12"}>排名</TableHead>
@@ -258,7 +258,7 @@ null
 <TableCell >{item.orderCount}</TableCell>
 <TableCell >¥ 
 {formatNumber(item.revenue)}</TableCell></TableRow>))}</TableBody></Table></div></CardContent></Card></div>
-<div className={"mt-5"}><div className={"flex justify-between items-center p-3 bg-gray-50 rounded-md"}><Badge className={"flex items-center gap-1"} variant={connected.value ? 'success' : 'destructive'}><Wifi className={"w-3 h-3"} />
+<div className={"mt-5"}><div className={"flex justify-between items-center p-3 bg-gray-50 rounded-md"}><Badge className={"flex items-center gap-1"} variant={connected.value ? 'success' : 'destructive'}>{connected.value ? (<Wifi className={"w-3 h-3"} />) : (<WifiOff className={"w-3 h-3"} />)}
 null
  
 {connected.value ? '已连接' : '未连接'}</Badge>

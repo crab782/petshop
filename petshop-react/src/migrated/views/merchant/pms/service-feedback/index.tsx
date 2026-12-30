@@ -273,10 +273,48 @@ onMounted(() => {
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input className={"pl-9 w-[250px]"} placeholder={"搜索用户/服务/反馈内容"} onKeyUp={(e) => { if (e.key !== "Enter") return; page.value = 1 }} /></div></div>
 <Button variant={"outline"} onClick={resetFilters}>重置</Button></div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : ((feedbacks.value?.length === 0 ? (<div className={"text-center py-8"}><div className={"w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center"}><MessageSquare className={"w-8 h-8 text-gray-400"} /></div>
+<p className={"text-gray-500"}>暂无服务反馈数据</p></div>) : (<div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[60px]"}>重要</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[120px]"}>用户名称</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600"}>服务名称</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[120px]"}>评分</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[80px]"}>类型</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600"}>反馈内容</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[100px]"}>回复状态</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[160px]"}>反馈时间</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[120px]"}>操作</th></tr></thead>
+<tbody >{(paginatedFeedbacks.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition"} key={row.id}><td className={"py-3 px-4 text-center"}><button onClick={(e) => { toggleImportant(row) }}><Star className={cn("", ['h-4 w-4', row.isImportant ? 'text-red-500 fill-red-500' : 'text-gray-300'])} /></button></td>
+<td className={"py-3 px-4 text-sm text-gray-700"}>{row.userName}</td>
+<td className={"py-3 px-4 text-sm text-gray-700 max-w-[150px] truncate"}>{row.serviceName}</td>
+<td className={"py-3 px-4"}><div className={"flex justify-center gap-0.5"}>{(renderStars(row.rating))?.map((filled, i) => (<span key={i}><Star className={cn("", ['h-4 w-4', filled ? 'text-amber-400 fill-amber-400' : 'text-gray-200'])} /></span>))}</div></td>
+<td className={"py-3 px-4 text-center"}><Badge className={cn("", getTypeTag(row.type).class)}>{getTypeTag(row.type).text}</Badge></td>
+<td className={"py-3 px-4 text-sm text-gray-700 max-w-[300px] truncate"}>{row.content}</td>
+<td className={"py-3 px-4 text-center"}>{row.responded ? (<Badge className={"bg-green-100 text-green-800"}>已回复</Badge>) : (<Badge className={"bg-gray-100 text-gray-800"}>待回复</Badge>)}
+null</td>
+<td className={"py-3 px-4 text-sm text-gray-700"}>{formatDate(row.createdAt)}</td>
+<td className={"py-3 px-4"}><Button className={"h-auto p-0 text-primary"} variant={"link"} size={"sm"} onClick={(e) => { handleReply(row) }}>{row.responded ? '追加回复' : '回复'}</Button></td></tr>))}</tbody></table></div>)))}
+{feedbacks.value?.length === 0 ? (<div className={"text-center py-8"}><div className={"w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center"}><MessageSquare className={"w-8 h-8 text-gray-400"} /></div>
+<p className={"text-gray-500"}>暂无服务反馈数据</p></div>) : (<div className={"overflow-x-auto"}><table className={"min-w-full"}><thead ><tr className={"border-b border-gray-200"}><th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[60px]"}>重要</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[120px]"}>用户名称</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600"}>服务名称</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[120px]"}>评分</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[80px]"}>类型</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600"}>反馈内容</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-gray-600 w-[100px]"}>回复状态</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[160px]"}>反馈时间</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-gray-600 w-[120px]"}>操作</th></tr></thead>
+<tbody >{(paginatedFeedbacks.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition"} key={row.id}><td className={"py-3 px-4 text-center"}><button onClick={(e) => { toggleImportant(row) }}><Star className={cn("", ['h-4 w-4', row.isImportant ? 'text-red-500 fill-red-500' : 'text-gray-300'])} /></button></td>
+<td className={"py-3 px-4 text-sm text-gray-700"}>{row.userName}</td>
+<td className={"py-3 px-4 text-sm text-gray-700 max-w-[150px] truncate"}>{row.serviceName}</td>
+<td className={"py-3 px-4"}><div className={"flex justify-center gap-0.5"}>{(renderStars(row.rating))?.map((filled, i) => (<span key={i}><Star className={cn("", ['h-4 w-4', filled ? 'text-amber-400 fill-amber-400' : 'text-gray-200'])} /></span>))}</div></td>
+<td className={"py-3 px-4 text-center"}><Badge className={cn("", getTypeTag(row.type).class)}>{getTypeTag(row.type).text}</Badge></td>
+<td className={"py-3 px-4 text-sm text-gray-700 max-w-[300px] truncate"}>{row.content}</td>
+<td className={"py-3 px-4 text-center"}>{row.responded ? (<Badge className={"bg-green-100 text-green-800"}>已回复</Badge>) : (<Badge className={"bg-gray-100 text-gray-800"}>待回复</Badge>)}
+null</td>
+<td className={"py-3 px-4 text-sm text-gray-700"}>{formatDate(row.createdAt)}</td>
+<td className={"py-3 px-4"}><Button className={"h-auto p-0 text-primary"} variant={"link"} size={"sm"} onClick={(e) => { handleReply(row) }}>{row.responded ? '追加回复' : '回复'}</Button></td></tr>))}</tbody></table></div>)}
 null
-null
-<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><span >共 
+{totalCount.value > 0 ? (<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><span >共 
 {totalCount.value}
  条</span>
 <span >每页</span>
@@ -291,9 +329,9 @@ null
  / 
 {totalPages.value}</span>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(page.value + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
-<Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
+<Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >{currentFeedback.value?.responded ? '追加回复' : '回复反馈'}</DialogTitle></DialogHeader>
-<div className={"space-y-4 py-4"}><div className={"bg-gray-50 p-4 rounded-lg space-y-2 text-sm text-gray-600"}><p ><strong >用户:</strong>
+{currentFeedback.value ? (<div className={"space-y-4 py-4"}><div className={"bg-gray-50 p-4 rounded-lg space-y-2 text-sm text-gray-600"}><p ><strong >用户:</strong>
  
 {currentFeedback.value?.userName}</p>
 <p ><strong >服务:</strong>
@@ -303,11 +341,11 @@ null
 <div className={"flex gap-0.5"}>{(renderStars(currentFeedback.value?.rating))?.map((filled, i) => (<span key={i}><Star className={cn("", ['h-4 w-4', filled ? 'text-amber-400 fill-amber-400' : 'text-gray-200'])} /></span>))}</div>
 <p ><strong >反馈内容:</strong></p>
 <p className={"bg-white p-3 rounded border-l-4 border-blue-500"}>{currentFeedback.value?.content}</p>
-<div className={"mt-4 pt-4 border-t"}><p ><strong >已回复:</strong></p>
-<p className={"bg-white p-3 rounded border-l-4 border-green-500"}>{currentFeedback.value?.responseContent}</p></div></div>
+{currentFeedback.value?.responseContent ? (<div className={"mt-4 pt-4 border-t"}><p ><strong >已回复:</strong></p>
+<p className={"bg-white p-3 rounded border-l-4 border-green-500"}>{currentFeedback.value?.responseContent}</p></div>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>回复内容 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={"4"} placeholder={"请输入回复内容"} /></div></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={"4"} placeholder={"请输入回复内容"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { replyDialogVisible.value = false }}>取消</Button>
 <Button className={"bg-primary"} onClick={submitReply}>提交回复</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

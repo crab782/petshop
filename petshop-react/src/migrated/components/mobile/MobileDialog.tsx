@@ -5,13 +5,15 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, watch } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
+const position: any = undefined
 const title: any = undefined
 const content: any = undefined
+const showConfirm: any = undefined
+const showCancel: any = undefined
 const cancelText: any = undefined
 const confirmText: any = undefined
-
 
 
 
@@ -146,12 +148,12 @@ watch(
 
     return { __jsx: () => (
 <div className={"vs-twkrx9 mobile-dialog"}><div onClick={handleOverlayClick} className={cn("", overlayClasses.value)} />
-<div onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} className={cn("", dialogClasses.value)} style={[{ transform: transformStyle.value || undefined }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"flex justify-center pt-3 pb-1"}><div className={"w-10 h-1 rounded-full bg-muted"} /></div>
-<div className={"px-6 py-4 text-center border-b border-border"}><h3 className={"text-lg font-medium text-foreground"}>{title}</h3></div>
-<div className={"px-6 py-4"}><SlotCompat ><p className={"text-base text-muted-foreground text-center leading-relaxed"}>{content}</p></SlotCompat></div>
-<div className={"flex border-t border-border"}><button className={"flex-1 py-4 text-base text-muted-foreground active:bg-accent/50 transition-colors touch-manipulation border-r border-border"} onClick={handleCancel}>{cancelText}</button>
-<button className={"flex-1 py-4 text-base text-primary font-medium active:bg-accent/50 transition-colors touch-manipulation"} onClick={handleConfirm}>{confirmText}</button></div>
-<div className={"h-[env(safe-area-inset-bottom)]"} /></div></div>
+<div onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} className={cn("", dialogClasses.value)} style={[{ transform: transformStyle.value || undefined }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{position === 'bottom' ? (<div className={"flex justify-center pt-3 pb-1"}><div className={"w-10 h-1 rounded-full bg-muted"} /></div>) : null}
+{title ? (<div className={"px-6 py-4 text-center border-b border-border"}><h3 className={"text-lg font-medium text-foreground"}>{title}</h3></div>) : null}
+<div className={"px-6 py-4"}><SlotCompat >{content ? (<p className={"text-base text-muted-foreground text-center leading-relaxed"}>{content}</p>) : null}</SlotCompat></div>
+{showConfirm || showCancel ? (<div className={"flex border-t border-border"}>{showCancel ? (<button className={"flex-1 py-4 text-base text-muted-foreground active:bg-accent/50 transition-colors touch-manipulation border-r border-border"} onClick={handleCancel}>{cancelText}</button>) : null}
+{showConfirm ? (<button className={"flex-1 py-4 text-base text-primary font-medium active:bg-accent/50 transition-colors touch-manipulation"} onClick={handleConfirm}>{confirmText}</button>) : null}</div>) : null}
+{position === 'bottom' ? (<div className={"h-[env(safe-area-inset-bottom)]"} />) : null}</div></div>
     ) }
   })
   return __vm.__jsx()

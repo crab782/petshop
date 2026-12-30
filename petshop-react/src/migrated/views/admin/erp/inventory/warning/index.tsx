@@ -78,22 +78,44 @@ onMounted(() => { fetchData() })
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>预警时间</th>
 <th className={"px-4 py-3 text-center text-sm font-medium border-b"}>处理状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>
-null
+ 加载中... </div></td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.warehouse}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.currentStock}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.warningStock}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.warningLevel === 'severe' ? (<Badge variant={"destructive"}>严重</Badge>) : (<Badge variant={"secondary"}>一般</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.warningDate}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.status === 'pending' ? (<Badge variant={"secondary"}>待处理</Badge>) : (<Badge className={"bg-green-500"} variant={"default"}>已处理</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+{row.status === 'pending' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleProcess(row) }}>处理</Button>) : null}</div></td></tr>)))))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.warehouse}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.currentStock}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.warningStock}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.warningLevel === 'severe' ? (<Badge variant={"destructive"}>严重</Badge>) : (<Badge variant={"secondary"}>一般</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.warningDate}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.status === 'pending' ? (<Badge variant={"secondary"}>待处理</Badge>) : (<Badge className={"bg-green-500"} variant={"default"}>已处理</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+{row.status === 'pending' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleProcess(row) }}>处理</Button>) : null}</div></td></tr>)))}
 {(tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.warehouse}</td>
 <td className={"px-4 py-3 text-sm text-center border-b"}>{row.currentStock}</td>
 <td className={"px-4 py-3 text-sm text-center border-b"}>{row.warningStock}</td>
-<td className={"px-4 py-3 text-sm text-center border-b"}><Badge variant={"destructive"}>严重</Badge>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.warningLevel === 'severe' ? (<Badge variant={"destructive"}>严重</Badge>) : (<Badge variant={"secondary"}>一般</Badge>)}
 null</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.warningDate}</td>
-<td className={"px-4 py-3 text-sm text-center border-b"}><Badge variant={"secondary"}>待处理</Badge>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.status === 'pending' ? (<Badge variant={"secondary"}>待处理</Badge>) : (<Badge className={"bg-green-500"} variant={"default"}>已处理</Badge>)}
 null</td>
 <td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
-<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleProcess(row) }}>处理</Button></div></td></tr>))}</tbody></table></div>
+{row.status === 'pending' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleProcess(row) }}>处理</Button>) : null}</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条记录 </div>
@@ -111,7 +133,7 @@ null</td>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>仓库</label>
 <p className={"text-sm font-medium"}>{currentWarning.value?.warehouse}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警等级</label>
-<p ><Badge variant={"destructive"}>严重</Badge>
+<p >{currentWarning.value?.warningLevel === 'severe' ? (<Badge variant={"destructive"}>严重</Badge>) : (<Badge variant={"secondary"}>一般</Badge>)}
 null</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>当前库存</label>
 <p className={"text-sm font-medium"}>{currentWarning.value?.currentStock}</p></div>
@@ -120,7 +142,7 @@ null</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预警时间</label>
 <p className={"text-sm font-medium"}>{currentWarning.value?.warningDate}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>处理状态</label>
-<p ><Badge variant={"secondary"}>待处理</Badge>
+<p >{currentWarning.value?.status === 'pending' ? (<Badge variant={"secondary"}>待处理</Badge>) : (<Badge className={"bg-green-500"} variant={"default"}>已处理</Badge>)}
 null</p></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

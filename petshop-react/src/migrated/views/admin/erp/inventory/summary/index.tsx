@@ -94,23 +94,53 @@ onMounted(() => { fetchData() })
 <th className={"px-4 py-3 text-right text-sm font-medium border-b"}>库存价值</th>
 <th className={"px-4 py-3 text-center text-sm font-medium border-b"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>
-null
-{(tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
+ 加载中... </div></td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
-<td className={"px-4 py-3 text-sm text-center border-b"}><Badge variant={"default"}>商品</Badge>
-null
-null</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.category === 'product' ? (<Badge variant={"default"}>商品</Badge>) : ((row.category === 'medicine' ? (<Badge className={"bg-green-500"} variant={"default"}>药品</Badge>) : ((row.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null))))}
+{row.category === 'medicine' ? (<Badge className={"bg-green-500"} variant={"default"}>药品</Badge>) : ((row.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null))}
+{row.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.warehouse}</td>
 <td className={"px-4 py-3 text-sm text-center border-b"}><span className={cn("", row.stockQuantity <= row.warningStock ? 'text-red-500 font-bold' : '')}>{row.stockQuantity}</span></td>
 <td className={"px-4 py-3 text-sm text-right border-b"}>¥
 {row.unitPrice.toFixed(2)}</td>
 <td className={"px-4 py-3 text-sm text-right border-b text-red-500 font-medium"}>¥
 {row.totalValue.toFixed(2)}</td>
-<td className={"px-4 py-3 text-sm text-center border-b"}><Badge className={"bg-green-500"} variant={"default"}>正常</Badge>
-null
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.stockStatus === 'normal' ? (<Badge className={"bg-green-500"} variant={"default"}>正常</Badge>) : ((row.stockStatus === 'warning' ? (<Badge variant={"secondary"}>预警</Badge>) : (<Badge variant={"destructive"}>缺货</Badge>)))}
+{row.stockStatus === 'warning' ? (<Badge variant={"secondary"}>预警</Badge>) : (<Badge variant={"destructive"}>缺货</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleTransfer(row) }}>调拨</Button></div></td></tr>)))))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.category === 'product' ? (<Badge variant={"default"}>商品</Badge>) : ((row.category === 'medicine' ? (<Badge className={"bg-green-500"} variant={"default"}>药品</Badge>) : ((row.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null))))}
+{row.category === 'medicine' ? (<Badge className={"bg-green-500"} variant={"default"}>药品</Badge>) : ((row.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null))}
+{row.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.warehouse}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}><span className={cn("", row.stockQuantity <= row.warningStock ? 'text-red-500 font-bold' : '')}>{row.stockQuantity}</span></td>
+<td className={"px-4 py-3 text-sm text-right border-b"}>¥
+{row.unitPrice.toFixed(2)}</td>
+<td className={"px-4 py-3 text-sm text-right border-b text-red-500 font-medium"}>¥
+{row.totalValue.toFixed(2)}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.stockStatus === 'normal' ? (<Badge className={"bg-green-500"} variant={"default"}>正常</Badge>) : ((row.stockStatus === 'warning' ? (<Badge variant={"secondary"}>预警</Badge>) : (<Badge variant={"destructive"}>缺货</Badge>)))}
+{row.stockStatus === 'warning' ? (<Badge variant={"secondary"}>预警</Badge>) : (<Badge variant={"destructive"}>缺货</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleTransfer(row) }}>调拨</Button></div></td></tr>)))}
+{(tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.productCode}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.category === 'product' ? (<Badge variant={"default"}>商品</Badge>) : ((row.category === 'medicine' ? (<Badge className={"bg-green-500"} variant={"default"}>药品</Badge>) : ((row.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null))))}
+{row.category === 'medicine' ? (<Badge className={"bg-green-500"} variant={"default"}>药品</Badge>) : ((row.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null))}
+{row.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.warehouse}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}><span className={cn("", row.stockQuantity <= row.warningStock ? 'text-red-500 font-bold' : '')}>{row.stockQuantity}</span></td>
+<td className={"px-4 py-3 text-sm text-right border-b"}>¥
+{row.unitPrice.toFixed(2)}</td>
+<td className={"px-4 py-3 text-sm text-right border-b text-red-500 font-medium"}>¥
+{row.totalValue.toFixed(2)}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.stockStatus === 'normal' ? (<Badge className={"bg-green-500"} variant={"default"}>正常</Badge>) : ((row.stockStatus === 'warning' ? (<Badge variant={"secondary"}>预警</Badge>) : (<Badge variant={"destructive"}>缺货</Badge>)))}
+{row.stockStatus === 'warning' ? (<Badge variant={"secondary"}>预警</Badge>) : (<Badge variant={"destructive"}>缺货</Badge>)}
 null</td>
 <td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
 <Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleTransfer(row) }}>调拨</Button></div></td></tr>))}</tbody></table></div>
@@ -129,9 +159,9 @@ null</td>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品名称</label>
 <p className={"text-sm font-medium"}>{currentInventory.value?.productName}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>分类</label>
-<p ><Badge variant={"default"}>商品</Badge>
-null
-null</p></div>
+<p >{currentInventory.value?.category === 'product' ? (<Badge variant={"default"}>商品</Badge>) : ((currentInventory.value?.category === 'medicine' ? (<Badge className={"bg-green-500"} variant={"default"}>药品</Badge>) : ((currentInventory.value?.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null))))}
+{currentInventory.value?.category === 'medicine' ? (<Badge className={"bg-green-500"} variant={"default"}>药品</Badge>) : ((currentInventory.value?.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null))}
+{currentInventory.value?.category === 'consumable' ? (<Badge variant={"secondary"}>耗材</Badge>) : null}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>仓库</label>
 <p className={"text-sm font-medium"}>{currentInventory.value?.warehouse}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>库存数量</label>

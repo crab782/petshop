@@ -2,16 +2,17 @@
 /* 由 petshop-vue 自动迁移生成：views/merchant/application/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElButton, ElCard, ElCol, ElCollapse, ElCollapseItem, ElDivider, ElIcon, ElRow, ElTimeline, ElTimelineItem } from '@/migration/compat/element'
-import { getRouter } from '@/migration/compat/router'
-const { Shop, OfficeBuilding, Connection, Clock, DocumentChecked, Check, Promotion } = ElementPlusIcons
+import { useRouter } from '@/migration/compat/router'
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import './index.migrated.css'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const { Shop, OfficeBuilding, Connection, Clock, DocumentChecked, Check, Promotion } = ElementPlusIcons
+
+const router = useRouter()
 
 const processSteps = [
   {

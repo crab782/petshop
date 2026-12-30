@@ -292,7 +292,7 @@ onMounted(() => {
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >内容详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>内容ID</label>
+{currentContent.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>内容ID</label>
 <div className={"font-mono"}>{currentContent.value?.contentId}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>用户</label>
 <div >{currentContent.value?.userName}
@@ -311,12 +311,12 @@ onMounted(() => {
 <div >{currentContent.value?.contentTitle}</div></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>内容预览</label>
 <div className={"p-2 border rounded-md bg-muted"}>{currentContent.value?.contentPreview}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
-<div >{currentContent.value?.handler}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
-<div >{currentContent.value?.handleTime}</div></div>
-<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
-<div >{currentContent.value?.handleResult}</div></div></div></div></DialogContent></Dialog>
+{currentContent.value?.handler ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理人</label>
+<div >{currentContent.value?.handler}</div></div>) : null}
+{currentContent.value?.handleTime ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理时间</label>
+<div >{currentContent.value?.handleTime}</div></div>) : null}
+{currentContent.value?.handleResult ? (<div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>处理结果</label>
+<div >{currentContent.value?.handleResult}</div></div>) : null}</div></div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >审核内容</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>内容ID</label>
 <Input modelValue={currentContent.value?.contentId} disabled={true} /></div>

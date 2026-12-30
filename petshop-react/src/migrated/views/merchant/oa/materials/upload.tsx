@@ -1,10 +1,10 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/materials/upload.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Upload, X, File as FileIcon } from '@/migration/compat/icons'
 import type { UploadMaterialData } from '@/api/oa'
@@ -13,12 +13,10 @@ import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
-const e: any = undefined
-
 
 export default function UploadPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const formRef = ref<HTMLFormElement>()
 
 const submitting = ref(false)
@@ -50,7 +48,7 @@ const fileInputRef = ref<HTMLInputElement>()
 const isDragging = ref(false)
 
 const handleDragOver = (event: DragEvent) => {
-  e.preventDefault()
+  event.preventDefault()
   isDragging.value = true
 }
 
@@ -59,7 +57,7 @@ const handleDragLeave = () => {
 }
 
 const handleDrop = (event: DragEvent) => {
-  e.preventDefault()
+  event.preventDefault()
   isDragging.value = false
   if (event.dataTransfer?.files) {
     addFiles(Array.from(event.dataTransfer.files))
@@ -148,7 +146,7 @@ const goBack = () => {
 <div className={"vs-czac5i p-6 max-w-4xl mx-auto"}><Card className={"shadow-sm"}><CardHeader className={"flex flex-row items-center gap-4 pb-4"}><Button variant={"ghost"} size={"sm"} onClick={goBack}><ArrowLeft className={"w-4 h-4 mr-2"} />
  返回 </Button>
 <CardTitle className={"text-xl"}>上传资料</CardTitle></CardHeader>
-<CardContent ><form ref={__bindRef(formRef)} className={"space-y-6"}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>资料标题</label>
+<CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>资料标题</label>
 <Input placeholder={"请输入资料标题"} maxLength={"200"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.title || '').length}
 /200</p></div>
@@ -163,19 +161,19 @@ const goBack = () => {
 <p className={"text-xs text-muted-foreground"}>内部：仅内部员工可见</p>
 <p className={"text-xs text-muted-foreground"}>私有：仅自己可见</p></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px] align-top pt-2"}>文件上传</label>
-<div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={(e) => { fileInputRef.value?.click() }} className={cn("relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors cursor-pointer", isDragging.value ? 'border-primary bg-primary/5' : 'border-border')}><input ref={__bindRef(fileInputRef)} className={"hidden"} type={"file"} multiple={true} onChange={handleFileSelect} />
+<div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} onClick={(e) => { fileInputRef.value?.click() }} className={cn("relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors cursor-pointer", isDragging.value ? 'border-primary bg-primary/5' : 'border-border')}><input className={"hidden"} ref={__bindRef(fileInputRef)} type={"file"} multiple={true} onChange={handleFileSelect} />
 <Upload className={"h-10 w-10 text-muted-foreground mx-auto"} />
 <p className={"mt-2 text-sm text-muted-foreground"}> 将文件拖到此处，或
 <em className={"text-primary"}>点击上传</em></p>
 <p className={"mt-1 text-xs text-muted-foreground"}> 支持各种文件格式，单个文件不超过 100MB </p></div>
-<div className={"space-y-2 mt-4"}>{(fileList.value)?.map((file, index) => (<div className={"flex items-center justify-between rounded-md border bg-muted p-3"} key={index}><div className={"flex items-center gap-3"}><FileIcon className={"h-5 w-5 text-muted-foreground"} />
+{fileList.value?.length > 0 ? (<div className={"space-y-2 mt-4"}>{(fileList.value)?.map((file, index) => (<div className={"flex items-center justify-between rounded-md border bg-muted p-3"} key={index}><div className={"flex items-center gap-3"}><FileIcon className={"h-5 w-5 text-muted-foreground"} />
 <div ><p className={"text-sm font-medium"}>{file.name}</p>
 <p className={"text-xs text-muted-foreground"}>{formatFileSize(file.size)}</p></div></div>
-<Button className={"text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { removeFile(index) }}><X className={"h-4 w-4"} /></Button></div>))}</div></div>
-<div className={"space-y-2"}><div className={"flex justify-between text-sm"}><span >上传进度</span>
+<Button className={"text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { removeFile(index) }}><X className={"h-4 w-4"} /></Button></div>))}</div>) : null}</div>
+{uploadProgress.value > 0 && uploadProgress.value < 100 ? (<div className={"space-y-2"}><div className={"flex justify-between text-sm"}><span >上传进度</span>
 <span >{uploadProgress.value}
 %</span></div>
-<div className={"w-full h-2 bg-muted rounded-full overflow-hidden"}><div className={"h-full bg-primary transition-all duration-300"} style={[{ width: uploadProgress.value + '%' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></div>
+<div className={"w-full h-2 bg-muted rounded-full overflow-hidden"}><div className={"h-full bg-primary transition-all duration-300"} style={[{ width: uploadProgress.value + '%' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></div>) : null}
 <div className={"flex gap-3"}><Button type={"button"} variant={"default"} loading={submitting.value} onClick={submitForm}> 上传 </Button>
 <Button type={"button"} variant={"outline"} onClick={goBack}>取消</Button></div></form></CardContent></Card></div>
     ) }

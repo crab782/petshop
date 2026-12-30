@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCompat, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElSelect, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, RotateCcw, Plus } from '@/migration/compat/icons'
 import { getPermissions, type Permission } from '@/api/open-api/permission'
@@ -15,7 +15,7 @@ import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const tableData = ref<Permission[]>([])
@@ -88,7 +88,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-h80lp6 app-container"}><ElCard vSlotHeader={({ row }) => (<><div className={"card-header"}><span >权限配置</span>
+<div className={"vs-h80lp6 app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >权限配置</span>
 <ElButton type={"primary"} onClick={handleCreate}><ElIcon ><Plus  /></ElIcon>
  新建权限 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"权限名称"}><ElInput placeholder={"请输入权限名称"} clearable={true} /></ElFormItem>
 <ElFormItem label={"分类"}><ElSelect placeholder={"请选择分类"} clearable={true}><ElOption label={"用户管理"} value={"user"} />

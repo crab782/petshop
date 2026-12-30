@@ -4,13 +4,13 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { cn } from '@/lib/utils'
 import './MobileTabBar.migrated.css'
-import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 import { DynamicComponent } from '@/migration/compat/jsx'
+import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 const items: any = undefined
-
+const showBadge: any = undefined
 
 
 
@@ -44,8 +44,8 @@ const emit = defineEmits<{
   (e: 'change', index: number, item: TabBarItem): void
 }>()
 
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const handleItemClick = (index: number, item: TabBarItem) => {
   emit('change', index, item)
@@ -75,9 +75,9 @@ const tabbarClasses = computed(() =>
           isActive(index, item)
             ? 'text-primary'
             : 'text-muted-foreground',
-        ])}><div className={"relative"}><DynamicComponent className={"w-6 h-6"} is={item.icon} />
+        ])}><div className={"relative"}>{typeof item.icon === 'object' ? (<DynamicComponent className={"w-6 h-6"} is={item.icon} />) : (<span className={"text-xl"}>{item.icon}</span>)}
 null
-<span className={"absolute -top-1 -right-1 min-w-[16px] h-4 px-1 text-xs text-white bg-destructive rounded-full flex items-center justify-center"}>{typeof item.badge === 'number' && item.badge > 99 ? '99+' : item.badge}</span></div>
+{showBadge && item.badge ? (<span className={"absolute -top-1 -right-1 min-w-[16px] h-4 px-1 text-xs text-white bg-destructive rounded-full flex items-center justify-center"}>{typeof item.badge === 'number' && item.badge > 99 ? '99+' : item.badge}</span>) : null}</div>
 <span className={"text-xs mt-1"}>{item.label}</span></button>))}</div></nav>
     ) }
   })

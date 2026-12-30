@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -20,8 +20,8 @@ interface Permission {
   children?: Permission[]
 }
 
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 const submitLoading = ref(false)
 const permissionTree = ref<Permission[]>([])
 
@@ -134,7 +134,7 @@ onMounted(() => {
 <span className={"text-sm font-medium"}>{perm.name}</span></div>
 {(perm.children)?.map((child) => (<div className={"flex items-center gap-2 p-2 pl-8 rounded hover:bg-muted"} key={child.code}><input className={"rounded"} type={"checkbox"} checked={form.permissions.includes(child.code)} onChange={(e) => { handleTogglePermission(child.code) }} />
 <span className={"text-sm"}>{child.name}</span></div>))}</>))}</div>
-<div className={"text-xs text-destructive mt-1"}>请至少选择一个权限</div></div>
+{form.permissions.length === 0 ? (<div className={"text-xs text-destructive mt-1"}>请至少选择一个权限</div>) : null}</div>
 <div className={"flex gap-2 pt-4"}><Button onClick={handleSubmit} loading={submitLoading.value}>保存</Button>
 <Button variant={"outline"} onClick={handleBack}>取消</Button></div></div></CardContent></Card></div>
     ) }

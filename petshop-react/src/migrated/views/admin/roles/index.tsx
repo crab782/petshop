@@ -295,9 +295,24 @@ onMounted(() => {
  添加角色 </Button>
 <Button variant={"destructive"} size={"sm"} disabled={selectedRows.value?.length === 0} onClick={handleBatchDelete}><Trash2 className={"h-4 w-4 mr-2"} />
  批量删除 </Button></div></div></CardHeader>
-<CardContent ><div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+<CardContent >{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"border-b bg-muted/50"}><th className={"p-3 text-left w-12"}><Checkbox checked={isAllSelected.value} onCheckedChange={handleSelectAll} /></th>
+<th className={"p-3 text-left w-24"}>角色ID</th>
+<th className={"p-3 text-left"}>角色名称</th>
+<th className={"p-3 text-left"}>角色描述</th>
+<th className={"p-3 text-left w-28"}>权限数量</th>
+<th className={"p-3 text-left w-44"}>操作</th></tr></thead>
+<tbody >{(paginatedList.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"p-3"}><Checkbox checked={isRowSelected(row)} onCheckedChange={(checked) => { handleRowSelect(row, checked) }} /></td>
+<td className={"p-3 text-sm"}>{row.id}</td>
+<td className={"p-3 text-sm font-medium"}>{row.name}</td>
+<td className={"p-3 text-sm"}>{row.description || '-'}</td>
+<td className={"p-3"}><Badge variant={"outline"}>{row.permissionCount || 0}</Badge></td>
+<td className={"p-3"}><div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-3.5 w-3.5 mr-1"} />
+ 编辑 </Button>
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { confirmDelete(row) }}><Trash2 className={"h-3.5 w-3.5 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{paginatedList.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"6"}> 暂无数据 </td></tr>) : null}</tbody></table></div>)}
 null
-<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
+{pagination.value?.total > 0 ? (<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
 <div className={"flex items-center gap-4"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
@@ -306,11 +321,11 @@ null
 <SelectItem value={"50"}>50 / 页</SelectItem>
 <SelectItem value={"100"}>100 / 页</SelectItem></SelectContent></Select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.current === 1} onClick={(e) => { handlePageChange(pagination.value?.current - 1) }}> 上一页 </Button>
-<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-2"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>角色名称</label>
 <Input placeholder={"请输入角色名称"} className={cn("", formErrors.value?.name ? 'border-red-500' : '')} />
-<p className={"text-xs text-red-500"}>{formErrors.value?.name}</p></div>
+{formErrors.value?.name ? (<p className={"text-xs text-red-500"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>角色描述</label>
 <textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"} placeholder={"请输入角色描述"} rows={"3"} /></div>
 <div className={"space-y-2"}><div className={"flex items-center justify-between"}><label className={"text-sm font-medium"}>权限配置</label>

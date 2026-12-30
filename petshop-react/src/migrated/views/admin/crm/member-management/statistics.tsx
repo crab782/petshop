@@ -1,13 +1,13 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/crm/member-management/statistics.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElCard, ElDatePicker, ElDescriptions, ElDescriptionsItem } from '@/migration/compat/element'
 import { ref, onMounted, nextTick } from '@/migration/compat'
 import { toast } from 'sonner'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
-import { getMemberStore } from '@/migration/compat/stores'
+import { useMemberStore } from '@/stores/member'
 import type {
   MemberStats,
   MemberTrend,
@@ -21,7 +21,7 @@ import './statistics.migrated.css'
 export const Statistics = StatisticsPage
 export default function StatisticsPage() {
   const __vm = useCompatSetup(() => {
-const memberStore = getMemberStore()
+const memberStore = useMemberStore()
 
 const loading = ref(false)
 const memberStats = ref<MemberStats | null>(null)
@@ -467,12 +467,12 @@ onMounted(() => {
 <div className={"stat-label"}>本周新增</div></div></ElCard>
 <ElCard className={"stat-item"} shadow={"hover"}><div className={"stat-content"}><div className={"stat-value"}>{memberStats.value?.monthNewMembers || 0}</div>
 <div className={"stat-label"}>本月新增</div></div></ElCard></div></ElCard>
-<div ref={__bindRef(levelDistributionChart)} className={"charts-grid"}><ElCard className={"chart-card"} shadow={"hover"}><div ref={__bindRef(trendChart)} className={"chart-container"} /></ElCard>
-<ElCard className={"chart-card"} shadow={"hover"}><div ref={__bindRef(repurchaseChart)} className={"chart-container"} /></ElCard>
-<ElCard className={"chart-card"} shadow={"hover"}><div ref={__bindRef(consumptionChart)} className={"chart-container"} /></ElCard>
-<ElCard className={"chart-card"} shadow={"hover"}><div ref={__bindRef(pointsChart)} className={"chart-container"} /></ElCard>
-<ElCard className={"chart-card"} shadow={"hover"}><div ref={__bindRef(activityChart)} className={"chart-container"} /></ElCard>
-<ElCard className={"chart-card"} shadow={"hover"}><div className={"chart-container"} /></ElCard></div>
+<div className={"charts-grid"}><ElCard className={"chart-card"} shadow={"hover"}><div className={"chart-container"} ref={__bindRef(levelDistributionChart)} /></ElCard>
+<ElCard className={"chart-card"} shadow={"hover"}><div className={"chart-container"} ref={__bindRef(trendChart)} /></ElCard>
+<ElCard className={"chart-card"} shadow={"hover"}><div className={"chart-container"} ref={__bindRef(repurchaseChart)} /></ElCard>
+<ElCard className={"chart-card"} shadow={"hover"}><div className={"chart-container"} ref={__bindRef(consumptionChart)} /></ElCard>
+<ElCard className={"chart-card"} shadow={"hover"}><div className={"chart-container"} ref={__bindRef(pointsChart)} /></ElCard>
+<ElCard className={"chart-card"} shadow={"hover"}><div className={"chart-container"} ref={__bindRef(activityChart)} /></ElCard></div>
 <ElCard className={"detail-card"} shadow={"hover"} vSlotHeader={() => (<><h2 className={"card-title"}>详细统计</h2></>)}><ElDescriptions title={"续费率统计"} column={3} border={true}><ElDescriptionsItem label={"总续费率"}>{((repurchaseStats.value?.totalRepurchaseRate || 0) * 100).toFixed(2)}
 % </ElDescriptionsItem>
 <ElDescriptionsItem label={"月度续费率"}>{((repurchaseStats.value?.monthRepurchaseRate || 0) * 100).toFixed(2)}

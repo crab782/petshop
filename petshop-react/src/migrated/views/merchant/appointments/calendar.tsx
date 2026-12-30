@@ -102,10 +102,10 @@ onMounted(() => {
                 'is-today': day.isToday,
                 'is-selected': dayjs(day.date).format('YYYY-MM-DD') === selectedDate.value
               })}><div className={"calendar-day"}>{dayjs(day.date).format('D')}</div>
-<div className={"calendar-dots"}><span className={"calendar-dot"} /></div>
-<div className={"calendar-tooltip"}>{(getDayAppointments(day))?.map((apt) => (<div className={"tooltip-item"} key={apt.appointmentId}><span className={"tooltip-status"} style={[{ backgroundColor: statusColors[apt.status as keyof typeof statusColors] }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+{hasAppointments.value(dayjs(day.date).format('YYYY-MM-DD')) ? (<div className={"calendar-dots"}><span className={"calendar-dot"} /></div>) : null}
+{getDayAppointments(day).length > 0 ? (<div className={"calendar-tooltip"}>{(getDayAppointments(day))?.map((apt) => (<div className={"tooltip-item"} key={apt.appointmentId}><span className={"tooltip-status"} style={[{ backgroundColor: statusColors[apt.status as keyof typeof statusColors] }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <span className={"tooltip-time"}>{dayjs(apt.appointmentTime).format('HH:mm')}</span>
-<span className={"tooltip-name"}>{apt.userName}</span></div>))}</div></div>))}</div></div></CardContent></Card>
+<span className={"tooltip-name"}>{apt.userName}</span></div>))}</div>) : null}</div>))}</div></div></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><h3 className={"text-lg font-semibold text-gray-900 mb-4"}><Calendar className={"h-5 w-5 mr-2 inline"} />
  
 {selectedDate.value}
@@ -115,7 +115,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>服务项目</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-28"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-28"}>位置</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>该日期暂无预约</td></tr>
+<tbody >{!loading.value && monthData.value?.filter(d => dayjs(d.date).format('YYYY-MM-DD') === selectedDate.value)[0]?.appointments?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>该日期暂无预约</td></tr>) : null}
 {(monthData.value?.filter(d => dayjs(d.date).format('YYYY-MM-DD') === selectedDate.value)[0]?.appointments || [])?.map((apt) => (<tr className={"border-b hover:bg-gray-50"} key={apt.appointmentId}><td className={"px-4 py-3 text-sm"}>{dayjs(apt.appointmentTime).format('HH:mm')}</td>
 <td className={"px-4 py-3 text-sm"}>{apt.userName}</td>
 <td className={"px-4 py-3 text-sm"}>{apt.serviceItemName}</td>

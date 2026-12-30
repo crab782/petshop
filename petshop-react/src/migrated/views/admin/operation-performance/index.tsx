@@ -311,8 +311,8 @@ onMounted(() => {
 <TableCell >{row.performanceScore.toFixed(1)}</TableCell>
 <TableCell className={"text-green-600 font-bold"}>{row.totalScore.toFixed(1)}</TableCell>
 <TableCell ><Badge variant={gradeMap[row.grade]?.variant || 'outline'}>{gradeMap[row.grade]?.label || row.grade}</Badge></TableCell>
-<TableCell ><Badge variant={"default"}>已提交</Badge>
-null
+<TableCell >{row.status === 'submitted' ? (<Badge variant={"default"}>已提交</Badge>) : ((row.status === 'approved' ? (<Badge variant={"secondary"}>已批准</Badge>) : (<Badge variant={"outline"}>草稿</Badge>)))}
+{row.status === 'approved' ? (<Badge variant={"secondary"}>已批准</Badge>) : (<Badge variant={"outline"}>草稿</Badge>)}
 null</TableCell>
 <TableCell >{row.comment || '-'}</TableCell>
 <TableCell ><div className={"flex gap-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"w-4 h-4 mr-1"} />
@@ -346,7 +346,7 @@ null</TableCell>
 {row.unit}</TableCell>
 <TableCell >{(row.weight * 100).toFixed(0)}
 %</TableCell>
-<TableCell ><Badge variant={"default"}>启用</Badge>
+<TableCell >{row.status === 'active' ? (<Badge variant={"default"}>启用</Badge>) : (<Badge variant={"outline"}>禁用</Badge>)}
 null</TableCell>
 <TableCell ><div className={"flex gap-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleEditKPI(row) }}>编辑</Button>
 <Button variant={"link"} size={"sm"} onClick={(e) => { handleDeleteKPI(row) }}>删除</Button></div></TableCell></TableRow>))}</TableBody></Table></div>

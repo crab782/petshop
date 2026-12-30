@@ -14,8 +14,6 @@ import type { MerchantAnalysis } from '@/api/bi/analysis'
 import './index.migrated.css'
 import { ElMessage } from '@/migration/compat/element'
 import { Refresh } from '@/migration/compat/icons'
-const revenue: any = undefined
-
 
 
 export const Index = IndexPage
@@ -446,22 +444,22 @@ onUnmounted(() => {
  
 {Math.abs(stat.growth)}
 %</span></div></div></ElCard></ElCol>))}</ElRow>
-<ElRow className={"chart-row"} gutter={20}><ElCol span={16}><ElCard shadow={"hover"} vSlotHeader={({ $index, row }) => (<><div className={"card-header"}><span >店铺活动趋势</span>
+<ElRow className={"chart-row"} gutter={20}><ElCol span={16}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >店铺活动趋势</span>
 <ElTag type={"info"}>多维度分析</ElTag></div></>)}><div className={"chart-container"} id={"shop-activity-trend"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol>
-<ElCol span={8}><ElCard shadow={"hover"} vSlotHeader={({ $index, row }) => (<><div className={"card-header"}><span >服务质量评分</span>
+<ElCol span={8}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >服务质量评分</span>
 <ElTag type={"info"}>评分分布</ElTag></div></>)}><div className={"chart-container"} id={"quality-score-chart"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol></ElRow>
-<ElRow className={"chart-row"} gutter={20}><ElCol span={12}><ElCard shadow={"hover"} vSlotHeader={({ $index, row }) => (<><div className={"card-header"}><span >店铺健康度</span>
+<ElRow className={"chart-row"} gutter={20}><ElCol span={12}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >店铺健康度</span>
 <ElTag type={"success"}>综合评估</ElTag></div></>)}><div className={"chart-container"} id={"health-gauge"} style={["height: 300px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol>
-<ElCol span={12}><ElCard shadow={"hover"} vSlotHeader={({ $index, row }) => (<><div className={"card-header"}><span >店铺排行榜 TOP5</span>
-<ElTag type={"warning"}>营收排名</ElTag></div></>)}><ElTable data={shopRankingData.value} showHeader={true} height={"300"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn type={"index"} label={"排名"} width={"60"} align={"center"} vSlotDefault={({ $index, row }) => (<><ElTag type={$index === 0 ? 'warning' : $index === 1 ? '' : $index === 2 ? '' : 'info'} size={"small"} effect={"dark"}>{$index + 1}</ElTag></>)} />
+<ElCol span={12}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >店铺排行榜 TOP5</span>
+<ElTag type={"warning"}>营收排名</ElTag></div></>)}><ElTable data={shopRankingData.value} showHeader={true} height={"300"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn type={"index"} label={"排名"} width={"60"} align={"center"} vSlotDefault={({ $index }) => (<><ElTag type={$index === 0 ? 'warning' : $index === 1 ? '' : $index === 2 ? '' : 'info'} size={"small"} effect={"dark"}>{$index + 1}</ElTag></>)} />
 <ElTableColumn prop={"name"} label={"店铺名称"} />
-<ElTableColumn prop={"revenue"} label={"营收 (元)"} align={"right"} vSlotDefault={({ $index, row }) => (<>{row.Number(revenue ?? 0).toLocaleString()}</>)} />
+<ElTableColumn prop={"revenue"} label={"营收 (元)"} align={"right"} vSlotDefault={({ row }) => (<>{row.revenue.toLocaleString()}</>)} />
 <ElTableColumn prop={"orders"} label={"订单量"} align={"right"} />
-<ElTableColumn prop={"rating"} label={"评分"} align={"center"} vSlotDefault={({ $index, row }) => (<><ElRate disabled={true} text-color={"#ff9900"} size={"small"} /></>)} />
-<ElTableColumn prop={"growth"} label={"增长率"} align={"right"} vSlotDefault={({ $index, row }) => (<><span className={cn("", { 'text-success': row.growth > 0, 'text-danger': row.growth < 0 })}>{row.growth > 0 ? '+' : ''}
+<ElTableColumn prop={"rating"} label={"评分"} align={"center"} vSlotDefault={({ row }) => (<><ElRate disabled={true} text-color={"#ff9900"} size={"small"} /></>)} />
+<ElTableColumn prop={"growth"} label={"增长率"} align={"right"} vSlotDefault={({ row }) => (<><span className={cn("", { 'text-success': row.growth > 0, 'text-danger': row.growth < 0 })}>{row.growth > 0 ? '+' : ''}
 {row.growth}
 % </span></>)} /></ElTable></ElCard></ElCol></ElRow>
-<ElRow className={"chart-row"} gutter={20}><ElCol span={24}><ElCard shadow={"hover"} vSlotHeader={({ $index, row }) => (<><div className={"card-header"}><span >店铺多维度对比</span>
+<ElRow className={"chart-row"} gutter={20}><ElCol span={24}><ElCard shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span >店铺多维度对比</span>
 <ElTag type={"info"}>综合对比</ElTag></div></>)}><div className={"chart-container"} id={"shop-comparison"} style={["height: 350px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol></ElRow></div>
     ) }
   })

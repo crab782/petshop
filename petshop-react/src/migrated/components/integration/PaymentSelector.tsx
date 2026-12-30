@@ -11,9 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { PaymentMethod, PaymentType } from '@/api/payment'
-import { defineProps, defineEmits } from '@/migration/compat'
 import { DynamicComponent } from '@/migration/compat/jsx'
-
+import { defineProps, defineEmits } from '@/migration/compat'
 
 
 
@@ -109,9 +108,9 @@ onMounted(() => {
             ))}><div className={"mr-4 text-primary"}><DynamicComponent className={"h-8 w-8"} is={getPaymentIcon(method.code)} /></div>
 <div className={"flex-1"}><div className={"text-base font-medium"}>{method.name}</div>
 <div className={"text-sm text-muted-foreground"}>{method.description}</div></div>
-<div className={"ml-3"}><Check className={"h-6 w-6 text-green-500"} /></div></div>))}</div>
-<div className={"pt-4 border-t"}><p className={"text-sm font-medium mb-3"}>支付类型</p>
-<div className={"flex flex-wrap gap-2"}>{(supportedPaymentTypes.value)?.map((type) => (<Button key={type.code} variant={selectedType.value === type.code ? 'default' : 'outline'} size={"sm"} onClick={(e) => { selectedType.value = type.code }}>{type.name}</Button>))}</div></div>
+{selectedMethod.value === method.code ? (<div className={"ml-3"}><Check className={"h-6 w-6 text-green-500"} /></div>) : null}</div>))}</div>
+{selectedMethod.value ? (<div className={"pt-4 border-t"}><p className={"text-sm font-medium mb-3"}>支付类型</p>
+<div className={"flex flex-wrap gap-2"}>{(supportedPaymentTypes.value)?.map((type) => (<Button key={type.code} variant={selectedType.value === type.code ? 'default' : 'outline'} size={"sm"} onClick={(e) => { selectedType.value = type.code }}>{type.name}</Button>))}</div></div>) : null}
 <div className={"pt-6 text-center"}><Button className={"w-48"} size={"lg"} disabled={!selectedMethod.value} loading={loading.value} onClick={handleConfirm}> 确认支付 </Button></div></CardContent></Card></div>
     ) }
   })

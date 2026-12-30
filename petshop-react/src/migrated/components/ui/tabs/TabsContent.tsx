@@ -5,9 +5,8 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { inject, computed } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { defineProps, Ref } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
-
+import { defineProps, Ref } from '@/migration/compat'
 
 
 
@@ -28,7 +27,7 @@ const isVisible = computed(() => {
 })
 
     return { __jsx: () => (
-<div className={cn("vs-qq9l79", cn('mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', props.class))}><SlotCompat  /></div>
+<>{isVisible.value ? (<div className={cn("vs-qq9l79", cn('mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', props.class))}><SlotCompat  /></div>) : null}</>
     ) }
   })
   return __vm.__jsx()

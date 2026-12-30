@@ -2,20 +2,20 @@
 /* 由 petshop-vue 自动迁移生成：components/ui/dropdown-menu/DropdownMenuItem.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { cn } from '@/lib/utils'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
 import { cn } from '@/lib/utils'
-import { defineProps, defineEmits } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { defineProps, defineEmits } from '@/migration/compat'
 const disabled: any = undefined
 
 
 
 
-const { DropdownMenuItem } = RadixVueCompat
-import { cn } from '@/lib/utils'
-
 export default function DropdownMenuItemPage() {
   const __vm = useCompatSetup(() => {
+const { DropdownMenuItem } = RadixVueCompat
+
 interface Props {
   class?: string
   disabled?: boolean

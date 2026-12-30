@@ -1,16 +1,15 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/pet-type/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElPagination, ElPopconfirm, ElSelect, ElSwitch, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Plus, Edit, Trash2, Eye } from '@/migration/compat/icons'
 import './index.migrated.css'
+import { DynamicComponent } from '@/migration/compat/jsx'
 import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 import { Delete } from '@/migration/compat/icons'
-import { DynamicComponent } from '@/migration/compat/jsx'
-
 
 
 
@@ -390,7 +389,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-wqnkgb pet-type-management"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/admin/dashboard' }}>首页</ElBreadcrumbItem>
 <ElBreadcrumbItem >宠物类型管理</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入类型名称或描述"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={({ row }) => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
+<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入类型名称或描述"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
 <ElFormItem label={"宠物类型"}><ElSelect placeholder={"全部类型"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"猫"} value={"cat"} />
 <ElOption label={"狗"} value={"dog"} />
@@ -409,19 +408,19 @@ onMounted(() => {
 <ElTable data={filteredPetTypes.value?.slice((pagination.value?.current - 1) * pagination.value?.pageSize, pagination.value?.current * pagination.value?.pageSize)} loading={loading.value} stripe={true} onSelectionChange={handleSelectionChange} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn type={"selection"} width={"55"} />
 <ElTableColumn prop={"id"} label={"类型 ID"} width={"80"} />
 <ElTableColumn prop={"name"} label={"类型名称"} min-width={"120"} />
-<ElTableColumn prop={"icon"} label={"图标"} width={"100"} vSlotDefault={({ row }) => (<><ElIcon size={"20"}><DynamicComponent is={row.icon} /></ElIcon>
+<ElTableColumn prop={"icon"} label={"图标"} width={"100"} vSlotDefault={({ row }) => (<>{row.icon ? (<ElIcon size={"20"}><DynamicComponent is={row.icon} /></ElIcon>) : (<span >-</span>)}
 null</>)} />
 <ElTableColumn prop={"category"} label={"宠物分类"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={row.category === 'cat' ? 'info' : row.category === 'dog' ? 'primary' : 'warning'} size={"small"}>{row.categoryLabel || row.category}</ElTag></>)} />
 <ElTableColumn prop={"description"} label={"描述"} min-width={"200"} show-overflow-tooltip={true} />
-<ElTableColumn prop={"status"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={"success"} size={"small"}> 启用 </ElTag>
+<ElTableColumn prop={"status"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<>{row.status === 'enabled' ? (<ElTag type={"success"} size={"small"}> 启用 </ElTag>) : (<ElTag type={"danger"} size={"small"}> 禁用 </ElTag>)}
 null</>)} />
 <ElTableColumn prop={"createTime"} label={"创建时间"} width={"180"} />
 <ElTableColumn label={"操作"} width={"260"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} size={"small"} icon={Edit} onClick={(e) => { handleEdit(row) }}> 编辑 </ElButton>
-<ElButton type={"warning"} size={"small"} onClick={(e) => { handleStatusChange(row) }}> 禁用 </ElButton>
+{row.status === 'enabled' ? (<ElButton type={"warning"} size={"small"} onClick={(e) => { handleStatusChange(row) }}> 禁用 </ElButton>) : (<ElButton type={"success"} size={"small"} onClick={(e) => { handleStatusChange(row) }}> 启用 </ElButton>)}
 null
-<ElPopconfirm title={"确定要删除该类型吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={({ row }) => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
+<ElPopconfirm title={"确定要删除该类型吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={() => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
 <div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
-<ElDialog title={editMode.value ? '编辑类型' : '添加类型'} width={"500px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={editMode.value ? '编辑类型' : '添加类型'} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"100px"}><ElFormItem label={"类型名称"} prop={"name"}><ElInput placeholder={"请输入类型名称"} /></ElFormItem>
 <ElFormItem label={"图标"} prop={"icon"}><ElInput placeholder={"请输入图标名称（如：User, Home 等）"} /></ElFormItem>
 <ElFormItem label={"宠物分类"} prop={"category"}><ElSelect placeholder={"请选择宠物分类"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"猫"} value={"cat"} />

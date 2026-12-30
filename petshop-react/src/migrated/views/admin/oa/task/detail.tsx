@@ -33,7 +33,7 @@ import {
   User,
   MessageCircle
 } from '@/migration/compat/icons'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import './detail.migrated.css'
 import { ElMessage, ElMessageBox } from '@/migration/compat/element'
 import { VideoPause, VideoPlay, Close } from '@/migration/compat/icons'
@@ -42,8 +42,8 @@ import { VideoPause, VideoPlay, Close } from '@/migration/compat/icons'
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -412,14 +412,14 @@ onMounted(() => {
 <ElDescriptions column={2} border={true}><ElDescriptionsItem label={"任务 ID"}>{task.value?.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"创建人"}>{task.value?.creatorName}
  
-<span className={"department"}> (
+{task.value?.creatorDepartment ? (<span className={"department"}> (
 {task.value?.creatorDepartment}
-) </span></ElDescriptionsItem>
+) </span>) : null}</ElDescriptionsItem>
 <ElDescriptionsItem label={"执行人"}>{task.value?.assigneeName}
  
-<span className={"department"}> (
+{task.value?.assigneeDepartment ? (<span className={"department"}> (
 {task.value?.assigneeDepartment}
-) </span></ElDescriptionsItem>
+) </span>) : null}</ElDescriptionsItem>
 <ElDescriptionsItem label={"审核人"}>{task.value?.reviewerName || '-'}</ElDescriptionsItem>
 <ElDescriptionsItem label={"开始时间"}>{formatDateTime(task.value?.startDate)}</ElDescriptionsItem>
 <ElDescriptionsItem label={"截止时间"}>{formatDateTime(task.value?.dueDate)}</ElDescriptionsItem>
@@ -429,39 +429,39 @@ onMounted(() => {
  小时</ElDescriptionsItem>
 <ElDescriptionsItem label={"创建时间"}>{formatDateTime(task.value?.createdAt)}</ElDescriptionsItem>
 <ElDescriptionsItem label={"更新时间"}>{formatDateTime(task.value?.updatedAt)}</ElDescriptionsItem></ElDescriptions>
-<div className={"section"}><h4 ><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
+{task.value?.description ? (<div className={"section"}><h4 ><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
  任务描述</h4>
-<p className={"content-text"}>{task.value?.description}</p></div>
-<div className={"section"}><h4 ><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
+<p className={"content-text"}>{task.value?.description}</p></div>) : null}
+{task.value?.tags && task.value?.tags.length > 0 ? (<div className={"section"}><h4 ><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
  标签</h4>
-{(task.value?.tags)?.map((tag) => (<ElTag key={tag} size={"small"} style={["margin-right: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{tag}</ElTag>))}</div>
+{(task.value?.tags)?.map((tag) => (<ElTag key={tag} size={"small"} style={["margin-right: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{tag}</ElTag>))}</div>) : null}
 <div className={"section"}><h4 ><ElIcon ><Clock  /></ElIcon>
  任务进度</h4>
 <div className={"progress-section"}><ElProgress percentage={task.value?.progress} strokeWidth={20} textInside={true} />
 <div className={"progress-actions"}><ElButton type={"primary"} size={"small"} onClick={handleUpdateProgress} disabled={task.value?.status === 'completed' || task.value?.status === 'cancelled'}> 更新进度 </ElButton></div></div></div>
-<div className={"progress-slider-section"}><ElSlider min={0} max={100} step={5} />
+{showProgressSlider.value ? (<div className={"progress-slider-section"}><ElSlider min={0} max={100} step={5} />
 <div className={"slider-actions"}><ElButton size={"small"} onClick={(e) => { showProgressSlider.value = false }}>取消</ElButton>
-<ElButton type={"primary"} size={"small"} loading={submitLoading.value} onClick={confirmProgressUpdate}> 确认 </ElButton></div></div>
+<ElButton type={"primary"} size={"small"} loading={submitLoading.value} onClick={confirmProgressUpdate}> 确认 </ElButton></div></div>) : null}
 <div className={"section"}><h4 >操作</h4>
-<div className={"action-buttons"}><ElButton type={"success"} icon={Check} onClick={handleCompleteTask} loading={submitLoading.value}> 完成任务 </ElButton>
-<ElButton type={"warning"} icon={VideoPause} onClick={handlePauseTask} loading={submitLoading.value}> 暂停任务 </ElButton>
-<ElButton type={"primary"} icon={VideoPlay} onClick={handleResumeTask} loading={submitLoading.value}> 恢复任务 </ElButton>
-<ElButton type={"danger"} icon={Close} onClick={handleCancelTask} loading={submitLoading.value}> 取消任务 </ElButton></div></div></ElCard>
+<div className={"action-buttons"}>{task.value?.status !== 'completed' ? (<ElButton type={"success"} icon={Check} onClick={handleCompleteTask} loading={submitLoading.value}> 完成任务 </ElButton>) : null}
+{task.value?.status === 'in_progress' ? (<ElButton type={"warning"} icon={VideoPause} onClick={handlePauseTask} loading={submitLoading.value}> 暂停任务 </ElButton>) : null}
+{task.value?.status === 'paused' ? (<ElButton type={"primary"} icon={VideoPlay} onClick={handleResumeTask} loading={submitLoading.value}> 恢复任务 </ElButton>) : null}
+{task.value?.status !== 'completed' && task.value?.status !== 'cancelled' ? (<ElButton type={"danger"} icon={Close} onClick={handleCancelTask} loading={submitLoading.value}> 取消任务 </ElButton>) : null}</div></div></ElCard>
 <ElCard className={"logs-card"} shadow={"hover"} vSlotHeader={() => (<><span ><ElIcon ><Clock  /></ElIcon>
  任务日志</span></>)}><ElTimeline >{(taskLogs.value)?.map((log) => (<ElTimelineItem key={log.id} timestamp={formatDateTime(log.createdAt)} placement={"top"}><ElCard ><div className={"log-item"}><span className={cn("", ['action-tag', getActionClass(log.action)])}>{getActionLabel(log.action)}</span>
 <span className={"operator"}><ElIcon ><User  /></ElIcon>
  
 {log.operatorName}</span>
 <p className={"log-content"}>{log.content || '-'}</p></div></ElCard></ElTimelineItem>))}</ElTimeline>
-<div className={"empty-text"}> 暂无日志记录 </div></ElCard>
+{taskLogs.value?.length === 0 ? (<div className={"empty-text"}> 暂无日志记录 </div>) : null}</ElCard>
 <ElCard className={"comments-card"} shadow={"hover"} vSlotHeader={() => (<><div className={"card-header"}><span ><ElIcon ><ElCompat __tag="ChatDotRound"></ElCompat></ElIcon>
  评论</span>
-<ElButton type={"primary"} size={"small"} onClick={(e) => { showCommentInput.value = !showCommentInput.value }}>{showCommentInput.value ? '取消' : '添加评论'}</ElButton></div></>)}><div className={"comment-input-section"}><ElInput type={"textarea"} rows={3} placeholder={"请输入评论内容"} maxLength={"1000"} show-word-limit={true} />
-<div className={"comment-actions"}><ElButton type={"primary"} loading={submitLoading.value} onClick={handleAddComment}> 提交评论 </ElButton></div></div>
+<ElButton type={"primary"} size={"small"} onClick={(e) => { showCommentInput.value = !showCommentInput.value }}>{showCommentInput.value ? '取消' : '添加评论'}</ElButton></div></>)}>{showCommentInput.value ? (<div className={"comment-input-section"}><ElInput type={"textarea"} rows={3} placeholder={"请输入评论内容"} maxLength={"1000"} show-word-limit={true} />
+<div className={"comment-actions"}><ElButton type={"primary"} loading={submitLoading.value} onClick={handleAddComment}> 提交评论 </ElButton></div></div>) : null}
 <div className={"comments-list"}>{(taskComments.value)?.map((comment) => (<div className={"comment-item"} key={comment.id}><div className={"comment-header"}><span className={"comment-author"}>{comment.authorName}</span>
 <span className={"comment-time"}>{formatDateTime(comment.createdAt)}</span></div>
 <div className={"comment-content"}>{comment.content}</div></div>))}</div>
-<div className={"empty-text"}> 暂无评论 </div></ElCard></></div></div>
+{taskComments.value?.length === 0 ? (<div className={"empty-text"}> 暂无评论 </div>) : null}</ElCard></></div></div>
     ) }
   })
   return __vm.__jsx()

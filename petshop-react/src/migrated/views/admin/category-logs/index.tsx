@@ -45,7 +45,6 @@ import type { CategoryLog } from '@/api/categoryLog'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -281,11 +280,11 @@ onMounted(() => {
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><div className={"flex gap-2"}><Button className={"bg-green-600 hover:bg-green-700 text-white"} variant={"outline"} onClick={handleExport}><Download className={"h-4 w-4 mr-2"} />
  导出全部 </Button>
 <Button className={"bg-yellow-600 hover:bg-yellow-700 text-white"} variant={"outline"} disabled={selectedRows.value?.length === 0} onClick={handleBatchExport}> 批量导出选中 </Button></div>
-<div className={"text-sm text-primary"}> 已选择 
+{selectedRows.value?.length > 0 ? (<div className={"text-sm text-primary"}> 已选择 
 {selectedRows.value?.length}
- 项 </div></div></CardHeader>
-<CardContent ><div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+ 项 </div>) : null}</div></CardHeader>
+<CardContent ><div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[55px]"}><Checkbox modelValue={selectedRows.value?.length === tableData.value?.length && tableData.value?.length > 0} onUpdate={(v) => { toggleSelectAll }} /></th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[100px]"}>日志 ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[120px]"}>操作人</th>
@@ -305,7 +304,7 @@ onMounted(() => {
 <td className={"p-4 text-muted-foreground"}>{row.createdAt}</td>
 <td className={"p-4"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleDetail(row) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr></tbody></table></div></div>
+{tableData.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {total.value}
  条</span>

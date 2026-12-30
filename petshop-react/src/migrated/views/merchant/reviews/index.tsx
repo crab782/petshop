@@ -16,9 +16,9 @@ import {
   type ReviewListResponse,
   type ReviewStatistics
 } from '@/api/merchant'
-import { createAsync } from '@/migration/compat/useAsync'
-import { createPagination } from '@/migration/compat/hooks'
-import { createSearch } from '@/migration/compat/hooks'
+import { useAsync } from '@/hooks/useAsync'
+import { usePagination } from '@/hooks/usePagination'
+import { useSearch } from '@/hooks/useSearch'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CardHeader } from '@/components/ui/card'
@@ -40,9 +40,9 @@ import { TabsContent } from '@/components/ui/tabs'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const { data: reviewsData, loading, error, execute: fetchReviews } = createAsync<ReviewListResponse>()
-const { page, pageSize, total, setTotal, setPage, setPageSize } = createPagination(1, 10)
-const { keyword, filters, debouncedKeyword, setKeyword, setFilter, clearFilters } = createSearch(300)
+const { data: reviewsData, loading, error, execute: fetchReviews } = useAsync<ReviewListResponse>()
+const { page, pageSize, total, setTotal, setPage, setPageSize } = usePagination(1, 10)
+const { keyword, filters, debouncedKeyword, setKeyword, setFilter, clearFilters } = useSearch(300)
 
 const reviews = ref<Review[]>([])
 const ratingDistribution = ref({
@@ -109,7 +109,7 @@ const averageRating = computed(() => {
   return (sum / total).toFixed(1)
 })
 
-const applyTemplate = (template: any) => {
+const useTemplate = (template: any) => {
   replyContent.value = template.content
 }
 
@@ -284,19 +284,55 @@ onMounted(() => {
                 }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"text-sm text-muted-foreground w-10 text-right"}>{ratingDistribution.value[['one','two','three','four','five'][star-1] as keyof typeof ratingDistribution.value]}</span></div>))}</div></CardContent></Card>
 <Card ><CardContent className={"p-4"}><div className={"flex flex-wrap gap-4 items-center"}><div className={"flex items-center gap-2"}><span className={"text-sm font-medium"}>评分筛选：</span>
-<div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleRatingFilter(0) }} className={cn("", !filters.value?.rating ? 'bg-primary text-primary-foreground hover:bg-primary/90' : '')}> 全部 </Button>
+<div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleRatingFilter(0) }} className={cn("", !filters.value.rating ? 'bg-primary text-primary-foreground hover:bg-primary/90' : '')}> 全部 </Button>
 {([5, 4, 3, 2, 1])?.map((rating) => (<Button key={rating} variant={"outline"} size={"sm"} onClick={(e) => { handleRatingFilter(rating) }} className={cn("", filters.value?.rating === rating ? 'bg-primary text-primary-foreground hover:bg-primary/90' : '')}>{rating}
 星 </Button>))}</div></div>
 <div className={"flex items-center gap-2"}><span className={"text-sm font-medium"}>日期范围：</span>
 <input className={"flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"} type={"date"} onChange={handleDateRangeChange} /></div>
 <div className={"flex items-center gap-2"}><span className={"text-sm font-medium"}>关键字搜索：</span>
 <Input className={"w-[250px]"} placeholder={"搜索评价内容、用户名"} /></div></div></CardContent></Card>
-<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+{loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
-<span className={"ml-3 text-muted-foreground"}>加载中...</span></div>
+<span className={"ml-3 text-muted-foreground"}>加载中...</span></div>) : ((error.value ? (<div className={"flex flex-col items-center justify-center py-12 border rounded-lg"}><AlertCircle className={"h-10 w-10 text-destructive mb-3"} />
+<p className={"text-muted-foreground mb-4"}>{error.value?.message}</p>
+<Button onClick={loadReviews}>重试</Button></div>) : (<Card ><CardContent className={"p-6"}>{reviews.value?.length === 0 ? (<div className={"flex flex-col items-center justify-center py-12"}><FileText className={"h-12 w-12 text-muted-foreground mb-3"} />
+<p className={"text-muted-foreground"}>暂无评价数据</p></div>) : (<div className={"space-y-4"}>{(reviews.value)?.map((review) => (<div className={"border rounded-lg p-4 hover:shadow-md transition-shadow"} key={review.id}><div className={"flex justify-between items-start mb-3"}><div className={"flex gap-3"}><Avatar className={"h-12 w-12"}>{review.userName.charAt(0)}</Avatar>
+<div ><div className={"font-semibold"}>{review.userName}</div>
+<div className={"flex items-center gap-2 mt-1"}><div className={"flex"}>{(5)?.map((i) => (<Star key={i} className={cn("h-4 w-4", i <= review.rating ? 'fill-orange-500 text-orange-500' : 'text-gray-300')} />))}</div>
+<span className={"text-sm text-muted-foreground"}>{review.serviceName}</span>
+<span className={"text-xs text-muted-foreground"}>{formatDate(review.reviewTime)}</span></div></div></div>
+<div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { openReplyDialog(review) }}><MessageSquare className={"h-3 w-3 mr-1"} />
+ 回复 </Button>
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(review) }}><Trash2 className={"h-3 w-3 mr-1"} />
+ 删除 </Button></div></div>
+<div className={"text-sm text-gray-700 mb-3"}>{review.content}</div>
+{getReviewTags(review).length > 0 ? (<div className={"flex flex-wrap gap-2 mb-3"}>{(getReviewTags(review))?.map((tag) => (<Badge className={"text-xs"} key={tag} variant={getTagVariant(tag)}>{tag}</Badge>))}</div>) : null}
+{review.replyContent ? (<div className={"bg-muted/50 p-3 rounded-lg border-l-4 border-primary"}><div className={"flex items-center gap-2 mb-2"}><MessageSquare className={"h-4 w-4 text-primary"} />
+<span className={"text-sm font-semibold text-primary"}>商家回复</span>
+<span className={"text-xs text-muted-foreground ml-auto"}>{formatDate(review.replyTime!)}</span></div>
+<div className={"text-sm text-gray-700"}>{review.replyContent}</div></div>) : null}</div>))}</div>)}
+null</CardContent></Card>)))}
+{error.value ? (<div className={"flex flex-col items-center justify-center py-12 border rounded-lg"}><AlertCircle className={"h-10 w-10 text-destructive mb-3"} />
+<p className={"text-muted-foreground mb-4"}>{error.value?.message}</p>
+<Button onClick={loadReviews}>重试</Button></div>) : (<Card ><CardContent className={"p-6"}>{reviews.value?.length === 0 ? (<div className={"flex flex-col items-center justify-center py-12"}><FileText className={"h-12 w-12 text-muted-foreground mb-3"} />
+<p className={"text-muted-foreground"}>暂无评价数据</p></div>) : (<div className={"space-y-4"}>{(reviews.value)?.map((review) => (<div className={"border rounded-lg p-4 hover:shadow-md transition-shadow"} key={review.id}><div className={"flex justify-between items-start mb-3"}><div className={"flex gap-3"}><Avatar className={"h-12 w-12"}>{review.userName.charAt(0)}</Avatar>
+<div ><div className={"font-semibold"}>{review.userName}</div>
+<div className={"flex items-center gap-2 mt-1"}><div className={"flex"}>{(5)?.map((i) => (<Star key={i} className={cn("h-4 w-4", i <= review.rating ? 'fill-orange-500 text-orange-500' : 'text-gray-300')} />))}</div>
+<span className={"text-sm text-muted-foreground"}>{review.serviceName}</span>
+<span className={"text-xs text-muted-foreground"}>{formatDate(review.reviewTime)}</span></div></div></div>
+<div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { openReplyDialog(review) }}><MessageSquare className={"h-3 w-3 mr-1"} />
+ 回复 </Button>
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(review) }}><Trash2 className={"h-3 w-3 mr-1"} />
+ 删除 </Button></div></div>
+<div className={"text-sm text-gray-700 mb-3"}>{review.content}</div>
+{getReviewTags(review).length > 0 ? (<div className={"flex flex-wrap gap-2 mb-3"}>{(getReviewTags(review))?.map((tag) => (<Badge className={"text-xs"} key={tag} variant={getTagVariant(tag)}>{tag}</Badge>))}</div>) : null}
+{review.replyContent ? (<div className={"bg-muted/50 p-3 rounded-lg border-l-4 border-primary"}><div className={"flex items-center gap-2 mb-2"}><MessageSquare className={"h-4 w-4 text-primary"} />
+<span className={"text-sm font-semibold text-primary"}>商家回复</span>
+<span className={"text-xs text-muted-foreground ml-auto"}>{formatDate(review.replyTime!)}</span></div>
+<div className={"text-sm text-gray-700"}>{review.replyContent}</div></div>) : null}</div>))}</div>)}
+null</CardContent></Card>)}
 null
-null
-<div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
+{total.value > 0 ? (<div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条，每页 
 <select className={"border rounded px-2 py-1 text-sm mx-1"} onChange={(e) => { handleSizeChange(Number(pageSize.value)) }}><option value={10}>10</option>
@@ -307,15 +343,15 @@ null
 <span className={"flex items-center px-3 text-sm"}>第 
 {page.value}
  页</span>
-<Button variant={"outline"} size={"sm"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handleCurrentChange(page.value + 1) }}> 下一页 </Button></div></div>
+<Button variant={"outline"} size={"sm"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handleCurrentChange(page.value + 1) }}> 下一页 </Button></div></div>) : null}
 <Dialog onOpenChange={closeReplyDialog}><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >回复评价</DialogTitle></DialogHeader>
-<div className={"space-y-4 py-4"}><div className={"bg-muted/50 p-4 rounded-lg"}><div className={"font-semibold mb-2"}>{currentReview.value?.userName}</div>
+<div className={"space-y-4 py-4"}>{currentReview.value ? (<div className={"bg-muted/50 p-4 rounded-lg"}><div className={"font-semibold mb-2"}>{currentReview.value?.userName}</div>
 <div className={"flex mb-2"}>{(5)?.map((i) => (<Star key={i} className={cn("h-4 w-4", i <= currentReview.value?.rating ? 'fill-orange-500 text-orange-500' : 'text-gray-300')} />))}</div>
 <div className={"text-sm text-gray-700"}>{currentReview.value?.content}</div>
-<div className={"flex flex-wrap gap-2 mt-3"}>{(getReviewTags(currentReview.value))?.map((tag) => (<Badge className={"text-xs"} key={tag} variant={getTagVariant(tag)}>{tag}</Badge>))}</div></div>
+{getReviewTags(currentReview.value).length > 0 ? (<div className={"flex flex-wrap gap-2 mt-3"}>{(getReviewTags(currentReview.value))?.map((tag) => (<Badge className={"text-xs"} key={tag} variant={getTagVariant(tag)}>{tag}</Badge>))}</div>) : null}</div>) : null}
 <div ><div className={"flex items-center gap-2 mb-3 font-semibold"}><FileText className={"h-4 w-4"} />
  快捷回复模板 </div>
-<div className={"flex flex-wrap gap-2"}>{(replyTemplates.value)?.map((template) => (<Button key={template.id} variant={"outline"} size={"sm"} onClick={(e) => { applyTemplate(template) }}>{template.name}</Button>))}</div></div>
+<div className={"flex flex-wrap gap-2"}>{(replyTemplates.value)?.map((template) => (<Button key={template.id} variant={"outline"} size={"sm"} onClick={(e) => { useTemplate(template) }}>{template.name}</Button>))}</div></div>
 <div ><textarea className={"flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} rows={"5"} placeholder={"请输入回复内容，也可选择上方快捷模板..."} maxLength={"500"} />
 <div className={"text-xs text-muted-foreground text-right mt-1"}>{replyContent.value?.length}
 /500</div></div></div>

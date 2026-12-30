@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, watch } from '@/migration/compat'
 import { Plus, Edit, Trash2, Eye, Phone, Mail, Building } from '@/migration/compat/icons'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CardHeader } from '@/components/ui/card'
@@ -57,7 +57,7 @@ const searchKeyword = ref('')
 const searchCategory = ref<string>('')
 const searchStatus = ref<string>('')
 
-const { page, pageSize, total, setPage, setTotal } = createPagination(1, 10)
+const { page, pageSize, total, setPage, setTotal } = usePagination(1, 10)
 
 const supplierForm = ref({
   name: '',
@@ -344,7 +344,7 @@ watch([page, pageSize, filteredSuppliers], () => {
  编辑 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div></td></tr>))}</tbody></table></div>
-<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><span >共 
+{total.value > 0 ? (<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><span >共 
 {total.value}
  条</span>
 <span >每页</span>
@@ -359,7 +359,7 @@ watch([page, pageSize, filteredSuppliers], () => {
  / 
 {totalPages.value}</span>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { setPage.value(page.value + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
-<Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { setPage.value(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
+<Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={page.value === totalPages.value} onClick={(e) => { setPage.value(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{currentSupplier.value ? '编辑供应商' : '新增供应商'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>供应商名称 
 <span className={"text-red-500"}>*</span></label>
@@ -386,7 +386,7 @@ watch([page, pageSize, filteredSuppliers], () => {
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>保存</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >供应商详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"flex items-center gap-4 pb-4 border-b"}><div className={"w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center"}><Building className={"w-8 h-8 text-blue-600"} /></div>
+{currentSupplier.value ? (<div className={"space-y-4"}><div className={"flex items-center gap-4 pb-4 border-b"}><div className={"w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center"}><Building className={"w-8 h-8 text-blue-600"} /></div>
 <div ><h3 className={"text-lg font-semibold"}>{currentSupplier.value?.name}</h3>
 <div className={"flex items-center gap-2 mt-1"}><Badge variant={"outline"}>{getCategoryLabel(currentSupplier.value?.category)}</Badge>
 <Badge className={cn("", getStatusClass(currentSupplier.value?.status))}>{getStatusLabel(currentSupplier.value?.status)}</Badge></div></div></div>
@@ -406,8 +406,8 @@ watch([page, pageSize, filteredSuppliers], () => {
 <div className={"text-sm"}>{currentSupplier.value?.address || '-'}</div></div>
 <div className={"space-y-2"}><div className={"text-sm text-gray-500"}>创建时间</div>
 <div className={"text-sm"}>{currentSupplier.value?.createdAt}</div></div>
-<div className={"space-y-2"}><div className={"text-sm text-gray-500"}>备注</div>
-<div className={"text-sm"}>{currentSupplier.value?.remark}</div></div></div>
+{currentSupplier.value?.remark ? (<div className={"space-y-2"}><div className={"text-sm text-gray-500"}>备注</div>
+<div className={"text-sm"}>{currentSupplier.value?.remark}</div></div>) : null}</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Search, Flame } from '@/migration/compat/icons'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -38,7 +38,7 @@ interface UrgentTransfer {
   views?: number
 }
 
-const router = getRouter()
+const router = useRouter()
 const transferList = ref<UrgentTransfer[]>([])
 const loading = ref(false)
 const currentPage = ref(1)
@@ -236,7 +236,7 @@ onMounted(() => {
 <Button variant={showFilterPanel.value ? 'default' : 'outline'} onClick={(e) => { showFilterPanel.value = !showFilterPanel.value }}><Search className={"w-4 h-4 mr-2"} />
  
 {showFilterPanel.value ? '收起筛选' : '高级筛选'}</Button></div>
-<Card className={"mb-6"}><CardContent className={"p-6"}><div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"}><div ><label className={"block text-sm font-medium text-gray-700 mb-1"}>关键词</label>
+{showFilterPanel.value ? (<Card className={"mb-6"}><CardContent className={"p-6"}><div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"}><div ><label className={"block text-sm font-medium text-gray-700 mb-1"}>关键词</label>
 <div className={"flex"}><Input placeholder={"搜索转让标题、描述"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Button className={"ml-2"} variant={"outline"} onClick={handleSearch}><Search className={"w-4 h-4"} /></Button></div></div>
 <div ><label className={"block text-sm font-medium text-gray-700 mb-1"}>类型</label>
@@ -252,22 +252,74 @@ onMounted(() => {
 <div ><label className={"block text-sm font-medium text-gray-700 mb-1"}>排序</label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择排序"} /></SelectTrigger>
 <SelectContent >{(sortOptions.value)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
-<div className={"flex items-end"}><Button variant={"outline"} onClick={resetFilters}>重置筛选</Button></div></div></CardContent></Card>
+<div className={"flex items-end"}><Button variant={"outline"} onClick={resetFilters}>重置筛选</Button></div></div></CardContent></Card>) : null}
 <div className={"flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4"}><span className={"text-sm text-gray-600"}>共找到 
 <strong className={"text-primary"}>{total.value}</strong>
  个转让信息</span>
 <Select className={"w-40"}><SelectTrigger ><SelectValue placeholder={"排序"} /></SelectTrigger>
 <SelectContent >{(sortOptions.value)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div>
-<div className={"flex justify-center py-20"}><div className={"animate-spin rounded-full h-12 w-12 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center py-20"}><div className={"animate-spin rounded-full h-12 w-12 border-b-2 border-primary"} /></div>) : ((paginatedList.value?.length === 0 ? (<div className={"flex flex-col items-center justify-center py-20"}><p className={"text-gray-500"}>暂无转让信息</p></div>) : (<div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"}>{(paginatedList.value)?.map((item) => (<Card className={"overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 cursor-pointer"} key={item.id} onClick={(e) => { handleViewDetail(item.id) }}><div className={"relative h-48 overflow-hidden"}><img className={"w-full h-full object-cover"} src={item.image || 'https://placeholder.com/300x300'} alt={"转让图片"} />
+<div className={"absolute top-2 left-2 text-2xl bg-white/90 px-2 py-1 rounded"}>{getTypeIcon(item.type)}</div>
+<Badge className={"absolute top-2 right-2 text-xs px-2 py-0.5"} variant={getUrgencyBadgeVariant(item.urgency)}>{getUrgencyLabel(item.urgency)}</Badge>
+{item.urgency === 'very_urgent' ? (<Badge className={"absolute top-10 right-2 text-xs px-2 py-0.5 animate-pulse"} variant={"destructive"}><Flame className={"w-3 h-3 mr-1"} />
+ 急售 </Badge>) : null}</div>
+<CardContent className={"p-4 space-y-3"}><h3 className={"font-semibold text-gray-900 truncate"} title={item.title}>{item.title}</h3>
+<p className={"text-sm text-gray-500 flex items-center gap-1"}><svg className={"w-4 h-4"} xmlns={"http://www.w3.org/2000/svg"} viewBox={"0 0 24 24"} fill={"none"} stroke={"currentColor"} strokeWidth={"2"} strokeLinecap={"round"} strokeLinejoin={"round"}><path d={"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"} />
+<circle cx={"12"} cy={"7"} r={"4"} /></svg>
+ 
+{item.userName}</p>
+<div className={"grid grid-cols-3 gap-2 text-xs"}>{item.breed ? (<div ><span className={"text-gray-400"}>品种</span>
+<p className={"text-gray-700 truncate"}>{item.breed}</p></div>) : null}
+{item.age ? (<div ><span className={"text-gray-400"}>年龄</span>
+<p className={"text-gray-700"}>{item.age}
+岁</p></div>) : null}
+<div ><span className={"text-gray-400"}>位置</span>
+<p className={"text-gray-700 truncate"}>{item.location}</p></div></div>
+<p className={"text-sm text-gray-600 line-clamp-2"}>{item.reason}</p>
+<div className={"space-y-1"}><div className={"flex justify-between items-center text-sm"}><span className={"text-gray-400 line-through"}>原价：¥
+{item.originalPrice}</span>
+{getDiscountRate(item) > 0 ? (<Badge className={"text-xs"} variant={"destructive"}> 省
+{getDiscountRate(item)}
+% </Badge>) : null}</div>
+<div className={"flex items-center gap-2"}><span className={"text-sm text-gray-500"}>转让价</span>
+<span className={"text-xl font-bold text-red-500"}>¥
+{item.transferPrice}</span></div></div>
+<Button className={"w-full"} disabled={item.status !== 'available'} onClick={(e) => { e.stopPropagation(); handleViewDetail(item.id) }}>{item.status === 'available' ? '立即联系' : '查看详情'}</Button></CardContent></Card>))}</div>)))}
+{paginatedList.value?.length === 0 ? (<div className={"flex flex-col items-center justify-center py-20"}><p className={"text-gray-500"}>暂无转让信息</p></div>) : (<div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"}>{(paginatedList.value)?.map((item) => (<Card className={"overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 cursor-pointer"} key={item.id} onClick={(e) => { handleViewDetail(item.id) }}><div className={"relative h-48 overflow-hidden"}><img className={"w-full h-full object-cover"} src={item.image || 'https://placeholder.com/300x300'} alt={"转让图片"} />
+<div className={"absolute top-2 left-2 text-2xl bg-white/90 px-2 py-1 rounded"}>{getTypeIcon(item.type)}</div>
+<Badge className={"absolute top-2 right-2 text-xs px-2 py-0.5"} variant={getUrgencyBadgeVariant(item.urgency)}>{getUrgencyLabel(item.urgency)}</Badge>
+{item.urgency === 'very_urgent' ? (<Badge className={"absolute top-10 right-2 text-xs px-2 py-0.5 animate-pulse"} variant={"destructive"}><Flame className={"w-3 h-3 mr-1"} />
+ 急售 </Badge>) : null}</div>
+<CardContent className={"p-4 space-y-3"}><h3 className={"font-semibold text-gray-900 truncate"} title={item.title}>{item.title}</h3>
+<p className={"text-sm text-gray-500 flex items-center gap-1"}><svg className={"w-4 h-4"} xmlns={"http://www.w3.org/2000/svg"} viewBox={"0 0 24 24"} fill={"none"} stroke={"currentColor"} strokeWidth={"2"} strokeLinecap={"round"} strokeLinejoin={"round"}><path d={"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"} />
+<circle cx={"12"} cy={"7"} r={"4"} /></svg>
+ 
+{item.userName}</p>
+<div className={"grid grid-cols-3 gap-2 text-xs"}>{item.breed ? (<div ><span className={"text-gray-400"}>品种</span>
+<p className={"text-gray-700 truncate"}>{item.breed}</p></div>) : null}
+{item.age ? (<div ><span className={"text-gray-400"}>年龄</span>
+<p className={"text-gray-700"}>{item.age}
+岁</p></div>) : null}
+<div ><span className={"text-gray-400"}>位置</span>
+<p className={"text-gray-700 truncate"}>{item.location}</p></div></div>
+<p className={"text-sm text-gray-600 line-clamp-2"}>{item.reason}</p>
+<div className={"space-y-1"}><div className={"flex justify-between items-center text-sm"}><span className={"text-gray-400 line-through"}>原价：¥
+{item.originalPrice}</span>
+{getDiscountRate(item) > 0 ? (<Badge className={"text-xs"} variant={"destructive"}> 省
+{getDiscountRate(item)}
+% </Badge>) : null}</div>
+<div className={"flex items-center gap-2"}><span className={"text-sm text-gray-500"}>转让价</span>
+<span className={"text-xl font-bold text-red-500"}>¥
+{item.transferPrice}</span></div></div>
+<Button className={"w-full"} disabled={item.status !== 'available'} onClick={(e) => { e.stopPropagation(); handleViewDetail(item.id) }}>{item.status === 'available' ? '立即联系' : '查看详情'}</Button></CardContent></Card>))}</div>)}
 null
-null
-<div className={"flex justify-center items-center gap-2 mt-8"}><Button variant={"outline"} disabled={currentPage.value === 1} onClick={(e) => { currentPage.value-- }}>上一页</Button>
+{total.value > pageSize.value ? (<div className={"flex justify-center items-center gap-2 mt-8"}><Button variant={"outline"} disabled={currentPage.value === 1} onClick={(e) => { currentPage.value-- }}>上一页</Button>
 <span className={"text-sm text-gray-600"}>第 
 {currentPage.value}
  页 / 共 
 {Math.ceil(total.value / pageSize.value)}
  页</span>
-<Button variant={"outline"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { currentPage.value++ }}>下一页</Button></div></div>
+<Button variant={"outline"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { currentPage.value++ }}>下一页</Button></div>) : null}</div>
     ) }
   })
   return __vm.__jsx()

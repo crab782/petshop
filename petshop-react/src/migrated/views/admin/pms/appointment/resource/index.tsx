@@ -582,8 +582,36 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b"}>结束时间</th>
 <th className={"px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}> 加载中... </td></tr>
-null
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}> 加载中... </td></tr>) : ((resourceList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}> 暂无数据 </td></tr>) : ((resourceList.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{row.merchantName}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}><Badge variant={"outline"}>{getResourceTypeLabel(row.resourceType)}</Badge></td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{row.resourceName}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{new Date(row.scheduleDate).toLocaleDateString('zh-CN')}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b flex items-center gap-1"}><Clock size={14} />
+ 
+{row.startTime}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b flex items-center gap-1"}><Clock size={14} />
+ 
+{row.endTime}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}><Badge variant={getStatusType(row.status)}>{statusOptions.find(s => s.value === row.status)?.label || row.status}</Badge></td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { openEditDialog(row) }}><Pencil className={"mr-1"} size={14} />
+ 编辑 </Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { deleteSchedule(row.id) }}><Trash2 className={"mr-1 text-red-500"} size={14} /></Button></div></td></tr>)))))}
+{resourceList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}> 暂无数据 </td></tr>) : ((resourceList.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{row.merchantName}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}><Badge variant={"outline"}>{getResourceTypeLabel(row.resourceType)}</Badge></td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{row.resourceName}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{new Date(row.scheduleDate).toLocaleDateString('zh-CN')}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b flex items-center gap-1"}><Clock size={14} />
+ 
+{row.startTime}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b flex items-center gap-1"}><Clock size={14} />
+ 
+{row.endTime}</td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}><Badge variant={getStatusType(row.status)}>{statusOptions.find(s => s.value === row.status)?.label || row.status}</Badge></td>
+<td className={"px-4 py-3 text-sm text-gray-900 border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { openEditDialog(row) }}><Pencil className={"mr-1"} size={14} />
+ 编辑 </Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { deleteSchedule(row.id) }}><Trash2 className={"mr-1 text-red-500"} size={14} /></Button></div></td></tr>)))}
 {(resourceList.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm text-gray-900 border-b"}>{row.merchantName}</td>
 <td className={"px-4 py-3 text-sm text-gray-900 border-b"}><Badge variant={"outline"}>{getResourceTypeLabel(row.resourceType)}</Badge></td>

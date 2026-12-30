@@ -35,7 +35,7 @@ const stock = ref({
 <ElDescriptionsItem label={"最高库存"}>{stock.value?.maxStock}
  
 {stock.value?.unit}</ElDescriptionsItem></ElDescriptions></ElCard>
-<ElCard vSlotHeader={({ row }) => (<><h3 className={"text-lg font-semibold"}>库存变动记录</h3></>)}><ElTable data={stock.value?.history} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"date"} label={"日期"} />
+<ElCard vSlotHeader={() => (<><h3 className={"text-lg font-semibold"}>库存变动记录</h3></>)}><ElTable data={stock.value?.history} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"date"} label={"日期"} />
 <ElTableColumn prop={"change"} label={"变动数量"} vSlotDefault={({ row }) => (<><span className={cn("", row.change > 0 ? 'text-green-600' : 'text-red-600')}>{row.change > 0 ? '+' : ''}
 {row.change}</span></>)} />
 <ElTableColumn prop={"reason"} label={"原因"} />

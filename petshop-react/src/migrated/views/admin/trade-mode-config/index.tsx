@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/trade-mode-config/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElInputNumber, ElOption, ElPagination, ElPopconfirm, ElSelect, ElSwitch, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -347,7 +347,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-l4q046 trade-mode-config-management"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/admin/dashboard' }}>首页</ElBreadcrumbItem>
 <ElBreadcrumbItem >交易模式配置</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入模式名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={({ row, $index }) => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
+<ElCard className={"search-card"} shadow={"hover"}><ElForm className={"search-form"} inline={true}><ElFormItem label={"关键词搜索"}><ElInput placeholder={"请输入模式名称"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} style={["width: 250px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotPrefix={() => (<><ElIcon ><Search  /></ElIcon></>)} /></ElFormItem>
 <ElFormItem label={"交易类型"}><ElSelect placeholder={"全部类型"} clearable={true} style={["width: 150px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={true} />
 <ElOption label={"服务"} value={"service"} />
 <ElOption label={"商品"} value={"product"} />
@@ -364,19 +364,19 @@ onMounted(() => {
 <ElTableColumn prop={"id"} label={"模式 ID"} width={"80"} />
 <ElTableColumn prop={"name"} label={"模式名称"} min-width={"150"} />
 <ElTableColumn prop={"code"} label={"模式编码"} width={"120"} />
-<ElTableColumn prop={"type"} label={"交易类型"} width={"100"} vSlotDefault={({ row, $index }) => (<><ElTag type={row.type === 'service' ? 'primary' : row.type === 'product' ? 'success' : 'warning'} size={"small"}>{row.typeLabel || row.type}</ElTag></>)} />
+<ElTableColumn prop={"type"} label={"交易类型"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={row.type === 'service' ? 'primary' : row.type === 'product' ? 'success' : 'warning'} size={"small"}>{row.typeLabel || row.type}</ElTag></>)} />
 <ElTableColumn prop={"sortOrder"} label={"排序"} width={"80"} />
 <ElTableColumn prop={"description"} label={"描述"} min-width={"200"} show-overflow-tooltip={true} />
-<ElTableColumn prop={"enabled"} label={"状态"} width={"100"} vSlotDefault={({ row, $index }) => (<><ElTag type={"success"} size={"small"}> 启用 </ElTag>
+<ElTableColumn prop={"enabled"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<>{row.enabled ? (<ElTag type={"success"} size={"small"}> 启用 </ElTag>) : (<ElTag type={"danger"} size={"small"}> 禁用 </ElTag>)}
 null</>)} />
 <ElTableColumn prop={"createTime"} label={"创建时间"} width={"180"} />
-<ElTableColumn label={"操作"} width={"320"} fixed={"right"} vSlotDefault={({ row, $index }) => (<><ElButton type={"primary"} size={"small"} icon={Edit} onClick={(e) => { handleEdit(row) }}> 编辑 </ElButton>
+<ElTableColumn label={"操作"} width={"320"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} size={"small"} icon={Edit} onClick={(e) => { handleEdit(row) }}> 编辑 </ElButton>
 <ElButton type={"warning"} size={"small"} icon={View} onClick={(e) => { handleEditWorkflow(row) }}> 流程 </ElButton>
-<ElButton type={"warning"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 禁用 </ElButton>
+{row.enabled ? (<ElButton type={"warning"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 禁用 </ElButton>) : (<ElButton type={"success"} size={"small"} onClick={(e) => { handleToggleEnabled(row) }}> 启用 </ElButton>)}
 null
-<ElPopconfirm title={"确定要删除该模式吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={({ row, $index }) => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
+<ElPopconfirm title={"确定要删除该模式吗？"} onConfirm={(e) => { handleDelete(row) }} vSlotReference={() => (<><ElButton type={"danger"} size={"small"} icon={Delete}> 删除 </ElButton></>)} /></>)} /></ElTable>
 <div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={handlePageSizeChange} /></div></ElCard>
-<ElDialog title={editMode.value ? '编辑交易模式' : '添加交易模式'} width={"600px"} vSlotFooter={({ row, $index }) => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={editMode.value ? '编辑交易模式' : '添加交易模式'} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm ref={__bindRef(formRef)} model={formData.value} rules={formRules} label-width={"120px"}><ElFormItem label={"模式名称"} prop={"name"}><ElInput placeholder={"请输入模式名称"} /></ElFormItem>
 <ElFormItem label={"模式编码"} prop={"code"}><ElInput placeholder={"请输入模式编码（可选）"} /></ElFormItem>
 <ElFormItem label={"交易类型"} prop={"type"}><ElSelect placeholder={"请选择交易类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"服务"} value={"service"} />
@@ -385,7 +385,7 @@ null
 <ElFormItem label={"排序"} prop={"sortOrder"}><ElInputNumber min={0} max={999} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"描述"} prop={"description"}><ElInput type={"textarea"} rows={3} placeholder={"请输入模式描述"} /></ElFormItem>
 <ElFormItem label={"状态"} prop={"enabled"}><ElSwitch active-text={"启用"} inactive-text={"禁用"} /></ElFormItem></ElForm></ElDialog>
-<ElDialog title={`工作流程配置 - ${currentTradeMode?.name || ''}`} width={"800px"} vSlotFooter={({ row, $index }) => (<><ElButton onClick={(e) => { workflowDialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={`工作流程配置 - ${currentTradeMode?.name || ''}`} width={"800px"} vSlotFooter={() => (<><ElButton onClick={(e) => { workflowDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={handleSaveWorkflow}>保存</ElButton></>)}><div className={"workflow-editor"}><div className={"workflow-header"}><h4 >工作流程步骤</h4>
 <ElButton type={"primary"} size={"small"} icon={Plus} onClick={handleAddWorkflowStep}> 添加步骤 </ElButton></div>
 <ElTable data={workflowForm.value} stripe={true} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"step"} label={"步骤"} width={"80"} />
@@ -394,7 +394,7 @@ null
 <ElTableColumn prop={"actor"} label={"执行角色"} width={"150"} vSlotDefault={({ row, $index }) => (<><ElSelect placeholder={"请选择"} size={"small"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"买家"} value={"buyer"} />
 <ElOption label={"卖家"} value={"seller"} />
 <ElOption label={"系统"} value={"system"} /></ElSelect></>)} />
-<ElTableColumn label={"操作"} width={"80"} vSlotDefault={({ row, $index }) => (<><ElButton type={"danger"} size={"small"} icon={Delete} onClick={(e) => { handleRemoveWorkflowStep($index) }} /></>)} /></ElTable></div></ElDialog></div>
+<ElTableColumn label={"操作"} width={"80"} vSlotDefault={({ $index }) => (<><ElButton type={"danger"} size={"small"} icon={Delete} onClick={(e) => { handleRemoveWorkflowStep($index) }} /></>)} /></ElTable></div></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

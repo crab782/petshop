@@ -11,7 +11,7 @@ import {
   getQualityMonitorStatistics,
   type QualityMonitorRecord
 } from '@/api/pms/service-control'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 import {
   Search,
   RefreshCw,
@@ -50,7 +50,7 @@ const loading = ref(false)
 const monitorList = ref<QualityMonitorRecord[]>([])
 const searchQuery = ref('')
 
-const { page, pageSize, total, setPage, setPageSize, setTotal } = createPagination(1, 10)
+const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const statusFilter = ref('')
 const merchantFilter = ref('')
@@ -242,8 +242,26 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left font-medium"}>检查状态</th>
 <th className={"px-4 py-3 text-left font-medium"}>检查时间</th>
 <th className={"px-4 py-3 text-left font-medium"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>
-null
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>) : ((paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3"}>{item.serviceName}</td>
+<td className={"px-4 py-3"}><Badge variant={"outline"}>{item.checkItem}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Progress modelValue={item.score} className={cn("w-20 h-2", getScoreProgressColor(item.score))} />
+<span className={cn("font-bold", getScoreColor(item.score))}>{item.score}</span></div></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.checkTime}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))))}
+{paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3"}>{item.serviceName}</td>
+<td className={"px-4 py-3"}><Badge variant={"outline"}>{item.checkItem}</Badge></td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Progress modelValue={item.score} className={cn("w-20 h-2", getScoreProgressColor(item.score))} />
+<span className={cn("font-bold", getScoreColor(item.score))}>{item.score}</span></div></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.checkTime}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))}
 {(paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
 <td className={"px-4 py-3"}>{item.merchantName}</td>
 <td className={"px-4 py-3"}>{item.serviceName}</td>
@@ -266,7 +284,7 @@ null
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >监控详情</DialogTitle></DialogHeader>
-<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>检查 ID</Label>
+{currentRecord.value ? (<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>检查 ID</Label>
 <div >{currentRecord.value?.id}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>商家名称</Label>
 <div >{currentRecord.value?.merchantName}</div></div>
@@ -285,10 +303,10 @@ null
 <div >{currentRecord.value?.checkerName || '-'}</div></div>
 <div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>检查结果</Label>
 <div className={"whitespace-pre-wrap"}>{currentRecord.value?.checkResult}</div></div>
-<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>发现问题</Label>
-<div className={"whitespace-pre-wrap text-red-500"}>{currentRecord.value?.issues}</div></div>
-<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>改进建议</Label>
-<div className={"whitespace-pre-wrap text-amber-600"}>{currentRecord.value?.suggestions}</div></div></div></DialogContent></Dialog></div>
+{currentRecord.value?.issues ? (<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>发现问题</Label>
+<div className={"whitespace-pre-wrap text-red-500"}>{currentRecord.value?.issues}</div></div>) : null}
+{currentRecord.value?.suggestions ? (<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>改进建议</Label>
+<div className={"whitespace-pre-wrap text-amber-600"}>{currentRecord.value?.suggestions}</div></div>) : null}</div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

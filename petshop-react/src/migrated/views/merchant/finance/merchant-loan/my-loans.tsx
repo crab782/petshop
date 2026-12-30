@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Package } from '@/migration/compat/icons'
 import {
@@ -35,7 +35,7 @@ import { TabsContent } from '@/components/ui/tabs'
 export const MyLoans = MyLoansPage
 export default function MyLoansPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const activeTab = ref('loans')
 const loansLoading = ref(false)
@@ -72,7 +72,7 @@ const formatMoney = (amount: number) => {
   if (amount >= 10000) {
     return (amount / 10000).toFixed(2) + '万'
   }
-  return Number(amount ?? 0).toLocaleString() + '元'
+  return amount.toLocaleString() + '元'
 }
 
 const formatDate = (date: string) => {
@@ -249,15 +249,119 @@ onMounted(() => {
 <div className={"text-3xl font-bold text-red-600"}>{loanStats.value?.overdueLoans}</div></CardHeader></Card></div>
 <Card ><CardContent className={"p-0"}><Tabs onValueChange={(v) => { handleTabChange }}><TabsList className={"grid w-full grid-cols-2"}><TabsTrigger value={"loans"}>我的贷款</TabsTrigger>
 <TabsTrigger value={"applications"}>申请记录</TabsTrigger></TabsList>
-<TabsContent className={"p-4"} value={"loans"}><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<TabsContent className={"p-4"} value={"loans"}>{loansLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
-<span className={"ml-3 text-muted-foreground"}>加载中...</span></div>
-null
+<span className={"ml-3 text-muted-foreground"}>加载中...</span></div>) : ((loans.value?.length === 0 ? (<div className={"flex flex-col items-center justify-center py-12 text-muted-foreground"}><Package className={"h-12 w-12 mb-3"} />
+<p >暂无贷款数据</p></div>) : (<div className={"space-y-4"}><div className={"relative overflow-x-auto rounded-md border"}><table className={"w-full text-sm"}><thead className={"bg-muted"}><tr ><th className={"px-4 py-3 text-left font-medium"}>贷款编号</th>
+<th className={"px-4 py-3 text-left font-medium"}>贷款金额</th>
+<th className={"px-4 py-3 text-left font-medium"}>期限</th>
+<th className={"px-4 py-3 text-left font-medium"}>年化利率</th>
+<th className={"px-4 py-3 text-left font-medium"}>月供</th>
+<th className={"px-4 py-3 text-left font-medium"}>状态</th>
+<th className={"px-4 py-3 text-left font-medium"}>放款时间</th>
+<th className={"px-4 py-3 text-right font-medium"}>操作</th></tr></thead>
+<tbody >{(loans.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.loanNo}><td className={"px-4 py-3"}>{row.loanNo}</td>
+<td className={"px-4 py-3 font-medium"}>{formatMoney(row.loanAmount)}</td>
+<td className={"px-4 py-3"}>{row.period}
+个月</td>
+<td className={"px-4 py-3"}>{(row.interestRate * 100).toFixed(2)}
+%</td>
+<td className={"px-4 py-3 font-medium"}>{formatMoney(row.monthlyPayment)}</td>
+<td className={"px-4 py-3"}><Badge className={"text-xs"} variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3"}>{formatDate(row.disbursedAt)}</td>
+<td className={"px-4 py-3 text-right"}><div className={"flex justify-end gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { viewDetail(row) }}>详情</Button>
+{row.status === 'active' ? (<Button variant={"default"} size={"sm"} onClick={(e) => { repay(row) }}>还款</Button>) : null}</div></td></tr>))}</tbody></table></div>
+<div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
+{loansTotal.value}
+ 条 </div>
+<div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={loansPage.value <= 1} onClick={(e) => { handleLoansPageChange(loansPage.value - 1) }}> 上一页 </Button>
+<span className={"flex items-center px-3 text-sm"}>第 
+{loansPage.value}
+ 页</span>
+<Button variant={"outline"} size={"sm"} disabled={loansPage.value >= Math.ceil(loansTotal.value / 10)} onClick={(e) => { handleLoansPageChange(loansPage.value + 1) }}> 下一页 </Button></div></div></div>)))}
+{loans.value?.length === 0 ? (<div className={"flex flex-col items-center justify-center py-12 text-muted-foreground"}><Package className={"h-12 w-12 mb-3"} />
+<p >暂无贷款数据</p></div>) : (<div className={"space-y-4"}><div className={"relative overflow-x-auto rounded-md border"}><table className={"w-full text-sm"}><thead className={"bg-muted"}><tr ><th className={"px-4 py-3 text-left font-medium"}>贷款编号</th>
+<th className={"px-4 py-3 text-left font-medium"}>贷款金额</th>
+<th className={"px-4 py-3 text-left font-medium"}>期限</th>
+<th className={"px-4 py-3 text-left font-medium"}>年化利率</th>
+<th className={"px-4 py-3 text-left font-medium"}>月供</th>
+<th className={"px-4 py-3 text-left font-medium"}>状态</th>
+<th className={"px-4 py-3 text-left font-medium"}>放款时间</th>
+<th className={"px-4 py-3 text-right font-medium"}>操作</th></tr></thead>
+<tbody >{(loans.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.loanNo}><td className={"px-4 py-3"}>{row.loanNo}</td>
+<td className={"px-4 py-3 font-medium"}>{formatMoney(row.loanAmount)}</td>
+<td className={"px-4 py-3"}>{row.period}
+个月</td>
+<td className={"px-4 py-3"}>{(row.interestRate * 100).toFixed(2)}
+%</td>
+<td className={"px-4 py-3 font-medium"}>{formatMoney(row.monthlyPayment)}</td>
+<td className={"px-4 py-3"}><Badge className={"text-xs"} variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3"}>{formatDate(row.disbursedAt)}</td>
+<td className={"px-4 py-3 text-right"}><div className={"flex justify-end gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { viewDetail(row) }}>详情</Button>
+{row.status === 'active' ? (<Button variant={"default"} size={"sm"} onClick={(e) => { repay(row) }}>还款</Button>) : null}</div></td></tr>))}</tbody></table></div>
+<div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
+{loansTotal.value}
+ 条 </div>
+<div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={loansPage.value <= 1} onClick={(e) => { handleLoansPageChange(loansPage.value - 1) }}> 上一页 </Button>
+<span className={"flex items-center px-3 text-sm"}>第 
+{loansPage.value}
+ 页</span>
+<Button variant={"outline"} size={"sm"} disabled={loansPage.value >= Math.ceil(loansTotal.value / 10)} onClick={(e) => { handleLoansPageChange(loansPage.value + 1) }}> 下一页 </Button></div></div></div>)}
 null</TabsContent>
-<TabsContent className={"p-4"} value={"applications"}><div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<TabsContent className={"p-4"} value={"applications"}>{applicationsLoading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
-<span className={"ml-3 text-muted-foreground"}>加载中...</span></div>
-null
+<span className={"ml-3 text-muted-foreground"}>加载中...</span></div>) : ((applications.value?.length === 0 ? (<div className={"flex flex-col items-center justify-center py-12 text-muted-foreground"}><Package className={"h-12 w-12 mb-3"} />
+<p >暂无申请记录</p></div>) : (<div className={"space-y-4"}><div className={"relative overflow-x-auto rounded-md border"}><table className={"w-full text-sm"}><thead className={"bg-muted"}><tr ><th className={"px-4 py-3 text-left font-medium"}>申请编号</th>
+<th className={"px-4 py-3 text-left font-medium"}>申请金额</th>
+<th className={"px-4 py-3 text-left font-medium"}>申请期限</th>
+<th className={"px-4 py-3 text-left font-medium"}>批准金额</th>
+<th className={"px-4 py-3 text-left font-medium"}>状态</th>
+<th className={"px-4 py-3 text-left font-medium"}>提交时间</th>
+<th className={"px-4 py-3 text-left font-medium"}>审核意见</th>
+<th className={"px-4 py-3 text-right font-medium"}>操作</th></tr></thead>
+<tbody >{(applications.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.applicationNo}><td className={"px-4 py-3"}>{row.applicationNo}</td>
+<td className={"px-4 py-3 font-medium"}>{formatMoney(row.applyAmount)}</td>
+<td className={"px-4 py-3"}>{row.applyPeriod}
+个月</td>
+<td className={"px-4 py-3"}>{row.approvedAmount ? formatMoney(row.approvedAmount) : '-'}</td>
+<td className={"px-4 py-3"}><Badge className={"text-xs"} variant={getApplicationStatusVariant(row.status)}>{getApplicationStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3"}>{formatDate(row.submittedAt)}</td>
+<td className={"px-4 py-3"}>{row.reviewComment || '-'}</td>
+<td className={"px-4 py-3 text-right"}><Button variant={"outline"} size={"sm"} onClick={(e) => { viewApplicationDetail(row) }}>详情</Button></td></tr>))}</tbody></table></div>
+<div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
+{applicationsTotal.value}
+ 条 </div>
+<div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={applicationsPage.value <= 1} onClick={(e) => { handleApplicationsPageChange(applicationsPage.value - 1) }}> 上一页 </Button>
+<span className={"flex items-center px-3 text-sm"}>第 
+{applicationsPage.value}
+ 页</span>
+<Button variant={"outline"} size={"sm"} disabled={applicationsPage.value >= Math.ceil(applicationsTotal.value / 10)} onClick={(e) => { handleApplicationsPageChange(applicationsPage.value + 1) }}> 下一页 </Button></div></div></div>)))}
+{applications.value?.length === 0 ? (<div className={"flex flex-col items-center justify-center py-12 text-muted-foreground"}><Package className={"h-12 w-12 mb-3"} />
+<p >暂无申请记录</p></div>) : (<div className={"space-y-4"}><div className={"relative overflow-x-auto rounded-md border"}><table className={"w-full text-sm"}><thead className={"bg-muted"}><tr ><th className={"px-4 py-3 text-left font-medium"}>申请编号</th>
+<th className={"px-4 py-3 text-left font-medium"}>申请金额</th>
+<th className={"px-4 py-3 text-left font-medium"}>申请期限</th>
+<th className={"px-4 py-3 text-left font-medium"}>批准金额</th>
+<th className={"px-4 py-3 text-left font-medium"}>状态</th>
+<th className={"px-4 py-3 text-left font-medium"}>提交时间</th>
+<th className={"px-4 py-3 text-left font-medium"}>审核意见</th>
+<th className={"px-4 py-3 text-right font-medium"}>操作</th></tr></thead>
+<tbody >{(applications.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.applicationNo}><td className={"px-4 py-3"}>{row.applicationNo}</td>
+<td className={"px-4 py-3 font-medium"}>{formatMoney(row.applyAmount)}</td>
+<td className={"px-4 py-3"}>{row.applyPeriod}
+个月</td>
+<td className={"px-4 py-3"}>{row.approvedAmount ? formatMoney(row.approvedAmount) : '-'}</td>
+<td className={"px-4 py-3"}><Badge className={"text-xs"} variant={getApplicationStatusVariant(row.status)}>{getApplicationStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3"}>{formatDate(row.submittedAt)}</td>
+<td className={"px-4 py-3"}>{row.reviewComment || '-'}</td>
+<td className={"px-4 py-3 text-right"}><Button variant={"outline"} size={"sm"} onClick={(e) => { viewApplicationDetail(row) }}>详情</Button></td></tr>))}</tbody></table></div>
+<div className={"flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
+{applicationsTotal.value}
+ 条 </div>
+<div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={applicationsPage.value <= 1} onClick={(e) => { handleApplicationsPageChange(applicationsPage.value - 1) }}> 上一页 </Button>
+<span className={"flex items-center px-3 text-sm"}>第 
+{applicationsPage.value}
+ 页</span>
+<Button variant={"outline"} size={"sm"} disabled={applicationsPage.value >= Math.ceil(applicationsTotal.value / 10)} onClick={(e) => { handleApplicationsPageChange(applicationsPage.value + 1) }}> 下一页 </Button></div></div></div>)}
 null</TabsContent></Tabs></CardContent></Card>
 <Dialog onOpenChange={closeRepayDialog}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >还款</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"grid gap-2"}><label className={"text-sm font-medium"}>贷款编号</label>
@@ -272,7 +376,7 @@ null</TabsContent></Tabs></CardContent></Card>
 <label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4"} type={"radio"} value={"prepay"} />
 <span className={"text-sm"}>提前还款</span></label></div></div>
 <div className={"grid gap-2"}><label className={"text-sm font-medium"}>还款金额</label>
-<span className={"text-sm font-medium"}>{formatMoney(prepaymentAmount.value)}</span>
+{repayForm.value?.type === 'prepay' ? (<span className={"text-sm font-medium"}>{formatMoney(prepaymentAmount.value)}</span>) : (<input className={"flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"} type={"number"} min={0} />)}
 null</div></div>
 <DialogFooter ><Button variant={"outline"} onClick={closeRepayDialog}>取消</Button>
 <Button onClick={confirmRepay} disabled={repayLoading.value}>{repayLoading.value ? '处理中...' : '确认还款'}</Button></DialogFooter></DialogContent></Dialog></div>

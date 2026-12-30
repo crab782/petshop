@@ -112,7 +112,7 @@ watch(visible, (newVal) => {
         'p-0 gap-0',
         fullscreen.value ? 'max-w-full w-full h-screen' : 'max-w-[90vw] h-[80vh]'
       ])}><DialogHeader className={"sr-only"}><DialogTitle >{title.value}</DialogTitle></DialogHeader>
-<DocumentPreview previewId={previewId.value} previewToken={previewToken.value} userId={userId} userType={userType} userName={userName} onClose={handleClose} onDownload={handleDownload} onPrint={handlePrint} /></DialogContent></Dialog>
+{previewId.value && previewToken.value ? (<DocumentPreview previewId={previewId.value} previewToken={previewToken.value} userId={userId} userType={userType} userName={userName} onClose={handleClose} onDownload={handleDownload} onPrint={handlePrint} />) : null}</DialogContent></Dialog>
     ) }
   })
   return __vm.__jsx()

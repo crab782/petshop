@@ -2,20 +2,23 @@
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/layout/BILayout.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElAside, ElBreadcrumb, ElBreadcrumbItem, ElButton, ElContainer, ElDropdown, ElDropdownItem, ElDropdownMenu, ElHeader, ElIcon, ElMain, ElMenu, ElMenuItem } from '@/migration/compat/element'
 import { ref, computed, onMounted, onUnmounted, watch } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
-const { DataBoard, Collection, DataAnalysis, Files, Notebook, Bell, Setting, List, SwitchButton, Fold, Expand, TrendCharts: TrendChartsIcon } = ElementPlusIcons
-import { getAdminStore } from '@/migration/compat/stores'
+import { useRouter, useRoute } from '@/migration/compat/router'
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
+import { useAdminStore } from '@/stores/admin'
 import './BILayout.migrated.css'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 
 export const BILayout = BILayoutPage
 export default function BILayoutPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
-const adminStore = getAdminStore()
+const { DataBoard, Collection, DataAnalysis, Files, Notebook, Bell, Setting, List, SwitchButton, Fold, Expand, TrendCharts: TrendChartsIcon } = ElementPlusIcons
+
+const router = useRouter()
+const route = useRoute()
+const adminStore = useAdminStore()
 
 const isCollapse = ref(false)
 const routePath = ref(route.path)
@@ -49,12 +52,12 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <ElContainer className={"vs-301my6 bi-layout"}><ElAside className={"aside"} width={isCollapse.value ? '64px' : '200px'}><div className={"logo-area"}><i className={"fa fa-bar-chart text-primary text-2xl mr-2"} />
-<span className={"logo-text"}>商业智能</span></div>
-<ElMenu className={"menu"} defaultActive={routePath.value} collapse={isCollapse.value} collapseTransition={false} router={true}>{(menuItems)?.map((item) => (<><ElMenuItem index={item.key} vSlotTitle={() => (<>{item.label}</>)}><ElIcon ><component is={item.icon} /></ElIcon></ElMenuItem></>))}</ElMenu></ElAside>
-<ElContainer ><ElHeader className={"header"}><div className={"header-left"}><ElButton className={"menu-toggle"} text={true} onClick={(e) => { isCollapse.value = !isCollapse.value }}><ElIcon size={20}><component is={isCollapse.value ? Expand : Fold} /></ElIcon></ElButton>
+{!isCollapse.value ? (<span className={"logo-text"}>商业智能</span>) : null}</div>
+<ElMenu className={"menu"} defaultActive={routePath.value} collapse={isCollapse.value} collapseTransition={false} router={true}>{(menuItems)?.map((item) => (<><ElMenuItem index={item.key} vSlotTitle={() => (<>{item.label}</>)}><ElIcon ><DynamicComponent is={item.icon} /></ElIcon></ElMenuItem></>))}</ElMenu></ElAside>
+<ElContainer ><ElHeader className={"header"}><div className={"header-left"}><ElButton className={"menu-toggle"} text={true} onClick={(e) => { isCollapse.value = !isCollapse.value }}><ElIcon size={20}><DynamicComponent is={isCollapse.value ? Expand : Fold} /></ElIcon></ElButton>
 <ElBreadcrumb className={"breadcrumb"} separator={"/"}><ElBreadcrumbItem to={{ path: '/admin/dashboard' }}>后台首页</ElBreadcrumbItem>
 <ElBreadcrumbItem >商业智能</ElBreadcrumbItem>
-<ElBreadcrumbItem >{route.meta.title}</ElBreadcrumbItem></ElBreadcrumb></div>
+{route.meta.title ? (<ElBreadcrumbItem >{route.meta.title}</ElBreadcrumbItem>) : null}</ElBreadcrumb></div>
 <div className={"header-right"}><div className={"relative mr-4"}><ElButton className={"notification-btn"} text={true}><ElIcon ><Bell  /></ElIcon>
 <span className={"notification-badge"}>3</span></ElButton></div>
 <ElDropdown trigger={"click"} vSlotDropdown={() => (<><ElDropdownMenu ><ElDropdownItem onClick={(e) => { router.push('/admin/system') }}><ElIcon ><Setting  /></ElIcon>

@@ -26,7 +26,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import type { Merchant, AdminService } from '@/api/admin'
 import { defineOptions } from '@/migration/compat'
 
@@ -38,7 +38,7 @@ defineOptions({
   name: 'ServiceManagement'
 })
 
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const serviceList = ref<AdminService[]>([])
 const merchantList = ref<Merchant[]>([])
@@ -374,7 +374,7 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><span className={"text-sm text-muted-foreground"}>已选择 
+{selectedServices.value?.length > 0 ? (<Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><span className={"text-sm text-muted-foreground"}>已选择 
 {selectedServices.value?.length}
  项</span>
 <Button size={"sm"} onClick={confirmBatchEnable}><Check className={"h-3.5 w-3.5 mr-1"} />
@@ -382,10 +382,32 @@ onMounted(() => {
 <Button variant={"outline"} size={"sm"} onClick={confirmBatchDisable}><X className={"h-3.5 w-3.5 mr-1"} />
  批量禁用 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={confirmBatchDelete}><Trash2 className={"h-3.5 w-3.5 mr-1"} />
- 批量删除 </Button></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+ 批量删除 </Button></div></CardContent></Card>) : null}
+<Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"border-b bg-muted/50"}><th className={"p-3 text-left w-12"}><Checkbox checked={isAllSelected.value} onCheckedChange={handleSelectAll} /></th>
+<th className={"p-3 text-left w-20"}>服务 ID</th>
+<th className={"p-3 text-left"}>服务名称</th>
+<th className={"p-3 text-left"}>商家名称</th>
+<th className={"p-3 text-left w-28"}>价格</th>
+<th className={"p-3 text-left w-28"}>时长</th>
+<th className={"p-3 text-left w-32"}>服务类型</th>
+<th className={"p-3 text-left w-32"}>状态</th>
+<th className={"p-3 text-left w-40"}>操作</th></tr></thead>
+<tbody >{(filteredList.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"p-3"}><Checkbox checked={isRowSelected(row.id)} onCheckedChange={(checked) => { handleSelectionChange(row, checked) }} /></td>
+<td className={"p-3 text-sm"}>{row.id}</td>
+<td className={"p-3 text-sm"}>{row.name}</td>
+<td className={"p-3 text-sm"}>{row.merchantName}</td>
+<td className={"p-3 text-sm text-red-500 font-medium"}>{formatPrice(row.price)}</td>
+<td className={"p-3 text-sm"}>{formatDuration(row.duration)}</td>
+<td className={"p-3"}>{row.category ? (<Badge variant={"outline"}>{row.category}</Badge>) : (<span className={"text-sm text-muted-foreground"}>-</span>)}
+null</td>
+<td className={"p-3"}><Switch checked={row.status === 'enabled'} onCheckedChange={(e) => { handleStatusChange(row, e) }} /></td>
+<td className={"p-3"}><div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-3.5 w-3.5 mr-1"} />
+ 编辑 </Button>
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { confirmDelete(row) }}><Trash2 className={"h-3.5 w-3.5 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{filteredList.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table></div>)}
 null
-<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
+{pagination.value?.total > 0 ? (<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
 <div className={"flex items-center gap-4"}><Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
@@ -394,7 +416,7 @@ null
 <SelectItem value={"50"}>50 / 页</SelectItem>
 <SelectItem value={"100"}>100 / 页</SelectItem></SelectContent></Select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.current === 1} onClick={(e) => { handlePageChange(pagination.value?.current - 1) }}> 上一页 </Button>
-<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >删除确认</DialogTitle></DialogHeader>
 <p className={"py-4 text-sm"}> 确定要删除服务 "
 {pendingDeleteRow.value?.name}

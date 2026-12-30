@@ -10,7 +10,7 @@ import {
   getStandardOptimizationStatistics,
   type StandardOptimization
 } from '@/api/pms/quality-control'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 import {
   Search,
   RefreshCw,
@@ -48,7 +48,7 @@ const loading = ref(false)
 const optimizationList = ref<StandardOptimization[]>([])
 const searchQuery = ref('')
 
-const { page, pageSize, total, setPage, setPageSize, setTotal } = createPagination(1, 10)
+const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const statusFilter = ref('')
 const priorityFilter = ref('')
@@ -243,8 +243,24 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left font-medium"}>负责人</th>
 <th className={"px-4 py-3 text-left font-medium"}>创建时间</th>
 <th className={"px-4 py-3 text-left font-medium"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>
-null
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>) : ((paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 font-medium"}>{item.title}</td>
+<td className={"px-4 py-3"}>{item.standardName}</td>
+<td className={"px-4 py-3"}><Badge variant={getPriorityBadgeVariant(item.priority)}>{getPriorityText(item.priority)}</Badge></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.assigneeName || '-'}</td>
+<td className={"px-4 py-3"}>{item.createdAt}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))))}
+{paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 font-medium"}>{item.title}</td>
+<td className={"px-4 py-3"}>{item.standardName}</td>
+<td className={"px-4 py-3"}><Badge variant={getPriorityBadgeVariant(item.priority)}>{getPriorityText(item.priority)}</Badge></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.assigneeName || '-'}</td>
+<td className={"px-4 py-3"}>{item.createdAt}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))}
 {(paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
 <td className={"px-4 py-3 font-medium"}>{item.title}</td>
 <td className={"px-4 py-3"}>{item.standardName}</td>
@@ -266,7 +282,7 @@ null
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >优化详情</DialogTitle></DialogHeader>
-<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>优化 ID</Label>
+{currentOptimization.value ? (<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>优化 ID</Label>
 <div >{currentOptimization.value?.id}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>优化标题</Label>
 <div >{currentOptimization.value?.title}</div></div>
@@ -286,8 +302,8 @@ null
 <div className={"whitespace-pre-wrap"}>{currentOptimization.value?.description}</div></div>
 <div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>优化方案</Label>
 <div className={"whitespace-pre-wrap"}>{currentOptimization.value?.solution}</div></div>
-<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>优化结果</Label>
-<div className={"whitespace-pre-wrap"}>{currentOptimization.value?.result}</div></div></div></DialogContent></Dialog></div>
+{currentOptimization.value?.result ? (<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>优化结果</Label>
+<div className={"whitespace-pre-wrap"}>{currentOptimization.value?.result}</div></div>) : null}</div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

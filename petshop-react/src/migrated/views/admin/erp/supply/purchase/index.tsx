@@ -207,10 +207,40 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>预计交付日期</th>
 <th className={"px-4 py-3 text-center text-sm font-medium border-b"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>
-null
+ 加载中... </div></td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.orderNo}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.supplierName}</td>
+<td className={"px-4 py-3 text-sm border-b truncate max-w-xs"}>{row.productInfo}</td>
+<td className={"px-4 py-3 text-sm text-right border-b text-red-500 font-medium"}>¥
+{row.totalAmount.toFixed(2)}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.orderDate}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.expectedDeliveryDate}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.status === 'pending' ? (<Badge variant={"secondary"}>待审核</Badge>) : ((row.status === 'approved' ? (<Badge className={"bg-green-500"} variant={"default"}>审核通过</Badge>) : ((row.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))))))}
+{row.status === 'approved' ? (<Badge className={"bg-green-500"} variant={"default"}>审核通过</Badge>) : ((row.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))))}
+{row.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))}
+{row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null}</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2 flex-wrap"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+{row.status === 'pending' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row) }}>审核</Button>) : null}
+{row.status === 'approved' ? (<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleStockIn(row) }}>入库</Button>) : null}
+<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></td></tr>)))))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.orderNo}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.supplierName}</td>
+<td className={"px-4 py-3 text-sm border-b truncate max-w-xs"}>{row.productInfo}</td>
+<td className={"px-4 py-3 text-sm text-right border-b text-red-500 font-medium"}>¥
+{row.totalAmount.toFixed(2)}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.orderDate}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.expectedDeliveryDate}</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.status === 'pending' ? (<Badge variant={"secondary"}>待审核</Badge>) : ((row.status === 'approved' ? (<Badge className={"bg-green-500"} variant={"default"}>审核通过</Badge>) : ((row.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))))))}
+{row.status === 'approved' ? (<Badge className={"bg-green-500"} variant={"default"}>审核通过</Badge>) : ((row.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))))}
+{row.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))}
+{row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null}</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2 flex-wrap"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+{row.status === 'pending' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row) }}>审核</Button>) : null}
+{row.status === 'approved' ? (<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleStockIn(row) }}>入库</Button>) : null}
+<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></td></tr>)))}
 {(tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.orderNo}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.supplierName}</td>
@@ -219,13 +249,13 @@ null
 {row.totalAmount.toFixed(2)}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.orderDate}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.expectedDeliveryDate}</td>
-<td className={"px-4 py-3 text-sm text-center border-b"}><Badge variant={"secondary"}>待审核</Badge>
-null
-null
-null</td>
+<td className={"px-4 py-3 text-sm text-center border-b"}>{row.status === 'pending' ? (<Badge variant={"secondary"}>待审核</Badge>) : ((row.status === 'approved' ? (<Badge className={"bg-green-500"} variant={"default"}>审核通过</Badge>) : ((row.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))))))}
+{row.status === 'approved' ? (<Badge className={"bg-green-500"} variant={"default"}>审核通过</Badge>) : ((row.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))))}
+{row.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))}
+{row.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null}</td>
 <td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2 flex-wrap"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
-<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row) }}>审核</Button>
-<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleStockIn(row) }}>入库</Button>
+{row.status === 'pending' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row) }}>审核</Button>) : null}
+{row.status === 'approved' ? (<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleStockIn(row) }}>入库</Button>) : null}
 <Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
@@ -245,10 +275,10 @@ null</td>
 <p className={"text-sm font-medium text-red-500"}>¥
 {currentOrder.value?.totalAmount.toFixed(2)}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>状态</label>
-<p ><Badge variant={"secondary"}>待审核</Badge>
-null
-null
-null</p></div>
+<p >{currentOrder.value?.status === 'pending' ? (<Badge variant={"secondary"}>待审核</Badge>) : ((currentOrder.value?.status === 'approved' ? (<Badge className={"bg-green-500"} variant={"default"}>审核通过</Badge>) : ((currentOrder.value?.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((currentOrder.value?.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))))))}
+{currentOrder.value?.status === 'approved' ? (<Badge className={"bg-green-500"} variant={"default"}>审核通过</Badge>) : ((currentOrder.value?.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((currentOrder.value?.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))))}
+{currentOrder.value?.status === 'rejected' ? (<Badge variant={"destructive"}>已驳回</Badge>) : ((currentOrder.value?.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null))}
+{currentOrder.value?.status === 'completed' ? (<Badge variant={"outline"}>已完成</Badge>) : null}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>下单时间</label>
 <p className={"text-sm font-medium"}>{currentOrder.value?.orderDate}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>预计交付日期</label>

@@ -4,10 +4,9 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
-import { createForm } from '@/migration/compat/hooks'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync, useForm } from '@/hooks'
 import { getAllServiceCategories, type Category, type CategoryFormData } from '@/api/merchant'
 import { Plus, Pencil, Trash2, CheckCircle, XCircle } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -38,9 +37,9 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
-const categoryListAsync = createAsync<Category[]>(async () => {
+const categoryListAsync = useAsync<Category[]>(async () => {
   try {
     const data = await getAllServiceCategories()
     return data
@@ -56,7 +55,7 @@ const createDialogVisible = ref(false)
 const deleteDialogVisible = ref(false)
 const currentCategory = ref<Category | null>(null)
 
-const createForm = createForm<CategoryFormData>({
+const createForm = useForm<CategoryFormData>({
   name: '',
   description: '',
   icon: '',
@@ -64,7 +63,7 @@ const createForm = createForm<CategoryFormData>({
   status: 1
 })
 
-const editForm = createForm<CategoryFormData>({
+const editForm = useForm<CategoryFormData>({
   name: '',
   description: '',
   icon: '',
@@ -193,38 +192,53 @@ onMounted(() => {
 <div className={"vs-t4yh1y categories-page"}><div className={"page-header"}><h1 className={"page-title"}>分类管理</h1>
 <Button variant={"default"} onClick={openCreateDialog}><Plus className={"w-4 h-4 mr-1"} />
  添加分类 </Button></div>
-<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{categoryListAsync.loading.value ? (<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div ><div className={"rounded-md border"}><div className={"overflow-x-auto"}><table className={"w-full text-sm"}><thead ><tr className={"border-b bg-gray-50/50"}><th className={"h-10 px-4 text-left font-medium text-gray-500"}>分类名称</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>描述</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>排序</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>状态</th>
+<th className={"h-10 px-4 text-left font-medium text-gray-500"}>创建时间</th>
+<th className={"h-10 px-4 text-right font-medium text-gray-500"}>操作</th></tr></thead>
+<tbody >{categoryList.value?.length === 0 ? (<tr ><td className={"h-24 text-center text-gray-500"} colSpan={"6"}> 暂无分类数据 </td></tr>) : null}
+{(categoryList.value)?.map((category) => (<tr className={"border-b transition-colors hover:bg-gray-50/30"} key={category.id}><td className={"px-4 py-3 font-medium"}>{category.name}</td>
+<td className={"px-4 py-3 max-w-[200px] truncate"}>{category.description || '-'}</td>
+<td className={"px-4 py-3"}>{category.sort}</td>
+<td className={"px-4 py-3"}><Badge variant={category.status === 1 ? 'default' : 'secondary'}>{category.status === 1 ? '启用' : '禁用'}</Badge></td>
+<td className={"px-4 py-3"}>{formatDate(category.createdAt)}</td>
+<td className={"px-4 py-3 text-right"}><div className={"flex gap-1 justify-end"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { toggleStatus(category) }}>{category.status === 0 ? (<CheckCircle className={"w-4 h-4"} />) : (<XCircle className={"w-4 h-4"} />)}
+null</Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { openEditDialog(category) }}><Pencil className={"w-4 h-4"} /></Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { openDeleteDialog(category) }}><Trash2 className={"w-4 h-4"} /></Button></div></td></tr>))}</tbody></table></div></div></div>)}
 null
 <Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >添加分类</DialogTitle></DialogHeader>
 <form className={"space-y-4"} onSubmit={(e) => { e.preventDefault(); return (handleCreate)(e) }}><div className={"space-y-2"}><Label htmlFor={"create-name"}>分类名称 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"create-name"} placeholder={"请输入分类名称"} className={cn("", { 'border-red-500': formErrors.value?.name })} />
-<p className={"text-sm text-red-500"}>{formErrors.value?.name}</p></div>
+{formErrors.value?.name ? (<p className={"text-sm text-red-500"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"create-description"}>描述</Label>
 <textarea id={"create-description"} placeholder={"请输入分类描述（可选）"} rows={"3"} className={cn("flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", { 'border-red-500': formErrors.value?.description })} />
-<p className={"text-sm text-red-500"}>{formErrors.value?.description}</p></div>
+{formErrors.value?.description ? (<p className={"text-sm text-red-500"}>{formErrors.value?.description}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"create-icon"}>图标</Label>
 <Input id={"create-icon"} placeholder={"请输入图标名称（可选）"} className={cn("", { 'border-red-500': formErrors.value?.icon })} />
-<p className={"text-sm text-red-500"}>{formErrors.value?.icon}</p></div>
+{formErrors.value?.icon ? (<p className={"text-sm text-red-500"}>{formErrors.value?.icon}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"create-sort"}>排序</Label>
 <Input id={"create-sort"} type={"number"} placeholder={"请输入排序值"} /></div></form>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { createDialogVisible.value = false }}>取消</Button>
 <Button variant={"default"} onClick={handleCreate}>确定</Button></DialogFooter></DialogContent></Dialog>
-<Dialog open={!!currentCategory.value && !deleteDialogVisible.value} onOpenChange={(e) => { (open: boolean) => { if (!open) currentCategory.value = null } }}><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >编辑分类</DialogTitle></DialogHeader>
+<Dialog open={!!currentCategory.value && !deleteDialogVisible.value} onOpenChange={(e) => { (open: boolean) => { if (!open) currentCategory.value = null } }}>{currentCategory.value ? (<DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >编辑分类</DialogTitle></DialogHeader>
 <form className={"space-y-4"} onSubmit={(e) => { e.preventDefault(); return (handleEdit)(e) }}><div className={"space-y-2"}><Label htmlFor={"edit-name"}>分类名称 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"edit-name"} placeholder={"请输入分类名称"} className={cn("", { 'border-red-500': formErrors.value?.name })} />
-<p className={"text-sm text-red-500"}>{formErrors.value?.name}</p></div>
+{formErrors.value?.name ? (<p className={"text-sm text-red-500"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"edit-description"}>描述</Label>
 <textarea id={"edit-description"} placeholder={"请输入分类描述（可选）"} rows={"3"} className={cn("flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", { 'border-red-500': formErrors.value?.description })} />
-<p className={"text-sm text-red-500"}>{formErrors.value?.description}</p></div>
+{formErrors.value?.description ? (<p className={"text-sm text-red-500"}>{formErrors.value?.description}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"edit-icon"}>图标</Label>
 <Input id={"edit-icon"} placeholder={"请输入图标名称（可选）"} className={cn("", { 'border-red-500': formErrors.value?.icon })} />
-<p className={"text-sm text-red-500"}>{formErrors.value?.icon}</p></div>
+{formErrors.value?.icon ? (<p className={"text-sm text-red-500"}>{formErrors.value?.icon}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"edit-sort"}>排序</Label>
 <Input id={"edit-sort"} type={"number"} placeholder={"请输入排序值"} /></div></form>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { currentCategory.value = null }}>取消</Button>
-<Button variant={"default"} onClick={handleEdit}>确定</Button></DialogFooter></DialogContent></Dialog>
+<Button variant={"default"} onClick={handleEdit}>确定</Button></DialogFooter></DialogContent>) : null}</Dialog>
 <AlertDialog ><AlertDialogContent ><AlertDialogHeader ><AlertDialogTitle >确认删除</AlertDialogTitle>
 <AlertDialogDescription > 确定要删除分类 "
 {currentCategory.value?.name}

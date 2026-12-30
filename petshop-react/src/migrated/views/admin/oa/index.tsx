@@ -2,20 +2,20 @@
 /* 由 petshop-vue 自动迁移生成：views/admin/oa/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElCard, ElCol, ElIcon, ElRow, ElTag } from '@/migration/compat/element'
 import { ref } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
+import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
-
-const { Document, Calendar, Timer, FolderOpened, Checked, OfficeBuilding, TrendCharts } = ElementPlusIcons
-import './index.migrated.css'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const { Document, Calendar, Timer, FolderOpened, Checked, OfficeBuilding, TrendCharts } = ElementPlusIcons
+
+const router = useRouter()
 
 const modules = ref([
   {

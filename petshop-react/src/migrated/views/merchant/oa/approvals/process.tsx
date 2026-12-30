@@ -1,9 +1,9 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/approvals/process.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, Plus, Edit, Delete, RefreshCw, X } from '@/migration/compat/icons'
 import type {
@@ -32,7 +32,7 @@ import { Switch } from '@/components/ui/switch'
 export const Process = ProcessPage
 export default function ProcessPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const dialogOpen = ref(false)
@@ -227,7 +227,24 @@ onMounted(() => {
  查询 </Button>
 <Button variant={"outline"} onClick={resetQuery}><RefreshCw className={"w-4 h-4 mr-2"} />
  重置 </Button></div></div>
-<div className={"rounded-md border overflow-hidden"}><div className={"flex items-center justify-center h-40"}><div className={"text-muted-foreground"}>加载中...</div></div>
+<div className={"rounded-md border overflow-hidden"}>{loading.value ? (<div className={"flex items-center justify-center h-40"}><div className={"text-muted-foreground"}>加载中...</div></div>) : (<table className={"w-full"}><thead className={"bg-muted"}><tr ><th className={"text-left px-4 py-3 text-sm font-medium"}>ID</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>流程名称</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>类型</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>节点数</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>状态</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>创建时间</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>操作</th></tr></thead>
+<tbody >{(processList.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.id}><td className={"px-4 py-3 text-sm"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm"}>{row.name}</td>
+<td className={"px-4 py-3 text-sm"}>{typeOptions.find(opt => opt.value === row.type)?.label || row.type}</td>
+<td className={"px-4 py-3 text-sm"}>{row.nodeCount}</td>
+<td className={"px-4 py-3 text-sm"}><Badge variant={row.status === 'active' ? 'outline' : 'secondary'}>{statusOptions.find(opt => opt.value === row.status)?.label || row.status}</Badge></td>
+<td className={"px-4 py-3 text-sm"}>{formatDate(row.createdAt)}</td>
+<td className={"px-4 py-3 text-sm"}><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"w-3 h-3 mr-1"} />
+ 编辑 </Button>
+<Button className={"text-destructive"} variant={"link"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Delete className={"w-3 h-3 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{processList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"7"}>暂无数据</td></tr>) : null}</tbody></table>)}
 null</div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
@@ -245,7 +262,7 @@ null</div>
 <Button variant={"outline"} size={"sm"} disabled={queryParams.page >= Math.ceil(total.value / queryParams.pageSize)} onClick={(e) => { handlePageChange(queryParams.page + 1) }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog open={dialogOpen.value} onOpenChange={(e) => { (val) => { if (!val) dialogOpen.value = false } }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle>
 <DialogDescription >配置审批流程基本信息和审批节点</DialogDescription></DialogHeader>
-<form ref={__bindRef(formRef)} className={"space-y-4 max-h-[60vh] overflow-y-auto pr-2"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>流程名称</label>
+<form className={"space-y-4 max-h-[60vh] overflow-y-auto pr-2"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium"}>流程名称</label>
 <Input placeholder={"请输入流程名称"} maxLength={"100"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.value?.name || '').length}
 /100</p></div>

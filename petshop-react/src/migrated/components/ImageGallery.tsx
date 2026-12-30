@@ -38,11 +38,12 @@ const handleClose = () => {
 }
 
     return { __jsx: () => (
-<><div className={"vs-5zkycf image-gallery"}><div className={"empty-gallery"}><ElIcon size={64} color={"#c0c4cc"}><ElCompat __tag="Picture"></ElCompat></ElIcon>
-<p className={"empty-text"}>暂无图片</p></div>
+<><div className={"vs-5zkycf image-gallery"}>{!images || images.length === 0 ? (<div className={"empty-gallery"}><ElIcon size={64} color={"#c0c4cc"}><ElCompat __tag="Picture"></ElCompat></ElIcon>
+<p className={"empty-text"}>暂无图片</p></div>) : (<>{(images)?.map((image, index) => (<div className={"gallery-item"} key={index} onClick={(e) => { handleImageClick(index) }}><ElImage className={"gallery-image"} src={image} alt={`图片 ${index + 1}`} fit={"cover"} lazy={true} vSlotPlaceholder={({ images }) => (<><div className={"image-placeholder"}><ElIcon className={"is-loading"} size={24}><ElCompat __tag="Picture"></ElCompat></ElIcon></div></>)} vSlotError={({ images }) => (<><div className={"image-error"}><ElIcon size={32} color={"#c0c4cc"}><ElCompat __tag="Picture"></ElCompat></ElIcon>
+<p className={"error-text"}>加载失败</p></div></>)} /></div>))}</>)}
 <>{(images)?.map((image, index) => (<div className={"gallery-item"} key={index} onClick={(e) => { handleImageClick(index) }}><ElImage className={"gallery-image"} src={image} alt={`图片 ${index + 1}`} fit={"cover"} lazy={true} vSlotPlaceholder={({ images }) => (<><div className={"image-placeholder"}><ElIcon className={"is-loading"} size={24}><ElCompat __tag="Picture"></ElCompat></ElIcon></div></>)} vSlotError={({ images }) => (<><div className={"image-error"}><ElIcon size={32} color={"#c0c4cc"}><ElCompat __tag="Picture"></ElCompat></ElIcon>
 <p className={"error-text"}>加载失败</p></div></>)} /></div>))}</></div>
-<ElImageViewer className={"vs-5zkycf"} initialIndex={initialIndex.value} urlList={images} hide-on-click-modal={true} onClose={handleClose} /></>
+{showViewer.value && images && images.length > 0 ? (<ElImageViewer className={"vs-5zkycf"} initialIndex={initialIndex.value} urlList={images} hide-on-click-modal={true} onClose={handleClose} />) : null}</>
     ) }
   })
   return __vm.__jsx()

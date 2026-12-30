@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Check, X, Eye, Edit, Trash2, Plus, Download, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import {
   getUsers,
   updateUserStatus,
@@ -47,11 +47,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const userList = ref<CRMUser[]>([])
@@ -381,8 +380,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>消费统计</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>注册时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"12"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"12"}> 加载中... </td></tr>) : ((userList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"12"}> 暂无数据 </td></tr>) : null))}
+{userList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"12"}> 暂无数据 </td></tr>) : null}
 {(userList.value)?.map((user) => (<tr className={"hover:bg-muted/50"} key={user.id}><td className={"px-4 py-3"}><Checkbox checked={selectedIds.value?.includes(user.id)} onCheckedChange={(e) => { toggleSelect(user) }} /></td>
 <td className={"px-4 py-3 text-sm"}>{user.id}</td>
 <td className={"px-4 py-3 text-sm"}>{user.username}</td>
@@ -391,11 +390,11 @@ null
 <td className={"px-4 py-3 text-sm"}>{user.phone || '-'}</td>
 <td className={"px-4 py-3 text-sm"}>{user.email || '-'}</td>
 <td className={"px-4 py-3"}><div className={"flex flex-wrap gap-1"}>{(user.tags)?.map((tag) => (<Badge className={"text-xs"} key={tag.id} variant={"outline"} style={[{ borderColor: tag.color, color: tag.color }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{tag.name}</Badge>))}</div></td>
-<td className={"px-4 py-3"}><Badge variant={getStatusBadge(user.status).variant}><Check className={"h-3 w-3 mr-1"} />
-null
+<td className={"px-4 py-3"}><Badge variant={getStatusBadge(user.status).variant}>{user.status === 'active' ? (<Check className={"h-3 w-3 mr-1"} />) : ((user.status === 'frozen' ? (<X className={"h-3 w-3 mr-1"} />) : null))}
+{user.status === 'frozen' ? (<X className={"h-3 w-3 mr-1"} />) : null}
  
 {getStatusBadge(user.status).label}</Badge></td>
-<td className={"px-4 py-3"}><Badge variant={getRiskBadge(user.riskLevel).variant}>{getRiskBadge(user.riskLevel).label}</Badge>
+<td className={"px-4 py-3"}>{user.riskLevel ? (<Badge variant={getRiskBadge(user.riskLevel).variant}>{getRiskBadge(user.riskLevel).label}</Badge>) : (<span className={"text-muted-foreground"}>-</span>)}
 null</td>
 <td className={"px-4 py-3 text-sm"}><div >订单：
 {user.orderCount || 0}</div>
@@ -405,7 +404,7 @@ null</td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(user) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
 <Button size={"sm"} variant={"outline"} onClick={(e) => { handleManageTags(user) }}> 标签 </Button>
-<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleStatusChange(user) }}> 冻结 </Button>
+{user.status === 'active' ? (<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleStatusChange(user) }}> 冻结 </Button>) : (<Button size={"sm"} variant={"default"} onClick={(e) => { handleStatusChange(user) }}> 解封 </Button>)}
 null</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}

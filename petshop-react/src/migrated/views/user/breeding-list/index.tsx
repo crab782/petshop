@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElCompat, ElEmpty, ElForm, ElFormItem, ElIcon, ElImage, ElInput, ElOption, ElPagination, ElRow, ElSelect, ElSlider, ElTag } from '@/migration/compat/element'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Search, Star } from '@/migration/compat/icons'
 import { toast } from 'sonner'
 import './index.migrated.css'
@@ -38,7 +38,7 @@ interface BreedingPet {
   createdAt: string
 }
 
-const router = getRouter()
+const router = useRouter()
 const petList = ref<BreedingPet[]>([])
 const loading = ref(false)
 const currentPage = ref(1)
@@ -171,7 +171,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-adpfjw breeding-list-page"}><div className={"page-header"}><h1 className={"page-title"}>宠物配对/借配服务</h1>
 <div className={"header-actions"}><ElButton type={showFilterPanel.value ? 'primary' : 'default'} icon={Search} onClick={(e) => { showFilterPanel.value = !showFilterPanel.value }}>{showFilterPanel.value ? '收起筛选' : '高级筛选'}</ElButton></div></div>
-<ElCard className={"filter-card"}><ElForm className={"filter-form"} label-width={"80px"}><ElRow gutter={20}><ElCol xs={24} sm={12} md={8}><ElFormItem label={"关键词"}><ElInput placeholder={"搜索宠物名称、品种、商家"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotAppend={() => (<><ElButton icon={Search} onClick={handleSearch} /></>)} /></ElFormItem></ElCol>
+{showFilterPanel.value ? (<ElCard className={"filter-card"}><ElForm className={"filter-form"} label-width={"80px"}><ElRow gutter={20}><ElCol xs={24} sm={12} md={8}><ElFormItem label={"关键词"}><ElInput placeholder={"搜索宠物名称、品种、商家"} clearable={true} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} vSlotAppend={() => (<><ElButton icon={Search} onClick={handleSearch} /></>)} /></ElFormItem></ElCol>
 <ElCol xs={24} sm={12} md={8}><ElFormItem label={"宠物类型"}><ElSelect placeholder={"请选择类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"全部"} value={"all"} />
 <ElOption label={"猫"} value={"cat"} />
 <ElOption label={"狗"} value={"dog"} />
@@ -183,11 +183,31 @@ onMounted(() => {
 {(uniqueBreeds.value)?.map((breed) => (<ElOption key={breed} label={breed} value={breed} />))}</ElSelect></ElFormItem></ElCol>
 <ElCol xs={24} sm={12} md={8}><ElFormItem label={"价格区间"}><ElSlider range={true} min={0} max={10000} step={100} formatTooltip={(val: number) => `¥${val}`} /></ElFormItem></ElCol>
 <ElCol xs={24} sm={12} md={8}><ElFormItem label={"年龄范围"}><ElSlider range={true} min={0} max={10} step={1} formatTooltip={(val: number) => `${val}岁`} /></ElFormItem></ElCol>
-<ElCol xs={24} sm={12} md={8}><ElFormItem label={" "}><ElButton onClick={resetFilters}>重置筛选</ElButton></ElFormItem></ElCol></ElRow></ElForm></ElCard>
+<ElCol xs={24} sm={12} md={8}><ElFormItem label={" "}><ElButton onClick={resetFilters}>重置筛选</ElButton></ElFormItem></ElCol></ElRow></ElForm></ElCard>) : null}
 <div className={"result-info"}><span >共找到 
 <strong >{total.value}</strong>
  只种宠</span></div>
-<div className={"pets-content"} loading={loading.value}><ElEmpty description={"暂无配对宠物"} />
+<div className={"pets-content"} loading={loading.value}>{paginatedList.value?.length === 0 && !loading.value ? (<ElEmpty description={"暂无配对宠物"} />) : (<><ElRow gutter={20}>{(paginatedList.value)?.map((pet) => (<ElCol key={pet.id} xs={24} sm={12} md={8} lg={6}><ElCard className={"pet-card"} shadow={"hover"}><div className={"pet-image-wrapper"}><ElImage className={"card-image"} src={pet.image || 'https://placeholder.com/300x300'} fit={"cover"} />
+<div className={"type-badge"}>{getTypeIcon(pet.type)}</div>
+<ElTag className={"gender-tag"} type={pet.gender === 'male' ? 'primary' : 'danger'} size={"small"}>{getGenderLabel(pet.gender)}</ElTag></div>
+<div className={"pet-info"}><h3 className={"pet-name"}>{pet.name}</h3>
+<p className={"pet-breed"}>{pet.breed}</p>
+<p className={"merchant-name"} onClick={(e) => { e.stopPropagation(); handleViewMerchant(pet.merchantId) }}>{pet.merchantName}</p>
+<div className={"pet-meta"}><div className={"meta-item"}><span className={"meta-label"}>年龄</span>
+<span className={"meta-value"}>{pet.age}
+岁</span></div>
+<div className={"meta-item"}><span className={"meta-label"}>位置</span>
+<span className={"meta-value"}>{pet.location}</span></div></div>
+<div className={"pet-tags"}>{pet.bloodlineCertificate ? (<ElTag type={"success"} size={"small"}> 血统证书 </ElTag>) : null}
+<ElTag type={"primary"} size={"small"}>{pet.offspringCount || 0}
+后代 </ElTag></div>
+{pet.achievements ? (<div className={"achievements"}><ElIcon className={"achievement-icon"}><ElCompat __tag="Love"></ElCompat></ElIcon>
+<span className={"achievements-text"}>{pet.achievements}</span></div>) : null}
+<div className={"price-row"}><span className={"price-label"}>配种费用</span>
+<span className={"price-value"}>¥
+{pet.studFee}</span></div>
+<ElButton className={"breeding-button"} type={"primary"} disabled={pet.status !== 'available'} onClick={(e) => { handleViewDetail(pet.id) }}>{pet.status === 'available' ? '预约配对' : '查看详情'}</ElButton></div></ElCard></ElCol>))}</ElRow>
+<div className={"pagination-container"}><ElPagination pageSizes={[8, 16, 24, 32]} total={total.value} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handlePageChange} onSizeChange={(e) => { currentPage.value = 1 }} /></div></>)}
 <><ElRow gutter={20}>{(paginatedList.value)?.map((pet) => (<ElCol key={pet.id} xs={24} sm={12} md={8} lg={6}><ElCard className={"pet-card"} shadow={"hover"}><div className={"pet-image-wrapper"}><ElImage className={"card-image"} src={pet.image || 'https://placeholder.com/300x300'} fit={"cover"} />
 <div className={"type-badge"}>{getTypeIcon(pet.type)}</div>
 <ElTag className={"gender-tag"} type={pet.gender === 'male' ? 'primary' : 'danger'} size={"small"}>{getGenderLabel(pet.gender)}</ElTag></div>
@@ -199,11 +219,11 @@ onMounted(() => {
 岁</span></div>
 <div className={"meta-item"}><span className={"meta-label"}>位置</span>
 <span className={"meta-value"}>{pet.location}</span></div></div>
-<div className={"pet-tags"}><ElTag type={"success"} size={"small"}> 血统证书 </ElTag>
+<div className={"pet-tags"}>{pet.bloodlineCertificate ? (<ElTag type={"success"} size={"small"}> 血统证书 </ElTag>) : null}
 <ElTag type={"primary"} size={"small"}>{pet.offspringCount || 0}
 后代 </ElTag></div>
-<div className={"achievements"}><ElIcon className={"achievement-icon"}><ElCompat __tag="Love"></ElCompat></ElIcon>
-<span className={"achievements-text"}>{pet.achievements}</span></div>
+{pet.achievements ? (<div className={"achievements"}><ElIcon className={"achievement-icon"}><ElCompat __tag="Love"></ElCompat></ElIcon>
+<span className={"achievements-text"}>{pet.achievements}</span></div>) : null}
 <div className={"price-row"}><span className={"price-label"}>配种费用</span>
 <span className={"price-value"}>¥
 {pet.studFee}</span></div>

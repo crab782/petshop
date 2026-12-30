@@ -28,7 +28,6 @@ import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -167,7 +166,7 @@ onMounted(() => {
 <span className={"action-label mt-2 text-sm text-gray-700"}>{action.label}</span></div>))}</div></CardContent></Card>
 <Card className={"shadow-md"}><CardHeader className={"border-b"}><CardTitle className={"flex items-center gap-2 text-lg"}><AlertTriangle className={"text-amber-500"} size={20} />
  待处理事项 </CardTitle></CardHeader>
-<CardContent className={"p-5"}><div className={"space-y-3"}>{(todoItems.value)?.map((item) => (<div className={"todo-item cursor-pointer"} key={item.id} onClick={(e) => { navigateTo(item.path) }}><div className={"todo-content flex justify-between items-center p-3 rounded-md bg-gray-100 hover:bg-blue-50 transition-all duration-300"}><div className={"flex items-center gap-2"}><Badge className={"px-2 py-1"} variant={"destructive"}>{item.count}</Badge>
+<CardContent className={"p-5"}><div className={"space-y-3"}>{(todoItems.value)?.map((item) => (<div className={"todo-item cursor-pointer"} key={item.id} onClick={(e) => { navigateTo(item.path) }}><div className={"todo-content flex justify-between items-center p-3 rounded-md bg-gray-100 hover:bg-blue-50 transition-all duration-300"}><div className={"flex items-center gap-2"}>{item.count > 0 ? (<Badge className={"px-2 py-1"} variant={"destructive"}>{item.count}</Badge>) : null}
 <span className={"text-sm text-gray-700"}>{item.title}</span></div>
 <ChevronRight className={"text-gray-400"} size={16} /></div></div>))}</div></CardContent></Card></div>
 <div className={"module-row grid grid-cols-1 md:grid-cols-2 gap-5"}><Card className={"module-card shadow-md hover:shadow-lg transition-shadow"}><CardHeader className={"border-b"}><CardTitle className={"flex items-center gap-2 text-lg"}><BarChart3 className={"text-blue-500"} size={20} />

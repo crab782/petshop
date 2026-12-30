@@ -179,10 +179,28 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>联系电话</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>
-null
+ 加载中... </div></td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.supplierName}</td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={row.supplierType === 'product' ? 'default' : 'secondary'}>{row.supplierType === 'product' ? '商品' : '服务'}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={getLevelVariant(row.level)}>{getLevelText(row.level)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex items-center gap-1"}>{(5)?.map((i) => (<Star key={i} className={cn("w-4 h-4", i <= row.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}</div></td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.contactPerson}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.contactPhone}</td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleView(row) }}>查看</Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
+{row.status !== 'blacklisted' ? (<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleBlacklist(row) }}>加入黑名单</Button>) : null}</div></td></tr>)))))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}>暂无数据</td></tr>) : ((tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.supplierName}</td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={row.supplierType === 'product' ? 'default' : 'secondary'}>{row.supplierType === 'product' ? '商品' : '服务'}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={getLevelVariant(row.level)}>{getLevelText(row.level)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex items-center gap-1"}>{(5)?.map((i) => (<Star key={i} className={cn("w-4 h-4", i <= row.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}</div></td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.contactPerson}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.contactPhone}</td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleView(row) }}>查看</Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
+{row.status !== 'blacklisted' ? (<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleBlacklist(row) }}>加入黑名单</Button>) : null}</div></td></tr>)))}
 {(tableData.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 text-sm border-b"}>{row.supplierName}</td>
 <td className={"px-4 py-3 text-sm border-b"}><Badge variant={row.supplierType === 'product' ? 'default' : 'secondary'}>{row.supplierType === 'product' ? '商品' : '服务'}</Badge></td>
 <td className={"px-4 py-3 text-sm border-b"}><Badge variant={getLevelVariant(row.level)}>{getLevelText(row.level)}</Badge></td>
@@ -192,7 +210,7 @@ null
 <td className={"px-4 py-3 text-sm border-b"}><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
 <td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleView(row) }}>查看</Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
-<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleBlacklist(row) }}>加入黑名单</Button></div></td></tr>))}</tbody></table></div>
+{row.status !== 'blacklisted' ? (<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleBlacklist(row) }}>加入黑名单</Button>) : null}</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.total}
  条记录 </div>

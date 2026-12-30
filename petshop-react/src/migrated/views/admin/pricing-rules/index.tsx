@@ -22,9 +22,8 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -163,7 +162,7 @@ onMounted(() => { loadTableData() })
 <TableCell ><div className={"flex gap-2"}><Button className={"p-0 h-auto"} variant={"link"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
 <Button className={"p-0 h-auto"} variant={"link"} onClick={(e) => { handleToggleStatus(row) }}>{row.status === 'enabled' ? '禁用' : '启用'}</Button>
 <Button className={"p-0 h-auto text-destructive"} variant={"link"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"9"}>暂无数据</TableCell></TableRow></TableBody></Table></div>
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"9"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-end mt-4 gap-2"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.total}
  条</span>
@@ -181,7 +180,7 @@ onMounted(() => { loadTableData() })
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >规则名称 
 <span className={"text-destructive"}>*</span></Label>
 <Input placeholder={"请输入规则名称"} maxLength={"100"} />
-<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p></div>
+{formErrors.value?.name ? (<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label >描述</Label>
 <Input type={"textarea"} placeholder={"请输入规则描述"} /></div>
 <div className={"space-y-2"}><Label >适用类目</Label>
@@ -195,17 +194,17 @@ onMounted(() => { loadTableData() })
 <span className={"text-destructive"}>*</span></Label>
 <div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"请输入加价率"} min={0} max={100} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>%</span></div>
-<p className={"text-sm text-destructive"}>{formErrors.value?.markupRate}</p></div>
+{formErrors.value?.markupRate ? (<p className={"text-sm text-destructive"}>{formErrors.value?.markupRate}</p>) : null}</div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >最低价 
 <span className={"text-destructive"}>*</span></Label>
 <div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"请输入最低价"} min={0} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>元</span></div>
-<p className={"text-sm text-destructive"}>{formErrors.value?.minPrice}</p></div>
+{formErrors.value?.minPrice ? (<p className={"text-sm text-destructive"}>{formErrors.value?.minPrice}</p>) : null}</div>
 <div className={"space-y-2"}><Label >最高价 
 <span className={"text-destructive"}>*</span></Label>
 <div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"请输入最高价"} min={0} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>元</span></div>
-<p className={"text-sm text-destructive"}>{formErrors.value?.maxPrice}</p></div></div>
+{formErrors.value?.maxPrice ? (<p className={"text-sm text-destructive"}>{formErrors.value?.maxPrice}</p>) : null}</div></div>
 <div className={"flex items-center gap-2"}><Label >状态:</Label>
 <div className={"flex gap-4"}><div className={"flex items-center gap-2"}><input className={"w-4 h-4"} type={"radio"} value={"enabled"} id={"status-enabled"} />
 <Label htmlFor={"status-enabled"}>启用</Label></div>

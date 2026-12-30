@@ -333,8 +333,28 @@ export function inject<T>(key: any, defaultValue?: T): T | undefined {
   return activeInjectionStore.has(key) ? activeInjectionStore.get(key) : defaultValue
 }
 
-export function defineProps<T = any>(props?: T): T {
-  return (props || {}) as T
+/**
+ * defineProps 兼容：把运行时选项对象解析为实际 props 值。
+ * Vue 的 defineProps({ videoUrl: { type: String, default: '' } }) 中每个键是规则描述符，
+ * 组件代码读取 props.videoUrl 应得到 default 值而非描述符对象（此前返回描述符导致
+ * 恢复分支中 props.videoUrl.trim() 之类的调用崩溃）。
+ */
+export function defineProps<T = any>(options?: any): T {
+  const out: Record<string, any> = {}
+  if (Array.isArray(options)) {
+    for (const key of options) out[key] = undefined
+    return out as T
+  }
+  if (options && typeof options === 'object') {
+    for (const [key, rule] of Object.entries(options)) {
+      if (rule && typeof rule === 'object' && !Array.isArray(rule)) {
+        out[key] = 'default' in (rule as any) ? (rule as any).default : undefined
+      } else {
+        out[key] = rule
+      }
+    }
+  }
+  return out as T
 }
 export function withDefaults<T extends object, D extends object>(props: T, defaults: D): T & D {
   return { ...defaults, ...props }

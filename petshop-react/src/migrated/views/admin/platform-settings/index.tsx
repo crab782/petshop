@@ -2,6 +2,7 @@
 /* 由 petshop-vue 自动迁移生成：views/admin/platform-settings/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { DynamicComponent, RouterLinkCompat } from '@/migration/compat/jsx'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import {
@@ -18,10 +19,6 @@ import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { RefreshCw, Save, Globe, Shield, Bell, Settings, Mail, DollarSign, Clock, UserCheck } from '@/migration/compat/icons'
 import { defineOptions } from '@/migration/compat'
-import { DynamicComponent } from '@/migration/compat/jsx'
-import { RouterLinkCompat } from '@/migration/compat/jsx'
-
-
 
 
 export const Index = IndexPage
@@ -151,7 +148,7 @@ onMounted(() => {
 {tab.label}</TabsTrigger>))}</TabsList>
 <TabsContent className={"mt-6"} value={"base"}><div className={"space-y-6"}><div className={"space-y-2"}><Label >平台名称</Label>
 <Input placeholder={"请输入平台名称"} maxLength={"100"} />
-<p className={"text-sm text-destructive"}>{formErrors.value['platform_name']}</p></div>
+{formErrors.value['platform_name'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['platform_name']}</p>) : null}</div>
 <div className={"space-y-2"}><Label >平台描述</Label>
 <textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入平台描述"} rows={"3"} /></div>
 <div className={"space-y-2"}><Label >平台 Logo</Label>
@@ -160,20 +157,20 @@ onMounted(() => {
 <Input placeholder={"请输入平台官网地址"} maxLength={"500"} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >联系邮箱</Label>
 <Input placeholder={"请输入联系邮箱"} type={"email"} maxLength={"100"} />
-<p className={"text-sm text-destructive"}>{formErrors.value['contact_email']}</p></div>
+{formErrors.value['contact_email'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['contact_email']}</p>) : null}</div>
 <div className={"space-y-2"}><Label >联系电话</Label>
 <Input placeholder={"请输入联系电话"} maxLength={"20"} /></div></div>
 <div className={"flex justify-end gap-4 pt-6 border-t"}><Button variant={"outline"} onClick={(e) => { handleReset(settingFieldMap['base']) }} disabled={submitting.value}>重置默认</Button>
 <Button onClick={(e) => { handleSubmit(settingFieldMap['base']) }} disabled={submitting.value}>保存设置</Button></div></div></TabsContent>
 <TabsContent className={"mt-6"} value={"security"}><div className={"space-y-6"}><div className={"grid grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >最大登录尝试次数</Label>
 <Input type={"number"} placeholder={"例如：5"} min={1} max={10} />
-<p className={"text-sm text-destructive"}>{formErrors.value['max_login_attempts']}</p></div>
+{formErrors.value['max_login_attempts'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['max_login_attempts']}</p>) : null}</div>
 <div className={"space-y-2"}><Label >会话超时时间（分钟）</Label>
 <Input type={"number"} placeholder={"例如：30"} min={1} />
-<p className={"text-sm text-destructive"}>{formErrors.value['session_timeout']}</p></div>
+{formErrors.value['session_timeout'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['session_timeout']}</p>) : null}</div>
 <div className={"space-y-2"}><Label >密码最小长度</Label>
 <Input type={"number"} placeholder={"例如：8"} min={6} max={32} />
-<p className={"text-sm text-destructive"}>{formErrors.value['password_min_length']}</p></div></div>
+{formErrors.value['password_min_length'] ? (<p className={"text-sm text-destructive"}>{formErrors.value['password_min_length']}</p>) : null}</div></div>
 <div className={"space-y-4"}><div className={"flex items-center justify-between"}><div ><Label className={"text-base"}>双重认证</Label>
 <p className={"text-sm text-muted-foreground mt-1"}>开启后用户登录时需要输入验证码</p></div>
 <Switch  /></div>

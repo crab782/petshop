@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { contentControlApi } from '@/api/risk/content-control'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import {
   Card,
   CardContent,
@@ -93,7 +93,7 @@ interface Specification {
   value: string
 }
 
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const detailVisible = ref(false)
 const detailLoading = ref(false)
@@ -344,7 +344,38 @@ onMounted(() => {
 <div className={"text-xs text-gray-600 mt-1"}> 违禁品检测 
 {statistics.value?.contrabandDetected}
  件 </div></div></div>
-<div className={"flex justify-center items-center py-12"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+{loading.value ? (<div className={"flex justify-center items-center py-12"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"border rounded-md"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[100px]"}>商品图片</TableHead>
+<TableHead className={"min-w-[250px]"}>商品信息</TableHead>
+<TableHead className={"w-[150px]"}>价格/库存</TableHead>
+<TableHead className={"w-[200px]"}>违规检测</TableHead>
+<TableHead className={"w-[100px]"}>状态</TableHead>
+<TableHead className={"w-[160px]"}>审核时间</TableHead>
+<TableHead className={"w-[220px] text-right"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell ><img className={"w-[60px] h-[60px] rounded-md object-cover cursor-pointer hover:opacity-80 transition-opacity"} src={row.mainImage} onClick={(e) => { previewImage(row.mainImage) }} /></TableCell>
+<TableCell ><div className={"product-info"}><div className={"font-semibold text-gray-900 mb-1"}>{row.productName}</div>
+<div className={"text-sm text-gray-500 mb-1"}>{row.shopName}</div>
+<div className={"text-xs text-gray-600 line-clamp-2"}>{row.shortDescription}</div></div></TableCell>
+<TableCell ><div className={"price-stock"}><div className={"mb-2"}><span className={"text-gray-500 text-sm mr-1"}>价格：</span>
+<span className={cn("font-semibold text-red-500 text-base", { 'text-yellow-500': row.priceWarning })}> ¥
+{row.price.toFixed(2)}</span></div>
+<div ><span className={"text-gray-500 text-sm mr-1"}>库存：</span>
+<span className={cn("text-gray-700", { 'text-red-500 font-semibold': row.stock < 10 })}>{row.stock}
+件 </span></div></div></TableCell>
+<TableCell ><div className={"violation-detection flex flex-col gap-1"}>{row.violations?.contraband ? (<div className={"flex items-center gap-2"}><Badge className={"flex items-center gap-1"} variant={"destructive"}><Icon className={"w-3 h-3"} name={"alert-triangle"} />
+ 违禁品 </Badge>
+<span className={"text-xs text-gray-500"}>{row.violations.contrabandWords?.join('、')}</span></div>) : null}
+{row.violations?.priceFraud ? (<div className={"flex items-center gap-2"}><Badge className={"flex items-center gap-1"} variant={"warning"}><Icon className={"w-3 h-3"} name={"dollar-sign"} />
+ 价格异常 </Badge>
+<span className={"text-xs text-gray-500"}>{row.violations.priceFraudReason}</span></div>) : null}
+{row.violations?.falseDescription ? (<div className={"flex items-center gap-2"}><Badge className={"flex items-center gap-1"}><Icon className={"w-3 h-3"} name={"file-text"} />
+ 描述存疑 </Badge></div>) : null}
+{!row.violations || (!row.violations.contraband && !row.violations.priceFraud && !row.violations.falseDescription) ? (<div className={"text-xs text-gray-400"}> 正常 </div>) : null}</div></TableCell>
+<TableCell ><Badge variant={getStatusBadgeVariant(row.status)}>{getStatusLabel(row.status)}</Badge></TableCell>
+<TableCell >{row.auditTime ? formatTime(row.auditTime) : '-'}</TableCell>
+<TableCell className={"text-right"}><div className={"flex justify-end gap-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+{row.status === 'pending' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"link"} size={"sm"} onClick={(e) => { handleApprove(row) }}> 通过 </Button>) : null}
+{row.status === 'pending' || row.status === 'needs_revision' ? (<Button className={"text-yellow-600 hover:text-yellow-700"} variant={"link"} size={"sm"} onClick={(e) => { handleRequestRevision(row) }}> 修改 </Button>) : null}
+{row.status === 'on_sale' ? (<Button className={"text-red-600 hover:text-red-700"} variant={"link"} size={"sm"} onClick={(e) => { handleTakeDown(row) }}> 下架 </Button>) : null}</div></TableCell></TableRow>))}</TableBody></Table></div>)}
 null
 <div className={"flex justify-end mt-5"}><div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page > 1 && pagination.page-- }}> 上一页 </Button>
 <span className={"text-sm"}> 第 
@@ -359,7 +390,68 @@ null
 <SelectItem value={"50"}>50 条/页</SelectItem>
 <SelectItem value={"100"}>100 条/页</SelectItem></SelectContent></Select></div></div></Card>
 <Dialog ><DialogContent className={"max-w-[1000px]"}><DialogHeader ><DialogTitle >{detailTitle.value}</DialogTitle></DialogHeader>
-<div className={"flex justify-center items-center py-12"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+{detailLoading.value ? (<div className={"flex justify-center items-center py-12"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"detail-content"}><div className={"grid grid-cols-3 gap-5"}><div className={"col-span-1"}><div className={"product-image-section"}><img className={"w-full rounded-lg cursor-pointer hover:opacity-90 transition-opacity"} src={currentDetail.value?.mainImage} onClick={(e) => { previewImage(currentDetail.value?.mainImage) }} />
+<div className={"thumbnail-list flex flex-wrap mt-3"}>{(currentDetail.value?.images)?.map((img, index) => (<img className={"w-[60px] h-[60px] mr-2 mb-2 rounded-md cursor-pointer hover:opacity-80 transition-opacity object-cover"} key={index} src={img} onClick={(e) => { previewImage(img) }} />))}</div></div></div>
+<div className={"col-span-2"}><div className={"border rounded-md"}><div className={"grid grid-cols-2 gap-3 p-3"}><div className={"font-medium"}>商品名称</div>
+<div className={"col-span-1"}>{currentDetail.value?.productName}</div>
+<div className={"font-medium"}>店铺名称</div>
+<div className={"flex items-center gap-2"}>{currentDetail.value?.shopName}
+ 
+<Button className={"h-auto p-0"} variant={"link"} size={"sm"} onClick={(e) => { handleViewShop(currentDetail.value?.shopId) }}> 查看店铺 </Button></div>
+<div className={"font-medium"}>商品分类</div>
+<div >{currentDetail.value?.category}</div>
+<div className={"font-medium"}>价格</div>
+<div ><span className={cn("", { 'text-yellow-500': currentDetail.value?.priceWarning })}> ¥
+{currentDetail.value?.price.toFixed(2)}</span></div>
+<div className={"font-medium"}>库存</div>
+<div ><span className={cn("", { 'text-red-500 font-semibold': currentDetail.value?.stock < 10 })}>{currentDetail.value?.stock}
+件 </span></div>
+<div className={"font-medium"}>销量</div>
+<div >{currentDetail.value?.sales}
+件</div>
+<div className={"font-medium"}>上架时间</div>
+<div >{formatTime(currentDetail.value?.createdAt)}</div></div></div>
+<div className={"my-4 border-t pt-4"}><h4 className={"font-semibold mb-2"}>商品描述</h4>
+<div className={"description-box bg-gray-50 p-4 rounded-lg"}><h5 className={"font-medium mb-2"}>商品详情</h5>
+<p className={"text-sm text-gray-700 whitespace-pre-wrap mb-4"}>{currentDetail.value?.description}</p>
+<h5 className={"font-medium mb-2"}>规格参数</h5>
+<div className={"border rounded-md mt-2"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[150px]"}>参数名</TableHead>
+<TableHead >参数值</TableHead></TableRow></TableHeader>
+<TableBody >{(currentDetail.value?.specifications)?.map((spec) => (<TableRow key={spec.name}><TableCell className={"font-medium"}>{spec.name}</TableCell>
+<TableCell >{spec.value}</TableCell></TableRow>))}</TableBody></Table></div></div></div></div></div>
+<div className={"my-4 border-t pt-4"}><h4 className={"font-semibold mb-3"}>违规检测详情</h4>
+{currentDetail.value?.violations?.contraband ? (<Alert className={"mb-3"} variant={"destructive"}><AlertTitle >违禁品检测</AlertTitle>
+<AlertDescription className={"mt-2"}><div className={"violation-detail space-y-1 text-sm"}><p >命中关键词：
+{currentDetail.value?.violations.contrabandWords?.join('、')}</p>
+<p >匹配规则：
+{currentDetail.value?.violations.contrabandRules?.join('、')}</p>
+<p >建议：该商品可能属于违禁品，建议下架处理</p></div></AlertDescription></Alert>) : null}
+{currentDetail.value?.violations?.priceFraud ? (<Alert className={"mb-3"} variant={"warning"}><AlertTitle >价格欺诈检测</AlertTitle>
+<AlertDescription className={"mt-2"}><div className={"violation-detail space-y-1 text-sm"}><p >检测类型：
+{currentDetail.value?.violations.priceFraudType}</p>
+<p >原因：
+{currentDetail.value?.violations.priceFraudReason}</p>
+<p >市场参考价：¥
+{currentDetail.value?.violations.marketPrice?.toFixed(2)}</p>
+<p >同类商品均价：¥
+{currentDetail.value?.violations.averagePrice?.toFixed(2)}</p></div></AlertDescription></Alert>) : null}
+{currentDetail.value?.violations?.falseDescription ? (<Alert className={"mb-3"} variant={"info"}><AlertTitle >虚假描述检测</AlertTitle>
+<AlertDescription className={"mt-2"}><div className={"violation-detail space-y-1 text-sm"}><p >疑似虚假词汇：
+{currentDetail.value?.violations.falseWords?.join('、')}</p>
+<p >说明：
+{currentDetail.value?.violations.falseDescriptionReason}</p></div></AlertDescription></Alert>) : null}
+{!currentDetail.value.violations || (!currentDetail.value.violations.contraband && !currentDetail.value.violations.priceFraud && !currentDetail.value.violations.falseDescription) ? (<div className={"flex flex-col items-center justify-center py-8 text-gray-400"}><Icon className={"w-12 h-12 mb-2"} name={"check-circle"} />
+<p className={"text-sm"}>未检测到违规行为</p></div>) : null}</div>
+<div className={"my-4 border-t pt-4"}><h4 className={"font-semibold mb-3"}>审核操作</h4>
+<div className={"space-y-4"}><div className={"flex items-center gap-4"}><label className={"font-medium"}>审核结果</label>
+<div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"approved"} />
+<span >通过上架</span></label>
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"needs_revision"} />
+<span >要求修改</span></label>
+<label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"off_sale"} />
+<span >下架</span></label></div></div>
+{auditForm.result !== 'approved' ? (<div className={"flex items-start gap-4"}><label className={"font-medium mt-2"}>原因说明</label>
+<textarea className={"flex-1 min-h-[100px] p-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"} placeholder={"请详细说明原因"} /></div>) : null}</div></div></div>)}
 null
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>取消</Button>
 <Button onClick={submitAudit}>提交审核</Button></DialogFooter></DialogContent></Dialog></div>

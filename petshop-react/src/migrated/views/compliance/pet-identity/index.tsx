@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Plus, Search, RefreshCw, CircleUser } from '@/migration/compat/icons'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
@@ -25,7 +25,7 @@ export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
 // 路由实例
-const router = getRouter()
+const router = useRouter()
 
 // 加载状态
 const loading = ref(false)
@@ -231,9 +231,39 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-2"} />
  重置 </Button></div></div></CardHeader></Card>
-<Card ><CardContent className={"p-0"}><div className={"flex justify-center items-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+<Card ><CardContent className={"p-0"}>{loading.value ? (<div className={"flex justify-center items-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b bg-muted/50"}><th className={"px-4 py-3 text-center text-sm font-medium w-[60px]"}>序号</th>
+<th className={"px-4 py-3 text-center text-sm font-medium w-[80px]"}>头像</th>
+<th className={"px-4 py-3 text-left text-sm font-medium w-[120px]"}>宠物名称</th>
+<th className={"px-4 py-3 text-center text-sm font-medium w-[80px]"}>类型</th>
+<th className={"px-4 py-3 text-left text-sm font-medium w-[120px]"}>品种</th>
+<th className={"px-4 py-3 text-center text-sm font-medium w-[80px]"}>年龄</th>
+<th className={"px-4 py-3 text-center text-sm font-medium w-[80px]"}>性别</th>
+<th className={"px-4 py-3 text-left text-sm font-medium w-[100px]"}>颜色</th>
+<th className={"px-4 py-3 text-center text-sm font-medium w-[80px]"}>体重</th>
+<th className={"px-4 py-3 text-center text-sm font-medium w-[100px]"}>健康状态</th>
+<th className={"px-4 py-3 text-left text-sm font-medium w-[150px]"}>芯片编码</th>
+<th className={"px-4 py-3 text-left text-sm font-medium fixed right-0 bg-card w-[280px]"}>操作</th></tr></thead>
+<tbody >{(petList.value)?.map((row, index) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"px-4 py-3 text-center text-sm"}>{(pagination.page - 1) * pagination.pageSize + index + 1}</td>
+<td className={"px-4 py-3 text-center"}>{row.avatar ? (<img className={"w-[50px] h-[50px] rounded-full object-cover mx-auto"} src={row.avatar} />) : (<CircleUser className={"w-10 h-10 mx-auto text-muted-foreground"} />)}
+null</td>
+<td className={"px-4 py-3 text-sm"}>{row.name}</td>
+<td className={"px-4 py-3 text-center"}><Badge variant={getTypeVariant(row.type)}>{row.type}</Badge></td>
+<td className={"px-4 py-3 text-sm"}>{row.breed}</td>
+<td className={"px-4 py-3 text-center text-sm"}>{row.age}
+岁</td>
+<td className={"px-4 py-3 text-center"}><Badge variant={row.gender === 'male' ? 'default' : 'secondary'}>{row.gender === 'male' ? '公' : '母'}</Badge></td>
+<td className={"px-4 py-3 text-sm"}>{row.color}</td>
+<td className={"px-4 py-3 text-center text-sm"}>{row.weight}
+kg</td>
+<td className={"px-4 py-3 text-center"}><Badge variant={getHealthStatusVariant(row.healthStatus)}>{getHealthStatusText(row.healthStatus)}</Badge></td>
+<td className={"px-4 py-3 text-sm"}>{row.chipCode}</td>
+<td className={"px-4 py-3"}><div className={"flex gap-2"}><Button className={"h-auto p-0"} variant={"link"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
+<Button className={"h-auto p-0 text-blue-600"} variant={"link"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
+<Button className={"h-auto p-0 text-green-600"} variant={"link"} onClick={(e) => { handleGenerateArchive(row) }}>生成档案</Button>
+<Button className={"h-auto p-0 text-red-600"} variant={"link"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></td></tr>))}
+{petList.value?.length === 0 ? (<tr ><td className={"px-4 py-12 text-center text-muted-foreground"} colSpan={"12"}>暂无数据</td></tr>) : null}</tbody></table></div>)}
 null
-<div className={"flex justify-end items-center gap-4 p-4"}><span className={"text-sm text-muted-foreground"}>共 
+{petList.value?.length > 0 ? (<div className={"flex justify-end items-center gap-4 p-4"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.total}
  条</span>
 <select className={"border rounded px-2 py-1 text-sm"} value={pagination.pageSize} onChange={handleSizeChange}><option value={10}>10条/页</option>
@@ -244,7 +274,7 @@ null
 <span className={"px-3 py-1 text-sm"}>{pagination.page}
  / 
 {Math.ceil(pagination.total / pagination.pageSize) || 1}</span>
-<button className={"px-3 py-1 border rounded text-sm disabled:opacity-50"} disabled={pagination.page >= Math.ceil(pagination.total / pagination.pageSize)} onClick={(e) => { pagination.page++; loadPetList() }}> 下一页 </button></div></div></CardContent></Card></div>
+<button className={"px-3 py-1 border rounded text-sm disabled:opacity-50"} disabled={pagination.page >= Math.ceil(pagination.total / pagination.pageSize)} onClick={(e) => { pagination.page++; loadPetList() }}> 下一页 </button></div></div>) : null}</CardContent></Card></div>
     ) }
   })
   return __vm.__jsx()

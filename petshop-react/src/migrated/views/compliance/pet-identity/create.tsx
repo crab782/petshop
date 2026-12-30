@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Plus, ImagePlus } from '@/migration/compat/icons'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
@@ -27,8 +27,8 @@ export const Create = CreatePage
 export default function CreatePage() {
   const __vm = useCompatSetup(() => {
 // 路由实例
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 // 提交加载状态
 const submitLoading = ref(false)
@@ -242,53 +242,53 @@ onMounted(() => {
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><div className={"flex flex-col gap-1.5"}><Label >宠物名称 
 <span className={"text-red-500"}>*</span></Label>
 <Input placeholder={"请输入宠物名称"} maxLength={"50"} className={cn("", { 'border-red-500': formErrors.name })} />
-<span className={"text-sm text-red-500"}>{formErrors.name}</span></div>
+{formErrors.name ? (<span className={"text-sm text-red-500"}>{formErrors.name}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物类型 
 <span className={"text-red-500"}>*</span></Label>
 <Select ><SelectTrigger className={cn("", { 'border-red-500': formErrors.type })}><SelectValue placeholder={"请选择宠物类型"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"猫"}>猫</SelectItem>
 <SelectItem value={"狗"}>狗</SelectItem>
 <SelectItem value={"其他"}>其他</SelectItem></SelectContent></Select>
-<span className={"text-sm text-red-500"}>{formErrors.type}</span></div>
+{formErrors.type ? (<span className={"text-sm text-red-500"}>{formErrors.type}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物品种 
 <span className={"text-red-500"}>*</span></Label>
 <Input placeholder={"请输入宠物品种"} maxLength={"50"} className={cn("", { 'border-red-500': formErrors.breed })} />
-<span className={"text-sm text-red-500"}>{formErrors.breed}</span></div>
+{formErrors.breed ? (<span className={"text-sm text-red-500"}>{formErrors.breed}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物年龄 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex items-center gap-2"}><Input type={"number"} placeholder={"请输入年龄"} min={"0"} max={"50"} className={cn("", { 'border-red-500': formErrors.age })} />
 <span className={"text-sm text-muted-foreground"}>岁</span></div>
-<span className={"text-sm text-red-500"}>{formErrors.age}</span></div>
+{formErrors.age ? (<span className={"text-sm text-red-500"}>{formErrors.age}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物性别 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex gap-4 pt-2"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"gender"} value={"male"} />
 <span >雄性</span></label>
 <label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"gender"} value={"female"} />
 <span >雌性</span></label></div>
-<span className={"text-sm text-red-500"}>{formErrors.gender}</span></div>
+{formErrors.gender ? (<span className={"text-sm text-red-500"}>{formErrors.gender}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物颜色 
 <span className={"text-red-500"}>*</span></Label>
 <Input placeholder={"请输入宠物颜色"} maxLength={"50"} className={cn("", { 'border-red-500': formErrors.color })} />
-<span className={"text-sm text-red-500"}>{formErrors.color}</span></div>
+{formErrors.color ? (<span className={"text-sm text-red-500"}>{formErrors.color}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物体重 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex items-center gap-2"}><Input type={"number"} placeholder={"请输入体重"} min={"0"} max={"200"} step={"0.1"} className={cn("", { 'border-red-500': formErrors.weight })} />
 <span className={"text-sm text-muted-foreground"}>kg</span></div>
-<span className={"text-sm text-red-500"}>{formErrors.weight}</span></div>
+{formErrors.weight ? (<span className={"text-sm text-red-500"}>{formErrors.weight}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >健康状态 
 <span className={"text-red-500"}>*</span></Label>
 <Select ><SelectTrigger className={cn("", { 'border-red-500': formErrors.healthStatus })}><SelectValue placeholder={"请选择健康状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"healthy"}>健康</SelectItem>
 <SelectItem value={"sick"}>患病</SelectItem>
 <SelectItem value={"recovering"}>康复中</SelectItem></SelectContent></Select>
-<span className={"text-sm text-red-500"}>{formErrors.healthStatus}</span></div>
+{formErrors.healthStatus ? (<span className={"text-sm text-red-500"}>{formErrors.healthStatus}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >是否绝育</Label>
 <div className={"flex gap-4 pt-2"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"neutered"} value={true} />
 <span >是</span></label>
 <label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} name={"neutered"} value={false} />
 <span >否</span></label></div></div>
 <div className={"flex flex-col gap-1.5"}><Label >宠物头像</Label>
-<div className={"relative"}><label className={"w-[178px] h-[178px] border-2 border-dashed rounded-lg cursor-pointer flex items-center justify-center overflow-hidden hover:border-primary transition-colors"}><img className={"w-full h-full object-cover"} src={formData.avatar} />
+<div className={"relative"}><label className={"w-[178px] h-[178px] border-2 border-dashed rounded-lg cursor-pointer flex items-center justify-center overflow-hidden hover:border-primary transition-colors"}>{formData.avatar ? (<img className={"w-full h-full object-cover"} src={formData.avatar} />) : (<ImagePlus className={"w-7 h-7 text-muted-foreground"} />)}
 null</label>
 <input className={"hidden"} type={"file"} accept={"image/*"} onChange={handleAvatarChange} /></div></div>
 <div className={"col-span-2 flex flex-col gap-1.5"}><Label >宠物描述</Label>
@@ -298,7 +298,7 @@ null</label>
 <div className={"mt-8 pt-6 border-t"}><h3 className={"text-lg font-semibold mb-6"}>芯片信息（可选）</h3>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-6"}><div className={"flex flex-col gap-1.5"}><Label >芯片编码</Label>
 <Input placeholder={"请输入15位芯片编码"} maxLength={"15"} className={cn("", { 'border-red-500': formErrors.chipCode })} />
-<span className={"text-sm text-red-500"}>{formErrors.chipCode}</span></div>
+{formErrors.chipCode ? (<span className={"text-sm text-red-500"}>{formErrors.chipCode}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >芯片品牌</Label>
 <Input placeholder={"请输入芯片品牌"} maxLength={"50"} /></div></div></div>
 <div className={"flex gap-4 mt-8 pt-6 border-t"}><Button loading={submitLoading.value} onClick={handleSubmit}>{isEdit.value ? '保存修改' : '立即创建'}</Button>

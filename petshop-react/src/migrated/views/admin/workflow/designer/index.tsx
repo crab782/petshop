@@ -1,9 +1,9 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/workflow/designer/index.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, onMounted, onBeforeUnmount } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { workflowApi } from '@/api/workflow'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -11,16 +11,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { createToast } from '@/migration/compat/hooks'
+import { useToast } from '@/hooks/useToast'
 import { ArrowLeft, Play, Square, User, Settings, GitBranch, Grid3X3, ZoomIn, ZoomOut, RefreshCw, Layout } from '@/migration/compat/icons'
 import './index.migrated.css'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
-const toast = createToast()
+const router = useRouter()
+const route = useRoute()
+const toast = useToast()
 
 const processId = route.params.id as string
 const processName = ref('')
@@ -266,8 +266,8 @@ onBeforeUnmount(() => {
 <div className={"w-px h-6 bg-gray-300"} />
 <Button variant={"outline"} size={"sm"} onClick={autoLayout}><Layout className={"w-4 h-4 mr-1"} />
  自动布局 </Button></div>
-<div className={"flex-1 overflow-auto bg-white"}><div ref={__bindRef(canvasRef)} className={"w-full h-full min-h-96"} /></div>
-<div className={"w-72 border-l overflow-y-auto"}><Card className={"border-0 rounded-none"}><CardHeader ><CardTitle className={"text-base"}>节点属性</CardTitle></CardHeader>
+<div className={"flex-1 overflow-auto bg-white"}><div className={"w-full h-full min-h-96"} ref={__bindRef(canvasRef)} /></div>
+{selectedNode.value ? (<div className={"w-72 border-l overflow-y-auto"}><Card className={"border-0 rounded-none"}><CardHeader ><CardTitle className={"text-base"}>节点属性</CardTitle></CardHeader>
 <CardContent className={"space-y-4"}><div ><Label className={"text-xs text-gray-500"}>节点ID</Label>
 <Input className={"mt-1"} disabled={true} /></div>
 <div ><Label className={"text-xs text-gray-500"}>节点名称</Label>
@@ -284,7 +284,7 @@ onBeforeUnmount(() => {
 <><div ><Label className={"text-xs text-gray-500"}>实现类</Label>
 <Input className={"mt-1"} placeholder={"com.example.Service"} /></div></>
 <div ><Label className={"text-xs text-gray-500"}>描述</Label>
-<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"2"} /></div></CardContent></Card></div></div></Card>
+<textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"2"} /></div></CardContent></Card></div>) : null}</div></Card>
 <Dialog open={xmlDialogVisible.value} onOpenChange={(e) => { xmlDialogVisible.value = e }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >BPMN XML</DialogTitle></DialogHeader>
 <textarea className={"w-full border rounded-lg p-2 font-mono text-sm"} rows={"20"} readOnly={true} /></DialogContent></Dialog></div>
     ) }

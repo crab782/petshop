@@ -168,10 +168,30 @@ onMounted(() => {
 <Input type={"date"} placeholder={"结束日期"} /></div></div>
 <div className={"flex gap-2"}><Button onClick={handleFilter}>筛选</Button>
 <Button variant={"outline"} onClick={handleReset}>重置</Button></div></div>
-<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center py-12"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-24 text-center"}>评价编号</TableHead>
+<TableHead className={"w-24 text-center"}>评价类型</TableHead>
+<TableHead >服务/商品名称</TableHead>
+<TableHead >商家名称</TableHead>
+<TableHead className={"w-32 text-center"}>评分</TableHead>
+<TableHead >评价内容</TableHead>
+<TableHead className={"w-40 text-center"}>评价时间</TableHead>
+<TableHead className={"w-24 text-center"}>回复状态</TableHead>
+<TableHead className={"w-32 text-center"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(paginatedReviews.value)?.map((row) => (<TableRow key={row.id}><TableCell className={"text-center"}>{row.id}</TableCell>
+<TableCell className={"text-center"}><Badge variant={row.type === 'service' ? 'default' : 'success'}>{row.type === 'service' ? '服务' : '商品'}</Badge></TableCell>
+<TableCell >{row.type === 'service' ? row.serviceName : row.productName}</TableCell>
+<TableCell >{row.merchantName}</TableCell>
+<TableCell className={"text-center"}><span className={"text-yellow-500"}>{renderStars(row.rating)}</span></TableCell>
+<TableCell className={"max-w-xs"}><span className={"line-clamp-2 text-gray-600"} title={row.comment}>{row.comment || '暂无评价内容'}</span></TableCell>
+<TableCell className={"text-center text-sm text-gray-500"}>{row.createTime}</TableCell>
+<TableCell className={"text-center"}><Badge variant={replyTagType(row.replyStatus)}>{row.replyStatus}</Badge></TableCell>
+<TableCell className={"text-center"}><div className={"flex justify-center gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"w-4 h-4 mr-1"} />
+编辑 </Button>
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 mr-1"} />
+删除 </Button></div></TableCell></TableRow>))}</TableBody></Table>)}
 null
-<div className={"flex flex-col items-center justify-center py-20"}><p className={"text-gray-500"}>暂无评价记录</p></div>
-<div className={"flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
+{reviews.value?.length === 0 && !loading.value ? (<div className={"flex flex-col items-center justify-center py-20"}><p className={"text-gray-500"}>暂无评价记录</p></div>) : null}
+{total.value > 0 ? (<div className={"flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
 {total.value}
  条记录，每页 
 <Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-20 inline-flex"}><SelectValue  /></SelectTrigger>
@@ -184,7 +204,7 @@ null
 <span className={"text-sm text-gray-600 flex items-center px-3"}>第 
 {currentPage.value}
  页</span>
-<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { currentPage.value++ }}>下一页</Button></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { currentPage.value++ }}>下一页</Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"sm:max-w-md"}><DialogHeader ><DialogTitle >编辑评价</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >评分</Label>
 <div className={"flex gap-2"}>{(5)?.map((star) => (<button key={star} onClick={(e) => { editForm.value.rating = star }} className={cn("text-3xl focus:outline-none", star <= editForm.value?.rating ? 'text-yellow-500' : 'text-gray-300')}>{star <= editForm.value?.rating ? '★' : '☆'}</button>))}</div>

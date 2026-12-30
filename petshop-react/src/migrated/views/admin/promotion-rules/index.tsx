@@ -36,9 +36,8 @@ import {
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Checkbox } from '@/components/ui/checkbox'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -367,31 +366,45 @@ onMounted(() => {
 <TableCell >{row.id}</TableCell>
 <TableCell >{row.name}</TableCell>
 <TableCell ><Badge variant={"secondary"}>{getRuleTypeLabel(row.type)}</Badge></TableCell>
-<TableCell ><div className={"flex items-center gap-1"}><span >满¥
-{row.condition.minAmount}</span>
-<span >/ 
+<TableCell ><div className={"flex items-center gap-1"}>{row.condition.minAmount > 0 ? (<span >满¥
+{row.condition.minAmount}</span>) : null}
+{row.condition.minQuantity ? (<span >/ 
 {row.condition.minQuantity}
-件</span>
-<Badge className={"ml-1"} variant={"outline"}>首单</Badge></div></TableCell>
-<TableCell ><div > 减¥
+件</span>) : null}
+{row.condition.firstOrderOnly ? (<Badge className={"ml-1"} variant={"outline"}>首单</Badge>) : null}</div></TableCell>
+<TableCell >{row.discount.type === 'reduction' ? (<div > 减¥
 {row.discount.value}
  
-<span >(最高¥
+{row.discount.maxDiscount ? (<span >(最高¥
 {row.discount.maxDiscount}
-)</span></div>
-null
-null</TableCell>
+)</span>) : null}</div>) : ((row.discount.type === 'discount' ? (<div >{row.discount.value}
+折 
+{row.discount.maxDiscount ? (<span >(最高减¥
+{row.discount.maxDiscount}
+)</span>) : null}</div>) : ((row.discount.type === 'coupon' ? (<div > ¥
+{row.discount.couponAmount}
+券 </div>) : null))))}
+{row.discount.type === 'discount' ? (<div >{row.discount.value}
+折 
+{row.discount.maxDiscount ? (<span >(最高减¥
+{row.discount.maxDiscount}
+)</span>) : null}</div>) : ((row.discount.type === 'coupon' ? (<div > ¥
+{row.discount.couponAmount}
+券 </div>) : null))}
+{row.discount.type === 'coupon' ? (<div > ¥
+{row.discount.couponAmount}
+券 </div>) : null}</TableCell>
 <TableCell ><div className={"text-xs text-muted-foreground"}><div >{row.startTime}</div>
 <div >{row.endTime}</div></div></TableCell>
-<TableCell ><div >{row.usedCount}
+<TableCell >{row.usageLimit ? (<div >{row.usedCount}
 /
-{row.usageLimit}</div>
+{row.usageLimit}</div>) : (<div >无限制</div>)}
 null</TableCell>
 <TableCell ><Badge variant={getStatusBadgeVariant(row.status)}>{row.status === 'enabled' ? '启用' : '禁用'}</Badge></TableCell>
 <TableCell ><div className={"flex gap-2"}><Button className={"p-0 h-auto"} variant={"link"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
 <Button className={"p-0 h-auto"} variant={"link"} onClick={(e) => { handleToggleStatus(row) }}>{row.status === 'enabled' ? '禁用' : '启用'}</Button>
 <Button className={"p-0 h-auto text-destructive"} variant={"link"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"10"}>暂无数据</TableCell></TableRow></TableBody></Table></div>
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"10"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-end mt-4 gap-2"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.total}
  条</span>
@@ -409,14 +422,14 @@ null</TableCell>
 <div className={"space-y-6 py-4"}><div className={"space-y-2"}><Label >规则名称 
 <span className={"text-destructive"}>*</span></Label>
 <Input placeholder={"请输入规则名称"} maxLength={"100"} />
-<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p></div>
+{formErrors.value?.name ? (<p className={"text-sm text-destructive"}>{formErrors.value?.name}</p>) : null}</div>
 <div className={"space-y-2"}><Label >描述</Label>
 <Input type={"textarea"} placeholder={"请输入规则描述"} /></div>
 <div className={"space-y-2"}><Label >优惠类型 
 <span className={"text-destructive"}>*</span></Label>
 <Select onValueChange={(v) => { handleTypeChange }}><SelectTrigger ><SelectValue placeholder={"请选择优惠类型"} /></SelectTrigger>
 <SelectContent >{(ruleTypeOptions)?.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectContent></Select>
-<p className={"text-sm text-destructive"}>{formErrors.value?.type}</p></div>
+{formErrors.value?.type ? (<p className={"text-sm text-destructive"}>{formErrors.value?.type}</p>) : null}</div>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-4"}>优惠条件</h4>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >最低金额</Label>
 <div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"最低消费金额"} min={0} step={"0.01"} />
@@ -436,12 +449,12 @@ null</TableCell>
 <div className={"space-y-2"}><Label >{formData.discount.type === 'discount' ? '折扣率' : '优惠金额'}</Label>
 <div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"请输入数值"} min={0} step={"0.01"} />
 <span className={"text-sm text-muted-foreground"}>{formData.discount.type === 'discount' ? '折' : '元'}</span></div></div>
-<div className={"space-y-2"}><Label >最高优惠</Label>
+{formData.discount.type === 'reduction' || formData.discount.type === 'discount' ? (<div className={"space-y-2"}><Label >最高优惠</Label>
 <div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"最高优惠金额"} min={0} step={"0.01"} />
-<span className={"text-sm text-muted-foreground"}>元</span></div></div>
-<div className={"space-y-2"}><Label >券面额</Label>
+<span className={"text-sm text-muted-foreground"}>元</span></div></div>) : null}
+{formData.discount.type === 'coupon' ? (<div className={"space-y-2"}><Label >券面额</Label>
 <div className={"flex items-center gap-2"}><Input className={"flex-1"} type={"number"} placeholder={"优惠券面额"} min={0} step={"0.01"} />
-<span className={"text-sm text-muted-foreground"}>元</span></div></div></div></div>
+<span className={"text-sm text-muted-foreground"}>元</span></div></div>) : null}</div></div>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-4"}>适用范围</h4>
 <div className={"space-y-2"}><Label >适用类目</Label>
 <div className={"grid grid-cols-2 gap-3 mt-2"}>{(categoryOptions)?.map((item) => (<div className={"flex items-center gap-2"} key={item.value}><Checkbox checked={formData.applicableCategories.includes(item.value)} onCheckedChange={(e) => { (checked: boolean) => {
@@ -452,11 +465,11 @@ null</TableCell>
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >开始时间 
 <span className={"text-destructive"}>*</span></Label>
 <Input type={"datetime-local"} />
-<p className={"text-sm text-destructive"}>{formErrors.value?.startTime}</p></div>
+{formErrors.value?.startTime ? (<p className={"text-sm text-destructive"}>{formErrors.value?.startTime}</p>) : null}</div>
 <div className={"space-y-2"}><Label >结束时间 
 <span className={"text-destructive"}>*</span></Label>
 <Input type={"datetime-local"} />
-<p className={"text-sm text-destructive"}>{formErrors.value?.endTime}</p></div></div></div>
+{formErrors.value?.endTime ? (<p className={"text-sm text-destructive"}>{formErrors.value?.endTime}</p>) : null}</div></div></div>
 <div className={"border-t pt-4"}><h4 className={"font-medium mb-4"}>使用限制</h4>
 <div className={"space-y-2"}><Label >使用次数限制</Label>
 <Input type={"number"} placeholder={"总使用次数限制 (不填为无限制)"} min={1} /></div></div>

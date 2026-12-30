@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Printer, Download, ArrowLeft, Edit } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -11,20 +11,20 @@ import { Card } from '@/components/ui/card'
 import { CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { getMerchantMedicalRecordById } from '@/api/merchant-medical'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync } from '@/hooks'
 
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const recordId = computed(() => Number(route.params.id))
 
 const {
   data: record,
   loading: detailLoading,
   execute: fetchDetail
-} = createAsync<any>(() => getMerchantMedicalRecordById(recordId.value))
+} = useAsync<any>(() => getMerchantMedicalRecordById(recordId.value))
 
 const statusMap: Record<string, { text: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
   initial: { text: '初诊', variant: 'outline' },
@@ -163,8 +163,122 @@ onMounted(() => {
  导出 </Button>
 <Button onClick={handleEdit}><Edit className={"h-4 w-4 mr-2"} />
  编辑 </Button></div></div>
-<Card ><CardContent className={"p-12 text-center text-gray-500"}> 加载中... </CardContent></Card>
-null
+{detailLoading.value ? (<Card ><CardContent className={"p-12 text-center text-gray-500"}> 加载中... </CardContent></Card>) : ((!record.value ? (<Card ><CardContent className={"p-12 text-center text-gray-500"}> 暂无病历数据 </CardContent></Card>) : (<Card ><CardContent className={"p-6"}><div className={"space-y-6"}><div className={"border-b pb-3"}><h3 className={"text-lg font-semibold text-gray-800"}>基本信息</h3></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>病历编号</span>
+<span className={"text-sm text-gray-900"}>{record.value?.id}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>创建时间</span>
+<span className={"text-sm text-gray-900"}>{record.value?.createTime}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物名称</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petName}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物类型</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petType}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物品种</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petBreed || '-'}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物年龄</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petAge || '-'}
+岁</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物性别</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petGender || '-'}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物体重</span>
+<span className={"text-sm text-gray-900"}>{record.value?.weight || '-'}
+kg</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>主人姓名</span>
+<span className={"text-sm text-gray-900"}>{record.value?.ownerName}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>联系电话</span>
+<span className={"text-sm text-gray-900"}>{record.value?.ownerPhone || '-'}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>状态</span>
+<Badge variant={getStatus(record.value?.status).variant}>{getStatus(record.value?.status).text}</Badge></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>更新时间</span>
+<span className={"text-sm text-gray-900"}>{record.value?.updateTime || '-'}</span></div></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>病情信息</h3></div>
+<div className={"space-y-3"}><div ><span className={"text-sm font-medium text-gray-600"}>主诉:</span>
+<span className={"text-sm text-gray-900 ml-2"}>{record.value?.chiefComplaint || '-'}</span></div>
+<div ><span className={"text-sm font-medium text-gray-600"}>现病史:</span>
+<span className={"text-sm text-gray-900 ml-2"}>{record.value?.presentIllnessHistory || '-'}</span></div>
+<div ><span className={"text-sm font-medium text-gray-600"}>既往病史:</span>
+<span className={"text-sm text-gray-900 ml-2"}>{record.value?.pastMedicalHistory || '-'}</span></div></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>体格检查</h3></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>体温</span>
+<span className={"text-sm text-gray-900"}>{record.value?.temperature || '-'}
+℃</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>心率</span>
+<span className={"text-sm text-gray-900"}>{record.value?.heartRate || '-'}
+次/分</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>呼吸</span>
+<span className={"text-sm text-gray-900"}>{record.value?.respiratoryRate || '-'}
+次/分</span></div></div>
+<div className={"py-2"}><span className={"text-sm font-medium text-gray-600"}>检查描述:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.physicalExamination || '-'}</p></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>诊断信息</h3></div>
+<div className={"space-y-3"}><div ><span className={"text-sm font-medium text-gray-600"}>初步诊断:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.initialDiagnosis || '-'}</p></div>
+<div ><span className={"text-sm font-medium text-gray-600"}>确诊诊断:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.finalDiagnosis || '-'}</p></div></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>治疗方案</h3></div>
+<div className={"space-y-3"}><div ><span className={"text-sm font-medium text-gray-600"}>治疗方案:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.treatmentPlan || '-'}</p></div>
+<div ><span className={"text-sm font-medium text-gray-600"}>医嘱建议:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.advice || '-'}</p></div></div>
+{record.value?.images && record.value?.images.length > 0 ? (<div ><div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>影像资料</h3></div>
+<div className={"flex flex-wrap gap-3 mt-3"}>{(record.value?.images)?.map((img, index) => (<img className={"w-36 h-36 object-cover rounded-lg border"} key={index} src={img} />))}</div></div>) : null}</div></CardContent></Card>)))}
+{!record.value ? (<Card ><CardContent className={"p-12 text-center text-gray-500"}> 暂无病历数据 </CardContent></Card>) : (<Card ><CardContent className={"p-6"}><div className={"space-y-6"}><div className={"border-b pb-3"}><h3 className={"text-lg font-semibold text-gray-800"}>基本信息</h3></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>病历编号</span>
+<span className={"text-sm text-gray-900"}>{record.value?.id}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>创建时间</span>
+<span className={"text-sm text-gray-900"}>{record.value?.createTime}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物名称</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petName}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物类型</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petType}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物品种</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petBreed || '-'}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物年龄</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petAge || '-'}
+岁</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物性别</span>
+<span className={"text-sm text-gray-900"}>{record.value?.petGender || '-'}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>宠物体重</span>
+<span className={"text-sm text-gray-900"}>{record.value?.weight || '-'}
+kg</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>主人姓名</span>
+<span className={"text-sm text-gray-900"}>{record.value?.ownerName}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>联系电话</span>
+<span className={"text-sm text-gray-900"}>{record.value?.ownerPhone || '-'}</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>状态</span>
+<Badge variant={getStatus(record.value?.status).variant}>{getStatus(record.value?.status).text}</Badge></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>更新时间</span>
+<span className={"text-sm text-gray-900"}>{record.value?.updateTime || '-'}</span></div></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>病情信息</h3></div>
+<div className={"space-y-3"}><div ><span className={"text-sm font-medium text-gray-600"}>主诉:</span>
+<span className={"text-sm text-gray-900 ml-2"}>{record.value?.chiefComplaint || '-'}</span></div>
+<div ><span className={"text-sm font-medium text-gray-600"}>现病史:</span>
+<span className={"text-sm text-gray-900 ml-2"}>{record.value?.presentIllnessHistory || '-'}</span></div>
+<div ><span className={"text-sm font-medium text-gray-600"}>既往病史:</span>
+<span className={"text-sm text-gray-900 ml-2"}>{record.value?.pastMedicalHistory || '-'}</span></div></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>体格检查</h3></div>
+<div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>体温</span>
+<span className={"text-sm text-gray-900"}>{record.value?.temperature || '-'}
+℃</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>心率</span>
+<span className={"text-sm text-gray-900"}>{record.value?.heartRate || '-'}
+次/分</span></div>
+<div className={"flex justify-between py-2 border-b border-gray-100"}><span className={"text-sm font-medium text-gray-600"}>呼吸</span>
+<span className={"text-sm text-gray-900"}>{record.value?.respiratoryRate || '-'}
+次/分</span></div></div>
+<div className={"py-2"}><span className={"text-sm font-medium text-gray-600"}>检查描述:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.physicalExamination || '-'}</p></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>诊断信息</h3></div>
+<div className={"space-y-3"}><div ><span className={"text-sm font-medium text-gray-600"}>初步诊断:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.initialDiagnosis || '-'}</p></div>
+<div ><span className={"text-sm font-medium text-gray-600"}>确诊诊断:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.finalDiagnosis || '-'}</p></div></div>
+<div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>治疗方案</h3></div>
+<div className={"space-y-3"}><div ><span className={"text-sm font-medium text-gray-600"}>治疗方案:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.treatmentPlan || '-'}</p></div>
+<div ><span className={"text-sm font-medium text-gray-600"}>医嘱建议:</span>
+<p className={"text-sm text-gray-900 mt-1"}>{record.value?.advice || '-'}</p></div></div>
+{record.value?.images && record.value?.images.length > 0 ? (<div ><div className={"border-b pb-3 mt-6"}><h3 className={"text-lg font-semibold text-gray-800"}>影像资料</h3></div>
+<div className={"flex flex-wrap gap-3 mt-3"}>{(record.value?.images)?.map((img, index) => (<img className={"w-36 h-36 object-cover rounded-lg border"} key={index} src={img} />))}</div></div>) : null}</div></CardContent></Card>)}
 null</div>
     ) }
   })

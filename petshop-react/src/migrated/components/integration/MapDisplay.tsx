@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/MapDisplay.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, onMounted, onBeforeUnmount, watch } from '@/migration/compat'
 import { toast } from 'sonner'
 import { ZoomIn, ZoomOut, Search, X } from '@/migration/compat/icons'
@@ -9,7 +9,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { PlaceResult } from '@/api/map'
 import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
+const MapDisplayPage: any = undefined
 const mapHeight: any = undefined
+const showControls: any = undefined
+const showSearch: any = undefined
+const showInfo: any = undefined
 
 
 
@@ -65,8 +69,6 @@ const providers = [
 
 let mapInstance: any = null
 let markersLayer: any = null
-let mapClickCleanup: (() => void) | null = null
-let markerCleanups: Array<() => void> = []
 
 const initMap = async () => {
   try {
@@ -140,11 +142,9 @@ const createBaiduMapInstance = () => {
   )
   mapInstance.enableScrollWheelZoom()
   
-  const handleMapClick = (e: any) => {
+  mapInstance.addEventListener('click', (e: any) => {
     emit('map-click', { lng: e.point.lng, lat: e.point.lat })
-  }
-  mapInstance.addEventListener('click', handleMapClick)
-  mapClickCleanup = () => mapInstance?.removeEventListener('click', handleMapClick)
+  })
 }
 
 const addMarkers = () => {
@@ -163,12 +163,10 @@ const addMarkers = () => {
         icon: marker.icon
       })
       
-      const handleMarkerClick = () => {
+      markerInstance.on('click', () => {
         emit('marker-click', marker)
-      }
-      markerInstance.on('click', handleMarkerClick)
-      markerCleanups.push(() => markerInstance.off('click', handleMarkerClick))
-
+      })
+      
       markersLayer.addOverlay(markerInstance)
     })
     
@@ -186,12 +184,10 @@ const addMarkers = () => {
         markerInstance.setIcon(icon)
       }
       
-      const handleMarkerClick = () => {
+      markerInstance.addEventListener('click', () => {
         emit('marker-click', marker)
-      }
-      markerInstance.addEventListener('click', handleMarkerClick)
-      markerCleanups.push(() => markerInstance.removeEventListener('click', handleMarkerClick))
-
+      })
+      
       mapInstance.addOverlay(markerInstance)
       markersLayer.push(markerInstance)
     })
@@ -199,8 +195,6 @@ const addMarkers = () => {
 }
 
 const clearMarkers = () => {
-  markerCleanups.forEach((cleanup) => cleanup())
-  markerCleanups = []
   if (!mapInstance) return
   
   if (currentProvider.value === 'amap' && markersLayer) {
@@ -335,10 +329,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  markerCleanups.forEach((cleanup) => cleanup())
-  markerCleanups = []
-  mapClickCleanup?.()
-  mapClickCleanup = null
   if (mapInstance) {
     if (currentProvider.value === 'amap') {
       mapInstance.destroy()
@@ -350,26 +340,27 @@ onBeforeUnmount(() => {
 defineExpose({ get mapInstance() { return mapInstance }, get addMarkers() { return addMarkers }, get clearMarkers() { return clearMarkers }, get zoomIn() { return zoomIn }, get zoomOut() { return zoomOut }, get resetCenter() { return resetCenter } })
 
     return { __jsx: () => (
-<div className={"vs-v9uuq3 relative w-full"}><div ref={__bindRef(mapContainer)} className={"w-full rounded-lg overflow-hidden"} style={[{ height: mapHeight }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
-<div className={"absolute top-2.5 right-2.5 z-10 bg-white p-2 rounded shadow-lg"}><div className={"flex border rounded overflow-hidden"}>{(providers)?.map((provider) => (<Button className={"rounded-none"} key={provider.value} variant={currentProvider.value === provider.value ? 'default' : 'ghost'} size={"sm"} onClick={(e) => { switchProvider(provider.value) }}>{provider.label}</Button>))}</div>
+<div className={"vs-v9uuq3 relative w-full"}><div className={"w-full rounded-lg overflow-hidden"} ref={__bindRef(mapContainer)} style={[{ height: mapHeight }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+{showControls ? (<div className={"absolute top-2.5 right-2.5 z-10 bg-white p-2 rounded shadow-lg"}><div className={"flex border rounded overflow-hidden"}>{(providers)?.map((provider) => (<Button className={"rounded-none"} key={provider.value} variant={currentProvider.value === provider.value ? 'default' : 'ghost'} size={"sm"} onClick={(e) => { switchProvider(provider.value) }}>{provider.label}</Button>))}</div>
 <div className={"flex border rounded overflow-hidden mt-2"}><Button className={"rounded-none"} size={"sm"} variant={"ghost"} onClick={zoomIn}><ZoomIn className={"h-4 w-4"} /></Button>
 <Button className={"rounded-none border-l"} size={"sm"} variant={"ghost"} onClick={zoomOut}><ZoomOut className={"h-4 w-4"} /></Button>
-<Button className={"rounded-none border-l"} size={"sm"} variant={"ghost"} onClick={resetCenter}> 重置 </Button></div></div>
-<div className={"absolute top-2.5 left-2.5 z-10 w-72 bg-white p-2 rounded shadow-lg"}><div className={"flex gap-2"}><Input placeholder={"搜索地点"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
+<Button className={"rounded-none border-l"} size={"sm"} variant={"ghost"} onClick={resetCenter}> 重置 </Button></div></div>) : null}
+{showSearch ? (<div className={"absolute top-2.5 left-2.5 z-10 w-72 bg-white p-2 rounded shadow-lg"}><div className={"flex gap-2"}><Input placeholder={"搜索地点"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
 <Button size={"sm"} onClick={handleSearch}><Search className={"h-4 w-4"} /></Button></div>
-<div className={"mt-2 max-h-72 overflow-y-auto"}>{(searchResults.value)?.map((result) => (<div className={"p-2 cursor-pointer border-b last:border-b-0 hover:bg-muted transition-colors"} key={result.id} onClick={(e) => { selectSearchResult(result) }}><div className={"font-medium"}>{result.name}</div>
-<div className={"text-xs text-muted-foreground mt-1"}>{result.address}</div></div>))}</div></div>
-<div className={"absolute bottom-2.5 left-2.5 z-10 w-72 bg-white p-3 rounded shadow-lg"}><div className={"flex justify-between items-center mb-2"}><h4 className={"font-medium"}>{selectedPlace.value?.name}</h4>
+{searchResults.value?.length > 0 ? (<div className={"mt-2 max-h-72 overflow-y-auto"}>{(searchResults.value)?.map((result) => (<div className={"p-2 cursor-pointer border-b last:border-b-0 hover:bg-muted transition-colors"} key={result.id} onClick={(e) => { selectSearchResult(result) }}><div className={"font-medium"}>{result.name}</div>
+<div className={"text-xs text-muted-foreground mt-1"}>{result.address}</div></div>))}</div>) : null}</div>) : null}
+{showInfo && selectedPlace.value ? (<div className={"absolute bottom-2.5 left-2.5 z-10 w-72 bg-white p-3 rounded shadow-lg"}><div className={"flex justify-between items-center mb-2"}><h4 className={"font-medium"}>{selectedPlace.value?.name}</h4>
 <Button size={"sm"} variant={"ghost"} onClick={(e) => { selectedPlace.value = null }}><X className={"h-4 w-4"} /></Button></div>
 <div className={"text-sm text-muted-foreground"}><p className={"mb-1"}><strong >地址：</strong>
 {selectedPlace.value?.address}</p>
-<p className={"mb-1"}><strong >距离：</strong>
-{formatDistance(selectedPlace.value?.distance)}</p>
-<p ><strong >电话：</strong>
-{selectedPlace.value?.tel}</p></div>
-<div className={"mt-3"}><Button size={"sm"} onClick={(e) => { navigateTo(selectedPlace.value) }}>导航</Button></div></div></div>
+{selectedPlace.value?.distance ? (<p className={"mb-1"}><strong >距离：</strong>
+{formatDistance(selectedPlace.value?.distance)}</p>) : null}
+{selectedPlace.value?.tel ? (<p ><strong >电话：</strong>
+{selectedPlace.value?.tel}</p>) : null}</div>
+<div className={"mt-3"}><Button size={"sm"} onClick={(e) => { navigateTo(selectedPlace.value) }}>导航</Button></div></div>) : null}</div>
     ) }
   })
+  // defineExpose 暴露的对象通过 ref 提供给父组件（对应 Vue 组件实例 ref）
   React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
 })

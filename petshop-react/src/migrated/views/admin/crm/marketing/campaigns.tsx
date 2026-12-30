@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Plus, Eye, Edit, Trash2, Play, Pause, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import {
   getCampaigns,
   deleteCampaign,
@@ -27,11 +27,10 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Campaigns = CampaignsPage
 export default function CampaignsPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const campaignList = ref<Campaign[]>([])
@@ -200,8 +199,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>参与人数</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>转化率</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 加载中... </td></tr>) : ((campaignList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null))}
+{campaignList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null}
 {(campaignList.value)?.map((campaign) => (<tr className={"hover:bg-muted/50"} key={campaign.id}><td className={"px-4 py-3 text-sm"}>{campaign.id}</td>
 <td className={"px-4 py-3 text-sm"}>{campaign.name}</td>
 <td className={"px-4 py-3"}><Badge variant={getTypeBadge(campaign.type).variant}>{getTypeBadge(campaign.type).label}</Badge></td>
@@ -214,10 +213,10 @@ null
 %</td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleEdit(campaign) }}><Edit className={"h-4 w-4 mr-1"} />
  编辑 </Button>
-<Button size={"sm"} variant={"outline"} onClick={(e) => { handleToggleStatus(campaign) }}><Pause className={"h-4 w-4 mr-1"} />
+{campaign.status === 'active' || campaign.status === 'paused' ? (<Button size={"sm"} variant={"outline"} onClick={(e) => { handleToggleStatus(campaign) }}>{campaign.status === 'active' ? (<Pause className={"h-4 w-4 mr-1"} />) : (<Play className={"h-4 w-4 mr-1"} />)}
 null
  
-{campaign.status === 'active' ? '暂停' : '启动'}</Button>
+{campaign.status === 'active' ? '暂停' : '启动'}</Button>) : null}
 <Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(campaign) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 

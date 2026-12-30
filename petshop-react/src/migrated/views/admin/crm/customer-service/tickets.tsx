@@ -35,7 +35,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Tickets = TicketsPage
 export default function TicketsPage() {
   const __vm = useCompatSetup(() => {
@@ -235,8 +234,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>客服</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>创建时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>) : ((ticketList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null))}
+{ticketList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null}
 {(ticketList.value)?.map((ticket) => (<tr className={"hover:bg-muted/50"} key={ticket.id}><td className={"px-4 py-3 text-sm"}>{ticket.ticketNo}</td>
 <td className={"px-4 py-3 text-sm"}>{ticket.username}</td>
 <td className={"px-4 py-3 text-sm max-w-[200px] truncate"}>{ticket.title}</td>
@@ -247,9 +246,9 @@ null
 <td className={"px-4 py-3 text-sm"}>{ticket.createTime}</td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(ticket) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
-<Button size={"sm"} variant={"outline"} onClick={(e) => { handleOpenReply(ticket) }}><MessageSquare className={"h-4 w-4 mr-1"} />
- 回复 </Button>
-<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleClose(ticket) }}> 关闭 </Button></div></td></tr>))}</tbody></table></div>
+{ticket.status !== 'closed' ? (<Button size={"sm"} variant={"outline"} onClick={(e) => { handleOpenReply(ticket) }}><MessageSquare className={"h-4 w-4 mr-1"} />
+ 回复 </Button>) : null}
+{ticket.status !== 'closed' ? (<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleClose(ticket) }}> 关闭 </Button>) : null}</div></td></tr>))}</tbody></table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
@@ -266,7 +265,7 @@ null
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button variant={"outline"} size={"icon"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(totalPages()) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >工单详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>工单号</span>
+{currentTicket.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>工单号</span>
 <p className={"font-medium"}>{currentTicket.value?.ticketNo}</p></div>
 <div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>用户</span>
 <p className={"font-medium"}>{currentTicket.value?.username}</p></div>
@@ -282,15 +281,15 @@ null
 <p className={"font-medium"}>{currentTicket.value?.title}</p></div>
 <div className={"space-y-1"}><span className={"text-sm text-muted-foreground"}>内容</span>
 <p className={"p-3 bg-muted/50 rounded-md"}>{currentTicket.value?.content}</p></div>
-<div className={"space-y-2"}><span className={"text-sm text-muted-foreground"}>沟通记录</span>
+{currentTicket.value?.messages && currentTicket.value?.messages.length > 0 ? (<div className={"space-y-2"}><span className={"text-sm text-muted-foreground"}>沟通记录</span>
 <div className={"space-y-2 max-h-[200px] overflow-y-auto"}>{(currentTicket.value?.messages)?.map((msg) => (<div className={"p-3 bg-muted/50 rounded-md"} key={msg.id}><div className={"flex items-center gap-2 mb-1"}><span className={"font-medium text-sm"}>{msg.senderName}</span>
 <span className={"text-xs text-muted-foreground"}>{msg.createTime}</span></div>
-<p className={"text-sm"}>{msg.content}</p></div>))}</div></div></div></DialogContent></Dialog>
+<p className={"text-sm"}>{msg.content}</p></div>))}</div></div>) : null}</div>) : null}</DialogContent></Dialog>
 <Dialog ><DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >回复工单</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"p-3 bg-muted/50 rounded-md"}><p className={"text-sm font-medium"}>{currentTicket.value?.title}</p>
+{currentTicket.value ? (<div className={"space-y-4"}><div className={"p-3 bg-muted/50 rounded-md"}><p className={"text-sm font-medium"}>{currentTicket.value?.title}</p>
 <p className={"text-sm text-muted-foreground mt-1"}>{currentTicket.value?.content}</p></div>
 <div className={"space-y-2"}><Label >回复内容</Label>
-<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} placeholder={"请输入回复内容"} /></div></div>
+<textarea className={"w-full min-h-[100px] p-2 border rounded-md"} placeholder={"请输入回复内容"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { replyDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleReply}>确定</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

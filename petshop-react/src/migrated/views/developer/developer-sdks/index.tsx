@@ -123,10 +123,10 @@ onMounted(() => {
  下载 </ElButton>
 <ElButton link={true} onClick={(e) => { handleViewDocs(sdk) }} style={["margin-top: 10px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
  查看文档 </ElButton></div>
-<ElDivider  />
-<div className={"sdk-changelog"}><h4 >更新日志</h4>
-<p >{sdk.changelog}</p></div></ElCard></ElCol>))}</ElRow>
-<ElEmpty description={"暂无 SDK 版本"} />
+{sdk.changelog ? (<ElDivider  />) : null}
+{sdk.changelog ? (<div className={"sdk-changelog"}><h4 >更新日志</h4>
+<p >{sdk.changelog}</p></div>) : null}</ElCard></ElCol>))}</ElRow>
+{sdks.value?.length === 0 ? (<ElEmpty description={"暂无 SDK 版本"} />) : null}
 <ElPagination total={pagination.total} pageSizes={[6, 12, 24]} layout={"total, sizes, prev, pager, next"} onCurrentChange={fetchData} onSizeChange={fetchData} style={["margin-top: 20px; justify-content: center"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></div>
     ) }
   })

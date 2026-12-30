@@ -147,7 +147,7 @@ onMounted(() => {
 <ElOption label={"处理中"} value={"processing"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Search} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
-<ElCard className={"table-card"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span >我的待办审批</span>
+<ElCard className={"table-card"} vSlotHeader={() => (<><div className={"card-header"}><span >我的待办审批</span>
 <ElTag type={"danger"}>待处理：
 {tableData.value?.filter(t => t.status === 'pending').length}</ElTag></div></>)}><ElTable loading={loading.value} data={tableData.value} border={true} stripe={true} highlight-current-row={true}><ElTableColumn prop={"id"} label={"ID"} width={"80"} />
 <ElTableColumn prop={"title"} label={"标题"} min-width={"200"} />

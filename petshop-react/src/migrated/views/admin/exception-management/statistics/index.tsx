@@ -25,7 +25,6 @@ import { Search, RefreshCw, AlertTriangle, Clock, Loader2, CheckCircle, Trending
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -415,8 +414,8 @@ onUnmounted(() => {
  查询 </Button>
 <Button variant={"outline"} onClick={handleResetDate}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10 rounded-lg"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10 rounded-lg"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <div className={"statistics-content space-y-6"}><div className={"grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"}>{(statCards.value)?.map((card, index) => (<Card key={index}><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><div className={cn("", [card.bgColor, 'p-3 rounded-full'])}><DynamicComponent is={card.icon} className={cn("", [card.color, 'h-6 w-6'])} /></div>
 <div ><div className={"text-sm text-muted-foreground"}>{card.title}</div>
 <div className={"text-2xl font-bold"}>{card.value}

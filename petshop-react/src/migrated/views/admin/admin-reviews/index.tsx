@@ -35,7 +35,6 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -209,8 +208,8 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<Card ><CardContent className={"pt-6"}><div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>评价ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium min-w-[150px]"}>服务名称</th>
 <th className={"h-12 px-4 text-left align-middle font-medium min-w-[150px]"}>商家名称</th>
@@ -230,7 +229,7 @@ onMounted(() => {
  查看 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr></tbody></table></div></div>
+{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {filteredList.value?.length}
  条</span>
@@ -248,7 +247,7 @@ onMounted(() => {
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={currentPage.value >= totalPages.value} onClick={(e) => { handlePageChange(currentPage.value + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={currentPage.value >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >评价详情</DialogTitle></DialogHeader>
-<div className={"py-4"}><dl className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><dt className={"text-sm text-muted-foreground"}>评价ID</dt>
+{currentReview.value ? (<div className={"py-4"}><dl className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><dt className={"text-sm text-muted-foreground"}>评价ID</dt>
 <dd className={"font-medium"}>{currentReview.value?.id}</dd></div>
 <div className={"space-y-1"}><dt className={"text-sm text-muted-foreground"}>评分</dt>
 <dd ><div className={"flex items-center gap-1"}>{(renderStars(currentReview.value?.rating))?.map((filled, index) => (<Star key={index} className={cn("h-4 w-4", filled ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300')} />))}</div></dd></div>
@@ -263,7 +262,7 @@ onMounted(() => {
 <div className={"col-span-2 space-y-1"}><dt className={"text-sm text-muted-foreground"}>订单编号</dt>
 <dd className={"font-medium"}>{currentReview.value?.orderNo || '-'}</dd></div>
 <div className={"col-span-2 space-y-1"}><dt className={"text-sm text-muted-foreground"}>评价内容</dt>
-<dd className={"bg-muted/50 p-3 rounded-lg whitespace-pre-wrap break-words"}>{currentReview.value?.comment || '暂无评价内容'}</dd></div></dl></div>
+<dd className={"bg-muted/50 p-3 rounded-lg whitespace-pre-wrap break-words"}>{currentReview.value?.comment || '暂无评价内容'}</dd></div></dl></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>

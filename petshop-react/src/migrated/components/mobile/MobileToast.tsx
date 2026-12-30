@@ -6,16 +6,16 @@ import { ElCompat } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, computed, watch, onMounted } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
+const MobileToastPage: any = undefined
 const message: any = undefined
 
 
 
 
-
 export const MobileToast = MobileToastPage
-export default function MobileToastPage() {
+export default React.forwardRef(function MobileToastPage(_props, __exposeRef) {
   const __vm = useCompatSetup(() => {
 type ToastType = 'success' | 'error' | 'warning' | 'info' | 'loading'
 
@@ -127,16 +127,15 @@ onMounted(() => {
   }
 })
 
-defineExpose({
-  open,
-  close,
-})
+defineExpose({ get open() { return open }, get close() { return close } })
 
     return { __jsx: () => (
-<ElCompat __tag="Teleport" className="vs-cwkhsy"><div className={cn("", toastClasses.value)}><span className={cn("", iconClasses.value)} />
-<span className={"text-sm"}>{message}</span>
+<ElCompat __tag="Teleport" className="vs-cwkhsy"><div className={cn("", toastClasses.value)}>{displayIcon.value ? (<span className={cn("", iconClasses.value)} />) : null}
+{message ? (<span className={"text-sm"}>{message}</span>) : null}
 <SlotCompat  /></div></ElCompat>
     ) }
   })
+  // defineExpose 暴露的对象通过 ref 提供给父组件（对应 Vue 组件实例 ref）
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})

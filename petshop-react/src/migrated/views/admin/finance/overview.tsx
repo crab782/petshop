@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup , onUnmounted } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 import {
@@ -22,17 +22,16 @@ import {
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { createToast } from '@/migration/compat/hooks'
+import { useToast } from '@/hooks/useToast'
 import { Shield, CreditCard, HandCoins, AlertTriangle, Bell } from '@/migration/compat/icons'
 import { DynamicComponent } from '@/migration/compat/jsx'
-
 
 
 export const Overview = OverviewPage
 export default function OverviewPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const toast = createToast()
+const router = useRouter()
+const toast = useToast()
 const loading = ref(false)
 const overview = ref<FinanceOverview | null>(null)
 const insuranceStats = ref<InsuranceStats | null>(null)
@@ -375,7 +374,7 @@ onMounted(() => {
 <div ><div className={"text-2xl font-bold text-gray-800"}>{card.value}</div>
 <div className={"text-sm text-gray-600"}>{card.title}</div>
 <div className={"text-xs text-gray-400"}>{card.subtitle}</div></div></div></CardContent></Card>))}</div>
-<div className={"mb-6"}><Card ><CardHeader ><CardTitle className={"text-base"}>待处理事项</CardTitle></CardHeader>
+{pendingItems.value?.length > 0 ? (<div className={"mb-6"}><Card ><CardHeader ><CardTitle className={"text-base"}>待处理事项</CardTitle></CardHeader>
 <CardContent ><div className={"space-y-3"}>{(pendingItems.value)?.map((item, index) => (<div className={"flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-blue-50 cursor-pointer transition-colors"} key={index} onClick={(e) => { handlePendingClick(item.path) }}><div className={cn("w-10 h-10 rounded-full flex items-center justify-center text-white", {
                   'bg-blue-500': item.type === 'claim',
                   'bg-yellow-500': item.type === 'loan',
@@ -384,7 +383,7 @@ onMounted(() => {
 <div className={"flex-1"}><div className={"text-sm font-medium text-gray-800"}>{item.title}</div>
 <div className={"text-xs text-gray-500"}>{item.count}
  条待处理</div></div>
-<Badge variant={item.type === 'risk' ? 'destructive' : 'secondary'}>待处理</Badge></div>))}</div></CardContent></Card></div>
+<Badge variant={item.type === 'risk' ? 'destructive' : 'secondary'}>待处理</Badge></div>))}</div></CardContent></Card></div>) : null}
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-5 mb-6"}><Card ><CardContent className={"p-4"}><div className={"w-full h-72"} id={"insurance-chart"} /></CardContent></Card>
 <Card ><CardContent className={"p-4"}><div className={"w-full h-72"} id={"installment-chart"} /></CardContent></Card></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-5 mb-6"}><Card ><CardContent className={"p-4"}><div className={"w-full h-72"} id={"loan-chart"} /></CardContent></Card>
@@ -397,7 +396,7 @@ onMounted(() => {
 <Button variant={"outline"} onClick={(e) => { router.push('/admin/finance/merchant-loan-products') }}><HandCoins className={"w-4 h-4 mr-2"} />
  贷款产品管理 </Button>
 <Button variant={"destructive"} onClick={(e) => { router.push('/admin/finance/risk-dashboard') }}><AlertTriangle className={"w-4 h-4 mr-2"} />
- 风控看板 </Button></div></CardContent></Card></div>) : (null)}
+ 风控看板 </Button></div></CardContent></Card></div>) : (<div className={"p-5 flex items-center justify-center min-h-96"}><div className={"text-gray-500"}>加载中...</div></div>)}
 null</>
     ) }
   })

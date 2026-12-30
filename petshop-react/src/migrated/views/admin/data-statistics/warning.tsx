@@ -28,7 +28,7 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import {
   getWarningList,
   getWarningStats,
@@ -49,7 +49,7 @@ defineOptions({
   name: 'DataWarning'
 })
 
-const router = getRouter()
+const router = useRouter()
 
 const filterLevel = ref<string>('')
 const filterType = ref<string>('')
@@ -314,8 +314,8 @@ onMounted(() => {
 <TableCell className={"max-w-[300px] truncate"}>{row.content}</TableCell>
 <TableCell ><Badge className={cn("", statusBadgeMap[row.status] || 'bg-gray-100 text-gray-800')}>{getStatusText(row.status)}</Badge></TableCell>
 <TableCell >{formatTime(row.createTime)}</TableCell>
-<TableCell className={"text-right space-x-2"}><Button size={"sm"} onClick={(e) => { handleProcess(row) }}> 处理 </Button>
-<Button size={"sm"} variant={"success"} onClick={(e) => { handleResolve(row) }}> 解决 </Button>
+<TableCell className={"text-right space-x-2"}>{row.status === 'pending' ? (<Button size={"sm"} onClick={(e) => { handleProcess(row) }}> 处理 </Button>) : null}
+{row.status === 'processing' ? (<Button size={"sm"} variant={"success"} onClick={(e) => { handleResolve(row) }}> 解决 </Button>) : null}
 <Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(row) }}> 详情 </Button></TableCell></TableRow>))}</TableBody></Table>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.value?.total}
@@ -353,15 +353,15 @@ onMounted(() => {
 <TableCell ><Switch onUpdate={(v) => { handleToggleRule(row) }} /></TableCell>
 <TableCell className={"text-right space-x-2"}><Button size={"sm"} onClick={(e) => { handleEditRule(row) }}>编辑</Button>
 <Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDeleteRule(row) }}>删除</Button></TableCell></TableRow>))}</TableBody></Table></div></DialogContent></Dialog>
-<Dialog open={!!currentWarning.value && !!currentWarning.value?.id} onOpenChange={(e) => { (open: boolean) => { if (!open) currentWarning.value = null } }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >预警详情</DialogTitle></DialogHeader>
-<div className={"py-4 space-y-3"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>标题</span>
+<Dialog open={!!currentWarning.value && !!currentWarning.value.id} onOpenChange={(e) => { (open: boolean) => { if (!open) currentWarning.value = null } }}><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >预警详情</DialogTitle></DialogHeader>
+{currentWarning.value ? (<div className={"py-4 space-y-3"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>标题</span>
 <p className={"font-medium"}>{currentWarning.value?.title}</p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>内容</span>
 <p className={"font-medium"}>{currentWarning.value?.content}</p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>处理说明</span>
 <p className={"font-medium"}>{currentWarning.value?.resolveNote || '暂无'}</p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>解决时间</span>
-<p className={"font-medium"}>{currentWarning.value?.resolveTime ? formatTime(currentWarning.value?.resolveTime) : '未解决'}</p></div></div>
+<p className={"font-medium"}>{currentWarning.value?.resolveTime ? formatTime(currentWarning.value?.resolveTime) : '未解决'}</p></div></div>) : null}
 <DialogFooter ><Button onClick={(e) => { currentWarning.value = null }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

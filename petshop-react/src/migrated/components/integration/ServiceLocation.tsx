@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/ServiceLocation.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -196,13 +196,51 @@ onMounted(() => {
 <SelectContent ><SelectItem value={"distance"}>距离优先</SelectItem>
 <SelectItem value={"rating"}>评分优先</SelectItem>
 <SelectItem value={"price"}>价格优先</SelectItem></SelectContent></Select></div>
-<div className={"flex gap-5 min-h-[600px]"}><div className={"flex-none w-[400px] bg-white rounded-lg p-4 overflow-y-auto max-h-[600px]"}><div className={"flex flex-col items-center justify-center py-16 text-muted-foreground"}><Loader2 className={"h-8 w-8 animate-spin mb-3"} />
-<span >加载中...</span></div>
-null
+<div className={"flex gap-5 min-h-[600px]"}><div className={"flex-none w-[400px] bg-white rounded-lg p-4 overflow-y-auto max-h-[600px]"}>{loading.value ? (<div className={"flex flex-col items-center justify-center py-16 text-muted-foreground"}><Loader2 className={"h-8 w-8 animate-spin mb-3"} />
+<span >加载中...</span></div>) : ((services.value?.length > 0 ? (<div className={"space-y-3"}>{(services.value)?.map((service) => (<div key={service.id} onClick={(e) => { selectService(service) }} className={cn("", [
+              'flex gap-3 p-3 rounded-lg cursor-pointer transition-all border',
+              selectedService.value?.id === service.id 
+                ? 'bg-primary/5 border-primary' 
+                : 'border-transparent hover:bg-muted'
+            ])}><div className={"w-[100px] h-[100px] rounded-lg overflow-hidden bg-muted flex items-center justify-center flex-none"}>{service.image ? (<img className={"w-full h-full object-cover"} src={service.image} alt={service.name} />) : (<Store className={"h-10 w-10 text-muted-foreground/50"} />)}
+null</div>
+<div className={"flex-1 min-w-0"}><div className={"font-medium truncate"}>{service.name}</div>
+<div className={"text-xs text-muted-foreground flex items-center gap-1 mt-1"}><MapPin className={"h-3 w-3"} />
+ 
+{service.address}</div>
+<div className={"flex justify-between items-center mt-2"}><div className={"flex items-center gap-1"}><Star className={"h-4 w-4 text-yellow-500 fill-yellow-500"} />
+<span className={"text-sm"}>{service.rating}</span></div>
+<span className={"text-xs text-primary"}>{formatDistance(service.distance)}</span></div>
+{service.price ? (<div className={"mt-2"}><span className={"text-xs text-muted-foreground"}>{serviceType.value === 'foster' ? '寄养费用' : '诊疗费用'}</span>
+<span className={"text-lg font-semibold text-red-500 ml-2"}>¥
+{service.price}</span>
+<span className={"text-xs text-muted-foreground"}>/天</span></div>) : null}
+<div className={"flex flex-wrap gap-1 mt-2"}>{(service.tags)?.map((tag) => (<Badge className={"text-xs"} key={tag} variant={"secondary"}>{tag}</Badge>))}</div></div></div>))}</div>) : (<div className={"flex flex-col items-center justify-center py-16 text-muted-foreground"}><Store className={"h-12 w-12 mb-2 text-muted-foreground/50"} />
+<p >暂无服务信息</p></div>)))}
+{services.value?.length > 0 ? (<div className={"space-y-3"}>{(services.value)?.map((service) => (<div key={service.id} onClick={(e) => { selectService(service) }} className={cn("", [
+              'flex gap-3 p-3 rounded-lg cursor-pointer transition-all border',
+              selectedService.value?.id === service.id 
+                ? 'bg-primary/5 border-primary' 
+                : 'border-transparent hover:bg-muted'
+            ])}><div className={"w-[100px] h-[100px] rounded-lg overflow-hidden bg-muted flex items-center justify-center flex-none"}>{service.image ? (<img className={"w-full h-full object-cover"} src={service.image} alt={service.name} />) : (<Store className={"h-10 w-10 text-muted-foreground/50"} />)}
+null</div>
+<div className={"flex-1 min-w-0"}><div className={"font-medium truncate"}>{service.name}</div>
+<div className={"text-xs text-muted-foreground flex items-center gap-1 mt-1"}><MapPin className={"h-3 w-3"} />
+ 
+{service.address}</div>
+<div className={"flex justify-between items-center mt-2"}><div className={"flex items-center gap-1"}><Star className={"h-4 w-4 text-yellow-500 fill-yellow-500"} />
+<span className={"text-sm"}>{service.rating}</span></div>
+<span className={"text-xs text-primary"}>{formatDistance(service.distance)}</span></div>
+{service.price ? (<div className={"mt-2"}><span className={"text-xs text-muted-foreground"}>{serviceType.value === 'foster' ? '寄养费用' : '诊疗费用'}</span>
+<span className={"text-lg font-semibold text-red-500 ml-2"}>¥
+{service.price}</span>
+<span className={"text-xs text-muted-foreground"}>/天</span></div>) : null}
+<div className={"flex flex-wrap gap-1 mt-2"}>{(service.tags)?.map((tag) => (<Badge className={"text-xs"} key={tag} variant={"secondary"}>{tag}</Badge>))}</div></div></div>))}</div>) : (<div className={"flex flex-col items-center justify-center py-16 text-muted-foreground"}><Store className={"h-12 w-12 mb-2 text-muted-foreground/50"} />
+<p >暂无服务信息</p></div>)}
 null</div>
 <div className={"flex-1 rounded-lg overflow-hidden"}><MapDisplay ref={__bindRef(mapRef)} center={mapCenter.value} zoom={13} markers={mapMarkers.value} showSearch={false} onMarkerClick={handleMarkerClick} /></div></div>
 <Dialog open={drawerVisible.value} onOpenChange={(e) => { drawerVisible.value = e }}><DialogContent className={"max-w-lg max-h-[85vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{selectedService.value?.name}</DialogTitle></DialogHeader>
-<div className={"space-y-6"}><div ><h4 className={"font-medium mb-3 pb-2 border-b"}>基本信息</h4>
+{selectedService.value ? (<div className={"space-y-6"}><div ><h4 className={"font-medium mb-3 pb-2 border-b"}>基本信息</h4>
 <div className={"space-y-3"}><div className={"flex items-center gap-2 text-sm"}><MapPin className={"h-4 w-4 text-primary"} />
  
 {selectedService.value?.address}</div>
@@ -217,7 +255,7 @@ null</div>
 <div ><h4 className={"font-medium mb-3 pb-2 border-b"}>设施环境</h4>
 <div className={"flex flex-wrap gap-2"}>{(selectedService.value?.facilityImages)?.map((img, index) => (<img className={"w-[100px] h-[100px] rounded object-cover cursor-pointer"} key={index} src={img} onClick={(e) => { previewImage(img) }} />))}</div></div>
 <div ><h4 className={"font-medium mb-3 pb-2 border-b"}>用户评价</h4>
-<div className={"space-y-3"}>{(selectedService.value?.reviews)?.map((review) => (<div className={"p-3 bg-muted rounded-lg"} key={review.id}><div className={"flex items-center gap-3 mb-2"}><Avatar className={"h-8 w-8"}><img src={review.userAvatar} />
+<div className={"space-y-3"}>{(selectedService.value?.reviews)?.map((review) => (<div className={"p-3 bg-muted rounded-lg"} key={review.id}><div className={"flex items-center gap-3 mb-2"}><Avatar className={"h-8 w-8"}>{review.userAvatar ? (<img src={review.userAvatar} />) : (<span className={"text-xs"}>{review.userName?.charAt(0)}</span>)}
 null</Avatar>
 <div ><div className={"text-sm font-medium"}>{review.userName}</div>
 <div className={"flex items-center gap-1"}>{(5)?.map((i) => (<Star key={i} className={cn("h-3 w-3", i <= review.rating ? 'text-yellow-500 fill-yellow-500' : 'text-muted')} />))}</div></div></div>
@@ -227,8 +265,8 @@ null</Avatar>
  导航前往 </Button>
 <Button variant={"outline"} onClick={callService}><Phone className={"h-4 w-4 mr-1"} />
  联系商家 </Button>
-<Button variant={"secondary"} onClick={bookService}><Calendar className={"h-4 w-4 mr-1"} />
- 预约寄养 </Button></div></div></DialogContent></Dialog></div>
+{serviceType.value === 'foster' ? (<Button variant={"secondary"} onClick={bookService}><Calendar className={"h-4 w-4 mr-1"} />
+ 预约寄养 </Button>) : null}</div></div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

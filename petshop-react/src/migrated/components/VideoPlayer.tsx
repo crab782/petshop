@@ -1,12 +1,15 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/VideoPlayer.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElCard, ElCompat, ElIcon } from '@/migration/compat/element'
 import { ref, computed } from '@/migration/compat'
 import { Play, Pause } from '@/migration/compat/icons'
 import './VideoPlayer.migrated.css'
 import { defineProps } from '@/migration/compat'
+const videoUrl: any = undefined
+const poster: any = undefined
+
 
 
 export const VideoPlayer = VideoPlayerPage
@@ -55,8 +58,8 @@ const handleError = () => {
 }
 
     return { __jsx: () => (
-<div className={"vs-8er6ki video-player"}><div className={"video-placeholder"}><ElIcon size={64} color={"#c0c4cc"}><ElCompat __tag="VideoPlay"></ElCompat></ElIcon>
-<p className={"placeholder-text"}>暂无视频</p></div>
+<div className={"vs-8er6ki video-player"}>{!hasVideo.value ? (<div className={"video-placeholder"}><ElIcon size={64} color={"#c0c4cc"}><ElCompat __tag="VideoPlay"></ElCompat></ElIcon>
+<p className={"placeholder-text"}>暂无视频</p></div>) : (<ElCard className={"video-card"} shadow={"hover"}><div className={"video-container"}><video className={"video-element"} ref={__bindRef(videoElement)} src={videoUrl} poster={poster} controls={true} preload={"metadata"} onPlay={(e) => { isPlaying.value = true }} onPause={(e) => { isPlaying.value = false }} onError={handleError}> 您的浏览器不支持视频播放 </video></div></ElCard>)}
 null</div>
     ) }
   })

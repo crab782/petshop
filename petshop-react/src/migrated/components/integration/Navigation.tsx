@@ -182,7 +182,7 @@ const formatDuration = (duration: number) => {
 <Button disabled={loading.value} onClick={planRoute}><Navigation className={"h-4 w-4 mr-1"} />
  
 {loading.value ? '规划中...' : '规划路线'}</Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex gap-10 p-4 bg-muted rounded-lg mb-5"}><div className={"flex flex-col gap-2"}><span className={"text-sm text-muted-foreground"}>总距离</span>
+{routeResult.value ? (<Card ><CardContent className={"pt-6"}><div className={"flex gap-10 p-4 bg-muted rounded-lg mb-5"}><div className={"flex flex-col gap-2"}><span className={"text-sm text-muted-foreground"}>总距离</span>
 <span className={"text-2xl font-semibold text-primary"}>{formatDistance(routeResult.value?.distance)}</span></div>
 <div className={"flex flex-col gap-2"}><span className={"text-sm text-muted-foreground"}>预计时间</span>
 <span className={"text-2xl font-semibold text-primary"}>{formatDuration(routeResult.value?.duration)}</span></div></div>
@@ -190,12 +190,12 @@ const formatDuration = (duration: number) => {
 <div className={"space-y-4"}>{(routeResult.value?.steps)?.map((step, index) => (<div className={"relative pl-6 pb-4 border-l-2 border-muted last:border-l-0 last:pb-0"} key={index}><div className={"absolute left-[-5px] top-0 w-2 h-2 bg-primary rounded-full"} />
 <div className={"text-xs text-muted-foreground mb-1"}>{formatDuration(step.duration)}</div>
 <div className={"text-sm"}>{step.instruction}</div>
-<div className={"text-xs text-muted-foreground mt-1 flex gap-3"}><span >{step.road}</span>
-<span >{formatDistance(step.distance)}</span></div></div>))}</div></div>
+<div className={"text-xs text-muted-foreground mt-1 flex gap-3"}>{step.road ? (<span >{step.road}</span>) : null}
+{step.distance ? (<span >{formatDistance(step.distance)}</span>) : null}</div></div>))}</div></div>
 <div className={"flex gap-3"}><Button onClick={startNavigation}><Navigation className={"h-4 w-4 mr-1"} />
  开始导航 </Button>
 <Button variant={"outline"} onClick={shareRoute}><Share2 className={"h-4 w-4 mr-1"} />
- 分享路线 </Button></div></CardContent></Card>
+ 分享路线 </Button></div></CardContent></Card>) : null}
 <Dialog open={locationDialogVisible.value} onOpenChange={(e) => { locationDialogVisible.value = e }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >{locationDialogTitle.value}</DialogTitle></DialogHeader>
 <MapDisplay center={mapCenter.value} zoom={13} showSearch={true} showControls={true} onMapClick={handleMapClick} onPlaceSelect={handlePlaceSelect} /></DialogContent></Dialog></div>
     ) }

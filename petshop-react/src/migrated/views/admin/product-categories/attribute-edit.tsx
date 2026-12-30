@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Plus, Trash2 } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -50,8 +50,8 @@ interface FormData {
   status: boolean
 }
 
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const loading = ref(false)
 const submitLoading = ref(false)
 
@@ -176,7 +176,38 @@ onMounted(() => {
 <div className={"vs-z29xk0 p-6"}><div className={"flex items-center gap-4 mb-6"}><Button variant={"ghost"} onClick={handleBack}><ArrowLeft className={"h-4 w-4 mr-2"} />
  返回 </Button>
 <h2 className={"text-xl font-semibold"}>{isEdit.value ? '编辑属性' : '新建属性'}</h2></div>
-<Card ><CardContent className={"pt-6"}><div className={"flex items-center justify-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+<Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex items-center justify-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"space-y-6 max-w-[800px]"}><div className={"grid grid-cols-2 gap-6"}><div className={"space-y-2"}><Label required={true}>属性名称</Label>
+<Input placeholder={"请输入属性名称"} maxLength={"50"} /></div>
+<div className={"space-y-2"}><Label required={true}>所属类目</Label>
+<Input modelValue={formData.categoryName} disabled={true} placeholder={"请选择所属类目"} /></div></div>
+<div className={"grid grid-cols-2 gap-6"}><div className={"space-y-2"}><Label required={true}>属性类型</Label>
+<Select ><SelectTrigger ><SelectValue placeholder={"请选择属性类型"} /></SelectTrigger>
+<SelectContent >{(attributeTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div>
+<div className={"space-y-2"}><Label >排序</Label>
+<Input type={"number"} placeholder={"请输入排序值"} min={"0"} /></div></div>
+<div className={"grid grid-cols-4 gap-4"}><div className={"flex items-center justify-between p-4 border rounded-lg"}><Label className={"cursor-pointer"}>是否必填</Label>
+<Switch  /></div>
+<div className={"flex items-center justify-between p-4 border rounded-lg"}><Label className={"cursor-pointer"}>可搜索</Label>
+<Switch  /></div>
+<div className={"flex items-center justify-between p-4 border rounded-lg"}><Label className={"cursor-pointer"}>可排序</Label>
+<Switch  /></div>
+<div className={"flex items-center justify-between p-4 border rounded-lg"}><Label className={"cursor-pointer"}>可筛选</Label>
+<Switch  /></div></div>
+<div className={"flex items-center justify-between p-4 border rounded-lg w-48"}><Label className={"cursor-pointer"}>启用状态</Label>
+<Switch  /></div>
+{formData.type === 'select' || formData.type === 'multi_select' ? (<div ><div className={"flex justify-between items-center mb-4"}><Label className={"text-base"}>属性值列表</Label>
+<Button type={"button"} size={"sm"} onClick={handleAddValue}><Plus className={"h-4 w-4 mr-2"} />
+ 添加属性值 </Button></div>
+{formData.values.length > 0 ? (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-16"}>序号</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>属性值</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>操作</th></tr></thead>
+<tbody >{(formData.values)?.map((value, index) => (<tr className={"border-b last:border-0"} key={index}><td className={"py-3 px-4 text-sm text-center"}>{index + 1}</td>
+<td className={"py-3 px-4"}><Input placeholder={"请输入属性值"} /></td>
+<td className={"py-3 px-4 text-center"}><Button className={"text-destructive hover:text-destructive"} type={"button"} variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveValue(index) }}><Trash2 className={"h-4 w-4"} /></Button></td></tr>))}</tbody></table></div>) : (<div className={"py-8 text-center text-muted-foreground border rounded-lg"}> 暂无属性值，请点击上方按钮添加 </div>)}
+null</div>) : null}
+<hr className={"border-border"} />
+<div className={"flex gap-3"}><Button type={"button"} disabled={submitLoading.value} onClick={handleSubmit}>{submitLoading.value ? '保存中...' : '保存'}</Button>
+<Button type={"button"} variant={"outline"} onClick={handleBack}>取消</Button></div></form>)}
 null</CardContent></Card></div>
     ) }
   })

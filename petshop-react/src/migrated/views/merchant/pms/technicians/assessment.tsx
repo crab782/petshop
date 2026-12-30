@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/pms/technicians/assessment.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ref, reactive, onMounted, nextTick } from '@/migration/compat'
 import { Search, RefreshCw, Plus } from '@/migration/compat/icons'
 import { toast } from 'sonner'
@@ -365,9 +365,9 @@ onMounted(() => {
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchData() }}> 上一页 </Button>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.pageSize >= pagination.total} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card></div>
 <div className={"space-y-4"}><Card ><CardHeader ><CardTitle >考核等级分布</CardTitle></CardHeader>
-<CardContent ><div ref={__bindRef(pieChartRef)} className={"h-[300px] w-full"} /></CardContent></Card>
+<CardContent ><div className={"h-[300px] w-full"} ref={__bindRef(pieChartRef)} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >考核趋势</CardTitle></CardHeader>
-<CardContent ><div ref={__bindRef(lineChartRef)} className={"h-[300px] w-full"} /></CardContent></Card></div></div>
+<CardContent ><div className={"h-[300px] w-full"} ref={__bindRef(lineChartRef)} /></CardContent></Card></div></div>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >添加考核记录</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div ><Label className={"mb-1 block"}>技师</Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>
@@ -390,7 +390,7 @@ onMounted(() => {
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { assessmentDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleAssessmentSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >考核详情</DialogTitle></DialogHeader>
-<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>技师</span>
+{currentAssessment.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>技师</span>
 <span >{currentAssessment.value?.technicianName}</span></div>
 <div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>考核类型</span>
 <span >{getTypeLabel(currentAssessment.value?.assessmentType)}</span></div>
@@ -403,7 +403,7 @@ onMounted(() => {
 <div className={"flex border-b pb-2"}><span className={"text-gray-500 w-24"}>考核人</span>
 <span >{currentAssessment.value?.assessor}</span></div>
 <div className={"flex border-b pb-2 col-span-2"}><span className={"text-gray-500 w-24"}>备注</span>
-<span >{currentAssessment.value?.remark || '-'}</span></div></div></div></DialogContent></Dialog></div>
+<span >{currentAssessment.value?.remark || '-'}</span></div></div></div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

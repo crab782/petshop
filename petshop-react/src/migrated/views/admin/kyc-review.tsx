@@ -2,17 +2,18 @@
 /* 由 petshop-vue 自动迁移生成：views/admin/kyc-review.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElButton, ElCard, ElDescriptions, ElDescriptionsItem, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElPagination, ElRadio, ElRadioGroup, ElSelect, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { ElMessage, ElMessageBox } from '@/migration/compat/element'
-const { Search, Refresh } = ElementPlusIcons
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { getKYCList, reviewKYC } from '@/api/merchant/merchant-kyc'
 import './kyc-review.migrated.css'
 
 export const KycReview = KycReviewPage
 export default function KycReviewPage() {
   const __vm = useCompatSetup(() => {
+const { Search, Refresh } = ElementPlusIcons
+
 const loading = ref(false)
 const kycList = ref<any[]>([])
 const reviewDialogVisible = ref(false)
@@ -128,7 +129,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-vno0eo kyc-review-container"}><ElCard vSlotHeader={({ row }) => (<><div className={"card-header"}><span >KYC 认证审核</span></div></>)}><ElForm className={"filter-form"} inline={true} model={queryParams}><ElFormItem label={"认证类型"}><ElSelect placeholder={"请选择"} clearable={true}><ElOption label={"全部"} value={true} />
+<div className={"vs-vno0eo kyc-review-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >KYC 认证审核</span></div></>)}><ElForm className={"filter-form"} inline={true} model={queryParams}><ElFormItem label={"认证类型"}><ElSelect placeholder={"请选择"} clearable={true}><ElOption label={"全部"} value={true} />
 <ElOption label={"法人认证"} value={"legal"} />
 <ElOption label={"运营管理员认证"} value={"operator"} />
 <ElOption label={"兽医认证"} value={"vet"} /></ElSelect></ElFormItem>
@@ -150,15 +151,15 @@ onMounted(() => {
 <ElTableColumn prop={"submissionTime"} label={"提交时间"} width={"180"} />
 <ElTableColumn prop={"reviewTime"} label={"审核时间"} width={"180"} />
 <ElTableColumn label={"操作"} width={"200"} fixed={"right"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} link={true} onClick={(e) => { handleView(row) }}>查看</ElButton>
-<ElButton type={"success"} link={true} onClick={(e) => { handleReview(row, 'approved') }}> 通过 </ElButton>
-<ElButton type={"danger"} link={true} onClick={(e) => { handleReview(row, 'rejected') }}> 拒绝 </ElButton></>)} /></ElTable>
+{row.status === 'pending' ? (<ElButton type={"success"} link={true} onClick={(e) => { handleReview(row, 'approved') }}> 通过 </ElButton>) : null}
+{row.status === 'pending' ? (<ElButton type={"danger"} link={true} onClick={(e) => { handleReview(row, 'rejected') }}> 拒绝 </ElButton>) : null}</>)} /></ElTable>
 <ElPagination className={"pagination"} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} total={pagination.total} onSizeChange={handleSizeChange} onCurrentChange={handleCurrentChange} /></ElCard>
-<ElDialog title={"审核认证"} width={"500px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { reviewDialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={"审核认证"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { reviewDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={submitReview}>确定</ElButton></>)}><ElForm model={reviewForm} label-width={"100px"}><ElFormItem label={"审核结果"}><ElRadioGroup ><ElRadio label={"approved"}>通过</ElRadio>
 <ElRadio label={"rejected"}>拒绝</ElRadio></ElRadioGroup></ElFormItem>
 <ElFormItem label={"审核备注"}><ElInput type={"textarea"} rows={3} placeholder={"请输入审核备注"} /></ElFormItem>
-<ElFormItem label={"拒绝原因"}><ElInput type={"textarea"} rows={3} placeholder={"请输入拒绝原因"} /></ElFormItem></ElForm></ElDialog>
-<ElDialog title={"认证详情"} width={"800px"}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"认证ID"}>{currentDetail.value?.id}</ElDescriptionsItem>
+{reviewForm.status === 'rejected' ? (<ElFormItem label={"拒绝原因"}><ElInput type={"textarea"} rows={3} placeholder={"请输入拒绝原因"} /></ElFormItem>) : null}</ElForm></ElDialog>
+<ElDialog title={"认证详情"} width={"800px"}>{currentDetail.value ? (<ElDescriptions column={2} border={true}><ElDescriptionsItem label={"认证ID"}>{currentDetail.value?.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"商户ID"}>{currentDetail.value?.merchantId}</ElDescriptionsItem>
 <ElDescriptionsItem label={"认证类型"}>{getKycTypeName(currentDetail.value?.kycType)}</ElDescriptionsItem>
 <ElDescriptionsItem label={"姓名"}>{currentDetail.value?.legalName}</ElDescriptionsItem>
@@ -170,7 +171,7 @@ onMounted(() => {
 <ElDescriptionsItem label={"提交时间"}>{currentDetail.value?.submissionTime}</ElDescriptionsItem>
 <ElDescriptionsItem label={"审核时间"} span={2}>{currentDetail.value?.reviewTime || '-'}</ElDescriptionsItem>
 <ElDescriptionsItem label={"审核备注"} span={2}>{currentDetail.value?.reviewComment || '-'}</ElDescriptionsItem>
-<ElDescriptionsItem label={"拒绝原因"} span={2}>{currentDetail.value?.rejectionReason || '-'}</ElDescriptionsItem></ElDescriptions></ElDialog></div>
+<ElDescriptionsItem label={"拒绝原因"} span={2}>{currentDetail.value?.rejectionReason || '-'}</ElDescriptionsItem></ElDescriptions>) : null}</ElDialog></div>
     ) }
   })
   return __vm.__jsx()
