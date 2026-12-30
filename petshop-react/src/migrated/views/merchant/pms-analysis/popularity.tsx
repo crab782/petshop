@@ -162,7 +162,7 @@ null</CardContent></Card></div></div>) : null}
 %</td>
 <td className={"px-4 py-3 text-sm font-semibold text-red-500"}>{(service.popularityScore || 0).toFixed(1)}</td>
 <td className={"px-4 py-3"}><div className={"w-full h-3 bg-gray-200 rounded-full overflow-hidden"}><div className={cn("h-full rounded-full transition-all", getBarColor(service.ranking))} style={[{ width: `${(service.popularityScore || 0) * 10}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></td></tr>))}
-{!popularityData.value?.services?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
+{!popularityData.value?.services?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={7}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"update-card"}><CardContent className={"p-4"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><Calendar className={"w-4 h-4 text-green-500"} />
 <span >数据更新时间：
 {dayjs().format('YYYY-MM-DD HH:mm:ss')}</span></div></CardContent></Card></div>

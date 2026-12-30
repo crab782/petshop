@@ -188,7 +188,7 @@ onMounted(() => {
  完成 </Button>) : null}
 {row.status !== 'completed' && row.status !== 'cancelled' ? (<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleCancel(row) }}><X className={"h-3 w-3 mr-1"} />
  取消 </Button>) : null}</div></td></tr>))}
-{!treatmentsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table>)}
+{!treatmentsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={9}> 暂无数据 </td></tr>) : null}</tbody></table>)}
 null
 <div className={"flex items-center justify-between px-4 py-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}

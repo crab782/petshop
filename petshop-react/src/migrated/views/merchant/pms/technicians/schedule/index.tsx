@@ -516,10 +516,10 @@ onMounted(() => {
 <div className={"space-y-2"}><Label >结束时间</Label>
 <Input type={"time"} /></div></div>
 <div className={"space-y-2"}><Label >工作时长</Label>
-<div className={"flex items-center gap-2"}><Input type={"number"} min={"0.5"} max={"24"} step={"0.5"} />
+<div className={"flex items-center gap-2"}><Input type={"number"} min={"0.5"} max={24} step={"0.5"} />
 <span className={"text-sm text-gray-500"}>小时</span></div></div>
 <div className={"space-y-2"}><Label >备注</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={"3"} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={3} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { scheduleDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleSubmitSchedule}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

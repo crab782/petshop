@@ -308,7 +308,7 @@ onMounted(() => {
  详情 </Button>
 <Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div></TableCell></TableRow>))}
-{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"9"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={9}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}>共 
 {pagination.total}
  条记录</div>
@@ -339,11 +339,11 @@ onMounted(() => {
 <div className={"space-y-2"}><Label >结束日期</Label>
 <Input type={"date"} /></div></div>
 <div className={"space-y-2"}><Label >请假天数</Label>
-<Input type={"number"} min={"1"} max={"30"} /></div>
+<Input type={"number"} min={1} max={30} /></div>
 <div className={"space-y-2"}><Label >请假事由</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={"3"} placeholder={"请输入请假事由"} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={3} placeholder={"请输入请假事由"} /></div>
 <div className={"space-y-2"}><Label >备注</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={"2"} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={2} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { leaveDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleLeaveSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >请假详情</DialogTitle></DialogHeader>

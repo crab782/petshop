@@ -215,7 +215,7 @@ null</CardContent></Card></div>
 <td className={"px-4 py-3 text-sm"}>{(row.percentage || 0).toFixed(1)}
 %</td>
 <td className={"px-4 py-3"}><div className={"w-full h-3 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full rounded-full transition-all"} style={[{ width: `${row.percentage || 0}%`, backgroundColor: groupBy.value === 'service' ? '#409eff' : '#67c23a' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></td></tr>))}
-{!(groupBy.value === 'service' ? statsData.value?.serviceBreakdown?.length : statsData.value?.technicianBreakdown?.length) ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
+{!(groupBy.value === 'service' ? statsData.value?.serviceBreakdown?.length : statsData.value?.technicianBreakdown?.length) ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={5}>暂无数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"update-card"}><CardContent className={"p-4"}><div className={"flex items-center gap-2 text-sm text-gray-600"}><Calendar className={"w-4 h-4 text-green-500"} />
 <span >数据更新时间：
 {dayjs().format('YYYY-MM-DD HH:mm:ss')}</span></div></CardContent></Card></div>

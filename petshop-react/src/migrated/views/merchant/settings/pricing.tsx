@@ -222,30 +222,30 @@ onMounted(() => {
 <span className={"text-sm text-muted-foreground"}>根据时段自动调整价格</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>高峰时段加价倍数</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"1"} max={"3"} step={"0.1"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={1} max={3} step={"0.1"} />
 <span className={"text-sm text-muted-foreground"}>例如：1.2 表示加价 20%</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>低谷时段折扣</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={"1"} step={"0.05"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={1} step={"0.05"} />
 <span className={"text-sm text-muted-foreground"}>例如：0.8 表示打 8 折</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>周末加价倍数</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"1"} max={"3"} step={"0.1"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={1} max={3} step={"0.1"} />
 <span className={"text-sm text-muted-foreground"}>周末服务价格倍数</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>节假日加价倍数</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"1"} max={"3"} step={"0.1"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={1} max={3} step={"0.1"} />
 <span className={"text-sm text-muted-foreground"}>节假日服务价格倍数</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>会员折扣</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={"1"} step={"0.05"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={1} step={"0.05"} />
 <span className={"text-sm text-muted-foreground"}>会员享受的折扣比例</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>新客折扣</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={"1"} step={"0.05"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0.5"} max={1} step={"0.05"} />
 <span className={"text-sm text-muted-foreground"}>新客户首次消费折扣</span></div></div>
 <div className={"border-t my-4"} />
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>最低服务价格</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} />
 <span className={"text-sm text-muted-foreground"}>元，服务最低价格限制</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>最高服务价格</Label>
-<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={"0"} />
+<div className={"flex items-center gap-2"}><Input className={"w-[200px]"} type={"number"} min={0} />
 <span className={"text-sm text-muted-foreground"}>元，服务最高价格限制</span></div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4 items-center"}><Label className={"text-right"}>价格取整方式</Label>
 <div className={"flex items-center gap-2"}><Select ><SelectTrigger className={"w-[200px]"}><SelectValue placeholder={"选择取整方式"} /></SelectTrigger>
@@ -282,23 +282,23 @@ onMounted(() => {
 <TableCell ><Badge variant={row.isActive ? 'success' : 'secondary'}>{row.isActive ? '启用' : '禁用'}</Badge></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEditPricing(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDeletePricing(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{servicePricingList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>)}
+{servicePricingList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={10}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>)}
 null</Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >{pricingDialogTitle.value}</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>服务名称</Label>
 <Input className={"col-span-3"} placeholder={"请输入服务名称"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>基础价格</Label>
-<Input className={"col-span-3"} type={"number"} min={"0"} placeholder={"请输入基础价格"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} placeholder={"请输入基础价格"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>小型犬价格</Label>
-<Input className={"col-span-3"} type={"number"} min={"0"} placeholder={"0 表示不区分"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} placeholder={"0 表示不区分"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>中型犬价格</Label>
-<Input className={"col-span-3"} type={"number"} min={"0"} placeholder={"0 表示不区分"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} placeholder={"0 表示不区分"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>大型犬价格</Label>
-<Input className={"col-span-3"} type={"number"} min={"0"} placeholder={"0 表示不区分"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} placeholder={"0 表示不区分"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>猫咪价格</Label>
-<Input className={"col-span-3"} type={"number"} min={"0"} placeholder={"0 表示不区分"} /></div>
+<Input className={"col-span-3"} type={"number"} min={0} placeholder={"0 表示不区分"} /></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>服务时长</Label>
-<div className={"col-span-3 flex items-center gap-2"}><Input className={"w-[150px]"} type={"number"} min={"5"} step={"5"} />
+<div className={"col-span-3 flex items-center gap-2"}><Input className={"w-[150px]"} type={"number"} min={5} step={5} />
 <span className={"text-sm text-muted-foreground"}>分钟</span></div></div>
 <div className={"grid grid-cols-4 items-center gap-4"}><Label className={"text-right"}>服务描述</Label>
 <textarea className={"col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入服务描述"} /></div>

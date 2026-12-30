@@ -166,7 +166,7 @@ onMounted(() => {
 -
 {formatMoney(product.maxAmount)}</span></div></SelectItem>))}</SelectContent></Select></div>
 <div className={"grid gap-2"}><Label >申请金额</Label>
-<Input type={"number"} min={minAmount.value} max={maxAmount.value} step={"1000"} />
+<Input type={"number"} min={minAmount.value} max={maxAmount.value} step={1000} />
 <p className={"text-xs text-muted-foreground"}> 可申请额度：
 {formatMoney(minAmount.value)}
  - 
@@ -177,9 +177,9 @@ onMounted(() => {
 个月 </SelectItem>))}</SelectContent></Select></div>
 <div className={"border-t pt-6"}><h3 className={"text-base font-semibold mb-4"}>经营信息</h3>
 <div className={"grid gap-4"}><div className={"grid gap-2"}><Label >年营业额</Label>
-<Input type={"number"} min={0} step={"10000"} /></div>
+<Input type={"number"} min={0} step={10000} /></div>
 <div className={"grid gap-2"}><Label >月均流水</Label>
-<Input type={"number"} min={0} step={"1000"} /></div>
+<Input type={"number"} min={0} step={1000} /></div>
 <div className={"grid gap-2"}><Label >信用评分</Label>
 <Input type={"number"} min={300} max={850} />
 <p className={"text-xs text-muted-foreground"}>信用评分范围：300-850，评分越高利率越低</p></div></div></div>

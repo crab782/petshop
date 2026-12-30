@@ -87,9 +87,19 @@ export const getApplicationList = (params: MerchantApplicationQuery) => {
   return request.get<MerchantApplicationListResponse>('/api/merchant/applications/list', { params })
 }
 
-export const getMyApplications = (page: number = 1, size: number = 10) => {
+export const getMyApplications = (
+  page: number = 1,
+  size: number = 10,
+  filters?: { keyword?: string; merchantType?: string; status?: string }
+) => {
   return request.get<MerchantApplicationListResponse>('/api/merchant/applications/my', {
-    params: { page, size }
+    params: {
+      page,
+      size,
+      keyword: filters?.keyword || undefined,
+      merchantType: filters?.merchantType || undefined,
+      status: filters?.status || undefined
+    }
   })
 }
 

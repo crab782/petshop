@@ -211,6 +211,7 @@ function resolveVueImport(spec, currentFile) {
   // 且不依赖 normalize 的 useCompatSetup 锚点——该锚点已因 __bindRef 合并导入而失效）
   if (spec === '@element-plus/icons-vue') return { spec: '@/migration/compat/vue-packages', elementPlusIcons: true }
   if (spec === 'radix-vue') return { spec: '@/migration/compat/vue-packages', radixCompat: true }
+<<<<<<< HEAD
   // 组合式函数改用 compat 实现（基于 compat 响应式，可在 setup 闭包内安全调用，无 Rules-of-Hooks 问题）
   // 兼容子路径导入（@/composables/usePagination 等）统一归一到 compat barrel
   if (/^@\/composables(\/\w+)?$/.test(spec)) return { spec: '@/migration/compat/composables' }
@@ -221,6 +222,10 @@ function resolveVueImport(spec, currentFile) {
     const pascal = storeName.replace(/(^|[-_])(\w)/g, (_, __, c) => c.toUpperCase())
     return { spec: '@/migration/compat/stores', storeAccessor: `get${pascal}Store` }
   }
+=======
+  if (/^@\/composables(\/use(Pagination|Search|Form|Async|Toast))?$/.test(spec)) return { spec: '@/migration/compat/hooks' }
+  if (/^@\/composables/.test(spec)) return { spec: spec.replace('@/composables', '@/hooks') }
+>>>>>>> origin/main
   if (/^@\/directives/.test(spec)) return { spec: '@/migration/compat' }
   if (!spec.endsWith('.vue')) return { spec }
 
@@ -521,7 +526,7 @@ class TemplateGenerator {
       const name = prop.name
       const exp = prop.exp?.content ? this.expr(prop.exp.content) : ''
 
-      if (['if', 'else-if', 'else', 'for', 'slot', 'key', 'ref', 'model', 'html', 'text', 'show'].includes(name)) continue
+      if (['if', 'else-if', 'else', 'for', 'slot', 'key', 'ref', 'html', 'text', 'show'].includes(name)) continue
       if (name === 'class') {
         dynamicClasses.push(exp)
         continue
@@ -599,6 +604,7 @@ class TemplateGenerator {
       }
       if (name === 'model') {
         const modifiers = (prop.modifiers || []).map((m) => m.content)
+        const modelArg = prop.arg?.content || ''
         const isCheckbox = tag === 'input' && node.props.some((p) => p.type === 6 && p.name === 'type' && p.value?.content === 'checkbox')
         if (tag === 'input' || tag === 'textarea' || tag === 'select') {
           let valueExpr = isCheckbox ? 'e.target.checked' : 'e.target.value'
@@ -612,6 +618,15 @@ class TemplateGenerator {
         } else if (['Input', 'Textarea'].includes(tagName)) {
           attrs.push(`value={${exp} ?? ''}`)
           attrs.push(`onChange={(e) => { ${exp} = e.target?.value ?? e }}`)
+        } else if (modelArg === 'open' && (tagName === 'Dialog' || tagName === 'AlertDialog')) {
+          attrs.push(`open={${exp}}`)
+          attrs.push(`onOpenChange={(v) => { ${exp} = v }}`)
+        } else if (modelArg === 'current-page') {
+          attrs.push(`currentPage={${exp}}`)
+          attrs.push(`onUpdateCurrentPage={(v) => { ${exp} = v }}`)
+        } else if (modelArg === 'page-size') {
+          attrs.push(`pageSize={${exp}}`)
+          attrs.push(`onUpdatePageSize={(v) => { ${exp} = v }}`)
         } else {
           attrs.push(`modelValue={${exp}}`)
           attrs.push(`onUpdate={(v) => { ${exp} = v }}`)

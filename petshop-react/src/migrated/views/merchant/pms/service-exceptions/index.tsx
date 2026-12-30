@@ -461,7 +461,7 @@ null
 <span className={"text-sm"}>{opt.l}</span></label>))}</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>异常描述 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={"4"} placeholder={"请详细描述异常情况"} /></div></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={4} placeholder={"请详细描述异常情况"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { reportDialogVisible.value = false }}>取消</Button>
 <Button className={"bg-amber-500 hover:bg-amber-600"} onClick={submitReport}>提交上报</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >处理服务异常</DialogTitle></DialogHeader>
@@ -473,11 +473,11 @@ null
 {currentException.value ? (<p ><Badge className={cn("", getSeverityClass(currentException.value?.severityLevel))}>{getSeverityLabel(currentException.value?.severityLevel)}</Badge></p>) : null}</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理方案 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={"3"} placeholder={"请输入处理方案"} /></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={3} placeholder={"请输入处理方案"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理过程</label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={"3"} placeholder={"请输入处理过程"} /></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={3} placeholder={"请输入处理过程"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理结果</label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={"3"} placeholder={"请输入处理结果"} /></div>
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={3} placeholder={"请输入处理结果"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>处理状态 
 <span className={"text-red-500"}>*</span></label>
 <div className={"flex gap-4"}>{([{v:'processing',l:'处理中'},{v:'resolved',l:'已解决'},{v:'closed',l:'已关闭'}])?.map((opt) => (<label className={"flex items-center gap-2 cursor-pointer"} key={opt.v}><input type={"radio"} value={opt.v} />

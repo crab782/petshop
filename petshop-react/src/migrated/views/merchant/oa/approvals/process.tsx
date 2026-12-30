@@ -244,7 +244,7 @@ onMounted(() => {
  编辑 </Button>
 <Button className={"text-destructive"} variant={"link"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Delete className={"w-3 h-3 mr-1"} />
  删除 </Button></div></td></tr>))}
-{processList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"7"}>暂无数据</td></tr>) : null}</tbody></table>)}
+{processList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={7}>暂无数据</td></tr>) : null}</tbody></table>)}
 null</div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
@@ -263,14 +263,14 @@ null</div>
 <Dialog open={dialogOpen.value} onOpenChange={(e) => { (val) => { if (!val) dialogOpen.value = false } }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle>
 <DialogDescription >配置审批流程基本信息和审批节点</DialogDescription></DialogHeader>
 <form className={"space-y-4 max-h-[60vh] overflow-y-auto pr-2"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium"}>流程名称</label>
-<Input placeholder={"请输入流程名称"} maxLength={"100"} />
+<Input placeholder={"请输入流程名称"} maxLength={100} />
 <p className={"text-xs text-muted-foreground"}>{(formData.value?.name || '').length}
 /100</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>流程类型</label>
 <Select ><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择流程类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>流程描述</label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入流程描述（选填）"} maxLength={"500"} />
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入流程描述（选填）"} maxLength={500} />
 <p className={"text-xs text-muted-foreground"}>{(formData.value?.description || '').length}
 /500</p></div>
 <div className={"flex items-center justify-between"}><label className={"text-sm font-medium"}>状态</label>

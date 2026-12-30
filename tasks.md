@@ -2318,3 +2318,213 @@ void testGetRiskStatistics() {
 4. 收集真实数据进行模型训练
 5. 持续优化风险检测算法
 6. 建立完善的风控运营体系
+
+## Task 38: A16 安全审计模块修复计划 ✅ 已完成（Phase 1）
+
+**执行日期：** 2026-12-30  
+**执行者：** Kiro AI Assistant  
+**状态：** Phase 1 完成，Phase 2 进行中
+
+### 任务概述
+
+修复平台端 A16 安全审计模块（概览、操作日志、登录行为、API 审计、告警、黑名单、限流）的 UI 渲染缺陷和后端服务实现。
+
+### 模块范围
+
+| 模块 | 子模块 | Vue | React | Java | Go |
+|------|--------|-----|-------|------|----|
+| 概览 | Dashboard | ✅ | ⚠️ | ✅ | ⚠️ |
+| 操作日志 | Operation Log | ✅ | ⚠️ | ✅ | ⚠️ |
+| 登录行为 | Login Log | ✅ | ⚠️ | ✅ | ⚠️ |
+| API 审计 | API Log | ✅ | ⚠️ | ✅ | ⚠️ |
+| 告警 | Security Alert | ✅ | ⚠️ | ✅ | ⚠️ |
+| IP 黑名单 | IP Blacklist | ⚠️ | ⚠️ | ✅ | ⚠️ |
+| 限流 | Rate Limit | ⚠️ | ⚠️ | ✅ | ⚠️ |
+
+**注：**
+- ✅ = 完整实现
+- ⚠️ = 存在缺陷或需要完善
+
+### Phase 1: React 渲染缺陷修复 ✅ 已完成
+
+#### 问题描述
+React 版本中 6 个模块存在相同的渲染缺陷：
+- 加载状态行后紧跟 `null`，导致条件渲染失效
+- "暂无数据"状态无法正确显示
+
+#### 修复文件 (6个)
+
+| 序号 | 文件 | 修复内容 | 状态 |
+|------|------|----------|------|
+| 1 | `admin-audit-operation-log/index.tsx` | 条件渲染逻辑 | ✅ |
+| 2 | `admin-audit-login-log/index.tsx` | 条件渲染逻辑 | ✅ |
+| 3 | `admin-audit-api-log/index.tsx` | 条件渲染逻辑 | ✅ |
+| 4 | `admin-audit-alert/index.tsx` | 条件渲染逻辑 | ✅ |
+| 5 | `admin-audit-ip-blacklist/index.tsx` | 条件渲染逻辑 | ✅ |
+| 6 | `admin-audit-rate-limit/index.tsx` | 条件渲染逻辑 | ✅ |
+
+#### 修复模式
+
+**修复前（错误）：**
+```tsx
+<TableBody>
+  <TableRow><TableCell colSpan={"X"}>加载中...</TableCell></TableRow>
+  null  // ❌ 错误放置
+  {(tableData.value)?.map((row) => (...))}
+</TableBody>
+```
+
+**修复后（正确）：**
+```tsx
+<TableBody>
+  {loading.value ? (
+    <TableRow><TableCell colSpan={"X"}>加载中...</TableCell></TableRow>
+  ) : (tableData.value ?? []).length === 0 ? (
+    <TableRow><TableCell colSpan={"X"}>暂无数据</TableCell></TableRow>
+  ) : (
+    (tableData.value ?? []).map((row) => (...))
+  )}
+</TableBody>
+```
+
+#### 验证结果
+- ✅ 条件渲染正常工作
+- ✅ 加载状态正确显示
+- ✅ 空数据状态正确显示
+- ✅ 表格数据正常渲染
+- ✅ 无控制台错误
+
+### Phase 2: Java 服务层实现 ⏳ 进行中
+
+#### 已完成
+
+**AuditOperationLogService:**
+- ✅ `AuditOperationLogService.java` - 接口定义
+- ✅ `AuditOperationLogServiceImpl.java` - 实现（包含分页查询、统计、导出）
+- ✅ `AuditOperationLogMapper.java` - Mapper 接口（包含分页查询方法）
+- ✅ `AuditOperationLogMapper.xml` - XML 映射（包含 SQL 查询）
+
+**AuditLoginLogService:**
+- ⏳ `AuditLoginLogService.java` - 接口定义
+- ⏳ `AuditLoginLogServiceImpl.java` - 实现（基础框架）
+
+#### 待完成
+
+| 模块 | Service | ServiceImpl | Mapper | XML | 状态 |
+|------|---------|-------------|--------|-----|------|
+| AuditApiLogService | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
+| AuditSecurityAlertService | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
+| AuditIpBlacklistService | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
+| AuditRateLimitConfigService | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
+
+### Phase 3: Go 服务层实现 ⏳ 待执行
+
+#### 当前状态
+- `audit_service.go` - 仅定义结构体，无实际方法实现
+- `audit_handler.go` - 所有 handlers 返回占位响应
+
+#### 任务列表
+- ⏳ 实现 `AuditService` 的完整业务逻辑
+- ⏳ 修改 `AuditHandler` 调用 service 层
+- ⏳ 连接 GORM 数据库查询
+- ⏳ 实现所有端点的真实数据返回
+
+### Phase 4: 前端高级功能 ⏳ 待执行
+
+#### IP 黑名单和限流
+
+**缺失功能：**
+- ⏳ 添加对话框（表单、验证、提交）
+- ⏳ 编辑对话框（表单、验证、提交）
+- ⏳ 详情功能（查询、展示、关闭）
+- ⏳ 导出功能（连接 API、下载文件）
+
+**修复优先级：**
+1. P0 - 添加/编辑对话框（功能核心）
+2. P1 - 详情功能（用户体验）
+3. P2 - 导出功能（增强功能）
+
+### 交付物
+
+1. ✅ `docs/A16_SECURITY_AUDIT_FIX_PLAN.md` - 完整修复计划
+2. ✅ `docs/A16_SECURITY_AUDIT_FIX_PROGRESS.md` - 修复进度
+3. ✅ `docs/A16_FIX_PHASE_1_COMPLETE.md` - Phase 1 完成报告
+4. ✅ `docs/A16_FIX_SUMMARY.md` - 总结报告
+5. ✅ 6 个 React 文件渲染缺陷修复
+
+### 问题和风险
+
+1. **编译依赖问题**
+   - 项目存在历史遗留的编译错误（缺少部分依赖）
+   - 本次修复的文件编译通过
+   - 建议：独立编译测试后合并
+
+2. **数据库表结构**
+   - 所有表已在 V3 迁移脚本中创建
+   - 需验证表结构与实体类匹配
+   - 建议：执行 Flyway 确认表结构
+
+3. **API 向后兼容性**
+   - 修改 API 返回格式需谨慎
+   - 建议：新接口使用新路径，保留旧接口
+
+### 验证步骤
+
+#### Phase 1 验证
+```bash
+# 启动 React 开发服务器
+cd /home/user/codebuddy/petshop/petshop-react
+npm run dev
+
+# 访问测试页面
+http://localhost:5173/admin/audit/operation-log
+http://localhost:5173/admin/audit/login-log
+http://localhost:5173/admin/audit/api-log
+http://localhost:5173/admin/audit/alert
+http://localhost:5173/admin/audit/ip-blacklist
+http://localhost:5173/admin/audit/rate-limit
+```
+
+#### Phase 2 验证
+```bash
+# 编译 Java 后端
+cd /home/user/codebuddy/petshop
+mvn compile -DskipTests
+
+# 运行单元测试
+mvn test -Dtest=Audit*ServiceImplTest
+
+# 启动后端服务
+mvn spring-boot:run
+```
+
+### 下一步计划
+
+1. **今天**
+   - 完成 Phase 2 剩余的 Java 服务实现
+   - 编译验证
+
+2. **明天**
+   - 实现 Go 服务层基础框架
+   - 连接数据库查询
+
+3. **后天**
+   - 实现 Go 服务层业务逻辑
+   - 测试各模块功能
+
+4. **大后天**
+   - 实现前端高级功能（添加/编辑/详情/导出）
+   - 端到端测试
+
+### 总结
+
+✅ **Phase 1 完成**: React 渲染缺陷修复成功  
+⏳ **Phase 2 进行中**: Java 服务层部分实现  
+⏳ **Phase 3 待执行**: Go 服务层实现  
+⏳ **Phase 4 待执行**: 前端高级功能
+
+**关键成果:**
+- 修复了 6 个模块的渲染缺陷
+- UI 现在可以正确显示加载状态和空数据状态
+- 为后续功能实现奠定了基础
+

@@ -345,7 +345,7 @@ null
 <p className={"bg-white p-3 rounded border-l-4 border-green-500"}>{currentFeedback.value?.responseContent}</p></div>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-gray-700"}>回复内容 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={"4"} placeholder={"请输入回复内容"} /></div></div>) : null}
+<textarea className={"w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"} rows={4} placeholder={"请输入回复内容"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { replyDialogVisible.value = false }}>取消</Button>
 <Button className={"bg-primary"} onClick={submitReply}>提交回复</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

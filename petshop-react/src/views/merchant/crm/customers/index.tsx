@@ -82,10 +82,10 @@ const CustomerList = () => {
         status: queryParams.status
       }
 
-      const result = await getCustomers(params)
-      const customers = Array.isArray(result) ? result : []
+      const result: any = await getCustomers(params)
+      const customers: Customer[] = Array.isArray(result) ? result : (result?.data ?? [])
       setCustomers(customers)
-      setTotal(customers.length)
+      setTotal(Array.isArray(result) ? customers.length : (result?.total ?? customers.length))
     } catch (err) {
       console.error('获取客户列表失败:', err)
       setError('获取客户列表失败')

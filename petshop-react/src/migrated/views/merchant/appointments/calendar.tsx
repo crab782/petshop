@@ -115,7 +115,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>服务项目</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-28"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500 w-28"}>位置</th></tr></thead>
-<tbody >{!loading.value && monthData.value?.filter(d => dayjs(d.date).format('YYYY-MM-DD') === selectedDate.value)[0]?.appointments?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"5"}>该日期暂无预约</td></tr>) : null}
+<tbody >{!loading.value && monthData.value?.filter(d => dayjs(d.date).format('YYYY-MM-DD') === selectedDate.value)[0]?.appointments?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={5}>该日期暂无预约</td></tr>) : null}
 {(monthData.value?.filter(d => dayjs(d.date).format('YYYY-MM-DD') === selectedDate.value)[0]?.appointments || [])?.map((apt) => (<tr className={"border-b hover:bg-gray-50"} key={apt.appointmentId}><td className={"px-4 py-3 text-sm"}>{dayjs(apt.appointmentTime).format('HH:mm')}</td>
 <td className={"px-4 py-3 text-sm"}>{apt.userName}</td>
 <td className={"px-4 py-3 text-sm"}>{apt.serviceItemName}</td>

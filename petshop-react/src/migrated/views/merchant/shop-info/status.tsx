@@ -174,7 +174,7 @@ null</CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><Info className={"h-5 w-5"} />
  状态说明 </CardTitle></CardHeader>
 <CardContent >{loading.value ? (<div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<div className={"space-y-4"}><textarea className={"flex min-h-[150px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} disabled={loading.value} placeholder={"请输入状态说明，如：休息中、临时有事等"} maxLength={"200"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<div className={"space-y-4"}><textarea className={"flex min-h-[150px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} disabled={loading.value} placeholder={"请输入状态说明，如：休息中、临时有事等"} maxLength={200} />
 <div className={"flex justify-end"}><Button disabled={loading.value} onClick={handleSaveDescription}> 保存说明 </Button></div>
 <div className={"border-t pt-4"}><Alert ><Info className={"h-4 w-4"} />
 <AlertTitle >状态说明提示</AlertTitle>
@@ -190,7 +190,7 @@ null</CardContent></Card></div>
 <p className={"text-sm text-muted-foreground"}>{getStatusTip('open')}</p></div>
 <div className={"border rounded-lg p-4"}><div className={"flex items-center gap-2 mb-2"}><Badge variant={"secondary"}>已关闭</Badge></div>
 <p className={"text-sm text-muted-foreground"}>{getStatusTip('closed')}</p></div>
-<div className={"border rounded-lg p-4"}><div className={"flex items-center gap-2 mb-2"}><Badge variant={"warning"}>暂停营业</Badge></div>
+<div className={"border rounded-lg p-4"}><div className={"flex items-center gap-2 mb-2"}><Badge variant={"default"}>暂停营业</Badge></div>
 <p className={"text-sm text-muted-foreground"}>{getStatusTip('paused')}</p></div></div>
 <div className={"border-t pt-6"}><h4 className={"font-semibold mb-3"}>注意事项：</h4>
 <ul className={"list-disc list-inside space-y-2 text-sm text-muted-foreground"}><li >关闭店铺后，顾客将无法在首页和列表页找到您的店铺</li>

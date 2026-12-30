@@ -131,7 +131,7 @@ onMounted(async () => {
  返回 </Button>
 <CardTitle className={"text-xl"}>{isEdit.value ? '编辑任务' : '创建任务'}</CardTitle></CardHeader>
 <CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>任务标题</label>
-<Input name={"title"} placeholder={"请输入任务标题"} maxLength={"200"} />
+<Input name={"title"} placeholder={"请输入任务标题"} maxLength={200} />
 <p className={"text-xs text-muted-foreground"}>{formData.title.length}
 /200</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px] align-top pt-2"}>任务描述</label>

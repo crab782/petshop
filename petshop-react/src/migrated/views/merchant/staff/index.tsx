@@ -217,7 +217,7 @@ onMounted(() => {
 <th className={"h-10 px-4 text-left font-medium text-gray-500"}>状态</th>
 <th className={"h-10 px-4 text-left font-medium text-gray-500"}>入职日期</th>
 <th className={"h-10 px-4 text-right font-medium text-gray-500"}>操作</th></tr></thead>
-<tbody >{staffList.value?.length === 0 ? (<tr ><td className={"h-24 text-center text-gray-500"} colSpan={"7"}> 暂无员工数据 </td></tr>) : null}
+<tbody >{staffList.value?.length === 0 ? (<tr ><td className={"h-24 text-center text-gray-500"} colSpan={7}> 暂无员工数据 </td></tr>) : null}
 {(staffList.value)?.map((staff) => (<tr className={"border-b transition-colors hover:bg-gray-50/30"} key={staff.id}><td className={"px-4 py-3"}><input className={"h-4 w-4 rounded border-gray-300"} type={"checkbox"} checked={selectedIds.value?.includes(staff.id)} onChange={(e) => { handleSelectRow(staff.id) }} /></td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-3"}><div className={"w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0"}><User className={"w-5 h-5 text-gray-400"} /></div>
 <div ><p className={"font-medium"}>{staff.name}</p>

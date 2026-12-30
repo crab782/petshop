@@ -76,7 +76,7 @@ export interface WarningQueryParams {
  * @returns 风控仪表板数据
  */
 export const getRiskDashboard = () => {
-  return request.get<RiskDashboardData>('/api/admin/risk-control/dashboard')
+  return request.get<RiskDashboardData>('/api/admin/risk/dashboard/overview')
 }
 
 /**
@@ -85,7 +85,7 @@ export const getRiskDashboard = () => {
  * @returns 预警信息列表
  */
 export const getRiskWarnings = (params?: WarningQueryParams) => {
-  return request.get<WarningListResponse>('/api/admin/risk-control/warnings', { params })
+  return request.get<WarningListResponse>('/api/admin/risk/warnings/record', { params })
 }
 
 /**
@@ -94,7 +94,7 @@ export const getRiskWarnings = (params?: WarningQueryParams) => {
  * @returns 预警信息详情
  */
 export const getRiskWarningDetail = (id: number) => {
-  return request.get<RiskWarning>(`/api/admin/risk-control/warnings/${id}`)
+  return request.get<RiskWarning>(`/api/admin/risk/warnings/record/${id}`)
 }
 
 /**
@@ -107,7 +107,7 @@ export const handleRiskWarning = (id: number, data: {
   status: string
   processResult: string
 }) => {
-  return request.put<RiskWarning>(`/api/admin/risk-control/warnings/${id}/handle`, data)
+  return request.put<RiskWarning>(`/api/admin/risk/warnings/record/${id}/handle`, data)
 }
 
 /**
@@ -120,7 +120,7 @@ export const batchHandleRiskWarnings = (ids: number[], data: {
   status: string
   processResult: string
 }) => {
-  return request.put('/api/admin/risk-control/warnings/batch/handle', { ids, ...data })
+  return request.put('/api/admin/risk/warnings/record/batch/handle', { ids, ...data })
 }
 
 /**
@@ -142,7 +142,7 @@ export const getWarningStatistics = (params?: {
       date: string
       count: number
     }>
-  }>('/api/admin/risk-control/warnings/statistics', { params })
+  }>('/api/admin/risk/warnings/record/statistics', { params })
 }
 
 /**
@@ -151,7 +151,7 @@ export const getWarningStatistics = (params?: {
  * @returns 导出的文件
  */
 export const exportRiskWarnings = (params?: WarningQueryParams) => {
-  return request.get<Blob>('/api/admin/risk-control/warnings/export', {
+  return request.get<Blob>('/api/admin/risk/warnings/record/export', {
     params,
     responseType: 'blob'
   })

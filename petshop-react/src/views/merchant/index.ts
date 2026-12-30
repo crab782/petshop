@@ -24,8 +24,3 @@ export { default as Categories } from './Categories';
 export { default as Pricing } from './settings/Pricing';
 export { default as Rules } from './settings/Rules';
 export { default as Announcements } from './settings/Announcements';
-export { default as IndividualApplication } from './application/IndividualApplication';
-export { default as EnterpriseApplication } from './application/EnterpriseApplication';
-export { default as ChainApplication } from './application/ChainApplication';
-export { default as ApplicationStatus } from './application/ApplicationStatus';
-export { default as MerchantHome } from './application/MerchantHome';

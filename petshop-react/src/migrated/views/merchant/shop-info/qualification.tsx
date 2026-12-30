@@ -273,7 +273,7 @@ null</CardContent></Card>
 <TableCell >{formatDate(row.uploadedAt)}</TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handlePreview(row.imageUrl) }}><ZoomIn className={"h-4 w-4"} /></Button>
 {row.status !== 'deleted' ? (<Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button>) : null}</div></TableCell></TableRow>))}
-{otherQualifications.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"5"}> 暂无其他资质 </TableCell></TableRow>) : null}</TableBody></Table></div>)}
+{otherQualifications.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={5}> 暂无其他资质 </TableCell></TableRow>) : null}</TableBody></Table></div>)}
 null</CardContent></Card></div>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><FileText className={"h-5 w-5"} />
  资质审核状态 </CardTitle></CardHeader>

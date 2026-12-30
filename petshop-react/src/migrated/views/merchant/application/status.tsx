@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/application/status.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
@@ -124,9 +123,13 @@ const formatDate = (dateStr?: string) => {
 const loadData = async () => {
   loading.value = true
   try {
-    const res = await getMyApplications(pagination.page, pagination.pageSize)
-    tableData.value = res.list || []
-    pagination.total = res.total || 0
+    const res: any = await getMyApplications(pagination.page, pagination.pageSize, {
+      keyword: queryParams.keyword || undefined,
+      merchantType: queryParams.merchantType || undefined,
+      status: queryParams.status || undefined
+    })
+    tableData.value = res?.list || res?.records || res?.data || []
+    pagination.total = res?.total || 0
   } catch (error) {
     console.error('加载数据失败:', error)
     toast.error('加载数据失败')
@@ -205,13 +208,13 @@ onMounted(() => {
 <div className={"vs-uyqt14 max-w-7xl mx-auto p-6 space-y-6"}><Card ><CardHeader className={"flex flex-row items-center justify-between pb-2"}><CardTitle className={"text-xl font-semibold text-gray-900"}>申请进度查询</CardTitle>
 <Button onClick={goToApply}><Plus className={"w-4 h-4 mr-2"} />
  新的申请 </Button></CardHeader>
-<CardContent ><div className={"flex flex-wrap gap-4 mb-6"}><Input className={"w-48"} placeholder={"商户名称/申请编号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"商户类型"} /></SelectTrigger>
+<CardContent ><div className={"flex flex-wrap gap-4 mb-6"}><Input className={"w-48"} value={queryParams.keyword ?? ''} onChange={(e) => { (queryParams.keyword as any) = e.target?.value ?? e }} placeholder={"商户名称/申请编号"} onKeyUp={(e) => { if (e.key !== "Enter") return; return handleSearch() }} />
+<Select value={queryParams.merchantType} onValueChange={(v) => { queryParams.merchantType = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"商户类型"} /></SelectTrigger>
 <SelectContent ><SelectLabel >商户类型</SelectLabel>
 <SelectItem value={"individual"}>个体工商户</SelectItem>
 <SelectItem value={"enterprise"}>企业商户</SelectItem>
 <SelectItem value={"chain"}>连锁品牌</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-36"}><SelectValue placeholder={"申请状态"} /></SelectTrigger>
+<Select value={queryParams.status} onValueChange={(v) => { queryParams.status = v }}><SelectTrigger className={"w-36"}><SelectValue placeholder={"申请状态"} /></SelectTrigger>
 <SelectContent ><SelectLabel >申请状态</SelectLabel>
 <SelectItem value={"pending"}>待审核</SelectItem>
 <SelectItem value={"reviewing"}>审核中</SelectItem>
@@ -240,12 +243,12 @@ onMounted(() => {
 <TableCell className={"flex gap-1 fixed right-0 bg-white"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}> 详情 </Button>
 {row.status === 'pending' ? (<Button className={"text-amber-600"} variant={"link"} size={"sm"} onClick={(e) => { handleWithdraw(row) }}> 撤回 </Button>) : null}
 {row.status === 'rejected' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleReapply(row) }}> 重新申请 </Button>) : null}</TableCell></TableRow>))}
-{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></div>)}
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></div>)}
 null
 <div className={"flex justify-end mt-6 gap-4 items-center"}><span className={"text-sm text-gray-500"}>共 
 {pagination.total}
  条</span>
-<Select ><SelectTrigger className={"w-24"}><SelectValue  /></SelectTrigger>
+<Select value={pageSizeStr.value} onValueChange={(v) => { pageSizeStr.value = v }}><SelectTrigger className={"w-24"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10条/页</SelectItem>
 <SelectItem value={"20"}>20条/页</SelectItem>
 <SelectItem value={"50"}>50条/页</SelectItem>
@@ -253,7 +256,7 @@ null
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.page <= 1} onClick={(e) => { handlePageChange(pagination.page - 1) }}><ChevronLeft className={"w-4 h-4"} /></Button>
 {(visiblePages.value)?.map((page) => (<Button key={page} variant={"outline"} size={"sm"} onClick={(e) => { handlePageChange(page) }} className={cn("", { 'bg-gray-100': page === pagination.page })}>{page}</Button>))}
 <Button variant={"outline"} size={"sm"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"w-4 h-4"} /></Button></div></div></CardContent></Card>
-<Dialog ><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >申请详情</DialogTitle></DialogHeader>
+<Dialog open={dialogVisible.value} onOpenChange={(v) => { dialogVisible.value = v }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >申请详情</DialogTitle></DialogHeader>
 {currentApplication.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 border rounded-lg p-4"}><div className={"space-y-3"}><div ><span className={"text-sm text-gray-500"}>申请编号</span>
 <p className={"font-mono text-sm"}>{currentApplication.value?.applicationNo}</p></div>
 <div ><span className={"text-sm text-gray-500"}>商户类型</span>
@@ -288,15 +291,15 @@ null
 {currentApplication.value?.remarks ? (<div ><span className={"text-sm text-gray-500"}>备注</span>
 <p >{currentApplication.value?.remarks}</p></div>) : null}</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>关闭</Button>
-{currentApplication.value?.status === 'pending' ? (<Button variant={"warning"} onClick={handleWithdrawConfirm}> 撤回申请 </Button>) : null}</DialogFooter></DialogContent></Dialog>
-<Dialog ><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >撤回申请</DialogTitle></DialogHeader>
+{currentApplication.value?.status === 'pending' ? (<Button variant={"default"} onClick={handleWithdrawConfirm}> 撤回申请 </Button>) : null}</DialogFooter></DialogContent></Dialog>
+<Dialog open={withdrawDialogVisible.value} onOpenChange={(v) => { withdrawDialogVisible.value = v }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >撤回申请</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div ><Label className={"mb-2"} htmlFor={"reason"}>撤回原因 
 <span className={"text-red-500"}>*</span></Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} id={"reason"} rows={"4"} placeholder={"请输入撤回原因"} maxLength={"200"} />
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} id={"reason"} value={withdrawForm.reason ?? ''} onChange={(e) => { withdrawForm.reason = e.target.value }} rows={4} placeholder={"请输入撤回原因"} maxLength={200} />
 <p className={"text-xs text-gray-400 mt-1"}>{withdrawForm.reason.length}
 /200</p></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { withdrawDialogVisible.value = false }}>取消</Button>
-<Button variant={"warning"} onClick={handleWithdrawSubmit}>确认撤回</Button></DialogFooter></DialogContent></Dialog></div>
+<Button variant={"default"} onClick={handleWithdrawSubmit}>确认撤回</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

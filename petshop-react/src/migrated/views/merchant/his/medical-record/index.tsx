@@ -217,7 +217,7 @@ onMounted(() => {
  打印 </Button>
 <Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-3 w-3 mr-1"} />
  删除 </Button></div></td></tr>))}
-{!recordsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table>)}
+{!recordsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={9}> 暂无数据 </td></tr>) : null}</tbody></table>)}
 null
 <div className={"flex items-center justify-between px-4 py-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}

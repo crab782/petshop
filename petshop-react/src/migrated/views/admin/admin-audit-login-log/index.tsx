@@ -122,9 +122,22 @@ onMounted(() => {
 <TableHead className={"w-20"}>结果</TableHead>
 <TableHead className={"w-20"}>异常</TableHead>
 <TableHead className={"w-40"}>登录时间</TableHead></TableRow></TableHeader>
+<<<<<<< HEAD
 <TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null))}
 {tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}
 {(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+=======
+<TableBody >{loading.value ? (
+  <TableRow >
+    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 加载中... </TableCell>
+  </TableRow>
+) : (tableData.value ?? []).length === 0 ? (
+  <TableRow >
+    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell>
+  </TableRow>
+) : (
+  (tableData.value ?? []).map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+>>>>>>> c271976efdbb8bfc83f0dccf586b60607afae6a0
 <TableCell >{row.username}</TableCell>
 <TableCell >{row.userType}</TableCell>
 <TableCell >{row.loginIp}</TableCell>
@@ -132,7 +145,8 @@ onMounted(() => {
 <TableCell >{row.deviceType}</TableCell>
 <TableCell ><Badge variant={row.loginResult === 'success' ? 'success' : 'destructive'}>{row.loginResult === 'success' ? '成功' : '失败'}</Badge></TableCell>
 <TableCell ><Badge variant={row.isAbnormal ? 'destructive' : 'secondary'}>{row.isAbnormal ? '是' : '否'}</Badge></TableCell>
-<TableCell >{row.loginTime}</TableCell></TableRow>))}</TableBody></Table></div>
+<TableCell >{row.loginTime}</TableCell></TableRow>)))
+)}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>

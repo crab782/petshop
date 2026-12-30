@@ -314,13 +314,13 @@ onMounted(() => {
 <div ><Label className={"mb-1 block"}>周期结束</Label>
 <Input type={"date"} /></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div ><Label className={"mb-1 block"}>服务次数</Label>
-<Input type={"number"} min={"0"} /></div>
+<Input type={"number"} min={0} /></div>
 <div ><Label className={"mb-1 block"}>总收入</Label>
-<Input type={"number"} min={"0"} step={"100"} /></div></div>
+<Input type={"number"} min={0} step={100} /></div></div>
 <div ><Label className={"mb-1 block"}>佣金比例 (%)</Label>
-<Input type={"number"} min={"0"} max={"100"} step={"1"} /></div>
+<Input type={"number"} min={0} max={100} step={1} /></div>
 <div ><Label className={"mb-1 block"}>备注</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} rows={"3"} placeholder={"请输入备注"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} rows={3} placeholder={"请输入备注"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { commissionDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleCommissionSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >佣金结算详情</DialogTitle></DialogHeader>

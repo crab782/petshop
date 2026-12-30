@@ -201,7 +201,7 @@ null
 %</span></div></td>
 <td className={"px-4 py-3 text-sm"}>¥
 {(statsData.value?.dailyStats?.[row.date]?.totalRevenue || 0).toFixed(2)}</td></tr>))}
-{!statsData.value?.trendData?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"6"}>暂无趋势数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
+{!statsData.value?.trendData?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={6}>暂无趋势数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"chart-card lg:col-span-2"}><CardHeader ><div className={"flex justify-between items-center"}><span className={"text-base font-semibold"}>预约来源分析</span>
 <PieChart className={"w-5 h-5 text-blue-500"} /></div></CardHeader>
 <CardContent className={"p-4"}>{statsData.value?.sourceData?.length ? (<div >{(statsData.value?.sourceData)?.map((item, index) => (<div className={"flex justify-between items-center py-3 border-b border-gray-100 last:border-b-0"} key={item.name}><div className={"flex items-center gap-2.5"}><span className={"w-3 h-3 rounded-full"} style={[{ backgroundColor: getSourceColor(index) }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
@@ -245,7 +245,7 @@ null</CardContent></Card></div>
 <span className={"text-xs"}>{Math.min((row.count / (statsData.value?.totalCount || 1)) * 100, 100).toFixed(1)}
 %</span></div></td>
 <td className={"px-4 py-3"}><Badge className={"text-xs"} variant={row.count > 50 ? 'destructive' : row.count > 20 ? 'warning' : 'secondary'}>{row.count > 50 ? '热门' : row.count > 20 ? '一般' : '冷门'}</Badge></td></tr>))}
-{!statsData.value?.hotServices?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"4"}>暂无热门服务数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
+{!statsData.value?.hotServices?.length ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={4}>暂无热门服务数据</td></tr>) : null}</tbody></table></div></CardContent></Card>
 <Card className={"summary-card"}><CardHeader ><div className={"flex justify-between items-center"}><span className={"text-base font-semibold"}>数据摘要</span></div></CardHeader>
 <CardContent className={"p-4"}><div className={"flex justify-around items-center py-5 flex-wrap gap-4"}><div className={"flex flex-col items-center gap-3"}><span className={"text-sm text-gray-600 font-medium"}>完成率</span>
 <div className={"relative w-[100px] h-[100px]"}><svg className={"w-full h-full"} viewBox={"0 0 100 100"}><circle cx={"50"} cy={"50"} r={"45"} fill={"none"} stroke={"#e5e7eb"} strokeWidth={"12"} />

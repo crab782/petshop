@@ -169,7 +169,7 @@ onMounted(() => {
  编辑 </Button>
 {row.status === 'pending' || row.status === 'in_progress' ? (<Button size={"sm"} variant={"secondary"} onClick={(e) => { handleRecord(row) }}><FileInput className={"h-3 w-3 mr-1"} />
  录入结果 </Button>) : null}</div></td></tr>))}
-{!examinationsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table>)}
+{!examinationsData.value?.length ? (<tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={9}> 暂无数据 </td></tr>) : null}</tbody></table>)}
 null
 <div className={"flex items-center justify-between px-4 py-4 border-t"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}

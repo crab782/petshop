@@ -1,16 +1,31 @@
 import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { TrendingUp, Users, ShoppingCart, RefreshCw } from 'lucide-react'
-import { getRepurchaseStats, RepurchaseStats } from '@/api/crm'
+import { getRepurchaseStats, getRepurchaseTrends, RepurchaseStats } from '@/api/crm'
 
 const RepurchaseAnalysis = () => {
   const [stats, setStats] = useState<RepurchaseStats | null>(null)
+  const [trendData, setTrendData] = useState<{ month: string; rate: number; customers: number }[]>([])
   const fetchStats = async () => {
     try {
       const res = await getRepurchaseStats()
       setStats(res)
     } catch (error) {
       console.error('获取复购统计失败:', error)
+    }
+    try {
+      const res: any = await getRepurchaseTrends()
+      const list = Array.isArray(res) ? res : (res?.data ?? [])
+      setTrendData(list.map((t: any) => {
+        const rawRate = t.repurchaseRate ?? t.rate ?? 0
+        return {
+          month: t.month || t.date || '',
+          rate: Number((rawRate <= 1 ? rawRate * 100 : rawRate).toFixed(1)),
+          customers: t.customers ?? t.customerCount ?? 0
+        }
+      }))
+    } catch (error) {
+      console.error('获取复购趋势失败:', error)
     }
   }
   const fetchStatsRef = useRef(fetchStats)
@@ -20,16 +35,7 @@ const RepurchaseAnalysis = () => {
     fetchStatsRef.current()
   }, [])
 
-  const trendData = [
-    { month: '1月', rate: 45.2, customers: 120 },
-    { month: '2月', rate: 48.5, customers: 135 },
-    { month: '3月', rate: 52.1, customers: 148 },
-    { month: '4月', rate: 49.8, customers: 142 },
-    { month: '5月', rate: 55.3, customers: 165 },
-    { month: '6月', rate: 58.7, customers: 180 },
-  ]
-
-  const maxRate = Math.max(...trendData.map(d => d.rate))
+  const maxRate = trendData.length > 0 ? Math.max(...trendData.map(d => d.rate)) : 1
 
   return (
     <div className="p-6">
@@ -86,7 +92,9 @@ const RepurchaseAnalysis = () => {
         </CardHeader>
         <CardContent>
           <div className="flex items-end justify-around h-48 pt-4">
-            {trendData.map((item, index) => (
+            {trendData.length === 0 ? (
+              <div className="text-gray-500">暂无复购趋势数据</div>
+            ) : trendData.map((item, index) => (
               <div key={index} className="flex flex-col items-center gap-1">
                 <div className="text-sm font-medium text-blue-600">{item.rate}%</div>
                 <div
