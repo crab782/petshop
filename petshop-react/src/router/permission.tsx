@@ -10,7 +10,7 @@ import {
   isRouteAuthorized,
   type PermissionContext,
 } from '../permissions/core'
-import { AUTH_ROLE_CONFIG, buildLoginRedirect, isTokenExpired, normalizeRole, readStorage } from '../auth/tokens'
+import { AUTH_ROLE_CONFIG, buildLoginRedirect, isTokenExpired, normalizeRole, readStorage, resolveSafeRedirect } from '../auth/tokens'
 import { getMergedRouteMeta } from './meta'
 import { resolveRoute } from './navigation'
 import type { UserRole, RouteMeta } from './types'
@@ -121,7 +121,7 @@ function navigateToForbidden(navigate: NavigateFunction, role?: string): void {
 
 /** 对应 Vue router.beforeEach：角色鉴权 + meta.permission 权限码 + 已登录访问登录页重定向 */
 export const permissionGuard = ({ auth, navigate, location, meta }: PermissionConfig): void => {
-  const effectiveMeta = meta ?? getMergedRouteMeta(location.pathname)
+  const effectiveMeta = meta ?? getMergedRouteMeta(location.pathname) ?? {}
   const role = effectiveMeta.role
   const fullPath = `${location.pathname}${location.search}${location.hash}`
 
@@ -138,11 +138,8 @@ export const permissionGuard = ({ auth, navigate, location, meta }: PermissionCo
       continue
     }
     if (location.pathname === loginPath && isRoleLoggedIn(roleKey)) {
-      try {
-        navigate(resolveRoute(routes.home).pathname, { replace: true })
-      } catch {
-        navigate(rolePaths[roleKey as UserRole] || '/user/home', { replace: true })
-      }
+      const target = resolveSafeRedirect(location.search, roleKey as 'user' | 'merchant' | 'admin')
+      navigate(target, { replace: true })
       return
     }
   }
@@ -150,10 +147,6 @@ export const permissionGuard = ({ auth, navigate, location, meta }: PermissionCo
   if (getRoutePermission(effectiveMeta) && !hasRoutePermission(effectiveMeta, getActivePermissions())) {
     navigateToForbidden(navigate, role)
     return
-  }
-
-  if (!effectiveMeta.requiresAuth && !isPublicPath(location.pathname) && !checkAuth(auth)) {
-    navigateToLogin(navigate, getRoleFromPath(location.pathname), fullPath)
   }
 }
 
