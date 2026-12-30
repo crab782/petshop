@@ -1,0 +1,197 @@
+
+.vs-4qhrma .meeting-detail {
+  padding: 0;
+}
+
+.vs-4qhrma .header-card {
+  margin-top: 20px;
+}
+
+.vs-4qhrma .header-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.vs-4qhrma .meeting-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vs-4qhrma .meeting-title h1 {
+  margin: 0;
+  font-size: 24px;
+  color: #333;
+}
+
+.vs-4qhrma .content-card {
+  margin-top: 20px;
+  min-height: 600px;
+}
+
+.vs-4qhrma .info-section {
+  padding: 20px;
+}
+
+.vs-4qhrma .content-section {
+  margin-top: 24px;
+}
+
+.vs-4qhrma .content-section h3 {
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.vs-4qhrma .content-text {
+  padding: 16px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+  line-height: 1.8;
+  color: #606266;
+  white-space: pre-wrap;
+}
+
+.vs-4qhrma .attachments-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.vs-4qhrma .attachment-tag {
+  cursor: pointer;
+}
+
+.vs-4qhrma .participants-section {
+  padding: 20px;
+}
+
+.vs-4qhrma .stats-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.vs-4qhrma .stat-card {
+  padding: 20px;
+}
+
+.vs-4qhrma .stat-item {
+  text-align: center;
+}
+
+.vs-4qhrma .stat-label {
+  font-size: 14px;
+  color: #909399;
+  margin-bottom: 8px;
+}
+
+.vs-4qhrma .stat-value {
+  font-size: 32px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.vs-4qhrma .stat-value.success {
+  color: #67c23a;
+}
+
+.vs-4qhrma .stat-value.warning {
+  color: #e6a23c;
+}
+
+.vs-4qhrma .stat-value.danger {
+  color: #f56c6c;
+}
+
+.vs-4qhrma .toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px 0;
+}
+
+.vs-4qhrma .status-badge {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.vs-4qhrma .status-present {
+  background-color: #e1f3d8;
+  color: #67c23a;
+}
+
+.vs-4qhrma .status-late {
+  background-color: #fdf6ec;
+  color: #e6a23c;
+}
+
+.vs-4qhrma .status-absent {
+  background-color: #fef0f0;
+  color: #f56c6c;
+}
+
+.vs-4qhrma .status-leave {
+  background-color: #ecf5ff;
+  color: #409eff;
+}
+
+.vs-4qhrma .summary-section {
+  padding: 20px;
+}
+
+.vs-4qhrma .summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.vs-4qhrma .summary-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.vs-4qhrma .summary-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.vs-4qhrma .summary-content {
+  min-height: 300px;
+}
+
+.vs-4qhrma .summary-text {
+  padding: 20px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+  line-height: 1.8;
+  color: #606266;
+  white-space: pre-wrap;
+  min-height: 300px;
+}
+
+.vs-4qhrma .checkin-section {
+  padding: 20px;
+}
+
+.vs-4qhrma .el-tabs__content {
+  padding: 0;
+}
+
+.vs-4qhrma .el-tab-pane {
+  padding: 20px;
+}
+
+@media (max-width: 1200px) {
+  .vs-4qhrma .stats-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

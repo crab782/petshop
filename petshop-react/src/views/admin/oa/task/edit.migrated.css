@@ -1,0 +1,85 @@
+
+.vs-mgenbd .task-edit {
+  padding: 0;
+}
+
+.vs-mgenbd .form-card {
+  margin-top: 20px;
+}
+
+.vs-mgenbd .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-mgenbd .priority-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.vs-mgenbd .priority-low {
+  background-color: #909399;
+}
+
+.vs-mgenbd .priority-medium {
+  background-color: #409eff;
+}
+
+.vs-mgenbd .priority-high {
+  background-color: #e6a23c;
+}
+
+.vs-mgenbd .priority-urgent {
+  background-color: #f56c6c;
+}
+
+.vs-mgenbd .unit {
+  margin-left: 8px;
+  color: #909399;
+  font-size: 14px;
+}
+
+.vs-mgenbd .input-new-tag {
+  width: 200px;
+  vertical-align: bottom;
+}
+
+.vs-mgenbd .attachment-list {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.vs-mgenbd .attachment-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.vs-mgenbd .file-name {
+  flex: 1;
+  font-size: 14px;
+  color: #606266;
+}
+
+.vs-mgenbd .file-size {
+  font-size: 12px;
+  color: #909399;
+}
+
+.vs-mgenbd .el-upload__tip {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #909399;
+}
+
+.vs-mgenbd .el-tag {
+  margin-bottom: 8px;
+}
