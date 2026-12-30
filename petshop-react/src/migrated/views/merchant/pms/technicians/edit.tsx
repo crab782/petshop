@@ -1,10 +1,10 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/pms/technicians/edit.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { Plus, X } from '@/migration/compat/icons'
 import { toast } from 'sonner'
 import {
@@ -21,8 +21,8 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const submitting = ref(false)
 const avatarUrl = ref('')
 const portfolioFiles = ref<{ file: File; preview: string }[]>([])
@@ -215,7 +215,7 @@ const loadTechnicianDetail = async () => {
 
   try {
     const res = await getTechnicianDetail(Number(route.query.id))
-    const data = res.data
+    const data = (res as any)?.data ?? res
 
     Object.assign(form, {
       employeeNo: data.employeeNo,
@@ -258,11 +258,11 @@ onMounted(() => {
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"} htmlFor={"employeeNo"}>工号 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"employeeNo"} placeholder={"请输入工号"} className={cn("", { 'border-red-500': errors.employeeNo })} />
-<p className={"text-red-500 text-sm mt-1"}>{errors.employeeNo}</p></div>
+{errors.employeeNo ? (<p className={"text-red-500 text-sm mt-1"}>{errors.employeeNo}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"name"}>姓名 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"name"} placeholder={"请输入姓名"} className={cn("", { 'border-red-500': errors.name })} />
-<p className={"text-red-500 text-sm mt-1"}>{errors.name}</p></div></div>
+{errors.name ? (<p className={"text-red-500 text-sm mt-1"}>{errors.name}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"}>性别 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex gap-4"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"w-4 h-4"} type={"radio"} value={"male"} />
@@ -272,15 +272,15 @@ onMounted(() => {
 <div ><Label className={"mb-2 block"} htmlFor={"phone"}>联系电话 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"phone"} placeholder={"请输入联系电话"} className={cn("", { 'border-red-500': errors.phone })} />
-<p className={"text-red-500 text-sm mt-1"}>{errors.phone}</p></div></div>
+{errors.phone ? (<p className={"text-red-500 text-sm mt-1"}>{errors.phone}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"} htmlFor={"email"}>邮箱 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"email"} placeholder={"请输入邮箱"} className={cn("", { 'border-red-500': errors.email })} />
-<p className={"text-red-500 text-sm mt-1"}>{errors.email}</p></div>
+{errors.email ? (<p className={"text-red-500 text-sm mt-1"}>{errors.email}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"hireDate"}>入职日期 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"hireDate"} type={"date"} className={cn("", { 'border-red-500': errors.hireDate })} />
-<p className={"text-red-500 text-sm mt-1"}>{errors.hireDate}</p></div></div>
+{errors.hireDate ? (<p className={"text-red-500 text-sm mt-1"}>{errors.hireDate}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"} htmlFor={"level"}>技能等级 
 <span className={"text-red-500"}>*</span></Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择技能等级"} /></SelectTrigger>
@@ -288,22 +288,22 @@ onMounted(() => {
 <SelectItem value={"intermediate"}>中级</SelectItem>
 <SelectItem value={"senior"}>高级</SelectItem>
 <SelectItem value={"expert"}>专家</SelectItem></SelectContent></Select>
-<p className={"text-red-500 text-sm mt-1"}>{errors.level}</p></div>
+{errors.level ? (<p className={"text-red-500 text-sm mt-1"}>{errors.level}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"commissionRate"}>佣金比例 (%) 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"commissionRate"} type={"number"} min={"0"} max={"100"} step={"1"} className={cn("", { 'border-red-500': errors.commissionRate })} />
-<p className={"text-red-500 text-sm mt-1"}>{errors.commissionRate}</p></div></div>
+{errors.commissionRate ? (<p className={"text-red-500 text-sm mt-1"}>{errors.commissionRate}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"} htmlFor={"baseSalary"}>基本工资 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"baseSalary"} type={"number"} min={"0"} step={"100"} className={cn("", { 'border-red-500': errors.baseSalary })} />
-<p className={"text-red-500 text-sm mt-1"}>{errors.baseSalary}</p></div>
+{errors.baseSalary ? (<p className={"text-red-500 text-sm mt-1"}>{errors.baseSalary}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"workStatus"}>状态 
 <span className={"text-red-500"}>*</span></Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>在职</SelectItem>
 <SelectItem value={"on_leave"}>休假</SelectItem>
 <SelectItem value={"resigned"}>离职</SelectItem></SelectContent></Select>
-<p className={"text-red-500 text-sm mt-1"}>{errors.workStatus}</p></div></div>
+{errors.workStatus ? (<p className={"text-red-500 text-sm mt-1"}>{errors.workStatus}</p>) : null}</div></div>
 <div ><Label className={"mb-2 block"}>擅长领域</Label>
 <div className={"flex flex-wrap gap-2"}>{(specializationOptions)?.map((option) => (<label key={option.value} className={cn("flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50", { 'border-blue-500 bg-blue-50': form.specialization.includes(option.value) })}><input className={"w-4 h-4"} type={"checkbox"} checked={form.specialization.includes(option.value)} onChange={(e) => { toggleSpecialization(option.value) }} />
 <span >{option.label}</span></label>))}</div></div>
@@ -313,15 +313,15 @@ onMounted(() => {
 <div ><Label className={"mb-2 block"} htmlFor={"bio"}>个人简介</Label>
 <textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} id={"bio"} rows={"4"} placeholder={"请输入个人简介"} /></div>
 <div ><Label className={"mb-2 block"}>头像</Label>
-<div className={"flex items-center gap-4"}><div className={"w-40 h-40 border-2 border-dashed rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors"} onClick={triggerAvatarUpload}><img className={"w-full h-full object-cover rounded-lg"} src={avatarUrl.value} />
+<div className={"flex items-center gap-4"}><div className={"w-40 h-40 border-2 border-dashed rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors"} onClick={triggerAvatarUpload}>{avatarUrl.value ? (<img className={"w-full h-full object-cover rounded-lg"} src={avatarUrl.value} />) : (<Plus className={"w-8 h-8 text-gray-400"} />)}
 null</div>
-<input ref={__bindRef(avatarInput)} className={"hidden"} type={"file"} accept={"image/*"} onChange={handleAvatarChange} /></div>
+<input className={"hidden"} ref={__bindRef(avatarInput)} type={"file"} accept={"image/*"} onChange={handleAvatarChange} /></div>
 <p className={"text-sm text-gray-500 mt-2"}>支持 JPG/PNG 格式，大小不超过 2MB</p></div>
 <div ><Label className={"mb-2 block"}>作品展示</Label>
 <div className={"grid grid-cols-3 md:grid-cols-6 gap-4"}>{(portfolioFiles.value)?.map((file, index) => (<div className={"relative group w-24 h-24 border rounded-lg overflow-hidden"} key={index}><img className={"w-full h-full object-cover"} src={file.preview} />
 <button className={"absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white"} type={"button"} onClick={(e) => { removePortfolio(index) }}><X className={"w-5 h-5"} /></button></div>))}
-<div className={"w-24 h-24 border-2 border-dashed rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors"} onClick={triggerPortfolioUpload}><Plus className={"w-6 h-6 text-gray-400"} /></div>
-<input ref={__bindRef(portfolioInput)} className={"hidden"} type={"file"} accept={"image/*"} multiple={true} onChange={handlePortfolioChange} /></div>
+{portfolioFiles.value?.length < 9 ? (<div className={"w-24 h-24 border-2 border-dashed rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors"} onClick={triggerPortfolioUpload}><Plus className={"w-6 h-6 text-gray-400"} /></div>) : null}
+<input className={"hidden"} ref={__bindRef(portfolioInput)} type={"file"} accept={"image/*"} multiple={true} onChange={handlePortfolioChange} /></div>
 <p className={"text-sm text-gray-500 mt-2"}>支持 JPG/PNG 格式，最多上传 9 张</p></div>
 <div className={"flex gap-4"}><Button type={"submit"} disabled={submitting.value}>{submitting.value ? '保存中...' : '保存'}</Button>
 <Button type={"button"} variant={"outline"} onClick={handleBack}>取消</Button></div></form></CardContent></Card></div>

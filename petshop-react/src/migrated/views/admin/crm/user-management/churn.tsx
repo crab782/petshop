@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/crm/user-management/churn.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Eye, AlertTriangle, Mail, Gift, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '@/migration/compat/icons'
@@ -36,7 +36,6 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
 
 
 export const Churn = ChurnPage
@@ -349,7 +348,7 @@ onBeforeUnmount(() => {
 <Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><div className={"p-3 rounded-full bg-green-100"}><Eye className={"h-6 w-6 text-green-600"} /></div>
 <div ><p className={"text-2xl font-bold"}>{churnStats.value?.retainedUsers || 0}</p>
 <p className={"text-sm text-muted-foreground"}>已挽回用户</p></div></div></CardContent></Card></div>
-<Card ><CardContent className={"pt-6"}><div ref={__bindRef(churnChartRef)} className={"h-[300px]"} /></CardContent></Card>
+<Card ><CardContent className={"pt-6"}><div className={"h-[300px]"} ref={__bindRef(churnChartRef)} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-4 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
@@ -381,8 +380,8 @@ onBeforeUnmount(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>消费统计</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>注册时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>) : ((churnUsers.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null))}
+{churnUsers.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null}
 {(churnUsers.value)?.map((user) => (<tr className={"hover:bg-muted/50"} key={user.id}><td className={"px-4 py-3"}><Checkbox checked={selectedIds.value?.includes(user.id)} onCheckedChange={(e) => { toggleSelect(user) }} /></td>
 <td className={"px-4 py-3 text-sm"}>{user.id}</td>
 <td className={"px-4 py-3 text-sm"}>{user.username}</td>

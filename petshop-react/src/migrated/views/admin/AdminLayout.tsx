@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElCompat } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, computed, watch, type Component } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import {
   Home,
   User,
@@ -70,6 +70,8 @@ import { DropdownMenuLabel } from '@/components/ui/dropdown-menu'
 import { DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { Avatar } from '@/components/ui/avatar'
 import './AdminLayout.migrated.css'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 
 export const AdminLayout = AdminLayoutPage
 export default function AdminLayoutPage() {
@@ -81,8 +83,8 @@ interface MenuItem {
   children?: MenuItem[]
 }
 
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const isCollapse = ref(false)
 const expandedMenus = ref<Set<string>>(new Set())
@@ -533,32 +535,34 @@ const handleLogout = () => {
         'bg-white border-r border-gray-200 shadow-md transition-all duration-300 overflow-hidden flex flex-col',
         isCollapse.value ? 'w-16' : 'w-52'
       ])}><div className={"h-[60px] flex items-center justify-center gap-2 text-green-500 text-lg font-bold border-b border-gray-200 bg-white shadow-sm shrink-0"}><i className={"fa fa-paw text-2xl"} />
-<span className={"whitespace-nowrap"}>宠物家园</span></div>
-<nav className={"flex-1 overflow-y-auto py-2"}><ul className={"space-y-1 px-2"}>{(menuItems)?.map((item) => (<><li ><button onClick={(e) => { toggleMenu(item.key) }} className={cn("", [
+{!isCollapse.value ? (<span className={"whitespace-nowrap"}>宠物家园</span>) : null}</div>
+<nav className={"flex-1 overflow-y-auto py-2"}><ul className={"space-y-1 px-2"}>{(menuItems)?.map((item) => (<>{item.children && item.children.length > 0 ? (<li ><button onClick={(e) => { toggleMenu(item.key) }} className={cn("", [
                   'w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 text-left',
                   hasActiveChild(item) ? 'bg-green-500 text-white' : 'text-gray-700 hover:bg-gray-100'
-                ])}><component is={item.icon} size={20} className={cn("", ['shrink-0', isCollapse.value && 'mx-auto'])} />
-<span className={"flex-1 whitespace-nowrap"}>{item.label}</span>
-<svg fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"} className={cn("", [
+                ])}><DynamicComponent is={item.icon} size={20} className={cn("", ['shrink-0', isCollapse.value && 'mx-auto'])} />
+{!isCollapse.value ? (<span className={"flex-1 whitespace-nowrap"}>{item.label}</span>) : null}
+{!isCollapse.value ? (<svg fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"} className={cn("", [
                     'w-4 h-4 transition-transform duration-200',
                     isMenuExpanded(item.key) ? 'rotate-180' : ''
-                  ])}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M19 9l-7 7-7-7"} /></svg></button>
-<ul className={"mt-1 ml-4 pl-4 border-l border-gray-200 space-y-1"}>{(item.children)?.map((child) => (<><li ><button onClick={(e) => { toggleMenu(child.key) }} className={cn("", [
+                  ])}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M19 9l-7 7-7-7"} /></svg>) : null}</button>
+<ul className={"mt-1 ml-4 pl-4 border-l border-gray-200 space-y-1"}>{(item.children)?.map((child) => (<>{child.children && child.children.length > 0 ? (<li ><button onClick={(e) => { toggleMenu(child.key) }} className={cn("", [
                         'w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 text-left text-sm',
                         hasActiveChild(child) ? 'bg-green-500 text-white' : 'text-gray-600 hover:bg-gray-100'
-                      ])}><component className={"shrink-0"} is={child.icon} size={18} />
+                      ])}><DynamicComponent className={"shrink-0"} is={child.icon} size={18} />
 <span className={"flex-1 whitespace-nowrap"}>{child.label}</span>
 <svg fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"} className={cn("", [
                           'w-3 h-3 transition-transform duration-200',
                           isMenuExpanded(child.key) ? 'rotate-180' : ''
                         ])}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M19 9l-7 7-7-7"} /></svg></button>
-<ul className={"mt-1 ml-4 pl-4 border-l border-gray-200 space-y-1"}>{(child.children)?.map((grandchild) => (<li key={grandchild.key}><ElCompat __tag="RouterLink"><component className={"shrink-0"} is={grandchild.icon} size={16} />
-<span className={"whitespace-nowrap"}>{grandchild.label}</span></ElCompat></li>))}</ul></li>
-null</>))}</ul></li>
+<ul className={"mt-1 ml-4 pl-4 border-l border-gray-200 space-y-1"}>{(child.children)?.map((grandchild) => (<li key={grandchild.key}><ElCompat __tag="RouterLink"><DynamicComponent className={"shrink-0"} is={grandchild.icon} size={16} />
+<span className={"whitespace-nowrap"}>{grandchild.label}</span></ElCompat></li>))}</ul></li>) : (<li ><ElCompat __tag="RouterLink"><DynamicComponent className={"shrink-0"} is={child.icon} size={18} />
+<span className={"whitespace-nowrap"}>{child.label}</span></ElCompat></li>)}
+null</>))}</ul></li>) : (<li ><ElCompat __tag="RouterLink"><DynamicComponent is={item.icon} size={20} className={cn("", ['shrink-0', isCollapse.value && 'mx-auto'])} />
+{!isCollapse.value ? (<span className={"whitespace-nowrap"}>{item.label}</span>) : null}</ElCompat></li>)}
 null</>))}
 <li ><button className={"w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 text-gray-700 hover:bg-gray-100"} onClick={handleLogout}><LogOut size={20} className={cn("", ['shrink-0', isCollapse.value && 'mx-auto'])} />
-<span className={"whitespace-nowrap"}>退出登录</span></button></li></ul></nav></aside>
-<div className={"flex-1 flex flex-col min-w-0"}><header className={"h-[60px] bg-green-500 text-white flex items-center justify-between px-6 shadow-lg shrink-0"}><div className={"flex items-center"}><Button className={"text-white hover:bg-white/20"} variant={"ghost"} size={"icon"} onClick={(e) => { isCollapse.value = !isCollapse.value }}><component is={isCollapse.value ? ChevronsRight : ChevronsLeft} size={20} /></Button></div>
+{!isCollapse.value ? (<span className={"whitespace-nowrap"}>退出登录</span>) : null}</button></li></ul></nav></aside>
+<div className={"flex-1 flex flex-col min-w-0"}><header className={"h-[60px] bg-green-500 text-white flex items-center justify-between px-6 shadow-lg shrink-0"}><div className={"flex items-center"}><Button className={"text-white hover:bg-white/20"} variant={"ghost"} size={"icon"} onClick={(e) => { isCollapse.value = !isCollapse.value }}><DynamicComponent is={isCollapse.value ? ChevronsRight : ChevronsLeft} size={20} /></Button></div>
 <div className={"flex items-center gap-4"}><div className={"relative"}><Button className={"text-white hover:bg-white/20 relative"} variant={"ghost"} size={"icon"}><Bell size={20} />
 <span className={"absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-xs flex items-center justify-center"}> 8 </span></Button></div>
 <DropdownMenu ><DropdownMenuTrigger as-child={true}><button className={"flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 hover:bg-white/20"}><Avatar className={"w-8 h-8"} src={"https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20admin%20avatar%2C%20business%20professional&image_size=square"} alt={"管理员头像"} />

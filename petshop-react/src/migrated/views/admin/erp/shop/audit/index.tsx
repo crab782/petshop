@@ -33,9 +33,8 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination'
 import './index.migrated.css'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -311,14 +310,14 @@ onMounted(() => {
 <TableCell >{shop.applicantPhone || '-'}</TableCell>
 <TableCell ><Badge variant={getStatusBadgeVariant(shop.auditStatus)}>{getStatusText(shop.auditStatus)}</Badge></TableCell>
 <TableCell >{shop.createTime}</TableCell>
-<TableCell ><div className={"flex items-center gap-2"}><Button variant={"success"} size={"sm"} onClick={(e) => { handleAudit(shop) }}><Check className={"h-4 w-4 mr-1"} />
- 通过 </Button>
-<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleAudit(shop) }}><X className={"h-4 w-4 mr-1"} />
- 拒绝 </Button>
+<TableCell ><div className={"flex items-center gap-2"}>{shop.auditStatus === 'pending' ? (<Button variant={"success"} size={"sm"} onClick={(e) => { handleAudit(shop) }}><Check className={"h-4 w-4 mr-1"} />
+ 通过 </Button>) : null}
+{shop.auditStatus === 'pending' ? (<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleAudit(shop) }}><X className={"h-4 w-4 mr-1"} />
+ 拒绝 </Button>) : null}
 <Button variant={"outline"} size={"sm"} onClick={(e) => { handleViewDetail(shop) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button></div></TableCell></TableRow>))}</TableBody></Table></div>
-<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无店铺审核记录</p></div>
-<div className={"flex items-center justify-end gap-2 mt-4"}><Pagination ><PaginationContent ><PaginationItem ><PaginationPrevious href={"#"} onClick={(e) => { e.preventDefault(); handlePageChange(currentPage.value - 1) }} className={cn("", { 'pointer-events-none opacity-50': currentPage.value === 1 })} /></PaginationItem>
+{!loading.value && shops.value?.length === 0 ? (<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无店铺审核记录</p></div>) : null}
+{total.value > 0 ? (<div className={"flex items-center justify-end gap-2 mt-4"}><Pagination ><PaginationContent ><PaginationItem ><PaginationPrevious href={"#"} onClick={(e) => { e.preventDefault(); handlePageChange(currentPage.value - 1) }} className={cn("", { 'pointer-events-none opacity-50': currentPage.value === 1 })} /></PaginationItem>
 <PaginationItem ><PaginationLink href={"#"}>{currentPage.value}
  / 
 {Math.ceil(total.value / pageSize.value)}</PaginationLink></PaginationItem>
@@ -326,9 +325,9 @@ onMounted(() => {
 <Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10/页</SelectItem>
 <SelectItem value={"20"}>20/页</SelectItem>
-<SelectItem value={"50"}>50/页</SelectItem></SelectContent></Select></div></CardContent></Card>
+<SelectItem value={"50"}>50/页</SelectItem></SelectContent></Select></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >店铺详情</DialogTitle></DialogHeader>
-<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >审核 ID</Label>
+{selectedShop.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >审核 ID</Label>
 <p className={"text-sm"}>{selectedShop.value?.id}</p></div>
 <div className={"space-y-1"}><Label >店铺名称</Label>
 <p className={"text-sm"}>{selectedShop.value?.shopName}</p></div>
@@ -344,21 +343,21 @@ onMounted(() => {
 <Badge variant={getStatusBadgeVariant(selectedShop.value?.auditStatus)}>{getStatusText(selectedShop.value?.auditStatus)}</Badge></div>
 <div className={"space-y-1 col-span-2"}><Label >申请时间</Label>
 <p className={"text-sm"}>{selectedShop.value?.createTime}</p></div>
-<div className={"space-y-1 col-span-2"}><Label >审核时间</Label>
-<p className={"text-sm"}>{selectedShop.value?.auditTime}</p></div>
-<div className={"space-y-1 col-span-2"}><Label >审核人</Label>
-<p className={"text-sm"}>{selectedShop.value?.auditorName}</p></div>
-<div className={"space-y-1 col-span-2"}><Label >拒绝原因</Label>
-<p className={"text-sm"}>{selectedShop.value?.auditReason}</p></div></div>
-<div className={"space-y-2"}><Label >营业执照</Label>
-<img className={"max-w-full max-h-[300px] object-contain rounded-md border"} src={selectedShop.value?.licenseImage} alt={"营业执照"} /></div>
-<div className={"space-y-2"}><Label >其他资质</Label>
-<div className={"flex flex-wrap gap-2"}>{(selectedShop.value?.otherQualifications)?.map((img, index) => (<img className={"w-[150px] h-[150px] object-contain rounded-md border"} key={index} src={img} alt={`资质${index + 1}`} />))}</div></div></div>
+{selectedShop.value?.auditTime ? (<div className={"space-y-1 col-span-2"}><Label >审核时间</Label>
+<p className={"text-sm"}>{selectedShop.value?.auditTime}</p></div>) : null}
+{selectedShop.value?.auditorName ? (<div className={"space-y-1 col-span-2"}><Label >审核人</Label>
+<p className={"text-sm"}>{selectedShop.value?.auditorName}</p></div>) : null}
+{selectedShop.value?.auditReason ? (<div className={"space-y-1 col-span-2"}><Label >拒绝原因</Label>
+<p className={"text-sm"}>{selectedShop.value?.auditReason}</p></div>) : null}</div>
+{selectedShop.value?.licenseImage ? (<div className={"space-y-2"}><Label >营业执照</Label>
+<img className={"max-w-full max-h-[300px] object-contain rounded-md border"} src={selectedShop.value?.licenseImage} alt={"营业执照"} /></div>) : null}
+{selectedShop.value?.otherQualifications && selectedShop.value?.otherQualifications.length > 0 ? (<div className={"space-y-2"}><Label >其他资质</Label>
+<div className={"flex flex-wrap gap-2"}>{(selectedShop.value?.otherQualifications)?.map((img, index) => (<img className={"w-[150px] h-[150px] object-contain rounded-md border"} key={index} src={img} alt={`资质${index + 1}`} />))}</div></div>) : null}</div>) : null}
 <DialogFooter ><Button onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
-<Button variant={"success"} loading={auditLoading.value} onClick={handleApprove}> 审核通过 </Button>
-<Button variant={"destructive"} loading={auditLoading.value} onClick={(e) => { handleAudit(selectedShop.value!) }}> 审核拒绝 </Button></DialogFooter></DialogContent></Dialog>
+{selectedShop.value?.auditStatus === 'pending' ? (<Button variant={"success"} loading={auditLoading.value} onClick={handleApprove}> 审核通过 </Button>) : null}
+{selectedShop.value?.auditStatus === 'pending' ? (<Button variant={"destructive"} loading={auditLoading.value} onClick={(e) => { handleAudit(selectedShop.value!) }}> 审核拒绝 </Button>) : null}</DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >店铺审核</DialogTitle></DialogHeader>
-<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >审核 ID</Label>
+{selectedShop.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >审核 ID</Label>
 <p className={"text-sm"}>{selectedShop.value?.id}</p></div>
 <div className={"space-y-1"}><Label >店铺名称</Label>
 <p className={"text-sm"}>{selectedShop.value?.shopName}</p></div>
@@ -370,10 +369,10 @@ onMounted(() => {
 <p className={"text-sm"}>{selectedShop.value?.shopAddress || '-'}</p></div>
 <div className={"space-y-1"}><Label >营业执照号</Label>
 <p className={"text-sm"}>{selectedShop.value?.businessLicense || '-'}</p></div></div>
-<div className={"space-y-2"}><Label >营业执照</Label>
-<img className={"max-w-full max-h-[300px] object-contain rounded-md border"} src={selectedShop.value?.licenseImage} alt={"营业执照"} /></div>
+{selectedShop.value?.licenseImage ? (<div className={"space-y-2"}><Label >营业执照</Label>
+<img className={"max-w-full max-h-[300px] object-contain rounded-md border"} src={selectedShop.value?.licenseImage} alt={"营业执照"} /></div>) : null}
 <div className={"space-y-2"}><Label htmlFor={"reject-reason"}>拒绝原因</Label>
-<Textarea id={"reject-reason"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} rows={3} /></div></div>
+<Textarea id={"reject-reason"} placeholder={"请输入拒绝原因（审核拒绝时必填）"} rows={3} /></div></div>) : null}
 <DialogFooter ><Button onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button variant={"success"} loading={auditLoading.value} onClick={handleApprove}> 通过 </Button>
 <Button variant={"destructive"} loading={auditLoading.value} onClick={handleReject}> 拒绝 </Button></DialogFooter></DialogContent></Dialog></div>

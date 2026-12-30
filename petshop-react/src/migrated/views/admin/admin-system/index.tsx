@@ -13,9 +13,8 @@ import { CardContent } from '@/components/ui/card'
 import { CardHeader } from '@/components/ui/card'
 import { CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -119,7 +118,7 @@ const handleLogoUpload = () => {
 <div className={"flex gap-3"}><Input className={"flex-1"} id={"siteLogo"} placeholder={"请输入Logo URL或点击上传"} />
 <Button type={"button"} onClick={handleLogoUpload}><Upload className={"h-4 w-4 mr-2"} />
  上传 </Button></div>
-<div className={"mt-2 p-2.5 border border-dashed rounded-md inline-block"}><img className={"max-w-[200px] max-h-[80px] object-contain"} src={basicForm.siteLogo} alt={"Logo"} /></div></div>
+{basicForm.siteLogo ? (<div className={"mt-2 p-2.5 border border-dashed rounded-md inline-block"}><img className={"max-w-[200px] max-h-[80px] object-contain"} src={basicForm.siteLogo} alt={"Logo"} /></div>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"contactEmail"}>联系邮箱 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"contactEmail"} placeholder={"请输入联系邮箱"} maxLength={"100"} /></div>
@@ -227,7 +226,7 @@ const handleLogoUpload = () => {
 <Input id={"wechatCertPath"} placeholder={"请输入apiclient_cert.pem路径"} disabled={!paymentForm.wechatEnabled} /></div>
 <div className={"space-y-2"}><Label htmlFor={"wechatKeyPath"}>密钥路径</Label>
 <Input id={"wechatKeyPath"} placeholder={"请输入apiclient_key.pem路径"} disabled={!paymentForm.wechatEnabled} /></div></div></div></div>
-<div className={"flex justify-end pt-5 mt-5 border-t"}><Button onClick={handleSubmit} loading={submitting.value}><Save className={"h-4 w-4 mr-2"} />
+<div className={"flex justify-end pt-5 mt-5 border-t"}><Button onClick={handleSubmit} loading={submitting.value}>{!submitting.value ? (<Save className={"h-4 w-4 mr-2"} />) : null}
  保存设置 </Button></div></CardContent></Card></div>
     ) }
   })

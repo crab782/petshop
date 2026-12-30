@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/reports/view/index.vue */
 import * as React from 'react'
-import { __compatFnRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __compatFnRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted, nextTick, onUnmounted } from '@/migration/compat'
 import { useRoute, useRouter } from '@/migration/compat/router'
@@ -46,6 +46,23 @@ export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
 const __compatFnRefs = new Map()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const route = useRoute()
 const router = useRouter()
 const reportsStore = useBiReportsStore()
@@ -305,7 +322,9 @@ const handleResize = () => {
 
 onMounted(() => {
   fetchReportDetail()
-  window.addEventListener('resize', handleResize)
+    const __compatWindowListener1 = handleResize
+  window.addEventListener('resize', __compatWindowListener1)
+  onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
 })
 
 onUnmounted(() => {
@@ -327,10 +346,10 @@ onUnmounted(() => {
  分享 </Button>
 <Button variant={"outline"} onClick={handleFullScreen}><Maximize className={"w-4 h-4 mr-2"} />
  全屏 </Button>
-<Button onClick={handleGenerate} disabled={generating.value}><Loader2 className={"w-4 h-4 mr-2 animate-spin"} />
+<Button onClick={handleGenerate} disabled={generating.value}>{generating.value ? (<Loader2 className={"w-4 h-4 mr-2 animate-spin"} />) : null}
  生成报表 </Button></div></div>
 <div className={"report-content space-y-6"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >报表信息</CardTitle>
-<Select onValueChange={(val) => { selectedInstance.value = instances.value.find(i => i.id === val) || null }}><SelectTrigger className={"w-52"}><SelectValue placeholder={"选择实例"} /></SelectTrigger>
+<Select onValueChange={(val) => { selectedInstance.value = instances.value?.find(i => i.id === val) || null }}><SelectTrigger className={"w-52"}><SelectValue placeholder={"选择实例"} /></SelectTrigger>
 <SelectContent >{(instances.value)?.map((instance) => (<SelectItem key={instance.id} value={instance.id}>{instance.period}</SelectItem>))}</SelectContent></Select></div></CardHeader>
 <CardContent ><div className={"grid grid-cols-3 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-gray-500"}>报表名称</label>
 <div className={"text-sm font-medium"}>{currentReport.value?.name}</div></div>
@@ -344,10 +363,10 @@ onUnmounted(() => {
 <div className={"text-sm font-medium"}>{formatDate(currentReport.value?.createdAt)}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-gray-500"}>最后生成时间</label>
 <div className={"text-sm font-medium"}>{formatDate(currentReport.value?.lastGeneratedAt)}</div></div>
-<div className={"space-y-1"}><label className={"text-sm text-gray-500"}>文件大小</label>
-<div className={"text-sm font-medium"}>{formatBytes(selectedInstance.value?.fileSize)}</div></div>
-<div className={"space-y-1"}><label className={"text-sm text-gray-500"}>下载次数</label>
-<div className={"text-sm font-medium"}>{selectedInstance.value?.downloadedCount}</div></div></div></CardContent></Card>
+{selectedInstance.value ? (<div className={"space-y-1"}><label className={"text-sm text-gray-500"}>文件大小</label>
+<div className={"text-sm font-medium"}>{formatBytes(selectedInstance.value?.fileSize)}</div></div>) : null}
+{selectedInstance.value ? (<div className={"space-y-1"}><label className={"text-sm text-gray-500"}>下载次数</label>
+<div className={"text-sm font-medium"}>{selectedInstance.value?.downloadedCount}</div></div>) : null}</div></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><div className={"flex gap-4 border-b border-gray-200 mb-6"}>{(tabs)?.map((tab) => (<button key={tab.value} onClick={(e) => { activeTab.value = tab.value }} className={cn("pb-3 px-1 text-sm font-medium transition-colors", activeTab.value === tab.value ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700')}>{tab.label}</button>))}</div>
 <div className={"overview-content"}><div className={"grid grid-cols-4 gap-4 mb-6"}><Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-2"}>总收入</div>
 <div className={"text-2xl font-bold text-gray-900 mb-2"}>¥ 123,456</div>
@@ -368,7 +387,7 @@ onUnmounted(() => {
 <Button variant={"outline"} size={"sm"}><ZoomOut className={"w-4 h-4 mr-2"} />
  缩小 </Button></div>
 <div className={"grid grid-cols-2 gap-4"}>{(currentReport.value?.config?.charts)?.map((chart, index) => (<div className={"bg-white border rounded-lg p-4"} key={chart.id}><div className={"text-base font-semibold text-center mb-4"}>{chart.title}</div>
-<div className={"w-full h-[300px]"} ref={__compatFnRef(__compatFnRefs, 'dref0_' + index, (el) => { chartRefs.value[`chart_${index}`] = el as HTMLElement })} /></div>))}</div></div>
+<div className={"w-full h-[300px]"} ref={__compatFnRef(__compatFnRefs, 'dref3_' + index, (el) => { chartRefs.value[`chart_${index}`] = el as HTMLElement })} /></div>))}</div></div>
 <div className={"data-content"}><div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-20"}>ID</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-32"}>日期</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-gray-500 w-32"}>收入</th>
@@ -388,10 +407,10 @@ onUnmounted(() => {
 <Button variant={exportType.value === 'excel' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportType.value = 'excel' }}>Excel</Button>
 <Button variant={exportType.value === 'csv' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportType.value = 'csv' }}>CSV</Button>
 <Button variant={exportType.value === 'image' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportType.value = 'image' }}>图片</Button></div></div>
-<div className={"space-y-2"}><Label >纸张大小</Label>
+{exportType.value === 'pdf' ? (<div className={"space-y-2"}><Label >纸张大小</Label>
 <div className={"flex gap-2"}><Button variant={exportFormat.value === 'A4' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportFormat.value = 'A4' }}>A4</Button>
 <Button variant={exportFormat.value === 'A3' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportFormat.value = 'A3' }}>A3</Button>
-<Button variant={exportFormat.value === 'letter' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportFormat.value = 'letter' }}>Letter</Button></div></div>
+<Button variant={exportFormat.value === 'letter' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { exportFormat.value = 'letter' }}>Letter</Button></div></div>) : null}
 <div className={"flex items-center space-x-2"}><Checkbox id={"includeCharts"} />
 <Label className={"cursor-pointer"} htmlFor={"includeCharts"}>包含图表</Label></div>
 <div className={"flex items-center space-x-2"}><Checkbox id={"includeRawData"} />
@@ -417,8 +436,8 @@ onUnmounted(() => {
 <Label className={"cursor-pointer"} htmlFor={"allowPrint"}>允许打印</Label></div></></div>
 <div className={"flex justify-end gap-3 mt-6"}><Button variant={"outline"} onClick={(e) => { shareDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSaveShare}>保存</Button></div></DialogContent></Dialog>
-<div className={"fixed inset-0 bg-black/80 flex items-center justify-center z-50"}><div className={"bg-white rounded-lg p-8 min-w-[300px]"}><div className={"w-full bg-gray-200 rounded-full h-2 mb-4"}><div className={"bg-blue-600 h-2 rounded-full transition-all"} style={[{ width: reportsStore.exportProgress + '%' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
-<div className={"text-center text-white text-sm"}>正在生成报表，请稍候...</div></div></div></div>
+{exportProgressVisible.value ? (<div className={"fixed inset-0 bg-black/80 flex items-center justify-center z-50"}><div className={"bg-white rounded-lg p-8 min-w-[300px]"}><div className={"w-full bg-gray-200 rounded-full h-2 mb-4"}><div className={"bg-blue-600 h-2 rounded-full transition-all"} style={[{ width: reportsStore.exportProgress + '%' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<div className={"text-center text-white text-sm"}>正在生成报表，请稍候...</div></div></div>) : null}</div>
     ) }
   })
   return __vm.__jsx()

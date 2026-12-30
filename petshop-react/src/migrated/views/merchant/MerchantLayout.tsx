@@ -2,26 +2,30 @@
 /* 由 petshop-vue 自动迁移生成：views/merchant/MerchantLayout.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElAside, ElBadge, ElButton, ElContainer, ElDropdown, ElDropdownItem, ElDropdownMenu, ElHeader, ElIcon, ElMain, ElMenu, ElMenuItem, ElSubMenu } from '@/migration/compat/element'
 import { ref, computed, onMounted, onUnmounted, watch } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
-import { DynamicComponent } from '@/migration/compat/jsx'
-
-
-const { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, DataAnalysis, Ticket, Service, Connection, Menu, Timer, Postcard, Operation, Monitor, Odometer, DataBoard, DocumentChecked, Warning, Switch, Download, Upload, Rank, Money, CircleClose, Grid: GridIcon, Location, ColdDrink, DocumentCopy, Coin, Shop } = ElementPlusIcons
+import { useRouter, useRoute } from '@/migration/compat/router'
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElMessage } from '@/migration/compat/element'
 import { getMerchantInfo, type MerchantInfo } from '@/api/merchant'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useAsync } from '@/hooks'
 import { getUnreadCount } from '@/api/merchant/oa/reminder'
 import { OaMessageCenter } from '@/components/OaMessageCenter'
 import './MerchantLayout.migrated.css'
+import { DynamicComponent } from '@/migration/compat/jsx'
+
 
 export const MerchantLayout = MerchantLayoutPage
 export default function MerchantLayoutPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, DataAnalysis, Ticket, Service, Connection, Menu, Timer, Postcard, Operation, Monitor, Odometer, DataBoard, DocumentChecked, Warning, Switch, Download, Upload, Rank, Money, CircleClose, Grid: GridIcon, Location, ColdDrink, DocumentCopy, Coin, Shop } = ElementPlusIcons
+
+
+
+
+
+const router = useRouter()
+const route = useRoute()
 const isCollapse = ref(false)
 const messageCenterVisible = ref(false)
 const oaUnreadCount = ref(0)
@@ -29,8 +33,8 @@ const oaUnreadCount = ref(0)
 // 商家信息
 const merchantInfo = ref<MerchantInfo | null>(null)
 
-// 使用 createAsync 处理 API 调用
-const { loading, error, execute: fetchMerchantInfo } = createAsync(getMerchantInfo)
+// 使用 useAsync 处理 API 调用
+const { loading, error, execute: fetchMerchantInfo } = useAsync(getMerchantInfo)
 
 // 静态菜单数据，避免每次渲染重新创建
 const menuItems = [

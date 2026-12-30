@@ -18,7 +18,7 @@ const serviceVolumeData = ref([
 ])
 
     return { __jsx: () => (
-<div className={"vs-98h3tn pms-service-volume"}><ElCard shadow={"never"} vSlotHeader={({ row }) => (<><span className={"title"}>服务量分析</span></>)}><ElTable data={serviceVolumeData.value} border={true} stripe={true}><ElTableColumn prop={"service"} label={"服务项目"} width={"200"} />
+<div className={"vs-98h3tn pms-service-volume"}><ElCard shadow={"never"} vSlotHeader={() => (<><span className={"title"}>服务量分析</span></>)}><ElTable data={serviceVolumeData.value} border={true} stripe={true}><ElTableColumn prop={"service"} label={"服务项目"} width={"200"} />
 <ElTableColumn prop={"count"} label={"服务次数"} width={"150"} />
 <ElTableColumn prop={"percentage"} label={"占比"} width={"150"} vSlotDefault={({ row }) => (<><div className={"progress-container"}><ElProgress percentage={row.percentage} showText={false} />
 <span className={"ml-2"}>{row.percentage}

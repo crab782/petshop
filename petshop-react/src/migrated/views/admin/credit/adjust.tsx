@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElTag } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Edit, AlertCircle } from '@/migration/compat/icons'
 import {
@@ -37,8 +37,8 @@ import './adjust.migrated.css'
 export const Adjust = AdjustPage
 export default function AdjustPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 const loading = ref(false)
 const credit = ref<MerchantCredit | null>(null)
 const adjustDialogVisible = ref(false)
@@ -129,7 +129,51 @@ onMounted(() => {
 <div className={"vs-8pksjv credit-adjust"}><div className={"page-header"}><Button variant={"outline"} size={"sm"} onClick={goBack}><ArrowLeft className={"w-4 h-4 mr-1"} />
  返回 </Button>
 <h2 className={"page-title"}>信用调整（管理端）</h2></div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<><Card className={"mb-6"}><CardHeader ><CardTitle className={"flex items-center gap-2"}><Edit className={"w-5 h-5"} />
+ 商户信用信息 </CardTitle></CardHeader>
+<CardContent ><div className={"credit-info-grid"}><div className={"info-row"}><span className={"label"}>商户 ID</span>
+<span className={"value"}>{credit.value?.merchantId}</span></div>
+<div className={"info-row"}><span className={"label"}>当前信用分</span>
+<span className={"value"}>{credit.value?.creditScore}
+ 分</span></div>
+<div className={"info-row"}><span className={"label"}>信用等级</span>
+<ElTag type={getCreditLevelTagType(credit.value?.creditLevel)}>{getCreditLevelName(credit.value?.creditLevel)}</ElTag></div>
+<div className={"info-row"}><span className={"label"}>上次计算时间</span>
+<span className={"value"}>{formatDateTime(credit.value?.lastCalculationTime || '')}</span></div>
+<div className={"info-row"}><span className={"label"}>手动调整分数</span>
+<span className={"value"}>{credit.value?.manualAdjustScore || 0}
+ 分</span></div>
+<div className={"info-row"}><span className={"label"}>调整原因</span>
+<span className={"value"}>{credit.value?.adjustReason || '无'}</span></div>
+<div className={"info-row"}><span className={"label"}>调整时间</span>
+<span className={"value"}>{formatDateTime(credit.value?.adjustTime || '')}</span></div></div>
+<div className={"mt-6 flex justify-end"}><Dialog ><DialogTrigger asChild={true}><Button variant={"default"}><Edit className={"w-4 h-4 mr-1"} />
+ 调整信用 </Button></DialogTrigger>
+<DialogContent className={"sm:max-w-[500px]"}><DialogHeader ><DialogTitle >调整商户信用</DialogTitle>
+<DialogDescription > 请谨慎调整商户信用分数，调整后将记录日志 </DialogDescription></DialogHeader>
+<form className={"space-y-4"} onSubmit={(e) => { e.preventDefault(); return (handleAdjust)(e) }}><div className={"space-y-2"}><Label htmlFor={"adjustScore"}>调整分数 
+<span className={"text-red-500"}>*</span></Label>
+<div className={"flex items-center gap-2"}><span className={"text-sm text-gray-500"}>-</span>
+<Input id={"adjustScore"} type={"number"} placeholder={"输入调整分数（-20 到 +20）"} min={"-20"} max={"20"} className={cn("", { 'border-red-500': formErrors.value?.adjustScore })} />
+<span className={"text-sm text-gray-500"}>+</span></div>
+{formErrors.value?.adjustScore ? (<p className={"text-sm text-red-500"}>{formErrors.value?.adjustScore}</p>) : null}
+<p className={"text-xs text-gray-500"}>正数加分，负数扣分，范围：-20 到 +20</p></div>
+<div className={"space-y-2"}><Label htmlFor={"adjustReason"}>调整原因 
+<span className={"text-red-500"}>*</span></Label>
+<textarea id={"adjustReason"} placeholder={"请输入调整原因"} className={cn("flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", { 'border-red-500': formErrors.value?.adjustReason })} />
+{formErrors.value?.adjustReason ? (<p className={"text-sm text-red-500"}>{formErrors.value?.adjustReason}</p>) : null}</div>
+<div className={"space-y-2"}><Label htmlFor={"approvalRemark"}>审批备注</Label>
+<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} id={"approvalRemark"} placeholder={"可选，填写审批备注"} /></div>
+<DialogFooter ><Button type={"button"} variant={"outline"} onClick={(e) => { adjustDialogVisible.value = false }}> 取消 </Button>
+<Button type={"submit"} variant={"default"}> 确认调整 </Button></DialogFooter></form></DialogContent></Dialog></div></CardContent></Card>
+<Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><AlertCircle className={"w-5 h-5"} />
+ 调整说明 </CardTitle></CardHeader>
+<CardContent ><div className={"adjust-notice"}><h4 className={"notice-title"}>注意事项</h4>
+<ul className={"notice-list"}><li >信用调整需要谨慎操作，调整后将记录到信用日志中</li>
+<li >每次调整分数范围为 -20 到 +20 分</li>
+<li >调整原因必须填写，以便后续追溯</li>
+<li >调整后的信用分数范围为 0-100 分</li>
+<li >信用等级会根据新的分数自动更新</li></ul></div></CardContent></Card></>)}
 <><Card className={"mb-6"}><CardHeader ><CardTitle className={"flex items-center gap-2"}><Edit className={"w-5 h-5"} />
  商户信用信息 </CardTitle></CardHeader>
 <CardContent ><div className={"credit-info-grid"}><div className={"info-row"}><span className={"label"}>商户 ID</span>
@@ -157,12 +201,12 @@ onMounted(() => {
 <div className={"flex items-center gap-2"}><span className={"text-sm text-gray-500"}>-</span>
 <Input id={"adjustScore"} type={"number"} placeholder={"输入调整分数（-20 到 +20）"} min={"-20"} max={"20"} className={cn("", { 'border-red-500': formErrors.value?.adjustScore })} />
 <span className={"text-sm text-gray-500"}>+</span></div>
-<p className={"text-sm text-red-500"}>{formErrors.value?.adjustScore}</p>
+{formErrors.value?.adjustScore ? (<p className={"text-sm text-red-500"}>{formErrors.value?.adjustScore}</p>) : null}
 <p className={"text-xs text-gray-500"}>正数加分，负数扣分，范围：-20 到 +20</p></div>
 <div className={"space-y-2"}><Label htmlFor={"adjustReason"}>调整原因 
 <span className={"text-red-500"}>*</span></Label>
 <textarea id={"adjustReason"} placeholder={"请输入调整原因"} className={cn("flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", { 'border-red-500': formErrors.value?.adjustReason })} />
-<p className={"text-sm text-red-500"}>{formErrors.value?.adjustReason}</p></div>
+{formErrors.value?.adjustReason ? (<p className={"text-sm text-red-500"}>{formErrors.value?.adjustReason}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"approvalRemark"}>审批备注</Label>
 <textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} id={"approvalRemark"} placeholder={"可选，填写审批备注"} /></div>
 <DialogFooter ><Button type={"button"} variant={"outline"} onClick={(e) => { adjustDialogVisible.value = false }}> 取消 </Button>

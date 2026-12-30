@@ -2,19 +2,20 @@
 /* 由 petshop-vue 自动迁移生成：components/ui/dialog/DialogContent.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { cn } from '@/lib/utils'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
 import { cn } from '@/lib/utils'
-import { defineProps } from '@/migration/compat'
-import { SlotCompat } from '@/migration/compat/jsx'
-
-
-
-const { DialogPortal, DialogOverlay, DialogContent, DialogClose } = RadixVueCompat
-import { cn } from '@/lib/utils'
 import { X } from '@/migration/compat/icons'
+import { SlotCompat } from '@/migration/compat/jsx'
+import { defineProps } from '@/migration/compat'
+
+
 
 export default function DialogContentPage() {
   const __vm = useCompatSetup(() => {
+const { DialogPortal, DialogOverlay, DialogContent, DialogClose } = RadixVueCompat
+
+
 interface Props {
   class?: string
 }

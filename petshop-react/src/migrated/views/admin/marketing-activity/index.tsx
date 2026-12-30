@@ -350,7 +350,47 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"w-4 h-4 mr-2"} />
  重置 </Button></div></div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>活动 ID</TableHead>
+<TableHead >活动名称</TableHead>
+{activityType.value === 'group' ? (<TableHead className={"w-[200px]"}>价格信息</TableHead>) : null}
+{activityType.value === 'group' ? (<TableHead className={"w-[150px]"}>成团信息</TableHead>) : null}
+{activityType.value === 'flash' ? (<TableHead className={"w-[200px]"}>价格信息</TableHead>) : null}
+{activityType.value === 'flash' ? (<TableHead className={"w-[150px]"}>库存销量</TableHead>) : null}
+<TableHead className={"w-[160px]"}>开始时间</TableHead>
+<TableHead className={"w-[160px]"}>结束时间</TableHead>
+<TableHead className={"w-[100px]"}>状态</TableHead>
+<TableHead className={"w-[280px] text-right"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(activityList.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell >{row.title}</TableCell>
+<><TableCell ><div >原价：¥
+{row.originalPrice}</div>
+<div className={"text-red-600"}>拼团价：¥
+{row.groupPrice}</div></TableCell>
+<TableCell ><div >{row.groupSize}
+人团</div>
+<div >参与：
+{row.participationCount}</div></TableCell></>
+<><TableCell ><div >原价：¥
+{row.originalPrice}</div>
+<div className={"text-red-600"}>秒杀价：¥
+{row.flashPrice}</div></TableCell>
+<TableCell ><div >库存：
+{row.stock}</div>
+<div >已售：
+{row.soldCount}</div></TableCell></>
+<TableCell >{new Date(row.startDate).toLocaleString('zh-CN')}</TableCell>
+<TableCell >{new Date(row.endDate).toLocaleString('zh-CN')}</TableCell>
+<TableCell ><Badge className={cn("", getStatusBadgeClass(row.status))}>{getStatusLabel(row.status)}</Badge></TableCell>
+<TableCell className={"text-right space-x-2"}>{row.status === 'pending' ? (<Button size={"sm"} variant={"success"} onClick={(e) => { handleStart(row) }}><Play className={"w-4 h-4"} />
+<span className={"ml-1"}>启动</span></Button>) : null}
+{row.status === 'active' ? (<Button size={"sm"} variant={"warning"} onClick={(e) => { handleEnd(row) }}><Square className={"w-4 h-4"} />
+<span className={"ml-1"}>结束</span></Button>) : null}
+<Button size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"w-4 h-4"} />
+<span className={"ml-1"}>编辑</span></Button>
+<Button size={"sm"} onClick={(e) => { handleViewStats(row) }}><BarChart3 className={"w-4 h-4"} />
+<span className={"ml-1"}>统计</span></Button>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4"} />
+<span className={"ml-1"}>删除</span></Button></TableCell></TableRow>))}</TableBody></Table>)}
 null
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.value?.total}
@@ -393,7 +433,7 @@ null
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>确定</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >活动效果统计</DialogTitle></DialogHeader>
-<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>活动名称</span>
+{currentStats.value ? (<div className={"py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>活动名称</span>
 <p className={"font-medium"}>{currentStats.value?.title}</p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>活动状态</span>
 <p ><Badge className={cn("", getStatusBadgeClass(currentStats.value?.status))}>{getStatusLabel(currentStats.value?.status)}</Badge></p></div>
@@ -420,7 +460,7 @@ null
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>开始时间</span>
 <p className={"font-medium"}>{new Date(currentStats.value?.startDate).toLocaleString('zh-CN')}</p></div>
 <div className={"p-3 bg-gray-50 rounded"}><span className={"text-sm text-gray-500"}>结束时间</span>
-<p className={"font-medium"}>{new Date(currentStats.value?.endDate).toLocaleString('zh-CN')}</p></div></div></div>
+<p className={"font-medium"}>{new Date(currentStats.value?.endDate).toLocaleString('zh-CN')}</p></div></div></div>) : null}
 <DialogFooter ><Button onClick={(e) => { statsDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

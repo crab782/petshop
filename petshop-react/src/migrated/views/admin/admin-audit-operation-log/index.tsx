@@ -142,8 +142,8 @@ onMounted(() => {
 <TableHead className={"w-20"}>耗时 (ms)</TableHead>
 <TableHead className={"w-40"}>操作时间</TableHead>
 <TableHead className={"w-24"}>操作</TableHead></TableRow></TableHeader>
-<TableBody ><TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell></TableRow>
-null
+<TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null))}
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}
 {(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
 <TableCell >{row.operatorName}</TableCell>
 <TableCell >{row.operationModule}</TableCell>
@@ -171,7 +171,7 @@ null
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={queryParams.pageNum * parseInt(queryParams.pageSize) >= total.value} onClick={(e) => { handlePageChange(queryParams.pageNum + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
 <Dialog open={detailVisible.value} onOpenChange={(e) => { detailVisible.value = e }}><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >操作日志详情</DialogTitle></DialogHeader>
-<div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>操作人员</Label>
+{currentRow.value ? (<div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>操作人员</Label>
 <div className={"text-sm"}>{currentRow.value?.operatorName}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>操作模块</Label>
 <div className={"text-sm"}>{currentRow.value?.operationModule}</div></div>
@@ -191,7 +191,7 @@ ms</div></div>
 <div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>操作描述</Label>
 <div className={"text-sm"}>{currentRow.value?.operationDescription}</div></div>
 <div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>请求参数</Label>
-<textarea className={"w-full h-32 p-2 text-sm border rounded-md bg-muted resize-none"} value={currentRow.value?.requestParams} readOnly={true} /></div></div>
+<textarea className={"w-full h-32 p-2 text-sm border rounded-md bg-muted resize-none"} value={currentRow.value?.requestParams} readOnly={true} /></div></div>) : null}
 <DialogFooter ><Button onClick={(e) => { detailVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

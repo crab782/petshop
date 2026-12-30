@@ -50,7 +50,7 @@ const ServiceRecordsPage: React.FC = () => {
     if (startDate && endDate) {
       result = result.filter(item => {
         const recordDate = new Date(item.startTime || '')
-        return recordDate >= new Date(startDate) && recordDate <= new Date(endDate)
+        return recordDate >= new Date(`${startDate}T00:00:00`) && recordDate <= new Date(`${endDate}T23:59:59.999`)
       })
     }
 
@@ -94,11 +94,9 @@ const ServiceRecordsPage: React.FC = () => {
         keyword: searchKeyword || undefined
       })
 
-      if (res && (res as any).data && (res as any).data.list) {
-        setServiceRecords((res as any).data.list)
-      } else {
-        setServiceRecords([])
-      }
+      const raw = res as any
+      const list = Array.isArray(raw?.list) ? raw.list : Array.isArray(raw?.data?.list) ? raw.data.list : []
+      setServiceRecords(list)
     } catch (error) {
       toast.error('获取服务记录列表失败')
       setServiceRecords([])
@@ -248,9 +246,9 @@ const ServiceRecordsPage: React.FC = () => {
               </SelectContent>
             </Select>
             <div className="flex items-center gap-2">
-              <Input value={startDate} onChange={(e) => setStartDate(e.target.value)} type="date" className="w-32" />
+              <Input value={startDate} onChange={(e) => setStartDate(e.target.value)} type="date" placeholder="开始日期" className="w-32" />
               <span className="text-gray-500">至</span>
-              <Input value={endDate} onChange={(e) => setEndDate(e.target.value)} type="date" className="w-32" />
+              <Input value={endDate} onChange={(e) => setEndDate(e.target.value)} type="date" placeholder="结束日期" className="w-32" />
             </div>
             <Button variant="outline" onClick={resetFilters}>重置</Button>
           </div>

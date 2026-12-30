@@ -1,15 +1,17 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobileUploader.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
+const showPreview: any = undefined
+const deletable: any = undefined
+const disabled: any = undefined
 const accept: any = undefined
 const multiple: any = undefined
 const capture: any = undefined
-const disabled: any = undefined
 
 
 
@@ -185,15 +187,15 @@ const uploadButtonClasses = computed(() =>
 )
 
     return { __jsx: () => (
-<div className={"vs-xoh5c3 mobile-uploader"}><div className={"flex flex-wrap gap-3"}>{(fileList.value)?.map((item, index) => (<div className={"relative w-[80px] h-[80px] rounded-lg overflow-hidden bg-muted"} key={item.id}><img className={"w-full h-full object-cover cursor-pointer"} src={item.preview} alt={item.name} onClick={(e) => { handlePreview(item, index) }} />
+<div className={"vs-xoh5c3 mobile-uploader"}><div className={"flex flex-wrap gap-3"}>{(fileList.value)?.map((item, index) => (<div className={"relative w-[80px] h-[80px] rounded-lg overflow-hidden bg-muted"} key={item.id}>{showPreview && item.preview ? (<img className={"w-full h-full object-cover cursor-pointer"} src={item.preview} alt={item.name} onClick={(e) => { handlePreview(item, index) }} />) : (<div className={"w-full h-full flex items-center justify-center bg-muted cursor-pointer"} onClick={(e) => { handlePreview(item, index) }}><svg className={"w-8 h-8 text-muted-foreground"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"} /></svg></div>)}
 null
-<div className={"absolute inset-0 bg-black/50 flex items-center justify-center"}><div className={"text-white text-sm"}>{item.progress || 0}
-%</div></div>
-<div className={"absolute inset-0 bg-destructive/80 flex items-center justify-center cursor-pointer"} onClick={(e) => { handleRetry(index) }}><svg className={"w-6 h-6 text-white"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"} /></svg></div>
-<button className={"absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 flex items-center justify-center touch-manipulation"} onClick={(e) => { e.stopPropagation(); handleDelete(index) }}><svg className={"w-3 h-3 text-white"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M6 18L18 6M6 6l12 12"} /></svg></button>
-<div className={"absolute bottom-0 left-0 right-0 bg-black/40 py-0.5"}><p className={"text-xs text-white truncate px-1 text-center"}>{item.name}</p></div></div>))}
-<div onClick={handleTriggerUpload} className={cn("", uploadButtonClasses.value)}><svg className={"w-8 h-8 text-muted-foreground"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M12 4v16m8-8H4"} /></svg></div></div>
-<input ref={__bindRef(inputRef)} className={"hidden"} type={"file"} accept={accept} multiple={multiple} capture={capture || undefined} disabled={disabled} onChange={handleFileChange} /></div>
+{item.status === 'uploading' ? (<div className={"absolute inset-0 bg-black/50 flex items-center justify-center"}><div className={"text-white text-sm"}>{item.progress || 0}
+%</div></div>) : null}
+{item.status === 'failed' ? (<div className={"absolute inset-0 bg-destructive/80 flex items-center justify-center cursor-pointer"} onClick={(e) => { handleRetry(index) }}><svg className={"w-6 h-6 text-white"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"} /></svg></div>) : null}
+{deletable && !disabled ? (<button className={"absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 flex items-center justify-center touch-manipulation"} onClick={(e) => { e.stopPropagation(); handleDelete(index) }}><svg className={"w-3 h-3 text-white"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M6 18L18 6M6 6l12 12"} /></svg></button>) : null}
+{item.status === 'done' ? (<div className={"absolute bottom-0 left-0 right-0 bg-black/40 py-0.5"}><p className={"text-xs text-white truncate px-1 text-center"}>{item.name}</p></div>) : null}</div>))}
+{showUploadButton.value ? (<div onClick={handleTriggerUpload} className={cn("", uploadButtonClasses.value)}><svg className={"w-8 h-8 text-muted-foreground"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M12 4v16m8-8H4"} /></svg></div>) : null}</div>
+<input className={"hidden"} ref={__bindRef(inputRef)} type={"file"} accept={accept} multiple={multiple} capture={capture || undefined} disabled={disabled} onChange={handleFileChange} /></div>
     ) }
   })
   return __vm.__jsx()

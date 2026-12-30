@@ -111,7 +111,7 @@ onMounted(() => {
 <ElOption label={"维护中"} value={"maintenance"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Search} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
-<ElCard className={"table-card"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span >会议室列表</span>
+<ElCard className={"table-card"} vSlotHeader={() => (<><div className={"card-header"}><span >会议室列表</span>
 <ElButton type={"primary"} icon={Plus} onClick={handleAdd}>添加会议室</ElButton></div></>)}><ElTable loading={loading.value} data={tableData.value} border={true} stripe={true}><ElTableColumn prop={"id"} label={"ID"} width={"80"} />
 <ElTableColumn prop={"name"} label={"会议室名称"} min-width={"150"} />
 <ElTableColumn prop={"location"} label={"位置"} width={"120"} />

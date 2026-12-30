@@ -172,21 +172,21 @@ loadCategoryTree()
 <div className={"vs-sld2h4 p-6"}><div className={"mb-6"}><h2 className={"text-xl font-semibold"}>商家资质校验</h2></div>
 <Card className={"mb-6"}><CardContent className={"pt-6"}><div className={"space-y-4"}><div className={"space-y-2"}><Label required={true}>选择商家</Label>
 <div className={"flex items-center gap-3"}><Button type={"button"} onClick={handleOpenMerchantSelect}> 选择商家 </Button>
-<span className={"text-sm text-green-600"}> 已选择：
-{searchForm.merchantName}</span>
+{searchForm.merchantName ? (<span className={"text-sm text-green-600"}> 已选择：
+{searchForm.merchantName}</span>) : (<span className={"text-sm text-muted-foreground"}> 未选择商家 </span>)}
 null</div></div>
 <div className={"space-y-2"}><Label required={true}>选择类目</Label>
 <div className={"flex items-center gap-3"}><Button type={"button"} onClick={handleOpenCategorySelect}> 选择类目 </Button>
-<span className={"text-sm text-green-600"}> 已选择：
-{searchForm.categoryName}</span>
+{searchForm.categoryName ? (<span className={"text-sm text-green-600"}> 已选择：
+{searchForm.categoryName}</span>) : (<span className={"text-sm text-muted-foreground"}> 未选择类目 </span>)}
 null</div></div>
 <div className={"flex gap-3"}><Button disabled={validating.value} onClick={handleSearch}><Search className={"h-4 w-4 mr-2"} />
  
 {validating.value ? '校验中...' : '开始校验'}</Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >校验结果</CardTitle>
-<Badge className={"text-sm px-3 py-1"} variant={validationResult.value?.passed ? 'success' : 'destructive'}><Check className={"h-4 w-4 mr-1"} />
+{validationResult.value ? (<Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >校验结果</CardTitle>
+<Badge className={"text-sm px-3 py-1"} variant={validationResult.value?.passed ? 'success' : 'destructive'}>{validationResult.value?.passed ? (<Check className={"h-4 w-4 mr-1"} />) : (<X className={"h-4 w-4 mr-1"} />)}
 null
  
 {validationResult.value?.passed ? '校验通过' : '校验不通过'}</Badge></div></CardHeader>
@@ -196,8 +196,8 @@ null
 <div className={"font-medium"}>{validationResult.value?.categoryName}</div></div>
 <div className={"space-y-1 col-span-2"}><span className={"text-sm text-muted-foreground"}>校验时间</span>
 <div >{validationResult.value?.validatedAt}</div></div></div>
-<hr className={"border-border"} />
-<div ><h4 className={"font-medium mb-4 flex items-center gap-2"}><Check className={"h-4 w-4 text-green-500"} />
+{validationResult.value?.passedRules.length > 0 ? (<hr className={"border-border"} />) : null}
+{validationResult.value?.passedRules.length > 0 ? (<div ><h4 className={"font-medium mb-4 flex items-center gap-2"}><Check className={"h-4 w-4 text-green-500"} />
  通过的规则 (
 {validationResult.value?.passedRules.length}
 ) </h4>
@@ -206,9 +206,9 @@ null
 <th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-32"}>规则类型</th></tr></thead>
 <tbody >{(validationResult.value?.passedRules)?.map((rule) => (<tr className={"border-b last:border-0 hover:bg-muted/50"} key={rule.ruleId}><td className={"py-3 px-4 text-sm"}>{rule.ruleId}</td>
 <td className={"py-3 px-4 text-sm"}>{rule.ruleName}</td>
-<td className={"py-3 px-4 text-sm"}>{ruleTypeMap[rule.ruleType] || rule.ruleType}</td></tr>))}</tbody></table></div></div>
-<hr className={"border-border"} />
-<div ><h4 className={"font-medium mb-4 flex items-center gap-2"}><X className={"h-4 w-4 text-red-500"} />
+<td className={"py-3 px-4 text-sm"}>{ruleTypeMap[rule.ruleType] || rule.ruleType}</td></tr>))}</tbody></table></div></div>) : null}
+{validationResult.value?.failedRules.length > 0 ? (<hr className={"border-border"} />) : null}
+{validationResult.value?.failedRules.length > 0 ? (<div ><h4 className={"font-medium mb-4 flex items-center gap-2"}><X className={"h-4 w-4 text-red-500"} />
  未通过的规则 (
 {validationResult.value?.failedRules.length}
 ) </h4>
@@ -225,8 +225,8 @@ null
 <span className={"text-green-600"}>期望值：
 {condition.expectedValue}</span>
 <span className={"text-red-500"}>实际值：
-{condition.actualValue}</span></div></div></div>))}</td></tr>))}</tbody></table></div></div>
-<div className={"py-8 text-center text-muted-foreground"}> 该类目下暂无准入规则 </div></CardContent></Card>
+{condition.actualValue}</span></div></div></div>))}</td></tr>))}</tbody></table></div></div>) : null}
+{validationResult.value?.passed && validationResult.value?.passedRules.length === 0 ? (<div className={"py-8 text-center text-muted-foreground"}> 该类目下暂无准入规则 </div>) : null}</CardContent></Card>) : null}
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >选择商家</DialogTitle></DialogHeader>
 <div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-20"}>商家 ID</th>
 <th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>商家名称</th>
@@ -238,7 +238,7 @@ null
 <td className={"py-3 px-4 text-sm"}>{merchant.phone}</td></tr>))}</tbody></table></div></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >选择类目</DialogTitle></DialogHeader>
 <div className={"max-h-[400px] overflow-y-auto"}>{(categoryTree.value)?.map((node) => (<div key={node.id}><div className={"py-2 px-3 hover:bg-muted rounded cursor-pointer"} onClick={(e) => { handleSelectCategory(node) }}>{node.name}</div>
-<div className={"ml-4"}>{(node.children)?.map((child) => (<div className={"py-2 px-3 hover:bg-muted rounded cursor-pointer"} key={child.id} onClick={(e) => { handleSelectCategory(child) }}>{child.name}</div>))}</div></div>))}</div></DialogContent></Dialog></div>
+{node.children && node.children.length > 0 ? (<div className={"ml-4"}>{(node.children)?.map((child) => (<div className={"py-2 px-3 hover:bg-muted rounded cursor-pointer"} key={child.id} onClick={(e) => { handleSelectCategory(child) }}>{child.name}</div>))}</div>) : null}</div>))}</div></DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

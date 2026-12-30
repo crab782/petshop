@@ -92,8 +92,9 @@ const fetchData = async () => {
       params.technicianId = filterForm.technicianId
     }
     const res = await getLeaves(params)
-    tableData.value = res.data || []
-    pagination.total = res.data?.length || 0
+    const list = Array.isArray(res) ? res : (res as any)?.data || []
+    tableData.value = list
+    pagination.total = list.length
     
     calculateStats()
   } catch (error) {
@@ -113,7 +114,7 @@ const calculateStats = () => {
 const fetchTechnicians = async () => {
   try {
     const res = await getTechnicianList({})
-    technicianList.value = res.data || []
+    technicianList.value = Array.isArray(res) ? res : (res as any)?.data || []
   } catch (error) {
     toast.error('获取技师列表失败')
   }
@@ -300,15 +301,15 @@ onMounted(() => {
 <TableCell >{row.days}</TableCell>
 <TableCell className={"max-w-48 truncate"}>{row.reason}</TableCell>
 <TableCell ><Badge variant={getStatusVariant(row.approveStatus)}>{getStatusLabel(row.approveStatus)}</Badge></TableCell>
-<TableCell ><div className={"flex items-center gap-2"}><Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row, 'approved') }}><Check className={"w-4 h-4 mr-1"} />
- 通过 </Button>
-<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row, 'rejected') }}><X className={"w-4 h-4 mr-1"} />
- 拒绝 </Button>
+<TableCell ><div className={"flex items-center gap-2"}>{row.approveStatus === 'pending' ? (<Button className={"text-green-600 hover:text-green-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row, 'approved') }}><Check className={"w-4 h-4 mr-1"} />
+ 通过 </Button>) : null}
+{row.approveStatus === 'pending' ? (<Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleApprove(row, 'rejected') }}><X className={"w-4 h-4 mr-1"} />
+ 拒绝 </Button>) : null}
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"w-4 h-4 mr-1"} />
  详情 </Button>
 <Button className={"text-red-600 hover:text-red-700"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 mr-1"} />
  删除 </Button></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"9"}>暂无数据</TableCell></TableRow></TableBody></Table></div>
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"9"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}>共 
 {pagination.total}
  条记录</div>
@@ -347,7 +348,7 @@ onMounted(() => {
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { leaveDialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleLeaveSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >请假详情</DialogTitle></DialogHeader>
-<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div ><div className={"text-sm text-gray-500"}>技师</div>
+{currentLeave.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div ><div className={"text-sm text-gray-500"}>技师</div>
 <div className={"font-medium"}>{currentLeave.value?.technicianName}</div></div>
 <div ><div className={"text-sm text-gray-500"}>请假类型</div>
 <div className={"font-medium"}>{getLeaveTypeLabel(currentLeave.value?.leaveType)}</div></div>
@@ -363,7 +364,7 @@ onMounted(() => {
 <div ><div className={"text-sm text-gray-500"}>请假事由</div>
 <div className={"font-medium"}>{currentLeave.value?.reason}</div></div>
 <div ><div className={"text-sm text-gray-500"}>备注</div>
-<div className={"font-medium"}>{currentLeave.value?.remark || '-'}</div></div></div></DialogContent></Dialog></div>
+<div className={"font-medium"}>{currentLeave.value?.remark || '-'}</div></div></div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

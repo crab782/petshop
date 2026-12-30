@@ -288,8 +288,8 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-u56g5v image-audits-page space-y-6"}><Card ><CardHeader className={"pb-4"}><div className={"flex justify-between items-center"}><CardTitle className={"text-xl"}>图片审核管理</CardTitle>
-<Badge className={"bg-red-100 text-red-800 px-3 py-1"}> 待审核：
-{pendingCount.value}</Badge></div></CardHeader>
+{pendingCount.value > 0 ? (<Badge className={"bg-red-100 text-red-800 px-3 py-1"}> 待审核：
+{pendingCount.value}</Badge>) : null}</div></CardHeader>
 <CardContent ><div className={"flex flex-wrap items-end gap-4 mb-6"}><div className={"w-[180px]"}><Label className={"text-sm font-medium mb-2 block"}>图片类型</Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择类型"} /></SelectTrigger>
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
@@ -303,8 +303,8 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div>
-<div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[100px]"}>图片</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[100px]"}>类型</th>
@@ -325,11 +325,11 @@ onMounted(() => {
 <td className={"p-4 text-muted-foreground"}>{row.createdAt}</td>
 <td className={"p-4"}><div className={"flex items-center gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handlePreview(row) }}><Eye className={"h-4 w-4 mr-1"} />
  预览 </Button>
-<Button className={"bg-green-600 hover:bg-green-700"} size={"sm"} onClick={(e) => { handleAudit(row) }}><Check className={"h-4 w-4 mr-1"} />
- 审核 </Button>
+{row.result === 'pending' ? (<Button className={"bg-green-600 hover:bg-green-700"} size={"sm"} onClick={(e) => { handleAudit(row) }}><Check className={"h-4 w-4 mr-1"} />
+ 审核 </Button>) : null}
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleAddToBlacklist(row) }}><Ban className={"h-4 w-4 mr-1"} />
  黑名单 </Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr></tbody></table></div></div>
+{tableData.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {pagination.total}
  条</span>

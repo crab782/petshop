@@ -230,7 +230,7 @@ onMounted(() => {
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={tableData.value?.length < pagination.pageSize} onClick={(e) => { pagination.page++; fetchData() }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >访问记录详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>记录编号</label>
+{currentRecord.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>记录编号</label>
 <div className={"font-mono"}>{currentRecord.value?.recordNo}</div></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>访问类型</label>
 <div ><Badge variant={"outline"}>{getAccessTypeText(currentRecord.value?.accessType)}</Badge></div></div>
@@ -247,7 +247,7 @@ onMounted(() => {
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>访问时间</label>
 <div >{currentRecord.value?.accessTime}</div></div>
 <div className={"space-y-1 col-span-2"}><label className={"text-sm text-muted-foreground"}>详细信息</label>
-<div className={"p-2 border rounded-md bg-muted"}>{currentRecord.value?.detail}</div></div></div></div></DialogContent></Dialog></div>
+<div className={"p-2 border rounded-md bg-muted"}>{currentRecord.value?.detail}</div></div></div></div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

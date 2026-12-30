@@ -151,7 +151,7 @@ onMounted(() => {
 <TableCell ><Badge variant={getStatusType(row.status)}>{getStatusText(row.status)}</Badge></TableCell>
 <TableCell ><div className={"flex items-center gap-2"}><div className={"flex-1 h-2 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full bg-blue-500 rounded-full transition-all"} style={[{ width: row.status === 'completed' ? '100%' : row.status === 'in_progress' ? '60%' : '0%' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"text-xs text-gray-500"}>{row.status === 'completed' ? '100%' : row.status === 'in_progress' ? '60%' : '0%'}</span></div></TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"9"}>暂无数据</TableCell></TableRow></TableBody></Table></div>
+{paginatedRecords.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"9"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}>共 
 {totalCount.value}
  条记录</div>

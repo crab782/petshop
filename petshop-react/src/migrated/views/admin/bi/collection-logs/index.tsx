@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/collection-logs/index.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElCompat, ElDatePicker, ElDescriptions, ElDescriptionsItem, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElPagination, ElRow, ElSelect, ElStatistic, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -264,7 +264,7 @@ onMounted(() => {
 <ElTableColumn label={"操作"} width={"100"} vSlotDefault={({ row }) => (<><ElButton link={true} type={"primary"} onClick={(e) => { handleViewDetail(row) }}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
  详情 </ElButton></>)} /></ElTable>
 <ElPagination total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onSizeChange={loadRecords} onCurrentChange={loadRecords} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard>
-<ElDialog title={"采集记录详情"} width={"700px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { detailVisible.value = false }}>关闭</ElButton></>)}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"记录 ID"}>{currentRecord.value?.id}</ElDescriptionsItem>
+<ElDialog title={"采集记录详情"} width={"700px"} vSlotFooter={() => (<><ElButton onClick={(e) => { detailVisible.value = false }}>关闭</ElButton></>)}><ElDescriptions column={2} border={true}><ElDescriptionsItem label={"记录 ID"}>{currentRecord.value?.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"任务 ID"}>{currentRecord.value?.taskId}</ElDescriptionsItem>
 <ElDescriptionsItem label={"任务名称"}>{currentRecord.value?.taskName}</ElDescriptionsItem>
 <ElDescriptionsItem label={"数据源"}>{currentRecord.value?.dataSourceName}</ElDescriptionsItem>
@@ -273,7 +273,7 @@ onMounted(() => {
 <ElDescriptionsItem label={"开始时间"}>{currentRecord.value?.startTime}</ElDescriptionsItem>
 <ElDescriptionsItem label={"结束时间"}>{currentRecord.value?.endTime}</ElDescriptionsItem>
 <ElDescriptionsItem label={"耗时 (秒)"}>{currentRecord.value?.duration}</ElDescriptionsItem>
-<ElDescriptionsItem label={"错误信息"} span={2}>{currentRecord.value?.errorMessage}</ElDescriptionsItem></ElDescriptions></ElDialog></div>
+{currentRecord.value?.errorMessage ? (<ElDescriptionsItem label={"错误信息"} span={2}>{currentRecord.value?.errorMessage}</ElDescriptionsItem>) : null}</ElDescriptions></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

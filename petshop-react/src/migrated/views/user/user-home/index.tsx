@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, onUnmounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { 
   Search, 
@@ -43,11 +43,10 @@ import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const stats = ref<Array<{ title: string; value: string; icon: any; color: string; route: string }>>([])
@@ -303,7 +302,12 @@ onUnmounted(() => {
 <span className={"text-xs text-gray-700 dark:text-gray-300"}>{action.title}</span></button>))}</div></div>
 <div className={"merchants-section px-4 py-4 bg-white dark:bg-gray-800 mt-2"}><div className={"section-header flex justify-between items-center mb-3"}><h3 className={"text-base font-bold text-gray-800 dark:text-gray-200"}> 推荐商家 </h3>
 <button className={"text-sm text-green-500 dark:text-green-400"} onClick={(e) => { router.push('/user/services/list') }}> 查看全部 </button></div>
-<div className={"flex justify-center py-8"}><MobileLoading  /></div>
+{merchantsLoading.value ? (<div className={"flex justify-center py-8"}><MobileLoading  /></div>) : (<div className={"merchants-grid grid grid-cols-2 gap-3"}>{(merchants.value?.slice(0, 4))?.map((merchant) => (<button className={"merchant-card bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-left transition-transform active:scale-95"} key={merchant.id} onClick={(e) => { goToMerchant(merchant.id) }}><div className={"flex items-center gap-3 mb-2"}><div className={"w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-lg"}>{merchant.name?.charAt(0)}</div>
+<div className={"flex-1 min-w-0"}><h4 className={"text-sm font-medium text-gray-800 dark:text-gray-200 truncate"}>{merchant.name}</h4>
+<div className={"flex items-center gap-1 mt-1"}><Star className={"w-3 h-3 text-yellow-500 fill-yellow-500"} />
+<span className={"text-xs text-gray-600 dark:text-gray-400"}>{merchant.rating || 0}</span></div></div></div>
+{merchant.address ? (<div className={"flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400"}><MapPin className={"w-3 h-3"} />
+<span className={"truncate"}>{merchant.address}</span></div>) : null}</button>))}</div>)}
 null</div>
 <div className={"products-section px-4 py-4 bg-white dark:bg-gray-800 mt-2"}><div className={"section-header flex justify-between items-center mb-3"}><h3 className={"text-base font-bold text-gray-800 dark:text-gray-200"}> 精选商品 </h3>
 <button className={"text-sm text-green-500 dark:text-green-400"} onClick={handleViewRecommendProducts}> 查看更多 </button></div>

@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { workflowApi, type ProcessInstanceDTO, type ProcessMonitorDTO } from '@/api/workflow'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -12,13 +12,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { createToast } from '@/migration/compat/hooks'
+import { useToast } from '@/hooks/useToast'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const toast = createToast()
+const router = useRouter()
+const toast = useToast()
 
 const loading = ref(false)
 const tableData = ref<ProcessInstanceDTO[]>([])
@@ -205,25 +205,25 @@ onMounted(() => {
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>开始时间</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>结束时间</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
-<tbody className={"bg-white divide-y divide-gray-200"}><tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>加载中...</td></tr>
-null
+<tbody className={"bg-white divide-y divide-gray-200"}>{loading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>加载中...</td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>暂无数据</td></tr>) : null))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"8"}>暂无数据</td></tr>) : null}
 {(tableData.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.processInstanceId}><td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.title}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.processName}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.businessKey}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.initiatorName}</td>
-<td className={"px-6 py-4 whitespace-nowrap"}><Badge variant={"default"}>运行中</Badge>
-null
-null
-null
+<td className={"px-6 py-4 whitespace-nowrap"}>{row.status === 'RUNNING' ? (<Badge variant={"default"}>运行中</Badge>) : ((row.status === 'SUSPENDED' ? (<Badge variant={"secondary"}>已挂起</Badge>) : ((row.status === 'COMPLETED' ? (<Badge variant={"outline"}>已完成</Badge>) : ((row.status === 'TERMINATED' ? (<Badge variant={"destructive"}>已终止</Badge>) : (<Badge >{row.status}</Badge>)))))))}
+{row.status === 'SUSPENDED' ? (<Badge variant={"secondary"}>已挂起</Badge>) : ((row.status === 'COMPLETED' ? (<Badge variant={"outline"}>已完成</Badge>) : ((row.status === 'TERMINATED' ? (<Badge variant={"destructive"}>已终止</Badge>) : (<Badge >{row.status}</Badge>)))))}
+{row.status === 'COMPLETED' ? (<Badge variant={"outline"}>已完成</Badge>) : ((row.status === 'TERMINATED' ? (<Badge variant={"destructive"}>已终止</Badge>) : (<Badge >{row.status}</Badge>)))}
+{row.status === 'TERMINATED' ? (<Badge variant={"destructive"}>已终止</Badge>) : (<Badge >{row.status}</Badge>)}
 null</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.startTime}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.endTime}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm space-x-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { viewDetail(row) }}>查看</Button>
 <Button variant={"link"} size={"sm"} onClick={(e) => { viewDiagram(row) }}>流程图</Button>
 <Button variant={"link"} size={"sm"} onClick={(e) => { viewMonitor(row) }}>监控</Button>
-<Button className={"text-yellow-600"} variant={"link"} size={"sm"} onClick={(e) => { suspendInstance(row) }}> 挂起 </Button>
-<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { activateInstance(row) }}> 激活 </Button>
-<Button className={"text-red-600"} variant={"link"} size={"sm"} onClick={(e) => { terminateInstance(row) }}> 终止 </Button></td></tr>))}</tbody></table></div>
+{row.status === 'RUNNING' ? (<Button className={"text-yellow-600"} variant={"link"} size={"sm"} onClick={(e) => { suspendInstance(row) }}> 挂起 </Button>) : null}
+{row.status === 'SUSPENDED' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { activateInstance(row) }}> 激活 </Button>) : null}
+{row.status === 'RUNNING' || row.status === 'SUSPENDED' ? (<Button className={"text-red-600"} variant={"link"} size={"sm"} onClick={(e) => { terminateInstance(row) }}> 终止 </Button>) : null}</td></tr>))}</tbody></table></div>
 <div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.total}
  条记录 </div>
@@ -237,9 +237,9 @@ null</td>
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.page * pagination.size >= pagination.total} onClick={(e) => { pagination.page++; loadData() }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog open={diagramDialogVisible.value} onOpenChange={(e) => { diagramDialogVisible.value = e }}><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >流程图</DialogTitle></DialogHeader>
-<div className={"text-center"}><img className={"max-w-full max-h-96 mx-auto"} src={diagramUrl.value} alt={"流程图"} /></div></DialogContent></Dialog>
+<div className={"text-center"}>{diagramUrl.value ? (<img className={"max-w-full max-h-96 mx-auto"} src={diagramUrl.value} alt={"流程图"} />) : null}</div></DialogContent></Dialog>
 <Dialog open={monitorDialogVisible.value} onOpenChange={(e) => { monitorDialogVisible.value = e }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >流程监控</DialogTitle></DialogHeader>
-<div className={"p-5"}><div className={"grid grid-cols-2 gap-4"}><div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500"}>流程名称</div>
+{monitorData.value ? (<div className={"p-5"}><div className={"grid grid-cols-2 gap-4"}><div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500"}>流程名称</div>
 <div className={"font-medium"}>{monitorData.value?.processName}</div></div>
 <div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500"}>流程状态</div>
 <Badge variant={monitorData.value?.status === 'RUNNING' ? 'default' : 'outline'}>{monitorData.value?.status}</Badge></div>
@@ -254,7 +254,7 @@ null</td>
 <div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500"}>平均耗时</div>
 <div className={"font-medium"}>{formatDuration(monitorData.value?.statistics.averageDuration)}</div></div>
 <div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500"}>预计剩余时间</div>
-<div className={"font-medium"}>{formatDuration(monitorData.value?.statistics.estimatedRemainingTime)}</div></div></div></div></DialogContent></Dialog>
+<div className={"font-medium"}>{formatDuration(monitorData.value?.statistics.estimatedRemainingTime)}</div></div></div></div>) : null}</DialogContent></Dialog>
 <Dialog open={confirmDialogVisible.value} onOpenChange={(e) => { confirmDialogVisible.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >{confirmTitle.value}</DialogTitle></DialogHeader>
 <p className={"text-gray-600"}>{confirmMessage.value}</p>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialogVisible.value = false }}>取消</Button>

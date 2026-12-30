@@ -1,0 +1,84 @@
+
+.vs-i9ml7j .document-edit {
+  padding: 0;
+}
+
+.vs-i9ml7j .edit-card {
+  margin-top: 20px;
+}
+
+.vs-i9ml7j .card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vs-i9ml7j .page-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+.vs-i9ml7j .document-form {
+  padding: 20px 0;
+}
+
+.vs-i9ml7j .editor-container {
+  width: 100%;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  transition: border-color 0.3s;
+}
+
+.vs-i9ml7j .editor-container.is-focus {
+  border-color: #409eff;
+}
+
+.vs-i9ml7j .editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: #f5f7fa;
+  border-bottom: 1px solid #dcdfe6;
+}
+
+.vs-i9ml7j .editor-content {
+  min-height: 400px;
+  padding: 16px;
+  outline: none;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.vs-i9ml7j .editor-content:empty::before {
+  content: attr(placeholder);
+  color: #c0c4cc;
+}
+
+.vs-i9ml7j .editor-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.vs-i9ml7j .editor-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 16px 0;
+}
+
+.vs-i9ml7j .editor-content td,
+.vs-i9ml7j .editor-content th {
+  border: 1px solid #dcdfe6;
+  padding: 8px 12px;
+}
+
+.vs-i9ml7j .upload-demo {
+  width: 100%;
+}
+
+.vs-i9ml7j .el-upload__tip {
+  margin-top: 8px;
+  color: #909399;
+  font-size: 12px;
+}

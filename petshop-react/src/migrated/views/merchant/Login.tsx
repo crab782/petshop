@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Phone, Lock } from '@/migration/compat/icons'
 import axios from 'axios'
 import { toast } from 'sonner'
@@ -12,7 +12,7 @@ import { toast } from 'sonner'
 export const Login = LoginPage
 export default function LoginPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loginForm = ref({
   phone: '',
@@ -100,11 +100,11 @@ const goToUserLogin = () => {
 <form className={"mb-5"} onSubmit={(e) => { e.preventDefault(); return (handleLogin)(e) }}><div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>手机号</label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
 <input type={"text"} placeholder={"请输入手机号"} onBlur={(e) => { validatePhone(loginForm.value?.phone) }} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': formErrors.value?.phone })} /></div>
-<p className={"text-red-500 text-xs mt-1"}>{formErrors.value?.phone}</p></div>
+{formErrors.value?.phone ? (<p className={"text-red-500 text-xs mt-1"}>{formErrors.value?.phone}</p>) : null}</div>
 <div className={"mb-5"}><label className={"text-sm font-medium text-gray-700 mb-2 block"}>密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"} />
 <input type={"password"} placeholder={"请输入密码"} onBlur={(e) => { validatePassword(loginForm.value?.password) }} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleLogin)(e) }} className={cn("w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all", { 'border-red-500': formErrors.value?.password })} /></div>
-<p className={"text-red-500 text-xs mt-1"}>{formErrors.value?.password}</p></div>
+{formErrors.value?.password ? (<p className={"text-red-500 text-xs mt-1"}>{formErrors.value?.password}</p>) : null}</div>
 <button className={"w-full py-3.5 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg text-base font-semibold cursor-pointer transition-all hover:from-green-600 hover:to-green-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-green-500/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none mt-2.5"} type={"submit"} disabled={loginLoading.value}>{loginLoading.value ? '登录中...' : '登录'}</button>
 <div className={"flex items-center justify-center mt-5 gap-2"}><span className={"text-sm text-gray-600"}>还没有账号？</span>
 <button className={"text-sm text-green-500 font-medium hover:underline"} type={"button"} onClick={goToRegister}> 立即注册 </button></div>

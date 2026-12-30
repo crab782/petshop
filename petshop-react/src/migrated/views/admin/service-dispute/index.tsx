@@ -409,16 +409,16 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-bh7sch p-6 space-y-6"}><div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"}><Card ><CardContent className={"pt-6"}><div className={"text-center"}><div className={"animate-pulse h-10 bg-gray-200 rounded mb-2"} />
+<div className={"vs-bh7sch p-6 space-y-6"}><div className={"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"}><Card ><CardContent className={"pt-6"}><div className={"text-center"}>{statsLoading.value ? (<div className={"animate-pulse h-10 bg-gray-200 rounded mb-2"} />) : (<div className={"text-3xl font-bold text-blue-600"}>{disputeStats.value?.total || 0}</div>)}
 null
 <p className={"text-sm text-muted-foreground"}>纠纷总数</p></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"text-center"}><div className={"animate-pulse h-10 bg-gray-200 rounded mb-2"} />
+<Card ><CardContent className={"pt-6"}><div className={"text-center"}>{statsLoading.value ? (<div className={"animate-pulse h-10 bg-gray-200 rounded mb-2"} />) : (<div className={"text-3xl font-bold text-yellow-600"}>{disputeStats.value?.pending || 0}</div>)}
 null
 <p className={"text-sm text-muted-foreground"}>待处理</p></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"text-center"}><div className={"animate-pulse h-10 bg-gray-200 rounded mb-2"} />
+<Card ><CardContent className={"pt-6"}><div className={"text-center"}>{statsLoading.value ? (<div className={"animate-pulse h-10 bg-gray-200 rounded mb-2"} />) : (<div className={"text-3xl font-bold text-orange-600"}>{disputeStats.value?.handling || 0}</div>)}
 null
 <p className={"text-sm text-muted-foreground"}>处理中</p></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"text-center"}><div className={"animate-pulse h-10 bg-gray-200 rounded mb-2"} />
+<Card ><CardContent className={"pt-6"}><div className={"text-center"}>{statsLoading.value ? (<div className={"animate-pulse h-10 bg-gray-200 rounded mb-2"} />) : (<div className={"text-3xl font-bold text-green-600"}>{disputeStats.value?.resolved || 0}</div>)}
 null
 <p className={"text-sm text-muted-foreground"}>已解决</p></div></CardContent></Card></div>
 <Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-3 items-center"}><Input className={"max-w-[300px]"} placeholder={"搜索纠纷编号、用户或商家"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} />
@@ -448,9 +448,37 @@ null
  重置 </Button></div></CardContent></Card>
 <Card ><CardHeader className={"flex flex-row items-center justify-between space-y-0 pb-2"}><CardTitle >纠纷处理列表</CardTitle>
 <Button onClick={fetchDisputes} loading={loading.value}> 刷新列表 </Button></CardHeader>
-<CardContent className={"pt-0"}><div className={"flex justify-center py-12 text-muted-foreground"}> 暂无纠纷记录 </div>
+<CardContent className={"pt-0"}>{!loading.value && filteredDisputes.value?.length === 0 ? (<div className={"flex justify-center py-12 text-muted-foreground"}> 暂无纠纷记录 </div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-12"}><Checkbox  /></TableHead>
+<TableHead className={"w-20"}>纠纷 ID</TableHead>
+<TableHead >纠纷编号</TableHead>
+<TableHead >用户</TableHead>
+<TableHead >商家</TableHead>
+<TableHead >类型</TableHead>
+<TableHead >级别</TableHead>
+<TableHead >状态</TableHead>
+<TableHead >创建时间</TableHead>
+<TableHead >操作</TableHead></TableRow></TableHeader>
+<TableBody >{(filteredDisputes.value)?.map((row) => (<TableRow key={row.id}><TableCell ><Checkbox  /></TableCell>
+<TableCell >{row.id}</TableCell>
+<TableCell >{row.disputeNo}</TableCell>
+<TableCell >{row.username}</TableCell>
+<TableCell >{row.merchantName}</TableCell>
+<TableCell ><Badge variant={"secondary"}>{typeMap[row.type]}</Badge></TableCell>
+<TableCell ><Badge className={cn("", priorityBadgeMap[row.priority])}>{priorityMap[row.priority]}</Badge></TableCell>
+<TableCell ><Badge className={cn("", statusBadgeMap[row.status])}>{statusMap[row.status]}</Badge></TableCell>
+<TableCell >{formatDate(row.createdAt)}</TableCell>
+<TableCell ><div className={"flex flex-wrap gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"w-4 h-4 mr-1"} />
+ 详情 </Button>
+{!row.assignedHandlerId ? (<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleAssignHandler(row) }}><User className={"w-4 h-4 mr-1"} />
+ 分配 </Button>) : null}
+{row.status === 'pending' ? (<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleAudit(row) }}><CheckCircle className={"w-4 h-4 mr-1"} />
+ 审核 </Button>) : null}
+{row.status === 'accepted' || row.status === 'handling' ? (<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleMediate(row) }}><MessageCircle className={"w-4 h-4 mr-1"} />
+ 协调 </Button>) : null}
+{row.status === 'mediating' ? (<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleArbitrate(row) }}><SwitchCamera className={"w-4 h-4 mr-1"} />
+ 仲裁 </Button>) : null}</div></TableCell></TableRow>))}</TableBody></Table>)}
 null
-<div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-muted-foreground"}>共 
+{total.value > 0 ? (<div className={"flex justify-end items-center gap-4 mt-4"}><span className={"text-sm text-muted-foreground"}>共 
 {total.value}
  条</span>
 <select className={"border rounded px-2 py-1"} onChange={(e) => { handleSizeChange(Number(pageSize.value)) }}><option value={10}>10条/页</option>
@@ -460,9 +488,9 @@ null
 <span className={"px-3 py-2 text-sm"}>第 
 {currentPage.value}
  页</span>
-<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}>下一页</Button></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}>下一页</Button></div></div>) : null}</CardContent></Card>
 <Dialog open={detailDialogVisible.value} onOpenChange={(e) => { detailDialogVisible.value = e }}><DialogContent className={"max-w-4xl"}><DialogHeader ><DialogTitle >纠纷详情</DialogTitle></DialogHeader>
-<div className={"space-y-6 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>纠纷编号</Label>
+{selectedDispute.value ? (<div className={"space-y-6 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>纠纷编号</Label>
 <p >{selectedDispute.value?.disputeNo}</p></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>纠纷 ID</Label>
 <p >{selectedDispute.value?.id}</p></div>
@@ -484,30 +512,30 @@ null
 <p >{selectedDispute.value?.reason}</p></div>
 <div className={"col-span-2 space-y-1"}><Label className={"text-muted-foreground"}>纠纷描述</Label>
 <p >{selectedDispute.value?.description}</p></div></div>
-<div ><h4 className={"text-sm font-medium mb-2"}>证据图片</h4>
-<div className={"flex flex-wrap gap-2"}>{(selectedDispute.value?.images)?.map((image, index) => (<img className={"w-[150px] h-[150px] object-contain border rounded"} key={index} src={image} />))}</div></div>
-<div ><h4 className={"text-sm font-medium mb-2"}>商家回应</h4>
+{selectedDispute.value?.images && selectedDispute.value?.images.length > 0 ? (<div ><h4 className={"text-sm font-medium mb-2"}>证据图片</h4>
+<div className={"flex flex-wrap gap-2"}>{(selectedDispute.value?.images)?.map((image, index) => (<img className={"w-[150px] h-[150px] object-contain border rounded"} key={index} src={image} />))}</div></div>) : null}
+{selectedDispute.value?.merchantResponse ? (<div ><h4 className={"text-sm font-medium mb-2"}>商家回应</h4>
 <div className={"bg-blue-50 p-4 rounded-lg"}>{selectedDispute.value?.merchantResponse}</div>
 <p className={"text-xs text-muted-foreground mt-1"}>回应时间：
-{formatDate(selectedDispute.value?.merchantResponseAt || '')}</p></div>
-<div ><h4 className={"text-sm font-medium mb-2"}>平台处理结果</h4>
+{formatDate(selectedDispute.value?.merchantResponseAt || '')}</p></div>) : null}
+{selectedDispute.value?.platformResult ? (<div ><h4 className={"text-sm font-medium mb-2"}>平台处理结果</h4>
 <div className={"bg-green-50 p-4 rounded-lg"}>{selectedDispute.value?.platformResult}</div>
 <p className={"text-xs text-muted-foreground mt-1"}>处理时间：
-{formatDate(selectedDispute.value?.platformResultAt || '')}</p></div>
-<div className={"flex flex-wrap gap-2"}><Button variant={"outline"} onClick={(e) => { handleAssignHandler(selectedDispute.value) }}><User className={"w-4 h-4 mr-2"} />
- 分配处理人 </Button>
-<Button variant={"outline"} onClick={(e) => { handleAudit(selectedDispute.value) }}><CheckCircle className={"w-4 h-4 mr-2"} />
- 审核纠纷 </Button>
-<Button variant={"outline"} onClick={(e) => { handleMediate(selectedDispute.value) }}><MessageCircle className={"w-4 h-4 mr-2"} />
- 协调纠纷 </Button>
-<Button variant={"outline"} onClick={(e) => { handleArbitrate(selectedDispute.value) }}><SwitchCamera className={"w-4 h-4 mr-2"} />
- 仲裁纠纷 </Button>
-<Button variant={"outline"} onClick={(e) => { handleMerchantResponse(selectedDispute.value) }}><FileText className={"w-4 h-4 mr-2"} />
- 商家回应 </Button>
-<Button variant={"outline"} onClick={(e) => { handleConfirmResult(selectedDispute.value) }}><CheckCircle className={"w-4 h-4 mr-2"} />
- 用户确认 </Button>
-<Button variant={"outline"} onClick={(e) => { handleClose(selectedDispute.value) }}><XCircle className={"w-4 h-4 mr-2"} />
- 关闭纠纷 </Button></div></div>
+{formatDate(selectedDispute.value?.platformResultAt || '')}</p></div>) : null}
+<div className={"flex flex-wrap gap-2"}>{!selectedDispute.value.assignedHandlerId ? (<Button variant={"outline"} onClick={(e) => { handleAssignHandler(selectedDispute.value) }}><User className={"w-4 h-4 mr-2"} />
+ 分配处理人 </Button>) : null}
+{selectedDispute.value?.status === 'pending' ? (<Button variant={"outline"} onClick={(e) => { handleAudit(selectedDispute.value) }}><CheckCircle className={"w-4 h-4 mr-2"} />
+ 审核纠纷 </Button>) : null}
+{selectedDispute.value?.status === 'accepted' || selectedDispute.value?.status === 'handling' ? (<Button variant={"outline"} onClick={(e) => { handleMediate(selectedDispute.value) }}><MessageCircle className={"w-4 h-4 mr-2"} />
+ 协调纠纷 </Button>) : null}
+{selectedDispute.value?.status === 'mediating' ? (<Button variant={"outline"} onClick={(e) => { handleArbitrate(selectedDispute.value) }}><SwitchCamera className={"w-4 h-4 mr-2"} />
+ 仲裁纠纷 </Button>) : null}
+{selectedDispute.value?.status !== 'closed' ? (<Button variant={"outline"} onClick={(e) => { handleMerchantResponse(selectedDispute.value) }}><FileText className={"w-4 h-4 mr-2"} />
+ 商家回应 </Button>) : null}
+{selectedDispute.value?.platformResult && !selectedDispute.value.resolvedAt ? (<Button variant={"outline"} onClick={(e) => { handleConfirmResult(selectedDispute.value) }}><CheckCircle className={"w-4 h-4 mr-2"} />
+ 用户确认 </Button>) : null}
+{selectedDispute.value?.status !== 'closed' ? (<Button variant={"outline"} onClick={(e) => { handleClose(selectedDispute.value) }}><XCircle className={"w-4 h-4 mr-2"} />
+ 关闭纠纷 </Button>) : null}</div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={handlerDialogVisible.value} onOpenChange={(e) => { handlerDialogVisible.value = e }}><DialogContent ><DialogHeader ><DialogTitle >分配处理人</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >选择处理人</Label>

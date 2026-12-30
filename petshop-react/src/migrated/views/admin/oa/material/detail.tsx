@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElCompat, ElDescriptions, ElDescriptionsItem, ElDialog, ElEmpty, ElIcon, ElRow, ElScrollbar, ElStatistic, ElTabPane, ElTabs, ElTag } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   ArrowLeft,
@@ -38,8 +38,8 @@ import { Delete, View } from '@/migration/compat/icons'
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
 const material = ref<Material | null>(null)
@@ -216,16 +216,16 @@ onMounted(() => {
 <ElRow gutter={20} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCol span={16}><ElCard className={"main-card"} vSlotHeader={() => (<><div className={"card-header"}><span >素材信息</span>
 <div ><ElButton icon={Download} onClick={handleDownload}>下载</ElButton>
 <ElButton icon={Star} onClick={handleFavorite}>收藏</ElButton>
-<ElButton icon={View} onClick={handlePreview}>预览</ElButton></div></div></>)}><div className={"material-content"} loading={loading.value}><div className={"material-preview"}><div className={"preview-icon"}><ElIcon size={64}><ElCompat __tag="Picture"></ElCompat></ElIcon>
-null
-null
-null
+<ElButton icon={View} onClick={handlePreview}>预览</ElButton></div></div></>)}><div className={"material-content"} loading={loading.value}>{material.value ? (<div className={"material-preview"}><div className={"preview-icon"}>{material.value?.type === 'image' ? (<ElIcon size={64}><ElCompat __tag="Picture"></ElCompat></ElIcon>) : ((material.value?.type === 'video' ? (<ElIcon size={64}><ElCompat __tag="VideoCamera"></ElCompat></ElIcon>) : ((material.value?.type === 'audio' ? (<ElIcon size={64}><ElCompat __tag="Headset"></ElCompat></ElIcon>) : ((material.value?.type === 'document' ? (<ElIcon size={64}><ElCompat __tag="Document"></ElCompat></ElIcon>) : (<ElIcon size={64}><Folder  /></ElIcon>)))))))}
+{material.value?.type === 'video' ? (<ElIcon size={64}><ElCompat __tag="VideoCamera"></ElCompat></ElIcon>) : ((material.value?.type === 'audio' ? (<ElIcon size={64}><ElCompat __tag="Headset"></ElCompat></ElIcon>) : ((material.value?.type === 'document' ? (<ElIcon size={64}><ElCompat __tag="Document"></ElCompat></ElIcon>) : (<ElIcon size={64}><Folder  /></ElIcon>)))))}
+{material.value?.type === 'audio' ? (<ElIcon size={64}><ElCompat __tag="Headset"></ElCompat></ElIcon>) : ((material.value?.type === 'document' ? (<ElIcon size={64}><ElCompat __tag="Document"></ElCompat></ElIcon>) : (<ElIcon size={64}><Folder  /></ElIcon>)))}
+{material.value?.type === 'document' ? (<ElIcon size={64}><ElCompat __tag="Document"></ElCompat></ElIcon>) : (<ElIcon size={64}><Folder  /></ElIcon>)}
 null</div>
 <div className={"preview-info"}><h2 className={"material-title"}>{material.value?.title}</h2>
 <div className={"material-tags"}><ElTag type={statusTagType(material.value?.status)}>{material.value?.status === 'active' ? '启用' : material.value?.status === 'archived' ? '已归档' : '已禁用'}</ElTag>
 <ElTag type={permissionTagType(material.value?.permission)} style={["margin-left: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{material.value?.permissionName}</ElTag>
-<ElTag type={"info"} style={["margin-left: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{material.value?.typeName}</ElTag></div></div></div>
-<ElDescriptions column={2} border={true}><ElDescriptionsItem label={"素材 ID"}>{material.value?.id}</ElDescriptionsItem>
+<ElTag type={"info"} style={["margin-left: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{material.value?.typeName}</ElTag></div></div></div>) : null}
+{material.value ? (<ElDescriptions column={2} border={true}><ElDescriptionsItem label={"素材 ID"}>{material.value?.id}</ElDescriptionsItem>
 <ElDescriptionsItem label={"文件名称"}>{material.value?.fileName}</ElDescriptionsItem>
 <ElDescriptionsItem label={"文件大小"}>{formatFileSize(material.value?.fileSize)}</ElDescriptionsItem>
 <ElDescriptionsItem label={"文件类型"}>{material.value?.fileType}</ElDescriptionsItem>
@@ -239,36 +239,36 @@ null</div>
 <ElDescriptionsItem label={"版本号"}>{material.value?.version}</ElDescriptionsItem>
 <ElDescriptionsItem label={"创建时间"}>{formatDate(material.value?.createdAt)}</ElDescriptionsItem>
 <ElDescriptionsItem label={"更新时间"}>{formatDate(material.value?.updatedAt)}</ElDescriptionsItem>
-<ElDescriptionsItem label={"过期时间"} span={2}>{formatDate(material.value?.expiryDate)}</ElDescriptionsItem>
-<ElDescriptionsItem label={"标签"} span={2}>{(material.value?.tags)?.map((tag, index) => (<ElTag key={index} size={"small"} style={["margin-right: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{tag}</ElTag>))}</ElDescriptionsItem>
-<ElDescriptionsItem label={"描述"} span={2}>{material.value?.description}</ElDescriptionsItem>
-<ElDescriptionsItem label={"可见部门"} span={2}>{material.value?.visibleDepartmentNames.join('、')}</ElDescriptionsItem></ElDescriptions></div></ElCard>
-<ElCard style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotHeader={() => (<><span >素材描述</span></>)}><div className={"description-content"}>{material.value?.description}</div>
+{material.value?.expiryDate ? (<ElDescriptionsItem label={"过期时间"} span={2}>{formatDate(material.value?.expiryDate)}</ElDescriptionsItem>) : null}
+{material.value?.tags && material.value?.tags.length ? (<ElDescriptionsItem label={"标签"} span={2}>{(material.value?.tags)?.map((tag, index) => (<ElTag key={index} size={"small"} style={["margin-right: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{tag}</ElTag>))}</ElDescriptionsItem>) : null}
+{material.value?.description ? (<ElDescriptionsItem label={"描述"} span={2}>{material.value?.description}</ElDescriptionsItem>) : null}
+{material.value?.visibleDepartmentNames && material.value?.visibleDepartmentNames.length ? (<ElDescriptionsItem label={"可见部门"} span={2}>{material.value?.visibleDepartmentNames.join('、')}</ElDescriptionsItem>) : null}</ElDescriptions>) : null}</div></ElCard>
+<ElCard style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} vSlotHeader={() => (<><span >素材描述</span></>)}>{material.value?.description ? (<div className={"description-content"}>{material.value?.description}</div>) : (<ElEmpty description={"暂无描述"} />)}
 null</ElCard></ElCol>
 <ElCol span={8}><ElTabs type={"border-card"} onTabChange={handleTabChange}><ElTabPane label={"基本信息"} name={"detail"}><div className={"stats-panel"}><ElStatistic title={"下载次数"} value={material.value?.downloadCount || 0} />
 <ElStatistic title={"预览次数"} value={material.value?.viewCount || 0} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <ElStatistic title={"收藏次数"} value={material.value?.favoriteCount || 0} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></ElTabPane>
-<ElTabPane label={"下载记录"} name={"downloads"}><ElScrollbar height={"400px"}><div className={"record-list"}>{(downloadRecords.value)?.map((record) => (<div className={"record-item"} key={record.id}><div className={"record-info"}><ElIcon className={"record-icon"}><User  /></ElIcon>
+<ElTabPane label={"下载记录"} name={"downloads"}><ElScrollbar height={"400px"}>{downloadRecords.value?.length > 0 ? (<div className={"record-list"}>{(downloadRecords.value)?.map((record) => (<div className={"record-item"} key={record.id}><div className={"record-info"}><ElIcon className={"record-icon"}><User  /></ElIcon>
 <div className={"record-detail"}><div className={"record-name"}>{record.downloaderName}</div>
 <div className={"record-meta"}><span >{record.downloaderDepartment || '未知部门'}</span>
 <span className={"divider"}>|</span>
 <span >{record.downloadType === 'download' ? '下载' : record.downloadType === 'preview' ? '预览' : '打印'}</span></div></div></div>
 <div className={"record-time"}><ElIcon ><Clock  /></ElIcon>
-<span >{formatDate(record.downloadAt)}</span></div></div>))}</div>
+<span >{formatDate(record.downloadAt)}</span></div></div>))}</div>) : (<ElEmpty description={"暂无下载记录"} />)}
 null</ElScrollbar></ElTabPane>
-<ElTabPane label={"版本历史"} name={"versions"}><ElScrollbar height={"400px"}><div className={"version-list"}>{(versions.value)?.map((version) => (<div key={version.id} className={cn("version-item", { active: version.version === material.value?.version })}><div className={"version-info"}><div className={"version-number"}><ElTag type={version.version === material.value?.version ? 'success' : 'info'} size={"small"}> v
+<ElTabPane label={"版本历史"} name={"versions"}><ElScrollbar height={"400px"}>{versions.value?.length > 0 ? (<div className={"version-list"}>{(versions.value)?.map((version) => (<div key={version.id} className={cn("version-item", { active: version.version === material.value?.version })}><div className={"version-info"}><div className={"version-number"}><ElTag type={version.version === material.value?.version ? 'success' : 'info'} size={"small"}> v
 {version.version}</ElTag>
-<ElTag type={"success"} size={"small"} style={["margin-left: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}> 当前版本 </ElTag></div>
+{version.version === material.value?.version ? (<ElTag type={"success"} size={"small"} style={["margin-left: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}> 当前版本 </ElTag>) : null}</div>
 <div className={"version-meta"}><span >{formatFileSize(version.fileSize)}</span>
 <span className={"divider"}>|</span>
 <span >{formatDate(version.uploadedAt)}</span></div></div>
 <div className={"version-uploader"}>{version.uploaderName}</div>
-<div className={"version-changelog"}>{version.changeLog}</div>
-<div className={"version-actions"}><ElButton type={"primary"} size={"small"} text={true} onClick={(e) => { handleVersionRestore(version) }}> 恢复此版本 </ElButton>
-<ElButton type={"primary"} size={"small"} text={true} onClick={(e) => { window.open(version.fileUrl, '_blank') }}> 下载 </ElButton></div></div>))}</div>
+{version.changeLog ? (<div className={"version-changelog"}>{version.changeLog}</div>) : null}
+<div className={"version-actions"}>{version.version !== material.value?.version ? (<ElButton type={"primary"} size={"small"} text={true} onClick={(e) => { handleVersionRestore(version) }}> 恢复此版本 </ElButton>) : null}
+<ElButton type={"primary"} size={"small"} text={true} onClick={(e) => { window.open(version.fileUrl, '_blank') }}> 下载 </ElButton></div></div>))}</div>) : (<ElEmpty description={"暂无版本历史"} />)}
 null</ElScrollbar></ElTabPane></ElTabs></ElCol></ElRow>
-<ElDialog title={"素材预览"} width={"80%"} closeOnClickModal={false}><div className={"preview-dialog-content"}><img src={previewUrl.value} alt={"预览"} style={["max-width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
-null</div></ElDialog></div>
+<ElDialog title={"素材预览"} width={"80%"} closeOnClickModal={false}><div className={"preview-dialog-content"}>{material.value?.type === 'image' ? (<img src={previewUrl.value} alt={"预览"} style={["max-width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />) : ((material.value?.type === 'video' ? (<video src={previewUrl.value} controls={true} style={["max-width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />) : null))}
+{material.value?.type === 'video' ? (<video src={previewUrl.value} controls={true} style={["max-width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />) : null}</div></ElDialog></div>
     ) }
   })
   return __vm.__jsx()

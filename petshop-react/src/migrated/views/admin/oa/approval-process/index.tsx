@@ -152,7 +152,7 @@ onMounted(() => {
 <ElOption label={"禁用"} value={"inactive"} /></ElSelect></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Search} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
-<ElCard className={"table-card"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span >审批流程列表</span>
+<ElCard className={"table-card"} vSlotHeader={() => (<><div className={"card-header"}><span >审批流程列表</span>
 <ElButton type={"primary"} icon={Plus} onClick={handleAdd}>新增流程</ElButton></div></>)}><ElTable loading={loading.value} data={tableData.value} border={true} stripe={true}><ElTableColumn prop={"id"} label={"ID"} width={"80"} />
 <ElTableColumn prop={"name"} label={"流程名称"} min-width={"200"} />
 <ElTableColumn prop={"type"} label={"流程类型"} width={"120"} vSlotDefault={({ row }) => (<>{processTypes.find(t => t.value === row.type)?.label || row.type}</>)} />
@@ -164,7 +164,7 @@ onMounted(() => {
 <ElButton type={"primary"} icon={Edit} size={"small"} text={true} onClick={(e) => { handleEdit(row) }}>编辑</ElButton>
 <ElButton type={"danger"} icon={Delete} size={"small"} text={true} onClick={(e) => { handleDelete(row) }}>删除</ElButton></>)} /></ElTable>
 <div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={pagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} /></div></ElCard>
-<ElDialog title={editMode.value ? '编辑审批流程' : '新增审批流程'} width={"600px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={editMode.value ? '编辑审批流程' : '新增审批流程'} width={"600px"} vSlotFooter={() => (<><ElButton onClick={(e) => { dialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} onClick={handleSubmit}>确定</ElButton></>)}><ElForm model={currentForm.value} label-width={"100px"}><ElFormItem label={"流程名称"} required={true}><ElInput placeholder={"请输入流程名称"} /></ElFormItem>
 <ElFormItem label={"流程类型"} required={true}><ElSelect placeholder={"请选择流程类型"}>{(processTypes)?.map((item) => (<ElOption key={item.value} label={item.label} value={item.value} />))}</ElSelect></ElFormItem>
 <ElFormItem label={"状态"} required={true}><ElRadioGroup ><ElRadio label={"active"}>启用</ElRadio>

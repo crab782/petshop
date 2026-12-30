@@ -2,6 +2,7 @@
 /* 由 petshop-vue 自动迁移生成：views/admin/oa/task/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { DynamicComponent, RouterLinkCompat } from '@/migration/compat/jsx'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, reactive } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -34,7 +35,7 @@ import {
   Home,
   ChevronRight as ChevronRightIcon
 } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
@@ -60,15 +61,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
-import { DynamicComponent } from '@/migration/compat/jsx'
-import { RouterLinkCompat } from '@/migration/compat/jsx'
-
-
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const statsLoading = ref(false)
@@ -392,14 +389,14 @@ onMounted(() => {
 <CardContent ><div className={cn("relative", { 'opacity-50': statsLoading.value })}><div className={"grid grid-cols-4 gap-5 mb-5"}>{(statCards.value)?.map((stat) => (<div className={"flex items-center p-4 bg-muted/50 rounded-lg border-l-4"} key={stat.label} style={[{ borderLeftColor: stat.color.replace('bg-', '').replace('-500', '') }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={cn("w-12 h-12 rounded-lg flex items-center justify-center mr-4", stat.color + '/20 text-' + stat.color.replace('bg-', '').replace('-500', '-500'))}><DynamicComponent is={stat.icon} className={cn("h-6 w-6", stat.color.replace('bg-', 'text-').replace('-500', '-600'))} /></div>
 <div ><div className={"text-2xl font-semibold"}>{stat.value}</div>
 <div className={"text-sm text-muted-foreground"}>{stat.label}</div></div></div>))}</div>
-<div className={"flex gap-10 pt-5 border-t"}><div className={"flex-1 flex items-center gap-3"}><span className={"text-sm text-muted-foreground whitespace-nowrap"}>完成率</span>
+{statistics.value ? (<div className={"flex gap-10 pt-5 border-t"}><div className={"flex-1 flex items-center gap-3"}><span className={"text-sm text-muted-foreground whitespace-nowrap"}>完成率</span>
 <div className={"flex-1 h-2.5 bg-muted rounded-full overflow-hidden"}><div className={"h-full bg-primary transition-all"} style={[{ width: `${statistics.completionRate}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"text-base font-semibold min-w-[50px]"}>{statistics.value?.completionRate}
 %</span></div>
 <div className={"flex-1 flex items-center gap-3"}><span className={"text-sm text-muted-foreground whitespace-nowrap"}>按时完成率</span>
 <div className={"flex-1 h-2.5 bg-muted rounded-full overflow-hidden"}><div className={"h-full bg-green-500 transition-all"} style={[{ width: `${statistics.onTimeRate}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"text-base font-semibold min-w-[50px]"}>{statistics.value?.onTimeRate}
-%</span></div></div></div></CardContent></Card>
+%</span></div></div>) : null}</div></CardContent></Card>
 <Card ><CardContent className={"pt-6"}><div className={"flex flex-wrap items-end gap-4"}><div className={"flex flex-col space-y-2"}><Label >任务标题</Label>
 <Input className={"w-[180px]"} placeholder={"请输入标题"} /></div>
 <div className={"flex flex-col space-y-2"}><Label >负责人</Label>
@@ -416,13 +413,13 @@ onMounted(() => {
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
 <Card ><CardHeader ><div className={"flex items-center justify-between"}><CardTitle >任务列表</CardTitle>
-<div className={"flex gap-3"}><Button variant={"secondary"} onClick={handleBatchAssign}><User className={"h-4 w-4 mr-2"} />
+<div className={"flex gap-3"}>{selectedRows.value?.length > 0 ? (<Button variant={"secondary"} onClick={handleBatchAssign}><User className={"h-4 w-4 mr-2"} />
  批量分配 (
 {selectedRows.value?.length}
-) </Button>
+) </Button>) : null}
 <Button onClick={handleAdd}><Plus className={"h-4 w-4 mr-2"} />
  创建任务 </Button></div></div></CardHeader>
-<CardContent ><div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"} /></div>
+<CardContent ><div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"} /></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-12"}><Checkbox modelValue={isAllSelected.value} onUpdate={(v) => { toggleAllSelection }} className={cn("", { 'opacity-50': isIndeterminate.value })} /></th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[70px]"}>ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium min-w-[200px]"}>任务标题</th>
@@ -438,7 +435,7 @@ onMounted(() => {
 <td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Avatar className={"h-7 w-7"}><span className={"text-xs"}>{row.assigneeName?.charAt(0)}</span></Avatar>
 <span >{row.assigneeName}</span></div></td>
 <td className={"px-4 py-3"}><Badge variant={priorityMap[row.priority]?.variant}>{priorityMap[row.priority]?.text}</Badge></td>
-<td className={"px-4 py-3"}><Badge variant={"destructive"}> 已逾期 </Badge>
+<td className={"px-4 py-3"}>{isOverdue(row) ? (<Badge variant={"destructive"}> 已逾期 </Badge>) : (<Badge variant={statusMap[row.status]?.variant}>{statusMap[row.status]?.text}</Badge>)}
 null</td>
 <td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><div className={"flex-1 h-2.5 bg-muted rounded-full overflow-hidden"}><div className={cn("h-full transition-all", row.status === 'completed' ? 'bg-green-500' : 'bg-primary')} style={[{ width: `${row.progress}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"text-xs text-muted-foreground min-w-[35px]"}>{row.progress}
@@ -450,11 +447,11 @@ null</td>
  查看 </Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4 mr-1"} />
  编辑 </Button>
-<Button className={"text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleComplete(row) }}><Check className={"h-4 w-4 mr-1"} />
- 完成 </Button>
+{row.status !== 'completed' && !isOverdue(row) ? (<Button className={"text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleComplete(row) }}><Check className={"h-4 w-4 mr-1"} />
+ 完成 </Button>) : null}
 <Button className={"text-red-600 hover:text-red-700 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4 mr-1"} />
  删除 </Button></div></td></tr>))}
-<tr ><td className={"h-24 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr></tbody></table></div></div>
+{tableData.value?.length === 0 && !loading.value ? (<tr ><td className={"h-24 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {pagination.value?.total}
  条</span>

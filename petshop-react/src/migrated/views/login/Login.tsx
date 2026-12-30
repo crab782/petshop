@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Lock, Phone, Store, Settings, Eye, EyeOff } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import request from '@/api/request'
 export const Login = LoginPage
 export default function LoginPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loginForm = reactive({
   phone: '',
@@ -114,13 +114,13 @@ const togglePasswordVisibility = () => {
 <form className={"space-y-5"} onSubmit={(e) => { e.preventDefault(); return (handleLogin)(e) }}><div className={"space-y-2"}><Label htmlFor={"phone"}>手机号</Label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input className={"pl-10 h-11"} id={"phone"} type={"text"} placeholder={"请输入11位手机号"} onBlur={validatePhone} /></div>
-<p className={"text-sm text-red-500"}>{errors.phone}</p></div>
+{errors.phone ? (<p className={"text-sm text-red-500"}>{errors.phone}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"password"}>密码</Label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input className={"pl-10 pr-10 h-11"} id={"password"} type={showPassword.value ? 'text' : 'password'} placeholder={"请输入密码"} onBlur={validatePassword} />
-<button className={"absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"} type={"button"} onClick={togglePasswordVisibility}><Eye className={"h-4 w-4"} />
+<button className={"absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"} type={"button"} onClick={togglePasswordVisibility}>{!showPassword.value ? (<Eye className={"h-4 w-4"} />) : (<EyeOff className={"h-4 w-4"} />)}
 null</button></div>
-<p className={"text-sm text-red-500"}>{errors.password}</p>
+{errors.password ? (<p className={"text-sm text-red-500"}>{errors.password}</p>) : null}
 <div className={"flex justify-end"}><button className={"text-sm font-medium text-green-600 hover:text-green-700 hover:underline"} type={"button"} onClick={goToForgotPassword}> 忘记密码？ </button></div></div>
 <Button className={"w-full h-11 text-base font-semibold bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700"} type={"submit"} loading={loginLoading.value}> 登录 </Button>
 <div className={"flex items-center justify-center gap-2 mt-4"}><span className={"text-sm text-gray-500"}>还没有账号？</span>

@@ -162,7 +162,9 @@ const ServiceItemEditPage: React.FC = () => {
     setLoading(true)
     try {
       const detail = await getServiceItemDetail(editId)
-      const data = (detail as any).data
+      const raw = detail as any
+      const data = raw?.data ?? raw
+      if (!data) throw new Error('服务项目详情为空')
       setFormData({
         id: data.id,
         name: data.name,

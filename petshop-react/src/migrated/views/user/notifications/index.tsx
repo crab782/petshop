@@ -32,7 +32,6 @@ import './index.migrated.css'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -273,17 +272,39 @@ onMounted(() => {
 <SelectContent ><SelectItem value={"all"}>全部</SelectItem>
 <SelectItem value={"unread"}>未读</SelectItem>
 <SelectItem value={"read"}>已读</SelectItem></SelectContent></Select></div>
-<div ><Button variant={"outline"} size={"sm"} onClick={handleMarkAllAsRead}> 全部标为已读 </Button></div></div></CardHeader>
-<CardContent className={"pt-4"}><div className={"flex items-center gap-3 p-3 bg-gray-50 rounded-lg mb-4"}><span className={"text-sm text-gray-600"}>已选择 
+<div >{unreadCount.value > 0 ? (<Button variant={"outline"} size={"sm"} onClick={handleMarkAllAsRead}> 全部标为已读 </Button>) : null}</div></div></CardHeader>
+<CardContent className={"pt-4"}>{selectedIds.value?.length > 0 ? (<div className={"flex items-center gap-3 p-3 bg-gray-50 rounded-lg mb-4"}><span className={"text-sm text-gray-600"}>已选择 
 {selectedIds.value?.length}
  条</span>
 <Button variant={"default"} size={"sm"} onClick={handleBatchMarkRead}><Check className={"h-4 w-4 mr-1"} />
  批量标记已读 </Button>
 <Button variant={"destructive"} size={"sm"} onClick={handleBatchDelete}><Trash2 className={"h-4 w-4 mr-1"} />
- 批量删除 </Button></div>
-<div className={"min-h-[200px] flex items-center justify-center"}><div className={"flex items-center gap-2 text-gray-500"}><Loader2 className={"h-5 w-5 animate-spin"} />
- 加载中... </div></div>
-null
+ 批量删除 </Button></div>) : null}
+{loading.value ? (<div className={"min-h-[200px] flex items-center justify-center"}><div className={"flex items-center gap-2 text-gray-500"}><Loader2 className={"h-5 w-5 animate-spin"} />
+ 加载中... </div></div>) : ((filteredList.value?.length === 0 ? (<div className={"min-h-[200px] flex flex-col items-center justify-center gap-4"}><Mail className={"h-12 w-12 text-gray-300"} />
+<p className={"text-gray-500"}>暂无通知</p></div>) : (<div className={"notification-list"}>{(filteredList.value)?.map((row) => (<div className={"notification-item border-b border-gray-100 last:border-b-0"} key={row.id}><div className={"flex items-center p-3 hover:bg-gray-50 transition-colors rounded-lg"}><Checkbox className={"mr-3"} modelValue={selectedIds.value?.includes(row.id)} onUpdate={(v) => { handleCheckboxChange(row, v) }} />
+<div className={"mr-3"}><span className={cn("", ['px-2 py-1 rounded-full text-xs font-medium', getTypeBadgeColor(row.type)])}>{getTypeLabel(row.type)}</span></div>
+<div className={"flex-1 cursor-pointer flex items-start gap-3"} onClick={(e) => { handleViewDetail(row) }}><div className={"notification-icon flex items-center justify-center w-10 h-10 rounded-lg flex-shrink-0"} style={[{ backgroundColor: getNotificationIconColor(row.type) + '20', color: getNotificationIconColor(row.type) }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><DynamicComponent className={"h-5 w-5"} is={getNotificationIcon(row.type)} /></div>
+<div className={"flex-1 min-w-0"}><div className={"flex items-center gap-2 mb-1"}><span className={"text-sm font-medium text-gray-800"}>{row.title}</span>
+{!row.isRead ? (<span className={"px-2 py-0.5 text-xs bg-red-100 text-red-800 rounded-full"}> 未读 </span>) : null}</div>
+<p className={"text-xs text-gray-600 truncate"}>{row.summary}</p>
+<p className={"text-xs text-gray-400 mt-1"}>{row.createTime}</p></div></div>
+<div className={"ml-3 flex items-center gap-1"}><span className={cn("", ['px-2 py-1 rounded-full text-xs font-medium', row.isRead ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800'])}>{row.isRead ? '已读' : '未读'}</span></div>
+<div className={"ml-3 flex items-center gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>查看</Button>
+{!row.isRead ? (<Button className={"text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleMarkAsRead(row) }}> 标记已读 </Button>) : null}
+<Button className={"text-red-500 hover:text-red-600 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}> 删除 </Button></div></div></div>))}</div>)))}
+{filteredList.value?.length === 0 ? (<div className={"min-h-[200px] flex flex-col items-center justify-center gap-4"}><Mail className={"h-12 w-12 text-gray-300"} />
+<p className={"text-gray-500"}>暂无通知</p></div>) : (<div className={"notification-list"}>{(filteredList.value)?.map((row) => (<div className={"notification-item border-b border-gray-100 last:border-b-0"} key={row.id}><div className={"flex items-center p-3 hover:bg-gray-50 transition-colors rounded-lg"}><Checkbox className={"mr-3"} modelValue={selectedIds.value?.includes(row.id)} onUpdate={(v) => { handleCheckboxChange(row, v) }} />
+<div className={"mr-3"}><span className={cn("", ['px-2 py-1 rounded-full text-xs font-medium', getTypeBadgeColor(row.type)])}>{getTypeLabel(row.type)}</span></div>
+<div className={"flex-1 cursor-pointer flex items-start gap-3"} onClick={(e) => { handleViewDetail(row) }}><div className={"notification-icon flex items-center justify-center w-10 h-10 rounded-lg flex-shrink-0"} style={[{ backgroundColor: getNotificationIconColor(row.type) + '20', color: getNotificationIconColor(row.type) }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><DynamicComponent className={"h-5 w-5"} is={getNotificationIcon(row.type)} /></div>
+<div className={"flex-1 min-w-0"}><div className={"flex items-center gap-2 mb-1"}><span className={"text-sm font-medium text-gray-800"}>{row.title}</span>
+{!row.isRead ? (<span className={"px-2 py-0.5 text-xs bg-red-100 text-red-800 rounded-full"}> 未读 </span>) : null}</div>
+<p className={"text-xs text-gray-600 truncate"}>{row.summary}</p>
+<p className={"text-xs text-gray-400 mt-1"}>{row.createTime}</p></div></div>
+<div className={"ml-3 flex items-center gap-1"}><span className={cn("", ['px-2 py-1 rounded-full text-xs font-medium', row.isRead ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800'])}>{row.isRead ? '已读' : '未读'}</span></div>
+<div className={"ml-3 flex items-center gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>查看</Button>
+{!row.isRead ? (<Button className={"text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleMarkAsRead(row) }}> 标记已读 </Button>) : null}
+<Button className={"text-red-500 hover:text-red-600 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}> 删除 </Button></div></div></div>))}</div>)}
 null</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >通知详情</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"flex items-start gap-4 mb-4"}><div className={"detail-icon flex items-center justify-center w-14 h-14 rounded-xl flex-shrink-0"} style={[{ backgroundColor: getNotificationIconColor(currentNotification.type) + '20', color: getNotificationIconColor(currentNotification.type) }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><DynamicComponent className={"h-8 w-8"} is={getNotificationIcon(currentNotification.type)} /></div>

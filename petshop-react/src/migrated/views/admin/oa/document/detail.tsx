@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElCompat, ElDivider, ElIcon, ElLink, ElPagination, ElTabPane, ElTable, ElTableColumn, ElTabs, ElTag } from '@/migration/compat/element'
 import { ref, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import {
   ArrowLeft,
   FileText,
@@ -60,8 +60,8 @@ interface ReadRecord {
   status: 'read' | 'unread'
 }
 
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const documentData = ref<DocumentDetail | null>(null)
@@ -239,10 +239,10 @@ onMounted(async () => {
 <ElBreadcrumbItem to={{ path: '/admin/oa' }}>OA 管理</ElBreadcrumbItem>
 <ElBreadcrumbItem to={{ path: '/admin/oa/document' }}>公文管理</ElBreadcrumbItem>
 <ElBreadcrumbItem >公文详情</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"detail-card"} shadow={"hover"} loading={loading.value} vSlotHeader={({ row }) => (<><div className={"card-header"}><ElButton icon={ArrowLeft} onClick={handleBack}>返回</ElButton>
-<div className={"header-actions"}><ElButton type={"warning"} icon={Edit} onClick={handleEdit}> 编辑 </ElButton>
-<ElButton type={"warning"} icon={RefreshLeft} onClick={handleWithdraw}> 撤回 </ElButton>
-<ElButton icon={Print} onClick={handlePrint}>打印</ElButton></div></div></>)}><ElTabs ><ElTabPane label={"公文详情"} name={"detail"}><div className={"document-content"}><div className={"document-header"}><h1 className={"document-title"}>{documentData.value?.title}</h1>
+<ElCard className={"detail-card"} shadow={"hover"} loading={loading.value} vSlotHeader={() => (<><div className={"card-header"}><ElButton icon={ArrowLeft} onClick={handleBack}>返回</ElButton>
+<div className={"header-actions"}>{documentData.value?.status === 'draft' || documentData.value?.status === 'archived' ? (<ElButton type={"warning"} icon={Edit} onClick={handleEdit}> 编辑 </ElButton>) : null}
+{documentData.value?.status === 'published' ? (<ElButton type={"warning"} icon={RefreshLeft} onClick={handleWithdraw}> 撤回 </ElButton>) : null}
+<ElButton icon={Print} onClick={handlePrint}>打印</ElButton></div></div></>)}>{documentData.value ? (<ElTabs ><ElTabPane label={"公文详情"} name={"detail"}><div className={"document-content"}><div className={"document-header"}><h1 className={"document-title"}>{documentData.value?.title}</h1>
 <div className={"document-meta"}><div className={"meta-item"}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
 <span >发文字号：
 {documentData.value?.docNumber}</span></div>
@@ -265,14 +265,14 @@ onMounted(async () => {
 <ElTag type={"info"} size={"large"} style={["margin-left: 12px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{getTypeLabel(documentData.value?.type)}</ElTag></div></div>
 <ElDivider  />
 <div className={"document-body"}><div className={"content-text"} /></div>
-<ElDivider  />
-<div className={"attachments-section"}><h3 className={"section-title"}>附件列表</h3>
+{documentData.value?.attachments && documentData.value?.attachments.length > 0 ? (<ElDivider  />) : null}
+{documentData.value?.attachments && documentData.value?.attachments.length > 0 ? (<div className={"attachments-section"}><h3 className={"section-title"}>附件列表</h3>
 <ElTable data={documentData.value?.attachments} stripe={true}><ElTableColumn prop={"name"} label={"附件名称"} min-width={"200"} vSlotDefault={({ row }) => (<><ElLink type={"primary"} underline={false} onClick={(e) => { handleDownload(row) }}><ElIcon ><ElCompat __tag="Document"></ElCompat></ElIcon>
  
 {row.name}</ElLink></>)} />
 <ElTableColumn prop={"size"} label={"文件大小"} width={"120"} vSlotDefault={({ row }) => (<>{formatFileSize(row.size)}</>)} />
 <ElTableColumn prop={"uploadTime"} label={"上传时间"} width={"180"} vSlotDefault={({ row }) => (<>{formatDate(row.uploadTime)}</>)} />
-<ElTableColumn label={"操作"} width={"120"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} size={"small"} icon={Download} onClick={(e) => { handleDownload(row) }}> 下载 </ElButton></>)} /></ElTable></div>
+<ElTableColumn label={"操作"} width={"120"} vSlotDefault={({ row }) => (<><ElButton type={"primary"} size={"small"} icon={Download} onClick={(e) => { handleDownload(row) }}> 下载 </ElButton></>)} /></ElTable></div>) : null}
 <div className={"document-footer"}><div className={"footer-item"}><span className={"label"}>创建时间：</span>
 <span className={"value"}>{formatDate(documentData.value?.createdAt)}</span></div>
 <div className={"footer-item"}><span className={"label"}>更新时间：</span>
@@ -283,7 +283,7 @@ onMounted(async () => {
 <ElTableColumn prop={"readTime"} label={"阅读时间"} width={"180"} vSlotDefault={({ row }) => (<>{formatDate(row.readTime)}</>)} />
 <ElTableColumn prop={"readDuration"} label={"阅读时长"} width={"120"} vSlotDefault={({ row }) => (<>{formatDuration(row.readDuration)}</>)} />
 <ElTableColumn prop={"status"} label={"状态"} width={"100"} vSlotDefault={({ row }) => (<><ElTag type={row.status === 'read' ? 'success' : 'warning'} size={"small"}>{row.status === 'read' ? '已读' : '未读'}</ElTag></>)} /></ElTable>
-<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={readRecordsPagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handleReadRecordsPageChange} onSizeChange={handleReadRecordsPageSizeChange} /></div></div></ElTabPane></ElTabs></ElCard></div>
+<div className={"pagination-wrapper"}><ElPagination pageSizes={[10, 20, 50, 100]} total={readRecordsPagination.value?.total} layout={"total, sizes, prev, pager, next, jumper"} onCurrentChange={handleReadRecordsPageChange} onSizeChange={handleReadRecordsPageSizeChange} /></div></div></ElTabPane></ElTabs>) : null}</ElCard></div>
     ) }
   })
   return __vm.__jsx()

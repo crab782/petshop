@@ -2,15 +2,16 @@
 /* 由 petshop-vue 自动迁移生成：components/ui/avatar/AvatarImage.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { cn } from '@/lib/utils'
 import { RadixVueCompat } from '@/migration/compat/vue-packages'
 import { cn } from '@/lib/utils'
 import { defineProps } from '@/migration/compat'
 
-const { AvatarImage } = RadixVueCompat
-import { cn } from '@/lib/utils'
 
 export default function AvatarImagePage() {
   const __vm = useCompatSetup(() => {
+const { AvatarImage } = RadixVueCompat
+
 interface Props {
   src: string
   alt?: string

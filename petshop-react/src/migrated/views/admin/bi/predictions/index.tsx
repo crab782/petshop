@@ -563,10 +563,61 @@ onUnmounted(() => {
                   ? 'border-primary text-primary'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               ])}>{tab.label}</button>))}</div>
-<div className={"flex items-center gap-2"}><Badge variant={modelStatus.value[activeTab.value] === 'active' ? 'default' : 'secondary'}><Loader2 className={"w-3 h-3 mr-1 animate-spin"} />
+<div className={"flex items-center gap-2"}>{modelStatus.value[activeTab.value] ? (<Badge variant={modelStatus.value[activeTab.value] === 'active' ? 'default' : 'secondary'}>{modelStatus.value[activeTab.value] !== 'active' ? (<Loader2 className={"w-3 h-3 mr-1 animate-spin"} />) : null}
  
-{modelStatus.value[activeTab.value] === 'active' ? '模型正常' : '模型训练中'}</Badge></div></div></CardHeader>
-<CardContent ><div className={"flex justify-center items-center py-12"}><Loader2 className={"w-6 h-6 animate-spin text-gray-400"} /></div>
+{modelStatus.value[activeTab.value] === 'active' ? '模型正常' : '模型训练中'}</Badge>) : null}</div></div></CardHeader>
+<CardContent >{loading.value ? (<div className={"flex justify-center items-center py-12"}><Loader2 className={"w-6 h-6 animate-spin text-gray-400"} /></div>) : (<div className={"prediction-content min-h-[400px]"}><><div className={"grid grid-cols-4 gap-6 mb-6"}><Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>预测总营收</div>
+<div className={"text-2xl font-bold text-gray-900 mb-2"}> ¥
+{revenueData.value?.total?.predicted?.toLocaleString()}</div>
+<div className={cn("text-sm font-bold", revenueData.value?.total?.growth >= 0 ? 'text-green-600' : 'text-red-600')}>{revenueData.value?.total?.growth >= 0 ? '↑' : '↓'}
+ 
+{Math.abs(revenueData.value?.total?.growth || 0)}
+% </div></CardContent></Card>
+<Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>当前营收</div>
+<div className={"text-2xl font-bold text-gray-900"}> ¥
+{revenueData.value?.total?.current?.toLocaleString()}</div></CardContent></Card>
+<Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>预测置信度</div>
+<div className={"text-2xl font-bold text-gray-900"}>{(revenueData.value?.total?.confidence || 0) * 100}
+% </div></CardContent></Card>
+<Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>增长趋势</div>
+<div className={cn("text-2xl font-bold", revenueData.value?.total?.growth >= 0 ? 'text-green-600' : 'text-red-600')}>{revenueData.value?.total?.growth >= 0 ? '↑' : '↓'}
+ 
+{Math.abs(revenueData.value?.total?.growth || 0)}
+% </div></CardContent></Card></div>
+<div className={"space-y-6"}><div className={"w-full border border-gray-200 rounded-lg p-4 bg-white"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div className={"w-full border border-gray-200 rounded-lg p-4 bg-white"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></>
+<><div className={"grid grid-cols-4 gap-6 mb-6"}><Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>预测总订单</div>
+<div className={"text-2xl font-bold text-gray-900 mb-2"}>{orderData.value?.total?.predicted?.toLocaleString()}</div>
+<div className={cn("text-sm font-bold", orderData.value?.total?.growth >= 0 ? 'text-green-600' : 'text-red-600')}>{orderData.value?.total?.growth >= 0 ? '↑' : '↓'}
+ 
+{Math.abs(orderData.value?.total?.growth || 0)}
+% </div></CardContent></Card>
+<Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>当前订单</div>
+<div className={"text-2xl font-bold text-gray-900"}>{orderData.value?.total?.current?.toLocaleString()}</div></CardContent></Card>
+<Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>预测置信度</div>
+<div className={"text-2xl font-bold text-gray-900"}>{(orderData.value?.total?.confidence || 0) * 100}
+% </div></CardContent></Card>
+<Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>高峰时段</div>
+<div className={"text-lg font-bold text-gray-900"}>{orderData.value?.seasonality?.peakDays?.slice(0, 2)?.join(', ') || '暂无'}</div></CardContent></Card></div>
+<div className={"space-y-6"}><div className={"w-full border border-gray-200 rounded-lg p-4 bg-white"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div className={"w-full border border-gray-200 rounded-lg p-4 bg-white"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></>
+<><div className={"grid grid-cols-4 gap-6 mb-6"}><Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>预测总用户</div>
+<div className={"text-2xl font-bold text-gray-900 mb-2"}>{userData.value?.total?.predicted?.toLocaleString()}</div>
+<div className={cn("text-sm font-bold", userData.value?.total?.growth >= 0 ? 'text-green-600' : 'text-red-600')}>{userData.value?.total?.growth >= 0 ? '↑' : '↓'}
+ 
+{Math.abs(userData.value?.total?.growth || 0)}
+% </div></CardContent></Card>
+<Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>当前用户</div>
+<div className={"text-2xl font-bold text-gray-900"}>{userData.value?.total?.current?.toLocaleString()}</div></CardContent></Card>
+<Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>预计新增</div>
+<div className={"text-2xl font-bold text-green-600"}> +
+{userData.value?.total?.newUsers?.toLocaleString()}</div></CardContent></Card>
+<Card ><CardContent className={"pt-6 text-center"}><div className={"text-sm text-gray-500 mb-3"}>预计流失</div>
+<div className={"text-2xl font-bold text-red-600"}> -
+{userData.value?.total?.churnUsers?.toLocaleString()}</div></CardContent></Card></div>
+<div className={"space-y-6"}><div className={"w-full border border-gray-200 rounded-lg p-4 bg-white"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div className={"w-full border border-gray-200 rounded-lg p-4 bg-white"} style={["height: 400px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></>
+{!loading.value && ((!revenueData.value && activeTab.value === 'revenue') || (!orderData.value && activeTab.value === 'order') || (!userData.value && activeTab.value === 'user')) ? (<div className={"text-center py-12 text-gray-500"}> 暂无预测数据 </div>) : null}</div>)}
 null</CardContent></Card>
 <Dialog ><DialogContent ><DialogHeader ><DialogTitle >预测配置</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >置信水平: 

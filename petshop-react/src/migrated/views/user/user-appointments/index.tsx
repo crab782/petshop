@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, computed, onUnmounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, Calendar, Timer, AlertTriangle } from '@/migration/compat/icons'
 import { getUserAppointments, cancelAppointment, type Appointment } from '@/api/user'
@@ -31,7 +31,7 @@ interface AppointmentWithExtra extends Appointment {
   petName?: string
 }
 
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const appointments = ref<AppointmentWithExtra[]>([])
 const statusFilter = ref<string>('全部')
@@ -290,9 +290,45 @@ onUnmounted(() => {
 <th className={"px-4 py-3 text-center text-sm font-medium text-gray-600"}>排队号</th>
 <th className={"px-4 py-3 text-center text-sm font-medium text-gray-600"}>状态</th>
 <th className={"px-4 py-3 text-center text-sm font-medium text-gray-600"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"7"}><div className={"flex items-center justify-center gap-2"}><div className={"animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"} />
- 加载中... </div></td></tr></tbody>
-null
+{loading.value ? (<tbody ><tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"7"}><div className={"flex items-center justify-center gap-2"}><div className={"animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"} />
+ 加载中... </div></td></tr></tbody>) : ((filteredAppointments.value?.length === 0 ? (<tbody ><tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"7"}> 暂无预约记录 </td></tr></tbody>) : (<tbody >{(filteredAppointments.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition-colors"} key={row.id}><td className={"px-4 py-3 text-center text-sm"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm max-w-[150px]"}><div className={"service-name font-medium text-gray-800"}>{row.serviceName}</div>
+{row.petName ? (<div className={"pet-name text-xs text-gray-400 mt-1"}>宠物: 
+{row.petName}</div>) : null}</td>
+<td className={"px-4 py-3 text-center text-sm text-gray-600 max-w-[130px] truncate"}>{row.merchantName}</td>
+<td className={"px-4 py-3 text-center text-sm"}><div className={"appointment-time font-medium text-gray-800"}>{row.appointmentTime}</div>
+{row.timeSlot ? (<div className={"time-slot text-xs text-blue-500 mt-1"}>{row.timeSlot}</div>) : null}</td>
+<td className={"px-4 py-3 text-center"}>{row.queueNumber && (row.status === 'checked_in' || row.status === 'in_service') ? (<div className={"queue-number"}><Badge className={"text-sm"} variant={"secondary"}>{row.queueNumber}
+号 </Badge></div>) : (<span className={"text-gray-300"}>-</span>)}
+null</td>
+<td className={"px-4 py-3 text-center"}><Badge variant={statusTagVariant(row.status) === 'outline' ? 'outline' : 'secondary'} className={cn("", ['text-xs', statusTagVariant(row.status) === 'destructive' ? 'bg-red-500 text-white' : '', statusTagVariant(row.status) === 'default' ? 'bg-blue-500 text-white' : '', statusTagVariant(row.status) === 'secondary' ? 'bg-green-500 text-white' : '', statusTagVariant(row.status) === 'outline' ? '' : ''])}>{getStatusLabel(row.status)}</Badge>
+{row.status === 'pending_payment' ? (<div className={"countdown flex items-center justify-center mt-1.5 text-yellow-600 text-xs"}><Timer className={"h-3 w-3 mr-1 animate-pulse"} />
+<span className={"font-mono font-semibold"}>{paymentCountdowns.value[row.id]}</span></div>) : null}</td>
+<td className={"px-4 py-3 text-center"}><div className={"action-buttons flex flex-wrap gap-1.5 justify-center"}>{canPay(row.status) ? (<Button className={"bg-green-500 hover:bg-green-600 rounded-full"} size={"sm"} onClick={(e) => { handlePay(row) }}> 支付 </Button>) : null}
+{canCheckIn(row) ? (<Button className={"bg-blue-500 hover:bg-blue-600 rounded-full"} size={"sm"} onClick={(e) => { handleCheckIn(row) }}> 签到 </Button>) : null}
+{canViewQueue(row.status) ? (<Button className={"rounded-full"} variant={"outline"} size={"sm"} onClick={(e) => { handleViewQueue(row) }}> 查看排队 </Button>) : null}
+{canReview(row.status) ? (<Button className={"bg-yellow-500 hover:bg-yellow-600 rounded-full"} size={"sm"} onClick={(e) => { handleReview(row) }}> 评价 </Button>) : null}
+<Button className={"rounded-full"} variant={"outline"} size={"sm"} onClick={(e) => { handleDetail(row) }}> 详情 </Button>
+{canCancel(row.status) ? (<Button className={"text-red-500 border-red-300 hover:bg-red-50 rounded-full"} variant={"outline"} size={"sm"} onClick={(e) => { handleCancel(row) }}> 取消 </Button>) : null}</div></td></tr>))}</tbody>)))}
+{filteredAppointments.value?.length === 0 ? (<tbody ><tr ><td className={"px-4 py-12 text-center text-gray-500"} colSpan={"7"}> 暂无预约记录 </td></tr></tbody>) : (<tbody >{(filteredAppointments.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50 transition-colors"} key={row.id}><td className={"px-4 py-3 text-center text-sm"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm max-w-[150px]"}><div className={"service-name font-medium text-gray-800"}>{row.serviceName}</div>
+{row.petName ? (<div className={"pet-name text-xs text-gray-400 mt-1"}>宠物: 
+{row.petName}</div>) : null}</td>
+<td className={"px-4 py-3 text-center text-sm text-gray-600 max-w-[130px] truncate"}>{row.merchantName}</td>
+<td className={"px-4 py-3 text-center text-sm"}><div className={"appointment-time font-medium text-gray-800"}>{row.appointmentTime}</div>
+{row.timeSlot ? (<div className={"time-slot text-xs text-blue-500 mt-1"}>{row.timeSlot}</div>) : null}</td>
+<td className={"px-4 py-3 text-center"}>{row.queueNumber && (row.status === 'checked_in' || row.status === 'in_service') ? (<div className={"queue-number"}><Badge className={"text-sm"} variant={"secondary"}>{row.queueNumber}
+号 </Badge></div>) : (<span className={"text-gray-300"}>-</span>)}
+null</td>
+<td className={"px-4 py-3 text-center"}><Badge variant={statusTagVariant(row.status) === 'outline' ? 'outline' : 'secondary'} className={cn("", ['text-xs', statusTagVariant(row.status) === 'destructive' ? 'bg-red-500 text-white' : '', statusTagVariant(row.status) === 'default' ? 'bg-blue-500 text-white' : '', statusTagVariant(row.status) === 'secondary' ? 'bg-green-500 text-white' : '', statusTagVariant(row.status) === 'outline' ? '' : ''])}>{getStatusLabel(row.status)}</Badge>
+{row.status === 'pending_payment' ? (<div className={"countdown flex items-center justify-center mt-1.5 text-yellow-600 text-xs"}><Timer className={"h-3 w-3 mr-1 animate-pulse"} />
+<span className={"font-mono font-semibold"}>{paymentCountdowns.value[row.id]}</span></div>) : null}</td>
+<td className={"px-4 py-3 text-center"}><div className={"action-buttons flex flex-wrap gap-1.5 justify-center"}>{canPay(row.status) ? (<Button className={"bg-green-500 hover:bg-green-600 rounded-full"} size={"sm"} onClick={(e) => { handlePay(row) }}> 支付 </Button>) : null}
+{canCheckIn(row) ? (<Button className={"bg-blue-500 hover:bg-blue-600 rounded-full"} size={"sm"} onClick={(e) => { handleCheckIn(row) }}> 签到 </Button>) : null}
+{canViewQueue(row.status) ? (<Button className={"rounded-full"} variant={"outline"} size={"sm"} onClick={(e) => { handleViewQueue(row) }}> 查看排队 </Button>) : null}
+{canReview(row.status) ? (<Button className={"bg-yellow-500 hover:bg-yellow-600 rounded-full"} size={"sm"} onClick={(e) => { handleReview(row) }}> 评价 </Button>) : null}
+<Button className={"rounded-full"} variant={"outline"} size={"sm"} onClick={(e) => { handleDetail(row) }}> 详情 </Button>
+{canCancel(row.status) ? (<Button className={"text-red-500 border-red-300 hover:bg-red-50 rounded-full"} variant={"outline"} size={"sm"} onClick={(e) => { handleCancel(row) }}> 取消 </Button>) : null}</div></td></tr>))}</tbody>)}
 null</table></div></CardContent></Card></div>
 <Dialog ><DialogContent className={"max-w-[450px]"}><DialogHeader ><DialogTitle >确认取消预约</DialogTitle></DialogHeader>
 <div className={"py-4"}><p className={"cancel-warning text-base text-gray-800 mb-4"}>确定要取消该预约吗？</p>

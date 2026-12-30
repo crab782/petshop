@@ -8,7 +8,6 @@ import { HelpCircle, TrendingUp, TrendingDown } from '@/migration/compat/icons'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
-const value: any = undefined
 const clickable: any = undefined
 const title: any = undefined
 const tip: any = undefined
@@ -53,7 +52,7 @@ const formattedValue = computed(() => {
     if (props.value >= 10000) {
       return (props.value / 10000).toFixed(1) + '万'
     }
-    return props.Number(value ?? 0).toLocaleString()
+    return props.value.toLocaleString()
   }
 
   return props.value
@@ -75,17 +74,17 @@ function handleClick() {
       'transition-all duration-300',
       clickable && 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg'
     ))}><CardContent className={"p-5"}><div className={"flex items-center justify-between mb-3"}><span className={"text-sm text-muted-foreground"}>{title}</span>
-<div className={"relative group"}><HelpCircle className={"h-4 w-4 text-muted-foreground/50 cursor-help"} />
-<div className={"absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs bg-gray-900 text-white rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"}>{tip}</div></div></div>
+{tip ? (<div className={"relative group"}><HelpCircle className={"h-4 w-4 text-muted-foreground/50 cursor-help"} />
+<div className={"absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs bg-gray-900 text-white rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"}>{tip}</div></div>) : null}</div>
 <div className={"flex items-baseline gap-1"}><span className={"text-2xl font-semibold text-foreground"}>{formattedValue.value}</span>
-<span className={"text-sm text-muted-foreground"}>{unit}</span></div>
-<div className={cn("", cn(
+{unit ? (<span className={"text-sm text-muted-foreground"}>{unit}</span>) : null}</div>
+{showTrend.value ? (<div className={cn("", cn(
           'flex items-center gap-1 mt-2 text-xs',
           trendDirection === 'up' ? 'text-green-600' : 'text-red-500'
-        ))}><TrendingUp className={"h-3 w-3"} />
-null
-<span >{trendText.value}</span></div>
-<div className={"mt-2 text-xs text-muted-foreground"}>{subtitle}</div></CardContent></Card>
+        ))}>{trendDirection === 'up' ? (<TrendingUp className={"h-3 w-3"} />) : ((trendDirection === 'down' ? (<TrendingDown className={"h-3 w-3"} />) : null))}
+{trendDirection === 'down' ? (<TrendingDown className={"h-3 w-3"} />) : null}
+<span >{trendText.value}</span></div>) : null}
+{subtitle ? (<div className={"mt-2 text-xs text-muted-foreground"}>{subtitle}</div>) : null}</CardContent></Card>
     ) }
   })
   return __vm.__jsx()

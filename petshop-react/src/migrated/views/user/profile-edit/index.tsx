@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Camera, User as UserIcon, Calendar, Phone, Mail, ChevronLeft } from '@/migration/compat/icons'
 import { getUserInfo as getUserInfoApi, updateUserInfo } from '@/api/auth'
@@ -29,7 +29,7 @@ interface UserProfile {
   birthday: string
 }
 
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const imageUrl = ref('')
 const formErrors = ref<Record<string, string>>({})
@@ -161,7 +161,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-idp2rf profile-edit max-w-[600px] mx-auto"}><h1 className={"page-title text-2xl font-bold text-gray-800 mb-6"}>编辑资料</h1>
 <Card className={"mb-6"}><CardHeader ><span className={"font-semibold"}>头像上传</span></CardHeader>
-<CardContent ><div className={"avatar-content flex flex-col items-center gap-5 py-5"}><img className={"w-[120px] h-[120px] rounded-full object-cover border-2 border-gray-200"} src={imageUrl.value} alt={"头像"} />
+<CardContent ><div className={"avatar-content flex flex-col items-center gap-5 py-5"}>{imageUrl.value ? (<img className={"w-[120px] h-[120px] rounded-full object-cover border-2 border-gray-200"} src={imageUrl.value} alt={"头像"} />) : (<div className={"w-[120px] h-[120px] rounded-full bg-gray-100 flex items-center justify-center border-2 border-gray-200"}><UserIcon className={"h-12 w-12 text-gray-400"} /></div>)}
 null
 <label className={"cursor-pointer"} htmlFor={"avatar-upload"}><Button className={"flex items-center gap-2"} variant={"outline"}><Camera className={"h-4 w-4"} />
  选择图片 </Button></label>
@@ -171,7 +171,7 @@ null
 <CardContent ><div className={"profile-form max-w-[400px] space-y-5"}><div className={"form-item"}><Label className={"mb-2"}>昵称 
 <span className={"text-red-500"}>*</span></Label>
 <Input placeholder={"请输入昵称"} maxLength={"20"} onBlur={(e) => { validateField('nickname', profileForm.nickname) }} className={cn("", { 'border-red-500': formErrors.value?.nickname })} />
-<p className={"text-xs text-red-500 mt-1"}>{formErrors.value?.nickname}</p></div>
+{formErrors.value?.nickname ? (<p className={"text-xs text-red-500 mt-1"}>{formErrors.value?.nickname}</p>) : null}</div>
 <div className={"form-item"}><Label className={"mb-2"}>性别</Label>
 <div className={"flex gap-4"}>{(genderOptions)?.map((item) => (<button key={item.value} type={"button"} onClick={(e) => { profileForm.gender = item.value }} className={cn("", [
                   'px-4 py-2 text-sm rounded-full border transition-all',
@@ -186,12 +186,12 @@ null
 <span className={"text-red-500"}>*</span></Label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input placeholder={"请输入手机号"} maxLength={"11"} onBlur={(e) => { validateField('phone', profileForm.phone) }} className={cn("pl-9", { 'border-red-500': formErrors.value?.phone })} /></div>
-<p className={"text-xs text-red-500 mt-1"}>{formErrors.value?.phone}</p></div>
+{formErrors.value?.phone ? (<p className={"text-xs text-red-500 mt-1"}>{formErrors.value?.phone}</p>) : null}</div>
 <div className={"form-item"}><Label className={"mb-2"}>邮箱 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"relative"}><Mail className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"} />
 <Input placeholder={"请输入邮箱"} maxLength={"100"} onBlur={(e) => { validateField('email', profileForm.email) }} className={cn("pl-9", { 'border-red-500': formErrors.value?.email })} /></div>
-<p className={"text-xs text-red-500 mt-1"}>{formErrors.value?.email}</p></div>
+{formErrors.value?.email ? (<p className={"text-xs text-red-500 mt-1"}>{formErrors.value?.email}</p>) : null}</div>
 <div className={"flex gap-3 pt-4"}><Button loading={loading.value} onClick={handleSave}>保存</Button>
 <Button variant={"outline"} onClick={handleCancel}>取消</Button></div></div></CardContent></Card></div>
     ) }

@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Search, RefreshCcw, Trash2, Eye, Edit2, Plus, FolderOpen, CheckCircle2, X } from '@/migration/compat/icons'
 import type { OperationProject } from '@/api/pms/operation-project'
@@ -44,13 +44,11 @@ import {
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import './index.migrated.css'
-const budget: any = undefined
-
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const tableData = ref<OperationProject[]>([])
 const loading = ref(false)
@@ -241,9 +239,9 @@ onMounted(() => {
  新建项目 </Button>
 <Button variant={"destructive"} disabled={selectedIds.value?.length === 0} onClick={handleBatchDelete}><Trash2 className={"w-4 h-4 mr-1"} />
  批量删除 </Button></div>
-<div className={"toolbar-right"}><span className={"selected-count"}> 已选择 
+<div className={"toolbar-right"}>{selectedIds.value?.length > 0 ? (<span className={"selected-count"}> 已选择 
 {selectedIds.value?.length}
- 项 </span></div></div></CardContent></Card>
+ 项 </span>) : null}</div></div></CardContent></Card>
 <Card className={"table-card"}><CardContent className={"p-0"}><div className={"table-wrapper"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[50px]"} />
 <TableHead className={"w-[80px]"}>项目 ID</TableHead>
 <TableHead >项目名称</TableHead>
@@ -259,8 +257,8 @@ onMounted(() => {
 <TableCell >{row.projectName}</TableCell>
 <TableCell ><Badge variant={projectTypeMap[row.projectType]?.variant}>{projectTypeMap[row.projectType]?.text}</Badge></TableCell>
 <TableCell ><Badge variant={statusMap[row.status]?.variant}>{statusMap[row.status]?.text}</Badge></TableCell>
-<TableCell ><span >¥
-{row.Number(budget ?? 0).toLocaleString()}</span>
+<TableCell >{row.budget ? (<span >¥
+{row.budget.toLocaleString()}</span>) : (<span >-</span>)}
 null</TableCell>
 <TableCell >{row.startDate}</TableCell>
 <TableCell >{row.endDate}</TableCell>
@@ -268,10 +266,10 @@ null</TableCell>
 <TableCell className={"text-right"}><div className={"flex justify-end gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleView(row) }}><Eye className={"w-4 h-4"} /></Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit2 className={"w-4 h-4"} /></Button>
 <DropdownMenu ><DropdownMenuTrigger as-child={true}><Button variant={"ghost"} size={"sm"}> 更多 </Button></DropdownMenuTrigger>
-<DropdownMenuContent align={"end"}><DropdownMenuItem onClick={(e) => { handleStatusChange(row, 'completed') }}><CheckCircle2 className={"w-4 h-4 mr-2"} />
- 标记为已完成 </DropdownMenuItem>
-<DropdownMenuItem onClick={(e) => { handleStatusChange(row, 'cancelled') }}><X className={"w-4 h-4 mr-2"} />
- 标记为已取消 </DropdownMenuItem>
+<DropdownMenuContent align={"end"}>{row.status !== 'completed' ? (<DropdownMenuItem onClick={(e) => { handleStatusChange(row, 'completed') }}><CheckCircle2 className={"w-4 h-4 mr-2"} />
+ 标记为已完成 </DropdownMenuItem>) : null}
+{row.status !== 'cancelled' ? (<DropdownMenuItem onClick={(e) => { handleStatusChange(row, 'cancelled') }}><X className={"w-4 h-4 mr-2"} />
+ 标记为已取消 </DropdownMenuItem>) : null}
 <DropdownMenuSeparator  />
 <DropdownMenuItem className={"text-red-600"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4 mr-2"} />
  删除 </DropdownMenuItem></DropdownMenuContent></DropdownMenu></div></TableCell></TableRow>))}</TableBody></Table></div>

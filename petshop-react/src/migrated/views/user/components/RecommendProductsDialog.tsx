@@ -179,7 +179,12 @@ const getStockStatus = (product: Product) => {
 <p className={"header-subtitle"}>{getSubtitle.value}</p></div>
 <ElButton type={"info"} size={"small"} plain={true} onClick={handleLater}> 稍后再说 </ElButton></div>
 <ElDivider  />
-<div className={"recommend-content"}><div className={"empty-state"}><ElEmpty description={"暂无推荐商品"} /></div>
+<div className={"recommend-content"}>{displayProducts.value?.length === 0 ? (<div className={"empty-state"}><ElEmpty description={"暂无推荐商品"} /></div>) : (<ElRow className={"product-list"} gutter={16}>{(displayProducts.value)?.map((product) => (<ElCol key={product.id} xs={24} sm={12} md={8} lg={6}><ElCard shadow={"hover"} onClick={(e) => { !getStockStatus(product).disabled && handleSelectProduct(product.id) }} className={cn("", ['product-card', { selected: selectedProductIds.value?.includes(product.id) }])}><div className={"product-card-content"}><div className={"product-image-wrapper"}><ElImage className={"product-image"} src={product.image || 'https://via.placeholder.com/200x200'} fit={"cover"} vSlotError={() => (<><div className={"image-placeholder"}><ElIcon size={40}><ElCompat __tag="InfoFilled"></ElCompat></ElIcon></div></>)} />
+{selectedProductIds.value?.includes(product.id) ? (<div className={"product-overlay"}><ElIcon size={32} color={"#fff"}><ShoppingCart  /></ElIcon></div>) : null}</div>
+<div className={"product-info"}><h4 className={"product-name"} title={product.name}>{product.name}</h4>
+<p className={"product-desc"} title={product.description}>{product.description || '暂无描述'}</p>
+<div className={"product-meta"}><span className={"product-price"}>{formatPrice(product.price)}</span>
+<ElTag type={getStockStatus(product).type} size={"small"}>{getStockStatus(product).text}</ElTag></div></div></div></ElCard></ElCol>))}</ElRow>)}
 null</div>
 <ElDivider  />
 <div className={"recommend-footer"}><div className={"selected-info"}><span >已选择 

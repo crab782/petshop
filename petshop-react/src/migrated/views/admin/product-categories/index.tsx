@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import {
   getProductCategories,
@@ -32,7 +32,7 @@ interface Category {
   createdAt: string
 }
 
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const categoryTree = ref<Category[]>([])
 const searchKeyword = ref('')
@@ -159,7 +159,42 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
-<Card ><CardContent className={"pt-6"}><div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+<Card ><CardContent className={"pt-6"}>{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b"}><th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-20"}>类目 ID</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground"}>类目名称</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>商品数量</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-20"}>排序</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24"}>状态</th>
+<th className={"py-3 px-4 text-center text-sm font-medium text-muted-foreground w-40"}>创建时间</th>
+<th className={"py-3 px-4 text-left text-sm font-medium text-muted-foreground w-64"}>操作</th></tr></thead>
+<tbody >{(categoryTree.value)?.map((category) => (<><tr className={"border-b last:border-0 hover:bg-muted/50"}><td className={"py-3 px-4 text-sm"}>{category.id}</td>
+<td className={"py-3 px-4"}><div className={"flex items-center gap-2"}>{category.children && category.children.length > 0 ? (<button className={"text-muted-foreground hover:text-foreground"} onClick={(e) => { toggleExpand(category.id) }}>{isExpanded(category.id) ? (<span >▼</span>) : (<span >▶</span>)}
+null</button>) : (<span className={"w-4"} />)}
+null
+<span className={"font-medium"}>{category.name}</span></div></td>
+<td className={"py-3 px-4 text-sm text-center"}>{category.productCount}</td>
+<td className={"py-3 px-4 text-sm text-center"}>{category.sort}</td>
+<td className={"py-3 px-4 text-center"}><Switch modelValue={category.status} onUpdate={(v) => { handleToggleStatus(category) }} /></td>
+<td className={"py-3 px-4 text-sm text-center"}>{category.createdAt}</td>
+<td className={"py-3 px-4"}><div className={"flex gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(category) }}><Edit className={"h-3 w-3 mr-1"} />
+ 编辑 </Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleManageAttributes(category) }}><Settings className={"h-3 w-3 mr-1"} />
+ 属性 </Button>
+<Button className={"text-destructive hover:text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(category) }}><Trash2 className={"h-3 w-3 mr-1"} />
+ 删除 </Button></div></td></tr>
+<>{(category.children)?.map((child) => (<tr className={"border-b last:border-0 hover:bg-muted/50 bg-muted/30"} key={child.id}><td className={"py-3 px-4 text-sm pl-8"}>{child.id}</td>
+<td className={"py-3 px-4 pl-8"}><span className={"font-medium"}>└ 
+{child.name}</span></td>
+<td className={"py-3 px-4 text-sm text-center"}>{child.productCount}</td>
+<td className={"py-3 px-4 text-sm text-center"}>{child.sort}</td>
+<td className={"py-3 px-4 text-center"}><Switch modelValue={child.status} onUpdate={(v) => { handleToggleStatus(child) }} /></td>
+<td className={"py-3 px-4 text-sm text-center"}>{child.createdAt}</td>
+<td className={"py-3 px-4"}><div className={"flex gap-1"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleEdit(child) }}><Edit className={"h-3 w-3 mr-1"} />
+ 编辑 </Button>
+<Button variant={"ghost"} size={"sm"} onClick={(e) => { handleManageAttributes(child) }}><Settings className={"h-3 w-3 mr-1"} />
+ 属性 </Button>
+<Button className={"text-destructive hover:text-destructive"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(child) }}><Trash2 className={"h-3 w-3 mr-1"} />
+ 删除 </Button></div></td></tr>))}</></>))}
+{categoryTree.value?.length === 0 ? (<tr ><td className={"py-8 text-center text-muted-foreground"} colSpan={"7"}>暂无数据</td></tr>) : null}</tbody></table></div>)}
 null</CardContent></Card></div>
     ) }
   })

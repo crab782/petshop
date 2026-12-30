@@ -2,15 +2,16 @@
 /* 由 petshop-vue 自动迁移生成：views/merchant/pms/appointments/calendar.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElButton, ElCalendar, ElCard, ElIcon } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref } from '@/migration/compat'
-const { Calendar } = ElementPlusIcons
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import './calendar.migrated.css'
 
 export default function CalendarPage() {
   const __vm = useCompatSetup(() => {
+const { Calendar } = ElementPlusIcons
+
 const currentDate = ref(new Date())
 
 const events = ref([
@@ -39,13 +40,13 @@ const handleEventClick = (event: any) => {
 }
 
     return { __jsx: () => (
-<div className={"vs-bjolyf pms-appointments-calendar"}><ElCard shadow={"never"} vSlotHeader={({ data }) => (<><div className={"card-header"}><span className={"title"}>预约日历</span>
+<div className={"vs-bjolyf pms-appointments-calendar"}><ElCard shadow={"never"} vSlotHeader={() => (<><div className={"card-header"}><span className={"title"}>预约日历</span>
 <ElButton type={"primary"} size={"small"}><ElIcon ><Calendar  /></ElIcon>
  今天 </ElButton></div></>)}><ElCalendar vSlotDateCell={({ data }) => (<><div className={cn("calendar-cell", { 'is-today': data.isSelected })}><div className={"date-number"}>{data.day.split('-').pop()}</div>
-<div className={"events-container"}>{(data.events.slice(0, 2))?.map((event, index) => (<div className={"event-item"} key={index} style={[{ backgroundColor: event.color }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{event.title}</div>))}
-<div className={"more-events"}> +
+{data.events && data.events.length > 0 ? (<div className={"events-container"}>{(data.events.slice(0, 2))?.map((event, index) => (<div className={"event-item"} key={index} style={[{ backgroundColor: event.color }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{event.title}</div>))}
+{data.events.length > 2 ? (<div className={"more-events"}> +
 {data.events.length - 2}
- 更多 </div></div></div></>)} /></ElCard></div>
+ 更多 </div>) : null}</div>) : null}</div></>)} /></ElCard></div>
     ) }
   })
   return __vm.__jsx()

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Check, RefreshCw } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -16,8 +16,8 @@ import { getTaskById, updateTaskProgress, completeTask, getTaskLogs } from '@/ap
 export const Detail = DetailPage
 export default function DetailPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -143,7 +143,7 @@ onMounted(() => {
 <div className={"vs-vxc2g task-detail max-w-4xl mx-auto"}><Card loading={loading.value}><CardHeader ><div className={"flex items-center gap-4"}><Button className={"flex items-center gap-2"} variant={"ghost"} onClick={goBack}><ArrowLeft className={"w-4 h-4"} />
  返回 </Button>
 <h2 className={"text-xl font-semibold flex-1"}>任务详情</h2></div></CardHeader>
-<CardContent className={"space-y-8"}><div ><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>任务信息</CardTitle>
+{task.value ? (<CardContent className={"space-y-8"}><div ><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>任务信息</CardTitle>
 <div className={"rounded-lg border overflow-hidden"}><div className={"grid grid-cols-2"}><div className={"flex border-b border-r p-3 bg-muted/50"}><span className={"font-medium w-24"}>任务 ID</span>
 <span >{task.value?.id}</span></div>
 <div className={"flex border-b p-3 bg-muted/50"}><span className={"font-medium w-24"}>任务状态</span>
@@ -162,11 +162,11 @@ onMounted(() => {
 <div className={"w-full bg-gray-200 rounded-full h-2.5"}><div className={cn("h-2.5 rounded-full transition-all", task.value?.status === 'completed' ? 'bg-green-500' : 'bg-blue-500')} style={[{ width: `${task.progress}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div></div>
 <div className={"flex border-r p-3"}><span className={"font-medium w-24"}>截止时间</span>
 <span className={cn("", { 'text-red-500': isOverdue, 'text-yellow-500': isUrgent })}>{formatDate(task.value?.dueDate)}</span>
-<Badge className={"ml-2 text-xs"} variant={"destructive"}>已超期</Badge>
-null</div>
+{isOverdue ? (<Badge className={"ml-2 text-xs"} variant={"destructive"}>已超期</Badge>) : ((isUrgent ? (<Badge className={"ml-2 text-xs"} variant={"default"}>即将超期</Badge>) : null))}
+{isUrgent ? (<Badge className={"ml-2 text-xs"} variant={"default"}>即将超期</Badge>) : null}</div>
 <div className={"flex p-3"}><span className={"font-medium w-24"}>创建时间</span>
 <span >{formatDate(task.value?.createdAt)}</span></div></div></div></div>
-<div ><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>效率分析</CardTitle>
+{efficiencyMetrics ? (<div ><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>效率分析</CardTitle>
 <div className={"grid grid-cols-4 gap-4"}><Card className={"text-center"}><CardContent className={"pt-6"}><div className={"text-sm text-muted-foreground mb-2"}>已进行天数</div>
 <div className={"text-2xl font-bold"}>{efficiencyMetrics.totalDays}
 天</div></CardContent></Card>
@@ -177,22 +177,22 @@ null</div>
 <div className={"text-2xl font-bold"}>{efficiencyMetrics.expectedDailyProgress}
 %</div></CardContent></Card>
 <Card className={"text-center"}><CardContent className={"pt-6"}><div className={"text-sm text-muted-foreground mb-2"}>剩余天数</div>
-<div className={cn("text-2xl font-bold", remainingDays <= 3 ? 'text-red-500' : 'text-green-500')}>{remainingDays > 0 ? remainingDays + '天' : '已到期'}</div></CardContent></Card></div></div>
-<div ><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>更新进度</CardTitle>
+<div className={cn("text-2xl font-bold", remainingDays <= 3 ? 'text-red-500' : 'text-green-500')}>{remainingDays > 0 ? remainingDays + '天' : '已到期'}</div></CardContent></Card></div></div>) : null}
+{task.value?.status !== 'completed' && task.value?.status !== 'cancelled' ? (<div ><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>更新进度</CardTitle>
 <div className={"flex items-center gap-5 p-5 bg-muted rounded-lg"}><input className={"flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"} type={"range"} min={"0"} max={"100"} step={"5"} />
 <span className={"text-sm font-medium w-12 text-center"}>{progress.value}
 %</span>
 <Button className={"flex items-center gap-2"} onClick={updateProgress} loading={submitting.value}><RefreshCw className={"w-4 h-4"} />
  更新 </Button>
-<Button className={"flex items-center gap-2"} variant={"secondary"} onClick={complete} loading={submitting.value}><Check className={"w-4 h-4"} />
- 完成任务 </Button></div></div>
+{progress.value === 100 ? (<Button className={"flex items-center gap-2"} variant={"secondary"} onClick={complete} loading={submitting.value}><Check className={"w-4 h-4"} />
+ 完成任务 </Button>) : null}</div></div>) : null}
 <div ><CardTitle className={"text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3"}>任务日志</CardTitle>
-<div className={"space-y-4"}>{(logs.value)?.map((log) => (<div className={"border-l-2 border-muted pl-4 pb-4 relative"} key={log.id}><div className={"absolute -left-1.5 top-0 w-3 h-3 rounded-full bg-blue-500"} />
+{logs.value?.length > 0 ? (<div className={"space-y-4"}>{(logs.value)?.map((log) => (<div className={"border-l-2 border-muted pl-4 pb-4 relative"} key={log.id}><div className={"absolute -left-1.5 top-0 w-3 h-3 rounded-full bg-blue-500"} />
 <div className={"rounded-lg border p-4 ml-2"}><h4 className={"font-medium"}>{log.operatorName}</h4>
 <p className={"text-sm text-muted-foreground mt-1"}>{log.action}</p>
-<p className={"text-sm mt-1"}>{log.content}</p></div>
-<div className={"text-xs text-muted-foreground mt-1"}>{formatDate(log.createdAt)}</div></div>))}</div>
-null</div></CardContent></Card></div>
+{log.content ? (<p className={"text-sm mt-1"}>{log.content}</p>) : null}</div>
+<div className={"text-xs text-muted-foreground mt-1"}>{formatDate(log.createdAt)}</div></div>))}</div>) : (<div className={"text-center text-muted-foreground py-8"}>暂无日志记录</div>)}
+null</div></CardContent>) : null}</Card></div>
     ) }
   })
   return __vm.__jsx()

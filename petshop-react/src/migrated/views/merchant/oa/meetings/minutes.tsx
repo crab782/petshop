@@ -1,9 +1,9 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/meetings/minutes.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Plus, Edit, Search, RefreshCw, Upload } from '@/migration/compat/icons'
 import type { Meeting } from '@/api/oa'
@@ -20,9 +20,9 @@ import { FileUpload } from '@/components/ui/file-upload'
 export const Minutes = MinutesPage
 export default function MinutesPage() {
   const __vm = useCompatSetup(() => {
-const $router = getRouter()
-const route = getRoute()
-const router = getRouter()
+const $router = useRouter()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -172,7 +172,29 @@ onMounted(() => {
  查询 </Button>
 <Button variant={"outline"} onClick={resetQuery}><RefreshCw className={"w-4 h-4 mr-2"} />
  重置 </Button></div></div>
-<div className={"rounded-md border overflow-hidden"}><div className={"flex items-center justify-center h-40"}><div className={"text-muted-foreground"}>加载中...</div></div>
+<div className={"rounded-md border overflow-hidden"}>{loading.value ? (<div className={"flex items-center justify-center h-40"}><div className={"text-muted-foreground"}>加载中...</div></div>) : (<table className={"w-full"}><thead className={"bg-muted"}><tr ><th className={"text-left px-4 py-3 text-sm font-medium"}>会议 ID</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>会议主题</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>会议地点</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>开始时间</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>结束时间</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>组织者</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>状态</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>纪要状态</th>
+<th className={"text-left px-4 py-3 text-sm font-medium"}>操作</th></tr></thead>
+<tbody >{(meetingList.value)?.map((row) => (<tr className={"border-t hover:bg-muted/50"} key={row.id}><td className={"px-4 py-3 text-sm"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm truncate max-w-[200px]"} title={row.theme}>{row.theme}</td>
+<td className={"px-4 py-3 text-sm"}>{row.location}</td>
+<td className={"px-4 py-3 text-sm"}>{formatDateTime(row.startTime)}</td>
+<td className={"px-4 py-3 text-sm"}>{formatDateTime(row.endTime)}</td>
+<td className={"px-4 py-3 text-sm"}>{row.organizerName}</td>
+<td className={"px-4 py-3 text-sm"}><Badge variant={getStatusVariant(row.status)}>{getStatusName(row.status)}</Badge></td>
+<td className={"px-4 py-3 text-sm"}>{row.summary ? (<Badge variant={"outline"}>已录入</Badge>) : (<Badge variant={"secondary"}>待录入</Badge>)}
+null</td>
+<td className={"px-4 py-3 text-sm"}><Button variant={"link"} size={"sm"} onClick={(e) => { openMinutesDialog(row) }}>{row.summary ? (<Edit className={"w-4 h-4 mr-1"} />) : (<Plus className={"w-4 h-4 mr-1"} />)}
+null
+ 
+{row.summary ? '编辑纪要' : '录入纪要'}</Button></td></tr>))}
+{meetingList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}>暂无数据</td></tr>) : null}</tbody></table>)}
 null</div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
@@ -191,7 +213,7 @@ null</div>
 <Dialog open={dialogOpen.value} onOpenChange={closeDialog}><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >录入会议纪要 - 
 {currentMeetingTheme.value}</DialogTitle>
 <DialogDescription >请输入会议纪要内容，包括会议决议、待办事项等</DialogDescription></DialogHeader>
-<form ref={__bindRef(formRef)} className={"space-y-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>会议主题</label>
+<form className={"space-y-4"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium"}>会议主题</label>
 <Input value={currentMeetingTheme.value} disabled={true} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>会议纪要</label>
 <textarea className={"flex min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入会议纪要内容，包括会议决议、待办事项等"} /></div>

@@ -2,6 +2,7 @@
 /* 由 petshop-vue 自动迁移生成：views/admin/erp/shop/level/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
+import { DynamicComponent, RouterLinkCompat } from '@/migration/compat/jsx'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -41,10 +42,6 @@ import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import './index.migrated.css'
 import { defineOptions } from '@/migration/compat'
-import { DynamicComponent } from '@/migration/compat/jsx'
-import { RouterLinkCompat } from '@/migration/compat/jsx'
-
-
 
 
 export const Index = IndexPage
@@ -305,8 +302,8 @@ onMounted(() => {
 <TableCell ><div className={"flex items-center gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleAdjustLevel(level) }}><Medal className={"h-4 w-4 mr-1"} />
  调整等级 </Button>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewBenefits(level) }}> 查看权益 </Button></div></TableCell></TableRow>))}</TableBody></Table>
-<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无店铺等级记录</p></div>
-<div className={"flex items-center justify-end gap-2 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
+{!loading.value && levels.value?.length === 0 ? (<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无店铺等级记录</p></div>) : null}
+{total.value > 0 ? (<div className={"flex items-center justify-end gap-2 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条 </div>
 <Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
@@ -318,10 +315,10 @@ onMounted(() => {
 <span className={"text-sm px-2"}>{currentPage.value}
  / 
 {Math.ceil(total.value / pageSize.value)}</span>
-<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}> 下一页 </Button></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >等级详情</DialogTitle>
 <DialogDescription >查看店铺等级的详细信息</DialogDescription></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >等级 ID</Label>
+{selectedLevel.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >等级 ID</Label>
 <div className={"text-sm font-mono"}>{selectedLevel.value?.id}</div></div>
 <div className={"space-y-1"}><Label >等级名称</Label>
 <div className={"text-sm"}>{selectedLevel.value?.levelName}</div></div>
@@ -339,11 +336,11 @@ onMounted(() => {
 <div className={"space-y-1"}><Label >排序</Label>
 <div className={"text-sm"}>{selectedLevel.value?.sortOrder}</div></div>
 <div className={"col-span-2 space-y-1"}><Label >描述</Label>
-<div className={"text-sm"}>{selectedLevel.value?.description || '-'}</div></div></div></div>
+<div className={"text-sm"}>{selectedLevel.value?.description || '-'}</div></div></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >调整等级</DialogTitle>
 <DialogDescription >修改店铺等级的参数配置</DialogDescription></DialogHeader>
-<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"levelName"}>等级名称</Label>
+{selectedLevel.value ? (<div className={"space-y-4"}><div className={"space-y-2"}><Label htmlFor={"levelName"}>等级名称</Label>
 <Input id={"levelName"} /></div>
 <div className={"space-y-2"}><Label htmlFor={"minScore"}>最低评分</Label>
 <Input id={"minScore"} type={"number"} min={"0"} max={"100"} /></div>
@@ -358,21 +355,21 @@ onMounted(() => {
 <SelectContent ><SelectItem value={"enabled"}>启用</SelectItem>
 <SelectItem value={"disabled"}>禁用</SelectItem></SelectContent></Select></div>
 <div className={"space-y-2"}><Label htmlFor={"description"}>描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"description"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"description"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { adjustDialogVisible.value = false }}>取消</Button>
 <Button loading={loading.value} onClick={handleSaveAdjustment}> 保存 </Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >等级权益</DialogTitle>
 <DialogDescription >查看该等级享有的权益和特权</DialogDescription></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >等级名称</Label>
+{selectedLevel.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >等级名称</Label>
 <div className={"text-sm"}>{selectedLevel.value?.levelName}</div></div>
 <div className={"space-y-1"}><Label >等级描述</Label>
 <div className={"text-sm"}>{selectedLevel.value?.description || '-'}</div></div></div>
 <div className={"space-y-2"}><Label >平台权益</Label>
 <div className={"flex flex-wrap gap-2"}>{(selectedLevel.value?.benefits)?.map((benefit, index) => (<Badge key={index} variant={"success"}>{benefit}</Badge>))}
-<span className={"text-sm text-muted-foreground"}> 暂无权益 </span></div></div>
+{!selectedLevel.value.benefits || selectedLevel.value?.benefits.length === 0 ? (<span className={"text-sm text-muted-foreground"}> 暂无权益 </span>) : null}</div></div>
 <div className={"space-y-2"}><Label >特权说明</Label>
 <div className={"flex flex-wrap gap-2"}>{(selectedLevel.value?.privileges)?.map((privilege, index) => (<Badge key={index} variant={"warning"}>{privilege}</Badge>))}
-<span className={"text-sm text-muted-foreground"}> 暂无特权 </span></div></div></div>
+{!selectedLevel.value.privileges || selectedLevel.value?.privileges.length === 0 ? (<span className={"text-sm text-muted-foreground"}> 暂无特权 </span>) : null}</div></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { benefitsDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

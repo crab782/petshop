@@ -160,8 +160,8 @@ onMounted(() => {
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"text-lg"}>审计日志列表</CardTitle></CardHeader>
-<CardContent ><div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<CardContent ><div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><Loader2 className={"h-4 w-4 animate-spin"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[100px]"}>异常 ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[100px]"}>规则 ID</th>
@@ -182,7 +182,7 @@ onMounted(() => {
 <td className={"p-4 text-muted-foreground truncate max-w-[200px]"} title={row.comment}>{row.comment || '-'}</td>
 <td className={"p-4 font-mono text-sm"}>{row.ipAddress || '-'}</td>
 <td className={"p-4 text-muted-foreground"}>{formatDate(row.createdAt)}</td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr></tbody></table></div></div>
+{auditLogs.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {total.value}
  条</span>

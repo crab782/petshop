@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import {
   Lightbulb,
   MessageSquare,
@@ -44,7 +44,7 @@ import { getRecommendations, updateRecommendationStatus, exportRecommendations }
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 interface RecommendationFormData {
   type?: 'revenue' | 'cost' | 'efficiency' | 'quality' | 'growth' | 'retention'
@@ -283,17 +283,67 @@ onMounted(() => {
 <Badge variant={"secondary"}>共 
 {total.value}
  条建议</Badge></div></CardHeader>
-<CardContent ><div className={"flex justify-center items-center py-12"}><RefreshCw className={"w-6 h-6 animate-spin text-gray-400"} /></div>
+<CardContent >{loading.value ? (<div className={"flex justify-center items-center py-12"}><RefreshCw className={"w-6 h-6 animate-spin text-gray-400"} /></div>) : ((recommendations.value?.length === 0 ? (<div className={"text-center py-12 text-gray-500"}> 暂无智能建议 </div>) : (<div className={"space-y-4"}>{(recommendations.value)?.map((item) => (<div className={"border border-gray-200 rounded-lg p-5 bg-white hover:shadow-lg hover:border-green-400 transition-all cursor-pointer -translate-y-0.5 hover:-translate-y-1"} key={item.id} onClick={(e) => { handleViewDetail(item.id) }}><div className={"flex justify-between items-start mb-3"}><div className={"flex items-center gap-2 flex-1"}>{item.priority === 'critical' || item.priority === 'high' ? (<Star className={cn("w-5 h-5", item.priority === 'critical' ? 'text-red-500' : 'text-orange-500')} />) : null}
+<span className={"text-base font-bold text-gray-900"}>{item.title}</span></div>
+<div className={"flex gap-2 flex-wrap"}><Badge variant={getPriorityVariant(item.priority)}>{priorityOptions.find(p => p.value === item.priority)?.label}</Badge>
+<Badge variant={getStatusVariant(item.status)}>{getStatusLabel(item.status)}</Badge>
+<Badge variant={"outline"}>{getCategoryLabel(item.category)}</Badge></div></div>
+<p className={"text-gray-600 text-sm leading-relaxed mb-4"}>{item.description}</p>
+<div className={"flex gap-6 flex-wrap mb-3 text-gray-500 text-sm"}><div className={"flex items-center gap-2"}><Clock className={"w-4 h-4"} />
+<span >创建时间：
+{new Date(item.createdAt).toLocaleDateString()}</span></div>
+{item.confidence ? (<div className={"flex items-center gap-2"}><TrendingUp className={"w-4 h-4"} />
+<span >置信度：
+{(item.confidence * 100).toFixed(1)}
+%</span></div>) : null}
+{item.assignedToName ? (<div className={"flex items-center gap-2"}><User className={"w-4 h-4"} />
+<span >负责人：
+{item.assignedToName}</span></div>) : null}</div>
+{item.expectedImpact && item.expectedImpact.length > 0 ? (<div className={"mb-4"}><span className={"font-semibold text-gray-600 mr-2"}>预期影响：</span>
+{(item.expectedImpact.slice(0, 3))?.map((impact, index) => (<Badge className={"mr-2 mb-2"} key={index} variant={"outline"}>{impact.metric}
+: 
+{impact.value}
+{impact.unit}</Badge>))}</div>) : null}
+<div className={"flex gap-2 justify-end border-t pt-3"} onClick={(e) => { e.stopPropagation();  }}><Button size={"sm"} onClick={(e) => { handleViewDetail(item.id) }}> 查看详情 </Button>
+{item.status === 'new' || item.status === 'reviewing' ? (<Button className={"bg-green-600 hover:bg-green-700"} size={"sm"} variant={"default"} onClick={(e) => { handleApply(item) }}><Check className={"w-4 h-4 mr-1"} />
+ 采纳 </Button>) : null}
+{item.status === 'new' || item.status === 'reviewing' ? (<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleReject(item) }}><X className={"w-4 h-4 mr-1"} />
+ 拒绝 </Button>) : null}</div></div>))}</div>)))}
+{recommendations.value?.length === 0 ? (<div className={"text-center py-12 text-gray-500"}> 暂无智能建议 </div>) : (<div className={"space-y-4"}>{(recommendations.value)?.map((item) => (<div className={"border border-gray-200 rounded-lg p-5 bg-white hover:shadow-lg hover:border-green-400 transition-all cursor-pointer -translate-y-0.5 hover:-translate-y-1"} key={item.id} onClick={(e) => { handleViewDetail(item.id) }}><div className={"flex justify-between items-start mb-3"}><div className={"flex items-center gap-2 flex-1"}>{item.priority === 'critical' || item.priority === 'high' ? (<Star className={cn("w-5 h-5", item.priority === 'critical' ? 'text-red-500' : 'text-orange-500')} />) : null}
+<span className={"text-base font-bold text-gray-900"}>{item.title}</span></div>
+<div className={"flex gap-2 flex-wrap"}><Badge variant={getPriorityVariant(item.priority)}>{priorityOptions.find(p => p.value === item.priority)?.label}</Badge>
+<Badge variant={getStatusVariant(item.status)}>{getStatusLabel(item.status)}</Badge>
+<Badge variant={"outline"}>{getCategoryLabel(item.category)}</Badge></div></div>
+<p className={"text-gray-600 text-sm leading-relaxed mb-4"}>{item.description}</p>
+<div className={"flex gap-6 flex-wrap mb-3 text-gray-500 text-sm"}><div className={"flex items-center gap-2"}><Clock className={"w-4 h-4"} />
+<span >创建时间：
+{new Date(item.createdAt).toLocaleDateString()}</span></div>
+{item.confidence ? (<div className={"flex items-center gap-2"}><TrendingUp className={"w-4 h-4"} />
+<span >置信度：
+{(item.confidence * 100).toFixed(1)}
+%</span></div>) : null}
+{item.assignedToName ? (<div className={"flex items-center gap-2"}><User className={"w-4 h-4"} />
+<span >负责人：
+{item.assignedToName}</span></div>) : null}</div>
+{item.expectedImpact && item.expectedImpact.length > 0 ? (<div className={"mb-4"}><span className={"font-semibold text-gray-600 mr-2"}>预期影响：</span>
+{(item.expectedImpact.slice(0, 3))?.map((impact, index) => (<Badge className={"mr-2 mb-2"} key={index} variant={"outline"}>{impact.metric}
+: 
+{impact.value}
+{impact.unit}</Badge>))}</div>) : null}
+<div className={"flex gap-2 justify-end border-t pt-3"} onClick={(e) => { e.stopPropagation();  }}><Button size={"sm"} onClick={(e) => { handleViewDetail(item.id) }}> 查看详情 </Button>
+{item.status === 'new' || item.status === 'reviewing' ? (<Button className={"bg-green-600 hover:bg-green-700"} size={"sm"} variant={"default"} onClick={(e) => { handleApply(item) }}><Check className={"w-4 h-4 mr-1"} />
+ 采纳 </Button>) : null}
+{item.status === 'new' || item.status === 'reviewing' ? (<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleReject(item) }}><X className={"w-4 h-4 mr-1"} />
+ 拒绝 </Button>) : null}</div></div>))}</div>)}
 null
-null
-<div className={"flex justify-end items-center gap-4 mt-6"}><span className={"text-sm text-gray-500"}>共 
+{recommendations.value?.length > 0 ? (<div className={"flex justify-end items-center gap-4 mt-6"}><span className={"text-sm text-gray-500"}>共 
 {total.value}
  条</span>
 <div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} disabled={searchForm.page === 1} onClick={(e) => { handlePageChange(searchForm.page - 1) }}> 上一页 </Button>
 <span className={"flex items-center text-sm"}>{searchForm.page}
  / 
 {totalPages || 1}</span>
-<Button variant={"outline"} size={"sm"} disabled={searchForm.page >= totalPages} onClick={(e) => { handlePageChange(searchForm.page + 1) }}> 下一页 </Button></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={searchForm.page >= totalPages} onClick={(e) => { handlePageChange(searchForm.page + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent ><DialogHeader ><DialogTitle >采纳建议</DialogTitle>
 <DialogDescription > 确定要采纳该建议吗？采纳后将状态标记为"已采纳"。 </DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showConfirmDialog.value = false }}>取消</Button>

@@ -5,7 +5,7 @@ import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Eye, Edit, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Star, Crown, Award } from '@/migration/compat/icons'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import {
   getMembers,
   getMemberStats,
@@ -42,11 +42,10 @@ import {
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const memberList = ref<Member[]>([])
@@ -266,8 +265,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>到期时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>) : ((memberList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null))}
+{memberList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null}
 {(memberList.value)?.map((member) => (<tr className={"hover:bg-muted/50"} key={member.id}><td className={"px-4 py-3 text-sm"}>{member.id}</td>
 <td className={"px-4 py-3 text-sm"}>{member.username}</td>
 <td className={"px-4 py-3 text-sm"}>{member.phone || '-'}</td>

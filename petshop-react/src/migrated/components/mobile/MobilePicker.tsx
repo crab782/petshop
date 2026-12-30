@@ -1,13 +1,13 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/mobile/MobilePicker.vue */
 import * as React from 'react'
-import { __bindIndexedRef, __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef, __bindIndexedRef } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, watch, onMounted, nextTick } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import './MobilePicker.migrated.css'
 import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
-const e: any = undefined
+const showToolbar: any = undefined
 const cancelText: any = undefined
 const title: any = undefined
 const confirmText: any = undefined
@@ -120,7 +120,7 @@ function handleTouchStart(event: TouchEvent, columnIndex: number) {
 
 function handleTouchMove(event: TouchEvent) {
   if (!isDragging.value || activeColumn.value < 0) return
-  e.preventDefault()
+  event.preventDefault()
   currentY.value = event.touches[0].clientY
 }
 
@@ -207,11 +207,11 @@ const pickerClasses = computed(() =>
 
     return { __jsx: () => (
 <div className={"vs-tb1cwz mobile-picker"}><div onClick={handleOverlayClick} className={cn("", overlayClasses.value)} />
-<div className={cn("", pickerClasses.value)}><div className={"flex items-center justify-between px-4 py-3 border-b border-border"}><button className={"text-muted-foreground text-base min-h-[44px] px-2 touch-manipulation"} onClick={handleCancel}>{cancelText}</button>
-<span className={"text-base font-medium text-foreground"}>{title}</span>
-<button className={"text-primary text-base font-medium min-h-[44px] px-2 touch-manipulation"} onClick={handleConfirm}>{confirmText}</button></div>
+<div className={cn("", pickerClasses.value)}>{showToolbar ? (<div className={"flex items-center justify-between px-4 py-3 border-b border-border"}><button className={"text-muted-foreground text-base min-h-[44px] px-2 touch-manipulation"} onClick={handleCancel}>{cancelText}</button>
+{title ? (<span className={"text-base font-medium text-foreground"}>{title}</span>) : null}
+<button className={"text-primary text-base font-medium min-h-[44px] px-2 touch-manipulation"} onClick={handleConfirm}>{confirmText}</button></div>) : null}
 <div className={"flex relative overflow-hidden"} style={[{ height: `${ITEM_HEIGHT * VISIBLE_ITEMS}px` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[44px] border-y border-primary/30 bg-primary/5 pointer-events-none z-0"} />
-{(columns)?.map((column, colIndex) => (<div ref={__bindIndexedRef(columnRefs, colIndex)} className={"flex-1 relative overflow-y-auto snap-y snap-mandatory scrollbar-hide"} key={colIndex} onScroll={(e) => { handleScroll(e, colIndex) }} onTouchStart={(e) => { handleTouchStart(e, colIndex) }} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} style={[{ scrollSnapType: 'y mandatory' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"py-[88px]"}>{(column.values)?.map((value, idx) => (<div key={idx} className={cn("h-[44px] flex items-center justify-center text-base snap-center transition-all duration-150", [
+{(columns)?.map((column, colIndex) => (<div className={"flex-1 relative overflow-y-auto snap-y snap-mandatory scrollbar-hide"} key={colIndex} ref={__bindIndexedRef(columnRefs, colIndex)} onScroll={(e) => { handleScroll(e, colIndex) }} onTouchStart={(e) => { handleTouchStart(e, colIndex) }} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} style={[{ scrollSnapType: 'y mandatory' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"py-[88px]"}>{(column.values)?.map((value, idx) => (<div key={idx} className={cn("h-[44px] flex items-center justify-center text-base snap-center transition-all duration-150", [
                 currentIndexes.value[colIndex] === idx
                   ? 'text-foreground font-medium'
                   : 'text-muted-foreground',

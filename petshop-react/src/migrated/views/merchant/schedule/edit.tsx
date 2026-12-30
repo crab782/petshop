@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, Save, Calendar, Clock, User } from '@/migration/compat/icons'
 import { getSchedule, createSchedule, updateSchedule, type ScheduleRequest } from '@/api/schedule'
@@ -25,8 +25,8 @@ import './edit.migrated.css'
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
 const submitting = ref(false)

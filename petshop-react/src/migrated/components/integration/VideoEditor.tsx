@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/VideoEditor.vue */
 import * as React from 'react'
-import { __bindRef, __compatRefs, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef, __compatRefs } from '@/migration/compat'
 import { ref } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Video, Play, Pause, X, Upload, FileVideo } from '@/migration/compat/icons'
@@ -18,7 +18,16 @@ export default function VideoEditorPage() {
   const __vm = useCompatSetup(() => {
 const fileInput = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */
 const $refs = __compatRefs({ get fileInput() { return fileInput } })
-/* $refs 已由模板 ref 补丁提供真实实现 */
+
+
+
+
+
+
+
+
+
+
 const projectId = ref('')
 const videoClips = ref<any[]>([])
 const timelineClips = ref<any[]>([])
@@ -335,9 +344,9 @@ const stopVideo = () => {
 
     return { __jsx: () => (
 <div className={"vs-1jdo6l p-5"}><Card className={"min-h-[800px]"}><CardHeader className={"flex flex-row items-center justify-between"}><CardTitle >视频剪辑</CardTitle>
-<div className={"flex gap-2"}><Button onClick={createProject}>新建项目</Button>
-<Button variant={"success"} disabled={exporting.value} onClick={exportVideo}>{exporting.value ? '导出中...' : '导出视频'}</Button></div></CardHeader>
-<CardContent ><div className={"grid grid-cols-12 gap-5"}><div className={"col-span-3"}><Card ><CardHeader className={"flex flex-row items-center justify-between py-3"}><span className={"font-medium"}>媒体库</span>
+<div className={"flex gap-2"}>{!projectId.value ? (<Button onClick={createProject}>新建项目</Button>) : null}
+{projectId.value ? (<Button variant={"success"} disabled={exporting.value} onClick={exportVideo}>{exporting.value ? '导出中...' : '导出视频'}</Button>) : null}</div></CardHeader>
+{projectId.value ? (<CardContent ><div className={"grid grid-cols-12 gap-5"}><div className={"col-span-3"}><Card ><CardHeader className={"flex flex-row items-center justify-between py-3"}><span className={"font-medium"}>媒体库</span>
 <Button size={"sm"} onClick={(e) => { showUploadDialog.value = true }}>上传</Button></CardHeader>
 <CardContent className={"max-h-[500px] overflow-y-auto"}>{(videoClips.value)?.map((clip) => (<div className={"flex items-center gap-2 p-2 border rounded mb-2 cursor-move hover:bg-muted transition-colors"} key={clip.clipId} draggable={"true"} onDragStart={(e) => { dragStart(e, clip) }}><Video className={"h-6 w-6 text-primary"} />
 <div className={"flex-1"}><div className={"text-sm font-medium"}>{clip.fileName}</div>
@@ -380,16 +389,18 @@ s</div></div></div>))}</CardContent></Card></div>
 <Input className={"w-32"} type={"number"} min={0} max={3600} /></div>
 <div className={"flex items-center gap-4"}><Label className={"w-20"}>结束时间</Label>
 <Input className={"w-32"} type={"number"} min={0} max={3600} /></div>
-<Button onClick={trimSelectedClip}>裁剪选中片段</Button></div></CardContent></Card></div></CardContent>
+<Button onClick={trimSelectedClip}>裁剪选中片段</Button></div></CardContent></Card></div></CardContent>) : (<CardContent ><div className={"flex flex-col items-center justify-center min-h-[600px]"}><FileVideo className={"h-16 w-16 text-muted-foreground/50 mb-4"} />
+<p className={"text-muted-foreground mb-4"}>暂无视频项目</p>
+<Button onClick={createProject}>创建新项目</Button></div></CardContent>)}
 null</Card>
 <Dialog open={showUploadDialog.value} onOpenChange={(e) => { showUploadDialog.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >上传视频</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-colors"} onClick={(e) => { $refs.fileInput?.click() }}><Upload className={"h-12 w-12 mx-auto text-muted-foreground mb-2"} />
 <p className={"text-muted-foreground"}>拖拽视频文件到此处，或
 <em className={"text-primary"}>点击上传</em></p>
 <p className={"text-xs text-muted-foreground mt-2"}>支持 mp4/avi/mov/mkv 格式，最大 500MB</p>
-<input ref={__bindRef(fileInput)} className={"hidden"} type={"file"} accept={"video/*"} onChange={handleFileSelect} /></div>
-<div className={"mt-4 text-sm"}> 已选择: 
-{uploadFileList.value[0].name}</div></div>
+<input className={"hidden"} ref={__bindRef(fileInput)} type={"file"} accept={"video/*"} onChange={handleFileSelect} /></div>
+{uploadFileList.value?.length > 0 ? (<div className={"mt-4 text-sm"}> 已选择: 
+{uploadFileList.value[0].name}</div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showUploadDialog.value = false }}>取消</Button>
 <Button disabled={uploading.value} onClick={uploadVideo}>{uploading.value ? '上传中...' : '上传'}</Button></DialogFooter></DialogContent></Dialog>
 <Dialog open={showTextDialog.value} onOpenChange={(e) => { showTextDialog.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >添加文字</DialogTitle></DialogHeader>
@@ -417,7 +428,7 @@ null</Card>
 <Dialog open={showTaskDialog.value} onOpenChange={(e) => { showTaskDialog.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >导出进度</DialogTitle></DialogHeader>
 <div className={"py-4"}><div className={"w-full bg-muted rounded-full h-2 mb-4"}><div className={"bg-primary h-2 rounded-full transition-all duration-300"} style={[{ width: exportProgress.value + '%' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <p className={"text-center text-muted-foreground"}>{exportStatus.value === 'success' ? '导出完成!' : '正在导出...'}</p></div>
-<DialogFooter ><Button onClick={downloadExportedVideo}>下载视频</Button>
+<DialogFooter >{exportStatus.value === 'success' ? (<Button onClick={downloadExportedVideo}>下载视频</Button>) : null}
 <Button variant={"outline"} onClick={(e) => { showTaskDialog.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

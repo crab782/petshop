@@ -321,7 +321,7 @@ onUnmounted(() => {
 <div className={"text-2xl font-bold text-gray-900 mb-2"}>{typeof stat.value === 'number' ? stat.value?.toLocaleString() : stat.value}
  
 <span className={"text-sm text-gray-400 ml-1"}>{stat.unit}</span></div>
-<div className={cn("text-sm font-medium flex items-center justify-center gap-1", stat.growth > 0 ? 'text-green-600' : 'text-red-600')}><ArrowUp className={"w-4 h-4"} />
+<div className={cn("text-sm font-medium flex items-center justify-center gap-1", stat.growth > 0 ? 'text-green-600' : 'text-red-600')}>{stat.growth > 0 ? (<ArrowUp className={"w-4 h-4"} />) : (<ArrowDown className={"w-4 h-4"} />)}
 null
  
 {Math.abs(stat.growth)}
@@ -332,14 +332,14 @@ null
 <CardContent ><div className={"space-y-3 min-h-[200px]"}>{(searchForm.dimensions)?.map((dimension, index) => (<div className={"flex items-center gap-2"} key={`dim-${index}`}><Select modelValue={dimension} onValueChange={(v) => { handleDimensionChange(index, v) }}><SelectTrigger className={"flex-1"}><SelectValue placeholder={"选择维度"} /></SelectTrigger>
 <SelectContent >{(dimensionOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select>
 <Button size={"sm"} variant={"ghost"} onClick={(e) => { handleRemoveDimension(index) }}><Trash2 className={"w-4 h-4 text-red-500"} /></Button></div>))}
-<div className={"text-center py-8 text-gray-500"}> 暂无维度 </div></div></CardContent></Card>
+{searchForm.dimensions.length === 0 ? (<div className={"text-center py-8 text-gray-500"}> 暂无维度 </div>) : null}</div></CardContent></Card>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >指标配置</CardTitle>
 <Button size={"sm"} onClick={handleAddMetric} disabled={searchForm.metrics.length >= 5}><Plus className={"w-4 h-4 mr-1"} />
  添加指标 </Button></div></CardHeader>
 <CardContent ><div className={"space-y-3 min-h-[200px]"}>{(searchForm.metrics)?.map((metric, index) => (<div className={"flex items-center gap-2"} key={`metric-${index}`}><Select modelValue={metric} onValueChange={(v) => { handleMetricChange(index, v) }}><SelectTrigger className={"flex-1"}><SelectValue placeholder={"选择指标"} /></SelectTrigger>
 <SelectContent >{(metricOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select>
 <Button size={"sm"} variant={"ghost"} onClick={(e) => { handleRemoveMetric(index) }}><Trash2 className={"w-4 h-4 text-red-500"} /></Button></div>))}
-<div className={"text-center py-8 text-gray-500"}> 暂无指标 </div></div></CardContent></Card>
+{searchForm.metrics.length === 0 ? (<div className={"text-center py-8 text-gray-500"}> 暂无指标 </div>) : null}</div></CardContent></Card>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >图表类型</CardTitle>
 <Button size={"sm"} variant={"outline"} onClick={handleSaveAnalysis}><Save className={"w-4 h-4 mr-1"} />
  保存方案 </Button></div></CardHeader>
@@ -350,11 +350,11 @@ null
                   : 'bg-white hover:bg-gray-50'
               ])}>{item.label}</button>))}</div>
 <div className={"mt-5 pt-4 border-t"}><h4 className={"font-medium mb-3"}>已保存方案</h4>
-<div className={"text-center py-4 text-gray-500 text-sm"}> 暂无保存的方案 </div>
+{savedAnalysis.value?.length === 0 ? (<div className={"text-center py-4 text-gray-500 text-sm"}> 暂无保存的方案 </div>) : (<div className={"flex flex-wrap gap-2"}>{(savedAnalysis.value)?.map((item) => (<Button key={item.id} variant={selectedSavedAnalysis.value === item.id ? 'default' : 'outline'} size={"sm"} onClick={(e) => { handleLoadAnalysis(item.id) }}>{item.name}</Button>))}</div>)}
 null</div></CardContent></Card></div>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >动态分析图表</CardTitle>
 <Badge variant={"secondary"}>自定义维度组合</Badge></div></CardHeader>
-<CardContent ><div className={"flex justify-center items-center py-12"}><RefreshCw className={"w-6 h-6 animate-spin text-gray-400"} /></div>
+<CardContent >{chartLoading.value ? (<div className={"flex justify-center items-center py-12"}><RefreshCw className={"w-6 h-6 animate-spin text-gray-400"} /></div>) : (<div className={"w-full"} id={"dynamic-chart"} style={["height: 500px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />)}
 null</CardContent></Card>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >分析结果</CardTitle>
 <Button size={"sm"} onClick={loadMultiDimensionAnalysis}> 重新分析 </Button></div></CardHeader>

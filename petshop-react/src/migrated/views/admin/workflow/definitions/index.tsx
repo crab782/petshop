@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { workflowApi, type ProcessDefinitionDTO, type ProcessDefinitionCreateRequest } from '@/api/workflow'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -13,14 +13,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { createToast } from '@/migration/compat/hooks'
+import { useToast } from '@/hooks/useToast'
 import { Plus } from '@/migration/compat/icons'
 
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
-const toast = createToast()
+const router = useRouter()
+const toast = useToast()
 
 const loading = ref(false)
 const tableData = ref<ProcessDefinitionDTO[]>([])
@@ -209,16 +209,16 @@ onMounted(() => {
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>状态</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>创建时间</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
-<tbody className={"bg-white divide-y divide-gray-200"}><tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>加载中...</td></tr>
-null
+<tbody className={"bg-white divide-y divide-gray-200"}>{loading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>加载中...</td></tr>) : ((tableData.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null))}
+{tableData.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"7"}>暂无数据</td></tr>) : null}
 {(tableData.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.processName}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.processKey}</td>
-<td className={"px-6 py-4 whitespace-nowrap"}><Badge variant={"default"}>审批流程</Badge>
-null
-null
+<td className={"px-6 py-4 whitespace-nowrap"}>{row.category === 'approval' ? (<Badge variant={"default"}>审批流程</Badge>) : ((row.category === 'business' ? (<Badge variant={"secondary"}>业务流程</Badge>) : ((row.category === 'management' ? (<Badge variant={"outline"}>管理流程</Badge>) : (<Badge >{row.category}</Badge>)))))}
+{row.category === 'business' ? (<Badge variant={"secondary"}>业务流程</Badge>) : ((row.category === 'management' ? (<Badge variant={"outline"}>管理流程</Badge>) : (<Badge >{row.category}</Badge>)))}
+{row.category === 'management' ? (<Badge variant={"outline"}>管理流程</Badge>) : (<Badge >{row.category}</Badge>)}
 null</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.version}</td>
-<td className={"px-6 py-4 whitespace-nowrap"}><Badge variant={"default"}>已激活</Badge>
+<td className={"px-6 py-4 whitespace-nowrap"}>{!row.suspended ? (<Badge variant={"default"}>已激活</Badge>) : (<Badge variant={"destructive"}>已挂起</Badge>)}
 null</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.createTime}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm space-x-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { viewDetail(row) }}>查看</Button>
@@ -230,18 +230,18 @@ null</td>
 <div className={"space-y-4"}><div ><Label >流程标识 
 <span className={"text-red-500"}>*</span></Label>
 <Input placeholder={"请输入流程标识"} className={cn("mt-1", { 'border-red-500': createErrors.value?.processKey })} />
-<p className={"text-red-500 text-xs mt-1"}>{createErrors.value?.processKey}</p></div>
+{createErrors.value?.processKey ? (<p className={"text-red-500 text-xs mt-1"}>{createErrors.value?.processKey}</p>) : null}</div>
 <div ><Label >流程名称 
 <span className={"text-red-500"}>*</span></Label>
 <Input placeholder={"请输入流程名称"} className={cn("mt-1", { 'border-red-500': createErrors.value?.processName })} />
-<p className={"text-red-500 text-xs mt-1"}>{createErrors.value?.processName}</p></div>
+{createErrors.value?.processName ? (<p className={"text-red-500 text-xs mt-1"}>{createErrors.value?.processName}</p>) : null}</div>
 <div ><Label >流程分类 
 <span className={"text-red-500"}>*</span></Label>
 <Select ><SelectTrigger className={cn("mt-1", { 'border-red-500': createErrors.value?.category })}><SelectValue placeholder={"请选择分类"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"approval"}>审批流程</SelectItem>
 <SelectItem value={"business"}>业务流程</SelectItem>
 <SelectItem value={"management"}>管理流程</SelectItem></SelectContent></Select>
-<p className={"text-red-500 text-xs mt-1"}>{createErrors.value?.category}</p></div>
+{createErrors.value?.category ? (<p className={"text-red-500 text-xs mt-1"}>{createErrors.value?.category}</p>) : null}</div>
 <div ><Label >流程描述</Label>
 <textarea className={"w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"} rows={"3"} placeholder={"请输入流程描述"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { createDialogVisible.value = false }}>取消</Button>

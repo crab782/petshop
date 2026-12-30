@@ -39,9 +39,8 @@ import {
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import './index.migrated.css'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -350,12 +349,12 @@ onMounted(() => {
 <TableCell >{formatDate(closure.createTime)}</TableCell>
 <TableCell ><div className={"flex items-center gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(closure) }}><Eye className={"h-4 w-4 mr-1"} />
  查看详情 </Button>
-<Button variant={"success"} size={"sm"} onClick={(e) => { handleApprove(closure) }}><CircleCheck className={"h-4 w-4 mr-1"} />
- 审批 </Button>
-<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleReject(closure) }}><CircleX className={"h-4 w-4 mr-1"} />
- 拒绝 </Button></div></TableCell></TableRow>))}</TableBody></Table>
-<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无店铺关闭记录</p></div>
-<div className={"flex items-center justify-end gap-2 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
+{closure.status === 'pending' ? (<Button variant={"success"} size={"sm"} onClick={(e) => { handleApprove(closure) }}><CircleCheck className={"h-4 w-4 mr-1"} />
+ 审批 </Button>) : null}
+{closure.status === 'pending' ? (<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleReject(closure) }}><CircleX className={"h-4 w-4 mr-1"} />
+ 拒绝 </Button>) : null}</div></TableCell></TableRow>))}</TableBody></Table>
+{!loading.value && closures.value?.length === 0 ? (<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无店铺关闭记录</p></div>) : null}
+{total.value > 0 ? (<div className={"flex items-center justify-end gap-2 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条 </div>
 <Select onValueChange={(v) => { handleSizeChange }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
@@ -367,10 +366,10 @@ onMounted(() => {
 <span className={"text-sm px-2"}>{currentPage.value}
  / 
 {Math.ceil(total.value / pageSize.value)}</span>
-<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}> 下一页 </Button></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={currentPage.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { handlePageChange(currentPage.value + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >店铺关闭详情</DialogTitle>
 <DialogDescription >查看店铺关闭申请的详细信息</DialogDescription></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >关闭 ID</Label>
+{selectedClosure.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >关闭 ID</Label>
 <div className={"text-sm font-mono"}>{selectedClosure.value?.id}</div></div>
 <div className={"space-y-1"}><Label >店铺名称</Label>
 <div className={"text-sm"}>{selectedClosure.value?.shopName}</div></div>
@@ -384,36 +383,36 @@ onMounted(() => {
 <Badge variant={getStatusVariant(selectedClosure.value?.status)}>{getStatusText(selectedClosure.value?.status)}</Badge></div>
 <div className={"col-span-2 space-y-1"}><Label >关闭原因</Label>
 <div className={"text-sm"}>{selectedClosure.value?.closureReason}</div></div>
-<div className={"space-y-1"}><Label >预计重开时间</Label>
-<div className={"text-sm"}>{formatDate(selectedClosure.value?.expectedReopenTime)}</div></div>
-<div className={"space-y-1"}><Label >实际重开时间</Label>
-<div className={"text-sm"}>{formatDate(selectedClosure.value?.actualReopenTime)}</div></div>
-<div className={"space-y-1"}><Label >审批时间</Label>
-<div className={"text-sm"}>{formatDate(selectedClosure.value?.approveTime)}</div></div>
-<div className={"space-y-1"}><Label >审批人</Label>
-<div className={"text-sm"}>{selectedClosure.value?.approverName}</div></div>
-<div className={"col-span-2 space-y-1"}><Label >审批备注</Label>
-<div className={"text-sm"}>{selectedClosure.value?.approveRemark}</div></div></div>
-<div className={"space-y-2"}><Label >证据材料</Label>
-<div className={"flex flex-wrap gap-2"}>{(selectedClosure.value?.evidence)?.map((img, index) => (<img className={"w-[150px] h-[150px] object-cover rounded-md cursor-pointer hover:opacity-80"} key={index} src={img} />))}</div></div></div>
+{selectedClosure.value?.expectedReopenTime ? (<div className={"space-y-1"}><Label >预计重开时间</Label>
+<div className={"text-sm"}>{formatDate(selectedClosure.value?.expectedReopenTime)}</div></div>) : null}
+{selectedClosure.value?.actualReopenTime ? (<div className={"space-y-1"}><Label >实际重开时间</Label>
+<div className={"text-sm"}>{formatDate(selectedClosure.value?.actualReopenTime)}</div></div>) : null}
+{selectedClosure.value?.approveTime ? (<div className={"space-y-1"}><Label >审批时间</Label>
+<div className={"text-sm"}>{formatDate(selectedClosure.value?.approveTime)}</div></div>) : null}
+{selectedClosure.value?.approverName ? (<div className={"space-y-1"}><Label >审批人</Label>
+<div className={"text-sm"}>{selectedClosure.value?.approverName}</div></div>) : null}
+{selectedClosure.value?.approveRemark ? (<div className={"col-span-2 space-y-1"}><Label >审批备注</Label>
+<div className={"text-sm"}>{selectedClosure.value?.approveRemark}</div></div>) : null}</div>
+{selectedClosure.value?.evidence && selectedClosure.value?.evidence.length > 0 ? (<div className={"space-y-2"}><Label >证据材料</Label>
+<div className={"flex flex-wrap gap-2"}>{(selectedClosure.value?.evidence)?.map((img, index) => (<img className={"w-[150px] h-[150px] object-cover rounded-md cursor-pointer hover:opacity-80"} key={index} src={img} />))}</div></div>) : null}</div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
-<Button variant={"success"} onClick={(e) => { handleApprove(selectedClosure.value!) }}> 审批通过 </Button>
-<Button variant={"destructive"} onClick={(e) => { handleReject(selectedClosure.value!) }}> 拒绝申请 </Button></DialogFooter></DialogContent></Dialog>
+{selectedClosure.value?.status === 'pending' ? (<Button variant={"success"} onClick={(e) => { handleApprove(selectedClosure.value!) }}> 审批通过 </Button>) : null}
+{selectedClosure.value?.status === 'pending' ? (<Button variant={"destructive"} onClick={(e) => { handleReject(selectedClosure.value!) }}> 拒绝申请 </Button>) : null}</DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >审批通过</DialogTitle>
 <DialogDescription >确认批准该店铺关闭申请</DialogDescription></DialogHeader>
-<div className={"space-y-4"}><div className={"rounded-md bg-amber-50 border border-amber-200 p-4 space-y-2"}><p className={"text-sm"}><strong >店铺：</strong>
+{selectedClosure.value ? (<div className={"space-y-4"}><div className={"rounded-md bg-amber-50 border border-amber-200 p-4 space-y-2"}><p className={"text-sm"}><strong >店铺：</strong>
 {selectedClosure.value?.shopName}</p>
 <p className={"text-sm"}><strong >关闭类型：</strong>
 <Badge variant={getClosureTypeVariant(selectedClosure.value?.closureType)} size={"sm"}>{getClosureTypeText(selectedClosure.value?.closureType)}</Badge></p>
 <p className={"text-sm"}><strong >关闭原因：</strong>
 {selectedClosure.value?.closureReason}</p></div>
 <div className={"space-y-2"}><Label htmlFor={"approveRemark"}>审批备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"approveRemark"} placeholder={"请输入审批备注（选填）"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"approveRemark"} placeholder={"请输入审批备注（选填）"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { approveDialogVisible.value = false }}>取消</Button>
 <Button loading={loading.value} onClick={handleSaveApprove}> 确认通过 </Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >拒绝申请</DialogTitle>
 <DialogDescription >确认拒绝该店铺关闭申请</DialogDescription></DialogHeader>
-<div className={"space-y-4"}><div className={"rounded-md bg-amber-50 border border-amber-200 p-4 space-y-2"}><p className={"text-sm"}><strong >店铺：</strong>
+{selectedClosure.value ? (<div className={"space-y-4"}><div className={"rounded-md bg-amber-50 border border-amber-200 p-4 space-y-2"}><p className={"text-sm"}><strong >店铺：</strong>
 {selectedClosure.value?.shopName}</p>
 <p className={"text-sm"}><strong >关闭类型：</strong>
 <Badge variant={getClosureTypeVariant(selectedClosure.value?.closureType)} size={"sm"}>{getClosureTypeText(selectedClosure.value?.closureType)}</Badge></p>
@@ -421,7 +420,7 @@ onMounted(() => {
 {selectedClosure.value?.closureReason}</p></div>
 <div className={"space-y-2"}><Label htmlFor={"rejectReason"}>拒绝原因 
 <span className={"text-destructive"}>*</span></Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"rejectReason"} placeholder={"请输入拒绝原因（必填）"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} id={"rejectReason"} placeholder={"请输入拒绝原因（必填）"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { rejectDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} loading={loading.value} onClick={handleSaveReject}> 确认拒绝 </Button></DialogFooter></DialogContent></Dialog></div>
     ) }

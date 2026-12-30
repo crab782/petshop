@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { Printer, Download, RefreshCw, Plus, Eye, Edit, Trash2 } from 'lucide-react'
 import { getMedicalRecordList, deleteMedicalRecord, type MedicalRecord } from '@/api/his'
+import { exportMerchantMedicalRecords } from '@/api/merchant-medical'
 import { toast } from 'sonner'
 
 const MedicalRecordList = () => {
@@ -137,8 +138,29 @@ const MedicalRecordList = () => {
     printWindow.document.close()
   }
 
-  const handleExport = () => {
-    toast.info('导出功能开发中...')
+  const handleExport = async () => {
+    try {
+      const params: Record<string, any> = {}
+      if (searchForm.keyword) params.keyword = searchForm.keyword
+      if (searchForm.status) params.status = searchForm.status
+      if (searchForm.startDate) params.startDate = searchForm.startDate
+      if (searchForm.endDate) params.endDate = searchForm.endDate
+      
+      const response = await exportMerchantMedicalRecords(params)
+      const blob = response as unknown as Blob
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `病历导出_${new Date().toLocaleDateString()}.xlsx`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+      toast.success('导出成功')
+    } catch (error) {
+      console.error('导出失败:', error)
+      toast.error('导出失败，请重试')
+    }
   }
 
   const handleSearch = () => {

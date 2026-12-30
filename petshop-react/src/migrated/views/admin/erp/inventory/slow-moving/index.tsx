@@ -122,9 +122,9 @@ onMounted(() => { fetchData() })
 {row.totalValue.toFixed(2)}</span></td>
 <td className={"border border-border p-3 text-center"}><div className={"flex justify-center gap-2"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
 <Button className={"text-yellow-600"} variant={"link"} size={"sm"} onClick={(e) => { handlePromote(row) }}>促销</Button></div></td></tr>))}
-<tr ><td className={"border border-border p-8 text-center text-muted-foreground"} colSpan={"8"}><Info className={"w-12 h-12 mx-auto mb-2 opacity-50"} />
- 暂无滞销商品数据 </td></tr></tbody></table></div>
-<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{tableData.value?.length === 0 && !loading.value ? (<tr ><td className={"border border-border p-8 text-center text-muted-foreground"} colSpan={"8"}><Info className={"w-12 h-12 mx-auto mb-2 opacity-50"} />
+ 暂无滞销商品数据 </td></tr>) : null}</tbody></table></div>
+{loading.value ? (<div className={"flex justify-center items-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : null}
 <div className={"pagination flex justify-end items-center gap-2 mt-4"}><Button variant={"outline"} size={"sm"} disabled={pagination.page === 1} onClick={(e) => { pagination.page--; fetchData() }}> 上一页 </Button>
 <span className={"text-sm text-muted-foreground"}> 第 
 {pagination.page}

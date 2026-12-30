@@ -105,7 +105,33 @@ onMounted(() => {
 <input className={"flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"} type={"date"} /></div>
 <Button onClick={fetchData}>查询</Button>
 <Button variant={"default"} onClick={exportReport}>导出报表</Button></div></div>
-<div className={"flex justify-center items-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center items-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"page-content"}><div className={"grid grid-cols-6 gap-4 mb-5 max-[1400px]:grid-cols-3 max-[768px]:grid-cols-2"}><StatCard title={"总用户数"} value={stats.value?.summary?.totalUsers || 0} unit={"人"} />
+<StatCard title={"新增用户"} value={stats.value?.summary?.newUsers || 0} unit={"人"} />
+<StatCard title={"活跃用户"} value={stats.value?.summary?.activeUsers || 0} unit={"人"} />
+<StatCard title={"回头客"} value={stats.value?.summary?.returningUsers || 0} unit={"人"} />
+<StatCard title={"平均会话时长"} value={stats.value?.summary?.avgSessionDuration || 0} unit={"秒"} />
+<StatCard title={"跳出率"} value={(stats.value?.summary?.bounceRate || 0)} unit={"%"} formatter={formatPercent} /></div>
+<div className={"grid grid-cols-2 gap-5"}><Card ><CardHeader ><CardTitle className={"text-lg"}>用户活跃热力图</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"heatmap"} data={heatmapData.value} height={"350px"} /></CardContent></Card>
+<Card ><CardHeader ><CardTitle className={"text-lg"}>转化漏斗</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"funnel"} data={funnelData.value} height={"350px"} /></CardContent></Card></div>
+<div className={"grid grid-cols-2 gap-5 mt-5"}><Card ><CardHeader ><CardTitle className={"text-lg"}>地区分布</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"pie"} data={regionData.value} height={"350px"} /></CardContent></Card>
+<Card ><CardHeader ><CardTitle className={"text-lg"}>设备分布</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"pie"} data={deviceData.value} height={"350px"} /></CardContent></Card></div>
+<Card className={"mt-5"}><CardHeader ><CardTitle className={"text-lg"}>每日用户统计</CardTitle></CardHeader>
+<CardContent ><div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-gray-50 border-b"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>日期</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>页面浏览量</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>独立访客</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>会话数</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>新用户</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>活跃用户</th></tr></thead>
+<tbody >{(stats.value?.dailyStats || [])?.map((row, index) => (<tr className={"border-b hover:bg-gray-50"} key={index}><td className={"px-4 py-3 text-sm"}>{row.date}</td>
+<td className={"px-4 py-3 text-sm"}>{row.pageViews}</td>
+<td className={"px-4 py-3 text-sm"}>{row.uniqueVisitors}</td>
+<td className={"px-4 py-3 text-sm"}>{row.sessions}</td>
+<td className={"px-4 py-3 text-sm"}>{row.newUsers}</td>
+<td className={"px-4 py-3 text-sm"}>{row.activeUsers}</td></tr>))}</tbody></table></div></CardContent></Card></div>)}
 null</div>
     ) }
   })

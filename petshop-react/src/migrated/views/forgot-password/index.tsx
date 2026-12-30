@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, computed, onMounted, onUnmounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { KeyRound, Lock, SendHorizontal, ArrowLeft } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -30,7 +30,7 @@ interface ResetForm {
   confirmPassword: string
 }
 
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const sending = ref(false)
 const countdown = ref(0)
@@ -134,7 +134,7 @@ onUnmounted(() => {
 <Input className={"pl-10"} id={"newPassword"} type={"password"} placeholder={"请输入新密码（至少6位）"} /></div></div>
 <div className={"space-y-2"}><Label htmlFor={"confirmPassword"}>确认密码</Label>
 <Input id={"confirmPassword"} type={"password"} placeholder={"请再次输入新密码"} />
-<p className={"text-sm text-red-500"}> 两次输入的密码不一致 </p></div>
+{resetForm.value?.confirmPassword && resetForm.value?.newPassword !== resetForm.value?.confirmPassword ? (<p className={"text-sm text-red-500"}> 两次输入的密码不一致 </p>) : null}</div>
 <Button block={true} size={"lg"} loading={loading.value} disabled={!canReset.value} onClick={handleReset}><KeyRound className={"w-4 h-4 mr-2"} />
  重置密码 </Button></CardContent>
 <CardFooter className={"flex justify-center border-t pt-6"}><Button variant={"ghost"} onClick={handleBackToLogin}><ArrowLeft className={"w-4 h-4 mr-2"} />

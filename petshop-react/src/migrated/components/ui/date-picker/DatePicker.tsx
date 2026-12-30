@@ -10,6 +10,7 @@ import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 const id: any = undefined
 const disabled: any = undefined
 const modelValue: any = undefined
+const showTime: any = undefined
 
 
 
@@ -164,29 +165,29 @@ const triggerClass = computed(() =>
     return { __jsx: () => (
 <div className={"vs-w9b0xt relative"} onKeyDown={handleKeydown}><button type={"button"} id={id} disabled={disabled} onClick={toggleOpen} className={cn("", triggerClass.value)}><span className={cn("", cn('text-muted-foreground', { 'text-foreground': modelValue }))}>{displayValue.value}</span>
 <Calendar className={"h-4 w-4 opacity-50"} /></button>
-<div className={"absolute z-50 mt-2 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none"} style={["min-width: 280px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"flex items-center justify-between mb-4"}><button className={"inline-flex items-center justify-center rounded-md p-1 hover:bg-accent hover:text-accent-foreground"} type={"button"} onClick={(e) => { navigateMonth(-1) }}><svg className={"h-4 w-4"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M15 19l-7-7 7-7"} /></svg></button>
+{isOpen.value ? (<div className={"absolute z-50 mt-2 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none"} style={["min-width: 280px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"flex items-center justify-between mb-4"}><button className={"inline-flex items-center justify-center rounded-md p-1 hover:bg-accent hover:text-accent-foreground"} type={"button"} onClick={(e) => { navigateMonth(-1) }}><svg className={"h-4 w-4"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M15 19l-7-7 7-7"} /></svg></button>
 <span className={"text-sm font-medium"}>{currentMonthLabel.value}</span>
 <button className={"inline-flex items-center justify-center rounded-md p-1 hover:bg-accent hover:text-accent-foreground"} type={"button"} onClick={(e) => { navigateMonth(1) }}><svg className={"h-4 w-4"} fill={"none"} stroke={"currentColor"} viewBox={"0 0 24 24"}><path strokeLinecap={"round"} strokeLinejoin={"round"} strokeWidth={"2"} d={"M9 5l7 7-7 7"} /></svg></button></div>
 <div className={"grid grid-cols-7 gap-1 mb-2"}>{(weekDays)?.map((day) => (<div className={"h-8 w-8 text-center text-xs font-medium text-muted-foreground"} key={day}>{day}</div>))}</div>
-<div className={"grid grid-cols-7 gap-1"}>{(monthDays.value)?.map((day, index) => (<><button type={"button"} onClick={(e) => { selectDay(day) }} className={cn("", cn(
+<div className={"grid grid-cols-7 gap-1"}>{(monthDays.value)?.map((day, index) => (<>{day ? (<button type={"button"} onClick={(e) => { selectDay(day) }} className={cn("", cn(
               'h-8 w-8 text-center text-sm rounded-md hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               {
                 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground': isSelected(day),
                 'text-muted-foreground': !isSelected(day) && !isToday(day),
                 'bg-accent text-accent-foreground': isToday(day) && !isSelected(day),
               }
-            ))}>{day.getDate()}</button>
+            ))}>{day.getDate()}</button>) : (<div className={"h-8 w-8"} />)}
 null</>))}</div>
-<div className={"mt-4 pt-4 border-t"}><div className={"flex items-center gap-2"}><input className={"flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"} type={"time"} value={modelValue ? `${String(modelValue.getHours()).padStart(2, '0')}:${String(modelValue.getMinutes()).padStart(2, '0')}` : ''} onChange={(e) => { (e) => {
+{showTime ? (<div className={"mt-4 pt-4 border-t"}><div className={"flex items-center gap-2"}><input className={"flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"} type={"time"} value={modelValue ? `${String(modelValue.getHours()).padStart(2, '0')}:${String(modelValue.getMinutes()).padStart(2, '0')}` : ''} onChange={(e) => { (e) => {
               const [hours, minutes] = (e.target as HTMLInputElement).value?.split(':').map(Number)
               const newDate = modelValue || new Date()
               newDate.setHours(hours)
               newDate.setMinutes(minutes)
               emit('update:modelValue', newDate)
-            } }} /></div></div>
+            } }} /></div></div>) : null}
 <div className={"mt-4 pt-4 border-t flex justify-between"}><button className={"text-xs text-muted-foreground hover:text-foreground"} type={"button"} onClick={(e) => { handleDateSelect(new Date()) }}> Today </button>
-<button className={"text-xs text-muted-foreground hover:text-destructive"} type={"button"} onClick={clearDate}> Clear </button></div></div>
-<div className={"fixed inset-0 z-40"} onClick={(e) => { isOpen.value = false }} /></div>
+{modelValue ? (<button className={"text-xs text-muted-foreground hover:text-destructive"} type={"button"} onClick={clearDate}> Clear </button>) : null}</div></div>) : null}
+{isOpen.value ? (<div className={"fixed inset-0 z-40"} onClick={(e) => { isOpen.value = false }} />) : null}</div>
     ) }
   })
   return __vm.__jsx()

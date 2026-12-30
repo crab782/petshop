@@ -209,12 +209,29 @@ onMounted(() => {
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div></CardContent></Card>
 <Card ><CardHeader className={"pb-3"}><CardTitle className={"text-lg"}>商品列表</CardTitle></CardHeader>
-<CardContent ><div className={"mb-4 pb-4 border-b text-sm text-muted-foreground"}> 已选择 
+<CardContent >{selectedRows.value?.length > 0 ? (<div className={"mb-4 pb-4 border-b text-sm text-muted-foreground"}> 已选择 
 {selectedRows.value?.length}
- 项 </div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>
+ 项 </div>) : null}
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"border-b bg-muted/50"}><th className={"p-3 text-left w-12"}><Checkbox checked={isAllSelected.value} onCheckedChange={handleSelectAll} /></th>
+<th className={"p-3 text-left w-24"}>商品 ID</th>
+<th className={"p-3 text-left"}>商品名称</th>
+<th className={"p-3 text-left"}>分类</th>
+<th className={"p-3 text-left w-32"}>价格</th>
+<th className={"p-3 text-left w-32"}>商家</th>
+<th className={"p-3 text-left w-24"}>状态</th>
+<th className={"p-3 text-left w-48"}>操作</th></tr></thead>
+<tbody >{(filteredList.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"p-3"}><Checkbox checked={isRowSelected(row)} onCheckedChange={(checked) => { handleSelectionChange(row, checked) }} /></td>
+<td className={"p-3 text-sm"}>{row.id}</td>
+<td className={"p-3 text-sm"}>{row.name}</td>
+<td className={"p-3 text-sm"}>{row.category}</td>
+<td className={"p-3 text-sm text-red-500 font-medium"}>{formatPrice(row.price)}</td>
+<td className={"p-3 text-sm"}>{row.merchantName}</td>
+<td className={"p-3"}><Badge variant={statusMap[row.status]?.variant || 'outline'}>{statusMap[row.status]?.label || row.status}</Badge></td>
+<td className={"p-3"}><div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { confirmDelete(row) }}><Trash2 className={"h-3.5 w-3.5 mr-1"} />
+ 删除 </Button></div></td></tr>))}
+{filteredList.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"8"}> 暂无数据 </td></tr>) : null}</tbody></table></div>)}
 null
-<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
+{pagination.value?.total > 0 ? (<div className={"mt-4 flex items-center justify-between"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条记录 </div>
 <div className={"flex items-center gap-4"}><Select onValueChange={(v) => { handlePageSizeChange }}><SelectTrigger className={"w-[100px]"}><SelectValue  /></SelectTrigger>
@@ -223,7 +240,7 @@ null
 <SelectItem value={"50"}>50 / 页</SelectItem>
 <SelectItem value={"100"}>100 / 页</SelectItem></SelectContent></Select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={pagination.value?.current === 1} onClick={(e) => { handlePageChange(pagination.value?.current - 1) }}> 上一页 </Button>
-<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current * pagination.value?.pageSize >= pagination.value?.total} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >删除确认</DialogTitle></DialogHeader>
 <p className={"py-4 text-sm"}> 确定要删除商品 "
 {pendingDeleteRow.value?.name}

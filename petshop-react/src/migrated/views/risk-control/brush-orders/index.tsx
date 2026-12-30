@@ -331,8 +331,8 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div>
-<div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[150px]"}>订单号</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[120px]"}>用户</th>
@@ -350,15 +350,15 @@ onMounted(() => {
 <td className={"p-4"}><Badge className={cn("", getRiskLevelColor(row.riskScore))}>{getRiskLevelLabel(row.riskScore)}</Badge></td>
 <td className={"p-4"}><Badge className={cn("", getStatusColor(row.status))}>{getStatusLabel(row.status)}</Badge></td>
 <td className={"p-4 text-muted-foreground"}>{row.createdAt}</td>
-<td className={"p-4"}><div className={"flex items-center gap-2"}><Button className={"bg-green-600 hover:bg-green-700"} size={"sm"} onClick={(e) => { handleConfirmOrder(row) }}><Check className={"h-4 w-4 mr-1"} />
- 确认 </Button>
-<Button variant={"outline"} size={"sm"} onClick={(e) => { handleFalsePositive(row) }}><X className={"h-4 w-4 mr-1"} />
- 误报 </Button>
-<Button variant={"secondary"} size={"sm"} onClick={(e) => { handleIgnore(row) }}><EyeOff className={"h-4 w-4 mr-1"} />
- 忽略 </Button>
+<td className={"p-4"}><div className={"flex items-center gap-2"}>{row.status === 'pending' ? (<Button className={"bg-green-600 hover:bg-green-700"} size={"sm"} onClick={(e) => { handleConfirmOrder(row) }}><Check className={"h-4 w-4 mr-1"} />
+ 确认 </Button>) : null}
+{row.status === 'pending' ? (<Button variant={"outline"} size={"sm"} onClick={(e) => { handleFalsePositive(row) }}><X className={"h-4 w-4 mr-1"} />
+ 误报 </Button>) : null}
+{row.status === 'pending' ? (<Button variant={"secondary"} size={"sm"} onClick={(e) => { handleIgnore(row) }}><EyeOff className={"h-4 w-4 mr-1"} />
+ 忽略 </Button>) : null}
 <Button variant={"outline"} size={"sm"}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button></div></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr></tbody></table></div></div>
+{tableData.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {pagination.total}
  条</span>

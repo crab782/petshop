@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/developer/developer-api-stats/index.vue */
 import * as React from 'react'
-import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef , onUnmounted } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElCompat, ElDatePicker, ElForm, ElFormItem, ElIcon, ElOption, ElRow, ElSelect, ElStatistic, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -265,7 +265,7 @@ onMounted(() => {
 })
 
     return { __jsx: () => (
-<div className={"vs-j244jb app-container"}><ElCard vSlotHeader={() => (<><div ref={__bindRef(trendChartRef)} className={"card-header"}><span >API 调用统计</span>
+<div className={"vs-j244jb app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >API 调用统计</span>
 <ElButton type={"primary"} onClick={handleExport}><ElIcon ><Download  /></ElIcon>
  导出数据 </ElButton></div></>)}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"应用"}><ElSelect placeholder={"选择应用"} clearable={true}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
 <ElFormItem label={"时间范围"}><ElDatePicker type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} onChange={handleDateChange} /></ElFormItem>
@@ -282,9 +282,9 @@ onMounted(() => {
 <ElCol span={6}><ElStatistic title={"失败调用"} value={stats.value?.failedCalls} /></ElCol>
 <ElCol span={6}><ElStatistic title={"成功率"} value={stats.value?.successRate} suffix={"%"} /></ElCol></ElRow>
 <ElRow gutter={20} style={["margin-bottom: 30px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCol span={12}><ElStatistic title={"平均响应时间"} value={stats.value?.avgResponseTime} suffix={"ms"} /></ElCol></ElRow>
-<ElRow gutter={20}><ElCol span={24}><ElCard vSlotHeader={() => (<><span >调用趋势</span></>)}><div ref={__bindRef(statusCodeChartRef)} style={["height: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol></ElRow>
-<ElRow gutter={20} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCol span={12}><ElCard vSlotHeader={() => (<><span >状态码分布</span></>)}><div ref={__bindRef(endpointChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol>
-<ElCol span={12}><ElCard vSlotHeader={() => (<><span >Top 接口</span></>)}><div style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol></ElRow></ElCard></div>
+<ElRow gutter={20}><ElCol span={24}><ElCard vSlotHeader={() => (<><span >调用趋势</span></>)}><div ref={__bindRef(trendChartRef)} style={["height: 400px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol></ElRow>
+<ElRow gutter={20} style={["margin-top: 20px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElCol span={12}><ElCard vSlotHeader={() => (<><span >状态码分布</span></>)}><div ref={__bindRef(statusCodeChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol>
+<ElCol span={12}><ElCard vSlotHeader={() => (<><span >Top 接口</span></>)}><div ref={__bindRef(endpointChartRef)} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard></ElCol></ElRow></ElCard></div>
     ) }
   })
   return __vm.__jsx()

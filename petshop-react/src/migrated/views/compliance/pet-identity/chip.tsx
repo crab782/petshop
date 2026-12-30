@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, computed, onMounted } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { ArrowLeft, CircleUser, Info, QrCode } from '@/migration/compat/icons'
 import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
@@ -32,8 +32,8 @@ export const Chip = ChipPage
 export default function ChipPage() {
   const __vm = useCompatSetup(() => {
 // 路由实例
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 
 // 提交加载状态
 const submitLoading = ref(false)
@@ -242,7 +242,7 @@ onMounted(() => {
 <div className={"vs-806v2d p-6"}><div className={"flex justify-between items-center mb-6"}><h2 className={"text-2xl font-semibold text-foreground"}>{isEdit.value ? '编辑芯片信息' : '录入芯片信息'}</h2>
 <Button variant={"outline"} onClick={handleBack}><ArrowLeft className={"w-4 h-4 mr-2"} />
  返回详情 </Button></div>
-<Card className={"mb-6"}><CardContent className={"pt-6"}><div className={"flex items-center gap-5"}><img className={"w-[60px] h-[60px] rounded-lg object-cover"} src={petInfo.value?.avatar} />
+<Card className={"mb-6"}><CardContent className={"pt-6"}><div className={"flex items-center gap-5"}>{petInfo.value?.avatar ? (<img className={"w-[60px] h-[60px] rounded-lg object-cover"} src={petInfo.value?.avatar} />) : (<CircleUser className={"w-[60px] h-[60px] text-muted-foreground"} />)}
 null
 <div ><h3 className={"text-lg font-semibold text-foreground"}>{petInfo.value?.name}</h3>
 <div className={"flex items-center gap-2 mt-1"}><Badge className={"text-xs"} variant={getTypeVariant(petInfo.value?.type)}>{petInfo.value?.type}</Badge>
@@ -254,7 +254,7 @@ null
 <div className={"flex gap-2"}><Input placeholder={"请输入15位数字芯片编码"} maxLength={"15"} className={cn("flex-1", { 'border-red-500': formErrors.chipCode })} />
 <Button variant={"outline"} onClick={handleScanChip}><QrCode className={"w-4 h-4 mr-2"} />
  扫码录入 </Button></div>
-<span className={"text-sm text-red-500"}>{formErrors.chipCode}</span>
+{formErrors.chipCode ? (<span className={"text-sm text-red-500"}>{formErrors.chipCode}</span>) : null}
 <div className={"flex items-center gap-1 text-xs text-muted-foreground mt-1"}><Info className={"w-3 h-3"} />
 <span >芯片编码为15位数字，可通过扫描芯片二维码自动录入</span></div></div>
 <div className={"flex flex-col gap-1.5"}><Label >芯片品牌 
@@ -264,11 +264,11 @@ null
 <SelectItem value={"英诺特"}>英诺特</SelectItem>
 <SelectItem value={"达尔文"}>达尔文</SelectItem>
 <SelectItem value={"其他"}>其他</SelectItem></SelectContent></Select>
-<span className={"text-sm text-red-500"}>{formErrors.brand}</span></div>
+{formErrors.brand ? (<span className={"text-sm text-red-500"}>{formErrors.brand}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >植入时间 
 <span className={"text-red-500"}>*</span></Label>
 <Input type={"datetime-local"} className={cn("", { 'border-red-500': formErrors.implantTime })} />
-<span className={"text-sm text-red-500"}>{formErrors.implantTime}</span></div>
+{formErrors.implantTime ? (<span className={"text-sm text-red-500"}>{formErrors.implantTime}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >植入位置 
 <span className={"text-red-500"}>*</span></Label>
 <Select ><SelectTrigger className={cn("", { 'border-red-500': formErrors.implantLocation })}><SelectValue placeholder={"请选择植入位置"} /></SelectTrigger>
@@ -277,7 +277,7 @@ null
 <SelectItem value={"左耳后"}>左耳后</SelectItem>
 <SelectItem value={"右耳后"}>右耳后</SelectItem>
 <SelectItem value={"其他位置"}>其他位置</SelectItem></SelectContent></Select>
-<span className={"text-sm text-red-500"}>{formErrors.implantLocation}</span></div>
+{formErrors.implantLocation ? (<span className={"text-sm text-red-500"}>{formErrors.implantLocation}</span>) : null}</div>
 <div className={"flex flex-col gap-1.5"}><Label >备注说明</Label>
 <textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"} placeholder={"请输入备注说明（可选）"} maxLength={"200"} rows={"3"} />
 <span className={"text-xs text-muted-foreground"}>{formData.remark.length}

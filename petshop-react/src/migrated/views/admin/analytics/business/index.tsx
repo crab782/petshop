@@ -42,7 +42,7 @@ function formatMoney(value: number | string): string {
   if (num >= 10000) {
     return (num / 10000).toFixed(1) + '万'
   }
-  return Number(num ?? 0).toLocaleString()
+  return num.toLocaleString()
 }
 
 function formatPercent(value: number | string): string {
@@ -93,7 +93,31 @@ onMounted(() => {
 <SelectItem value={"revenue"}>收入</SelectItem>
 <SelectItem value={"service"}>服务</SelectItem></SelectContent></Select>
 <Button variant={"default"} onClick={exportReport}>导出报表</Button></div></div>
-<div className={"flex justify-center items-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
+{loading.value ? (<div className={"flex justify-center items-center py-20"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<div className={"page-content"}><div className={"grid grid-cols-4 gap-4 mb-5 max-[1200px]:grid-cols-2"}><StatCard title={"总订单数"} value={stats.value?.summary?.totalOrders || 0} unit={"单"} />
+<StatCard title={"总收入"} value={stats.value?.summary?.totalRevenue || 0} unit={"元"} formatter={formatMoney} />
+<StatCard title={"完成订单"} value={stats.value?.summary?.completedOrders || 0} unit={"单"} />
+<StatCard title={"取消订单"} value={stats.value?.summary?.cancelledOrders || 0} unit={"单"} />
+<StatCard title={"新增用户"} value={stats.value?.summary?.newUsers || 0} unit={"人"} />
+<StatCard title={"活跃用户"} value={stats.value?.summary?.activeUsers || 0} unit={"人"} />
+<StatCard title={"转化率"} value={(stats.value?.summary?.conversionRate || 0) * 100} unit={"%"} formatter={formatPercent} />
+<StatCard title={"客单价"} value={stats.value?.summary?.avgOrderValue || 0} unit={"元"} formatter={formatMoney} /></div>
+<div className={"grid grid-cols-12 gap-5"}><div className={"col-span-8 max-[1200px]:col-span-12"}><Card ><CardHeader ><CardTitle className={"text-lg"}>每日趋势</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"line"} data={dailyTrendData.value} height={"350px"} /></CardContent></Card></div>
+<div className={"col-span-4 max-[1200px]:col-span-12"}><Card ><CardHeader ><CardTitle className={"text-lg"}>分类占比</CardTitle></CardHeader>
+<CardContent ><BaseChart chart-type={"pie"} data={categoryData.value} height={"350px"} /></CardContent></Card></div></div>
+<Card className={"mt-5"}><CardHeader ><CardTitle className={"text-lg"}>店铺排行</CardTitle></CardHeader>
+<CardContent ><div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-gray-50 border-b"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>店铺ID</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>店铺名称</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>订单数</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>收入</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600"}>评分</th></tr></thead>
+<tbody >{(stats.value?.shopStats || [])?.map((row, index) => (<tr className={"border-b hover:bg-gray-50"} key={index}><td className={"px-4 py-3 text-sm"}>{row.shopId}</td>
+<td className={"px-4 py-3 text-sm"}>{row.shopName}</td>
+<td className={"px-4 py-3 text-sm"}>{row.orderCount}</td>
+<td className={"px-4 py-3 text-sm"}>{formatMoney(row.revenue)}
+ 元</td>
+<td className={"px-4 py-3 text-sm"}><div className={"flex items-center gap-1"}><div className={"flex"}>{(5)?.map((i) => (<Star key={i} className={cn("w-4 h-4", i <= Math.round(row.avgRating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />))}</div>
+<span className={"ml-1"}>{row.avgRating?.toFixed(1) || '0.0'}</span></div></td></tr>))}</tbody></table></div></CardContent></Card></div>)}
 null</div>
     ) }
   })

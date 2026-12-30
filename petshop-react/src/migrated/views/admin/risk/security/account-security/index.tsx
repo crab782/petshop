@@ -299,7 +299,7 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"destructive"} onClick={batchForceOffline}><Icon className={"mr-1 h-4 w-4"} name={"log-out"} />
  批量强制下线 </Button></div></div></CardHeader>
-<CardContent ><div className={"overflow-x-auto"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"}><Checkbox  /></TableHead>
+<CardContent ><div className={"overflow-x-auto"}>{abnormalLogins.value?.length > 0 ? (<Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"}><Checkbox  /></TableHead>
 <TableHead className={"w-[120px]"}>用户名</TableHead>
 <TableHead className={"w-[140px]"}>异常类型</TableHead>
 <TableHead className={"w-[100px]"}>风险等级</TableHead>
@@ -320,7 +320,7 @@ onMounted(() => {
 <TableCell >{item.loginTime}</TableCell>
 <TableCell className={"text-right"}><Button variant={"link"} size={"sm"} onClick={(e) => { viewLoginLog(item) }}>登录日志</Button>
 <Button variant={"link"} size={"sm"} onClick={(e) => { viewRiskAssessment(item) }}>风险评估</Button>
-<Button variant={"destructive"} size={"sm"} onClick={(e) => { forceOffline(item) }}>强制下线</Button></TableCell></TableRow>))}</TableBody></Table>
+<Button variant={"destructive"} size={"sm"} onClick={(e) => { forceOffline(item) }}>强制下线</Button></TableCell></TableRow>))}</TableBody></Table>) : (<div className={"text-center py-8 text-gray-500"}>暂无数据</div>)}
 null</div>
 <div className={"pagination-container flex justify-end mt-5"}><div className={"flex items-center gap-2"}><span className={"text-sm text-gray-600"}>共 
 {pagination.total}
@@ -366,7 +366,7 @@ null</div>
 <TableCell className={"text-right"}><Button variant={"link"} size={"sm"} onClick={(e) => { viewRiskDetail(item) }}>详情</Button>
 <Button variant={"link"} size={"sm"} onClick={(e) => { sendSuggestion(item) }}>发送建议</Button></TableCell></TableRow>))}</TableBody></Table></div></CardContent></Card>
 <Dialog ><DialogContent ><DialogHeader ><DialogTitle >登录日志详情</DialogTitle>
-<DialogDescription ><div className={"space-y-2 text-sm"}><p ><strong >用户名：</strong>
+{currentRow.value ? (<DialogDescription ><div className={"space-y-2 text-sm"}><p ><strong >用户名：</strong>
 {currentRow.value?.username}</p>
 <p ><strong >最近登录时间：</strong>
 {currentRow.value?.loginTime}</p>
@@ -379,27 +379,27 @@ null</div>
 <p ><strong >浏览器：</strong>
 {currentRow.value?.browser}</p>
 <p ><strong >异常类型：</strong>
-{getAbnormalTypeText(currentRow.value?.abnormalType)}</p></div></DialogDescription></DialogHeader>
+{getAbnormalTypeText(currentRow.value?.abnormalType)}</p></div></DialogDescription>) : null}</DialogHeader>
 <DialogFooter ><Button onClick={(e) => { loginLogDialog.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent ><DialogHeader ><DialogTitle >账号风险评估</DialogTitle>
-<DialogDescription ><div className={"space-y-2 text-sm"}><p ><strong >用户名：</strong>
+{currentRow.value ? (<DialogDescription ><div className={"space-y-2 text-sm"}><p ><strong >用户名：</strong>
 {currentRow.value?.username}</p>
 <p ><strong >风险等级：</strong>
 {getRiskLevelText(currentRow.value?.riskLevel)}</p>
 <p ><strong >风险因素：</strong>
 异地登录、频繁更换设备、密码强度低</p>
 <p ><strong >建议措施：</strong>
-启用双重验证、修改强密码、定期更换密码</p></div></DialogDescription></DialogHeader>
+启用双重验证、修改强密码、定期更换密码</p></div></DialogDescription>) : null}</DialogHeader>
 <DialogFooter ><Button onClick={(e) => { riskAssessmentDialog.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent ><DialogHeader ><DialogTitle >风险详情</DialogTitle>
-<DialogDescription ><div className={"space-y-2 text-sm"}><p ><strong >用户名：</strong>
+{currentRiskItem.value ? (<DialogDescription ><div className={"space-y-2 text-sm"}><p ><strong >用户名：</strong>
 {currentRiskItem.value?.username}</p>
 <p ><strong >风险评分：</strong>
 {currentRiskItem.value?.riskScore}</p>
 <p ><strong >风险因素：</strong></p>
 <ul className={"list-disc list-inside"}>{(currentRiskItem.value?.riskFactors)?.map((factor, idx) => (<li key={idx}>{factor}</li>))}</ul>
 <p ><strong >保护建议：</strong>
-{currentRiskItem.value?.suggestion}</p></div></DialogDescription></DialogHeader>
+{currentRiskItem.value?.suggestion}</p></div></DialogDescription>) : null}</DialogHeader>
 <DialogFooter ><Button onClick={(e) => { riskDetailDialog.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

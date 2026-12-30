@@ -4,9 +4,8 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { provide, ref, watch } from '@/migration/compat'
-import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
-
+import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 
 
 

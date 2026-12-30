@@ -11,7 +11,7 @@ import {
   getProjectStatisticsSummary,
   type ProjectStatistics
 } from '@/api/pms/project-control'
-import { createPagination } from '@/migration/compat/hooks'
+import { usePagination } from '@/hooks/usePagination'
 import {
   Search,
   RefreshCw,
@@ -50,7 +50,7 @@ const loading = ref(false)
 const statisticsList = ref<ProjectStatistics[]>([])
 const searchQuery = ref('')
 
-const { page, pageSize, total, setPage, setPageSize, setTotal } = createPagination(1, 10)
+const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const statusFilter = ref('')
 const periodFilter = ref('')
@@ -243,8 +243,30 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left font-medium"}>状态</th>
 <th className={"px-4 py-3 text-left font-medium"}>统计时间</th>
 <th className={"px-4 py-3 text-left font-medium"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>
-null
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 加载中... </td></tr>) : ((paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 font-medium"}>{item.projectName}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3 text-green-500 font-bold"}>{formatCurrency(item.revenue)}</td>
+<td className={"px-4 py-3"}>{item.orderCount}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Progress className={"w-16 h-2"} modelValue={item.completionRate} />
+<span className={"text-sm"}>{item.completionRate}
+%</span></div></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.statisticsTime}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))))}
+{paginatedList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"9"}> 暂无数据 </td></tr>) : ((paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
+<td className={"px-4 py-3 font-medium"}>{item.projectName}</td>
+<td className={"px-4 py-3"}>{item.merchantName}</td>
+<td className={"px-4 py-3 text-green-500 font-bold"}>{formatCurrency(item.revenue)}</td>
+<td className={"px-4 py-3"}>{item.orderCount}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Progress className={"w-16 h-2"} modelValue={item.completionRate} />
+<span className={"text-sm"}>{item.completionRate}
+%</span></div></td>
+<td className={"px-4 py-3"}><Badge variant={getStatusBadgeVariant(item.status)}>{getStatusText(item.status)}</Badge></td>
+<td className={"px-4 py-3"}>{item.statisticsTime}</td>
+<td className={"px-4 py-3"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleViewDetail(item) }}><Eye className={"h-4 w-4 mr-1"} />
+ 详情 </Button></td></tr>)))}
 {(paginatedList.value)?.map((item) => (<tr className={"border-b hover:bg-muted/30 transition-colors"} key={item.id}><td className={"px-4 py-3"}>{item.id}</td>
 <td className={"px-4 py-3 font-medium"}>{item.projectName}</td>
 <td className={"px-4 py-3"}>{item.merchantName}</td>
@@ -269,7 +291,7 @@ null
 <div className={"flex gap-1"}><Button size={"sm"} variant={"outline"} disabled={page.value <= 1} onClick={(e) => { setPage.value(page.value - 1) }}> 上一页 </Button>
 <Button size={"sm"} variant={"outline"} disabled={page.value >= Math.ceil(total.value / pageSize.value)} onClick={(e) => { setPage.value(page.value + 1) }}> 下一页 </Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >统计详情</DialogTitle></DialogHeader>
-<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>统计 ID</Label>
+{currentStatistics.value ? (<div className={"grid grid-cols-2 gap-4 py-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>统计 ID</Label>
 <div >{currentStatistics.value?.id}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>项目名称</Label>
 <div >{currentStatistics.value?.projectName}</div></div>
@@ -290,12 +312,12 @@ null
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>统计周期</Label>
 <div >{currentStatistics.value?.period}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>同比变化</Label>
-<div className={"flex items-center gap-1"}><TrendingUp className={"text-green-500"} size={16} />
-null
+<div className={"flex items-center gap-1"}>{currentStatistics.value?.yearOverYear > 0 ? (<TrendingUp className={"text-green-500"} size={16} />) : ((currentStatistics.value?.yearOverYear < 0 ? (<TrendingDown className={"text-red-500"} size={16} />) : null))}
+{currentStatistics.value?.yearOverYear < 0 ? (<TrendingDown className={"text-red-500"} size={16} />) : null}
 <span className={cn("", currentStatistics.value?.yearOverYear >= 0 ? 'text-green-500' : 'text-red-500')}>{currentStatistics.value?.yearOverYear}
 % </span></div></div>
-<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>详细数据</Label>
-<div className={"whitespace-pre-wrap"}>{currentStatistics.value?.details}</div></div></div></DialogContent></Dialog></div>
+{currentStatistics.value?.details ? (<div className={"space-y-1 col-span-2"}><Label className={"text-muted-foreground"}>详细数据</Label>
+<div className={"whitespace-pre-wrap"}>{currentStatistics.value?.details}</div></div>) : null}</div>) : null}</DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

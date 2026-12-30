@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ElAlert, ElBreadcrumb, ElBreadcrumbItem, ElButton, ElCard, ElCol, ElCompat, ElDialog, ElEmpty, ElForm, ElFormItem, ElIcon, ElImage, ElInputNumber, ElRow, ElTabPane, ElTable, ElTableColumn, ElTabs, ElTag } from '@/migration/compat/element'
 import { ref, computed, onMounted, onUnmounted } from '@/migration/compat'
-import { getRoute, getRouter } from '@/migration/compat/router'
+import { useRoute, useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { Clock, Star, Upload, User, Phone, MapPin, Coins } from '@/migration/compat/icons'
 import './index.migrated.css'
@@ -52,8 +52,8 @@ interface Merchant {
   rating?: number
 }
 
-const route = getRoute()
-const router = getRouter()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(false)
 const auction = ref<AuctionItem | null>(null)
@@ -262,7 +262,7 @@ onUnmounted(() => {
     return { __jsx: () => (
 <div className={"vs-h834su auction-detail-page"}><ElBreadcrumb separator={"/"}><ElBreadcrumbItem to={{ path: '/user/auctions' }}>拍卖专场</ElBreadcrumbItem>
 <ElBreadcrumbItem >拍卖详情</ElBreadcrumbItem></ElBreadcrumb>
-<ElCard className={"auction-card"} loading={loading.value}><div className={"auction-content"}><ElRow gutter={40}><ElCol xs={24} sm={24} md={12}><ElImage className={"auction-image"} src={auction.value?.image || 'https://placeholder.com/400x400'} fit={"cover"} previewSrcList={[auction.value?.image || 'https://placeholder.com/400x400']} /></ElCol>
+<ElCard className={"auction-card"} loading={loading.value}>{auction.value ? (<div className={"auction-content"}><ElRow gutter={40}><ElCol xs={24} sm={24} md={12}><ElImage className={"auction-image"} src={auction.value?.image || 'https://placeholder.com/400x400'} fit={"cover"} previewSrcList={[auction.value?.image || 'https://placeholder.com/400x400']} /></ElCol>
 <ElCol xs={24} sm={24} md={12}><div className={"auction-info"}><h2 className={"auction-name"}>{auction.value?.name}</h2>
 <div className={"auction-status"}><ElTag type={auction.value?.status === 'active' ? 'success' : auction.value?.status === 'pending' ? 'info' : 'danger'} size={"large"}>{auction.value?.status === 'active' ? '拍卖中' : auction.value?.status === 'pending' ? '即将开始' : '已结束'}</ElTag></div>
 <div className={"price-section"}><div className={"current-price-row"}><span className={"price-label"}>当前价格</span>
@@ -280,29 +280,29 @@ onUnmounted(() => {
 <span className={"stat-value"}>{auction.value?.bidCount}</span></div>
 <div className={"stat-item"}><span className={"stat-label"}>围观人数</span>
 <span className={"stat-value"}>{Math.floor(Math.random() * 1000) + 100}</span></div></div>
-<div className={"action-buttons"}><ElButton type={"primary"} size={"large"} disabled={!canBid.value && !depositPaid.value} onClick={openBidDialog}>{depositPaid.value ? '立即出价' : '支付保证金'}</ElButton>
-null
+<div className={"action-buttons"}>{auction.value?.status === 'active' ? (<ElButton type={"primary"} size={"large"} disabled={!canBid.value && !depositPaid.value} onClick={openBidDialog}>{depositPaid.value ? '立即出价' : '支付保证金'}</ElButton>) : ((auction.value?.status === 'pending' ? (<ElButton type={"info"} size={"large"} disabled={true}> 拍卖未开始 </ElButton>) : (<ElButton type={"success"} size={"large"} disabled={true}> 拍卖已结束 </ElButton>)))}
+{auction.value?.status === 'pending' ? (<ElButton type={"info"} size={"large"} disabled={true}> 拍卖未开始 </ElButton>) : (<ElButton type={"success"} size={"large"} disabled={true}> 拍卖已结束 </ElButton>)}
 null</div>
-<div className={"winner-notice"}><ElAlert title={"恭喜您赢得拍卖"} description={"请尽快完成支付，联系商家安排发货"} type={"success"} closable={false} show-icon={true} /></div></div></ElCol></ElRow></div>
+{isWinner.value ? (<div className={"winner-notice"}><ElAlert title={"恭喜您赢得拍卖"} description={"请尽快完成支付，联系商家安排发货"} type={"success"} closable={false} show-icon={true} /></div>) : null}</div></ElCol></ElRow></div>) : (<ElEmpty description={"拍卖不存在"} />)}
 null</ElCard>
 <ElCard className={"detail-tabs"}><ElTabs ><ElTabPane label={"拍卖详情"} name={"details"}><div className={"detail-section"}><h3 >拍品介绍</h3>
 <p >{auction.value?.description || '暂无介绍'}</p></div>
-<div className={"merchant-section"}><h3 >商家信息</h3>
+{merchant.value ? (<div className={"merchant-section"}><h3 >商家信息</h3>
 <div className={"merchant-info"}><div className={"merchant-item"}><ElIcon ><User  /></ElIcon>
 <span >{merchant.value?.name}</span></div>
-<div className={"merchant-item"}><ElIcon ><Phone  /></ElIcon>
-<span >{merchant.value?.phone}</span></div>
-<div className={"merchant-item"}><ElIcon ><ElCompat __tag="Location"></ElCompat></ElIcon>
-<span >{merchant.value?.address}</span></div></div></div></ElTabPane>
-<ElTabPane label={"出价记录"} name={"bids"}><div className={"bid-records"}><ElTable data={bidRecords.value} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"userName"} label={"出价人"} width={"150"} />
+{merchant.value?.phone ? (<div className={"merchant-item"}><ElIcon ><Phone  /></ElIcon>
+<span >{merchant.value?.phone}</span></div>) : null}
+{merchant.value?.address ? (<div className={"merchant-item"}><ElIcon ><ElCompat __tag="Location"></ElCompat></ElIcon>
+<span >{merchant.value?.address}</span></div>) : null}</div></div>) : null}</ElTabPane>
+<ElTabPane label={"出价记录"} name={"bids"}>{bidRecords.value?.length > 0 ? (<div className={"bid-records"}><ElTable data={bidRecords.value} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElTableColumn prop={"userName"} label={"出价人"} width={"150"} />
 <ElTableColumn label={"出价金额"} width={"150"} vSlotDefault={({ row }) => (<><span className={"bid-price"}>{formatCurrency(row.bidPrice)}</span></>)} />
-<ElTableColumn prop={"bidTime"} label={"出价时间"} /></ElTable></div>
+<ElTableColumn prop={"bidTime"} label={"出价时间"} /></ElTable></div>) : (<ElEmpty description={"暂无出价记录"} />)}
 null</ElTabPane></ElTabs></ElCard>
-<ElDialog title={"支付保证金"} width={"500px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { depositDialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={"支付保证金"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { depositDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} loading={depositLoading.value} onClick={handlePayDeposit}> 立即支付 </ElButton></>)}><div className={"deposit-info"}><ElAlert title={"保证金说明"} description={"参与拍卖需要支付保证金，拍卖结束后保证金将原路退回。如成功竞拍后违约，保证金将不予退还。"} type={"info"} closable={false} show-icon={true} />
 <div className={"deposit-amount"}><span >保证金金额：</span>
 <span className={"amount"}>{formatCurrency(auction.value?.depositAmount || 0)}</span></div></div></ElDialog>
-<ElDialog title={"确认出价"} width={"500px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { bidDialogVisible.value = false }}>取消</ElButton>
+<ElDialog title={"确认出价"} width={"500px"} vSlotFooter={() => (<><ElButton onClick={(e) => { bidDialogVisible.value = false }}>取消</ElButton>
 <ElButton type={"primary"} loading={bidLoading.value} disabled={!canBid.value} onClick={handlePlaceBid}> 确认出价 </ElButton></>)}><ElForm label-width={"100px"}><ElFormItem label={"当前价格"}><span className={"current-price"}>{formatCurrency(auction.value?.currentPrice || 0)}</span></ElFormItem>
 <ElFormItem label={"最小加价"}><span >{formatCurrency(auction.value?.minimumBid || 0)}</span></ElFormItem>
 <ElFormItem label={"您的出价"} required={true}><ElInputNumber min={minimumBidAmount.value} step={auction.value?.minimumBid || 1} precision={2} style={["width: 200px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>

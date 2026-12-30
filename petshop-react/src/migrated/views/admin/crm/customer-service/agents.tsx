@@ -36,7 +36,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Agents = AgentsPage
 export default function AgentsPage() {
   const __vm = useCompatSetup(() => {
@@ -241,8 +240,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>最大工单</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>技能</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 加载中... </td></tr>) : ((agentList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null))}
+{agentList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null}
 {(agentList.value)?.map((agent) => (<tr className={"hover:bg-muted/50"} key={agent.id}><td className={"px-4 py-3 text-sm"}>{agent.id}</td>
 <td className={"px-4 py-3"}><Avatar className={"h-10 w-10"}><AvatarImage src={agent.avatar} />
 <AvatarFallback >{agent.name?.charAt(0)?.toUpperCase()}</AvatarFallback></Avatar></td>

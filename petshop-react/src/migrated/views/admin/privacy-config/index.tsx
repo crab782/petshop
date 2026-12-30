@@ -284,10 +284,32 @@ onMounted(() => {
 <Card ><CardHeader ><div className={"flex items-center justify-between"}><CardTitle >隐私保护配置</CardTitle>
 <Button onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  添加配置 </Button></div></CardHeader>
-<CardContent ><div className={"mb-4 pb-4 border-b flex items-center gap-3"}><span className={"text-sm text-gray-500"}>已选择 
+<CardContent >{selectedRows.value?.length > 0 ? (<div className={"mb-4 pb-4 border-b flex items-center gap-3"}><span className={"text-sm text-gray-500"}>已选择 
 {selectedRows.value?.length}
- 项</span></div>
-<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>
+ 项</span></div>) : null}
+{loading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"} /></div>) : (<Table ><TableHeader ><TableRow ><TableHead className={"w-[55px]"}><Checkbox checked={paginatedList.value?.length > 0 && paginatedList.value?.every(r => isRowSelected(r))} onCheckedChange={(e) => { handleSelectAll(e) }} /></TableHead>
+<TableHead className={"w-[80px]"}>ID</TableHead>
+<TableHead className={"w-[120px]"}>配置类型</TableHead>
+<TableHead >配置键</TableHead>
+<TableHead className={"w-[200px]"}>配置值</TableHead>
+<TableHead className={"w-[180px]"}>描述</TableHead>
+<TableHead className={"w-[80px]"}>必需</TableHead>
+<TableHead className={"w-[80px]"}>状态</TableHead>
+<TableHead className={"w-[180px]"}>创建时间</TableHead>
+<TableHead className={"w-[180px] text-right"}>操作</TableHead></TableRow></TableHeader>
+<TableBody >{(paginatedList.value)?.map((row) => (<TableRow key={row.id}><TableCell ><Checkbox checked={isRowSelected(row)} onCheckedChange={(e) => { handleRowSelect(row, e) }} /></TableCell>
+<TableCell >{row.id}</TableCell>
+<TableCell ><Badge variant={"outline"}>{getTypeLabel(row.type)}</Badge></TableCell>
+<TableCell >{row.key}</TableCell>
+<TableCell className={"max-w-[200px] truncate"}>{row.value}</TableCell>
+<TableCell className={"max-w-[180px] truncate"}>{row.description}</TableCell>
+<TableCell ><Badge variant={row.required ? 'success' : 'secondary'} size={"sm"}>{row.required ? '是' : '否'}</Badge></TableCell>
+<TableCell ><Switch checked={row.status === 'enabled'} onCheckedChange={(e) => { handleStatusChange(row) }} /></TableCell>
+<TableCell >{row.createdAt}</TableCell>
+<TableCell className={"text-right space-x-2"}><Button size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"w-4 h-4"} />
+<span className={"ml-1"}>编辑</span></Button>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"w-4 h-4"} />
+<span className={"ml-1"}>删除</span></Button></TableCell></TableRow>))}</TableBody></Table>)}
 null
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}> 共 
 {pagination.value?.total}

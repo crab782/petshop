@@ -28,7 +28,6 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Level = LevelPage
 export default function LevelPage() {
   const __vm = useCompatSetup(() => {
@@ -165,8 +164,8 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium"}>积分倍率</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>权益</th>
 <th className={"px-4 py-3 text-left text-sm font-medium"}>操作</th></tr></thead>
-<tbody className={"divide-y"}><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"7"}> 加载中... </td></tr>
-null
+<tbody className={"divide-y"}>{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"7"}> 加载中... </td></tr>) : ((levelList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"7"}> 暂无数据 </td></tr>) : null))}
+{levelList.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"7"}> 暂无数据 </td></tr>) : null}
 {(levelList.value)?.map((level) => (<tr className={"hover:bg-muted/50"} key={level.id}><td className={"px-4 py-3"}><Badge style={[{ backgroundColor: level.color, color: '#fff' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}> Lv.
 {level.level}</Badge></td>
 <td className={"px-4 py-3 text-sm"}>{level.name}</td>

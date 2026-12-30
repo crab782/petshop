@@ -126,7 +126,7 @@ onMounted(() => {
 <ElFormItem label={"日期范围"}><ElDatePicker type={"daterange"} range-separator={"至"} start-placeholder={"开始日期"} end-placeholder={"结束日期"} /></ElFormItem>
 <ElFormItem ><ElButton type={"primary"} icon={Search} onClick={handleSearch}>查询</ElButton>
 <ElButton icon={Search} onClick={handleReset}>重置</ElButton></ElFormItem></ElForm></ElCard>
-<ElCard className={"table-card"} vSlotHeader={({ row }) => (<><div className={"card-header"}><span >已办审批记录</span>
+<ElCard className={"table-card"} vSlotHeader={() => (<><div className={"card-header"}><span >已办审批记录</span>
 <div ><ElTag className={"mr-2"} type={"success"}>已批准：
 {tableData.value?.filter(t => t.result === 'approved').length}</ElTag>
 <ElTag type={"danger"}>已拒绝：

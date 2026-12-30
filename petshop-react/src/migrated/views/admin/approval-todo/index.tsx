@@ -26,7 +26,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -222,8 +221,8 @@ onMounted(() => {
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>截止时间</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>创建时间</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
-<tbody className={"bg-white divide-y divide-gray-200"}><tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"9"}>加载中...</td></tr>
-null
+<tbody className={"bg-white divide-y divide-gray-200"}>{loading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"9"}>加载中...</td></tr>) : ((paginatedTodos.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"9"}>暂无数据</td></tr>) : null))}
+{paginatedTodos.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"9"}>暂无数据</td></tr>) : null}
 {(paginatedTodos.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.id}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.processName}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.applicantName}</td>
@@ -253,7 +252,7 @@ null
  页</span>
 <Button variant={"outline"} size={"sm"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog open={detailDialogVisible.value} onOpenChange={(e) => { detailDialogVisible.value = e }}><DialogContent className={"max-w-3xl"}><DialogHeader ><DialogTitle >审批详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500 mb-1"}>流程名称</div>
+{currentTodo.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500 mb-1"}>流程名称</div>
 <div className={"font-medium"}>{currentTodo.value?.processName}</div></div>
 <div className={"border rounded-lg p-3"}><div className={"text-sm text-gray-500 mb-1"}>申请人</div>
 <div className={"font-medium"}>{currentTodo.value?.applicantName}</div></div>
@@ -268,7 +267,7 @@ null
 <div className={"border rounded-lg p-3 col-span-2"}><div className={"text-sm text-gray-500 mb-1"}>事由</div>
 <div className={"font-medium"}>{currentTodo.value?.reason}</div></div></div>
 <div className={"border-t pt-4"}><h4 className={"font-semibold mb-4"}>审批记录</h4>
-<div className={"space-y-4"}>{(approvalRecords.value)?.map((record) => (<div key={record.id} className={cn("border-l-4 pl-4 py-2", {
+{approvalRecords.value?.length > 0 ? (<div className={"space-y-4"}>{(approvalRecords.value)?.map((record) => (<div key={record.id} className={cn("border-l-4 pl-4 py-2", {
                   'border-green-500': record.action === 'approve',
                   'border-red-500': record.action === 'reject',
                   'border-gray-300': record.action !== 'approve' && record.action !== 'reject'
@@ -276,15 +275,15 @@ null
 <span className={"text-gray-500"}>-</span>
 <span >{record.operatorName}</span></div>
 <div className={"text-sm text-gray-500"}>{record.action === 'approve' ? '同意' : record.action === 'reject' ? '拒绝' : '转交'}</div>
-<div className={"text-sm text-gray-600 mt-1"}> 意见：
-{record.opinion}</div>
-<div className={"text-xs text-gray-400 mt-1"}>{record.operatedAt}</div></div>))}</div>
-null</div></div></DialogContent></Dialog>
+{record.opinion ? (<div className={"text-sm text-gray-600 mt-1"}> 意见：
+{record.opinion}</div>) : null}
+<div className={"text-xs text-gray-400 mt-1"}>{record.operatedAt}</div></div>))}</div>) : (<div className={"text-center text-gray-500 py-4"}>暂无审批记录</div>)}
+null</div></div>) : null}</DialogContent></Dialog>
 <Dialog open={approvalDialogVisible.value} onOpenChange={(e) => { approvalDialogVisible.value = e }}><DialogContent className={"max-w-md"}><DialogHeader ><DialogTitle >{approvalAction.value === 'approve' ? '审批通过' : '审批拒绝'}</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><Alert variant={approvalAction.value === 'approve' ? 'default' : 'destructive'}><AlertDescription >{approvalAction.value === 'approve' ? '确认要通过此审批吗？' : '确认要拒绝此审批吗？'}</AlertDescription></Alert>
 <div className={"space-y-2"}><Label >{approvalAction.value === 'approve' ? '审批意见' : '拒绝原因'}
  
-<span className={"text-red-500"}>*</span></Label>
+{approvalAction.value === 'reject' ? (<span className={"text-red-500"}>*</span>) : null}</Label>
 <textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={approvalAction.value === 'approve' ? '请输入审批意见（可选）' : '请输入拒绝原因'} rows={"4"} maxLength={"500"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { approvalDialogVisible.value = false }}>取消</Button>
 <Button variant={approvalAction.value === 'approve' ? 'default' : 'destructive'} onClick={submitApproval}> 确认 </Button></DialogFooter></DialogContent></Dialog></div>

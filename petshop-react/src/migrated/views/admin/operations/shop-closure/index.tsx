@@ -46,9 +46,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { defineOptions } from '@/migration/compat'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
-
+import { defineOptions } from '@/migration/compat'
 
 
 
@@ -360,17 +359,17 @@ onMounted(() => {
 <TableCell >{row.createdAt}</TableCell>
 <TableCell ><div className={"flex items-center gap-2 flex-wrap"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button>
-<Button variant={"success"} size={"sm"} onClick={(e) => { handleAudit(row) }}><Check className={"h-4 w-4 mr-1"} />
- 通过 </Button>
-<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleAudit(row) }}><X className={"h-4 w-4 mr-1"} />
- 拒绝 </Button>
-<Button variant={"success"} size={"sm"} onClick={(e) => { handleReopen(row) }}> 重新开店 </Button>
-<Button className={"text-amber-600 hover:text-amber-700"} variant={"outline"} size={"sm"} onClick={(e) => { handleForceClose(row) }}> 强制关店 </Button>
-<Button variant={"outline"} size={"sm"} onClick={(e) => { handleCancel(row) }}> 取消申请 </Button>
+{row.status === 'pending' ? (<Button variant={"success"} size={"sm"} onClick={(e) => { handleAudit(row) }}><Check className={"h-4 w-4 mr-1"} />
+ 通过 </Button>) : null}
+{row.status === 'pending' ? (<Button variant={"destructive"} size={"sm"} onClick={(e) => { handleAudit(row) }}><X className={"h-4 w-4 mr-1"} />
+ 拒绝 </Button>) : null}
+{row.status === 'closed' ? (<Button variant={"success"} size={"sm"} onClick={(e) => { handleReopen(row) }}> 重新开店 </Button>) : null}
+{row.status === 'approved' || row.status === 'rejected' ? (<Button className={"text-amber-600 hover:text-amber-700"} variant={"outline"} size={"sm"} onClick={(e) => { handleForceClose(row) }}> 强制关店 </Button>) : null}
+{row.status === 'pending' ? (<Button variant={"outline"} size={"sm"} onClick={(e) => { handleCancel(row) }}> 取消申请 </Button>) : null}
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewHistory(row) }}><History className={"h-4 w-4 mr-1"} />
  历史 </Button></div></TableCell></TableRow>))}</TableBody></Table>
-<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无数据</p></div>
-<div className={"flex items-center justify-end gap-4 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
+{!loading.value && filteredClosures.value?.length === 0 ? (<div className={"flex items-center justify-center py-10"}><p className={"text-muted-foreground"}>暂无数据</p></div>) : null}
+{pagination.value?.total > 0 ? (<div className={"flex items-center justify-end gap-4 mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {pagination.value?.total}
  条 </div>
 <Select modelValue={String(pagination.value?.pageSize)} onValueChange={(v) => handlePageSizeChange(Number(v))}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
@@ -382,7 +381,7 @@ onMounted(() => {
 <span className={"text-sm px-2"}>{pagination.value?.current}
  / 
 {totalPages()}</span>
-<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div></CardContent></Card>
+<Button variant={"outline"} size={"sm"} disabled={pagination.value?.current >= totalPages()} onClick={(e) => { handlePageChange(pagination.value?.current + 1) }}> 下一页 </Button></div></div>) : null}</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >关店申请</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >店铺名称</Label>
 <Input placeholder={"请输入店铺名称"} /></div>
@@ -398,7 +397,7 @@ onMounted(() => {
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button onClick={handleSubmit}>提交申请</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >关店详情</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >申请 ID</Label>
+{selectedClosure.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label >申请 ID</Label>
 <div className={"text-sm"}>{selectedClosure.value?.id}</div></div>
 <div className={"space-y-1"}><Label >店铺名称</Label>
 <div className={"text-sm"}>{selectedClosure.value?.shopName}</div></div>
@@ -416,33 +415,33 @@ onMounted(() => {
 <div className={"text-sm"}>{selectedClosure.value?.description || '无'}</div></div>
 <div className={"col-span-2 space-y-1"}><Label >状态</Label>
 <Badge variant={statusMap[selectedClosure.value?.status]?.variant || 'secondary'}>{statusMap[selectedClosure.value?.status]?.label || selectedClosure.value?.status}</Badge></div>
-<div className={"col-span-2 space-y-1"}><Label >审核原因</Label>
-<div className={"text-sm"}>{selectedClosure.value?.auditReason}</div></div>
+{selectedClosure.value?.auditReason ? (<div className={"col-span-2 space-y-1"}><Label >审核原因</Label>
+<div className={"text-sm"}>{selectedClosure.value?.auditReason}</div></div>) : null}
 <div className={"col-span-2 space-y-1"}><Label >申请时间</Label>
 <div className={"text-sm"}>{formatDate(selectedClosure.value?.createdAt)}</div></div>
-<div className={"col-span-2 space-y-1"}><Label >审核时间</Label>
-<div className={"text-sm"}>{formatDate(selectedClosure.value?.auditedAt)}</div></div>
-<div className={"col-span-2 space-y-1"}><Label >关闭时间</Label>
-<div className={"text-sm"}>{formatDate(selectedClosure.value?.closedAt)}</div></div>
-<div className={"col-span-2 space-y-1"}><Label >重开时间</Label>
-<div className={"text-sm"}>{formatDate(selectedClosure.value?.reopenedAt)}</div></div></div></div>
+{selectedClosure.value?.auditedAt ? (<div className={"col-span-2 space-y-1"}><Label >审核时间</Label>
+<div className={"text-sm"}>{formatDate(selectedClosure.value?.auditedAt)}</div></div>) : null}
+{selectedClosure.value?.closedAt ? (<div className={"col-span-2 space-y-1"}><Label >关闭时间</Label>
+<div className={"text-sm"}>{formatDate(selectedClosure.value?.closedAt)}</div></div>) : null}
+{selectedClosure.value?.reopenedAt ? (<div className={"col-span-2 space-y-1"}><Label >重开时间</Label>
+<div className={"text-sm"}>{formatDate(selectedClosure.value?.reopenedAt)}</div></div>) : null}</div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailDialogVisible.value = false }}>关闭</Button>
-<Button variant={"success"} onClick={(e) => { handleAudit(selectedClosure.value!) }}> 审核通过 </Button>
-<Button variant={"destructive"} onClick={(e) => { handleAudit(selectedClosure.value!) }}> 审核拒绝 </Button></DialogFooter></DialogContent></Dialog>
+{selectedClosure.value?.status === 'pending' ? (<Button variant={"success"} onClick={(e) => { handleAudit(selectedClosure.value!) }}> 审核通过 </Button>) : null}
+{selectedClosure.value?.status === 'pending' ? (<Button variant={"destructive"} onClick={(e) => { handleAudit(selectedClosure.value!) }}> 审核拒绝 </Button>) : null}</DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >审核关店申请</DialogTitle></DialogHeader>
 <div className={"space-y-4"}><div className={"space-y-2"}><Label >审核结果</Label>
 <div className={"flex flex-col gap-3"}><label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4 text-primary"} type={"radio"} value={"approved"} />
 <span className={"text-sm"}>通过</span></label>
 <label className={"flex items-center gap-2 cursor-pointer"}><input className={"h-4 w-4 text-primary"} type={"radio"} value={"rejected"} />
 <span className={"text-sm"}>拒绝</span></label></div></div>
-<div className={"space-y-2"}><Label required={true}>拒绝原因</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入拒绝原因"} rows={"4"} /></div>
-<div className={"space-y-2"}><Label >审核备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入审核备注（选填）"} rows={"4"} /></div></div>
+{auditForm.value?.status === 'rejected' ? (<div className={"space-y-2"}><Label required={true}>拒绝原因</Label>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入拒绝原因"} rows={"4"} /></div>) : null}
+{auditForm.value?.status === 'approved' ? (<div className={"space-y-2"}><Label >审核备注</Label>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} placeholder={"请输入审核备注（选填）"} rows={"4"} /></div>) : null}</div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { auditDialogVisible.value = false }}>取消</Button>
 <Button onClick={confirmAudit}>确认审核</Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[800px]"}><DialogHeader ><DialogTitle >关店历史</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>申请 ID</TableHead>
+{selectedClosure.value ? (<div className={"space-y-4"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[80px]"}>申请 ID</TableHead>
 <TableHead >关闭原因</TableHead>
 <TableHead className={"w-[100px]"}>状态</TableHead>
 <TableHead className={"w-[180px]"}>申请时间</TableHead>
@@ -451,7 +450,7 @@ onMounted(() => {
 <TableCell className={"max-w-[200px] truncate"}>{row.reason}</TableCell>
 <TableCell ><Badge variant={statusMap[row.status]?.variant || 'secondary'}>{statusMap[row.status]?.label || row.status}</Badge></TableCell>
 <TableCell >{row.createdAt}</TableCell>
-<TableCell className={"max-w-[150px] truncate"}>{row.auditReason || '-'}</TableCell></TableRow>))}</TableBody></Table></div>
+<TableCell className={"max-w-[150px] truncate"}>{row.auditReason || '-'}</TableCell></TableRow>))}</TableBody></Table></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { historyDialogVisible.value = false }}>关闭</Button></DialogFooter></DialogContent></Dialog></div>
     ) }
   })

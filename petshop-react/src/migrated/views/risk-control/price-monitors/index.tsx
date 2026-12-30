@@ -337,8 +337,8 @@ onMounted(() => {
  搜索 </Button>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div>
-<div className={"rounded-md border"}><div className={"relative"}><div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
-<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>
+<div className={"rounded-md border"}><div className={"relative"}>{loading.value ? (<div className={"absolute inset-0 bg-background/50 flex items-center justify-center z-10"}><div className={"flex items-center gap-2"}><div className={"h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"} />
+<span className={"text-sm text-muted-foreground"}>加载中...</span></div></div>) : null}
 <table className={"w-full text-sm"}><thead ><tr className={"border-b bg-muted/50"}><th className={"h-12 px-4 text-left align-middle font-medium w-[80px]"}>ID</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[180px]"}>商品</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[120px]"}>商家</th>
@@ -350,7 +350,7 @@ onMounted(() => {
 <th className={"h-12 px-4 text-left align-middle font-medium w-[160px]"}>发现时间</th>
 <th className={"h-12 px-4 text-left align-middle font-medium w-[120px]"}>操作</th></tr></thead>
 <tbody >{(tableData.value)?.map((row) => (<tr className={"border-b transition-colors hover:bg-muted/50"} key={row.id}><td className={"p-4"}>{row.id}</td>
-<td className={"p-4"}><div className={"flex items-center gap-2"}><img className={"w-12 h-12 object-cover rounded"} src={row.productImage} alt={true} />
+<td className={"p-4"}><div className={"flex items-center gap-2"}>{row.productImage ? (<img className={"w-12 h-12 object-cover rounded"} src={row.productImage} alt={true} />) : null}
 <span className={"font-medium"}>{row.productName}</span></div></td>
 <td className={"p-4"}>{row.merchantName}</td>
 <td className={"p-4"}><div ><div className={cn("", ['font-bold', getDeviationColor(row.deviationRate)])}> ¥
@@ -361,13 +361,13 @@ onMounted(() => {
 {row.deviationRate}
 % </span></td>
 <td className={"p-4"}><Badge className={cn("", getAbnormalLevelColor(row.abnormalLevel))}>{getAbnormalLevelLabel(row.abnormalLevel)}</Badge></td>
-<td className={"p-4"}><Badge className={"bg-red-100 text-red-800"}> 秒杀 </Badge>
+<td className={"p-4"}>{row.isFlashSale ? (<Badge className={"bg-red-100 text-red-800"}> 秒杀 </Badge>) : (<span className={"text-muted-foreground"}>-</span>)}
 null</td>
 <td className={"p-4"}><Badge className={cn("", getStatusColor(row.status))}>{getStatusLabel(row.status)}</Badge></td>
 <td className={"p-4 text-muted-foreground"}>{row.createdAt}</td>
 <td className={"p-4"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}><Eye className={"h-4 w-4 mr-1"} />
  详情 </Button></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr></tbody></table></div></div>
+{tableData.value?.length === 0 && !loading.value ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"10"}> 暂无数据 </td></tr>) : null}</tbody></table></div></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"flex items-center gap-2 text-sm text-muted-foreground"}><span >共 
 {pagination.total}
  条</span>
@@ -385,7 +385,7 @@ null</td>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"h-4 w-4"} /></Button>
 <Button className={"h-8 w-8"} variant={"outline"} size={"icon"} disabled={pagination.page >= totalPages.value} onClick={(e) => { handlePageChange(totalPages.value) }}><ChevronsRight className={"h-4 w-4"} /></Button></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"sm:max-w-[600px]"}><DialogHeader ><DialogTitle >价格异常详情</DialogTitle></DialogHeader>
-<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>商品名称</Label>
+{currentMonitor.value ? (<div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-1"}><Label className={"text-muted-foreground"}>商品名称</Label>
 <div className={"font-medium"}>{currentMonitor.value?.productName}</div></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>商家名称</Label>
 <div className={"font-medium"}>{currentMonitor.value?.merchantName}</div></div>
@@ -402,19 +402,19 @@ null</td>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>异常级别</Label>
 <Badge className={cn("", getAbnormalLevelColor(currentMonitor.value?.abnormalLevel))}>{getAbnormalLevelLabel(currentMonitor.value?.abnormalLevel)}</Badge></div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>是否秒杀</Label>
-<Badge className={"bg-red-100 text-red-800"}>是</Badge>
+{currentMonitor.value?.isFlashSale ? (<Badge className={"bg-red-100 text-red-800"}>是</Badge>) : (<span >否</span>)}
 null</div>
 <div className={"space-y-1"}><Label className={"text-muted-foreground"}>状态</Label>
 <Badge className={cn("", getStatusColor(currentMonitor.value?.status))}>{getStatusLabel(currentMonitor.value?.status)}</Badge></div></div>
 <div className={"space-y-2"}><Label htmlFor={"handleReason"}>处理说明</Label>
-<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"handleReason"} rows={"4"} placeholder={"请输入处理说明"} /></div></div>
+<textarea className={"flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"handleReason"} rows={"4"} placeholder={"请输入处理说明"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
-<Button className={"bg-green-600 hover:bg-green-700"} onClick={handleApprove}><Check className={"h-4 w-4 mr-2"} />
- 批准 </Button>
-<Button onClick={handleAdjust}><Edit className={"h-4 w-4 mr-2"} />
- 调整 </Button>
-<Button variant={"destructive"} onClick={handleRemove}><Trash2 className={"h-4 w-4 mr-2"} />
- 移除 </Button></DialogFooter></DialogContent></Dialog>
+{currentMonitor.value?.status === 'pending' ? (<Button className={"bg-green-600 hover:bg-green-700"} onClick={handleApprove}><Check className={"h-4 w-4 mr-2"} />
+ 批准 </Button>) : null}
+{currentMonitor.value?.status === 'pending' ? (<Button onClick={handleAdjust}><Edit className={"h-4 w-4 mr-2"} />
+ 调整 </Button>) : null}
+{currentMonitor.value?.status === 'pending' ? (<Button variant={"destructive"} onClick={handleRemove}><Trash2 className={"h-4 w-4 mr-2"} />
+ 移除 </Button>) : null}</DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"sm:max-w-[425px]"}><DialogHeader ><DialogTitle >{confirmDialog.value?.title}</DialogTitle>
 <DialogDescription >{confirmDialog.value?.message}</DialogDescription></DialogHeader>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialog.value.visible = false }}> 取消 </Button>

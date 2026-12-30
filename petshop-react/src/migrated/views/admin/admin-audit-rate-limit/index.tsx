@@ -151,8 +151,8 @@ onMounted(() => {
 <TableHead className={"w-20"}>状态</TableHead>
 <TableHead className={"w-20"}>优先级</TableHead>
 <TableHead className={"w-36"}>操作</TableHead></TableRow></TableHeader>
-<TableBody ><TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell></TableRow>
-null
+<TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null))}
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}
 {(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
 <TableCell >{row.ruleName}</TableCell>
 <TableCell >{row.ruleType}</TableCell>

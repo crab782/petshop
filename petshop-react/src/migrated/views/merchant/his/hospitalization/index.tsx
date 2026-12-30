@@ -31,7 +31,7 @@ const hospitalizations = ref([
 <ElTableColumn prop={"admissionDate"} label={"入院日期"} />
 <ElTableColumn prop={"status"} label={"状态"} vSlotDefault={({ row }) => (<><ElTag type={row.status === 'hospitalized' ? 'success' : 'info'}>{row.status === 'hospitalized' ? '住院中' : '已出院'}</ElTag></>)} />
 <ElTableColumn label={"操作"} width={"200"} vSlotDefault={({ row }) => (<><ElButton size={"small"} onClick={(e) => { console.log('查看详情', row) }}>查看</ElButton>
-<ElButton size={"small"} type={"danger"} onClick={(e) => { console.log('办理出院', row) }}> 出院 </ElButton></>)} /></ElTable></ElCard></div>
+{row.status === 'hospitalized' ? (<ElButton size={"small"} type={"danger"} onClick={(e) => { console.log('办理出院', row) }}> 出院 </ElButton>) : null}</>)} /></ElTable></ElCard></div>
     ) }
   })
   return __vm.__jsx()

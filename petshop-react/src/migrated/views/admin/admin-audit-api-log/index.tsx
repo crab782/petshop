@@ -127,8 +127,8 @@ onMounted(() => {
 <TableHead className={"w-32"}>IP 地址</TableHead>
 <TableHead className={"w-20"}>拦截</TableHead>
 <TableHead className={"w-40"}>请求时间</TableHead></TableRow></TableHeader>
-<TableBody ><TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 加载中... </TableCell></TableRow>
-null
+<TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null))}
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}
 {(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
 <TableCell className={"font-mono text-xs"}>{row.requestId}</TableCell>
 <TableCell className={"max-w-48 truncate"} title={row.requestUrl}>{row.requestUrl}</TableCell>

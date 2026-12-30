@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { Search, RefreshCw, Plus, Trash2 } from '@/migration/compat/icons'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -35,7 +35,7 @@ import {
 export const Records = RecordsPage
 export default function RecordsPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 const loading = ref(false)
 const statsLoading = ref(false)
@@ -236,8 +236,16 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-g1vc3q p-5"}><Card className={"mb-5"}><CardHeader ><CardTitle >催收统计</CardTitle></CardHeader>
-<CardContent ><div className={"flex justify-center items-center py-6"}><svg className={"animate-spin h-6 w-6 text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<CardContent >{statsLoading.value ? (<div className={"flex justify-center items-center py-6"}><svg className={"animate-spin h-6 w-6 text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<div className={"grid grid-cols-4 gap-5"}><div className={"text-center py-2"}><div className={"text-3xl font-bold text-primary mb-1"}>{statistics.value?.totalRecords || 0}</div>
+<div className={"text-sm text-muted-foreground"}>总记录数</div></div>
+<div className={"text-center py-2"}><div className={"text-3xl font-bold text-yellow-500 mb-1"}>¥
+{formatAmount(statistics.value?.totalOverdueAmount || 0)}</div>
+<div className={"text-sm text-muted-foreground"}>总逾期金额</div></div>
+<div className={"text-center py-2"}><div className={"text-3xl font-bold text-red-500 mb-1"}>{statistics.value?.pendingCount || 0}</div>
+<div className={"text-sm text-muted-foreground"}>待处理</div></div>
+<div className={"text-center py-2"}><div className={"text-3xl font-bold text-green-500 mb-1"}>{statistics.value?.completedCount || 0}</div>
+<div className={"text-sm text-muted-foreground"}>已完成</div></div></div>)}
 null</CardContent></Card>
 <Card className={"mb-5"}><CardContent className={"pt-6"}><div className={"flex flex-wrap gap-4 items-end"}><div className={"space-y-2"}><Label >催收状态</Label>
 <Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
@@ -258,8 +266,35 @@ null</CardContent></Card>
  新增记录 </Button>
 <Button variant={"destructive"} disabled={selectedIds.value?.length === 0} onClick={handleBatchDelete}><Trash2 className={"w-4 h-4 mr-2"} />
  批量删除 </Button></div></div></CardHeader>
-<CardContent ><div className={"flex justify-center items-center py-10"}><svg className={"animate-spin h-8 w-8 text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
-<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>
+<CardContent >{loading.value ? (<div className={"flex justify-center items-center py-10"}><svg className={"animate-spin h-8 w-8 text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
+<path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg></div>) : (<div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"border-b bg-muted/50"}><th className={"p-3 text-left w-12"}><Checkbox checked={selectedIds.value?.length === recordList.value?.length && recordList.value?.length > 0} onCheckedChange={handleSelectAll} /></th>
+<th className={"p-3 text-left text-sm font-medium"}>ID</th>
+<th className={"p-3 text-left text-sm font-medium"}>贷款类型</th>
+<th className={"p-3 text-left text-sm font-medium"}>用户ID</th>
+<th className={"p-3 text-left text-sm font-medium"}>商家ID</th>
+<th className={"p-3 text-right text-sm font-medium"}>逾期金额</th>
+<th className={"p-3 text-center text-sm font-medium"}>逾期天数</th>
+<th className={"p-3 text-left text-sm font-medium"}>催收方式</th>
+<th className={"p-3 text-center text-sm font-medium"}>催收状态</th>
+<th className={"p-3 text-left text-sm font-medium"}>承诺还款日</th>
+<th className={"p-3 text-left text-sm font-medium"}>创建时间</th>
+<th className={"p-3 text-left text-sm font-medium"}>操作</th></tr></thead>
+<tbody >{(recordList.value)?.map((row) => (<tr className={"border-b hover:bg-muted/50"} key={row.id}><td className={"p-3"}><Checkbox checked={selectedIds.value?.includes(row.id)} onCheckedChange={(e) => { handleSelectRow(row.id) }} /></td>
+<td className={"p-3 text-sm"}>{row.id}</td>
+<td className={"p-3 text-sm"}>{getLoanTypeLabel(row.loanType)}</td>
+<td className={"p-3 text-sm"}>{row.userId}</td>
+<td className={"p-3 text-sm"}>{row.merchantId}</td>
+<td className={"p-3 text-sm text-right text-red-500 font-bold"}>¥
+{formatAmount(row.overdueAmount)}</td>
+<td className={"p-3 text-center"}><Badge variant={getOverdueDaysVariant(row.overdueDays)}>{row.overdueDays}
+天 </Badge></td>
+<td className={"p-3 text-sm"}>{getMethodLabel(row.collectionMethod)}</td>
+<td className={"p-3 text-center"}><Badge style={[{ backgroundColor: getStatusColor(row.collectionStatus), color: '#fff' }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{getStatusLabel(row.collectionStatus)}</Badge></td>
+<td className={"p-3 text-sm"}>{formatDate(row.promisedPaymentDate)}</td>
+<td className={"p-3 text-sm"}>{formatDateTime(row.createdAt)}</td>
+<td className={"p-3"}><div className={"flex gap-2"}><Button className={"p-0 h-auto text-primary"} variant={"link"} onClick={(e) => { handleView(row) }}>详情</Button>
+<Button className={"p-0 h-auto text-yellow-600"} variant={"link"} onClick={(e) => { handleUpdateStatus(row) }}>更新状态</Button>
+<Button className={"p-0 h-auto text-red-600"} variant={"link"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></td></tr>))}</tbody></table></div>)}
 null</CardContent></Card>
 <Dialog ><DialogContent className={"max-w-xl"}><DialogHeader ><DialogTitle >新增催收记录</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><Label >贷款类型 

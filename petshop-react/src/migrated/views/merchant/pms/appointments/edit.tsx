@@ -2,17 +2,18 @@
 /* 由 petshop-vue 自动迁移生成：views/merchant/pms/appointments/edit.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
-import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import { ElButton, ElCard, ElDatePicker, ElForm, ElFormItem, ElIcon, ElInput, ElInputNumber, ElOption, ElSelect } from '@/migration/compat/element'
 import { ref, onMounted } from '@/migration/compat'
-import { getRoute } from '@/migration/compat/router'
-const { Clock, User, Document, Money } = ElementPlusIcons
+import { useRoute } from '@/migration/compat/router'
+import { ElementPlusIcons } from '@/migration/compat/vue-packages'
 import './edit.migrated.css'
 
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
-const route = getRoute()
+const { Clock, User, Document, Money } = ElementPlusIcons
+
+const route = useRoute()
 const appointmentId = route.params.id
 
 const form = ref({

@@ -26,7 +26,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -319,9 +318,9 @@ onMounted(() => {
  重置 </Button></div></CardContent></Card>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><div className={"flex gap-2"}><Button disabled={selectedIds.value?.length > 0} onClick={handleAdd}><Plus className={"w-4 h-4 mr-2"} />
  新增流程 </Button></div>
-<div className={"text-sm text-blue-500"}> 已选择 
+{selectedIds.value?.length > 0 ? (<div className={"text-sm text-blue-500"}> 已选择 
 {selectedIds.value?.length}
- 项 </div></div></CardHeader>
+ 项 </div>) : null}</div></CardHeader>
 <CardContent ><div className={"overflow-x-auto"}><table className={"min-w-full divide-y divide-gray-200"}><thead className={"bg-gray-50"}><tr ><th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12"}><Checkbox checked={isAllSelected.value} onCheckedChange={handleSelectAll} /></th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>流程 ID</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>流程名称</th>
@@ -331,8 +330,8 @@ onMounted(() => {
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>状态</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>更新时间</th>
 <th className={"px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"}>操作</th></tr></thead>
-<tbody className={"bg-white divide-y divide-gray-200"}><tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"9"}>加载中...</td></tr>
-null
+<tbody className={"bg-white divide-y divide-gray-200"}>{loading.value ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"9"}>加载中...</td></tr>) : ((paginatedProcesses.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"9"}>暂无数据</td></tr>) : null))}
+{paginatedProcesses.value?.length === 0 ? (<tr ><td className={"px-6 py-4 text-center text-gray-500"} colSpan={"9"}>暂无数据</td></tr>) : null}
 {(paginatedProcesses.value)?.map((row) => (<tr className={"hover:bg-gray-50"} key={row.id}><td className={"px-6 py-4 whitespace-nowrap"}><Checkbox checked={selectedIds.value?.includes(row.id)} onCheckedChange={(e) => { handleSelectOne(row.id, e) }} /></td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.id}</td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-900"}>{row.name}</td>
@@ -341,8 +340,9 @@ null
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.nodes.length}</td>
 <td className={"px-6 py-4 whitespace-nowrap"}><Badge variant={statusMap[row.status]?.variant || 'secondary'}>{statusMap[row.status]?.label || row.status}</Badge></td>
 <td className={"px-6 py-4 whitespace-nowrap text-sm text-gray-500"}>{row.updatedAt}</td>
-<td className={"px-6 py-4 whitespace-nowrap text-sm space-x-2"}><Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} size={"sm"} onClick={(e) => { handleStatusChange(row) }}><Check className={"w-4 h-4 mr-1"} />
- 启用 </Button>
+<td className={"px-6 py-4 whitespace-nowrap text-sm space-x-2"}>{row.status === 'inactive' ? (<Button className={"bg-green-600 hover:bg-green-700"} variant={"default"} size={"sm"} onClick={(e) => { handleStatusChange(row) }}><Check className={"w-4 h-4 mr-1"} />
+ 启用 </Button>) : (<Button variant={"outline"} size={"sm"} onClick={(e) => { handleStatusChange(row) }}><X className={"w-4 h-4 mr-1"} />
+ 禁用 </Button>)}
 null
 <Button variant={"outline"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"w-4 h-4 mr-1"} />
  编辑 </Button>

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed } from '@/migration/compat'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { User, Lock, Mail, Phone, PawPrint } from '@/migration/compat/icons'
 import { Button } from '@/components/ui/button'
@@ -18,14 +18,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { createForm } from '@/migration/compat/hooks'
-import { createAsync } from '@/migration/compat/useAsync'
+import { useForm, useAsync } from '@/hooks'
 import { adminRegister, type AdminRegisterData } from '@/api/auth'
 
 export const Register = RegisterPage
 export default function RegisterPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 
 interface FormData {
   email: string
@@ -54,7 +53,7 @@ const {
   clearErrors,
   validate,
   handleSubmit
-} = createForm<FormData>(initialFormData)
+} = useForm<FormData>(initialFormData)
 
 const termsDialogVisible = ref(false)
 const formErrors = ref<Record<string, string>>({})
@@ -89,7 +88,7 @@ const {
   loading: registerLoading,
   error: registerError,
   execute: executeRegister
-} = createAsync(async (data: AdminRegisterData) => {
+} = useAsync(async (data: AdminRegisterData) => {
   return await adminRegister(data)
 })
 
@@ -169,26 +168,26 @@ const showTermsDialog = () => {
 <CardContent ><form className={"space-y-4"} onSubmit={(e) => { e.preventDefault(); return (handleRegister)(e) }}><div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>邮箱</label>
 <div className={"relative"}><Mail className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
 <Input placeholder={"请输入邮箱"} className={cn("pl-10", formErrors.value?.email ? 'border-red-500' : '')} /></div>
-<p className={"text-xs text-red-500"}>{formErrors.value?.email}</p></div>
+{formErrors.value?.email ? (<p className={"text-xs text-red-500"}>{formErrors.value?.email}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>联系电话</label>
 <div className={"relative"}><Phone className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
 <Input placeholder={"请输入联系电话"} className={cn("pl-10", formErrors.value?.phone ? 'border-red-500' : '')} /></div>
-<p className={"text-xs text-red-500"}>{formErrors.value?.phone}</p></div>
+{formErrors.value?.phone ? (<p className={"text-xs text-red-500"}>{formErrors.value?.phone}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>用户名</label>
 <div className={"relative"}><User className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
 <Input className={"pl-10"} placeholder={"请输入用户名"} /></div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
 <Input type={"password"} placeholder={"请输入密码"} className={cn("pl-10", formErrors.value?.password ? 'border-red-500' : '')} /></div>
-<p className={"text-xs text-red-500"}>{formErrors.value?.password}</p></div>
+{formErrors.value?.password ? (<p className={"text-xs text-red-500"}>{formErrors.value?.password}</p>) : null}</div>
 <div className={"space-y-2"}><label className={"text-sm font-medium text-foreground/80"}>确认密码</label>
 <div className={"relative"}><Lock className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />
 <Input type={"password"} placeholder={"请再次输入密码"} className={cn("pl-10", formErrors.value?.confirmPassword ? 'border-red-500' : '')} /></div>
-<p className={"text-xs text-red-500"}>{formErrors.value?.confirmPassword}</p></div>
+{formErrors.value?.confirmPassword ? (<p className={"text-xs text-red-500"}>{formErrors.value?.confirmPassword}</p>) : null}</div>
 <div className={"space-y-2"}><div className={"flex items-center gap-2"}><Checkbox id={"terms"} />
 <label className={"text-sm"} htmlFor={"terms"}> 我已阅读并同意 
 <button className={"text-green-600 hover:text-green-700 hover:underline"} type={"button"} onClick={(e) => { e.preventDefault(); return (showTermsDialog)(e) }}>《平台管理员注册协议》</button></label></div>
-<p className={"text-xs text-red-500"}>{formErrors.value?.agreeToTerms}</p></div>
+{formErrors.value?.agreeToTerms ? (<p className={"text-xs text-red-500"}>{formErrors.value?.agreeToTerms}</p>) : null}</div>
 <Button className={"w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold py-3.5"} type={"button"} disabled={registerLoading.value || isSubmitting.value} onClick={handleRegister}>{registerLoading.value || isSubmitting.value ? '注册中...' : '注册'}</Button>
 <div className={"flex items-center justify-center gap-2 mt-5"}><span className={"text-sm text-muted-foreground"}>已有账号？</span>
 <button className={"text-sm text-green-600 hover:text-green-700 font-medium hover:underline"} type={"button"} onClick={goToLogin}> 立即登录 </button></div>

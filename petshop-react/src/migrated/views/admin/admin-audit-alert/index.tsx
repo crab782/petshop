@@ -167,8 +167,8 @@ onMounted(() => {
 <TableHead className={"w-24"}>状态</TableHead>
 <TableHead className={"w-40"}>时间</TableHead>
 <TableHead className={"w-48"}>操作</TableHead></TableRow></TableHeader>
-<TableBody ><TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"7"}> 加载中... </TableCell></TableRow>
-null
+<TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"7"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"7"}> 暂无数据 </TableCell></TableRow>) : null))}
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"7"}> 暂无数据 </TableCell></TableRow>) : null}
 {(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
 <TableCell >{row.alertType}</TableCell>
 <TableCell ><Badge variant={getLevelVariant(row.alertLevel)}>{row.alertLevel}</Badge></TableCell>
@@ -176,8 +176,8 @@ null
 <TableCell ><Badge variant={getStatusVariant(row.status)}>{row.status}</Badge></TableCell>
 <TableCell >{row.createdAt}</TableCell>
 <TableCell ><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleDetail(row) }}>详情</Button>
-<Button size={"sm"} variant={"default"} onClick={(e) => { handleProcess(row) }}> 处理 </Button>
-<Button size={"sm"} variant={"secondary"} onClick={(e) => { handleIgnore(row) }}> 忽略 </Button></div></TableCell></TableRow>))}</TableBody></Table></div>
+{row.status === 'PENDING' ? (<Button size={"sm"} variant={"default"} onClick={(e) => { handleProcess(row) }}> 处理 </Button>) : null}
+{row.status === 'PENDING' ? (<Button size={"sm"} variant={"secondary"} onClick={(e) => { handleIgnore(row) }}> 忽略 </Button>) : null}</div></TableCell></TableRow>))}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>

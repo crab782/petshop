@@ -408,17 +408,17 @@ onMounted(() => {
 <div className={"text-xs text-gray-500"}>信用代码：
 {row.creditCode || '-'}</div></div></TableCell>
 <TableCell ><div className={"flex flex-wrap gap-1"}>{(row.suspectReasons)?.map((reason, index) => (<Badge className={"mr-1 mb-1"} key={index} variant={getReasonBadgeVariant(reason.type)} size={"sm"}>{getReasonLabel(reason.type)}</Badge>))}</div>
-<div className={"text-xs text-gray-500 mt-1"}>{row.suspectDetail}</div></TableCell>
+{row.suspectDetail ? (<div className={"text-xs text-gray-500 mt-1"}>{row.suspectDetail}</div>) : null}</TableCell>
 <TableCell ><div className={"flex items-center gap-1 flex-wrap"}>{(row.evidenceImages?.slice(0, 2))?.map((img, index) => (<div className={"w-[60px] h-[60px] rounded cursor-pointer overflow-hidden border"} key={index} onClick={(e) => { previewImage(img, row.evidenceImages) }}><img className={"w-full h-full object-cover"} src={img} /></div>))}
-<Badge variant={"outline"} size={"sm"}> +
-{row.evidenceImages.length - 2}</Badge></div></TableCell>
+{row.evidenceImages && row.evidenceImages.length > 2 ? (<Badge variant={"outline"} size={"sm"}> +
+{row.evidenceImages.length - 2}</Badge>) : null}</div></TableCell>
 <TableCell ><Badge variant={getStatusBadgeVariant(row.processStatus)}>{getStatusLabel(row.processStatus)}</Badge></TableCell>
-<TableCell ><div className={"flex items-center gap-1"}><Badge variant={"destructive"}>{row.reportCount}</Badge></div>
+<TableCell >{row.reportCount > 0 ? (<div className={"flex items-center gap-1"}><Badge variant={"destructive"}>{row.reportCount}</Badge></div>) : (<span className={"text-gray-400"}>{row.reportCount}</span>)}
 null</TableCell>
 <TableCell className={"text-right"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}>详情</Button>
-<Button variant={"link"} size={"sm"} onClick={(e) => { handleExclude(row) }}> 排除 </Button>
-<Button variant={"link"} size={"sm"} onClick={(e) => { handleWarn(row) }}> 警告 </Button>
-<Button variant={"link"} size={"sm"} onClick={(e) => { handlePunish(row) }}> 处罚 </Button></TableCell></TableRow>))}</TableBody></Table></div>
+{row.processStatus === 'pending' ? (<Button variant={"link"} size={"sm"} onClick={(e) => { handleExclude(row) }}> 排除 </Button>) : null}
+{row.processStatus === 'pending' ? (<Button variant={"link"} size={"sm"} onClick={(e) => { handleWarn(row) }}> 警告 </Button>) : null}
+{row.processStatus === 'pending' ? (<Button variant={"link"} size={"sm"} onClick={(e) => { handlePunish(row) }}> 处罚 </Button>) : null}</TableCell></TableRow>))}</TableBody></Table></div>
 <div className={"flex justify-end items-center gap-4 mt-4"}><div className={"text-sm text-gray-600"}> 共 
 {pagination.total}
  条 </div>
@@ -444,14 +444,14 @@ null</TableCell>
 <div className={"space-y-2"}>{(currentDetail.value?.suspectReasons)?.map((reason, index) => (<div key={index} className={cn("", ['p-3 rounded-lg border', getReasonAlertClass(reason.type)])}><div className={"flex items-center gap-2 mb-1"}><AlertCircle className={"w-4 h-4"} />
 <span className={"font-medium"}>{getReasonLabel(reason.type)}</span></div>
 <div className={"text-sm text-gray-600"}>{reason.detail}</div></div>))}
-<div className={"p-3 bg-red-50 border border-red-200 rounded-lg text-red-700"}>{currentDetail.value?.suspectDetail}</div></div></div>
+{currentDetail.value?.suspectDetail ? (<div className={"p-3 bg-red-50 border border-red-200 rounded-lg text-red-700"}>{currentDetail.value?.suspectDetail}</div>) : null}</div></div>
 <div className={"border-t pt-4 mb-4"}><h4 className={"font-semibold mb-3"}>证据材料</h4>
 <div className={"grid grid-cols-3 gap-3"}>{(currentDetail.value?.evidenceImages)?.map((img, index) => (<div className={"w-full h-[200px] rounded-lg overflow-hidden cursor-pointer border"} key={index} onClick={(e) => { previewImage(img, currentDetail.value?.evidenceImages) }}><img className={"w-full h-full object-contain bg-gray-100"} src={img} /></div>))}</div></div>
 <div className={"border-t pt-4"}><h4 className={"font-semibold mb-3"}>处理流程记录</h4>
-<div className={"space-y-3"}>{(currentDetail.value?.processRecords)?.map((record, index) => (<div className={"p-3 bg-gray-50 rounded-lg"} key={index}><div className={"flex justify-between items-center mb-2"}><div className={"font-medium"}>{record.actionName}</div>
+{currentDetail.value?.processRecords && currentDetail.value?.processRecords.length > 0 ? (<div className={"space-y-3"}>{(currentDetail.value?.processRecords)?.map((record, index) => (<div className={"p-3 bg-gray-50 rounded-lg"} key={index}><div className={"flex justify-between items-center mb-2"}><div className={"font-medium"}>{record.actionName}</div>
 <Badge size={"sm"}>{record.operator}</Badge></div>
 <div className={"text-sm text-gray-600 mb-1"}>{record.remark}</div>
-<div className={"text-xs text-gray-400"}>{formatTime(record.time)}</div></div>))}</div>
+<div className={"text-xs text-gray-400"}>{formatTime(record.time)}</div></div>))}</div>) : (<div className={"text-sm text-gray-400 py-4 text-center"}>暂无处理记录</div>)}
 null</div></div>
 <div className={"col-span-1"}><Card ><CardHeader ><CardTitle >处罚管理</CardTitle></CardHeader>
 <CardContent ><div className={"space-y-4"}><div ><Label className={"mb-2 block"}>处罚类型</Label>
@@ -462,10 +462,10 @@ null</div></div>
 <SelectItem value={"remove_products"}>下架商品</SelectItem>
 <SelectItem value={"closure"}>关店整顿</SelectItem>
 <SelectItem value={"permanent_ban"}>永久封店</SelectItem></SelectContent></Select></div>
-<div ><Label className={"mb-2 block"}>罚款金额</Label>
-<Input type={"number"} min={0} step={"100"} /></div>
-<div ><Label className={"mb-2 block"}>期限 (天)</Label>
-<Input type={"number"} min={1} max={365} /></div>
+{punishForm.type === 'fine' ? (<div ><Label className={"mb-2 block"}>罚款金额</Label>
+<Input type={"number"} min={0} step={"100"} /></div>) : null}
+{['rectification', 'closure'].includes(punishForm.type) ? (<div ><Label className={"mb-2 block"}>期限 (天)</Label>
+<Input type={"number"} min={1} max={365} /></div>) : null}
 <div ><Label className={"mb-2 block"}>处罚说明</Label>
 <textarea className={"w-full min-h-[100px] p-2 border rounded-md resize-none"} placeholder={"详细说明处罚原因和依据"} /></div>
 <div ><Label className={"mb-2 block"}>上传证据</Label>

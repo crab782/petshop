@@ -5,16 +5,16 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { computed } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
+import { withDefaults, defineProps, defineEmits } from '@/migration/compat'
 const image: any = undefined
 const title: any = undefined
 const tag: any = undefined
+const $slots: any = undefined
 const description: any = undefined
 const price: any = undefined
 const originalPrice: any = undefined
 const actions: any = undefined
-
 
 
 
@@ -101,18 +101,18 @@ const handleAction = (action: CardAction) => {
 }
 
     return { __jsx: () => (
-<div onClick={handleClick} className={cn("vs-4gl50b", cardClasses.value)}><div className={"relative"}><img src={image} alt={title} className={cn("", imageClasses.value)} />
-<span className={"absolute top-2 left-2 px-2 py-0.5 text-xs text-white bg-destructive rounded"}>{tag}</span></div>
-<div className={"flex-1 p-3 flex flex-col"}><div className={"mb-2"}><SlotCompat name={"header"} /></div>
-<h3 className={"text-base font-medium text-foreground line-clamp-2 mb-1"}>{title}</h3>
-<p className={"text-sm text-muted-foreground line-clamp-2 mb-2"}>{description}</p>
-<div className={"flex-1"}><SlotCompat name={"content"} /></div>
-<div className={"flex items-baseline gap-2 mt-auto"}><span className={"text-lg font-bold text-destructive"}><span className={"text-sm"}>¥</span>
-{price}</span>
-<span className={"text-sm text-muted-foreground line-through"}> ¥
-{originalPrice}</span></div>
-<div className={"mt-2"}><SlotCompat name={"footer"} /></div>
-<div className={"flex items-center justify-end gap-3 mt-3 pt-3 border-t border-border"}>{(actions)?.map((action, index) => (<button key={index} onClick={(e) => { e.stopPropagation(); handleAction(action) }} className={cn("text-sm font-medium min-h-[32px] px-3 touch-manipulation", actionTypeClasses(action.type))}>{action.text}</button>))}</div></div></div>
+<div onClick={handleClick} className={cn("vs-4gl50b", cardClasses.value)}>{image ? (<div className={"relative"}><img src={image} alt={title} className={cn("", imageClasses.value)} />
+{tag ? (<span className={"absolute top-2 left-2 px-2 py-0.5 text-xs text-white bg-destructive rounded"}>{tag}</span>) : null}</div>) : null}
+<div className={"flex-1 p-3 flex flex-col"}>{$slots.header ? (<div className={"mb-2"}><SlotCompat name={"header"} /></div>) : null}
+{title ? (<h3 className={"text-base font-medium text-foreground line-clamp-2 mb-1"}>{title}</h3>) : null}
+{description ? (<p className={"text-sm text-muted-foreground line-clamp-2 mb-2"}>{description}</p>) : null}
+{$slots.content ? (<div className={"flex-1"}><SlotCompat name={"content"} /></div>) : null}
+{price || originalPrice ? (<div className={"flex items-baseline gap-2 mt-auto"}>{price ? (<span className={"text-lg font-bold text-destructive"}><span className={"text-sm"}>¥</span>
+{price}</span>) : null}
+{originalPrice ? (<span className={"text-sm text-muted-foreground line-through"}> ¥
+{originalPrice}</span>) : null}</div>) : null}
+{$slots.footer ? (<div className={"mt-2"}><SlotCompat name={"footer"} /></div>) : null}
+{actions.length > 0 ? (<div className={"flex items-center justify-end gap-3 mt-3 pt-3 border-t border-border"}>{(actions)?.map((action, index) => (<button key={index} onClick={(e) => { e.stopPropagation(); handleAction(action) }} className={cn("text-sm font-medium min-h-[32px] px-3 touch-manipulation", actionTypeClasses(action.type))}>{action.text}</button>))}</div>) : null}</div></div>
     ) }
   })
   return __vm.__jsx()

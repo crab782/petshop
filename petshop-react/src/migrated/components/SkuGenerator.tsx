@@ -180,7 +180,7 @@ onMounted(() => {
 <div className={"vs-vp8go0 p-5 bg-gray-50 dark:bg-gray-800 rounded-lg mt-5"}><div className={"mb-5"}><h4 className={"mb-3 font-medium"}>选择规格</h4>
 <Select multiple={true}><SelectTrigger className={"w-full"}><SelectValue placeholder={"请选择规格"} /></SelectTrigger>
 <SelectContent >{(specs.value)?.map((spec) => (<SelectItem key={spec.id} value={spec.id} onClick={(e) => { loadSpecValues(spec.id) }}>{spec.name}</SelectItem>))}</SelectContent></Select></div>
-<div className={"mb-5"}><h4 className={"mb-3 font-medium"}>选择规格值</h4>
+{selectedSpecs.value?.length > 0 ? (<div className={"mb-5"}><h4 className={"mb-3 font-medium"}>选择规格值</h4>
 {(selectedSpecs.value)?.map((specId) => (<div className={"mb-4"} key={specId}><label className={"inline-block w-[100px] font-medium"}>{specs.value?.find(s => s.id === specId)?.name}
 ： </label>
 <div className={"flex flex-wrap gap-2"}>{(specs.value?.find(s => s.id === specId)?.values)?.map((value) => (<label className={"flex items-center gap-1"} key={value.id}><Checkbox checked={specs.value?.find(s => s.id === specId)?.selectedValues.some(v => v.id === value.id) || false} onCheckedChange={(e) => { (checked) => {
@@ -193,8 +193,8 @@ onMounted(() => {
                   }
                 }
               } }} />
-<span className={"text-sm"}>{value.value}</span></label>))}</div></div>))}</div>
-<div className={"mt-5"}><Button variant={"primary"} disabled={loading.value} onClick={handleGenerateSkus}><RefreshCw className={"w-4 h-4 mr-2 animate-spin"} />
+<span className={"text-sm"}>{value.value}</span></label>))}</div></div>))}</div>) : null}
+<div className={"mt-5"}><Button variant={"primary"} disabled={loading.value} onClick={handleGenerateSkus}>{loading.value ? (<RefreshCw className={"w-4 h-4 mr-2 animate-spin"} />) : null}
  生成 SKU 组合 </Button></div>
 <Dialog ><DialogContent className={"max-w-[90vw]"}><DialogHeader ><DialogTitle >SKU 列表</DialogTitle></DialogHeader>
 <div className={"flex flex-wrap items-center gap-4 mb-4"}><Input className={"w-[150px]"} type={"number"} min={"0"} step={"0.01"} placeholder={"批量价格"} />
@@ -211,7 +211,7 @@ onMounted(() => {
 <td className={"p-3"}><Input className={"w-full"} type={"number"} min={"0"} step={"1"} /></td>
 <td className={"p-3"}><Input placeholder={"可选"} /></td>
 <td className={"p-3"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleDeleteSku(index) }}><Delete className={"w-4 h-4 text-destructive"} /></Button></td></tr>))}
-<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"5"}> 暂无 SKU 数据 </td></tr></tbody></table></div>
+{generatedSkus.value?.length === 0 ? (<tr ><td className={"p-8 text-center text-muted-foreground"} colSpan={"5"}> 暂无 SKU 数据 </td></tr>) : null}</tbody></table></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { skuDialogVisible.value = false }}>取消</Button>
 <Button disabled={loading.value} onClick={handleSaveSkus}> 保存 </Button></DialogFooter></DialogContent></Dialog></div>
     ) }

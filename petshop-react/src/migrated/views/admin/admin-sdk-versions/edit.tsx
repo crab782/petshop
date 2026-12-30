@@ -1,10 +1,10 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/admin-sdk-versions/edit.vue */
 import * as React from 'react'
-import { __bindRef, useCompatSetup } from '@/migration/compat'
+import { useCompatSetup, __bindRef } from '@/migration/compat'
 import { ElButton, ElCard, ElForm, ElFormItem, ElInput, ElOption, ElSelect } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
-import { getRouter, getRoute } from '@/migration/compat/router'
+import { useRouter, useRoute } from '@/migration/compat/router'
 import { toast } from 'sonner'
 import { getSdkVersionById, createSdkVersion, updateSdkVersion, type SdkVersion } from '@/api/open-api/sdk'
 import './edit.migrated.css'
@@ -16,8 +16,8 @@ export default function EditPage() {
   const __vm = useCompatSetup(() => {
 type FormInstance = any
 type FormRules = any
-const router = getRouter()
-const route = getRoute()
+const router = useRouter()
+const route = useRoute()
 const formRef = ref<FormInstance>()
 
 const isEdit = computed(() => route.query.action === 'edit')

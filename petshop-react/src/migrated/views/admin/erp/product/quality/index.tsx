@@ -20,7 +20,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
-
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
@@ -268,10 +267,34 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>问题描述</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>最后质检日期</th>
 <th className={"px-4 py-3 text-left text-sm font-medium border-b"}>操作</th></tr></thead>
-<tbody ><tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
+<tbody >{loading.value ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}><div className={"flex items-center justify-center"}><svg className={"animate-spin h-5 w-5 mr-2"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} fill={"none"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
- 加载中... </div></td></tr>
-null
+ 加载中... </div></td></tr>) : ((products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}>暂无商品质量记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.merchantName}</td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={"outline"}>{getQualityTypeText(row.qualityType)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={getQualityLevelVariant(row.qualityLevel)}>{getQualityLevelText(row.qualityLevel)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b truncate max-w-xs"}>{row.description}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.lastInspectionTime}</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button size={"sm"} onClick={(e) => { handleInspect(row) }}><Eye className={"w-4 h-4 mr-1"} />
+ 质检记录 </Button>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleRecordIssue(row) }}><AlertTriangle className={"w-4 h-4 mr-1"} />
+ 质量问题 </Button></div></td></tr>)))))}
+{products.value?.length === 0 ? (<tr ><td className={"px-4 py-8 text-center text-muted-foreground"} colSpan={"10"}>暂无商品质量记录</td></tr>) : ((products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.id}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.merchantName}</td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={"outline"}>{getQualityTypeText(row.qualityType)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={getQualityLevelVariant(row.qualityLevel)}>{getQualityLevelText(row.qualityLevel)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b"}><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></td>
+<td className={"px-4 py-3 text-sm border-b truncate max-w-xs"}>{row.description}</td>
+<td className={"px-4 py-3 text-sm border-b"}>{row.lastInspectionTime}</td>
+<td className={"px-4 py-3 text-sm border-b"}><div className={"flex gap-2"}><Button size={"sm"} onClick={(e) => { handleInspect(row) }}><Eye className={"w-4 h-4 mr-1"} />
+ 质检记录 </Button>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleRecordIssue(row) }}><AlertTriangle className={"w-4 h-4 mr-1"} />
+ 质量问题 </Button></div></td></tr>)))}
 {(products.value)?.map((row) => (<tr className={"hover:bg-muted/30 transition-colors"} key={row.id}><td className={"px-4 py-3 border-b"}><input className={"rounded border-gray-300"} type={"checkbox"} value={row} /></td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm border-b"}>{row.productName}</td>
@@ -285,7 +308,7 @@ null
  质检记录 </Button>
 <Button size={"sm"} variant={"destructive"} onClick={(e) => { handleRecordIssue(row) }}><AlertTriangle className={"w-4 h-4 mr-1"} />
  质量问题 </Button></div></td></tr>))}</tbody></table></div>
-<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}>共 
+{total.value > 0 ? (<div className={"flex items-center justify-between mt-4 pt-4 border-t"}><div className={"text-sm text-muted-foreground"}>共 
 {total.value}
  条记录</div>
 <div className={"flex items-center gap-2"}><select className={"h-9 rounded-md border border-input bg-background px-3 text-sm"} onChange={fetchProductQualityList}><option value={10}>10条/页</option>
@@ -293,9 +316,9 @@ null
 <option value={50}>50条/页</option>
 <option value={100}>100条/页</option></select>
 <div className={"flex gap-1"}><Button variant={"outline"} size={"sm"} disabled={currentPage.value <= 1} onClick={(e) => { currentPage.value--; fetchProductQualityList() }}>上一页</Button>
-<Button variant={"outline"} size={"sm"} disabled={currentPage.value * pageSize.value >= total.value} onClick={(e) => { currentPage.value++; fetchProductQualityList() }}>下一页</Button></div></div></div></Card>
+<Button variant={"outline"} size={"sm"} disabled={currentPage.value * pageSize.value >= total.value} onClick={(e) => { currentPage.value++; fetchProductQualityList() }}>下一页</Button></div></div></div>) : null}</Card>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >商品质检</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品 ID</label>
+{selectedProduct.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品 ID</label>
 <p className={"text-sm font-medium"}>{selectedProduct.value?.productId}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品名称</label>
 <p className={"text-sm font-medium"}>{selectedProduct.value?.productName}</p></div>
@@ -307,12 +330,12 @@ null
 <span className={"text-red-500"}>*</span></label>
 <textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} rows={"3"} placeholder={"请输入质检结果"} maxLength={"500"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>质检备注</label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} rows={"2"} placeholder={"请输入质检备注（选填）"} maxLength={"200"} /></div></div>
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm"} rows={"2"} placeholder={"请输入质检备注（选填）"} maxLength={"200"} /></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { inspectionDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleInspectSubmit} disabled={formLoading.value}><CheckCircle className={"w-4 h-4 mr-2"} />
  提交质检 </Button></DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-2xl"}><DialogHeader ><DialogTitle >记录质量问题</DialogTitle></DialogHeader>
-<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品 ID</label>
+{selectedProduct.value ? (<div className={"space-y-4"}><div className={"grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30"}><div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品 ID</label>
 <p className={"text-sm font-medium"}>{selectedProduct.value?.productId}</p></div>
 <div className={"space-y-1"}><label className={"text-sm text-muted-foreground"}>商品名称</label>
 <p className={"text-sm font-medium"}>{selectedProduct.value?.productName}</p></div>
@@ -334,7 +357,7 @@ null
 <div className={"grid grid-cols-2 gap-4"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>受影响批次</label>
 <Input placeholder={"请输入受影响的生产批次（选填）"} /></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>受影响数量</label>
-<Input type={"number"} placeholder={"请输入受影响的数量"} /></div></div></div>
+<Input type={"number"} placeholder={"请输入受影响的数量"} /></div></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { issueDialogVisible.value = false }}>取消</Button>
 <Button variant={"destructive"} onClick={handleIssueSubmit} disabled={formLoading.value}><AlertTriangle className={"w-4 h-4 mr-2"} />
  提交记录 </Button></DialogFooter></DialogContent></Dialog></div>

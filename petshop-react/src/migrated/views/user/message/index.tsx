@@ -7,7 +7,7 @@ import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, Download, Loader2, ChevronLeft, ChevronRight } from '@/migration/compat/icons'
 import messageApi, { type Message, type MessageStats } from '@/api/message'
-import { getUserStore } from '@/migration/compat/stores'
+import { useUserStore } from '@/stores/user'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,7 +32,7 @@ import './index.migrated.css'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const userStore = getUserStore()
+const userStore = useUserStore()
 const userId = computed(() => userStore.userInfo?.id || 1)
 
 const loading = ref(false)
@@ -366,7 +366,23 @@ onMounted(() => {
 <Button className={"text-red-500 hover:text-red-600 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={handleBatchDelete} disabled={selectedIds.value?.length === 0}> 批量删除 </Button>
 <Button variant={"ghost"} size={"sm"} onClick={handleExport}><Download className={"w-4 h-4 mr-1"} />
 导出 </Button></div></div></CardHeader>
-<CardContent className={"p-4"}><div className={"flex justify-center py-8"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>
+<CardContent className={"p-4"}>{loading.value ? (<div className={"flex justify-center py-8"}><Loader2 className={"w-8 h-8 animate-spin text-green-500"} /></div>) : (<div className={"overflow-x-auto"}><table className={"w-full"}><thead ><tr className={"border-b border-gray-200 bg-gray-50"}><th className={"px-4 py-3 w-[50px]"} />
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[80px]"}>状态</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]"}>类型</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 min-w-[200px]"}>标题</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[80px]"}>优先级</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[180px]"}>时间</th>
+<th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 w-[150px]"}>操作</th></tr></thead>
+<tbody >{(messages.value)?.map((row) => (<tr className={"border-b border-gray-100 hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3"}><Checkbox modelValue={selectedIds.value?.includes(row.id)} onUpdate={(v) => { handleSelectionChange(row.id, v) }} /></td>
+<td className={"px-4 py-3"}>{!row.isRead ? (<Badge className={"bg-red-100 text-red-800 text-xs"}>未读</Badge>) : (<Badge className={"bg-gray-100 text-gray-800 text-xs"}>已读</Badge>)}
+null</td>
+<td className={"px-4 py-3"}><Badge className={cn("text-xs", getTypeTagType(row.type))}>{getTypeName(row.type)}</Badge></td>
+<td className={"px-4 py-3"}><span onClick={(e) => { handleViewDetail(row) }} className={cn("cursor-pointer hover:underline", { 'font-bold text-blue-500': !row.isRead })}>{row.title}</span></td>
+<td className={"px-4 py-3"}><Badge className={cn("text-xs", getPriorityTagType(row.priority))}>{getPriorityName(row.priority)}</Badge></td>
+<td className={"px-4 py-3 text-sm text-gray-600"}>{formatDate(row.createdAt)}</td>
+<td className={"px-4 py-3"}><div className={"flex items-center gap-2"}><Button variant={"ghost"} size={"sm"} onClick={(e) => { handleViewDetail(row) }}> 查看 </Button>
+{!row.isRead ? (<Button className={"text-green-600 hover:text-green-700 hover:bg-green-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleMarkRead(row) }}> 标记已读 </Button>) : null}
+<Button className={"text-red-500 hover:text-red-600 hover:bg-red-50"} variant={"ghost"} size={"sm"} onClick={(e) => { handleDelete(row) }}> 删除 </Button></div></td></tr>))}</tbody></table></div>)}
 null
 <div className={"pagination-container flex justify-end mt-5"}><div className={"flex items-center gap-4"}><span className={"text-sm text-gray-600"}>共 
 {pagination.total}
@@ -377,11 +393,11 @@ null
 <SelectItem value={"50"}>50 条/页</SelectItem>
 <SelectItem value={"100"}>100 条/页</SelectItem></SelectContent></Select>
 <div className={"flex items-center gap-1"}><Button variant={"outline"} size={"icon"} disabled={pagination.page === 1} onClick={(e) => { handlePageChange(pagination.page - 1) }}><ChevronLeft className={"w-4 h-4"} /></Button>
-{(totalPages.value)?.map((page) => (<><Button variant={page === pagination.page ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>
-null</>))}
+{(totalPages.value)?.map((page) => (<>{page === 1 || page === totalPages.value || (page >= pagination.page - 1 && page <= pagination.page + 1) ? (<Button variant={page === pagination.page ? 'default' : 'outline'} size={"icon"} onClick={(e) => { handlePageChange(page) }}>{page}</Button>) : ((page === pagination.page - 2 || page === pagination.page + 2 ? (<span className={"px-2"}>...</span>) : null))}
+{page === pagination.page - 2 || page === pagination.page + 2 ? (<span className={"px-2"}>...</span>) : null}</>))}
 <Button variant={"outline"} size={"icon"} disabled={pagination.page === totalPages.value} onClick={(e) => { handlePageChange(pagination.page + 1) }}><ChevronRight className={"w-4 h-4"} /></Button></div></div></div></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >消息详情</DialogTitle></DialogHeader>
-<div className={"py-2"}><div className={"space-y-3"}><div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>消息标题</span>
+{currentMessage.value ? (<div className={"py-2"}><div className={"space-y-3"}><div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>消息标题</span>
 <span className={"flex-1 text-sm text-gray-800"}>{currentMessage.value?.title}</span></div>
 <div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>消息类型</span>
 <span className={"flex-1 text-sm text-gray-800"}>{getTypeName(currentMessage.value?.type)}</span></div>
@@ -390,9 +406,9 @@ null</>))}
 <div className={"flex border-b border-gray-100 py-2"}><span className={"w-24 text-sm text-gray-500"}>发送时间</span>
 <span className={"flex-1 text-sm text-gray-800"}>{formatDate(currentMessage.value?.createdAt)}</span></div>
 <div className={"flex py-2"}><span className={"w-24 text-sm text-gray-500 shrink-0"}>消息内容</span>
-<div className={"message-content flex-1 max-h-[300px] overflow-y-auto leading-relaxed"} /></div></div></div>
+<div className={"message-content flex-1 max-h-[300px] overflow-y-auto leading-relaxed"} /></div></div></div>) : null}
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { detailVisible.value = false }}>关闭</Button>
-<Button onClick={(e) => { handleMarkRead(currentMessage.value) }}> 标记已读 </Button></DialogFooter></DialogContent></Dialog>
+{currentMessage.value && !currentMessage.value.isRead ? (<Button onClick={(e) => { handleMarkRead(currentMessage.value) }}> 标记已读 </Button>) : null}</DialogFooter></DialogContent></Dialog>
 <Dialog ><DialogContent className={"max-w-[400px]"}><DialogHeader ><DialogTitle >{confirmDialogTitle.value}</DialogTitle></DialogHeader>
 <p className={"text-gray-600"}>{confirmDialogMessage.value}</p>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { confirmDialogVisible.value = false }}>取消</Button>

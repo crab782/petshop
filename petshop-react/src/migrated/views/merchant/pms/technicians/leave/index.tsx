@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { ref, computed, onMounted, reactive } from '@/migration/compat'
 import { toast } from 'sonner'
-import { getRouter } from '@/migration/compat/router'
+import { useRouter } from '@/migration/compat/router'
 import {
   Search,
   RefreshCw,
@@ -26,7 +26,7 @@ import { getTechnicianLeaveRecords, createTechnicianLeave, getTechnicianList, ty
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
-const router = getRouter()
+const router = useRouter()
 const loading = ref(false)
 const leaveList = ref<TechnicianLeave[]>([])
 const technicianList = ref<any[]>([])
@@ -110,7 +110,7 @@ const fetchData = async () => {
   loading.value = true
   try {
     const res = await getTechnicianLeaveRecords()
-    leaveList.value = res || []
+    leaveList.value = Array.isArray(res) ? res : (res as any)?.data || []
     pagination.total = leaveList.value.length
   } catch (error) {
     toast.error('获取请假记录失败')
@@ -122,7 +122,7 @@ const fetchData = async () => {
 const fetchTechnicians = async () => {
   try {
     const res = await getTechnicianList({})
-    technicianList.value = res || []
+    technicianList.value = Array.isArray(res) ? res : (res as any)?.data || []
   } catch (error) {
     toast.error('获取技师列表失败')
   }
@@ -201,7 +201,7 @@ onMounted(() => {
 <TableCell >{row.leaveDays}</TableCell>
 <TableCell ><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></TableCell>
 <TableCell className={"max-w-32 truncate"}>{row.reason}</TableCell></TableRow>))}
-<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"8"}>暂无数据</TableCell></TableRow></TableBody></Table></div>
+{paginatedLeaves.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"8"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}>共 
 {totalCount.value}
  条记录</div>
