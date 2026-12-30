@@ -8,13 +8,8 @@ import { Badge } from '@/components/ui/badge'
 import { Plus, Edit, Trash2, Search, RotateCcw, Eye } from '@/migration/compat/icons'
 import { toast } from 'sonner'
 import { getMerchantMedicalRecords, deleteMerchantMedicalRecord, type MedicalRecord } from '@/api/merchant-medical'
-<<<<<<< HEAD
-import { usePagination } from '@/migration/compat/composables'
-import { useSearch } from '@/migration/compat/composables'
-=======
 import { usePagination } from '@/migration/compat/hooks'
 import { useSearch } from '@/migration/compat/hooks'
->>>>>>> origin/main
 
 export const Index = IndexPage
 export default function IndexPage() {
