@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 /** lucide-react 兼容导出：补齐 Vue 版 lucide-vue-next 中存在的额外图标名 */
 export * from 'lucide-react'
 export { Flame as Fire } from 'lucide-react'

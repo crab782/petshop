@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Image as ImageIcon, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react'
+import { Image as ImageIcon, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/Dialog'
 import { Button } from '../ui/Button'
 import { cn } from '@/lib/utils'

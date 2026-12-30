@@ -157,10 +157,10 @@ export function exportProductQualityData(params: ProductQualityListParams) {
   })
 }
 
-export function inspectProduct(id: number, data?: any) {
+export function inspectProduct() {
   return Promise.resolve({ code: 0, data: null })
 }
 
-export function recordQualityIssue(id: number, data?: any) {
+export function recordQualityIssue() {
   return Promise.resolve({ code: 0, data: null })
 }

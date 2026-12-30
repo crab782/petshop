@@ -41,7 +41,7 @@ export const VideoEditor: React.FC = () => {
   const [timelineClips, setTimelineClips] = React.useState<VideoClip[]>([])
   const timelineClipsRef = React.useRef<VideoClip[]>([])
   timelineClipsRef.current = timelineClips
-  const [audioTracks, setAudioTracks] = React.useState<AudioTrack[]>([])
+  const [audioTracks] = React.useState<AudioTrack[]>([])
   const [textOverlays, setTextOverlays] = React.useState<TextOverlay[]>([])
   const [selectedClip, setSelectedClip] = React.useState<VideoClip | null>(null)
   const [playbackProgress, setPlaybackProgress] = React.useState(0)
@@ -60,7 +60,6 @@ export const VideoEditor: React.FC = () => {
   const [exportStatus, setExportStatus] = React.useState('')
   const [exportFormat, setExportFormat] = React.useState('mp4')
   const [exportQuality, setExportQuality] = React.useState('high')
-  const [exportTaskId, setExportTaskId] = React.useState('')
   const [textContent, setTextContent] = React.useState('')
   const [textStartTime, setTextStartTime] = React.useState(0)
   const [textEndTime, setTextEndTime] = React.useState(10)
@@ -268,7 +267,6 @@ export const VideoEditor: React.FC = () => {
       })
       if (response.success) {
         const taskId = response.data?.taskId
-        setExportTaskId(taskId)
         checkExportStatus(taskId)
       }
     } catch (error: any) {

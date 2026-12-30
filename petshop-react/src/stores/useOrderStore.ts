@@ -97,6 +97,7 @@ export const useOrderStore = create<OrderState>()(
       },
 
       cancelOrder: async (orderId, reason) => {
+        void reason
         set({ loading: true, error: null })
         try {
           const { cancelOrder } = await import('../api/order')

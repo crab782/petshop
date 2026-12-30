@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import React, { useState, useEffect } from 'react';
 import { Table, Input, Button, message, Modal, Space, Badge, Checkbox } from 'antd';
-import { PlusOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
+import { DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 
 export interface ProductSpec {
