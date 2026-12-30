@@ -4,7 +4,7 @@ const OpenApiRoutes: RouteRecordRaw = {
   path: '/admin/api-management',
   name: 'api-management',
   redirect: '/admin/api-management/applications',
-  meta: { title: 'API 管理', icon: 'Connection' },
+  meta: { title: 'API 管理', icon: 'Connection', requiresAuth: true, role: 'admin' },
   children: [
     {
       path: 'applications',
