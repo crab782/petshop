@@ -107,157 +107,157 @@ export interface KPI {
 }
 
 export const getOperationUsers = (params?: any) => {
-  return request.get<OperationUser[]>('/api/admin/operation-users', { params })
+  return request.get<OperationUser[]>('/api/admin/operation/users', { params })
 }
 
 export const getOperationUserById = (id: number) => {
-  return request.get<OperationUser>(`/api/admin/operation-users/${id}`)
+  return request.get<OperationUser>(`/api/admin/operation/users/${id}`)
 }
 
 export const addOperationUser = (data: Partial<OperationUser>) => {
-  return request.post<OperationUser>('/api/admin/operation-users', data)
+  return request.post<OperationUser>('/api/admin/operation/users', data)
 }
 
 export const updateOperationUser = (id: number, data: Partial<OperationUser>) => {
-  return request.put<OperationUser>(`/api/admin/operation-users/${id}`, data)
+  return request.put<OperationUser>(`/api/admin/operation/users/${id}`, data)
 }
 
 export const deleteOperationUser = (id: number) => {
-  return request.delete(`/api/admin/operation-users/${id}`)
+  return request.delete(`/api/admin/operation/users/${id}`)
 }
 
 export const toggleOperationUserStatus = (id: number, status: string) => {
-  return request.put<OperationUser>(`/api/admin/operation-users/${id}/status`, { status })
+  return request.put<OperationUser>(`/api/admin/operation/users/${id}/status`, { status })
 }
 
 export const batchUpdateOperationUserStatus = (ids: number[], status: string) => {
-  return request.put('/api/admin/operation-users/batch/status', { ids, status })
+  return request.put('/api/admin/operation/users/batch/status', { ids, status })
 }
 
 export const batchDeleteOperationUsers = (ids: number[]) => {
-  return request.delete('/api/admin/operation-users/batch', { data: { ids } })
+  return request.delete('/api/admin/operation/users/batch', { data: { ids } })
 }
 
 export const getOperationRoles = () => {
-  return request.get<OperationRole[]>('/api/admin/operation-roles')
+  return request.get<OperationRole[]>('/api/admin/operation/roles')
 }
 
 export const addOperationRole = (data: Partial<OperationRole>) => {
-  return request.post<OperationRole>('/api/admin/operation-roles', data)
+  return request.post<OperationRole>('/api/admin/operation/roles', data)
 }
 
 export const updateOperationRole = (id: number, data: Partial<OperationRole>) => {
-  return request.put<OperationRole>(`/api/admin/operation-roles/${id}`, data)
+  return request.put<OperationRole>(`/api/admin/operation/roles/${id}`, data)
 }
 
 export const deleteOperationRole = (id: number) => {
-  return request.delete(`/api/admin/operation-roles/${id}`)
+  return request.delete(`/api/admin/operation/roles/${id}`)
 }
 
 export const getPermissions = () => {
-  return request.get<Permission[]>('/api/admin/permissions')
+  return request.get<Permission[]>('/api/admin/operation/permissions')
 }
 
 export const getAttendance = (params?: any) => {
-  return request.get<Attendance[]>('/api/admin/attendance', { params })
+  return request.get<Attendance[]>('/api/admin/operation/attendance', { params })
 }
 
 export const getAttendanceStats = (params?: any) => {
-  return request.get<AttendanceStats[]>('/api/admin/attendance/stats', { params })
+  return request.get<AttendanceStats[]>('/api/admin/operation/attendance/stats', { params })
 }
 
 export const addAttendance = (data: Partial<Attendance>) => {
-  return request.post<Attendance>('/api/admin/attendance', data)
+  return request.post<Attendance>('/api/admin/operation/attendance', data)
 }
 
 export const updateAttendance = (id: number, data: Partial<Attendance>) => {
-  return request.put<Attendance>(`/api/admin/attendance/${id}`, data)
+  return request.put<Attendance>(`/api/admin/operation/attendance/${id}`, data)
 }
 
 export const deleteAttendance = (id: number) => {
-  return request.delete(`/api/admin/attendance/${id}`)
+  return request.delete(`/api/admin/operation/attendance/${id}`)
 }
 
 export const getSalaries = (params?: any) => {
-  return request.get<Salary[]>('/api/admin/salaries', { params })
+  return request.get<Salary[]>('/api/admin/operation/salary', { params })
 }
 
 export const getSalaryById = (id: number) => {
-  return request.get<Salary>(`/api/admin/salaries/${id}`)
+  return request.get<Salary>(`/api/admin/operation/salary/${id}`)
 }
 
 export const addSalary = (data: Partial<Salary>) => {
-  return request.post<Salary>('/api/admin/salaries', data)
+  return request.post<Salary>('/api/admin/operation/salary', data)
 }
 
 export const updateSalary = (id: number, data: Partial<Salary>) => {
-  return request.put<Salary>(`/api/admin/salaries/${id}`, data)
+  return request.put<Salary>(`/api/admin/operation/salary/${id}`, data)
 }
 
 export const deleteSalary = (id: number) => {
-  return request.delete(`/api/admin/salaries/${id}`)
+  return request.delete(`/api/admin/operation/salary/${id}`)
 }
 
 export const calculateSalary = (userId: number, month: string) => {
-  return request.post<Salary>(`/api/admin/salaries/calculate/${userId}`, { month })
+  return request.post<Salary>('/api/admin/operation/salary/calculate', { userId, month })
 }
 
 export const getSalarySettings = () => {
-  return request.get<SalarySetting[]>('/api/admin/salary-settings')
+  return request.get<SalarySetting[]>('/api/admin/operation/salary/settings')
 }
 
 export const updateSalarySetting = (id: number, data: Partial<SalarySetting>) => {
-  return request.put<SalarySetting>(`/api/admin/salary-settings/${id}`, data)
+  return request.put<SalarySetting>(`/api/admin/operation/salary/settings/${id}`, data)
 }
 
 export const addSalarySetting = (data: Partial<SalarySetting>) => {
-  return request.post<SalarySetting>('/api/admin/salary-settings', data)
+  return request.post<SalarySetting>('/api/admin/operation/salary/settings', data)
 }
 
 export const getPerformances = (params?: any) => {
-  return request.get<Performance[]>('/api/admin/performances', { params })
+  return request.get<Performance[]>('/api/admin/operation/performance', { params })
 }
 
 export const getPerformanceById = (id: number) => {
-  return request.get<Performance>(`/api/admin/performances/${id}`)
+  return request.get<Performance>(`/api/admin/operation/performance/${id}`)
 }
 
 export const addPerformance = (data: Partial<Performance>) => {
-  return request.post<Performance>('/api/admin/performances', data)
+  return request.post<Performance>('/api/admin/operation/performance', data)
 }
 
 export const updatePerformance = (id: number, data: Partial<Performance>) => {
-  return request.put<Performance>(`/api/admin/performances/${id}`, data)
+  return request.put<Performance>(`/api/admin/operation/performance/${id}`, data)
 }
 
 export const deletePerformance = (id: number) => {
-  return request.delete(`/api/admin/performances/${id}`)
+  return request.delete(`/api/admin/operation/performance/${id}`)
 }
 
 export const getKPIS = (params?: any) => {
-  return request.get<KPI[]>('/api/admin/kpis', { params })
+  return request.get<KPI[]>('/api/admin/operation/performance/kpi', { params })
 }
 
 export const addKPI = (data: Partial<KPI>) => {
-  return request.post<KPI>('/api/admin/kpis', data)
+  return request.post<KPI>('/api/admin/operation/performance/kpi', data)
 }
 
 export const updateKPI = (id: number, data: Partial<KPI>) => {
-  return request.put<KPI>(`/api/admin/kpis/${id}`, data)
+  return request.put<KPI>(`/api/admin/operation/performance/kpi/${id}`, data)
 }
 
 export const deleteKPI = (id: number) => {
-  return request.delete(`/api/admin/kpis/${id}`)
+  return request.delete(`/api/admin/operation/performance/kpi/${id}`)
 }
 
 export const getPerformanceStats = (params?: any) => {
-  return request.get<any>('/api/admin/performances/stats', { params })
+  return request.get<any>('/api/admin/operation/performance/stats', { params })
 }
 
 export const updateOperationUserStatus = (id: number, status: 'active' | 'disabled') => {
-  return request.put<OperationUser>(`/api/admin/operation-users/${id}/status`, { status })
+  return request.put<OperationUser>(`/api/admin/operation/users/${id}/status`, { status })
 }
 
 export const resetOperationUserPassword = (id: number, newPassword?: string) => {
-  return request.post(`/api/admin/operation-users/${id}/reset-password`, { newPassword })
+  return request.post(`/api/admin/operation/users/${id}/reset-password`, { newPassword })
 }
