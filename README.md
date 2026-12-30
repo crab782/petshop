@@ -2,9 +2,9 @@
 
 ## 后端说明
 
-- 根目录的 Java（Spring Boot）项目是遗留后端，当前仍保留在仓库中。
-- `petshop-go/` 是 Go 后端，为当前活跃迁移主线，目标是逐步取代 Java 后端；大量模块仍为路由骨架或占位实现，验收状态见 `petshop-go/audit/`。
-- `petshop-vue/` 是迁移期间保留的主前端；`petshop-react/` 为 React 替代工程（迁移主体已完成，尚未切换生产入口，见 `petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md`）。
+- 根目录的 Java（Spring Boot）项目是当前主要后端，新后端工作优先在根目录 Java 中进行。
+- `petshop-go/` 是 Go 后端迁移工程，目标逐步推进，不作为当前主线；大量模块仍为路由骨架或占位实现，验收状态见 `petshop-go/audit/`。
+- `petshop-react/` 是当前主前端；`petshop-vue/` 为迁移期间保留的旧前端基线（迁移主体已完成，见 `petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md`）。
 - **移动端主攻 `petshop-uniapp/`（uni-app），当前开发方向为微信小程序端**；`petshop-android/`、`petshop-mobile/` 为保留的遗留工程，不投入开发。分工与选型结论见 [docs/FRONTEND_GUIDE.md](./docs/FRONTEND_GUIDE.md)。
 
 ## 文档导航

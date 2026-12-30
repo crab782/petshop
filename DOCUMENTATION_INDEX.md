@@ -28,10 +28,10 @@
 
 | 路径 | 用途 | 状态 |
 |---|---|---|
-| `src/` | Java Spring Boot 遗留后端源码、资源、Flyway 和 Mapper XML | 遗留实现，保留维护 |
-| `petshop-go/` | 当前迁移方向的 Go 后端 | 进行中；路由骨架较完整，真实业务实现仍不完整 |
-| `petshop-vue/` | Vue 3 主前端（迁移期间保留） | 现行可运行前端，React 切换完成前仍需维护 |
-| `petshop-react/` | React 前端迁移工程 | 进行中；迁移计划已存在，尚未替代 Vue |
+| `src/` | Java Spring Boot 主后端源码、资源、Flyway 和 Mapper XML | 当前主要后端；新后端工作优先放这里 |
+| `petshop-go/` | Go 后端迁移工程 | 进行中；路由骨架较完整，真实业务实现仍不完整 |
+| `petshop-react/` | React 主前端 | 当前主前端；主体迁移已完成并通过构建与测试验证（2026-12-30） |
+| `petshop-vue/` | Vue 3 旧前端（迁移期间保留） | 迁移期间保留的可运行基线，仍可用于对照和回归 |
 | `petshop-uniapp/` | uni-app 多端移动前端 | 专题参考；需以实际构建和测试为准 |
 | `petshop-android/` | 基于 Vue/Vant/Capacitor 的 Android 包装工程 | 专题参考 |
 | `petshop-mobile/` | 另一套 uni-app/mobile 工程 | 待核验，可能与 uniapp 重叠 |

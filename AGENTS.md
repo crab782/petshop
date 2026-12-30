@@ -4,8 +4,9 @@
 
 ## 后端方向
 
-- 根目录的 Java（Spring Boot）后端是遗留实现，保留在仓库中。
-- `petshop-go/` 的 Go 后端是当前迁移方向，目标是取代 Java 后端。新后端工作优先在 `petshop-go/` 中进行。
+- 根目录的 Java（Spring Boot）后端是当前主要后端，新后端工作优先在根目录 Java 中进行。
+- `petshop-go/` 的 Go 后端是迁移中的工程，目标逐步推进，不作为当前主线；大量模块仍为路由骨架或占位实现，验收状态见 `petshop-go/audit/`。
+- `petshop-react/` 是当前主前端；`petshop-vue/` 为迁移期间保留的旧前端基线。
 
 ## 数据库与迁移
 

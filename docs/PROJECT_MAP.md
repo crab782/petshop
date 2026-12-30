@@ -10,10 +10,10 @@
 
 当前技术方向：
 
-- Java Spring Boot 是保留中的遗留后端，不再作为新后端工作的主线。
-- `petshop-go/` 是当前 Go 后端迁移方向。
-- `petshop-vue/` 是迁移期间保留运行的主前端。
-- `petshop-react/` 是 React 替代工程，主体迁移已完成并通过构建与测试验证（2026-12-30），尚未切换为生产入口。
+- 根目录 Java Spring Boot 是当前主要后端；新后端工作优先在根目录 Java 中进行。
+- `petshop-go/` 是 Go 后端迁移工程，逐步推进，不作为当前主线。
+- `petshop-react/` 是当前主前端。
+- `petshop-vue/` 是迁移期间保留的旧前端基线，仍可用于对照和回归。
 
 ## 顶层地图
 
@@ -21,7 +21,7 @@
 petshop/
 ├── src/                         Java Spring Boot 遗留后端
 ├── petshop-go/                  Go 后端迁移主线
-├── petshop-vue/                 Vue 3 主前端
+├── petshop-vue/                 Vue 3 旧前端（迁移期间保留）
 ├── petshop-react/               React 迁移工程
 ├── petshop-uniapp/              uni-app 多端工程
 ├── petshop-android/             Vue/Vant Android 包装工程
@@ -44,10 +44,10 @@ petshop/
 
 | 模块 | 主要路径 | 职责 | 当前状态 |
 |---|---|---|---|
-| Java 遗留后端 | `src/` | Spring Boot、MyBatis-Plus、Controller、Service、Mapper、实体、配置和 Flyway | 保留；新后端工作不优先放这里 |
-| Go 迁移后端 | `petshop-go/` | Gin 路由、认证、配置、数据库、handler、service、repository 和迁移审计 | 活跃迁移；大量模块仍是路由或占位实现 |
-| Vue 主前端 | `petshop-vue/` | 用户端、商家端、平台端页面、API、Pinia、路由和测试 | 迁移期间保留为可运行基线 |
-| React 前端 | `petshop-react/` | React/Vite 替代工程；主体经全量生成迁移完成（719 TSX，路由 302/302），build/test 验证通过（2026-12-30） | 已完成主体迁移；尚未切换为生产入口 |
+| Java 主后端 | `src/` | Spring Boot、MyBatis-Plus、Controller、Service、Mapper、实体、配置和 Flyway | 当前主要后端；新后端工作优先放这里 |
+| Go 迁移后端 | `petshop-go/` | Gin 路由、认证、配置、数据库、handler、service、repository 和迁移审计 | 迁移中；大量模块仍是路由或占位实现 |
+| React 主前端 | `petshop-react/` | React/Vite 主前端工程；主体经全量生成迁移完成（719 TSX，路由 302/302），build/test 验证通过（2026-12-30） | 当前主前端 |
+| Vue 旧前端 | `petshop-vue/` | 用户端、商家端、平台端页面、API、Pinia、路由和测试 | 迁移期间保留为可运行基线 |
 | uni-app 前端 | `petshop-uniapp/` | H5、小程序和 App 前端；127 页，H5 构建已验证通过（2026-12-30），小程序端受 Vant 依赖限制见其评估报告 | 移动端主攻工程；H5 可用 |
 | Android 前端 | `petshop-android/` | Capacitor/Android 包装与移动页面；APK 命令行构建链路已打通（2026-12-30） | 冻结不投入；App 能力由 uni-app 承接后可归档 |
 | 移动端工程 | `petshop-mobile/` | 另一套 uni-app 脚手架，17 页、无测试无文档 | 已核验（2026-12-30）：git 未跟踪（0 文件入库），不投入开发；保留历史不删除 |
@@ -56,7 +56,7 @@ petshop/
 
 ## 后端详细结构
 
-### Java 后端：`src/`
+### Java 后端：`src/`（主后端）
 
 ```text
 src/

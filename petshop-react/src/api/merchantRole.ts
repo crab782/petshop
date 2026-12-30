@@ -136,4 +136,4 @@ export function getPermissionTree() {
 
 
 /* Vue API 兼容补齐 */
-export const assignPermissions = (...args: any[]) => request.post('/api/permissions', args[0])
+export const assignPermissions = (id: number, data: any) => request.put(`/api/merchant/roles/${id}`, data)

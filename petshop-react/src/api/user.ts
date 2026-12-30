@@ -945,15 +945,15 @@ export interface InstallmentOrderDetail {
 }
 
 export const getInstallmentOrders = (params?: { page?: number; pageSize?: number; status?: string }) => {
-  return api.get<{ list: InstallmentOrder[]; total: number }>('/api/user/installment/orders', { params })
+  return api.get<{ list: InstallmentOrder[]; total: number }>('/api/finance/installment/order/my', { params })
 }
 
 export const getInstallmentOrderDetail = (id: number) => {
-  return api.get<InstallmentOrderDetail>(`/api/user/installment/orders/${id}`)
+  return api.get<InstallmentOrderDetail>(`/api/finance/installment/order/${id}`)
 }
 
 export const repayInstallment = (orderId: number, amount: number) => {
-  return api.post(`/api/user/installment/orders/${orderId}/repay`, { amount })
+  return api.post(`/api/finance/installment/order/${orderId}/repay`, { amount })
 }
 
 export interface InstallmentPlan {
@@ -965,7 +965,7 @@ export interface InstallmentPlan {
 }
 
 export const getInstallmentPlans = () => {
-  return api.get<InstallmentPlan[]>('/api/user/installment/plans')
+  return api.get<InstallmentPlan[]>('/api/finance/installment/plans')
 }
 
 export interface HealthPackage {
@@ -1001,15 +1001,15 @@ export interface MyInsurance {
 }
 
 export const getInsuranceProducts = () => {
-  return api.get<InsuranceProduct[]>('/api/user/insurance/products')
+  return api.get<InsuranceProduct[]>('/api/finance/insurance/products')
 }
 
 export const getMyInsurances = () => {
-  return api.get<MyInsurance[]>('/api/user/insurance/my')
+  return api.get<MyInsurance[]>('/api/finance/insurance/policy/my')
 }
 
 export const applyInsurance = (insuranceId: number) => {
-  return api.post(`/api/user/insurance/apply`, { insuranceId })
+  return api.post(`/api/finance/insurance/policy`, { productId: insuranceId })
 }
 
 export interface MedicalRecord {
