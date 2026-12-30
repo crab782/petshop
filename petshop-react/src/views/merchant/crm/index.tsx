@@ -18,7 +18,7 @@ import {
   Phone,
   User
 } from 'lucide-react'
-import { getMembers, getFollowups, Member, Followup } from '@/api/crm'
+import { getMembers, getFollowups, createFollowup, Member, Followup } from '@/api/crm'
 import { toast } from 'sonner'
 import dayjs from 'dayjs'
 
@@ -61,20 +61,21 @@ const CRMDashboard = () => {
 
   const fetchMembers = async () => {
     try {
-      const res = await getMembers({
+      const res: any = await getMembers({
         page,
         pageSize,
         keyword: searchForm.keyword || undefined,
         status: searchForm.status || undefined
       })
-      const members = Array.isArray(res) ? res : []
+      const members: Member[] = Array.isArray(res) ? res : (res?.data ?? [])
       setMemberList(members)
-      setTotal(members.length)
+      setTotal(Array.isArray(res) ? members.length : (res?.total ?? members.length))
 
+      const now = dayjs()
       setStats({
         totalMembers: members.length,
         activeMembers: members.filter(m => m.status === 'active').length,
-        newMembersThisMonth: 0,
+        newMembersThisMonth: members.filter(m => m.createTime && dayjs(m.createTime).isSame(now, 'month')).length,
         totalRevenue: members.reduce((sum, m) => sum + (m.consumedAmount || 0), 0)
       })
     } catch (error) {
@@ -88,8 +89,8 @@ const CRMDashboard = () => {
 
   const fetchRecentFollowups = async () => {
     try {
-      const res = await getFollowups({ page: 1, pageSize: 5 })
-      setFollowupList(Array.isArray(res) ? res : [])
+      const res: any = await getFollowups({ page: 1, pageSize: 5 })
+      setFollowupList(Array.isArray(res) ? res : (res?.data ?? []))
     } catch (error) {
       console.error('获取回访记录失败:', error)
     }
@@ -141,7 +142,14 @@ const CRMDashboard = () => {
     }
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 800))
+      await createFollowup({
+        customerId: quickFollowupForm.customerId,
+        customerName: quickFollowupForm.customerName,
+        type: quickFollowupForm.type,
+        content: quickFollowupForm.content,
+        followUpTime: dayjs().format('YYYY-MM-DDTHH:mm'),
+        status: 'completed'
+      })
       toast.success('回访记录已添加')
       setDialogOpen(false)
       fetchRecentFollowupsRef.current()

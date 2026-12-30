@@ -28,6 +28,14 @@ const PointsList = () => {
     description: ''
   })
 
+  const sourceOptions = [
+    { value: 'manual', label: '手动调整' },
+    { value: 'order', label: '订单消费' },
+    { value: 'activity', label: '活动赠送' },
+    { value: 'compensation', label: '补偿积分' },
+    { value: 'other', label: '其他' }
+  ]
+
   const typeMap: Record<string, { text: string; className: string; icon: React.ReactNode }> = {
     earn: { text: '获得', className: 'bg-green-100 text-green-700', icon: <TrendingUp className="h-4 w-4 text-green-500" /> },
     spend: { text: '消费', className: 'bg-red-100 text-red-700', icon: <TrendingDown className="h-4 w-4 text-red-500" /> },
@@ -79,7 +87,7 @@ const PointsList = () => {
       return
     }
     if (!formData.source) {
-      toast.warning('请输入来源')
+      toast.warning('请选择来源')
       return
     }
 
@@ -115,6 +123,14 @@ const PointsList = () => {
         </Button>
         <h1 className="text-xl font-semibold">积分管理</h1>
       </div>
+
+      {memberId <= 0 && (
+        <Card className="mb-6">
+          <CardContent className="p-6 text-center text-gray-500">
+            请从会员列表进入选择会员后查看积分
+          </CardContent>
+        </Card>
+      )}
 
       {member && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -158,7 +174,7 @@ const PointsList = () => {
         <CardHeader>
           <div className="flex justify-between items-center">
             <CardTitle>积分流水</CardTitle>
-            <Button onClick={handleAdjust}>
+            <Button onClick={handleAdjust} disabled={memberId <= 0}>
               <Plus className="h-4 w-4 mr-1" />
               积分调整
             </Button>
@@ -240,11 +256,16 @@ const PointsList = () => {
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">来源</label>
-              <Input
+              <select
                 value={formData.source}
                 onChange={(e) => setFormData(prev => ({ ...prev, source: e.target.value }))}
-                placeholder="请输入来源"
-              />
+                className="w-full px-3 py-2 border rounded-md"
+              >
+                <option value="">请选择来源</option>
+                {sourceOptions.map(option => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">说明</label>

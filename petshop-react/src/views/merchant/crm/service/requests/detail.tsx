@@ -1,5 +1,5 @@
 import { useState, useEffect , useRef } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -10,8 +10,9 @@ import dayjs from 'dayjs'
 
 const ServiceRequestDetail = () => {
   const navigate = useNavigate()
+  const params = useParams()
   const [searchParams] = useSearchParams()
-  const requestId = Number(searchParams.get('id')) || 0
+  const requestId = Number(params.id) || Number(searchParams.get('id')) || 0
 
   const [loading, setLoading] = useState(false)
   const [request, setRequest] = useState<ServiceRequest | null>(null)

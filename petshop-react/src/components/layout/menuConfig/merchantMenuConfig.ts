@@ -116,6 +116,7 @@ export const merchantMenuConfig: MenuItem[] = [
         children: [
           { key: '/merchant/crm/marketing/campaigns', icon: doc, label: '营销活动' },
           { key: '/merchant/crm/marketing/coupons', icon: doc, label: '优惠券管理' },
+          { key: '/merchant/crm/marketing/promotions', icon: doc, label: '促销活动' },
           { key: '/merchant/crm/marketing/stats', icon: doc, label: '营销统计' }
         ]
       },
@@ -126,7 +127,8 @@ export const merchantMenuConfig: MenuItem[] = [
         children: [
           { key: '/merchant/crm/service/requests', icon: doc, label: '服务请求' },
           { key: '/merchant/crm/service/satisfaction', icon: doc, label: '满意度调查' },
-          { key: '/merchant/crm/service/complaints', icon: doc, label: '投诉处理' }
+          { key: '/merchant/crm/service/complaints', icon: doc, label: '投诉处理' },
+          { key: '/merchant/crm/service/surveys', icon: doc, label: '调查问卷' }
         ]
       },
       {
@@ -136,7 +138,9 @@ export const merchantMenuConfig: MenuItem[] = [
         children: [
           { key: '/merchant/crm/repurchase/analysis', icon: doc, label: '复购分析' },
           { key: '/merchant/crm/repurchase/reminder', icon: doc, label: '复购提醒' },
-          { key: '/merchant/crm/repurchase/recommendation', icon: doc, label: '推荐管理' }
+          { key: '/merchant/crm/repurchase/recommendation', icon: doc, label: '推荐管理' },
+          { key: '/merchant/crm/repurchase/referrals', icon: doc, label: '推荐奖励' },
+          { key: '/merchant/crm/repurchase/reminders', icon: doc, label: '提醒记录' }
         ]
       }
     ]

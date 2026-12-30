@@ -5,8 +5,8 @@ import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/Dialog'
-import { Plus, Edit, Star } from 'lucide-react'
-import { getMemberLevels, createMemberLevel, updateMemberLevel, MemberLevel } from '@/api/crm'
+import { Plus, Edit, Star, Trash2 } from 'lucide-react'
+import { getMemberLevels, createMemberLevel, updateMemberLevel, deleteMemberLevel, MemberLevel } from '@/api/crm'
 import { toast } from 'sonner'
 
 const LevelList = () => {
@@ -63,6 +63,21 @@ const LevelList = () => {
       status: level.status
     })
     setDialogOpen(true)
+  }
+
+  const handleDelete = async (level: MemberLevel) => {
+    if (level.id === 1 || level.name === '普通会员' || level.name === '默认等级') {
+      toast.warning('默认等级不能删除')
+      return
+    }
+    if (!window.confirm(`确定要删除等级「${level.name}」吗？`)) return
+    try {
+      await deleteMemberLevel(level.id)
+      toast.success('删除成功')
+      fetchLevelsRef.current()
+    } catch (error) {
+      toast.error('删除失败')
+    }
   }
 
   const handleSubmit = async () => {
@@ -143,6 +158,10 @@ const LevelList = () => {
                         <Button variant="link" size="sm" onClick={() => handleEdit(row)}>
                           <Edit className="h-4 w-4 mr-1" />
                           编辑
+                        </Button>
+                        <Button variant="link" size="sm" className="text-red-600" onClick={() => handleDelete(row)}>
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          删除
                         </Button>
                       </div>
                     </TableCell>

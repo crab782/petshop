@@ -1,35 +1,31 @@
-import { useState, useEffect , useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
-import { Megaphone, TrendingUp, Users, DollarSign, Ticket, Percent, BarChart3 } from 'lucide-react'
+import { Megaphone, TrendingUp, Users, DollarSign, Ticket, Percent } from 'lucide-react'
 import { getMarketingStats, MarketingStats } from '@/api/crm'
 
 const MarketingStatsPage = () => {
   const [stats, setStats] = useState<MarketingStats | null>(null)
+  const [loading, setLoading] = useState(false)
+
   const fetchStats = async () => {
+    setLoading(true)
     try {
       const res = await getMarketingStats()
       setStats(res)
     } catch (error) {
       console.error('获取营销统计失败:', error)
+    } finally {
+      setLoading(false)
     }
   }
-  const fetchStatsRef = useRef(fetchStats)
-  fetchStatsRef.current = fetchStats
 
   useEffect(() => {
-    fetchStatsRef.current()
+    fetchStats()
   }, [])
 
-  const chartData = [
-    { month: '1月', campaigns: 5, participants: 120, revenue: 15000 },
-    { month: '2月', campaigns: 8, participants: 180, revenue: 22000 },
-    { month: '3月', campaigns: 6, participants: 150, revenue: 18000 },
-    { month: '4月', campaigns: 10, participants: 250, revenue: 28000 },
-    { month: '5月', campaigns: 7, participants: 200, revenue: 24000 },
-    { month: '6月', campaigns: 12, participants: 320, revenue: 35000 },
-  ]
-
-  const maxRevenue = Math.max(...chartData.map(d => d.revenue))
+  const couponUsageRate = stats?.issuedCoupons
+    ? ((stats.usedCoupons || 0) / stats.issuedCoupons * 100).toFixed(1)
+    : '0.0'
 
   return (
     <div className="p-6">
@@ -80,35 +76,16 @@ const MarketingStatsPage = () => {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-blue-500" />
-              月度营销趋势
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-end justify-around h-48 pt-4">
-              {chartData.map((item, index) => (
-                <div key={index} className="flex flex-col items-center gap-1">
-                  <div
-                    className="w-8 bg-gradient-to-t from-blue-400 to-blue-600 rounded-t transition-all"
-                    style={{ height: `${(item.revenue / maxRevenue) * 150}px` }}
-                    title={`收入：¥${item.revenue.toLocaleString()}`}
-                  />
-                  <span className="text-xs text-gray-500">{item.month}</span>
-                </div>
-              ))}
+      <Card>
+        <CardHeader>
+          <CardTitle>营销指标</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>营销指标</CardTitle>
-          </CardHeader>
-          <CardContent>
+          ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center gap-3">
@@ -136,14 +113,12 @@ const MarketingStatsPage = () => {
                   <Ticket className="h-5 w-5 text-purple-500" />
                   <span>优惠券使用率</span>
                 </div>
-                <span className="font-semibold">
-                  {stats?.issuedCoupons ? ((stats.usedCoupons || 0) / stats.issuedCoupons * 100).toFixed(1) : 0}%
-                </span>
+                <span className="font-semibold">{couponUsageRate}%</span>
               </div>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }

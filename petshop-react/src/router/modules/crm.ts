@@ -314,11 +314,20 @@ const CRMRoutes: VueRouteRecord[] = [
             }
           },
           {
-            path: 'detail',
+            path: 'detail/:id?',
             name: 'CRMMemberDetail',
             component: "@/views/merchant/crm/members/detail.vue",
             meta: {
               title: '会员详情',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'edit/:id?',
+            name: 'CRMMemberEdit',
+            component: "@/views/merchant/crm/members/edit.vue",
+            meta: {
+              title: '会员编辑',
               requiresAuth: true
             }
           },
@@ -422,6 +431,15 @@ const CRMRoutes: VueRouteRecord[] = [
               title: '营销统计',
               requiresAuth: true
             }
+          },
+          {
+            path: 'promotions',
+            name: 'MarketingPromotions',
+            component: "@/views/merchant/crm/marketing/promotions/index.vue",
+            meta: {
+              title: '促销活动',
+              requiresAuth: true
+            }
           }
         ]
       },
@@ -469,6 +487,15 @@ const CRMRoutes: VueRouteRecord[] = [
               title: '投诉处理',
               requiresAuth: true
             }
+          },
+          {
+            path: 'surveys',
+            name: 'CRMSurveys',
+            component: "@/views/merchant/crm/service/surveys/index.vue",
+            meta: {
+              title: '调查问卷',
+              requiresAuth: true
+            }
           }
         ]
       },
@@ -505,6 +532,24 @@ const CRMRoutes: VueRouteRecord[] = [
             component: "@/views/merchant/crm/repurchase/recommendation/index.vue",
             meta: {
               title: '推荐管理',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'referrals',
+            name: 'CRMRepurchaseReferrals',
+            component: "@/views/merchant/crm/repurchase/referrals/index.vue",
+            meta: {
+              title: '推荐奖励',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'reminders',
+            name: 'CRMRepurchaseReminders',
+            component: "@/views/merchant/crm/repurchase/reminders/index.vue",
+            meta: {
+              title: '提醒记录',
               requiresAuth: true
             }
           }
