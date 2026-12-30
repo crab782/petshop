@@ -49,7 +49,7 @@ petshop/
 | Vue 主前端 | `petshop-vue/` | 用户端、商家端、平台端页面、API、Pinia、路由和测试 | 迁移期间保留为可运行基线 |
 | React 前端 | `petshop-react/` | React/Vite 替代工程及迁移页面 | 进行中；尚未成为生产切换入口 |
 | uni-app 前端 | `petshop-uniapp/` | H5、小程序和 App 前端 | 专题维护 |
-| Android 前端 | `petshop-android/` | Capacitor/Android 包装与移动页面 | 专题维护 |
+| Android 前端 | `petshop-android/` | Capacitor/Android 包装与移动页面；APK 命令行构建链路已打通（2026-12-30） | 专题维护 |
 | 移动端工程 | `petshop-mobile/` | 另一套移动端页面或旧实现 | 待核验，与 uni-app 的职责需合并或明确 |
 | Rust 后端 | `petshop-rust/` | Actix/Diesel 后端实验实现 | 待核验，不是当前迁移主线 |
 | 早期 Go 审计 | `shop-go/` | Java/Go 功能对照、修复和验收台账 | 历史或重复审计，以 `petshop-go/audit/` 为准 |
@@ -154,7 +154,7 @@ petshop-react/
 ### 其他前端
 
 - `petshop-uniapp/`：uni-app + Vue 3 + TypeScript，支持 H5、微信小程序和 App。
-- `petshop-android/`：Capacitor 包装工程，源码位于 `src/`。
+- `petshop-android/`：Capacitor 包装工程，源码位于 `src/`；APK 命令行构建链路已打通，工具链安装与已知问题见 [petshop-android/docs/APK构建指南.md](../petshop-android/docs/APK构建指南.md)。
 - `petshop-mobile/`：移动端工程，职责和当前维护状态需在迁移文档中明确。
 
 ## 文档地图
