@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/ServiceLocation.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -200,7 +200,7 @@ onMounted(() => {
 <span >加载中...</span></div>
 null
 null</div>
-<div className={"flex-1 rounded-lg overflow-hidden"}><MapDisplay center={mapCenter.value} zoom={13} markers={mapMarkers.value} showSearch={false} onMarkerClick={handleMarkerClick} /></div></div>
+<div className={"flex-1 rounded-lg overflow-hidden"}><MapDisplay ref={__bindRef(mapRef)} center={mapCenter.value} zoom={13} markers={mapMarkers.value} showSearch={false} onMarkerClick={handleMarkerClick} /></div></div>
 <Dialog open={drawerVisible.value} onOpenChange={(e) => { drawerVisible.value = e }}><DialogContent className={"max-w-lg max-h-[85vh] overflow-y-auto"}><DialogHeader ><DialogTitle >{selectedService.value?.name}</DialogTitle></DialogHeader>
 <div className={"space-y-6"}><div ><h4 className={"font-medium mb-3 pb-2 border-b"}>基本信息</h4>
 <div className={"space-y-3"}><div className={"flex items-center gap-2 text-sm"}><MapPin className={"h-4 w-4 text-primary"} />

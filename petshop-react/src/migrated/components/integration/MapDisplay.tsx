@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/MapDisplay.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, onBeforeUnmount, watch } from '@/migration/compat'
 import { toast } from 'sonner'
 import { ZoomIn, ZoomOut, Search, X } from '@/migration/compat/icons'
@@ -14,7 +14,7 @@ const mapHeight: any = undefined
 
 
 export const MapDisplay = MapDisplayPage
-export default function MapDisplayPage() {
+export default React.forwardRef(function MapDisplayPage(_props, __exposeRef) {
   const __vm = useCompatSetup(() => {
 interface Props {
   center?: { lng: number; lat: number }
@@ -347,17 +347,10 @@ onBeforeUnmount(() => {
   }
 })
 
-defineExpose({
-  mapInstance,
-  addMarkers,
-  clearMarkers,
-  zoomIn,
-  zoomOut,
-  resetCenter
-})
+defineExpose({ get mapInstance() { return mapInstance }, get addMarkers() { return addMarkers }, get clearMarkers() { return clearMarkers }, get zoomIn() { return zoomIn }, get zoomOut() { return zoomOut }, get resetCenter() { return resetCenter } })
 
     return { __jsx: () => (
-<div className={"vs-v9uuq3 relative w-full"}><div className={"w-full rounded-lg overflow-hidden"} style={[{ height: mapHeight }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
+<div className={"vs-v9uuq3 relative w-full"}><div ref={__bindRef(mapContainer)} className={"w-full rounded-lg overflow-hidden"} style={[{ height: mapHeight }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <div className={"absolute top-2.5 right-2.5 z-10 bg-white p-2 rounded shadow-lg"}><div className={"flex border rounded overflow-hidden"}>{(providers)?.map((provider) => (<Button className={"rounded-none"} key={provider.value} variant={currentProvider.value === provider.value ? 'default' : 'ghost'} size={"sm"} onClick={(e) => { switchProvider(provider.value) }}>{provider.label}</Button>))}</div>
 <div className={"flex border rounded overflow-hidden mt-2"}><Button className={"rounded-none"} size={"sm"} variant={"ghost"} onClick={zoomIn}><ZoomIn className={"h-4 w-4"} /></Button>
 <Button className={"rounded-none border-l"} size={"sm"} variant={"ghost"} onClick={zoomOut}><ZoomOut className={"h-4 w-4"} /></Button>
@@ -377,5 +370,6 @@ defineExpose({
 <div className={"mt-3"}><Button size={"sm"} onClick={(e) => { navigateTo(selectedPlace.value) }}>导航</Button></div></div></div>
     ) }
   })
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})

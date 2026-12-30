@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/admin-audit-dashboard/index.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { FileText, User, Activity, AlertTriangle } from '@/migration/compat/icons'
 import { toast } from 'sonner'
@@ -242,9 +242,9 @@ ms </p></div>
 <div className={"flex gap-2"}><Button variant={chartType.value === 'operation' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { chartType.value = 'operation'; loadCharts() }}> 操作 </Button>
 <Button variant={chartType.value === 'login' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { chartType.value = 'login'; loadCharts() }}> 登录 </Button>
 <Button variant={chartType.value === 'api' ? 'default' : 'outline'} size={"sm"} onClick={(e) => { chartType.value = 'api'; loadCharts() }}> API </Button></div></div></CardHeader>
-<CardContent ><div className={"h-80"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(trendChartRef)} className={"h-80"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"font-bold"}>安全告警分布</CardTitle></CardHeader>
-<CardContent ><div className={"h-80"} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(alertChartRef)} className={"h-80"} /></CardContent></Card></div>
 <Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"font-bold"}>最近安全告警</CardTitle>
 <Button size={"sm"} onClick={(e) => { $router.push('/admin/audit/alert') }}> 查看全部 </Button></div></CardHeader>
 <CardContent ><div className={"rounded-md border"}><Table ><TableHeader ><TableRow ><TableHead className={"w-28"}>告警类型</TableHead>

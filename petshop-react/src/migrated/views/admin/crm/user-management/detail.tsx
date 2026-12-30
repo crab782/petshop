@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/crm/user-management/detail.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from '@/migration/compat'
 import { toast } from 'sonner'
 import { ArrowLeft, User, ShoppingBag, Clock, TrendingUp, ChartLine, Eye } from '@/migration/compat/icons'
@@ -436,10 +436,10 @@ null</div>
 <div className={"text-center p-4 bg-muted/50 rounded-lg"}><p className={"text-sm text-muted-foreground"}>平均订单</p>
 <p className={"text-2xl font-bold text-primary"}>¥
 {consumption.value?.avgOrderValue.toFixed(2)}</p></div></div>
-<div className={"h-[300px]"} /></CardContent></Card>
+<div ref={__bindRef(consumptionChartRef)} className={"h-[300px]"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><TrendingUp className={"h-5 w-5"} />
  消费类别偏好 </CardTitle></CardHeader>
-<CardContent ><div className={"h-[300px]"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(categoryChartRef)} className={"h-[300px]"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><Clock className={"h-5 w-5"} />
  活跃度统计 </CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-2 md:grid-cols-4 gap-4 mb-6"}><div className={"text-center p-4 bg-muted/50 rounded-lg"}><p className={"text-sm text-muted-foreground"}>总登录次数</p>
@@ -450,7 +450,7 @@ null</div>
 <p className={"text-2xl font-bold"}>{activityStats.value?.weekLogins}</p></div>
 <div className={"text-center p-4 bg-muted/50 rounded-lg"}><p className={"text-sm text-muted-foreground"}>活跃天数</p>
 <p className={"text-2xl font-bold"}>{activityStats.value?.activeDays}</p></div></div>
-<div className={"h-[300px]"} /></CardContent></Card>
+<div ref={__bindRef(activityChartRef)} className={"h-[300px]"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><ChartLine className={"h-5 w-5"} />
  用户行为记录 </CardTitle></CardHeader>
 <CardContent ><div className={"border rounded-lg overflow-hidden"}><table className={"w-full"}><thead className={"bg-muted/50"}><tr ><th className={"px-4 py-3 text-left text-sm font-medium"}>行为类型</th>

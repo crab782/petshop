@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/crm/user-management/risk.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Eye, AlertTriangle, CircleCheck, XCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '@/migration/compat/icons'
@@ -376,7 +376,7 @@ onBeforeUnmount(() => {
 <Card ><CardContent className={"pt-6"}><div className={"flex items-center gap-4"}><div className={"p-3 rounded-full bg-green-100"}><CircleCheck className={"h-6 w-6 text-green-600"} /></div>
 <div ><p className={"text-2xl font-bold"}>{riskStats.value?.lowRiskUsers || 0}</p>
 <p className={"text-sm text-muted-foreground"}>低风险用户</p></div></div></CardContent></Card></div>
-<Card ><CardContent className={"pt-6"}><div className={"h-[300px]"} /></CardContent></Card>
+<Card ><CardContent className={"pt-6"}><div ref={__bindRef(riskChartRef)} className={"h-[300px]"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"text-lg"}>搜索筛选</CardTitle></CardHeader>
 <CardContent ><div className={"grid grid-cols-1 md:grid-cols-3 gap-4"}><div className={"space-y-2"}><Label >关键词</Label>
 <div className={"relative"}><Search className={"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"} />

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/developer/developer-webhook-subscriptions/create.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElForm, ElFormItem, ElInput, ElOption, ElSelect } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { getRouter, getRoute } from '@/migration/compat/router'
@@ -108,7 +108,7 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-l9qaer app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >{isEdit.value ? '编辑订阅' : '创建订阅'}</span>
-<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"所属应用"} prop={"applicationId"}><ElSelect placeholder={"请选择应用"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
+<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"所属应用"} prop={"applicationId"}><ElSelect placeholder={"请选择应用"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}>{(applications.value)?.map((app) => (<ElOption key={app.id} label={app.name} value={app.id} />))}</ElSelect></ElFormItem>
 <ElFormItem label={"事件类型"} prop={"eventTypes"}><ElSelect multiple={true} placeholder={"请选择要订阅的事件类型"} style={["width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElOption label={"订单创建"} value={"order.created"} />
 <ElOption label={"订单支付"} value={"order.paid"} />
 <ElOption label={"订单完成"} value={"order.completed"} />

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/developer/developer-applications/create.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElForm, ElFormItem, ElImage, ElInput, ElOption, ElSelect, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted, computed } from '@/migration/compat'
 import { getRouter, getRoute } from '@/migration/compat/router'
@@ -113,7 +113,7 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-reazlc app-container"}><ElCard vSlotHeader={() => (<><div className={"card-header"}><span >{isEdit.value ? '编辑应用' : '创建应用'}</span>
-<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"应用名称"} prop={"name"}><ElInput placeholder={"请输入应用名称"} maxLength={"50"} show-word-limit={true} /></ElFormItem>
+<ElButton onClick={handleBack}>返回</ElButton></div></>)}><ElForm ref={__bindRef(formRef)} model={form} rules={rules} label-width={"120px"} style={["max-width: 700px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><ElFormItem label={"应用名称"} prop={"name"}><ElInput placeholder={"请输入应用名称"} maxLength={"50"} show-word-limit={true} /></ElFormItem>
 <ElFormItem label={"应用图标"} prop={"icon"}><ElInput placeholder={"请输入图标 URL"} />
 <ElImage src={form.icon} style={["width: 100px; height: 100px; margin-top: 10px; border-radius: 8px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElFormItem>
 <ElFormItem label={"应用描述"} prop={"description"}><ElInput type={"textarea"} rows={4} placeholder={"请输入应用描述"} maxLength={"200"} show-word-limit={true} /></ElFormItem>

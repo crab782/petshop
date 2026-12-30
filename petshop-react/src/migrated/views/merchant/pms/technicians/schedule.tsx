@@ -2,7 +2,7 @@
 /* 由 petshop-vue 自动迁移生成：views/merchant/pms/technicians/schedule.vue */
 import * as React from 'react'
 import { zhCnLocale as zhCN } from '@/migration/compat/vue-packages'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Plus } from '@/migration/compat/icons'
@@ -248,7 +248,7 @@ onMounted(() => {
 <Badge variant={"secondary"}>休息天数：
 {stats.restDays}
 天</Badge></div></CardHeader>
-<CardContent ><FullCalendar options={calendarOptions} /></CardContent></Card>
+<CardContent ><FullCalendar ref={__bindRef(calendarRef)} options={calendarOptions} /></CardContent></Card>
 <Dialog ><DialogContent className={"max-w-[500px]"}><DialogHeader ><DialogTitle >{isEdit.value ? '编辑排班' : '添加排班'}</DialogTitle></DialogHeader>
 <div className={"space-y-4 py-4"}><div className={"space-y-2"}><Label >技师</Label>
 <Select disabled={isEdit.value}><SelectTrigger ><SelectValue placeholder={"选择技师"} /></SelectTrigger>

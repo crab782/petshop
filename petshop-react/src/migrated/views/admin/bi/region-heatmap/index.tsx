@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/region-heatmap/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted, onUnmounted, watch } from '@/migration/compat'
 import * as echarts from 'echarts'
@@ -376,7 +376,7 @@ onUnmounted(() => {
 <SelectContent >{(dataTypeOptions)?.map((opt) => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent></Select></div></div></CardContent></Card>
 <div className={"grid grid-cols-12 gap-4"}><div className={"col-span-12 lg:col-span-9"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >{getMapTitle()}</CardTitle>
 <Badge variant={"secondary"}>{currentLevel.value}</Badge></div></CardHeader>
-<CardContent ><div className={"w-full"} style={["height: 600px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(mapChartRef)} className={"w-full"} style={["height: 600px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></CardContent></Card></div>
 <div className={"col-span-12 lg:col-span-3 space-y-4"}><Card ><CardHeader ><CardTitle className={"flex items-center gap-2"}><AlertTriangle className={"w-5 h-5"} />
  异常检测 </CardTitle></CardHeader>
 <CardContent ><div className={"space-y-3"}>{(anomalies.value)?.map((anomaly) => (<Alert key={anomaly.region} variant={getAnomalyVariant(anomaly.surgePercentage)}><AlertTitle className={"font-semibold"}>{anomaly.region}</AlertTitle>
@@ -418,7 +418,7 @@ onUnmounted(() => {
 {formatNumber(selectedRegionData.sales)}</span></div>
 <div className={"flex justify-between p-3 bg-gray-50 rounded"}><span className={"text-gray-500"}>用户数</span>
 <span className={"font-medium"}>{formatNumber(selectedRegionData.users)}</span></div></div>
-<div className={"w-full mt-5"} style={["height: 300px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></DialogContent></Dialog></div>
+<div ref={__bindRef(regionChartRef)} className={"w-full mt-5"} style={["height: 300px;"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></DialogContent></Dialog></div>
     ) }
   })
   return __vm.__jsx()

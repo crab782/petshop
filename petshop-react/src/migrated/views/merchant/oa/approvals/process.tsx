@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/oa/approvals/process.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { getRouter } from '@/migration/compat/router'
 import { toast } from 'sonner'
@@ -245,7 +245,7 @@ null</div>
 <Button variant={"outline"} size={"sm"} disabled={queryParams.page >= Math.ceil(total.value / queryParams.pageSize)} onClick={(e) => { handlePageChange(queryParams.page + 1) }}> 下一页 </Button></div></div></CardContent></Card>
 <Dialog open={dialogOpen.value} onOpenChange={(e) => { (val) => { if (!val) dialogOpen.value = false } }}><DialogContent className={"max-w-[700px]"}><DialogHeader ><DialogTitle >{dialogTitle.value}</DialogTitle>
 <DialogDescription >配置审批流程基本信息和审批节点</DialogDescription></DialogHeader>
-<form className={"space-y-4 max-h-[60vh] overflow-y-auto pr-2"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>流程名称</label>
+<form ref={__bindRef(formRef)} className={"space-y-4 max-h-[60vh] overflow-y-auto pr-2"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>流程名称</label>
 <Input placeholder={"请输入流程名称"} maxLength={"100"} />
 <p className={"text-xs text-muted-foreground"}>{(formData.value?.name || '').length}
 /100</p></div>

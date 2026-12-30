@@ -164,17 +164,231 @@ export const ElDialog: React.FC<AnyProps> = ({ modelValue, visible, title, onUpd
   )
 }
 
-export const ElForm: React.FC<AnyProps> = ({ children, ...rest }) => (
-  <form {...normalizeDomProps(rest)}>{children}</form>
-)
+/** Element Plus FormRule 兼容类型（与 async-validator 常用字段对齐） */
+export interface FormRule {
+  required?: boolean
+  message?: string | ((...args: any[]) => string)
+  trigger?: string | string[]
+  min?: number
+  max?: number
+  len?: number
+  pattern?: RegExp | string
+  type?: string
+  whitespace?: boolean
+  validator?: (rule: any, value: any, callback: (error?: Error | string) => void) => void | Promise<void>
+  [key: string]: any
+}
 
-export const ElFormItem: React.FC<AnyProps> = ({ label, prop, required, error, children, ...rest }) => (
-  <div className={cn('mb-4', rest.className)}>
-    {label && <label className="mb-1 block text-sm font-medium">{label}{required && <span className="text-destructive"> *</span>}</label>}
-    {children}
-    {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
-  </div>
-)
+export type FormRules = Record<string, FormRule | FormRule[]>
+
+/** Element Plus FormInstance 兼容类型：validate / validateField / resetFields / clearValidate / scrollToField */
+export interface FormInstance {
+  validate: (callback?: (valid: boolean, invalidFields?: any) => void) => Promise<boolean>
+  validateField: (props?: string | string[], callback?: (valid: boolean, invalidFields?: any) => void) => Promise<boolean>
+  resetFields: (props?: string | string[]) => void
+  clearValidate: (props?: string | string[]) => void
+  scrollToField: (prop: string) => void
+}
+
+const ElFormContext = React.createContext<{ errors: Record<string, string> } | null>(null)
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const URL_RE = /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/i
+
+function isEmptyFormValue(value: any): boolean {
+  if (value === null || value === undefined) return true
+  if (typeof value === 'string' && value.trim() === '') return true
+  if (Array.isArray(value) && value.length === 0) return true
+  return false
+}
+
+function ruleMessage(rule: FormRule, fallback: string): string {
+  if (typeof rule.message === 'function') return rule.message()
+  return rule.message || fallback
+}
+
+/** 单条规则校验：返回 true 表示通过，否则返回错误文案 */
+async function validateFormRule(rule: FormRule, value: any): Promise<true | string> {
+  if (typeof rule.validator === 'function') {
+    const result = await new Promise<any>((resolve) => {
+      let settled = false
+      const done = (v: any) => { if (!settled) { settled = true; resolve(v) } }
+      const maybe = rule.validator(rule, value, (error?: any) => {
+        if (error) done(typeof error === 'string' ? error : error?.message || '校验失败')
+        else done(true)
+      })
+      if (maybe && typeof (maybe as any).then === 'function') {
+        (maybe as any).then(() => done(true)).catch((e: any) => done(typeof e === 'string' ? e : e?.message || '校验失败'))
+      }
+    })
+    return result === true ? true : (typeof result === 'string' ? result : '校验失败')
+  }
+  if (rule.required && isEmptyFormValue(value)) return ruleMessage(rule, '该项为必填项')
+  if (isEmptyFormValue(value)) return true
+  if (rule.whitespace === false && typeof value === 'string' && value.trim() === '') return ruleMessage(rule, '内容不能为空白')
+  if (rule.pattern) {
+    const re = typeof rule.pattern === 'string' ? new RegExp(rule.pattern) : rule.pattern
+    if (!re.test(String(value))) return ruleMessage(rule, '格式不正确')
+  }
+  const type = rule.type || (typeof value === 'number' ? 'number' : 'string')
+  if (type === 'email' && !EMAIL_RE.test(String(value))) return ruleMessage(rule, '邮箱格式不正确')
+  if (type === 'url' && !URL_RE.test(String(value))) return ruleMessage(rule, 'URL 格式不正确')
+  if (type === 'number' || type === 'integer') {
+    const num = Number(value)
+    if (Number.isNaN(num)) return ruleMessage(rule, '必须为数字')
+    if (type === 'integer' && !Number.isInteger(num)) return ruleMessage(rule, '必须为整数')
+  }
+  if (rule.len !== undefined) {
+    if (typeof value === 'string' || Array.isArray(value)) {
+      if (value.length !== rule.len) return ruleMessage(rule, `长度必须为 ${rule.len}`)
+    }
+  }
+  if (rule.min !== undefined || rule.max !== undefined) {
+    if (typeof value === 'string' || Array.isArray(value)) {
+      const len = value.length
+      if (rule.min !== undefined && len < rule.min) return ruleMessage(rule, `长度不能少于 ${rule.min}`)
+      if (rule.max !== undefined && len > rule.max) return ruleMessage(rule, `长度不能超过 ${rule.max}`)
+    } else if (type === 'number' || typeof value === 'number') {
+      if (rule.min !== undefined && value < rule.min) return ruleMessage(rule, `不能小于 ${rule.min}`)
+      if (rule.max !== undefined && value > rule.max) return ruleMessage(rule, `不能大于 ${rule.max}`)
+    }
+  }
+  return true
+}
+
+function normalizeFormRules(input: any): Array<[string, FormRule[]]> {
+  const entries: Array<[string, FormRule[]]> = []
+  if (!input) return entries
+  if (Array.isArray(input)) {
+    input.forEach((item: any) => {
+      const prop = item?.prop ?? item?.field
+      const rs = item?.rules
+      if (prop && rs) entries.push([prop, Array.isArray(rs) ? rs : [rs]])
+    })
+    return entries
+  }
+  if (typeof input === 'object') {
+    Object.entries(input).forEach(([prop, rs]) => {
+      if (!rs) return
+      entries.push([prop, Array.isArray(rs) ? (rs as FormRule[]) : [rs as FormRule]])
+    })
+  }
+  return entries
+}
+
+export const ElForm = React.forwardRef<FormInstance, AnyProps>(function ElForm(props, ref) {
+  const { model, rules, children, ...rest } = props
+  const [errors, setErrors] = React.useState<Record<string, string>>({})
+  const initialRef = React.useRef<any>(null)
+  const formElRef = React.useRef<HTMLFormElement | null>(null)
+
+  if (initialRef.current === null && model && typeof model === 'object') {
+    initialRef.current = { ...model }
+  }
+
+  const ruleEntries = React.useMemo(() => normalizeFormRules(rules), [rules])
+
+  const runValidation = React.useCallback(async (filterProps?: string | string[]) => {
+    const filter = filterProps ? (Array.isArray(filterProps) ? filterProps : [filterProps]) : null
+    const invalid: Record<string, string> = {}
+    for (const [prop, propRules] of ruleEntries) {
+      if (filter && !filter.includes(prop)) continue
+      const value = model ? model[prop] : undefined
+      for (const rule of propRules) {
+        const result = await validateFormRule(rule, value)
+        if (result !== true) { invalid[prop] = result; break }
+      }
+    }
+    return invalid
+  }, [ruleEntries, model])
+
+  const validate = React.useCallback(async (callback?: (valid: boolean, invalidFields?: any) => void) => {
+    const invalid = await runValidation()
+    setErrors(invalid)
+    const valid = Object.keys(invalid).length === 0
+    if (callback) {
+      await callback(valid, valid ? undefined : invalid)
+      return valid
+    }
+    if (!valid) return Promise.reject(invalid)
+    return true
+  }, [runValidation])
+
+  const validateField = React.useCallback(async (filterProps?: string | string[], callback?: (valid: boolean, invalidFields?: any) => void) => {
+    const filter = filterProps ? (Array.isArray(filterProps) ? filterProps : [filterProps]) : null
+    const invalid = await runValidation(filter)
+    setErrors((prev) => {
+      const next = { ...prev }
+      if (filter) filter.forEach((p) => delete next[p])
+      Object.assign(next, invalid)
+      return next
+    })
+    const valid = Object.keys(invalid).length === 0
+    if (callback) {
+      await callback(valid, valid ? undefined : invalid)
+      return valid
+    }
+    if (!valid) return Promise.reject(invalid)
+    return true
+  }, [runValidation])
+
+  const resetFields = React.useCallback((filterProps?: string | string[]) => {
+    if (!model || typeof model !== 'object') return
+    const filter = filterProps ? (Array.isArray(filterProps) ? filterProps : [filterProps]) : null
+    const initial = initialRef.current || {}
+    Object.keys(model).forEach((key) => {
+      if (filter && !filter.includes(key)) return
+      model[key] = initial[key]
+    })
+    setErrors({})
+  }, [model])
+
+  const clearValidate = React.useCallback((filterProps?: string | string[]) => {
+    setErrors((prev) => {
+      if (!filterProps) return {}
+      const filter = Array.isArray(filterProps) ? filterProps : [filterProps]
+      const next = { ...prev }
+      filter.forEach((p) => delete next[p])
+      return next
+    })
+  }, [])
+
+  const scrollToField = React.useCallback((prop: string) => {
+    const el = formElRef.current?.querySelector(`[data-form-prop="${prop}"]`)
+    if (el && typeof (el as any).scrollIntoView === 'function') {
+      ;(el as any).scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [])
+
+  React.useImperativeHandle(ref, () => ({
+    validate,
+    validateField,
+    resetFields,
+    clearValidate,
+    scrollToField,
+  }), [validate, validateField, resetFields, clearValidate, scrollToField])
+
+  const ctx = React.useMemo(() => ({ errors }), [errors])
+
+  return (
+    <ElFormContext.Provider value={ctx}>
+      <form ref={formElRef} {...normalizeDomProps(rest)}>{children}</form>
+    </ElFormContext.Provider>
+  )
+})
+
+export const ElFormItem: React.FC<AnyProps> = (props) => {
+  const { label, prop, required, children, ...rest } = props
+  const formCtx = React.useContext(ElFormContext)
+  const error = props.error || (prop && formCtx?.errors?.[prop]) || ''
+  return (
+    <div className={cn('mb-4', rest.className)} data-form-prop={prop || undefined}>
+      {label && <label className="mb-1 block text-sm font-medium">{label}{required && <span className="text-destructive"> *</span>}</label>}
+      {children}
+      {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+    </div>
+  )
+}
 
 export const ElTag: React.FC<AnyProps> = ({ type, size, effect, closable, onClose, children, ...rest }) => (
   <span className={cn('inline-flex items-center rounded px-2 py-0.5 text-xs font-medium',

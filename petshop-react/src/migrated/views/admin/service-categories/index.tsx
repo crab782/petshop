@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/service-categories/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElCompat } from '@/migration/compat/element'
 import { ref, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -20,6 +20,7 @@ import CategoryTree from '@/migrated/views/admin/service-categories/tree'
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {
+const categoryTreeRef = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */
 interface ServiceCategory {
   id: number
   name: string
@@ -144,7 +145,7 @@ null
  
 {isExpandAll.value ? '折叠全部' : '展开全部'}</Button></div></div></CardContent></Card>
 <Card ><CardHeader ><CardTitle >服务类目树</CardTitle></CardHeader>
-<CardContent className={"pt-0"}><CategoryTree data={categoryTree.value} loading={loading.value} expandAll={isExpandAll.value} onEdit={handleEdit} onAddChild={handleAddChild} onDelete={handleDelete} onNodeChange={handleNodeChange} /></CardContent></Card></div>
+<CardContent className={"pt-0"}><CategoryTree ref={__bindRef(categoryTreeRef)} data={categoryTree.value} loading={loading.value} expandAll={isExpandAll.value} onEdit={handleEdit} onAddChild={handleAddChild} onDelete={handleDelete} onNodeChange={handleNodeChange} /></CardContent></Card></div>
     ) }
   })
   return __vm.__jsx()

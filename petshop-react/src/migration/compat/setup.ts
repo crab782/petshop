@@ -29,6 +29,10 @@ export function useCompatSetup<T>(setup: () => T): T {
     }
     instanceRef.current = instance
     setupResultRef.current = withCompatInstance(instance, setup)
+    // defineExpose 记录的暴露对象挂到 setup 结果上，供生成的 forwardRef 包装读取
+    if (instance.exposed !== undefined) {
+      ;(setupResultRef.current as any).__exposed = instance.exposed
+    }
     const subscribed = new Set<any>()
     const subscribeCell = (cell: any) => {
       if (subscribed.has(cell)) return

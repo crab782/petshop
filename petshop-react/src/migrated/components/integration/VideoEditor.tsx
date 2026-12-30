@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/VideoEditor.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, __compatRefs, useCompatSetup } from '@/migration/compat'
 import { ref } from '@/migration/compat'
 import { toast } from 'sonner'
 import { Video, Play, Pause, X, Upload, FileVideo } from '@/migration/compat/icons'
@@ -16,7 +16,9 @@ import axios from 'axios'
 export const VideoEditor = VideoEditorPage
 export default function VideoEditorPage() {
   const __vm = useCompatSetup(() => {
-const $refs = {}
+const fileInput = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */
+const $refs = __compatRefs({ get fileInput() { return fileInput } })
+/* $refs 已由模板 ref 补丁提供真实实现 */
 const projectId = ref('')
 const videoClips = ref<any[]>([])
 const timelineClips = ref<any[]>([])
@@ -385,7 +387,7 @@ null</Card>
 <p className={"text-muted-foreground"}>拖拽视频文件到此处，或
 <em className={"text-primary"}>点击上传</em></p>
 <p className={"text-xs text-muted-foreground mt-2"}>支持 mp4/avi/mov/mkv 格式，最大 500MB</p>
-<input className={"hidden"} type={"file"} accept={"video/*"} onChange={handleFileSelect} /></div>
+<input ref={__bindRef(fileInput)} className={"hidden"} type={"file"} accept={"video/*"} onChange={handleFileSelect} /></div>
 <div className={"mt-4 text-sm"}> 已选择: 
 {uploadFileList.value[0].name}</div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { showUploadDialog.value = false }}>取消</Button>

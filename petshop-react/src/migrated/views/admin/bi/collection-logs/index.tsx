@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/collection-logs/index.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElCol, ElCompat, ElDatePicker, ElDescriptions, ElDescriptionsItem, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElOption, ElPagination, ElRow, ElSelect, ElStatistic, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -238,7 +238,7 @@ onMounted(() => {
 <ElCol span={4}><ElStatistic title={"总采集记录数"} value={statistics.value?.totalRecordsCollected} /></ElCol>
 <ElCol span={4}><ElStatistic title={"平均耗时 (秒)"} value={statistics.value?.avgDuration} precision={2} /></ElCol>
 <ElCol span={4}><ElStatistic title={"成功率"} value={statistics.value?.successRate} precision={2} suffix={"%"} /></ElCol></ElRow></ElCard>
-<ElCard className={"mb-4"} shadow={"hover"}><div style={["height: 400px; width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard>
+<ElCard className={"mb-4"} shadow={"hover"}><div ref={__bindRef(chartRef)} style={["height: 400px; width: 100%"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard>
 <ElCard shadow={"hover"}><div className={"toolbar"}><ElForm className={"search-form"} inline={true} model={searchForm}><ElFormItem label={"任务 ID"}><ElInput placeholder={"请输入任务 ID"} clearable={true} /></ElFormItem>
 <ElFormItem label={"数据源 ID"}><ElInput placeholder={"请输入数据源 ID"} clearable={true} /></ElFormItem>
 <ElFormItem label={"状态"}><ElSelect placeholder={"请选择"} clearable={true}><ElOption label={"成功"} value={"success"} />

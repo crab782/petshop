@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/pms/technicians/schedule/stats.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, onMounted, onUnmounted } from '@/migration/compat'
 import { getRouter } from '@/migration/compat/router'
@@ -322,13 +322,13 @@ onUnmounted(() => {
 <div className={"flex items-center gap-1 text-sm"}><span className={cn("", trendClass(utilizationRateTrend.value))}>{formatTrend(utilizationRateTrend.value)}</span>
 <span className={"text-gray-500"}>较上期</span></div></CardContent></Card></div>
 <div className={"grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6"}><Card ><CardHeader ><CardTitle >技师工时统计</CardTitle></CardHeader>
-<CardContent ><div className={"h-[300px] w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(technicianChartRef)} className={"h-[300px] w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >利用率分析</CardTitle></CardHeader>
-<CardContent ><div className={"h-[300px] w-full"} /></CardContent></Card></div>
+<CardContent ><div ref={__bindRef(utilizationChartRef)} className={"h-[300px] w-full"} /></CardContent></Card></div>
 <Card className={"mb-6"}><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >工时趋势</CardTitle>
 <div className={"flex rounded-md overflow-hidden border"}><button onClick={(e) => { trendType.value = 'day'; renderTrendChart() }} className={cn("", ['px-3 py-1.5 text-sm', trendType.value === 'day' ? 'bg-blue-500 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'])}> 按日 </button>
 <button onClick={(e) => { trendType.value = 'week'; renderTrendChart() }} className={cn("", ['px-3 py-1.5 text-sm', trendType.value === 'week' ? 'bg-blue-500 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'])}> 按周 </button></div></div></CardHeader>
-<CardContent ><div className={"h-[400px] w-full"} /></CardContent></Card>
+<CardContent ><div ref={__bindRef(trendChartRef)} className={"h-[400px] w-full"} /></CardContent></Card>
 <Card ><CardHeader ><CardTitle >技师排班明细</CardTitle></CardHeader>
 <CardContent ><div className={"overflow-x-auto"}><table className={"w-full border-collapse"}><thead ><tr className={"bg-gray-50 border-b"}><th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 border-r"}>技师 ID</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-600 border-r"}>技师姓名</th>

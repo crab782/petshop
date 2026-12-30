@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/components/RealtimeChart.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ref, watch, onMounted, onUnmounted, onDeactivated } from '@/migration/compat'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
@@ -18,7 +18,7 @@ const title: any = undefined
 
 
 export const RealtimeChart = RealtimeChartPage
-export default function RealtimeChartPage() {
+export default React.forwardRef(function RealtimeChartPage(_props, __exposeRef) {
   const __vm = useCompatSetup(() => {
 interface ChartDataPoint {
   name?: string
@@ -257,20 +257,18 @@ onDeactivated(() => {
   }
 })
 
-defineExpose({
-  resize: resizeChart,
-  getInstance: () => chartInstance
-})
+defineExpose({ resize: resizeChart, getInstance: () => chartInstance })
 
     return { __jsx: () => (
 <Card className={"vs-ylz7wu transition-shadow hover:shadow-lg"}><CardHeader ><div className={"flex justify-between items-center"}><CardTitle className={"text-base font-semibold text-gray-800"}>{title}</CardTitle>
 <SlotCompat name={"header-actions"} /></div></CardHeader>
-<CardContent ><div className={"relative w-full"} style={[{ height }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"w-full h-full"} />
+<CardContent ><div ref={__bindRef(containerRef)} className={"relative w-full"} style={[{ height }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div ref={__bindRef(chartRef)} className={"w-full h-full"} />
 <div className={"absolute inset-0 flex items-center justify-center bg-white/50"}><div className={"flex items-center gap-2 text-muted-foreground"}><svg className={"animate-spin h-5 w-5"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>
 <span >加载中...</span></div></div></div>
 <SlotCompat name={"footer"} /></CardContent></Card>
     ) }
   })
+  React.useImperativeHandle(__exposeRef, () => __vm.__exposed || {}, [])
   return __vm.__jsx()
-}
+})

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/erp/finance/revenue/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -148,10 +148,10 @@ null</div></CardHeader></Card></div>
 <Button variant={"outline"} onClick={handleReset}><RefreshCw className={"mr-2 h-4 w-4"} />
  重置 </Button></div></div>
 <div className={"grid gap-4 sm:grid-cols-2 mb-6"}><Card ><CardHeader ><CardTitle className={"text-sm font-medium"}>营收趋势</CardTitle></CardHeader>
-<CardContent ><div className={"h-[300px] flex items-center justify-center text-muted-foreground"}><BarChart3 className={"h-12 w-12 mb-2"} />
+<CardContent ><div ref={__bindRef(trendChartRef)} className={"h-[300px] flex items-center justify-center text-muted-foreground"}><BarChart3 className={"h-12 w-12 mb-2"} />
 <p >图表区域 - 待实现</p></div></CardContent></Card>
 <Card ><CardHeader ><CardTitle className={"text-sm font-medium"}>收入构成</CardTitle></CardHeader>
-<CardContent ><div className={"h-[300px] flex items-center justify-center text-muted-foreground"}><PieChart className={"h-12 w-12 mb-2"} />
+<CardContent ><div ref={__bindRef(pieChartRef)} className={"h-[300px] flex items-center justify-center text-muted-foreground"}><PieChart className={"h-12 w-12 mb-2"} />
 <p >图表区域 - 待实现</p></div></CardContent></Card></div>
 <div className={"flex items-center justify-center py-12"}><svg className={"h-8 w-8 animate-spin text-primary"} xmlns={"http://www.w3.org/2000/svg"} fill={"none"} viewBox={"0 0 24 24"}><circle className={"opacity-25"} cx={"12"} cy={"12"} r={"10"} stroke={"currentColor"} strokeWidth={"4"} />
 <path className={"opacity-75"} fill={"currentColor"} d={"M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"} /></svg>

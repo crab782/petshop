@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/WalkingRoute.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -331,7 +331,7 @@ null
  生成路线 </Button>
 <Button variant={"outline"} onClick={resetConfig}><RefreshCw className={"h-4 w-4 mr-2"} />
  重置 </Button></div></div>
-<div className={"mb-5 rounded-lg overflow-hidden"}><MapDisplay center={mapCenter.value} zoom={14} markers={routeMarkers.value} showSearch={false} showControls={true} onMapClick={handleMapClick} /></div>
+<div className={"mb-5 rounded-lg overflow-hidden"}><MapDisplay ref={__bindRef(mapRef)} center={mapCenter.value} zoom={14} markers={routeMarkers.value} showSearch={false} showControls={true} onMapClick={handleMapClick} /></div>
 <div className={"p-5 bg-white rounded-lg"}><div className={"flex justify-between items-center mb-5"}><h4 className={"text-lg font-semibold text-gray-900"}>路线详情</h4>
 <Badge variant={"secondary"}>推荐路线</Badge></div>
 <div className={"flex flex-wrap gap-8 p-4 bg-gray-50 rounded-lg mb-5"}><div className={"flex items-center gap-3"}><MapPin className={"h-8 w-8 text-primary"} />

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/data-statistics/index.vue */
 import * as React from 'react'
-import { useCompatSetup , onUnmounted } from '@/migration/compat'
+import { __bindRef, onUnmounted, useCompatSetup } from '@/migration/compat'
 import { ref, onMounted, onBeforeUnmount } from '@/migration/compat'
 import { getRouter } from '@/migration/compat/router'
 import * as echarts from 'echarts'
@@ -173,9 +173,9 @@ onBeforeUnmount(() => {
 {overview.value?.revenueChange}
 %</div></div></div></Card></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-5 mb-5"}><Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>近7日用户增长</h3></div>
-<div className={"w-full"} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card>
+<div ref={__bindRef(userGrowthChartRef)} className={"w-full"} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card>
 <Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>近7日订单趋势</h3></div>
-<div className={"w-full"} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
+<div ref={__bindRef(orderTrendChartRef)} className={"w-full"} style={["height: 300px"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></Card></div>
 <div className={"mb-5"}><Card ><div className={"p-4 border-b"}><h3 className={"text-base font-semibold text-gray-900"}>快捷操作</h3></div>
 <div className={"grid grid-cols-2 md:grid-cols-4 gap-4 p-5"}><Button className={"h-20 flex-col gap-2"} variant={"outline"} onClick={(e) => { navigateTo('/admin/data-statistics/users') }}><Users className={"w-5 h-5"} />
 <span >查看用户统计</span></Button>

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/integration/StoreLocation.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted } from '@/migration/compat'
 import { toast } from 'sonner'
@@ -162,7 +162,7 @@ onMounted(() => {
  复制地址 </Button>
 <Button variant={"outline"} onClick={callStore}><Phone className={"h-4 w-4 mr-1"} />
  拨打电话 </Button></div></div>
-<MapDisplay center={mapCenter.value} zoom={16} markers={markers.value} showSearch={false} showInfo={false} onMarkerClick={handleMarkerClick} />
+<MapDisplay ref={__bindRef(mapRef)} center={mapCenter.value} zoom={16} markers={markers.value} showSearch={false} showInfo={false} onMarkerClick={handleMarkerClick} />
 <div className={"mt-4 p-4 bg-white rounded-lg"}><div className={"border-b pb-3 mb-4"}><h4 className={"font-medium text-center text-muted-foreground"}>周边设施</h4></div>
 <div className={"flex border-b mb-4"}>{(nearbyTabs)?.map((tab) => (<button key={tab.name} onClick={(e) => { handleTabChange(tab.name) }} className={cn("", [
             'px-4 py-2 text-sm font-medium border-b-2 transition-colors',

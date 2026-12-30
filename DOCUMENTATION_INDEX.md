@@ -30,7 +30,7 @@
 |---|---|---|
 | `src/` | Java Spring Boot 主后端源码、资源、Flyway 和 Mapper XML | 当前主要后端；新后端工作优先放这里 |
 | `petshop-go/` | Go 后端迁移工程 | 进行中；路由骨架较完整，真实业务实现仍不完整 |
-| `petshop-react/` | React 主前端 | 当前主前端；主体迁移已完成并通过构建与测试验证（2026-12-30） |
+| `petshop-react/` | React 主前端 | 当前主前端；主体迁移已完成并通过构建与测试验证（2026-12-30）；模板 ref 修复已提交（96/100），余 4 项阻塞于 v-else 分支恢复（R2-d），E2E 待补（详见页面迁移核查报告与整改日志） |
 | `petshop-vue/` | Vue 3 旧前端（迁移期间保留） | 迁移期间保留的可运行基线，仍可用于对照和回归 |
 | `petshop-uniapp/` | uni-app 多端移动前端 | 专题参考；需以实际构建和测试为准 |
 | `petshop-android/` | 基于 Vue/Vant/Capacitor 的 Android 包装工程 | 专题参考 |
@@ -131,6 +131,7 @@
 | [petshop-vue/README.md](./petshop-vue/README.md) | 专题参考 | 测试数量和覆盖率是快照，不能替代当前测试运行结果 |
 | [petshop-react/MIGRATION_PLAN.md](./petshop-react/MIGRATION_PLAN.md) | 历史计划 | 原分步迁移计划已被全量生成路线取代，进度以完成报告和实际构建为准 |
 | [petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md](./petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md) | 专题参考 | 全量迁移完成结论：719 个生成 TSX、路由 302/302；类型债范围见"已知遗留" |
+| [petshop-react/docs/PAGE_MIGRATION_AUDIT_2026-12-30.md](./petshop-react/docs/PAGE_MIGRATION_AUDIT_2026-12-30.md) | 一次性报告 | 2026-12-30：独立核查页面迁移覆盖率。数量覆盖 100%（586/586 页面、491/491 路由引用）已验证，但发现 76 个页面模板 ref 丢失（图表/表单校验/文件上传失效）、586 文件全部 `@ts-nocheck`、44 个 E2E 用例 0 迁移 |
 | [petshop-react/docs/BUILD_FIX_REPORT_2026-12-30.md](./petshop-react/docs/BUILD_FIX_REPORT_2026-12-30.md) | 一次性报告 | 2026-12-30：修复根 .gitignore `reports/` 规则吞掉 BI 报表源码导致新克隆构建失败等问题；含当天 build/test 验证结果 |
 | [petshop-android/README.md](./petshop-android/README.md) | 专题参考 | Android 工程说明 |
 | [petshop-android/docs/APK构建指南.md](./petshop-android/docs/APK构建指南.md) | 专题参考 | APK 命令行构建链路、工具链安装与 2026-12-30 修复记录（含存量类型错误等已知问题） |

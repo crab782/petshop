@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/merchant/medical-record/edit.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, __compatRefs, useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { ref, computed, onMounted, reactive, watch } from '@/migration/compat'
 import { getRoute, getRouter } from '@/migration/compat/router'
@@ -31,7 +31,9 @@ const getMedicalRecordTemplateList: any = undefined
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {
-const $refs = {}
+const fileInput = ref<any>(null) /* 自动声明：模板 ref 未在 script 中定义 */
+const $refs = __compatRefs({ get fileInput() { return fileInput } })
+/* $refs 已由模板 ref 补丁提供真实实现 */
 interface MedicalRecordTemplate {
   id: number
   name: string
@@ -342,7 +344,7 @@ onMounted(() => {
 <p className={"text-gray-600"}> 将文件拖到此处，或
 <em className={"text-blue-500 font-semibold"}>点击上传</em></p>
 <p className={"text-gray-400 text-sm mt-2"}> 支持 jpg/png/pdf 等格式文件，文件大小不超过 10MB </p>
-<input className={"hidden"} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileChange} disabled={isSubmitting.value || !recordId.value} /></div>
+<input ref={__bindRef(fileInput)} className={"hidden"} type={"file"} multiple={true} accept={".jpg,.jpeg,.png,.pdf"} onChange={handleFileChange} disabled={isSubmitting.value || !recordId.value} /></div>
 <div className={"mt-4 space-y-2"}>{(fileList.value)?.map((file, index) => (<div className={"flex items-center justify-between p-2 bg-gray-50 rounded"} key={index}><span className={"text-sm"}>{file.name}</span>
 <Button variant={"ghost"} size={"sm"} onClick={(e) => { handleRemoveFile(index) }}><Trash2 className={"w-4 h-4"} /></Button></div>))}</div></div>
 <div className={"flex justify-end gap-3 mt-8"}><Button variant={"outline"} onClick={handleCancel} disabled={isSubmitting.value}> 取消 </Button>

@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/bi/merchant-weights/index.vue */
 import * as React from 'react'
-import { useCompatSetup } from '@/migration/compat'
+import { __bindRef, useCompatSetup } from '@/migration/compat'
 import { ElButton, ElCard, ElDatePicker, ElDialog, ElForm, ElFormItem, ElIcon, ElInput, ElInputNumber, ElOption, ElPagination, ElRadio, ElRadioGroup, ElSelect, ElSlider, ElTable, ElTableColumn, ElTag } from '@/migration/compat/element'
 import { cn } from '@/lib/utils'
 import { ref, reactive, onMounted } from '@/migration/compat'
@@ -323,7 +323,7 @@ onMounted(() => {
 <ElButton link={true} type={"danger"} onClick={(e) => { freezeMerchant(row) }}>{row.status === 'frozen' ? '解冻' : '冻结'}</ElButton></>)} /></ElTable>
 <ElPagination total={pagination.total} pageSizes={[10, 20, 50, 100]} layout={"total, sizes, prev, pager, next, jumper"} onSizeChange={fetchWeights} onCurrentChange={fetchWeights} style={["margin-top: 20px; justify-content: flex-end"].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></ElCard>
 <ElDialog title={`调整商家权重 - ${selectedMerchant.merchantName}`} width={"600px"} vSlotFooter={({ row }) => (<><ElButton onClick={(e) => { adjustDialogVisible.value = false }}>取消</ElButton>
-<ElButton type={"primary"} onClick={submitAdjustment} loading={submitting.value}> 确定 </ElButton></>)}><ElForm model={adjustForm} rules={adjustFormRules} label-width={"120px"}><ElFormItem label={"权重分数"} prop={"weightScore"}><ElSlider min={0} max={100} step={1} show-input={true} marks={{
+<ElButton type={"primary"} onClick={submitAdjustment} loading={submitting.value}> 确定 </ElButton></>)}><ElForm ref={__bindRef(adjustFormRef)} model={adjustForm} rules={adjustFormRules} label-width={"120px"}><ElFormItem label={"权重分数"} prop={"weightScore"}><ElSlider min={0} max={100} step={1} show-input={true} marks={{
               0: '最低',
               30: '低',
               60: '中',
