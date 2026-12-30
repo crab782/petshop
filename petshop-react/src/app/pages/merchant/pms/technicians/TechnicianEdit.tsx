@@ -39,7 +39,10 @@ export default function TechnicianEdit() {
   const [avatarUrl, setAvatarUrl] = useState('')
   const [portfolioFiles, setPortfolioFiles] = useState<{ file: File; preview: string }[]>([])
 
-  const isEdit = !!searchParams.get('id')
+  const rawId = searchParams.get('id')
+  const technicianId = rawId ? Number(rawId) : null
+  const hasValidTechnicianId = technicianId !== null && Number.isFinite(technicianId) && technicianId > 0
+  const isEdit = !!rawId
 
   const [form, setForm] = useState<TechnicianForm>({
     employeeNo: '',
@@ -60,6 +63,13 @@ export default function TechnicianEdit() {
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    if (isEdit && !hasValidTechnicianId) {
+      toast.error('技师ID无效')
+      navigate('/merchant/pms/technicians')
+    }
+  }, [isEdit, hasValidTechnicianId, navigate])
 
   const specializationOptions = [
     { value: 'grooming', label: '宠物美容' },

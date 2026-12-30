@@ -105,7 +105,7 @@ const ServiceTemplateEdit = () => {
     let active = true
     const loadTemplate = async () => {
       try {
-        const res = await getServiceTemplateDetail(templateId)
+        const res = await getServiceTemplateDetail(idParam!)
         if (!active) return
         const template = res?.data ?? (res as unknown as FormData)
         setFormData({
@@ -192,7 +192,7 @@ const ServiceTemplateEdit = () => {
         serviceItems: formData.serviceItems.map((item, index) => ({ ...item, sort: index })),
       }
       if (isEdit && hasValidId) {
-        await updateServiceTemplate(templateId, data)
+        await updateServiceTemplate(idParam!, data)
         toast.success('更新成功')
       } else {
         await createServiceTemplate(data)
