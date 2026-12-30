@@ -301,10 +301,6 @@ const RoleManage = () => {
     loadPermissionsRef.current()
   }, [])
 
-  useEffect(() => {
-    setPagination(prev => ({ ...prev, total: filteredRoles.length }))
-  }, [filteredRoles.length])
-
   return (
     <div className="role-management p-6 space-y-6">
       <nav className="text-sm text-muted-foreground mb-4">
@@ -432,10 +428,10 @@ const RoleManage = () => {
             </div>
           )}
 
-          {pagination.total > 0 && (
+          {filteredRoles.length > 0 && (
             <div className="mt-4 flex items-center justify-between">
               <div className="text-sm text-muted-foreground">
-                共 {pagination.total} 条记录
+                共 {filteredRoles.length} 条记录
               </div>
               <div className="flex items-center gap-4">
                 <Select value={String(pagination.pageSize)} onValueChange={(value) => handlePageSizeChange(Number(value))}>
@@ -461,7 +457,7 @@ const RoleManage = () => {
                   <Button 
                     variant="outline" 
                     size="sm"
-                    disabled={pagination.current * pagination.pageSize >= pagination.total}
+                    disabled={pagination.current * pagination.pageSize >= filteredRoles.length}
                     onClick={() => handlePageChange(pagination.current + 1)}
                   >
                     下一页

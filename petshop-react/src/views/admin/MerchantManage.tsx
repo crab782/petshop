@@ -75,8 +75,8 @@ const MerchantManage = () => {
   }, [filteredMerchants, currentPage, pageSize])
 
   const totalPages = useMemo(() => {
-    return Math.ceil(pagination.total / pagination.pageSize)
-  }, [pagination.total, pagination.pageSize])
+    return Math.ceil(filteredMerchants.length / pagination.pageSize)
+  }, [filteredMerchants.length, pagination.pageSize])
 
   const fetchMerchants = async () => {
     setLoading(true)
@@ -377,10 +377,6 @@ const MerchantManage = () => {
     fetchMerchantsRef.current()
   }, [])
 
-  useEffect(() => {
-    setPagination(prev => ({ ...prev, total: filteredMerchants.length }))
-  }, [filteredMerchants.length])
-
   return (
     <div className="merchants-page space-y-6">
       <nav className="flex items-center space-x-2 text-sm text-muted-foreground">
@@ -600,7 +596,7 @@ const MerchantManage = () => {
 
           <div className="flex items-center justify-between mt-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>共 {pagination.total} 条</span>
+              <span>共 {filteredMerchants.length} 条</span>
               <span>每页</span>
               <select
                 value={pagination.pageSize}

@@ -31,7 +31,6 @@ const UrgentTransferList: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(8)
-  const [total, setTotal] = useState(0)
 
   const [searchKeyword, setSearchKeyword] = useState('')
   const [typeFilter, setTypeFilter] = useState<string>('all')
@@ -110,10 +109,9 @@ const UrgentTransferList: React.FC = () => {
     return list
   }, [transferList, searchKeyword, typeFilter, urgencyFilter, priceMin, priceMax, sortBy])
 
+  const total = filteredAndSortedList.length
+
   const fetchTransfersRef = useRef<any>(undefined)
-  useEffect(() => {
-    setTotal(filteredAndSortedList.length)
-  }, [filteredAndSortedList])
 
   const paginatedList = useMemo(() => {
     const start = (currentPage - 1) * pageSize

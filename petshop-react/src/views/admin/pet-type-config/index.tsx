@@ -168,10 +168,6 @@ const PetTypeConfig = () => {
     [petTypes, searchQuery, categoryFilter, enabledFilter]
   )
 
-  useEffect(() => {
-    setPagination((prev) => ({ ...prev, total: filteredPetTypes.length }))
-  }, [filteredPetTypes])
-
   const currentPage = pagination.current
   const pageSize = pagination.pageSize
   const pageRows = useMemo(() => {
@@ -483,7 +479,7 @@ const PetTypeConfig = () => {
             className={styles.paginationWrapper}
             currentPage={pagination.current}
             pageSize={pagination.pageSize}
-            total={pagination.total}
+            total={filteredPetTypes.length}
             showSizeChanger
             showTotal
             showJumper

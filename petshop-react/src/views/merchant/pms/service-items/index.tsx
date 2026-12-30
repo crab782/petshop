@@ -111,9 +111,12 @@ const ServiceItemsPage: React.FC = () => {
     return filteredServiceItems.slice(start, end)
   }, [filteredServiceItems, page, pageSize])
 
-  useEffect(() => {
+  const filterKey = `${keyword}|${minPrice}|${maxPrice}|${statusFilter}|${serviceTypeFilter}`
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey)
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey)
     setPage(1)
-  }, [keyword, minPrice, maxPrice, statusFilter, serviceTypeFilter])
+  }
 
   const handleAdd = () => {
     navigate('/merchant/pms/service-items/edit')
