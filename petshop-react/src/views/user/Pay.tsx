@@ -8,12 +8,17 @@ import { payOrder, type OrderDetail } from '../../api/order'
 const Pay: React.FC = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const orderId = searchParams.get('orderId')
+  const orderIdParam = searchParams.get('orderId')
+  const parsedOrderId = Number(orderIdParam)
+  const orderId = Number.isFinite(parsedOrderId) && parsedOrderId > 0 ? String(parsedOrderId) : null
 
   const [loading, setLoading] = useState(true)
   const [paying, setPaying] = useState(false)
   const [order, setOrder] = useState<OrderDetail | null>(null)
-  const [paymentMethod, setPaymentMethod] = useState('alipay')
+  const [paymentMethod, setPaymentMethod] = useState(() => {
+    const method = searchParams.get('paymentMethod')
+    return method === 'wechat' || method === 'alipay' || method === 'bank' ? method : 'alipay'
+  })
   const [showQRCode, setShowQRCode] = useState(false)
   const [qrCodeUrl, setQrCodeUrl] = useState('')
 
@@ -31,12 +36,18 @@ const Pay: React.FC = () => {
   }
 
   const loadOrder = useCallback(async () => {
-    if (!orderId) return
+    if (!orderId) {
+      setOrder(null)
+      setLoading(false)
+      message.error('订单号无效')
+      return
+    }
     setLoading(true)
     try {
-      const res = await getOrderDetail(parseInt(orderId))
+      const res = await getOrderDetail(parseInt(orderId, 10))
       setOrder((res as any).data ?? res)
     } catch {
+      setOrder(null)
       message.error('加载订单失败')
     } finally {
       setLoading(false)
@@ -44,6 +55,9 @@ const Pay: React.FC = () => {
   }, [orderId])
 
   useEffect(() => {
+    setOrder(null)
+    setShowQRCode(false)
+    setQrCodeUrl('')
     void loadOrder()
   }, [loadOrder])
 

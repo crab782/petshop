@@ -175,31 +175,41 @@ export function settleTechnicianCommission(id: number, month: string) {
   return request.post(`/api/merchant/pms/technicians/${id}/commission-settle`, { month })
 }
 
-
-/* Vue API 兼容补齐 */
-export const approveLeave = (...args: any[]) => request.post('/api/leave', args[0])
-
-export const createAssessment = (...args: any[]) => request.post('/api/assessment', args[0])
-
-export const createCommission = (...args: any[]) => request.post('/api/commission', args[0])
-
-export const createLeave = (...args: any[]) => request.post('/api/leave', args[0])
-
-export const createSchedule = (...args: any[]) => request.post('/api/schedule', args[0])
-
-export const createTechnicianLeave = (...args: any[]) => request.post('/api/technician-leave', args[0])
-
-export const deleteSchedule = (...args: any[]) => request.delete('/api/schedule', args[0])
-
-export const getAssessments = (...args: any[]) => request.get('/api/assessments', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
-
-export const getCommissions = (...args: any[]) => request.get('/api/commissions', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
-
-export const getLeaves = (...args: any[]) => request.get('/api/leaves', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
-
-export const getSchedules = (...args: any[]) => request.get('/api/schedules', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
-
-export const getTechnicianLeaveRecords = (...args: any[]) => request.get('/api/technician-leave-records', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
-
-/* ===== 补齐迁移页面引用的类型定义 ===== */
+/* 兼容旧迁移页面（URL 对齐 petshop-vue/src/api/pms/technician.js） */
+export function getSchedules(params?: any) {
+  return request.get('/api/merchant/pms/technicians/schedules', { params })
+}
+export function createSchedule(data: any) {
+  return request.post('/api/merchant/pms/technicians/schedules', data)
+}
+export function deleteSchedule(id: number) {
+  return request.delete(`/api/merchant/pms/technicians/schedules/${id}`)
+}
+export function getLeaves(params?: any) {
+  return request.get('/api/merchant/pms/technicians/leaves', { params })
+}
+export function createLeave(data: any) {
+  return request.post('/api/merchant/pms/technicians/leaves', data)
+}
+export function approveLeave(id: number, data: any) {
+  return request.put(`/api/merchant/pms/technicians/leaves/${id}`, data)
+}
+export function getAssessments(params?: any) {
+  return request.get('/api/merchant/pms/technicians/assessments', { params })
+}
+export function createAssessment(data: any) {
+  return request.post('/api/merchant/pms/technicians/assessments', data)
+}
+export function getCommissions(params?: any) {
+  return request.get('/api/merchant/pms/technicians/commissions', { params })
+}
+export function createCommission(data: any) {
+  return request.post('/api/merchant/pms/technicians/commissions', data)
+}
+export function createTechnicianLeave(data: any) {
+  return request.post('/api/merchant/pms/technician-leaves', data)
+}
+export function getTechnicianLeaveRecords(params?: any) {
+  return request.get('/api/merchant/pms/technician-leaves', { params })
+}
 export type TechnicianLeave = any

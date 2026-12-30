@@ -1,5 +1,4 @@
 import { useState, useEffect , useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -9,17 +8,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Plus, Edit, Trash2, Search, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react'
 import { getCoupons, createCoupon, updateCoupon, deleteCoupon, Coupon } from '@/api/crm'
 import { toast } from 'sonner'
-import dayjs from 'dayjs'
 
 const CouponList = () => {
-  const navigate = useNavigate()
   const [couponList, setCouponList] = useState<Coupon[]>([])
   const [loading, setLoading] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null)
 
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize] = useState(10)
   const [total, setTotal] = useState(0)
 
   const [searchForm, setSearchForm] = useState({

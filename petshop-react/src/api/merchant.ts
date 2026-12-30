@@ -919,29 +919,29 @@ export const batchDeleteProducts = (ids: number[]) => {
 
 
 /* Vue API 兼容补齐 */
-export const addStaff = (...args: any[]) => request.post('/api/staff', args[0])
+export const addStaff = (data: any) => request.post('/api/merchant/staff', data)
 
-export const batchDeleteService = (...args: any[]) => request.get('/api/elete-service', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export const batchDeleteService = (ids: number[]) => request.delete('/api/merchant/services/batch', { data: { ids } })
 
 export const batchDeleteServices = (ids: number[]) => {
   return request.delete('/api/merchant/services/batch', { data: { ids } })
 }
 
-export const batchDeleteStaff = (...args: any[]) => request.get('/api/elete-staff', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export const batchDeleteStaff = (ids: number[]) => request.delete('/api/merchant/staff/batch', { data: { ids } })
 
 export const batchUpdateServiceStatus = (ids: number[], status: 'enabled' | 'disabled') => {
   return request.put<MerchantService[]>('/api/merchant/services/batch/status', { ids, status })
 }
 
-export const createAnnouncement = (...args: any[]) => request.post('/api/announcement', args[0])
+export const createAnnouncement = (data: any) => request.post('/api/merchant/announcements', data)
 
 export function createMarketingPromotion(data: any) {
   return request({ url: '/api/merchant/crm/marketing/promotions', method: 'post', data })
 }
 
-export const createServicePricing = (...args: any[]) => request.post('/api/service-pricing', args[0])
+export const createServicePricing = (data: any) => request.post('/api/merchant/service-pricing', data)
 
-export const deleteAnnouncement = (...args: any[]) => request.delete('/api/announcement', args[0])
+export const deleteAnnouncement = (id: number) => request.delete(`/api/merchant/announcements/${id}`)
 
 export function deleteMarketingPromotion(id: number) {
   return request({ url: `/api/merchant/crm/marketing/promotions/${id}`, method: 'delete' })
@@ -951,9 +951,9 @@ export const deleteReview = (id: number) => {
   return request.delete(`/api/merchant/reviews/${id}`)
 }
 
-export const deleteServicePricing = (...args: any[]) => request.delete('/api/service-pricing', args[0])
+export const deleteServicePricing = (id: number) => request.delete(`/api/merchant/service-pricing/${id}`)
 
-export const deleteStaff = (...args: any[]) => request.delete('/api/staff', args[0])
+export const deleteStaff = (id: number) => request.delete(`/api/merchant/staff/${id}`)
 
 export const exportAppointmentStats = (timeRange: string, startDate?: string, endDate?: string) => {
   // 根据 timeRange 计算日期范围
@@ -1033,7 +1033,7 @@ export const generateSkuCombinations = (specs: any[]) => {
   return request.post('/api/merchant/product-specs/generate-sku-combinations', specs)
 }
 
-export const getAnnouncementList = (...args: any[]) => request.get('/api/announcement-list', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export const getAnnouncementList = (params?: any) => request.get('/api/merchant/announcements', { params })
 
 export function getMarketingPromotionList(params?: any) {
   return request({ url: '/api/merchant/crm/marketing/promotions', method: 'get', params })
@@ -1056,7 +1056,7 @@ export const getProductSpecs = () => {
   return request.get<ProductSpec[]>('/api/merchant/product-specs')
 }
 
-export const getPromotionList = (...args: any[]) => request.get('/api/promotion-list', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export const getPromotionList = (params?: any) => request.get('/api/merchant/promotions', { params })
 
 export function getPromotionStats() {
   return request({ url: '/api/merchant/crm/marketing/promotions/stats', method: 'get' })
@@ -1067,25 +1067,30 @@ export const getRuleSettings = () => {
   return request.get<RuleSettings>('/api/merchant/settings/rules')
 }
 
-export const getServiceList = (...args: any[]) => request.get('/api/service-list', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export const getServiceList = (params: any) => request.get<any>('/api/merchant/services', { params }).then((data: any) => {
+  if (Array.isArray(data)) return { list: data, total: data.length }
+  if (data?.list) return data
+  if (data?.records) return { list: data.records, total: data.total ?? data.records.length }
+  return { list: [], total: 0 }
+})
 
-export const getServicePricingList = (...args: any[]) => request.get('/api/service-pricing-list', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export const getServicePricingList = (params?: any) => request.get('/api/merchant/service-pricing', { params })
 
 export const getSpecValues = (specId: number) => {
   return request.get<ProductSpecValue[]>(`/api/merchant/product-specs/${specId}/values`)
 }
 
-export const getStaffById = (...args: any[]) => request.get('/api/staff-by-id', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export const getStaffById = (id: number) => request.get(`/api/merchant/staff/${id}`)
 
-export const getStaffList = (...args: any[]) => request.get('/api/staff-list', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export const getStaffList = (params: any) => request.get('/api/merchant/staff', { params })
 
 export const saveProductSkus = (productId: number, skus: ProductSku[]) => {
   return request.post(`/api/merchant/product-specs/products/${productId}/skus`, skus)
 }
 
-export const toggleServiceStatus = (...args: any[]) => request.get('/api/toggle-service-status', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export const toggleServiceStatus = (id: number, status: any) => request.put(`/api/merchant/services/${id}/status`, { status })
 
-export const updateAnnouncement = (...args: any[]) => request.put('/api/announcement', args[0])
+export const updateAnnouncement = (id: number, data: any) => request.put(`/api/merchant/announcements/${id}`, data)
 
 export function updateMarketingPromotion(id: number, data: any) {
   return request({ url: `/api/merchant/crm/marketing/promotions/${id}`, method: 'put', data })
@@ -1124,9 +1129,9 @@ export const updateServicePricing = (id: number, pricing: {
   return request.put<MerchantService>(`/api/merchant/services/${id}/pricing`, pricing)
 }
 
-export const updateStaff = (...args: any[]) => request.put('/api/staff', args[0])
+export const updateStaff = (id: number, data: any) => request.put(`/api/merchant/staff/${id}`, data)
 
-export const updateStaffStatus = (...args: any[]) => request.put('/api/staff-status', args[0])
+export const updateStaffStatus = (id: number, data: any) => request.put(`/api/merchant/staff/${id}/status`, data)
 
 export const uploadQualificationImage = (data: FormData) => {
   return request.post<{ id: number; imageUrl: string }>('/api/merchant/shop/qualifications/upload', data, {

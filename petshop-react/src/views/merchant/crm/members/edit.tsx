@@ -1,10 +1,10 @@
-import { useState, useEffect , useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ArrowLeft } from 'lucide-react'
-import { getMemberDetail, updateMember, Member } from '@/api/crm'
+import { getMemberDetail, updateMember } from '@/api/crm'
 import { toast } from 'sonner'
 
 const MemberEdit = () => {
@@ -15,7 +15,6 @@ const MemberEdit = () => {
 
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [member, setMember] = useState<Member | null>(null)
 
   const [formData, setFormData] = useState({
     username: '',
@@ -33,29 +32,6 @@ const MemberEdit = () => {
     { value: 4, label: '铂金会员' },
     { value: 5, label: '钻石会员' }
   ]
-
-  const fetchMemberDetail = async () => {
-    setLoading(true)
-    try {
-      const res = await getMemberDetail(memberId)
-      setMember(res)
-      setFormData({
-        username: res.username || '',
-        phone: res.phone || '',
-        email: res.email || '',
-        levelId: res.levelId || 1,
-        birthday: res.birthday?.split('T')[0] || '',
-        remark: res.remark || ''
-      })
-    } catch (error) {
-      console.error('获取会员信息失败:', error)
-      toast.error('获取会员信息失败')
-    } finally {
-      setLoading(false)
-    }
-  }
-  const fetchMemberDetailRef = useRef(fetchMemberDetail)
-  fetchMemberDetailRef.current = fetchMemberDetail
 
   const handleSubmit = async () => {
     if (!formData.username) {
@@ -80,14 +56,42 @@ const MemberEdit = () => {
   }
 
   const handleBack = () => {
-    navigate(`/merchant/crm/members/detail/${memberId}`)
+    navigate(hasValidMemberId ? `/merchant/crm/members/detail/${memberId}` : '/merchant/crm/members')
   }
 
   useEffect(() => {
-    if (hasValidMemberId) {
-      fetchMemberDetailRef.current()
+    if (!hasValidMemberId) {
+      setFormData({ username: '', phone: '', email: '', levelId: 1, birthday: '', remark: '' })
+      setLoading(false)
+      toast.error('会员ID无效')
+      navigate('/merchant/crm/members')
+      return
     }
-  }, [memberId, hasValidMemberId, fetchMemberDetailRef])
+    let active = true
+    const run = async () => {
+      setLoading(true)
+      try {
+        const res = await getMemberDetail(memberId)
+        if (!active) return
+        setFormData({
+          username: res.username || '',
+          phone: res.phone || '',
+          email: res.email || '',
+          levelId: res.levelId || 1,
+          birthday: res.birthday?.split('T')[0] || '',
+          remark: res.remark || ''
+        })
+      } catch (error) {
+        if (!active) return
+        console.error('获取会员信息失败:', error)
+        toast.error('获取会员信息失败')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    void run()
+    return () => { active = false }
+  }, [memberId, hasValidMemberId, navigate])
 
   return (
     <div className="p-6">

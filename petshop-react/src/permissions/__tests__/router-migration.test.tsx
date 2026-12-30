@@ -51,12 +51,12 @@ function flatten(records: typeof rootRoutes, parent = ''): FlatRoute[] {
 const allRoutes = flatten(rootRoutes)
 
 describe('全量路由表与 Vue 基线一致性', () => {
-  it('保持 574 条路由 / 552 命名 / 54 动态 / 60 redirect 的基线规模', () => {
-    expect(allRoutes).toHaveLength(574)
-    expect(allRoutes.filter((r) => r.name)).toHaveLength(552)
+  it('保持 575 条路由 / 553 命名 / 54 动态 / 60 redirect 的基线规模', () => {
+    expect(allRoutes).toHaveLength(575)
+    expect(allRoutes.filter((r) => r.name)).toHaveLength(553)
     expect(allRoutes.filter((r) => r.full.includes(':'))).toHaveLength(54)
     expect(allRoutes.filter((r) => r.redirect)).toHaveLength(60)
-    expect(routeNameMap.size).toBe(552)
+    expect(routeNameMap.size).toBe(553)
   })
 
   it('无重复命名路由，每条记录的 component 都有 views.ts 映射', () => {

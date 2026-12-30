@@ -1,6 +1,6 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { message, Card, Button, Table, Tag, Tabs, Skeleton, Empty, Badge } from 'antd'
+import { message, Card, Button, Table, Tag, Tabs, Skeleton, Empty } from 'antd'
 import { ArrowLeft, Clock, CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
 import { getInstallmentOrders, type InstallmentOrder as ApiInstallmentOrder } from '../../../api/user'
 

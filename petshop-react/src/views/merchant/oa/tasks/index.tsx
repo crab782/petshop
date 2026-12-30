@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
-import { Plus, Search, RefreshCw, Eye, Edit, CheckCircle, XCircle, ListTodo, AlertTriangle, Clock, BarChart3 } from 'lucide-react'
+import { Plus, RefreshCw, Eye, Edit, CheckCircle, XCircle, ListTodo, AlertTriangle, Clock, BarChart3 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'

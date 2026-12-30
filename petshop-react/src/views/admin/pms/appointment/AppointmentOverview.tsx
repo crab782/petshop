@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Download, RefreshCw, Calendar, TrendingUp, PieChart, BarChart3 } from 'lucide-react';
 import {
   Card,
@@ -7,7 +7,6 @@ import {
   CardTitle,
   CardContent,
   Button,
-  Badge,
   Select,
   SelectContent,
   SelectItem,
@@ -25,18 +24,6 @@ interface OverviewData {
   revenue: number;
 }
 
-interface TrendData {
-  date: string;
-  total: number;
-  completed: number;
-  cancelled: number;
-  pending: number;
-}
-
-interface MerchantData {
-  merchantName: string;
-  totalAppointments: number;
-}
 
 const AppointmentOverview: React.FC = () => {
   const [overviewData, setOverviewData] = useState<OverviewData>({

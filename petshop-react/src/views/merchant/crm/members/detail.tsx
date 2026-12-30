@@ -1,4 +1,4 @@
-import { useState, useEffect , useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -32,28 +32,6 @@ const MemberDetail = () => {
     frozen: { text: '冻结', className: 'bg-red-100 text-red-700' }
   }
 
-  const fetchMemberDetail = async () => {
-    setLoading(true)
-    try {
-      const res = await getMemberDetail(memberId)
-      setMember(res)
-      setStats({
-        totalPoints: res.totalPoints || 0,
-        availablePoints: res.points || 0,
-        consumedPoints: (res.totalPoints || 0) - (res.points || 0),
-        consumedAmount: res.consumedAmount || 0,
-        orderCount: res.orderCount || 0
-      })
-    } catch (error) {
-      console.error('获取会员详情失败:', error)
-      toast.error('获取会员详情失败')
-    } finally {
-      setLoading(false)
-    }
-  }
-  const fetchMemberDetailRef = useRef(fetchMemberDetail)
-  fetchMemberDetailRef.current = fetchMemberDetail
-
   const formatDate = (date: string | undefined) => {
     if (!date) return '-'
     return dayjs(date).format('YYYY-MM-DD')
@@ -86,13 +64,40 @@ const MemberDetail = () => {
   }
 
   useEffect(() => {
-    if (hasValidMemberId) {
-      fetchMemberDetailRef.current()
-    } else {
+    if (!hasValidMemberId) {
       setMember(null)
+      setStats({ totalPoints: 0, availablePoints: 0, consumedPoints: 0, consumedAmount: 0, orderCount: 0 })
       setLoading(false)
+      toast.error('会员ID无效')
+      navigate('/merchant/crm/members')
+      return
     }
-  }, [memberId, hasValidMemberId, fetchMemberDetailRef])
+    let active = true
+    const run = async () => {
+      setLoading(true)
+      try {
+        const res = await getMemberDetail(memberId)
+        if (!active) return
+        setMember(res)
+        setStats({
+          totalPoints: res.totalPoints || 0,
+          availablePoints: res.points || 0,
+          consumedPoints: (res.totalPoints || 0) - (res.points || 0),
+          consumedAmount: res.consumedAmount || 0,
+          orderCount: res.orderCount || 0
+        })
+      } catch (error) {
+        if (!active) return
+        console.error('获取会员详情失败:', error)
+        toast.error('获取会员详情失败')
+        setMember(null)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    void run()
+    return () => { active = false }
+  }, [memberId, hasValidMemberId, navigate])
 
   return (
     <div className="p-6">

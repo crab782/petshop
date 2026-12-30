@@ -1,22 +1,16 @@
 import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
 import { TrendingUp, Users, ShoppingCart, RefreshCw } from 'lucide-react'
 import { getRepurchaseStats, RepurchaseStats } from '@/api/crm'
 
 const RepurchaseAnalysis = () => {
   const [stats, setStats] = useState<RepurchaseStats | null>(null)
-  const [loading, setLoading] = useState(false)
-
   const fetchStats = async () => {
-    setLoading(true)
     try {
       const res = await getRepurchaseStats()
       setStats(res)
     } catch (error) {
       console.error('获取复购统计失败:', error)
-    } finally {
-      setLoading(false)
     }
   }
   const fetchStatsRef = useRef(fetchStats)

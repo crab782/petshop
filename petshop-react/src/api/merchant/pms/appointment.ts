@@ -201,5 +201,4 @@ export function startQueue(id: number) {
 }
 
 
-/* Vue API 兼容补齐 */
-export const getTechnicianList = (...args: any[]) => request.get('/api/technician-list', { params: typeof args[0] === 'object' ? args[0] : { id: args[0] } })
+export { getTechnicianList } from '../../pms/technician'

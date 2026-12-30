@@ -46,8 +46,11 @@ const ServiceRequestDetail = () => {
   fetchRequestDetailRef.current = fetchRequestDetail
 
   useEffect(() => {
-    if (requestId) {
+    if (requestId > 0) {
+      setRequest(null)
       fetchRequestDetailRef.current()
+    } else {
+      setRequest(null)
     }
   }, [requestId, fetchRequestDetailRef])
 

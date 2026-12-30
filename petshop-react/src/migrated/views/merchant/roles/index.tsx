@@ -147,7 +147,7 @@ onMounted(() => {
  创建角色 </Button></div></CardHeader>
 <CardContent ><div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>
 null</CardContent></Card>
-<div className={"fixed inset-0 bg-black/50 flex items-center justify-center z-50"} onClick={(e) => { ; permissionDialogVisible.value = false }}><div className={"bg-background rounded-lg shadow-lg max-w-md w-full p-6 max-h-[80vh] overflow-auto"}><h3 className={"text-lg font-semibold mb-4"}>分配权限 - 
+<div className={"fixed inset-0 bg-black/50 flex items-center justify-center z-50"} onClick={(e) => {  permissionDialogVisible.value = false }}><div className={"bg-background rounded-lg shadow-lg max-w-md w-full p-6 max-h-[80vh] overflow-auto"}><h3 className={"text-lg font-semibold mb-4"}>分配权限 - 
 {currentRole.value?.name}</h3>
 <div className={"space-y-2 mb-4 max-h-60 overflow-y-auto"}>{(permissionTree.value)?.map((perm) => (<><div className={"flex items-center gap-2 p-2 rounded hover:bg-muted"}><input className={"rounded"} type={"checkbox"} checked={selectedPermissions.value?.includes(perm.code)} onChange={(e) => { handleTogglePermission(perm.code) }} />
 <span className={"text-sm"}>{perm.name}</span></div>

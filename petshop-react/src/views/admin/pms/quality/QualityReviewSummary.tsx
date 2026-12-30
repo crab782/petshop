@@ -7,17 +7,13 @@ import {
   FileText,
   TrendingUp,
   TrendingDown,
-  Calendar,
   Users,
   Star,
 } from 'lucide-react';
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
   Button,
-  Badge,
   Input,
   Select,
   SelectContent,

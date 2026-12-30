@@ -79,13 +79,13 @@ function MenuBranch({ items, level, collapsed, pathname, expandedMenus, onToggle
         const labelClass = 'flex-1 whitespace-nowrap'
         const baseClass =
           level === 1
-            ? 'w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 text-left'
-            : 'w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 text-left text-sm'
+            ? 'w-full flex items-center gap-3 px-3 min-h-[48px] py-2 rounded-lg transition-all duration-200 text-left'
+            : 'w-full flex items-center gap-3 px-3 min-h-[40px] py-2 rounded-lg transition-all duration-200 text-left text-sm'
         const activeClass = isActive || activeChild
-          ? 'bg-green-500 text-white'
+          ? 'bg-green-500 text-white translate-x-1'
           : level === 1
-            ? 'text-gray-700 hover:bg-gray-100'
-            : 'text-gray-600 hover:bg-gray-100'
+            ? 'text-gray-700 hover:bg-gray-100 hover:translate-x-1'
+            : 'text-gray-600 hover:bg-gray-100 hover:translate-x-1'
 
         if (isGroup) {
           return (

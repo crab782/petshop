@@ -26,7 +26,16 @@ export default defineConfig({
   build: {
     cssMinify: true,
     outDir: 'dist',
-    chunkSizeWarningLimit: 500,
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          antd: ['antd', '@ant-design/icons'],
+          vendor: ['axios', 'zustand', 'sonner'],
+        },
+      },
+    },
   },
   optimizeDeps: {
     include: [

@@ -12,8 +12,7 @@ const ReferralsList = () => {
   const [referralList, setReferralList] = useState<Referral[]>([])
   const [loading, setLoading] = useState(false)
 
-  const [page, setPage] = useState(1)
-  const [total, setTotal] = useState(0)
+  const [page] = useState(1)
 
   const statusMap: Record<string, { text: string; className: string }> = {
     pending: { text: '待完成', className: 'bg-yellow-100 text-yellow-700' },
@@ -33,7 +32,6 @@ const ReferralsList = () => {
       const res: any = await getReferrals({ page, pageSize: 10 })
       const list = Array.isArray(res) ? res : (res?.data ?? [])
       setReferralList(list)
-      setTotal(Array.isArray(res) ? list.length : (res?.total ?? 0))
     } catch (error) {
       console.error('获取推荐记录失败:', error)
     } finally {

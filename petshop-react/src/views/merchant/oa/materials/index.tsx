@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
-import { Plus, Search, RefreshCw, Eye, Trash2, Download, FileText, Image, Video, Music, File, Lock, Globe, Users } from 'lucide-react'
+import { Plus, RefreshCw, Eye, Trash2, Download, FileText, Image, Video, Music, File, Lock, Globe, Users } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -29,7 +29,6 @@ const permissionOptions = [
 
 const MaterialsPage: React.FC = () => {
   const [materials, setMaterials] = useState<Material[]>([])
-  const [loading, setLoading] = useState(false)
   const [detailVisible, setDetailVisible] = useState(false)
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null)
   const [permissionDialogVisible, setPermissionDialogVisible] = useState(false)
@@ -44,7 +43,6 @@ const MaterialsPage: React.FC = () => {
   const [newPermission, setNewPermission] = useState<string>('public')
 
   const fetchMaterials = async () => {
-    setLoading(true)
     try {
       const res = await getMaterials({
         page: page - 1,
@@ -64,8 +62,6 @@ const MaterialsPage: React.FC = () => {
       toast.error('获取资料列表失败')
       setMaterials([])
       setTotal(0)
-    } finally {
-      setLoading(false)
     }
   }
   const fetchMaterialsRef = useRef(fetchMaterials)
@@ -115,7 +111,7 @@ const MaterialsPage: React.FC = () => {
     }
   }
 
-  const handleDownload = async (row: Material) => {
+  const handleDownload = async () => {
     try {
       toast.success('开始下载...')
     } catch (error) {
@@ -354,7 +350,7 @@ const MaterialsPage: React.FC = () => {
                           <Eye className="w-4 h-4 mr-1" />
                           详情
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleDownload(row)}>
+                        <Button variant="ghost" size="sm" onClick={() => handleDownload()}>
                           <Download className="w-4 h-4 mr-1" />
                           下载
                         </Button>
@@ -447,7 +443,7 @@ const MaterialsPage: React.FC = () => {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDetailVisible(false)}>关闭</Button>
-            <Button onClick={() => selectedMaterial && handleDownload(selectedMaterial)}>
+            <Button onClick={() => selectedMaterial && handleDownload()}>
               <Download className="w-4 h-4 mr-2" />
               下载
             </Button>

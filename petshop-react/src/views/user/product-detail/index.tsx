@@ -150,11 +150,15 @@ const ProductDetailPage = () => {
 
   const fetchProduct = useCallback(async () => {
     const productId = Number(id)
-    if (Number.isNaN(productId)) {
+    if (!Number.isFinite(productId) || productId <= 0) {
       toast.error('无效的商品 ID')
+      setProduct(null)
+      setMerchant(null)
+      setReviews([])
       return
     }
     setLoading(true)
+    setProduct(null)
     try {
       const res = await getProductById(productId)
       setProduct(res)

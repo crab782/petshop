@@ -161,7 +161,8 @@ export default function CheckoutPage() {
     const itemsData = searchParams.get('items')
     if (itemsData) {
       try {
-        initialItems = JSON.parse(itemsData)
+        const parsed = JSON.parse(itemsData)
+        initialItems = Array.isArray(parsed) ? parsed : []
       } catch {
         initialItems = []
       }
@@ -171,6 +172,7 @@ export default function CheckoutPage() {
       if (productData) {
         try {
           const product = JSON.parse(productData)
+          if (!product || typeof product !== 'object') throw new Error('invalid product')
           initialItems = [{
             productId: product.productId || product.id,
             productName: product.productName || product.name,

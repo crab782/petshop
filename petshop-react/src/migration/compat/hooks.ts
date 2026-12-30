@@ -76,7 +76,7 @@ export function useForm<T extends Record<string, any>>(initialData: T) {
   const isValid = ref<boolean>(true)
 
   const setFieldValue = (field: keyof T, value: any): void => {
-    ;(formData as T)[field] = value
+    (formData as T)[field] = value
     if (errors.value[field as string]) {
       const next = { ...errors.value }
       delete next[field as string]

@@ -1,8 +1,7 @@
 import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Plus, Edit, Trash2, Search, RefreshCw, User, Award, TrendingUp } from 'lucide-react'
+import { Plus, Edit, Trash2, RefreshCw, User, Award, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -33,7 +32,6 @@ const workStatusOptions = [
 ]
 
 const TechniciansPage: React.FC = () => {
-  const navigate = useNavigate()
   const [technicians, setTechnicians] = useState<Technician[]>([])
   const [loading, setLoading] = useState(false)
   const [dialogVisible, setDialogVisible] = useState(false)

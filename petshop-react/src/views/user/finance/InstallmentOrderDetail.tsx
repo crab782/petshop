@@ -1,7 +1,7 @@
 import { useState, useEffect , useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { message, Card, Button, Tag, Table, Descriptions, Skeleton, Empty, Modal } from 'antd'
-import { ArrowLeft, Clock, CheckCircle, XCircle, AlertTriangle, Loader2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { getInstallmentOrderDetail, repayInstallment, type InstallmentOrderDetail } from '../../../api/user'
 
 const InstallmentOrderDetailPage: React.FC = () => {

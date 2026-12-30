@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs'
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
+
 import { ArrowLeft, Phone, Mail, Calendar, Star, Wallet, Clock, ShoppingBag, FileText, Pencil } from 'lucide-react'
 import { getMemberDetail, Member } from '@/api/crm'
 import { toast } from 'sonner'
@@ -87,6 +87,7 @@ const CustomerDetail = () => {
 
   useEffect(() => {
     if (hasValidMemberId) {
+      setMember(null)
       fetchMemberDetailRef.current()
     } else {
       setMember(null)

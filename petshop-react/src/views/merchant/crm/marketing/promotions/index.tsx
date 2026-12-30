@@ -1,15 +1,12 @@
 import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
-import { Input } from '@/components/ui/Input'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { Megaphone, TrendingUp, Users, DollarSign } from 'lucide-react'
 import { getMarketingStats, MarketingStats } from '@/api/crm'
 
 const PromotionsList = () => {
   const [stats, setStats] = useState<MarketingStats | null>(null)
-  const [loading, setLoading] = useState(false)
 
   const promotions = [
     { id: 1, name: '新用户首单立减', type: '新客优惠', status: 'active', discount: 20, participants: 156, revenue: 12500 },
@@ -26,14 +23,11 @@ const PromotionsList = () => {
   }
 
   const fetchStats = async () => {
-    setLoading(true)
     try {
       const res = await getMarketingStats()
       setStats(res)
     } catch (error) {
       console.error('获取营销统计失败:', error)
-    } finally {
-      setLoading(false)
     }
   }
   const fetchStatsRef = useRef(fetchStats)

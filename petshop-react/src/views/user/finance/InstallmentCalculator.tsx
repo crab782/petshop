@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, Button, Row, Col, InputNumber, Slider, Divider, Statistic, Table, Tag } from 'antd'
+import { Card, Button, Row, Col, InputNumber, Slider, Divider, Statistic, Table } from 'antd'
 import { Calculator, ArrowLeft } from 'lucide-react'
 
 const InstallmentCalculator: React.FC = () => {
@@ -99,7 +99,7 @@ const InstallmentCalculator: React.FC = () => {
                   max={1000000}
                   step={100}
                   formatter={value => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                  parser={value => value!.replace(/\¥\s?|(,*)/g, '') as any}
+                  parser={value => value!.replace(/¥\s?|(,*)/g, '') as any}
                 />
               </div>
 

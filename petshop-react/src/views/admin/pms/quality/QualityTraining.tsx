@@ -8,7 +8,6 @@ import {
   Trash2,
   Eye,
   GraduationCap,
-  Calendar,
   Users,
   CheckCircle,
   Clock,
@@ -16,8 +15,6 @@ import {
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
   Button,
   Badge,
   Input,

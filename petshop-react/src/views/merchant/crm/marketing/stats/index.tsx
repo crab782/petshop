@@ -1,22 +1,16 @@
 import { useState, useEffect , useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
 import { Megaphone, TrendingUp, Users, DollarSign, Ticket, Percent, BarChart3 } from 'lucide-react'
 import { getMarketingStats, MarketingStats } from '@/api/crm'
 
 const MarketingStatsPage = () => {
   const [stats, setStats] = useState<MarketingStats | null>(null)
-  const [loading, setLoading] = useState(false)
-
   const fetchStats = async () => {
-    setLoading(true)
     try {
       const res = await getMarketingStats()
       setStats(res)
     } catch (error) {
       console.error('获取营销统计失败:', error)
-    } finally {
-      setLoading(false)
     }
   }
   const fetchStatsRef = useRef(fetchStats)

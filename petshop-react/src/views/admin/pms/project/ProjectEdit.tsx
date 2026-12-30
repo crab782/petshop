@@ -70,7 +70,6 @@ const priorityOptions = [
 ];
 
 const ProjectEdit: React.FC = () => {
-  const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
 
@@ -118,8 +117,7 @@ const ProjectEdit: React.FC = () => {
     return 'Pending';
   };
 
-  const fetchProjectDetail = async (id: number) => {
-    setLoading(true);
+  const fetchProjectDetail = async () => {
     try {
       const mockData: FormData = {
         id: 1,
@@ -160,8 +158,6 @@ const ProjectEdit: React.FC = () => {
       ]);
     } catch (error) {
       console.error('Error fetching project detail:', error);
-    } finally {
-      setLoading(false);
     }
   };
   const fetchProjectDetailRef = useRef(fetchProjectDetail)
@@ -268,7 +264,7 @@ const ProjectEdit: React.FC = () => {
     const id = params.get('id');
     if (id) {
       setIsEditMode(true);
-      fetchProjectDetailRef.current(Number(id));
+      fetchProjectDetailRef.current();
     }
   }, []);
 

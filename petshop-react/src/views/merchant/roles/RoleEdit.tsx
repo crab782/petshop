@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
@@ -17,24 +17,39 @@ const RoleEdit: React.FC = () => {
     permissions: [] as string[]
   });
 
+  const rawId = searchParams.get('id');
+  const roleId = rawId ? Number(rawId) : null;
+  const hasValidRoleId = roleId !== null && Number.isFinite(roleId) && roleId > 0;
+  const isEdit = !!rawId;
+
+  useEffect(() => {
+    if (isEdit && !hasValidRoleId) {
+      toast.error('角色ID无效');
+      navigate('/merchant/roles');
+    }
+  }, [isEdit, hasValidRoleId, navigate]);
+
   const handleSubmit = async () => {
     if (!form.name) {
       toast.error('请输入角色名称');
       return;
     }
+    if (isEdit && !hasValidRoleId) {
+      toast.error('角色ID无效');
+      return;
+    }
 
     setLoading(true);
     try {
-      const id = searchParams.get('id');
-      const url = id ? `/api/merchant/roles/${id}` : '/api/merchant/roles';
-      const method = id ? 'PUT' : 'POST';
+      const url = hasValidRoleId ? `/api/merchant/roles/${roleId}` : '/api/merchant/roles';
+      const method = hasValidRoleId ? 'PUT' : 'POST';
       
       await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form)
       });
-      toast.success(id ? '更新成功' : '创建成功');
+      toast.success(hasValidRoleId ? '更新成功' : '创建成功');
       navigate('/merchant/roles');
     } catch (error) {
       toast.error('保存失败');
@@ -50,7 +65,7 @@ const RoleEdit: React.FC = () => {
           <ArrowLeft className="w-4 h-4 mr-1" />
           返回
         </Button>
-        <h2 className="text-xl font-semibold">{searchParams.get('id') ? '编辑角色' : '创建角色'}</h2>
+        <h2 className="text-xl font-semibold">{isEdit ? '编辑角色' : '创建角色'}</h2>
       </div>
 
       <Card>

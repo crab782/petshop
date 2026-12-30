@@ -1,26 +1,13 @@
-import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { ArrowLeft } from 'lucide-react'
-import { toast } from 'sonner'
 
 const ExaminationEdit = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const isEdit = !!id
-
-  const [formData, setFormData] = useState({
-    examinationType: '',
-    examinationName: '',
-    result: '',
-    reportUrl: ''
-  })
-
-  const handleSubmit = () => {
-    toast.success(isEdit ? '更新成功' : '创建成功')
-    navigate('/merchant/his/examination')
-  }
+  const examinationId = Number(id)
+  const isEdit = Number.isFinite(examinationId) && examinationId > 0
 
   const handleCancel = () => {
     navigate(-1)

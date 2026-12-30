@@ -54,7 +54,7 @@ const InstallmentPlans: React.FC = () => {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: InstallmentPlan) => (
+      render: () => (
         <Button
           type="link"
           onClick={() => navigate('/user/finance/installment/calculator')}

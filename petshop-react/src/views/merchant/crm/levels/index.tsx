@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/Dialog'
-import { Plus, Edit, Trash2, Star } from 'lucide-react'
+import { Plus, Edit, Star } from 'lucide-react'
 import { getMemberLevels, createMemberLevel, updateMemberLevel, MemberLevel } from '@/api/crm'
 import { toast } from 'sonner'
 
