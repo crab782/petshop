@@ -56,6 +56,7 @@ class WebSocketService {
         heartbeatIncoming: this.heartbeatInterval,
         heartbeatOutgoing: this.heartbeatInterval,
         onConnect: (frame: IFrame) => {
+          void frame
           this.status = 'connected'
           this.reconnectCount = 0
           this.notifyStatusChange()
@@ -67,6 +68,7 @@ class WebSocketService {
           resolve()
         },
         onDisconnect: (frame: IFrame) => {
+          void frame
           this.status = 'disconnected'
           this.notifyStatusChange()
           this.stopHeartbeat()
@@ -174,6 +176,7 @@ class WebSocketService {
     
     this.heartbeatTimer = window.setInterval(() => {
       if (this.client && this.client.connected) {
+        /* keep-alive */
       }
     }, this.heartbeatInterval)
   }

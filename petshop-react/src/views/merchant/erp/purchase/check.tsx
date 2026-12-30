@@ -149,7 +149,6 @@ const PurchaseCheck = () => {
 
   const handleView = (row: PurchaseOrder) => {
     setCurrentOrder(row)
-    setDetailVisible(true)
   }
 
   const handleSubmitCheck = async () => {

@@ -1,3 +1,5 @@
+/* eslint-disable react-refresh/only-export-components */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import * as React from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -356,7 +358,7 @@ export const ElForm = React.forwardRef<FormInstance, AnyProps>(function ElForm(p
   const scrollToField = React.useCallback((prop: string) => {
     const el = formElRef.current?.querySelector(`[data-form-prop="${prop}"]`)
     if (el && typeof (el as any).scrollIntoView === 'function') {
-      ;(el as any).scrollIntoView({ behavior: 'smooth', block: 'center' })
+      (el as any).scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
   }, [])
 

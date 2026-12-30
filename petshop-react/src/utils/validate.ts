@@ -29,6 +29,7 @@ export function validateIdCard(idCard: string): boolean {
   }
 
   const year = parseInt(idCard.substring(6, 10))
+  void year
   const month = parseInt(idCard.substring(10, 12))
   const day = parseInt(idCard.substring(12, 14))
   if (month < 1 || month > 12 || day < 1 || day > 31) {

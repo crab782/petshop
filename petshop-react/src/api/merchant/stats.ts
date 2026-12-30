@@ -54,22 +54,25 @@ export const getMerchantRevenueStats = (query: RevenueQuery) => {
         startDate = now.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         startDate = weekStart.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         startDate = monthStart.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         startDate = yearStart.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -87,22 +90,25 @@ export const exportRevenueStats = (query: RevenueQuery) => {
         startDate = now.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         startDate = weekStart.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         startDate = monthStart.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         startDate = yearStart.toISOString().split('T')[0];
         endDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -136,22 +142,25 @@ export const getMerchantOrderStats = (timeRange: string, startDate?: string, end
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -169,22 +178,25 @@ export const exportOrderStats = (timeRange: string, startDate?: string, endDate?
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -218,22 +230,25 @@ export const getMerchantUserStats = (timeRange: string, startDate?: string, endD
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -251,22 +266,25 @@ export const exportUserStats = (timeRange: string, startDate?: string, endDate?:
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -317,22 +335,25 @@ export const getMerchantServiceStats = (timeRange: string, startDate?: string, e
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -350,22 +371,25 @@ export const exportServiceStats = (timeRange: string, startDate?: string, endDat
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -417,22 +441,25 @@ export const getMerchantProductStats = (timeRange: string, startDate?: string, e
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -450,22 +477,25 @@ export const exportProductStats = (timeRange: string, startDate?: string, endDat
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -512,22 +542,25 @@ export const getMerchantWarningStats = (timeRange: string, startDate?: string, e
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 
@@ -553,22 +586,25 @@ export const exportWarningStats = (timeRange: string, startDate?: string, endDat
         actualStartDate = now.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'week':
+      case 'week': {
         const weekStart = new Date(now);
         weekStart.setDate(now.getDate() - now.getDay());
         actualStartDate = weekStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'month':
+      }
+      case 'month': {
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
         actualStartDate = monthStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
-      case 'year':
+      }
+      case 'year': {
         const yearStart = new Date(now.getFullYear(), 0, 1);
         actualStartDate = yearStart.toISOString().split('T')[0];
         actualEndDate = now.toISOString().split('T')[0];
         break;
+      }
     }
   }
 

@@ -1,11 +1,9 @@
-// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：components/ui/button/Button.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { computed } from '@/migration/compat'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { cn } from '@/lib/utils'
 import { withDefaults, defineProps } from '@/migration/compat'
 import { SlotCompat } from '@/migration/compat/jsx'
 const type: any = undefined

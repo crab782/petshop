@@ -190,6 +190,7 @@ export function toRaw<T>(target: T): T {
 }
 
 export function customRef<T>(factory: (track: () => void, trigger: () => void) => { get: () => T; set: (value: T) => void }): Ref<T> {
+  // eslint-disable-next-line prefer-const
   let cell!: ReactiveCell
   const instance = factory(
     () => activeTracker?.add(cell),
@@ -255,6 +256,7 @@ export function watch(
 }
 
 export function watchEffect(effect: (onCleanup: (fn: () => void) => void) => any, options?: { flush?: string }): () => void {
+  void options
   let cleanup: (() => void) | undefined = undefined
   let unsubs: Array<() => void> = []
   let stopped = false

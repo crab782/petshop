@@ -142,7 +142,7 @@ export function exportProductAuditData(params: ProductAuditListParams) {
   })
 }
 
-export function approveProduct(id: number, data?: any) {
+export function approveProduct(id: number) {
   return approveProductAudit(id)
 }
 
@@ -150,10 +150,10 @@ export function rejectProduct(id: number, data?: any) {
   return rejectProductAudit(id, data?.auditComment || '')
 }
 
-export function batchApproveProducts(data?: any) {
+export function batchApproveProducts() {
   return Promise.resolve({ code: 0, data: null })
 }
 
-export function batchRejectProducts(data?: any) {
+export function batchRejectProducts() {
   return Promise.resolve({ code: 0, data: null })
 }

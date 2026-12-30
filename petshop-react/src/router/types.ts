@@ -1,4 +1,4 @@
-import type { ComponentType, LazyExoticComponent, ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 
 export type UserRole = 'user' | 'member' | 'merchant' | 'admin'
 

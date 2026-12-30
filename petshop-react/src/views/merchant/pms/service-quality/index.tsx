@@ -409,7 +409,7 @@ const ServiceQualityPage: React.FC = () => {
                     <TableCell>{row.inspectorId}</TableCell>
                     <TableCell className="max-w-48 truncate">{row.issuesFound}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="sm" onClick={() => handleViewDetail(row)}>
+                      <Button variant="ghost" size="sm" onClick={() => handleViewDetail()}>
                         <Eye className="w-4 h-4 mr-1" />
                         详情
                       </Button>

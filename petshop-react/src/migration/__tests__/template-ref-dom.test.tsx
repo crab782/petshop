@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { describe, it, expect, vi, beforeAll } from 'vitest'
-import { render, cleanup } from '@testing-library/react'
+import { describe, it, expect, beforeAll } from 'vitest'
+import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { useCompatSetup, ref, __bindRef, __bindIndexedRef } from '@/migration/compat'
 import { setupApiMocks } from './helpers/migrated-page'

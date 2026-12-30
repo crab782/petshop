@@ -58,8 +58,8 @@ const formatTime = (dateString: string): string => {
 /** 对应 Vue OaMessageCenter.vue：Teleport → createPortal，轮询与 toast 定时器纳入 useEffect 清理 */
 export function OaMessageCenter({ visible, onOpenChange }: OaMessageCenterProps) {
   const [reminders, setReminders] = React.useState<Reminder[]>([])
+  const [, setLoading] = React.useState(false)
   const [unreadCount, setUnreadCount] = React.useState(0)
-  const [loading, setLoading] = React.useState(false)
   const [activeTab, setActiveTab] = React.useState<string>('all')
   const [toasts, setToasts] = React.useState<Toast[]>([])
   const toastIdRef = React.useRef(0)

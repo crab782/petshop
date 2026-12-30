@@ -751,39 +751,48 @@ export const getImprovementSuggestionStatistics = (params?: {
 
 
 export function getAuditStatistics(params?: any) {
-  return Promise.resolve({ code: 200, data: { totalAudits: 0, pendingCount: 0, approvedCount: 0, rejectedCount: 0 } })
+ void params;
+   return Promise.resolve({ code: 200, data: { totalAudits: 0, pendingCount: 0, approvedCount: 0, rejectedCount: 0 } })
 }
 
 export function getPriceGuideStatistics(params?: any) {
-  return Promise.resolve({ code: 200, data: { totalCount: 0, activeCount: 0, inactiveCount: 0 } })
+ void params;
+   return Promise.resolve({ code: 200, data: { totalCount: 0, activeCount: 0, inactiveCount: 0 } })
 }
 
 export function getQualityMonitorRecords(params?: any) {
-  return Promise.resolve({ code: 200, data: [] })
+ void params;
+   return Promise.resolve({ code: 200, data: [] })
 }
 
 export function getQualityMonitorStatistics(params?: any) {
-  return Promise.resolve({ code: 200, data: { totalCount: 0, qualifiedCount: 0, unqualifiedCount: 0 } })
+ void params;
+   return Promise.resolve({ code: 200, data: { totalCount: 0, qualifiedCount: 0, unqualifiedCount: 0 } })
 }
 
 export function getServiceAuditRecordDetail(id: number) {
-  return Promise.resolve({ code: 200, data: null })
+ void id;
+   return Promise.resolve({ code: 200, data: null })
 }
 
 export function getServiceAuditRecords(params?: any) {
-  return Promise.resolve({ code: 200, data: [] })
+ void params;
+   return Promise.resolve({ code: 200, data: [] })
 }
 
 export function getServiceCategories(params?: any) {
-  return Promise.resolve({ code: 200, data: [] })
+ void params;
+   return Promise.resolve({ code: 200, data: [] })
 }
 
 export function getServiceCategoryStatistics(params?: any) {
-  return Promise.resolve({ code: 200, data: { totalCount: 0, activeCount: 0, inactiveCount: 0 } })
+ void params;
+   return Promise.resolve({ code: 200, data: { totalCount: 0, activeCount: 0, inactiveCount: 0 } })
 }
 
 export function getServiceStandardStatistics(params?: any) {
-  return Promise.resolve({ code: 200, data: { totalCount: 0, activeCount: 0, draftCount: 0 } })
+ void params;
+   return Promise.resolve({ code: 200, data: { totalCount: 0, activeCount: 0, draftCount: 0 } })
 }
 
 /* ===== 补齐迁移页面引用的类型定义 ===== */

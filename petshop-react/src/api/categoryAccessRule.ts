@@ -1,4 +1,3 @@
-import request from './request'
 import { api } from './axios'
 
 export interface CategoryAccessCondition {
