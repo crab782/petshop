@@ -1,0 +1,180 @@
+
+.vs-q2153s .meeting-booking {
+  padding: 0;
+}
+
+.vs-q2153s .form-card {
+  margin-top: 20px;
+}
+
+.vs-q2153s .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-q2153s .card-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #333;
+}
+
+.vs-q2153s .booking-form {
+  max-width: 800px;
+}
+
+.vs-q2153s .room-selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.vs-q2153s .room-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.vs-q2153s .room-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.vs-q2153s .room-card.selected {
+  border-color: var(--el-color-primary);
+  background-color: #ecf5ff;
+}
+
+.vs-q2153s .room-info {
+  padding: 12px;
+}
+
+.vs-q2153s .room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.vs-q2153s .room-header h4 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.vs-q2153s .room-detail {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #666;
+}
+
+.vs-q2153s .room-detail span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vs-q2153s .room-facilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vs-q2153s .facility-tag {
+  background-color: #f5f7fa;
+  color: #606266;
+}
+
+.vs-q2153s .time-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  width: 100%;
+  min-height: 100px;
+}
+
+.vs-q2153s .time-slot {
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-q2153s .time-slot:hover {
+  border-color: var(--el-color-primary);
+  background-color: #ecf5ff;
+}
+
+.vs-q2153s .time-slot.selected {
+  border-color: var(--el-color-primary);
+  background-color: #ecf5ff;
+}
+
+.vs-q2153s .time-text {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+.vs-q2153s .check-icon {
+  color: var(--el-color-success);
+  font-size: 20px;
+}
+
+.vs-q2153s .participants-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vs-q2153s .participant-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-q2153s .form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  padding-top: 20px;
+}
+
+.vs-q2153s .info-card {
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.vs-q2153s .info-card h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.vs-q2153s .facilities-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vs-q2153s .el-form-item__label {
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .vs-q2153s .room-selector {
+    grid-template-columns: 1fr;
+  }
+  
+  .vs-q2153s .time-slots {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

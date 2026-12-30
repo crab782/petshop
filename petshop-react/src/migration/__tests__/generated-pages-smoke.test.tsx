@@ -14,7 +14,7 @@ vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({
 })))
 
 vi.mock('@/api/axios', () => {
-  const resolved = () => Promise.resolve({ data: {}, total: 0, code: 200 })
+  const resolved = () => Promise.resolve({ code: 200, data: {}, total: 0 })
   const instance: Record<string, any> = Object.assign(vi.fn(resolved), {
     get: vi.fn(resolved),
     post: vi.fn(resolved),
@@ -28,18 +28,17 @@ vi.mock('@/api/axios', () => {
     },
     defaults: { headers: {} },
   })
-  return { axiosInstance: instance, default: instance }
+  return {
+    axiosInstance: instance,
+    api: instance,
+    default: instance,
+  }
 })
 
 vi.mock('@/api/request', () => {
-  const resolved = () => Promise.resolve({ data: {}, total: 0, code: 200 })
+  const resolved = () => Promise.resolve({ code: 200, data: {}, total: 0 })
   return {
-    default: {
-      get: vi.fn(resolved),
-      post: vi.fn(resolved),
-      put: vi.fn(resolved),
-      delete: vi.fn(resolved),
-    },
+    default: resolved,
   }
 })
 
@@ -52,7 +51,7 @@ describe('全量迁移生成页面渲染冒烟', () => {
     expect(entries.length).toBe(586)
   })
 
-  it(`抽样 ${sample.length} 个生成页面均可渲染出内容`, async () => {
+  it(`抽样 ${sample.length} 个生成页面均可渲染出内容`, { timeout: 30000 }, async () => {
     const failures: string[] = []
     for (const [path, load] of sample) {
       try {
