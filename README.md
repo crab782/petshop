@@ -5,6 +5,12 @@
 - 根目录的 Java（Spring Boot）项目是遗留后端，当前仍保留在仓库中。
 - `petshop-go/` 是 Go 后端，为项目的迁移方向，目标是逐步取代 Java 后端。
 
+## 文档导航
+
+- 项目结构、文档位置与文档状态：[DOCUMENTATION_INDEX.md](./DOCUMENTATION_INDEX.md)
+- 完整迁移文档：[docs/README.md](./docs/README.md)
+- Go 后端迁移入口：[petshop-go/docs/README.md](./petshop-go/docs/README.md)
+
 ## Docker 容器化运行
 
 项目提供两套独立的容器环境，都由 MySQL、Redis、后端、前端四个容器组成。
