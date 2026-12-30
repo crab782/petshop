@@ -11,8 +11,14 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    environment: 'node',
+    environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    env: {
+      VITE_API_BASE_URL: 'http://localhost:8080',
+      VITE_APP_TITLE: '宠物服务平台',
+      VITE_APP_ENV: 'test',
+      VITE_USE_MOCK: 'false',
+    },
     include: [
       'src/utils/__tests__/**/*.test.ts',
       'src/hooks/__tests__/**/*.test.ts',

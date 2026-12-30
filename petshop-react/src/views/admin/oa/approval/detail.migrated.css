@@ -1,0 +1,186 @@
+
+.vs-utcu80 .approval-detail {
+  padding: 0;
+}
+
+.vs-utcu80 .header-card {
+  margin-top: 20px;
+}
+
+.vs-utcu80 .header-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.vs-utcu80 .title-section {
+  flex: 1;
+}
+
+.vs-utcu80 .approval-title {
+  margin: 0 0 10px 0;
+  font-size: 20px;
+  color: #303133;
+}
+
+.vs-utcu80 .meta-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #909399;
+}
+
+.vs-utcu80 .instance-no {
+  font-size: 14px;
+}
+
+.vs-utcu80 .action-section {
+  display: flex;
+  gap: 10px;
+}
+
+.vs-utcu80 .content-row {
+  margin-top: 20px;
+}
+
+.vs-utcu80 .detail-card {
+  margin-bottom: 0;
+}
+
+.vs-utcu80 .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-utcu80 .content-text {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.vs-utcu80 .attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vs-utcu80 .attachment-tag {
+  cursor: pointer;
+}
+
+.vs-utcu80 .approval-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.vs-utcu80 .flow-node {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  border-radius: 8px;
+  background-color: #f5f7fa;
+  position: relative;
+}
+
+.vs-utcu80 .node-pending {
+  background-color: #fdf6ec;
+  border-left: 4px solid #E6A23C;
+}
+
+.vs-utcu80 .node-approved {
+  background-color: #f0f9ff;
+  border-left: 4px solid #67C23A;
+}
+
+.vs-utcu80 .node-rejected {
+  background-color: #fef0f0;
+  border-left: 4px solid #F56C6C;
+}
+
+.vs-utcu80 .node-current {
+  background-color: #ecf5ff;
+  border-left: 4px solid #409EFF;
+}
+
+.vs-utcu80 .node-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.vs-utcu80 .node-info {
+  flex: 1;
+}
+
+.vs-utcu80 .node-name {
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 5px;
+}
+
+.vs-utcu80 .node-approver {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 5px;
+}
+
+.vs-utcu80 .node-status {
+  margin-bottom: 5px;
+}
+
+.vs-utcu80 .node-opinion {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 5px;
+}
+
+.vs-utcu80 .node-time {
+  font-size: 12px;
+  color: #C0C4CC;
+}
+
+.vs-utcu80 .flow-arrow {
+  text-align: center;
+  color: #909399;
+  font-size: 20px;
+  padding: 10px 0;
+}
+
+.vs-utcu80 .timeline {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.vs-utcu80 .record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.vs-utcu80 .record-node {
+  font-weight: 600;
+  color: #303133;
+}
+
+.vs-utcu80 .record-approver {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 5px;
+}
+
+.vs-utcu80 .record-opinion,
+.vs-utcu80 .record-reason {
+  font-size: 13px;
+  color: #909399;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid #ebeef5;
+}

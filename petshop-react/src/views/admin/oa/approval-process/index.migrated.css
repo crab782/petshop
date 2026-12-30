@@ -1,0 +1,24 @@
+
+.vs-ifmg2z .approval-process-container {
+  padding: 20px;
+}
+
+.vs-ifmg2z .search-card {
+  margin-bottom: 20px;
+}
+
+.vs-ifmg2z .table-card {
+  margin-bottom: 20px;
+}
+
+.vs-ifmg2z .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vs-ifmg2z .pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
