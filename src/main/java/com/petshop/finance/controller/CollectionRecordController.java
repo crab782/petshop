@@ -48,9 +48,7 @@ public class CollectionRecordController {
         } else if (merchantId != null) {
             records = collectionRecordService.findByMerchantId(merchantId);
         } else {
-            records = collectionRecordService.getCollectionStatistics().containsKey("allRecords")
-                    ? (List<CollectionRecord>) collectionRecordService.getCollectionStatistics().get("allRecords")
-                    : List.of();
+            records = collectionRecordService.findAll();
         }
 
         return ResponseEntity.ok(ApiResponse.success(records));

@@ -36,6 +36,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Agents = AgentsPage
 export default function AgentsPage() {
   const __vm = useCompatSetup(() => {

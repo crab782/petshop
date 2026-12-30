@@ -1,10 +1,23 @@
 import request from '../request'
 
+export type ExitReviewStatus =
+  | 'pending'
+  | 'applying'
+  | 'reviewing'
+  | 'approved'
+  | 'rejected'
+  | 'settling'
+  | 'completed'
+
+export type ExitStatus = 'active' | 'frozen' | 'settling' | 'cancelled'
+
+export type ExitType = 'voluntary' | 'forced'
+
 export interface MerchantExit {
   id: number
   merchantId: number
   merchantName?: string
-  exitType: 'voluntary' | 'forced'
+  exitType: ExitType
   exitTypeLabel?: string
   exitReason: string
   exitDescription?: string
@@ -14,7 +27,7 @@ export interface MerchantExit {
   violationRecords?: string
   blacklistDays?: number
   applyTime?: string
-  reviewStatus: 'applying' | 'reviewing' | 'approved' | 'rejected' | 'settling' | 'completed'
+  reviewStatus: ExitReviewStatus
   reviewStatusLabel?: string
   reviewedBy?: number
   reviewerName?: string
@@ -25,19 +38,20 @@ export interface MerchantExit {
   accountClosed?: boolean
   closedAt?: string
   closureReason?: string
-  status: 'active' | 'frozen' | 'settling' | 'cancelled'
+  freezeReason?: string
+  status: ExitStatus
   statusLabel?: string
-  createdAt: string
-  updatedAt: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface MerchantExitQuery {
   page: number
   pageSize: number
   keyword?: string
-  exitType?: 'voluntary' | 'forced'
-  reviewStatus?: 'applying' | 'reviewing' | 'approved' | 'rejected' | 'settling' | 'completed'
-  status?: 'active' | 'frozen' | 'settling' | 'cancelled'
+  exitType?: ExitType | ''
+  reviewStatus?: ExitReviewStatus | ''
+  status?: ExitStatus | ''
   startDate?: string
   endDate?: string
 }
@@ -47,11 +61,12 @@ export interface MerchantExitListResponse {
   total: number
   page: number
   pageSize: number
+  pages?: number
 }
 
 export interface MerchantExitRequest {
   merchantId: number
-  exitType: 'voluntary' | 'forced'
+  exitType: ExitType
   exitReason: string
   exitDescription?: string
 }
@@ -59,7 +74,7 @@ export interface MerchantExitRequest {
 export interface ExitReviewRequest {
   id: number
   reviewResult: 'approved' | 'rejected'
-  reviewComment?: string
+  reviewComment: string
   reviewerId?: number
 }
 
@@ -78,32 +93,46 @@ export interface ExitEligibilityCheck {
   message: string
 }
 
+export interface ExitStatistics {
+  total: number
+  reviewStatusCounts: Record<string, number>
+  statusCounts: Record<string, number>
+}
+
+const BASE = '/api/admin/exit'
+
 export const applyExit = (data: MerchantExitRequest) => {
-  return request.post<MerchantExit>('/api/merchant/exit', data)
+  return request.post<MerchantExit>(BASE, data)
 }
 
 export const getExitById = (id: number) => {
-  return request.get<MerchantExit>(`/api/merchant/exit/${id}`)
+  return request.get<MerchantExit>(`${BASE}/${id}`)
 }
 
 export const reviewExit = (id: number, data: ExitReviewRequest) => {
-  return request.put<MerchantExit>(`/api/merchant/exit/${id}/review`, data)
+  return request.put<MerchantExit>(`${BASE}/${id}/review`, data)
 }
 
 export const freezeMerchant = (data: ExitFreezeRequest) => {
-  return request.post<MerchantExit>('/api/merchant/exit/freeze', data)
+  return request.post<MerchantExit>(`${BASE}/freeze`, data)
 }
 
-export const unfreezeMerchant = (merchantId: number) => {
-  return request.post<MerchantExit>(`/api/merchant/exit/${merchantId}/unfreeze`)
+export const unfreezeMerchant = (merchantId: number, operatorId?: number) => {
+  return request.post<MerchantExit>(`${BASE}/${merchantId}/unfreeze`, undefined, {
+    params: operatorId == null ? undefined : { operatorId },
+  })
 }
 
 export const getExitList = (params: MerchantExitQuery) => {
-  return request.get<MerchantExitListResponse>('/api/merchant/exit/list', { params })
+  return request.get<MerchantExitListResponse>(`${BASE}/list`, { params })
 }
 
 export const checkExitEligibility = (merchantId: number) => {
-  return request.get<ExitEligibilityCheck>('/api/merchant/exit/check-eligibility', {
-    params: { merchantId }
+  return request.get<ExitEligibilityCheck>(`${BASE}/check-eligibility`, {
+    params: { merchantId },
   })
+}
+
+export const getExitStatistics = () => {
+  return request.get<ExitStatistics>(`${BASE}/statistics`)
 }

@@ -199,18 +199,18 @@ null</div></CardContent></Card>
 <Card className={"chart-card lg:col-span-2"}><CardHeader ><div className={"flex items-center gap-2 text-base font-semibold"}><Banknote className={"w-5 h-5 text-blue-500"} />
  营收构成 </div></CardHeader>
 <CardContent className={"p-4"}>{compositionData.value?.length > 0 ? (<div className={"min-h-[240px]"}><div className={"flex items-center gap-6 mb-5"}><div className={"relative w-[120px] h-[120px] rounded-full"} style={[{
-                  background: `conic-gradient(#409eff 0deg, #409eff ${compositionPercentages.value.service * 3.6}deg, #67c23a ${compositionPercentages.value.service * 3.6}deg, #67c23a 360deg)`
+                  background: `conic-gradient(#409eff 0deg, #409eff ${compositionPercentages.value?.service * 3.6}deg, #67c23a ${compositionPercentages.value?.service * 3.6}deg, #67c23a 360deg)`
                 }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})}><div className={"absolute inset-0 flex items-center justify-center"}><div className={"w-20 h-20 bg-white rounded-full"} /></div></div>
 <div className={"flex-1"}>{(compositionData.value)?.map((item) => (<div className={"flex items-center gap-2.5 py-2"} key={item.name}><span className={"w-3 h-3 rounded-sm"} style={[{ backgroundColor: item.color }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} />
 <span className={"flex-1 text-sm text-gray-600"}>{item.name}</span>
 <span className={"text-sm font-semibold"}>{compositionPercentages.value[item.name === '服务收入' ? 'service' : 'product']}
 % </span></div>))}</div></div>
 <div className={"flex flex-col gap-3"}><div className={"flex items-center gap-3"}><span className={"w-[70px] text-sm text-gray-600"}>服务收入</span>
-<div className={"flex-1 h-2 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full bg-blue-500 rounded-full transition-all"} style={[{ width: `${compositionPercentages.value.service}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<div className={"flex-1 h-2 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full bg-blue-500 rounded-full transition-all"} style={[{ width: `${compositionPercentages.value?.service}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"w-[100px] text-right text-sm font-semibold"}>¥
 {(statsData.value?.serviceRevenue || 0).toFixed(2)}</span></div>
 <div className={"flex items-center gap-3"}><span className={"w-[70px] text-sm text-gray-600"}>商品收入</span>
-<div className={"flex-1 h-2 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full bg-green-500 rounded-full transition-all"} style={[{ width: `${compositionPercentages.value.product}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
+<div className={"flex-1 h-2 bg-gray-200 rounded-full overflow-hidden"}><div className={"h-full bg-green-500 rounded-full transition-all"} style={[{ width: `${compositionPercentages.value?.product}%` }].reduce((acc, item) => ({ ...acc, ...(typeof item === 'string' ? {} : item) }), {})} /></div>
 <span className={"w-[100px] text-right text-sm font-semibold"}>¥
 {(statsData.value?.productRevenue || 0).toFixed(2)}</span></div></div></div>) : (<div className={"flex justify-center items-center h-60 text-gray-500"}>暂无营收构成数据</div>)}
 null</CardContent></Card></div>

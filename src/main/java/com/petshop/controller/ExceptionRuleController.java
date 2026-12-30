@@ -1,5 +1,6 @@
 package com.petshop.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.petshop.dto.ApiResponse;
 import com.petshop.entity.exception.ExceptionRule;
 import com.petshop.service.ExceptionRuleService;
@@ -9,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -86,13 +88,24 @@ public class ExceptionRuleController {
     @Operation(summary = "查询规则列表")
     public ApiResponse<List<ExceptionRule>> list(
             @Parameter(description = "规则状态") @RequestParam(required = false) String status,
-            @Parameter(description = "规则类型") @RequestParam(required = false) String ruleType
+            @Parameter(description = "规则类型") @RequestParam(required = false) String ruleType,
+            @Parameter(description = "关键字") @RequestParam(required = false) String keyword
     ) {
         log.info("查询规则列表");
-        
-        // TODO: 实现条件查询
-        List<ExceptionRule> list = ruleService.list();
-        return ApiResponse.success(list);
+        LambdaQueryWrapper<ExceptionRule> wrapper = new LambdaQueryWrapper<>();
+        if (StringUtils.hasText(status)) {
+            wrapper.eq(ExceptionRule::getRuleStatus, status.trim().toUpperCase());
+        }
+        if (StringUtils.hasText(ruleType)) {
+            wrapper.eq(ExceptionRule::getRuleType, ruleType.trim().toUpperCase());
+        }
+        if (StringUtils.hasText(keyword)) {
+            String kw = keyword.trim();
+            wrapper.and(w -> w.like(ExceptionRule::getRuleName, kw)
+                    .or().like(ExceptionRule::getRuleNo, kw));
+        }
+        wrapper.orderByAsc(ExceptionRule::getPriority).orderByDesc(ExceptionRule::getUpdateTime);
+        return ApiResponse.success(ruleService.list(wrapper));
     }
     
     /**

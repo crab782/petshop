@@ -132,6 +132,22 @@ public class InsuranceClaimServiceImpl implements InsuranceClaimService {
     }
 
     @Override
+    public Page<InsuranceClaimDTO> findByStatus(String status, Pageable pageable) {
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsuranceClaim> page =
+            new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<InsuranceClaim> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(InsuranceClaim::getStatus, status)
+                .orderByDesc(InsuranceClaim::getCreatedAt);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsuranceClaim> result = insuranceClaimMapper.selectPage(page, wrapper);
+
+        List<InsuranceClaimDTO> dtoList = result.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+
+        return new PageImpl<>(dtoList, pageable, result.getTotal());
+    }
+
+    @Override
     @Transactional
     public InsuranceClaimDTO auditClaim(Integer id, String status, Integer reviewerId, String reviewComment, BigDecimal approvedAmount) {
         InsuranceClaim claim = insuranceClaimMapper.selectById(id);

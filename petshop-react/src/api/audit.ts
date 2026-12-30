@@ -2,37 +2,81 @@ import request from '@/api/request';
 
 // ==================== 操作日志 ====================
 
-/**
- * 分页查询操作日志
- */
-export function getOperationLogPage(params: any) {
-  return request({
-    url: '/api/admin/audit/operation-log/page',
-    method: 'get',
-    params,
-  });
+export interface OperationLogQuery {
+  operatorId?: number;
+  operatorName?: string;
+  operationType?: string;
+  operationModule?: string;
+  requestUrl?: string;
+  ipAddress?: string;
+  status?: string;
+  startTime?: string;
+  endTime?: string;
+  pageNum?: number;
+  pageSize?: number;
+}
+
+export interface OperationLogItem {
+  id: number;
+  operatorId?: number;
+  operatorName?: string;
+  operationType?: string;
+  operationModule?: string;
+  operationTargetId?: number;
+  operationTargetName?: string;
+  operationDescription?: string;
+  requestUrl?: string;
+  requestMethod?: string;
+  requestParams?: string;
+  responseCode?: number;
+  beforeData?: string;
+  afterData?: string;
+  diffData?: string;
+  ipAddress?: string;
+  ipLocation?: string;
+  userAgent?: string;
+  sessionId?: string;
+  executionTime?: number;
+  status?: string;
+  errorMessage?: string;
+  createdAt?: string;
+  [key: string]: any;
+}
+
+export interface OperationLogPageResult {
+  list?: OperationLogItem[];
+  total?: number;
+  [key: string]: any;
+}
+
+export interface OperationLogStats {
+  totalCount?: number;
+  successCount?: number;
+  failureCount?: number;
+  successRate?: number;
+  avgExecutionTime?: number;
+  [key: string]: any;
 }
 
 /**
- * 获取操作日志统计
+ * 分页查询操作日志 GET /api/admin/audit/operation-log/page
  */
-export function getOperationLogStats(params: any) {
-  return request({
-    url: '/api/admin/audit/operation-log/stats',
-    method: 'get',
-    params,
-  });
+export function getOperationLogPage(params: OperationLogQuery) {
+  return request.get<OperationLogPageResult>('/api/admin/audit/operation-log/page', { params });
 }
 
 /**
- * 导出操作日志
+ * 获取操作日志统计 GET /api/admin/audit/operation-log/stats
  */
-export function exportOperationLog(params: any) {
-  return request({
-    url: '/api/admin/audit/operation-log/export',
-    method: 'get',
-    params,
-  });
+export function getOperationLogStats(params?: OperationLogQuery) {
+  return request.get<OperationLogStats>('/api/admin/audit/operation-log/stats', { params });
+}
+
+/**
+ * 导出操作日志（返回日志列表）GET /api/admin/audit/operation-log/export
+ */
+export function exportOperationLog(params: OperationLogQuery) {
+  return request.get<OperationLogItem[]>('/api/admin/audit/operation-log/export', { params });
 }
 
 // ==================== 登录日志 ====================

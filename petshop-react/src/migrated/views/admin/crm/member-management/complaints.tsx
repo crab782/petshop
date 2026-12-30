@@ -34,6 +34,7 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Complaints = ComplaintsPage
 export default function ComplaintsPage() {
   const __vm = useCompatSetup(() => {

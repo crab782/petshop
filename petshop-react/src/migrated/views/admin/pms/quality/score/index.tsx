@@ -44,6 +44,7 @@ import { Label } from '@/components/ui/label'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
+
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {

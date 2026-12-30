@@ -38,8 +38,9 @@ import {
 } from '@/components/ui/table'
 import { Label } from '@/components/ui/label'
 import './index.migrated.css'
-import { RouterLinkCompat } from '@/migration/compat/jsx'
 import { defineOptions } from '@/migration/compat'
+import { RouterLinkCompat } from '@/migration/compat/jsx'
+
 
 
 

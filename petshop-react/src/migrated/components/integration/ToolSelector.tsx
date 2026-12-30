@@ -23,6 +23,7 @@ import { VideoEditor } from '@/components/integration/VideoEditor'
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
+
 export const ToolSelector = ToolSelectorPage
 export default function ToolSelectorPage() {
   const __vm = useCompatSetup(() => {

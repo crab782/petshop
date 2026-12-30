@@ -17,6 +17,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { DynamicComponent } from '@/migration/compat/jsx'
 
 
+
 export const Index = IndexPage
 export default function IndexPage() {
   const __vm = useCompatSetup(() => {

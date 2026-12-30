@@ -34,6 +34,12 @@ public interface CollectionRecordService {
     CollectionRecord findById(Integer id);
 
     /**
+     * 查询全部催收记录
+     * @return 催收记录列表
+     */
+    List<CollectionRecord> findAll();
+
+    /**
      * 根据用户ID查询催收记录
      * @param userId 用户ID
      * @return 催收记录列表

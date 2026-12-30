@@ -25,6 +25,8 @@ public interface InsuranceClaimService {
 
     Page<InsuranceClaimDTO> findAll(Pageable pageable);
 
+    Page<InsuranceClaimDTO> findByStatus(String status, Pageable pageable);
+
     InsuranceClaimDTO auditClaim(Integer id, String status, Integer reviewerId, String reviewComment, BigDecimal approvedAmount);
 
     InsuranceClaimDTO approveClaim(Integer id, Integer reviewerId, String reviewComment, BigDecimal approvedAmount);

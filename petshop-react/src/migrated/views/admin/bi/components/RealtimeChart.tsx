@@ -9,8 +9,9 @@ import { Card } from '@/components/ui/card'
 import { CardHeader } from '@/components/ui/card'
 import { CardTitle } from '@/components/ui/card'
 import { CardContent } from '@/components/ui/card'
-import { SlotCompat } from '@/migration/compat/jsx'
 import { withDefaults, defineProps, defineEmits, defineExpose } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
 const title: any = undefined
 const loading: any = undefined
 
@@ -235,7 +236,9 @@ onMounted(() => {
   
   if (props.autoResize) {
         const __compatWindowListener1 = resizeChart
+        const __compatWindowListener1 = __compatWindowListener1
     window.addEventListener('resize', __compatWindowListener1)
+    onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
     onUnmounted(() => window.removeEventListener('resize', __compatWindowListener1))
   }
 })

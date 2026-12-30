@@ -24,6 +24,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Edit = EditPage
 export default function EditPage() {
   const __vm = useCompatSetup(() => {

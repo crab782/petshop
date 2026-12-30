@@ -5,8 +5,9 @@ import { useCompatSetup } from '@/migration/compat'
 import { cn } from '@/lib/utils'
 import { inject } from '@/migration/compat'
 import { cn } from '@/lib/utils'
-import { SlotCompat } from '@/migration/compat/jsx'
 import { withDefaults, defineProps, Ref } from '@/migration/compat'
+import { SlotCompat } from '@/migration/compat/jsx'
+
 const disabled: any = undefined
 
 

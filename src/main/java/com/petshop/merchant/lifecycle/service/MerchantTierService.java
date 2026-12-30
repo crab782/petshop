@@ -88,4 +88,11 @@ public interface MerchantTierService extends IService<MerchantTier> {
      * @return 变更日志列表
      */
     List<TierChangeLogDTO> getTierChangeLogs(Long merchantId);
+
+    /**
+     * 获取分层规则（各等级升级门槛、权益与佣金）
+     *
+     * @return 分层规则列表
+     */
+    List<Map<String, Object>> getTierRules();
 }

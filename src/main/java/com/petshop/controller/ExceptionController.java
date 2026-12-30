@@ -1,5 +1,7 @@
 package com.petshop.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.constants.ExceptionConstants;
 import com.petshop.dto.ApiResponse;
 import com.petshop.dto.response.PageResult;
@@ -12,11 +14,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -45,20 +48,55 @@ public class ExceptionController {
             @Parameter(description = "异常类型") @RequestParam(required = false) Integer exceptionType,
             @Parameter(description = "异常状态") @RequestParam(required = false) String status,
             @Parameter(description = "业务类型") @RequestParam(required = false) String businessType,
-            @Parameter(description = "开始时间") @RequestParam(required = false) LocalDateTime startTime,
-            @Parameter(description = "结束时间") @RequestParam(required = false) LocalDateTime endTime,
+            @Parameter(description = "关键字") @RequestParam(required = false) String keyword,
+            @Parameter(description = "异常等级") @RequestParam(required = false) Integer exceptionLevel,
+            @Parameter(description = "开始时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+            @Parameter(description = "结束时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "每页条数") @RequestParam(defaultValue = "20") Integer pageSize
     ) {
         log.info("查询异常列表：pageNum={}, pageSize={}", pageNum, pageSize);
-        
-        // TODO: 实现分页查询逻辑
-        PageResult<ExceptionRecord> pageResult = new PageResult<>();
-        pageResult.setList(exceptionRecordService.list());
-        pageResult.setTotal((long) exceptionRecordService.list().size());
-        pageResult.setPageNum(pageNum);
-        pageResult.setPageSize(pageSize);
-        
+        int safePageNum = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int safePageSize = pageSize == null || pageSize < 1 ? ExceptionConstants.DEFAULT_PAGE_SIZE
+                : Math.min(pageSize, ExceptionConstants.MAX_PAGE_SIZE);
+
+        LambdaQueryWrapper<ExceptionRecord> wrapper = new LambdaQueryWrapper<>();
+        if (exceptionType != null) {
+            wrapper.eq(ExceptionRecord::getExceptionType, exceptionType);
+        }
+        if (StringUtils.hasText(status)) {
+            wrapper.eq(ExceptionRecord::getExceptionStatus, status.trim().toUpperCase());
+        }
+        if (StringUtils.hasText(businessType)) {
+            wrapper.eq(ExceptionRecord::getBusinessType, businessType);
+        }
+        if (exceptionLevel != null) {
+            wrapper.eq(ExceptionRecord::getExceptionLevel, exceptionLevel);
+        }
+        if (StringUtils.hasText(keyword)) {
+            String kw = keyword.trim();
+            wrapper.and(w -> w.like(ExceptionRecord::getTitle, kw)
+                    .or().like(ExceptionRecord::getExceptionNo, kw)
+                    .or().like(ExceptionRecord::getDescription, kw));
+        }
+        if (startTime != null) {
+            wrapper.ge(ExceptionRecord::getOccurTime, startTime);
+        }
+        if (endTime != null) {
+            wrapper.le(ExceptionRecord::getOccurTime, endTime);
+        }
+        wrapper.orderByDesc(ExceptionRecord::getOccurTime).orderByDesc(ExceptionRecord::getId);
+
+        Page<ExceptionRecord> page = exceptionRecordService.page(new Page<>(safePageNum, safePageSize), wrapper);
+        PageResult<ExceptionRecord> pageResult = PageResult.<ExceptionRecord>builder()
+                .list(page.getRecords())
+                .total(page.getTotal())
+                .pageNum(safePageNum)
+                .pageSize(safePageSize)
+                .pages((int) page.getPages())
+                .current(page.getCurrent())
+                .size(page.getSize())
+                .build();
         return ApiResponse.success(pageResult);
     }
     
@@ -193,21 +231,14 @@ public class ExceptionController {
     public ApiResponse<Map<String, Object>> getStatistics(
             @Parameter(description = "异常类型") @RequestParam(required = false) Integer exceptionType,
             @Parameter(description = "状态") @RequestParam(required = false) String status,
-            @Parameter(description = "开始时间") @RequestParam(required = false) LocalDateTime startTime,
-            @Parameter(description = "结束时间") @RequestParam(required = false) LocalDateTime endTime
+            @Parameter(description = "开始时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+            @Parameter(description = "结束时间") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime
     ) {
         log.info("获取统计信息");
-        
+
         Map<String, Object> stats = exceptionRecordService.getExceptionStatistics(
                 exceptionType, status, startTime, endTime
         );
-        
-        // 添加按等级统计
-        if (startTime != null && endTime != null) {
-            stats.put("byLevel", exceptionRecordService.countByLevel(startTime, endTime));
-            stats.put("byType", exceptionRecordService.countByType(startTime, endTime));
-        }
-        
         return ApiResponse.success(stats);
     }
     

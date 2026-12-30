@@ -35,6 +35,7 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Coupons = CouponsPage
 export default function CouponsPage() {
   const __vm = useCompatSetup(() => {

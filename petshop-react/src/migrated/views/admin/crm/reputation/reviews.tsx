@@ -33,6 +33,7 @@ import { Badge } from '@/components/ui/badge'
 import { RouterLinkCompat } from '@/migration/compat/jsx'
 
 
+
 export const Reviews = ReviewsPage
 export default function ReviewsPage() {
   const __vm = useCompatSetup(() => {

@@ -1,4 +1,5 @@
 import request from '../request'
+import type { PageResult } from './merchant-credit'
 
 export interface MerchantTier {
   id: number
@@ -69,32 +70,45 @@ export interface TierStatistics {
   tierChangeStats?: Record<string, any>
 }
 
+export interface TierRule {
+  level: string
+  name: string
+  minGmv: number
+  trafficBoost: number
+  commissionRate: number
+  creditRequirement: string
+}
+
 export function getTierByMerchantId(merchantId: number): Promise<MerchantTier> {
-  return request.get(`/merchant/tier/${merchantId}`)
+  return request.get(`/api/merchant/tier/${merchantId}`)
 }
 
 export function getTierBenefits(tierLevel: string): Promise<TierBenefit[]> {
-  return request.get('/merchant/tier/benefits', { params: { tierLevel } })
+  return request.get('/api/merchant/tier/benefits', { params: { tierLevel } })
 }
 
 export function adjustTier(id: number, data: TierAdjustRequest): Promise<MerchantTier> {
-  return request.put(`/merchant/tier/${id}/adjust`, data)
+  return request.put(`/api/merchant/tier/${id}/adjust`, data)
 }
 
 export function getTierList(params: {
   tierLevel?: string
   pageNum: number
   pageSize: number
-}): Promise<any> {
-  return request.get('/merchant/tier/list', { params })
+}): Promise<PageResult<MerchantTier>> {
+  return request.get('/api/merchant/tier/list', { params })
 }
 
 export function getTierStatistics(): Promise<TierStatistics> {
-  return request.get('/merchant/tier/statistics')
+  return request.get('/api/merchant/tier/statistics')
+}
+
+export function getTierRules(): Promise<TierRule[]> {
+  return request.get('/api/merchant/tier/rules')
 }
 
 export function getTierChangeLogs(merchantId: number): Promise<TierChangeLog[]> {
-  return request.get(`/merchant/tier/${merchantId}/logs`)
+  return request.get(`/api/merchant/tier/${merchantId}/logs`)
 }
 
 export const TIER_LEVELS = [
@@ -106,22 +120,20 @@ export const TIER_LEVELS = [
 ]
 
 export function getTierLevelColor(level: string): string {
-  const levelInfo = TIER_LEVELS.find(l => l.level === level)
-  return levelInfo?.color || '#909399'
+  return TIER_LEVELS.find(l => l.level === level)?.color || '#909399'
 }
 
 export function getTierLevelName(level: string): string {
-  const levelInfo = TIER_LEVELS.find(l => l.level === level)
-  return levelInfo?.name || '未知'
+  return TIER_LEVELS.find(l => l.level === level)?.name || '未知'
 }
 
 export function getTierLevelTagType(level: string): string {
   const typeMap: Record<string, string> = {
-    'BRONZE': 'info',
-    'SILVER': '',
-    'GOLD': 'warning',
-    'PLATINUM': 'success',
-    'DIAMOND': 'danger'
+    BRONZE: 'info',
+    SILVER: '',
+    GOLD: 'warning',
+    PLATINUM: 'success',
+    DIAMOND: 'danger'
   }
   return typeMap[level] || 'info'
 }

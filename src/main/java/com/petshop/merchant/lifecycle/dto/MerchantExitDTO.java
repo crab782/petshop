@@ -93,6 +93,11 @@ public class MerchantExitDTO implements Serializable {
     private String reviewStatusLabel;
 
     /**
+     * 冻结原因
+     */
+    private String freezeReason;
+
+    /**
      * 审核人 ID
      */
     private Integer reviewedBy;

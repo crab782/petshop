@@ -105,15 +105,15 @@ onMounted(() => {
 <Button variant={"secondary"} onClick={handleExport}><Download className={"w-4 h-4 mr-2"} />
  导出 </Button></div></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 mb-4"}><div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>请求 URL</Label>
-<Input className={"w-48"} placeholder={"请输入 URL"} /></div>
+<Input className={"w-48"} value={queryParams.requestUrl ?? ''} onChange={(e) => { queryParams.requestUrl = e.target?.value ?? e }} placeholder={"请输入 URL"} /></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>请求方法</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.requestMethod} onValueChange={(v) => { queryParams.requestMethod = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"GET"}>GET</SelectItem>
 <SelectItem value={"POST"}>POST</SelectItem>
 <SelectItem value={"PUT"}>PUT</SelectItem>
 <SelectItem value={"DELETE"}>DELETE</SelectItem></SelectContent></Select></div>
 <div className={"flex items-center gap-2"}><Label className={"whitespace-nowrap"}>是否拦截</Label>
-<Select ><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
+<Select value={queryParams.isBlocked} onValueChange={(v) => { queryParams.isBlocked = v }}><SelectTrigger className={"w-32"}><SelectValue placeholder={"请选择"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"true"}>是</SelectItem>
 <SelectItem value={"false"}>否</SelectItem></SelectContent></Select></div>
 <div className={"flex gap-2"}><Button onClick={handleQuery}>查询</Button>
@@ -127,34 +127,11 @@ onMounted(() => {
 <TableHead className={"w-32"}>IP 地址</TableHead>
 <TableHead className={"w-20"}>拦截</TableHead>
 <TableHead className={"w-40"}>请求时间</TableHead></TableRow></TableHeader>
-<TableBody >{loading.value ? (
-  <TableRow >
-    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 加载中... </TableCell>
-  </TableRow>
-) : (tableData.value ?? []).length === 0 ? (
-  <TableRow >
-    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell>
-  </TableRow>
-) : (
-  (tableData.value ?? []).map((row) => (
-    <TableRow key={row.id}>
-      <TableCell >{row.id}</TableCell>
-      <TableCell className={"font-mono text-xs"}>{row.requestId}</TableCell>
-      <TableCell className={"max-w-48 truncate"} title={row.requestUrl}>{row.requestUrl}</TableCell>
-      <TableCell ><Badge variant={getMethodVariant(row.requestMethod)}>{row.requestMethod}</Badge></TableCell>
-      <TableCell >{row.responseCode}</TableCell>
-      <TableCell >{row.executionTime}</TableCell>
-      <TableCell >{row.ipAddress}</TableCell>
-      <TableCell ><Badge variant={row.isBlocked ? 'destructive' : 'success'}>{row.isBlocked ? '是' : '否'}</Badge></TableCell>
-      <TableCell >{row.requestTime}</TableCell>
-    </TableRow>
-  ))
-)}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>
 <div className={"flex items-center gap-4"}><div className={"flex items-center gap-2"}><span className={"text-sm"}>每页</span>
-<Select onValueChange={(v) => { handleQuery }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
+<Select value={queryParams.pageSize} onValueChange={(v) => { queryParams.pageSize = v }} onValueChange={(v) => { handleQuery }}><SelectTrigger className={"w-20"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>
