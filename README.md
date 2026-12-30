@@ -4,7 +4,8 @@
 
 - 根目录的 Java（Spring Boot）项目是遗留后端，当前仍保留在仓库中。
 - `petshop-go/` 是 Go 后端，为当前活跃迁移主线，目标是逐步取代 Java 后端；大量模块仍为路由骨架或占位实现，验收状态见 `petshop-go/audit/`。
-- `petshop-vue/` 是迁移期间保留的主前端；`petshop-react/` 为 React 替代工程，尚在迁移验收中（见 `petshop-react/MIGRATION_PLAN.md`）。
+- `petshop-vue/` 是迁移期间保留的主前端；`petshop-react/` 为 React 替代工程（迁移主体已完成，尚未切换生产入口，见 `petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md`）。
+- **移动端主攻 `petshop-uniapp/`（uni-app），当前开发方向为微信小程序端**；`petshop-android/`、`petshop-mobile/` 为保留的遗留工程，不投入开发。分工与选型结论见 [docs/FRONTEND_GUIDE.md](./docs/FRONTEND_GUIDE.md)。
 
 ## 文档导航
 
@@ -184,7 +185,29 @@ npm run test:e2e       # playwright e2e
 - 后端 CORS 白名单默认包含 `http://localhost:5173`、`http://localhost:3000` 及对应 `127.0.0.1` 地址，另配 `allowed-origin-patterns: *`（见 `src/main/resources/application.yml` 的 `cors` 段）。
 
 `petshop-react/`：`npm run dev` / `npm run build` / `npm run lint`。
-`petshop-uniapp/`：`npm run dev:h5` / `npm run build:h5` / `npm run test:run`（uni-app，Vue 3）。
+
+## 移动端：petshop-uniapp（uni-app 小程序端）
+
+移动端以 `petshop-uniapp/` 为主攻工程（uni-app 3.0 + Vue 3.4 + TypeScript + Vite 5 + Pinia），一套代码覆盖 H5、微信小程序与 App；当前开发方向为**微信小程序端**。
+
+```bash
+cd petshop-uniapp
+npm install --registry=https://registry.npmmirror.com   # lockfile 锁定镜像源，必须带此参数
+npm run dev:h5            # H5 开发（浏览器调试最快）
+npm run build:h5          # H5 构建（已验证通过）
+npm run dev:mp-weixin     # 微信小程序开发构建 → 微信开发者工具导入 dist/dev/mp-weixin
+npm run build:mp-weixin   # 微信小程序生产构建 → dist/build/mp-weixin
+npm run test:run          # 单元测试
+```
+
+开发要点（完整说明见 [docs/FRONTEND_GUIDE.md](./docs/FRONTEND_GUIDE.md)）：
+
+- **UI 组件库约束**：存量页面使用的 Vant 4 仅能在 H5 端运行，**小程序端不可用**。新增小程序页面使用 `wot-design-uni`；存量 Vant 页面按需逐页替换，禁止在面向小程序的新页面中新增 Vant 引用。
+- **复用 Web 资产**：API 函数/类型从 `petshop-vue/src/api/` 平移（axios 调用改为 `src/utils/request.ts` 的 uni.request 封装），Pinia store 逻辑与 `petshop-vue/src/stores/` 对齐。
+- 平台差异用条件编译（`#ifdef MP-WEIXIN` / `#ifdef H5`）；API 基址走 `VITE_API_BASE_URL`。
+- 新页面必须在 `src/pages.json` 登记且实现完成后才可注册，避免构建失败。
+
+`petshop-android/`、`petshop-mobile/`：遗留保留工程，不投入开发；android 的命令行 APK 构建方法见 `petshop-android/docs/APK构建指南.md`。
 
 ## Python 测试（tests-api/）
 

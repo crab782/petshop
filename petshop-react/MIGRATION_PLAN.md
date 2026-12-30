@@ -1,6 +1,6 @@
 # petshop-vue → React 分步迁移计划与进度记录
 
-> 文档状态：活跃迁移计划。Phase 0、页面覆盖、构建和测试结论以实际执行结果为准，不应使用本文档中的历史日期或数字作为实时验收证据。
+> 文档状态：历史计划（2026-12-30 起归档）。本计划提出时项目尚未实施；此后迁移改以全量生成路线完成，现状以 [docs/REACT_MIGRATION_COMPLETION_REPORT.md](./docs/REACT_MIGRATION_COMPLETION_REPORT.md) 与 [docs/BUILD_FIX_REPORT_2026-12-30.md](./docs/BUILD_FIX_REPORT_2026-12-30.md) 为准，本文中的阶段勾选与百分比不再更新。
 > 仓库级项目地图：[../docs/PROJECT_MAP.md](../docs/PROJECT_MAP.md)
 
 > 目标：以 `petshop-react/` 为承接工程，将 `petshop-vue/` 全面迁移到 React，并使用**单一 UI 框架**，按模块分批完成、逐阶段验收。

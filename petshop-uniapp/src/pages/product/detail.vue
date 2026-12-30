@@ -5,11 +5,11 @@
     </view>
 
     <template v-else-if="product">
-      <van-swiper class="product-images" :autoplay="3000" indicator-color="white">
-        <van-swiper-item>
+      <van-swipe class="product-images" :autoplay="3000" indicator-color="white">
+        <van-swipe-item>
           <image class="product-image" :src="product.image || defaultImage" mode="aspectFill" />
-        </van-swiper-item>
-      </van-swiper>
+        </van-swipe-item>
+      </van-swipe>
 
       <view class="product-info">
         <text class="product-name">{{ product.name }}</text>
@@ -26,12 +26,12 @@
       </van-cell-group>
 
       <view class="bottom-bar">
-        <van-goods-action>
-          <van-goods-action-icon icon="chat-o" text="客服" />
-          <van-goods-action-icon icon="cart-o" text="购物车" @click="goToCart" />
-          <van-goods-action-button type="warning" text="加入购物车" @click="handleAddToCart" />
-          <van-goods-action-button type="danger" text="立即购买" @click="handleBuyNow" />
-        </van-goods-action>
+        <van-action-bar>
+          <van-action-bar-icon icon="chat-o" text="客服" />
+          <van-action-bar-icon icon="cart-o" text="购物车" @click="goToCart" />
+          <van-action-bar-button type="warning" text="加入购物车" @click="handleAddToCart" />
+          <van-action-bar-button type="danger" text="立即购买" @click="handleBuyNow" />
+        </van-action-bar>
       </view>
     </template>
 

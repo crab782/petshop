@@ -170,7 +170,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { createInRecord, getWarehouseList, getSupplierList } from '@/api/merchant-inventory'
+import { createInRecord, getWarehouseList } from '@/api/merchant-inventory'
+import { getSupplierList } from '@/api/merchant-purchase'
 import type { Warehouse, Supplier } from '@/api/merchant-inventory'
 
 // 表单数据
