@@ -147,7 +147,7 @@ const goBack = () => {
  返回 </Button>
 <CardTitle className={"text-xl"}>上传资料</CardTitle></CardHeader>
 <CardContent ><form className={"space-y-6"} ref={__bindRef(formRef)}><div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>资料标题</label>
-<Input placeholder={"请输入资料标题"} maxLength={"200"} />
+<Input placeholder={"请输入资料标题"} maxLength={200} />
 <p className={"text-xs text-muted-foreground"}>{(formData.title || '').length}
 /200</p></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium inline-block w-[120px]"}>资料分类</label>

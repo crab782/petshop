@@ -163,9 +163,9 @@ null
 <div className={"grid gap-2"}><Label htmlFor={"ownerPhone"}>联系电话</Label>
 <Input id={"ownerPhone"} placeholder={"请输入联系电话"} /></div></div>
 <div className={"grid gap-2"}><Label htmlFor={"diagnosis"}>诊断结果</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"diagnosis"} placeholder={"请输入诊断结果"} rows={"3"} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"diagnosis"} placeholder={"请输入诊断结果"} rows={3} /></div>
 <div className={"grid gap-2"}><Label htmlFor={"treatmentPlan"}>治疗方案</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"treatmentPlan"} placeholder={"请输入治疗方案"} rows={"3"} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"treatmentPlan"} placeholder={"请输入治疗方案"} rows={3} /></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label >主治医生</Label>
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择主治医生"} /></SelectTrigger>
 <SelectContent >{(doctors.value)?.map((doctor) => (<SelectItem key={doctor.id} value={doctor.id}>{doctor.name}</SelectItem>))}</SelectContent></Select></div>
@@ -173,9 +173,9 @@ null
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择笼位号"} /></SelectTrigger>
 <SelectContent >{(cageOptions.value)?.map((cage) => (<SelectItem key={cage} value={cage}>{cage}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid grid-cols-2 gap-4"}><div className={"grid gap-2"}><Label htmlFor={"estimatedDays"}>预计住院天数</Label>
-<Input id={"estimatedDays"} type={"number"} min={"1"} placeholder={"请输入预计住院天数"} /></div></div>
+<Input id={"estimatedDays"} type={"number"} min={1} placeholder={"请输入预计住院天数"} /></div></div>
 <div className={"grid gap-2"}><Label htmlFor={"notes"}>备注</Label>
-<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} placeholder={"请输入备注信息"} rows={"2"} /></div></div>
+<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} placeholder={"请输入备注信息"} rows={2} /></div></div>
 <div className={"flex gap-3 mt-6 pt-4 border-t"}><Button variant={"outline"} onClick={goBack}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}><Save className={"w-4 h-4 mr-1"} />
  保存 </Button></div></div></div>

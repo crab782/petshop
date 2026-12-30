@@ -201,7 +201,7 @@ onMounted(() => {
 <TableCell >{row.leaveDays}</TableCell>
 <TableCell ><Badge variant={getStatusVariant(row.status)}>{getStatusText(row.status)}</Badge></TableCell>
 <TableCell className={"max-w-32 truncate"}>{row.reason}</TableCell></TableRow>))}
-{paginatedLeaves.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={"8"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
+{paginatedLeaves.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-gray-500"} colSpan={8}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-gray-500"}>共 
 {totalCount.value}
  条记录</div>
@@ -225,7 +225,7 @@ onMounted(() => {
 <div className={"space-y-2"}><Label >结束日期</Label>
 <Input type={"date"} /></div></div>
 <div className={"space-y-2"}><Label >原因</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={"3"} placeholder={"请输入请假原因"} /></div></div>
+<textarea className={"w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"} rows={3} placeholder={"请输入请假原因"} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dialogVisible.value = false }}>取消</Button>
 <Button disabled={submitting.value} onClick={handleSubmit}>{submitting.value ? '提交中...' : '确定'}</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

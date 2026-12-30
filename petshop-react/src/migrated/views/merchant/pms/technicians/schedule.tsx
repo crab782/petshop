@@ -47,7 +47,7 @@ interface Schedule {
   scheduleType: string
 }
 
-const calendarRef = ref()
+const calendarRef = ref<any>()
 const scheduleDialogVisible = ref(false)
 const submitting = ref(false)
 const isEdit = ref(false)

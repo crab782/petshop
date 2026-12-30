@@ -164,7 +164,7 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-69sv8w staff-edit"}><h1 className={"page-title"}>{isEdit.value ? '编辑员工' : '添加员工'}</h1>
-<Card ><CardContent >{fetchLoading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"space-y-6 max-w-[600px]"} onSubmit={(e) => { e.preventDefault(); return (handleSubmit)(e) }}><div className={"space-y-2"}><Label htmlFor={"name"}>员工姓名 
+<Card ><CardContent >{fetchLoading.value ? (<div className={"flex justify-center py-8"}><div className={"animate-spin rounded-full h-8 w-8 border-b-2 border-primary"} /></div>) : (<form className={"space-y-6 max-w-[600px]"} onSubmit={(e) => { e.preventDefault(); return handleSubmit() }}><div className={"space-y-2"}><Label htmlFor={"name"}>员工姓名 
 <span className={"text-red-500"}>*</span></Label>
 <Input id={"name"} placeholder={"请输入员工姓名"} disabled={loading.value} className={cn("", { 'border-red-500': formErrors.value?.name })} />
 {formErrors.value?.name ? (<p className={"text-sm text-red-500"}>{formErrors.value?.name}</p>) : null}</div>
@@ -183,9 +183,9 @@ onMounted(() => {
 <Button type={"button"} variant={"outline"} onClick={addSkill}>添加</Button></div>
 {formErrors.value?.skills ? (<p className={"text-sm text-red-500"}>{formErrors.value?.skills}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"experience"}>工作经验</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"experience"} placeholder={"请输入工作经验"} rows={"3"} disabled={loading.value} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"experience"} placeholder={"请输入工作经验"} rows={3} disabled={loading.value} /></div>
 <div className={"space-y-2"}><Label htmlFor={"description"}>描述</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} placeholder={"请输入员工描述"} rows={"3"} disabled={loading.value} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"description"} placeholder={"请输入员工描述"} rows={3} disabled={loading.value} /></div>
 <div className={"flex gap-2 pt-4"}><Button type={"button"} variant={"outline"} disabled={loading.value} onClick={handleBack}> 取消 </Button>
 <Button type={"submit"} variant={"default"} loading={submitLoading.value} disabled={loading.value}>{isEdit.value ? '更新' : '保存'}</Button></div></form>)}
 null</CardContent></Card></div>

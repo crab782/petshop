@@ -99,12 +99,12 @@ export interface Ref<T = any> {
 }
 
 export interface ComputedRef<T = any> {
-  readonly value: T
+  value: T
 }
 
 export type UnwrapRef<T> = T extends Ref<infer U> ? U : T
 
-export function ref<T>(initial: T): Ref<T> {
+export function ref<T = any>(initial?: T): Ref<T> {
   let current = initial
   const cell = createCell(() => current, (next) => { current = next })
   return {
@@ -118,8 +118,15 @@ export function shallowRef<T>(initial: T): Ref<T> {
   return ref(initial)
 }
 
-export function computed<T>(getter: () => T): ComputedRef<T> {
-  return { get value() { return getter() } }
+export function computed<T>(getterOrOptions: (() => T) | { get: () => T; set: (value: any) => void }): ComputedRef<T> {
+  if (typeof getterOrOptions === 'function') {
+    return { get value() { return (getterOrOptions as () => T)() } }
+  }
+  const options = getterOrOptions as { get: () => T; set: (value: any) => void }
+  return {
+    get value() { return options.get() },
+    set value(v: any) { options.set(v) }
+  }
 }
 
 export function reactive<T extends object>(target: T): T {

@@ -163,7 +163,7 @@ onMounted(() => {
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>创建时间</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>状态</th>
 <th className={"px-4 py-3 text-left text-sm font-medium text-gray-500"}>操作</th></tr></thead>
-<tbody >{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={"9"}>暂无入库记录</td></tr>) : null}
+<tbody >{paginatedList.value?.length === 0 && !loading.value ? (<tr ><td className={"px-4 py-8 text-center text-gray-500"} colSpan={9}>暂无入库记录</td></tr>) : null}
 {(paginatedList.value)?.map((row) => (<tr className={"border-b hover:bg-gray-50"} key={row.id}><td className={"px-4 py-3 text-sm font-medium"}>{row.id}</td>
 <td className={"px-4 py-3 text-sm"}>{row.warehouse}</td>
 <td className={"px-4 py-3 text-sm"}>{row.supplier}</td>

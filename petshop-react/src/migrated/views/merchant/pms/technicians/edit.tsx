@@ -250,7 +250,7 @@ onMounted(() => {
     return { __jsx: () => (
 <div className={"vs-wyhehm p-6"}><Card ><CardHeader ><div className={"flex justify-between items-center"}><CardTitle >{isEdit.value ? '编辑技师' : '添加技师'}</CardTitle>
 <Button variant={"outline"} onClick={handleBack}>返回</Button></div></CardHeader>
-<CardContent ><form className={"space-y-6"} onSubmit={(e) => { e.preventDefault(); return (handleSubmit)(e) }}><div ><Label className={"mb-2 block"}>技师类型 
+<CardContent ><form className={"space-y-6"} onSubmit={(e) => { e.preventDefault(); return handleSubmit() }}><div ><Label className={"mb-2 block"}>技师类型 
 <span className={"text-red-500"}>*</span></Label>
 <div className={"flex gap-2"}><Button type={"button"} variant={form.technicianType === 'technician' ? 'default' : 'outline'} onClick={(e) => { form.technicianType = 'technician' }}> 技师 </Button>
 <Button type={"button"} variant={form.technicianType === 'veterinarian' ? 'default' : 'outline'} onClick={(e) => { form.technicianType = 'veterinarian' }}> 兽医 </Button>
@@ -291,11 +291,11 @@ onMounted(() => {
 {errors.level ? (<p className={"text-red-500 text-sm mt-1"}>{errors.level}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"commissionRate"}>佣金比例 (%) 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"commissionRate"} type={"number"} min={"0"} max={"100"} step={"1"} className={cn("", { 'border-red-500': errors.commissionRate })} />
+<Input id={"commissionRate"} type={"number"} min={0} max={100} step={1} className={cn("", { 'border-red-500': errors.commissionRate })} />
 {errors.commissionRate ? (<p className={"text-red-500 text-sm mt-1"}>{errors.commissionRate}</p>) : null}</div></div>
 <div className={"grid grid-cols-1 md:grid-cols-2 gap-4"}><div ><Label className={"mb-2 block"} htmlFor={"baseSalary"}>基本工资 
 <span className={"text-red-500"}>*</span></Label>
-<Input id={"baseSalary"} type={"number"} min={"0"} step={"100"} className={cn("", { 'border-red-500': errors.baseSalary })} />
+<Input id={"baseSalary"} type={"number"} min={0} step={100} className={cn("", { 'border-red-500': errors.baseSalary })} />
 {errors.baseSalary ? (<p className={"text-red-500 text-sm mt-1"}>{errors.baseSalary}</p>) : null}</div>
 <div ><Label className={"mb-2 block"} htmlFor={"workStatus"}>状态 
 <span className={"text-red-500"}>*</span></Label>
@@ -311,7 +311,7 @@ onMounted(() => {
 <div className={"flex flex-wrap gap-2"}>{(certificateOptions)?.map((option) => (<label key={option.value} className={cn("flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50", { 'border-blue-500 bg-blue-50': form.certificates.includes(option.value) })}><input className={"w-4 h-4"} type={"checkbox"} checked={form.certificates.includes(option.value)} onChange={(e) => { toggleCertificate(option.value) }} />
 <span >{option.label}</span></label>))}</div></div>
 <div ><Label className={"mb-2 block"} htmlFor={"bio"}>个人简介</Label>
-<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} id={"bio"} rows={"4"} placeholder={"请输入个人简介"} /></div>
+<textarea className={"w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"} id={"bio"} rows={4} placeholder={"请输入个人简介"} /></div>
 <div ><Label className={"mb-2 block"}>头像</Label>
 <div className={"flex items-center gap-4"}><div className={"w-40 h-40 border-2 border-dashed rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors"} onClick={triggerAvatarUpload}>{avatarUrl.value ? (<img className={"w-full h-full object-cover rounded-lg"} src={avatarUrl.value} />) : (<Plus className={"w-8 h-8 text-gray-400"} />)}
 null</div>

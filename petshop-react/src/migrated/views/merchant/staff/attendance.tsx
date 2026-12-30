@@ -449,7 +449,7 @@ onMounted(() => {
 <TableCell >{row.lateMinutes || '-'}</TableCell>
 <TableCell >{row.earlyLeaveMinutes || '-'}</TableCell>
 <TableCell className={"max-w-[200px] truncate"}>{row.remarks || '-'}</TableCell></TableRow>))}
-{attendanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{attendanceList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={10}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
 {attendancePagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {attendancePagination.total}
@@ -500,7 +500,7 @@ null
 <TableCell ><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleViewLeave(row) }}>详情</Button>
 {row.status === 'pending' ? (<Button className={"text-green-600"} variant={"link"} size={"sm"} onClick={(e) => { handleApproveLeave(row, true) }}>通过</Button>) : null}
 {row.status === 'pending' ? (<Button className={"text-red-600"} variant={"link"} size={"sm"} onClick={(e) => { handleApproveLeave(row, false) }}>拒绝</Button>) : null}</div></TableCell></TableRow>))}
-{leaveList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{leaveList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={10}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null
 {leavePagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {leavePagination.total}
@@ -538,7 +538,7 @@ null
 <TableCell className={"max-w-[200px] truncate"}>{row.notes || '-'}</TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"link"} size={"sm"} onClick={(e) => { handleEditSchedule(row) }}>编辑</Button>
 <Button className={"text-red-600"} variant={"link"} size={"sm"} onClick={(e) => { handleDeleteSchedule(row) }}>删除</Button></div></TableCell></TableRow>))}
-{scheduleList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{scheduleList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</CardContent></Card></TabsContent>
 <TabsContent className={"space-y-4"} value={"stats"}><Card ><CardHeader ><CardTitle >考勤统计</CardTitle></CardHeader>
 <CardContent ><div className={"flex gap-4 mb-6"}><div className={"space-y-2"}><label className={"text-sm font-medium"}>统计月份</label>
@@ -566,7 +566,7 @@ null</CardContent></Card></TabsContent>
 <TableCell ><div className={"flex items-center gap-2"}><Progress className={"w-[100px]"} modelValue={row.attendanceRate * 100} />
 <span className={"text-sm"}>{(row.attendanceRate * 100).toFixed(0)}
 %</span></div></TableCell></TableRow>))}
-{attendanceStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{attendanceStatsList.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={10}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</CardContent></Card></TabsContent></Tabs>
 <Dialog ><DialogContent className={"max-w-[600px]"}><DialogHeader ><DialogTitle >请假申请</DialogTitle></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid grid-cols-4 items-center gap-4"}><label className={"text-right text-sm font-medium"}>员工</label>

@@ -205,7 +205,7 @@ null</div>
 {formErrors.value?.email ? (<p className={"text-sm text-red-500"}>{formErrors.value?.email}</p>) : null}</div>
 <div className={"space-y-2"}><Label htmlFor={"address"}>店铺地址 
 <span className={"text-red-500"}>*</span></Label>
-<textarea id={"address"} placeholder={"请输入店铺地址"} disabled={loading.value} rows={"2"} className={cn("flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", { 'border-red-500': formErrors.value?.address })} />
+<textarea id={"address"} placeholder={"请输入店铺地址"} disabled={loading.value} rows={2} className={cn("flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50", { 'border-red-500': formErrors.value?.address })} />
 {formErrors.value?.address ? (<p className={"text-sm text-red-500"}>{formErrors.value?.address}</p>) : null}</div>
 <div className={"flex gap-2 pt-4"}><Button type={"submit"} variant={"default"} loading={submitLoading.value} disabled={loading.value}> 保存 </Button>
 <Button type={"button"} variant={"outline"} disabled={loading.value} onClick={handleBack}> 返回设置 </Button></div></form>)}

@@ -151,9 +151,22 @@ onMounted(() => {
 <TableHead className={"w-20"}>状态</TableHead>
 <TableHead className={"w-20"}>优先级</TableHead>
 <TableHead className={"w-36"}>操作</TableHead></TableRow></TableHeader>
+<<<<<<< HEAD
 <TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null))}
 {tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell></TableRow>) : null}
 {(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+=======
+<TableBody >{loading.value ? (
+  <TableRow >
+    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell>
+  </TableRow>
+) : (tableData.value ?? []).length === 0 ? (
+  <TableRow >
+    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell>
+  </TableRow>
+) : (
+  (tableData.value ?? []).map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+>>>>>>> c271976efdbb8bfc83f0dccf586b60607afae6a0
 <TableCell >{row.ruleName}</TableCell>
 <TableCell >{row.ruleType}</TableCell>
 <TableCell className={"max-w-48 truncate"} title={row.apiPattern}>{row.apiPattern}</TableCell>
@@ -163,7 +176,8 @@ onMounted(() => {
 <TableCell ><Switch modelValue={row.enabled} onUpdate={(v) => { toggleStatus(row, v) }} /></TableCell>
 <TableCell >{row.priority}</TableCell>
 <TableCell ><div className={"flex gap-2"}><Button size={"sm"} variant={"outline"} onClick={(e) => { handleEdit(row) }}>编辑</Button>
-<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></TableCell></TableRow>))}</TableBody></Table></div>
+<Button size={"sm"} variant={"destructive"} onClick={(e) => { handleDelete(row) }}>删除</Button></div></TableCell></TableRow>))}
+}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>

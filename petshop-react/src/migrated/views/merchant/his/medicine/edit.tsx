@@ -48,9 +48,9 @@ const handleSubmit = () => {
 <div className={"space-y-2"}><Label >规格</Label>
 <Input placeholder={"请输入规格"} /></div>
 <div className={"space-y-2"}><Label >价格</Label>
-<Input type={"number"} min={"0"} step={"0.01"} placeholder={"请输入价格"} /></div>
+<Input type={"number"} min={0} step={"0.01"} placeholder={"请输入价格"} /></div>
 <div className={"space-y-2"}><Label >库存</Label>
-<Input type={"number"} min={"0"} placeholder={"请输入库存"} /></div>
+<Input type={"number"} min={0} placeholder={"请输入库存"} /></div>
 <div className={"space-y-2"}><Label >生产厂家</Label>
 <Input placeholder={"请输入生产厂家"} /></div>
 <div className={"flex justify-end gap-3 pt-4"}><Button variant={"outline"} onClick={(e) => { router.back() }}>取消</Button>

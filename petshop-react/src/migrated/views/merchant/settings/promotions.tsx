@@ -316,7 +316,7 @@ onMounted(() => {
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table>)}
 null</TabsContent>
 <TabsContent className={"m-0"} value={"active"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
 <TableHead >活动名称</TableHead>
@@ -337,7 +337,7 @@ null</TabsContent>
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
 <TabsContent className={"m-0"} value={"pending"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
 <TableHead >活动名称</TableHead>
 <TableHead className={"w-[100px]"}>类型</TableHead>
@@ -357,7 +357,7 @@ null</TabsContent>
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent>
 <TabsContent className={"m-0"} value={"ended"}><Table ><TableHeader ><TableRow ><TableHead className={"w-[60px]"}>ID</TableHead>
 <TableHead >活动名称</TableHead>
 <TableHead className={"w-[100px]"}>类型</TableHead>
@@ -377,7 +377,7 @@ null</TabsContent>
 <TableCell ><Switch checked={row.isActive} onCheckedChange={(e) => { handleToggleStatus(row) }} /></TableCell>
 <TableCell ><div className={"flex gap-1"}><Button variant={"ghost"} size={"icon"} onClick={(e) => { handleEdit(row) }}><Edit className={"h-4 w-4"} /></Button>
 <Button className={"text-red-600"} variant={"ghost"} size={"icon"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"h-4 w-4"} /></Button></div></TableCell></TableRow>))}
-{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>
+{filteredPromotions.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={9}> 暂无数据 </TableCell></TableRow>) : null}</TableBody></Table></TabsContent></Tabs>
 {pagination.total > 0 ? (<div className={"flex items-center justify-between p-4 border-t"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.total}
  条</span>

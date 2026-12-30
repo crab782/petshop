@@ -210,12 +210,12 @@ null
 <Select ><SelectTrigger ><SelectValue placeholder={"请选择麻醉方式"} /></SelectTrigger>
 <SelectContent >{(anesthesiaTypes)?.map((type) => (<SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>))}</SelectContent></Select></div></div>
 <div className={"grid gap-2"}><Label htmlFor={"estimatedDuration"}>预计时长（分钟）</Label>
-<Input id={"estimatedDuration"} type={"number"} min={"15"} step={"15"} /></div></div></div>
+<Input id={"estimatedDuration"} type={"number"} min={15} step={15} /></div></div></div>
 <div className={"p-6 rounded-lg border bg-card"}><h3 className={"text-base font-semibold mb-4"}>备注信息</h3>
 <div className={"space-y-4"}><div className={"grid gap-2"}><Label htmlFor={"preoperativeNotes"}>术前准备</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"preoperativeNotes"} placeholder={"请输入术前准备事项"} rows={"3"} /></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"preoperativeNotes"} placeholder={"请输入术前准备事项"} rows={3} /></div>
 <div className={"grid gap-2"}><Label htmlFor={"notes"}>备注</Label>
-<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} placeholder={"请输入备注信息"} rows={"2"} /></div></div></div>
+<textarea className={"flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"notes"} placeholder={"请输入备注信息"} rows={2} /></div></div></div>
 <div className={"flex gap-3"}><Button variant={"outline"} onClick={goBack}>取消</Button>
 <Button loading={submitting.value} onClick={handleSubmit}><Save className={"w-4 h-4 mr-1"} />
  提交排期 </Button></div></div>

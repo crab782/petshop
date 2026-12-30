@@ -203,12 +203,24 @@ public class MerchantApplicationController {
     @RequirePermission(value = {"merchant:application:view"})
     public ResponseEntity<ApiResponse<Map<String, Object>>> getMyApplications(
             @RequestParam(defaultValue = "1") @Parameter(description = "页码") int page,
-            @RequestParam(defaultValue = "10") @Parameter(description = "每页大小") int size) {
-        log.info("查询我的申请列表，页码：{}, 大小：{}", page, size);
+            @RequestParam(defaultValue = "10") @Parameter(description = "每页大小") int size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String merchantType,
+            @RequestParam(required = false) String status) {
+        log.info("查询我的申请列表，页码：{}, 大小：{}, keyword：{}, merchantType：{}, status：{}", page, size, keyword, merchantType, status);
         
         Long currentUserId = getCurrentUserId();
         Map<String, Object> params = new HashMap<>();
         params.put("userId", currentUserId);
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            params.put("keyword", keyword.trim());
+        }
+        if (merchantType != null && !merchantType.trim().isEmpty()) {
+            params.put("merchantType", merchantType.trim());
+        }
+        if (status != null && !status.trim().isEmpty()) {
+            params.put("status", status.trim());
+        }
         
         Page<MerchantApplication> mpPage = merchantApplicationService.searchApplications(params, page, size);
         

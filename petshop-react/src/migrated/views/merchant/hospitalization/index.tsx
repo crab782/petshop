@@ -210,7 +210,7 @@ null</div>
 {selectedRecord.value?.petName}
  办理出院手续 </DialogDescription></DialogHeader>
 <div className={"grid gap-4 py-4"}><div className={"grid gap-2"}><Label htmlFor={"dischargeNotes"}>出院备注</Label>
-<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"dischargeNotes"} placeholder={"请输入出院备注（可选）"} rows={"3"} /></div></div>
+<textarea className={"flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"} id={"dischargeNotes"} placeholder={"请输入出院备注（可选）"} rows={3} /></div></div>
 <DialogFooter ><Button variant={"outline"} onClick={(e) => { dischargeDialogVisible.value = false }}>取消</Button>
 <Button onClick={handleDischarge}>确认出院</Button></DialogFooter></DialogContent></Dialog></div>
     ) }

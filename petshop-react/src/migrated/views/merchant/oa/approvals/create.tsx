@@ -127,12 +127,12 @@ onMounted(() => {
 <SelectContent >{(typeOptions)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</SelectContent></Select></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>审批名称 
 <span className={"text-red-500"}>*</span></label>
-<input className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入审批名称"} maxLength={"100"} />
+<input className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入审批名称"} maxLength={100} />
 <div className={"text-xs text-muted-foreground text-right"}>{formData.name?.length || 0}
 /100</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>申请原因 
 <span className={"text-red-500"}>*</span></label>
-<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[120px] focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入申请原因"} maxLength={"1000"} />
+<textarea className={"w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[120px] focus:outline-none focus:ring-2 focus:ring-ring"} placeholder={"请输入申请原因"} maxLength={1000} />
 <div className={"text-xs text-muted-foreground text-right"}>{formData.reason?.length || 0}
 /1000</div></div>
 <div className={"space-y-2"}><label className={"text-sm font-medium"}>附件上传</label>
