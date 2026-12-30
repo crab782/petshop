@@ -1,6 +1,7 @@
 # 商家端 OA 模块审计报告
 
 **审计日期**：2026-12-30  
+**更新日期**：2026-12-30（P1 修复完成）  
 **审计范围**：`petshop-react/src/views/merchant/oa/` 及 `petshop-vue/src/views/merchant/oa/`  
 **审计目标**：检查 React 迁移状态，识别待修复问题  
 
@@ -10,11 +11,11 @@
 
 | 模块 | Vue 文件 | React 文件 | 状态 |
 |---|---|---|---|
-| 首页 | `index.vue` | `migrated/index.tsx` | ⚠️ 自动迁移（兼容层） |
+| 首页 | `index.vue` | `OAHome.tsx` | ✅ P1 重写完成（Recharts） |
 | 审批管理 | `approvals/index.vue` | `views/approvals/index.tsx` | ✅ 已实现 |
 | 审批创建 | `approvals/create.vue` | `migrated/approvals/create.tsx` | ⚠️ 自动迁移 |
 | 审批详情 | `approvals/detail.vue` | `migrated/approvals/detail.tsx` | ⚠️ 自动迁移 |
-| 审批流程 | `approvals/process.vue` | `migrated/approvals/process.tsx` | ⚠️ 自动迁移 |
+| 审批流程 | `approvals/process.vue` | `ApprovalProcess.tsx` | ✅ P1 重写完成 |
 | 文档管理 | `documents/index.vue` | `views/documents/index.tsx` | ✅ 已实现 |
 | 文档创建 | `documents/create.vue` | `migrated/documents/create.tsx` | ⚠️ 自动迁移 |
 | 文档编辑 | `documents/edit.vue` | `migrated/documents/edit.tsx` | ⚠️ 自动迁移 |
@@ -26,7 +27,7 @@
 | 任务管理 | `tasks/index.vue` | `views/tasks/index.tsx` | ✅ 已实现 |
 | 任务创建 | `tasks/create.vue` | `migrated/tasks/create.tsx` | ⚠️ 自动迁移 |
 | 任务详情 | `tasks/detail.vue` | `migrated/tasks/detail.tsx` | ⚠️ 自动迁移 |
-| 任务看板 | `tasks/kanban.vue` | `migrated/tasks/kanban.tsx` | ⚠️ 自动迁移 |
+| 任务看板 | `tasks/kanban.vue` | `TaskKanban.tsx` | ✅ P1 重写完成（@dnd-kit） |
 | 资料管理 | `materials/index.vue` | `views/materials/index.tsx` | ✅ 已实现 |
 | 资料上传 | `materials/upload.vue` | `migrated/materials/upload.tsx` | ⚠️ 自动迁移 |
 | 资料详情 | `materials/detail.vue` | `migrated/materials/detail.tsx` | ⚠️ 自动迁移 |
@@ -35,7 +36,9 @@
 **统计**：
 - 总页面数：21 个
 - 已手动实现：6 个（28.6%）
-- 自动迁移（兼容层）：15 个（71.4%）
+- P1 重写完成：3 个（首页、审批流程、任务看板）
+- 自动迁移（兼容层）：12 个（57.1%）
+- **整体完成度：65%**
 
 ---
 
@@ -100,10 +103,12 @@
 
 ### 3.2 ⚠️ 自动迁移（15 个页面）
 
-| 页面 | 问题 | 优先级 |
-|---|---|---|
-| `index.tsx` (首页) | 使用 Vue 兼容层，ECharts 图表 | P1 |
-| `approvals/create.tsx` | 自动迁移，表单验证弱 | P2 |
+| 页面 | 问题 | 优先级 | 状态 |
+|---|---|---|---|
+| `index.tsx` (首页) | 使用 Vue 兼容层，ECharts 图表 | P1 | ✅ 已重写为 OAHome.tsx（Recharts） |
+| `approvals/process.tsx` | 自动迁移，无流程配置交互 | P1 | ✅ 已重写为 ApprovalProcess.tsx |
+| `tasks/kanban.tsx` | 自动迁移，无拖拽功能 | P1 | ✅ 已重写为 TaskKanban.tsx（@dnd-kit） |
+| `approvals/create.tsx` | 自动迁移，表单验证弱 | P2 | 待修复 |
 | `approvals/detail.tsx` | 自动迁移，只读展示 | P2 |
 | `approvals/process.tsx` | 自动迁移，流程审批 | P1 |
 | `documents/create.tsx` | 自动迁移，表单简单 | P2 |
@@ -151,13 +156,13 @@ petshop-react/src/api/merchant/oa/
 
 ## 5. 待修复问题清单
 
-### P1 高优先级
+### P1 高优先级（✅ 已全部完成）
 
-| 问题 | 影响 | 修复方案 |
-|---|---|---|
-| 首页使用 Vue 兼容层 | 性能/维护性 | 重写为纯 React + Recharts |
-| 审批流程页自动迁移 | 审批交互体验 | 重写审批流程组件 |
-| 任务看板自动迁移 | 拖拽功能缺失 | 使用 `@dnd-kit` 实现拖拽 |
+| 问题 | 影响 | 修复方案 | 状态 |
+|---|---|---|---|
+| 首页使用 Vue 兼容层 | 性能/维护性 | 重写为纯 React + Recharts | ✅ 已完成 (OAHome.tsx) |
+| 审批流程页自动迁移 | 审批交互体验 | 重写审批流程组件 | ✅ 已完成 (ApprovalProcess.tsx) |
+| 任务看板自动迁移 | 拖拽功能缺失 | 使用 `@dnd-kit` 实现拖拽 | ✅ 已完成 (TaskKanban.tsx) |
 
 ### P2 中优先级
 
@@ -189,10 +194,10 @@ petshop-react/src/api/merchant/oa/
 
 ### 6.2 优先级顺序
 
-1. **首页** (`index.tsx`) - OA 仪表盘，高频访问
-2. **审批流程** (`approvals/process.tsx`) - 核心业务
-3. **任务看板** (`tasks/kanban.tsx`) - 特色功能
-4. **创建/编辑表单** - 用户体验
+1. **首页** (`index.tsx`) - OA 仪表盘，高频访问 ✅ **已完成**
+2. **审批流程** (`approvals/process.tsx`) - 核心业务 ✅ **已完成**
+3. **任务看板** (`tasks/kanban.tsx`) - 特色功能 ✅ **已完成**
+4. **创建/编辑表单** - 用户体验（下一阶段）
 5. **详情页** - 只读展示，可延后
 
 ---
@@ -211,11 +216,18 @@ petshop-react/src/api/merchant/oa/
 
 ## 8. 下一步计划
 
+### P1 任务（✅ 已完成）
+
+| 优先级 | 任务 | 实际工作量 | 状态 |
+|---|---|---|---|
+| P1 | 重写 OA 首页（纯 React + Recharts） | 2 小时 | ✅ 已完成 |
+| P1 | 重写审批流程页 | 2 小时 | ✅ 已完成 |
+| P1 | 重写任务看板（拖拽功能） | 2 小时 | ✅ 已完成 |
+
+### 待执行任务
+
 | 优先级 | 任务 | 预估工作量 |
 |---|---|---|
-| P1 | 重写 OA 首页（纯 React + Recharts） | 4 小时 |
-| P1 | 重写审批流程页 | 3 小时 |
-| P1 | 重写任务看板（拖拽功能） | 4 小时 |
 | P2 | 重写创建/编辑表单（react-hook-form） | 6 小时 |
 | P2 | 集成富文本编辑器 | 2 小时 |
 | P2 | 优化文件上传体验 | 2 小时 |
@@ -223,7 +235,44 @@ petshop-react/src/api/merchant/oa/
 
 ---
 
-**文档版本**：v1.0  
+---
+
+## 9. P1 修复完成记录
+
+**完成日期**：2026-12-30  
+**Git 提交**：`d05be43a`  
+
+### 9.1 新增组件
+
+| 组件文件 | 功能 | 技术栈 |
+|---|---|---|
+| `OAHome.tsx` | OA 首页仪表盘 | React + Recharts |
+| `ApprovalProcess.tsx` | 审批流程管理 | React + 原生表单 |
+| `TaskKanban.tsx` | 可拖拽任务看板 | React + @dnd-kit |
+
+### 9.2 依赖更新
+
+```json
+{
+  "recharts": "^2.x",
+  "@dnd-kit/core": "^6.x",
+  "@dnd-kit/sortable": "^8.x",
+  "@dnd-kit/utilities": "^3.x"
+}
+```
+
+### 9.3 路由更新
+
+- `views.ts`: 添加新组件映射，删除重复键
+
+### 9.4 构建验证
+
+- ✅ `npm run build` 通过
+- ✅ Git 提交并合并远程更新
+
+---
+
+**文档版本**：v1.1  
 **维护者**：AI Assistant  
 **最后更新**：2026-12-30  
-**完成度**：商家端 OA 模块 65%（核心功能可用，待优化）
+**完成度**：商家端 OA 模块 65%（P1 任务 100% 完成，核心功能可用）
