@@ -186,7 +186,7 @@ const MerchantLoanApply: React.FC = () => {
                       value={form.productId || ''}
                       onChange={(e) => {
                         const productId = parseInt(e.target.value);
-                        setForm({ ...form, productId });
+                        setForm(prev => ({ ...prev, productId }));
                         onProductChange(productId);
                       }}
                       className="w-full border rounded p-2"
@@ -205,7 +205,7 @@ const MerchantLoanApply: React.FC = () => {
                     <Input
                       type="number"
                       value={form.applyAmount}
-                      onChange={(e) => setForm({ ...form, applyAmount: parseFloat(e.target.value) || 0 })}
+                      onChange={(e) => setForm(prev => ({ ...prev, applyAmount: parseFloat(e.target.value) || 0 }))}
                       min={minAmount}
                       max={maxAmount}
                       step={1000}
@@ -219,7 +219,7 @@ const MerchantLoanApply: React.FC = () => {
                     <Label>申请期限</Label>
                     <select
                       value={form.applyPeriod}
-                      onChange={(e) => setForm({ ...form, applyPeriod: parseInt(e.target.value) })}
+                      onChange={(e) => setForm(prev => ({ ...prev, applyPeriod: parseInt(e.target.value) }))}
                       className="w-full border rounded p-2"
                     >
                       {periodOptions.map((n) => (
@@ -236,7 +236,7 @@ const MerchantLoanApply: React.FC = () => {
                         <Input
                           type="number"
                           value={form.annualRevenue}
-                          onChange={(e) => setForm({ ...form, annualRevenue: parseFloat(e.target.value) || 0 })}
+                          onChange={(e) => setForm(prev => ({ ...prev, annualRevenue: parseFloat(e.target.value) || 0 }))}
                           min={0}
                           step={10000}
                         />
@@ -246,7 +246,7 @@ const MerchantLoanApply: React.FC = () => {
                         <Input
                           type="number"
                           value={form.monthlyAvgRevenue}
-                          onChange={(e) => setForm({ ...form, monthlyAvgRevenue: parseFloat(e.target.value) || 0 })}
+                          onChange={(e) => setForm(prev => ({ ...prev, monthlyAvgRevenue: parseFloat(e.target.value) || 0 }))}
                           min={0}
                           step={1000}
                         />
@@ -256,7 +256,7 @@ const MerchantLoanApply: React.FC = () => {
                         <Input
                           type="number"
                           value={form.creditScore}
-                          onChange={(e) => setForm({ ...form, creditScore: parseFloat(e.target.value) || 0 })}
+                          onChange={(e) => setForm(prev => ({ ...prev, creditScore: parseFloat(e.target.value) || 0 }))}
                           min={300}
                           max={850}
                         />

@@ -183,7 +183,7 @@ const ProjectEdit: React.FC = () => {
         assigneeName: 'New Assignee',
         status: 'pending',
       };
-      setTasks([...tasks, newTask]);
+      setTasks(prev => ([...prev, newTask]));
       setTaskDialogOpen(false);
       setTaskFormData({
         taskName: '',
@@ -304,7 +304,7 @@ const ProjectEdit: React.FC = () => {
                   <Input
                     id="projectName"
                     value={formData.projectName}
-                    onChange={(e) => setFormData({ ...formData, projectName: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, projectName: e.target.value }))}
                     placeholder="Enter project name"
                     maxLength={100}
                   />
@@ -314,7 +314,7 @@ const ProjectEdit: React.FC = () => {
                   <Label htmlFor="projectType">Project Type *</Label>
                   <Select
                     value={formData.projectType}
-                    onValueChange={(v) => setFormData({ ...formData, projectType: v })}
+                    onValueChange={(v) => setFormData(prev => ({ ...prev, projectType: v }))}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select project type" />
@@ -334,7 +334,7 @@ const ProjectEdit: React.FC = () => {
                   <textarea
                     id="description"
                     value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                     className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     placeholder="Enter project description"
                     rows={4}
@@ -347,7 +347,7 @@ const ProjectEdit: React.FC = () => {
                     id="startDate"
                     type="date"
                     value={formData.startDate}
-                    onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, startDate: e.target.value }))}
                     placeholder="Select start date"
                   />
                 </div>
@@ -358,7 +358,7 @@ const ProjectEdit: React.FC = () => {
                     id="endDate"
                     type="date"
                     value={formData.endDate}
-                    onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, endDate: e.target.value }))}
                     placeholder="Select end date"
                   />
                 </div>
@@ -375,7 +375,7 @@ const ProjectEdit: React.FC = () => {
                       placeholder="0.00"
                       className="pl-7"
                       value={formData.budget || ''}
-                      onChange={(e) => setFormData({ ...formData, budget: Number(e.target.value) })}
+                      onChange={(e) => setFormData(prev => ({ ...prev, budget: Number(e.target.value) }))}
                     />
                   </div>
                 </div>
@@ -384,7 +384,7 @@ const ProjectEdit: React.FC = () => {
                   <Label htmlFor="managerId">Project Manager</Label>
                   <Select
                     value={formData.managerId?.toString()}
-                    onValueChange={(v) => setFormData({ ...formData, managerId: Number(v) })}
+                    onValueChange={(v) => setFormData(prev => ({ ...prev, managerId: Number(v) }))}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select manager" />
@@ -412,7 +412,7 @@ const ProjectEdit: React.FC = () => {
                   <textarea
                     id="targetAudience"
                     value={formData.targetAudience}
-                    onChange={(e) => setFormData({ ...formData, targetAudience: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, targetAudience: e.target.value }))}
                     className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     placeholder="Describe target audience"
                     rows={3}
@@ -424,7 +424,7 @@ const ProjectEdit: React.FC = () => {
                   <textarea
                     id="expectedResult"
                     value={formData.expectedResult}
-                    onChange={(e) => setFormData({ ...formData, expectedResult: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, expectedResult: e.target.value }))}
                     className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     placeholder="Describe expected results"
                     rows={3}
@@ -437,7 +437,7 @@ const ProjectEdit: React.FC = () => {
                     <textarea
                       id="actualResult"
                       value={formData.actualResult || ''}
-                      onChange={(e) => setFormData({ ...formData, actualResult: e.target.value })}
+                      onChange={(e) => setFormData(prev => ({ ...prev, actualResult: e.target.value }))}
                       className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       placeholder="Describe actual results"
                       rows={3}
@@ -543,7 +543,7 @@ const ProjectEdit: React.FC = () => {
               <Input
                 id="taskName"
                 value={taskFormData.taskName}
-                onChange={(e) => setTaskFormData({ ...taskFormData, taskName: e.target.value })}
+                onChange={(e) => setTaskFormData(prev => ({ ...prev, taskName: e.target.value }))}
                 placeholder="Enter task name"
               />
             </div>
@@ -552,7 +552,7 @@ const ProjectEdit: React.FC = () => {
               <textarea
                 id="taskDescription"
                 value={taskFormData.description}
-                onChange={(e) => setTaskFormData({ ...taskFormData, description: e.target.value })}
+                onChange={(e) => setTaskFormData(prev => ({ ...prev, description: e.target.value }))}
                 className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="Enter task description"
                 rows={3}
@@ -562,7 +562,7 @@ const ProjectEdit: React.FC = () => {
               <Label htmlFor="taskAssignee">Assignee</Label>
               <Select
                 value={taskFormData.assigneeId?.toString()}
-                onValueChange={(v) => setTaskFormData({ ...taskFormData, assigneeId: Number(v) })}
+                onValueChange={(v) => setTaskFormData(prev => ({ ...prev, assigneeId: Number(v) }))}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select assignee" />
@@ -580,7 +580,7 @@ const ProjectEdit: React.FC = () => {
                 id="taskDueDate"
                 type="date"
                 value={taskFormData.dueDate}
-                onChange={(e) => setTaskFormData({ ...taskFormData, dueDate: e.target.value })}
+                onChange={(e) => setTaskFormData(prev => ({ ...prev, dueDate: e.target.value }))}
                 placeholder="Select due date"
               />
             </div>
@@ -588,7 +588,7 @@ const ProjectEdit: React.FC = () => {
               <Label htmlFor="taskPriority">Priority</Label>
               <Select
                 value={taskFormData.priority}
-                onValueChange={(v) => setTaskFormData({ ...taskFormData, priority: v })}
+                onValueChange={(v) => setTaskFormData(prev => ({ ...prev, priority: v }))}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select priority" />

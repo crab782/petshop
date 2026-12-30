@@ -91,7 +91,7 @@ const UserManage = () => {
     if (isUserSelected(user)) {
       setSelectedUsers(selectedUsers.filter(u => u.id !== user.id))
     } else {
-      setSelectedUsers([...selectedUsers, user])
+      setSelectedUsers(prev => ([...prev, user]))
     }
   }
 

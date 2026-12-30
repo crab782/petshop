@@ -29,7 +29,7 @@ const ScheduleEdit: React.FC = () => {
             <Label>员工</Label>
             <select
               value={form.staffId}
-              onChange={(e) => setForm({ ...form, staffId: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, staffId: e.target.value }))}
               className="w-full border rounded p-2"
             >
               <option value="">请选择员工</option>
@@ -42,14 +42,14 @@ const ScheduleEdit: React.FC = () => {
             <Input
               type="date"
               value={form.date}
-              onChange={(e) => setForm({ ...form, date: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, date: e.target.value }))}
             />
           </div>
           <div className="space-y-2">
             <Label>班次类型</Label>
             <select
               value={form.shiftType}
-              onChange={(e) => setForm({ ...form, shiftType: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, shiftType: e.target.value }))}
               className="w-full border rounded p-2"
             >
               <option value="morning">早班</option>
@@ -65,7 +65,7 @@ const ScheduleEdit: React.FC = () => {
               <Input
                 type="time"
                 value={form.startTime}
-                onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, startTime: e.target.value }))}
               />
             </div>
             <div className="space-y-2">
@@ -73,7 +73,7 @@ const ScheduleEdit: React.FC = () => {
               <Input
                 type="time"
                 value={form.endTime}
-                onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, endTime: e.target.value }))}
               />
             </div>
           </div>
@@ -81,7 +81,7 @@ const ScheduleEdit: React.FC = () => {
             <Label>备注</Label>
             <textarea
               value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, notes: e.target.value }))}
               className="w-full border rounded p-2 min-h-[80px]"
             />
           </div>

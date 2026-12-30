@@ -97,7 +97,7 @@ const UserMerchant: React.FC = () => {
         merchant.isFavorited = true
         message.success('收藏成功')
       }
-      setMerchantList([...merchantList])
+      setMerchantList(prev => [...prev])
     } catch {
       message.error('操作失败')
     }

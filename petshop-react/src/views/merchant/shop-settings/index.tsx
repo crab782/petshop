@@ -547,13 +547,13 @@ export default function ShopSettingsPage() {
           <DialogDescription className="sr-only">修改商家登录密码</DialogDescription>
           <div className="space-y-4">
             <PasswordField id="oldPassword" label="原密码" value={passwordForm.oldPassword} visible={showPassword}
-              onToggle={() => setShowPassword(!showPassword)} onChange={(v) => setPasswordForm((p) => ({ ...p, oldPassword: v }))}
+              onToggle={() => setShowPassword(prev => !prev)} onChange={(v) => setPasswordForm((p) => ({ ...p, oldPassword: v }))}
               error={passwordErrors.oldPassword} placeholder="请输入原密码" />
             <PasswordField id="newPassword" label="新密码" value={passwordForm.newPassword} visible={showNewPassword}
-              onToggle={() => setShowNewPassword(!showNewPassword)} onChange={(v) => setPasswordForm((p) => ({ ...p, newPassword: v }))}
+              onToggle={() => setShowNewPassword(prev => !prev)} onChange={(v) => setPasswordForm((p) => ({ ...p, newPassword: v }))}
               error={passwordErrors.newPassword} placeholder="请输入新密码（至少6位）" />
             <PasswordField id="confirmPassword" label="确认密码" value={passwordForm.confirmPassword} visible={showConfirmPassword}
-              onToggle={() => setShowConfirmPassword(!showConfirmPassword)} onChange={(v) => setPasswordForm((p) => ({ ...p, confirmPassword: v }))}
+              onToggle={() => setShowConfirmPassword(prev => !prev)} onChange={(v) => setPasswordForm((p) => ({ ...p, confirmPassword: v }))}
               error={passwordErrors.confirmPassword} placeholder="请再次输入新密码" />
           </div>
           <DialogFooter>

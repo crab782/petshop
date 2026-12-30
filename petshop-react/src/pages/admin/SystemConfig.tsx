@@ -148,7 +148,7 @@ const SystemConfig: React.FC = () => {
         setConfigItems(configItems.map((item) => (item.id === currentConfigItem.id ? { ...item, ...values } : item)))
         message.success('更新成功')
       } else {
-        setConfigItems([...configItems, { ...values, id: Date.now() }])
+        setConfigItems(prev => ([...prev, { ...values, id: Date.now() }]))
         message.success('添加成功')
       }
       setIsConfigModalVisible(false)

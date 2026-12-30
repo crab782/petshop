@@ -62,7 +62,7 @@ const RoleEdit: React.FC = () => {
             <Label>角色名称 <span className="text-red-500">*</span></Label>
             <Input
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
               placeholder="请输入角色名称"
             />
           </div>
@@ -70,7 +70,7 @@ const RoleEdit: React.FC = () => {
             <Label>描述</Label>
             <textarea
               value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, description: e.target.value }))}
               className="w-full border rounded p-2 min-h-[100px]"
               placeholder="请输入角色描述"
             />

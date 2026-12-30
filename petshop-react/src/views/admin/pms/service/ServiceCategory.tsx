@@ -270,13 +270,13 @@ const ServiceCategory: React.FC = () => {
               <Label>Category Name *</Label>
               <Input
                 value={formData.categoryName}
-                onChange={(e) => setFormData({ ...formData, categoryName: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, categoryName: e.target.value }))}
                 placeholder="Enter category name"
               />
             </div>
             <div className="space-y-2">
               <Label>Parent Category</Label>
-              <Select value={formData.parentId} onValueChange={(v) => setFormData({ ...formData, parentId: v })}>
+              <Select value={formData.parentId} onValueChange={(v) => setFormData(prev => ({ ...prev, parentId: v }))}>
                 <SelectTrigger>
                   <SelectValue placeholder="None" />
                 </SelectTrigger>
@@ -292,18 +292,18 @@ const ServiceCategory: React.FC = () => {
               <Label>Description</Label>
               <textarea
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Sort Order</Label>
-                <Input type="number" min="0" value={formData.sortOrder} onChange={(e) => setFormData({ ...formData, sortOrder: Number(e.target.value) })} />
+                <Input type="number" min="0" value={formData.sortOrder} onChange={(e) => setFormData(prev => ({ ...prev, sortOrder: Number(e.target.value) }))} />
               </div>
               <div className="space-y-2">
                 <Label>Status</Label>
-                <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v as 'active' | 'inactive' })}>
+                <Select value={formData.status} onValueChange={(v) => setFormData(prev => ({ ...prev, status: v as 'active' | 'inactive' }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="active">Active</SelectItem>

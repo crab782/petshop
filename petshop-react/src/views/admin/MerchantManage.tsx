@@ -135,7 +135,7 @@ const MerchantManage = () => {
     if (isMerchantSelected(merchant)) {
       setSelectedIds(selectedIds.filter(id => id !== merchant.id))
     } else {
-      setSelectedIds([...selectedIds, merchant.id])
+      setSelectedIds(prev => ([...prev, merchant.id]))
     }
   }
 

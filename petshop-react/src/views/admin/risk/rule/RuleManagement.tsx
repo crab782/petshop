@@ -144,31 +144,31 @@ const RuleManagement: React.FC = () => {
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>{editingRule ? 'Edit Rule' : 'New Rule'}</DialogTitle><DialogDescription>Fill in the rule information</DialogDescription></DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="space-y-2"><Label>Rule Name *</Label><Input value={formData.ruleName} onChange={(e) => setFormData({ ...formData, ruleName: e.target.value })} placeholder="Enter rule name" /></div>
+            <div className="space-y-2"><Label>Rule Name *</Label><Input value={formData.ruleName} onChange={(e) => setFormData(prev => ({ ...prev, ruleName: e.target.value }))} placeholder="Enter rule name" /></div>
             <div className="space-y-2"><Label>Rule Type</Label>
-              <Select value={formData.ruleType} onValueChange={(v) => setFormData({ ...formData, ruleType: v as 'content' | 'transaction' | 'behavior' | 'system' })}>
+              <Select value={formData.ruleType} onValueChange={(v) => setFormData(prev => ({ ...prev, ruleType: v as 'content' | 'transaction' | 'behavior' | 'system' }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="content">Content</SelectItem><SelectItem value="transaction">Transaction</SelectItem><SelectItem value="behavior">Behavior</SelectItem><SelectItem value="system">System</SelectItem></SelectContent>
               </Select>
             </div>
-            <div className="space-y-2"><Label>Description</Label><textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></div>
-            <div className="space-y-2"><Label>Conditions</Label><Input value={formData.conditions} onChange={(e) => setFormData({ ...formData, conditions: e.target.value })} placeholder="Enter conditions" /></div>
+            <div className="space-y-2"><Label>Description</Label><textarea value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></div>
+            <div className="space-y-2"><Label>Conditions</Label><Input value={formData.conditions} onChange={(e) => setFormData(prev => ({ ...prev, conditions: e.target.value }))} placeholder="Enter conditions" /></div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2"><Label>Action</Label>
-                <Select value={formData.action} onValueChange={(v) => setFormData({ ...formData, action: v as 'warn' | 'block' | 'review' | 'notify' })}>
+                <Select value={formData.action} onValueChange={(v) => setFormData(prev => ({ ...prev, action: v as 'warn' | 'block' | 'review' | 'notify' }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="warn">Warn</SelectItem><SelectItem value="block">Block</SelectItem><SelectItem value="review">Review</SelectItem><SelectItem value="notify">Notify</SelectItem></SelectContent>
                 </Select>
               </div>
               <div className="space-y-2"><Label>Severity</Label>
-                <Select value={formData.severity} onValueChange={(v) => setFormData({ ...formData, severity: v as 'low' | 'medium' | 'high' | 'critical' })}>
+                <Select value={formData.severity} onValueChange={(v) => setFormData(prev => ({ ...prev, severity: v as 'low' | 'medium' | 'high' | 'critical' }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="low">Low</SelectItem><SelectItem value="medium">Medium</SelectItem><SelectItem value="high">High</SelectItem><SelectItem value="critical">Critical</SelectItem></SelectContent>
                 </Select>
               </div>
             </div>
             <div className="space-y-2"><Label>Status</Label>
-              <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v as 'active' | 'inactive' })}>
+              <Select value={formData.status} onValueChange={(v) => setFormData(prev => ({ ...prev, status: v as 'active' | 'inactive' }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="inactive">Inactive</SelectItem></SelectContent>
               </Select>

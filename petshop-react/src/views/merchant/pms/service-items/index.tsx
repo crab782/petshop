@@ -162,7 +162,7 @@ const ServiceItemsPage: React.FC = () => {
   const handleSelectRow = (row: PmsServiceItem, checked: boolean) => {
     if (checked) {
       if (!selectedRows.find(r => r.id === row.id)) {
-        setSelectedRows([...selectedRows, row])
+        setSelectedRows(prev => ([...prev, row]))
       }
     } else {
       setSelectedRows(selectedRows.filter(r => r.id !== row.id))
@@ -504,11 +504,11 @@ const ServiceItemsPage: React.FC = () => {
                 <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === 1} onClick={() => setPage(1)}>
                   <ChevronsLeft className="h-4 w-4" />
                 </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === 1} onClick={() => setPage(page - 1)}>
+                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === 1} onClick={() => setPage(prev => prev - 1)}>
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <span className="px-3 text-sm">{page} / {totalPages}</span>
-                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === totalPages} onClick={() => setPage(page + 1)}>
+                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === totalPages} onClick={() => setPage(prev => prev + 1)}>
                   <ChevronRight className="h-4 w-4" />
                 </Button>
                 <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === totalPages} onClick={() => setPage(totalPages)}>

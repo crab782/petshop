@@ -227,14 +227,14 @@ const CRMDashboard = () => {
           <div className="flex flex-wrap gap-3 mb-4 p-4 bg-gray-50 rounded-lg">
             <Input
               value={searchForm.keyword}
-              onChange={(e) => setSearchForm({ ...searchForm, keyword: e.target.value })}
+              onChange={(e) => setSearchForm(prev => ({ ...prev, keyword: e.target.value }))}
               placeholder="搜索会员名称/手机号"
               className="max-w-xs"
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
             <select
               value={searchForm.status}
-              onChange={(e) => setSearchForm({ ...searchForm, status: e.target.value })}
+              onChange={(e) => setSearchForm(prev => ({ ...prev, status: e.target.value }))}
               className="px-3 py-2 border rounded-md text-sm"
             >
               <option value="">全部状态</option>
@@ -380,7 +380,7 @@ const CRMDashboard = () => {
               <label className="text-sm font-medium mb-1 block">回访方式</label>
               <select
                 value={quickFollowupForm.type}
-                onChange={(e) => setQuickFollowupForm({ ...quickFollowupForm, type: e.target.value as 'phone' | 'visit' | 'wechat' | 'email' })}
+                onChange={(e) => setQuickFollowupForm(prev => ({ ...prev, type: e.target.value as 'phone' | 'visit' | 'wechat' | 'email' }))}
                 className="w-full px-3 py-2 border rounded-md"
               >
                 <option value="phone">电话回访</option>
@@ -393,7 +393,7 @@ const CRMDashboard = () => {
               <label className="text-sm font-medium mb-1 block">回访内容</label>
               <textarea
                 value={quickFollowupForm.content}
-                onChange={(e) => setQuickFollowupForm({ ...quickFollowupForm, content: e.target.value })}
+                onChange={(e) => setQuickFollowupForm(prev => ({ ...prev, content: e.target.value }))}
                 rows={4}
                 className="w-full px-3 py-2 border rounded-md resize-none"
                 placeholder="请输入回访内容"

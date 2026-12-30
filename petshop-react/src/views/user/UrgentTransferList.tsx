@@ -220,7 +220,7 @@ const UrgentTransferList: React.FC = () => {
         <Button
           type={showFilterPanel ? 'primary' : 'default'}
           icon={<Search size={16} />}
-          onClick={() => setShowFilterPanel(!showFilterPanel)}
+          onClick={() => setShowFilterPanel(prev => !prev)}
         >
           {showFilterPanel ? '收起筛选' : '高级筛选'}
         </Button>

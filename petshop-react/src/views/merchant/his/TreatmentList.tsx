@@ -152,7 +152,7 @@ const TreatmentList = () => {
               <label className="text-sm font-medium">关键字</label>
               <Input
                 value={searchForm.keyword}
-                onChange={(e) => setSearchForm({ ...searchForm, keyword: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, keyword: e.target.value }))}
                 placeholder="宠物名称/诊断"
                 className="w-48"
               />
@@ -162,7 +162,7 @@ const TreatmentList = () => {
               <label className="text-sm font-medium">治疗类型</label>
               <select
                 value={searchForm.treatmentType}
-                onChange={(e) => setSearchForm({ ...searchForm, treatmentType: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, treatmentType: e.target.value }))}
                 className="px-3 py-2 border rounded-md text-sm w-36"
               >
                 <option value="">请选择</option>
@@ -177,7 +177,7 @@ const TreatmentList = () => {
               <label className="text-sm font-medium">状态</label>
               <select
                 value={searchForm.status}
-                onChange={(e) => setSearchForm({ ...searchForm, status: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, status: e.target.value }))}
                 className="px-3 py-2 border rounded-md text-sm w-32"
               >
                 <option value="">请选择</option>
@@ -192,7 +192,7 @@ const TreatmentList = () => {
               <label className="text-sm font-medium">开始日期</label>
               <Input
                 value={searchForm.startDate}
-                onChange={(e) => setSearchForm({ ...searchForm, startDate: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, startDate: e.target.value }))}
                 type="date"
                 className="w-36"
               />
@@ -202,7 +202,7 @@ const TreatmentList = () => {
               <label className="text-sm font-medium">结束日期</label>
               <Input
                 value={searchForm.endDate}
-                onChange={(e) => setSearchForm({ ...searchForm, endDate: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, endDate: e.target.value }))}
                 type="date"
                 className="w-36"
               />

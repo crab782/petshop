@@ -116,7 +116,7 @@ const Queue: React.FC = () => {
             </div>
             <div className="flex justify-center gap-4">
               {currentCustomer.status === 'called' && (
-                <Button onClick={() => setCurrentCustomer({ ...currentCustomer, status: 'serving' })} size="lg">
+                <Button onClick={() => setCurrentCustomer(prev => ({ ...prev, status: 'serving' }))} size="lg">
                   开始服务
                 </Button>
               )}

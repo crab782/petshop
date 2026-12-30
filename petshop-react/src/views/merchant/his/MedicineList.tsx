@@ -117,7 +117,7 @@ const MedicineList = () => {
               <label className="text-sm font-medium">关键字</label>
               <Input
                 value={searchForm.keyword}
-                onChange={(e) => setSearchForm({ ...searchForm, keyword: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, keyword: e.target.value }))}
                 placeholder="药品名称"
                 className="w-48"
               />
@@ -127,7 +127,7 @@ const MedicineList = () => {
               <label className="text-sm font-medium">药品类型</label>
               <select
                 value={searchForm.type}
-                onChange={(e) => setSearchForm({ ...searchForm, type: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, type: e.target.value }))}
                 className="px-3 py-2 border rounded-md text-sm w-36"
               >
                 <option value="">全部</option>
@@ -142,7 +142,7 @@ const MedicineList = () => {
               <label className="text-sm font-medium">状态</label>
               <select
                 value={searchForm.status}
-                onChange={(e) => setSearchForm({ ...searchForm, status: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, status: e.target.value }))}
                 className="px-3 py-2 border rounded-md text-sm w-32"
               >
                 <option value="">全部</option>

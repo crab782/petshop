@@ -36,14 +36,14 @@ export default function MeetingCreate() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label className="mb-1 block">会议标题</Label>
-              <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="请输入会议标题" />
+              <Input value={form.title} onChange={(e) => setForm(prev => ({ ...prev, title: e.target.value }))} placeholder="请输入会议标题" />
             </div>
 
             <div>
               <Label className="mb-1 block">会议类型</Label>
               <select
                 value={form.meetingType}
-                onChange={(e) => setForm({ ...form, meetingType: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, meetingType: e.target.value }))}
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="team">团队会议</option>
@@ -57,29 +57,29 @@ export default function MeetingCreate() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label className="mb-1 block">开始时间</Label>
-                <Input type="datetime-local" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />
+                <Input type="datetime-local" value={form.startTime} onChange={(e) => setForm(prev => ({ ...prev, startTime: e.target.value }))} />
               </div>
               <div>
                 <Label className="mb-1 block">结束时间</Label>
-                <Input type="datetime-local" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} />
+                <Input type="datetime-local" value={form.endTime} onChange={(e) => setForm(prev => ({ ...prev, endTime: e.target.value }))} />
               </div>
             </div>
 
             <div>
               <Label className="mb-1 block">会议地点</Label>
-              <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="请输入会议地点" />
+              <Input value={form.location} onChange={(e) => setForm(prev => ({ ...prev, location: e.target.value }))} placeholder="请输入会议地点" />
             </div>
 
             <div>
               <Label className="mb-1 block">参会人员</Label>
-              <Input value={form.participants} onChange={(e) => setForm({ ...form, participants: e.target.value })} placeholder="请输入参会人员，用逗号分隔" />
+              <Input value={form.participants} onChange={(e) => setForm(prev => ({ ...prev, participants: e.target.value }))} placeholder="请输入参会人员，用逗号分隔" />
             </div>
 
             <div>
               <Label className="mb-1 block">会议议程</Label>
               <textarea
                 value={form.agenda}
-                onChange={(e) => setForm({ ...form, agenda: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, agenda: e.target.value }))}
                 rows={6}
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="请输入会议议程"

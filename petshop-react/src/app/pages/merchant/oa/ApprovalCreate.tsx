@@ -34,14 +34,14 @@ export default function ApprovalCreate() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label className="mb-1 block">审批标题</Label>
-              <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="请输入审批标题" />
+              <Input value={form.title} onChange={(e) => setForm(prev => ({ ...prev, title: e.target.value }))} placeholder="请输入审批标题" />
             </div>
 
             <div>
               <Label className="mb-1 block">审批类型</Label>
               <select
                 value={form.approvalType}
-                onChange={(e) => setForm({ ...form, approvalType: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, approvalType: e.target.value }))}
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="leave">请假审批</option>
@@ -56,7 +56,7 @@ export default function ApprovalCreate() {
               <Label className="mb-1 block">审批内容</Label>
               <textarea
                 value={form.content}
-                onChange={(e) => setForm({ ...form, content: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, content: e.target.value }))}
                 rows={6}
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="请输入审批内容"
@@ -69,7 +69,7 @@ export default function ApprovalCreate() {
                 <Input
                   type="number"
                   value={form.amount}
-                  onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })}
+                  onChange={(e) => setForm(prev => ({ ...prev, amount: Number(e.target.value) }))}
                   placeholder="请输入金额"
                 />
               </div>
@@ -79,7 +79,7 @@ export default function ApprovalCreate() {
               <Label className="mb-1 block">附件</Label>
               <input
                 type="file"
-                onChange={(e) => setForm({ ...form, attachment: e.target.files?.[0] || null })}
+                onChange={(e) => setForm(prev => ({ ...prev, attachment: e.target.files?.[0] || null }))}
                 className="w-full"
               />
             </div>

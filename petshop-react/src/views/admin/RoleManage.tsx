@@ -119,7 +119,7 @@ const RoleManage = () => {
   const handleRowSelect = (row: Role, checked: boolean) => {
     if (checked) {
       if (!selectedRows.find(r => r.id === row.id)) {
-        setSelectedRows([...selectedRows, row])
+        setSelectedRows(prev => ([...prev, row]))
       }
     } else {
       setSelectedRows(selectedRows.filter(r => r.id !== row.id))

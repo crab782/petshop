@@ -226,7 +226,7 @@ export default function TechnicianEdit() {
                     key={type}
                     type="button"
                     variant={form.technicianType === type ? 'default' : 'outline'}
-                    onClick={() => setForm({ ...form, technicianType: type })}
+                    onClick={() => setForm(prev => ({ ...prev, technicianType: type }))}
                   >
                     {{ technician: '技师', veterinarian: '兽医', nurse: '护士' }[type]}
                   </Button>
@@ -240,7 +240,7 @@ export default function TechnicianEdit() {
                 <Input
                   id="employeeNo"
                   value={form.employeeNo}
-                  onChange={(e) => setForm({ ...form, employeeNo: e.target.value })}
+                  onChange={(e) => setForm(prev => ({ ...prev, employeeNo: e.target.value }))}
                   placeholder="请输入工号"
                   className={errors.employeeNo ? 'border-red-500' : ''}
                 />
@@ -251,7 +251,7 @@ export default function TechnicianEdit() {
                 <Input
                   id="name"
                   value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="请输入姓名"
                   className={errors.name ? 'border-red-500' : ''}
                 />
@@ -268,7 +268,7 @@ export default function TechnicianEdit() {
                       type="radio"
                       value="male"
                       checked={form.gender === 'male'}
-                      onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                      onChange={(e) => setForm(prev => ({ ...prev, gender: e.target.value }))}
                       className="w-4 h-4"
                     />
                     <span>男</span>
@@ -278,7 +278,7 @@ export default function TechnicianEdit() {
                       type="radio"
                       value="female"
                       checked={form.gender === 'female'}
-                      onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                      onChange={(e) => setForm(prev => ({ ...prev, gender: e.target.value }))}
                       className="w-4 h-4"
                     />
                     <span>女</span>
@@ -290,7 +290,7 @@ export default function TechnicianEdit() {
                 <Input
                   id="phone"
                   value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
                   placeholder="请输入联系电话"
                   className={errors.phone ? 'border-red-500' : ''}
                 />
@@ -304,7 +304,7 @@ export default function TechnicianEdit() {
                 <Input
                   id="email"
                   value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  onChange={(e) => setForm(prev => ({ ...prev, email: e.target.value }))}
                   placeholder="请输入邮箱"
                   className={errors.email ? 'border-red-500' : ''}
                 />
@@ -316,7 +316,7 @@ export default function TechnicianEdit() {
                   id="hireDate"
                   type="date"
                   value={form.hireDate}
-                  onChange={(e) => setForm({ ...form, hireDate: e.target.value })}
+                  onChange={(e) => setForm(prev => ({ ...prev, hireDate: e.target.value }))}
                   className={errors.hireDate ? 'border-red-500' : ''}
                 />
                 {errors.hireDate && <p className="text-red-500 text-sm mt-1">{errors.hireDate}</p>}
@@ -326,7 +326,7 @@ export default function TechnicianEdit() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="level" className="mb-2 block">技能等级 <span className="text-red-500">*</span></Label>
-                <Select value={form.level} onValueChange={(value) => setForm({ ...form, level: value })}>
+                <Select value={form.level} onValueChange={(value) => setForm(prev => ({ ...prev, level: value }))}>
                   <SelectTrigger>
                     <SelectValue placeholder="请选择技能等级" />
                   </SelectTrigger>
@@ -348,7 +348,7 @@ export default function TechnicianEdit() {
                   max="100"
                   step="1"
                   value={form.commissionRate}
-                  onChange={(e) => setForm({ ...form, commissionRate: Number(e.target.value) })}
+                  onChange={(e) => setForm(prev => ({ ...prev, commissionRate: Number(e.target.value) }))}
                   className={errors.commissionRate ? 'border-red-500' : ''}
                 />
                 {errors.commissionRate && <p className="text-red-500 text-sm mt-1">{errors.commissionRate}</p>}
@@ -364,14 +364,14 @@ export default function TechnicianEdit() {
                   min="0"
                   step="100"
                   value={form.baseSalary}
-                  onChange={(e) => setForm({ ...form, baseSalary: Number(e.target.value) })}
+                  onChange={(e) => setForm(prev => ({ ...prev, baseSalary: Number(e.target.value) }))}
                   className={errors.baseSalary ? 'border-red-500' : ''}
                 />
                 {errors.baseSalary && <p className="text-red-500 text-sm mt-1">{errors.baseSalary}</p>}
               </div>
               <div>
                 <Label htmlFor="workStatus" className="mb-2 block">状态 <span className="text-red-500">*</span></Label>
-                <Select value={form.workStatus} onValueChange={(value) => setForm({ ...form, workStatus: value })}>
+                <Select value={form.workStatus} onValueChange={(value) => setForm(prev => ({ ...prev, workStatus: value }))}>
                   <SelectTrigger>
                     <SelectValue placeholder="请选择状态" />
                   </SelectTrigger>
@@ -434,7 +434,7 @@ export default function TechnicianEdit() {
               <textarea
                 id="bio"
                 value={form.bio}
-                onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, bio: e.target.value }))}
                 rows={4}
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="请输入个人简介"

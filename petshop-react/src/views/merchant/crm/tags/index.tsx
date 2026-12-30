@@ -175,7 +175,7 @@ const TagList = () => {
               <label className="text-sm font-medium mb-1 block">标签名称</label>
               <Input
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="请输入标签名称"
               />
             </div>
@@ -187,7 +187,7 @@ const TagList = () => {
                     key={color.value}
                     className={`w-8 h-8 rounded cursor-pointer border-2 ${formData.color === color.value ? 'border-gray-900' : 'border-transparent'}`}
                     style={{ backgroundColor: color.value }}
-                    onClick={() => setFormData({ ...formData, color: color.value })}
+                    onClick={() => setFormData(prev => ({ ...prev, color: color.value }))}
                     title={color.label}
                   />
                 ))}
