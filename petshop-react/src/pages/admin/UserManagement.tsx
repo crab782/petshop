@@ -12,13 +12,11 @@ import {
   Select,
   message,
   Popconfirm,
-  InputNumber,
   Typography,
   Row,
   Col,
   Drawer,
   Descriptions,
-  Spin,
 } from 'antd'
 import {
   PlusOutlined,
@@ -35,7 +33,6 @@ import { usePagination } from '../../hooks/usePagination'
 import dayjs from 'dayjs'
 
 const { Title, Text } = Typography
-const { TextArea } = Input
 
 const UserManagement: React.FC = () => {
   const [loading, setLoading] = useState(false)
@@ -128,7 +125,7 @@ const UserManagement: React.FC = () => {
 
   const handleSubmit = async () => {
     try {
-      const values = await form.validateFields()
+      await form.validateFields()
       if (currentUser) {
         message.success('更新成功')
       } else {

@@ -7,8 +7,6 @@ import {
   FileTextOutlined,
   ToolOutlined,
   ArrowUpOutlined,
-  ArrowDownOutlined,
-  CheckCircleOutlined,
   ClockCircleOutlined,
 } from '@ant-design/icons'
 import { getAdminDashboard } from '../../api/admin'
@@ -30,7 +28,7 @@ interface DashboardStats {
 
 const AdminDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true)
-  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null)
+  const [, setDashboardData] = useState<DashboardData | null>(null)
   const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([])
   const [stats, setStats] = useState<DashboardStats>({
     userCount: 0,

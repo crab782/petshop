@@ -17,14 +17,12 @@ import {
   Col,
   Drawer,
   Descriptions,
-  Spin,
   Rate,
   Image,
   Tabs,
   List,
 } from 'antd'
 import {
-  PlusOutlined,
   EditOutlined,
   DeleteOutlined,
   SearchOutlined,
@@ -152,7 +150,7 @@ const MerchantManagement: React.FC = () => {
 
   const handleSubmit = async () => {
     try {
-      const values = await form.validateFields()
+      await form.validateFields()
       if (currentMerchant) {
         message.success('更新成功')
       } else {
