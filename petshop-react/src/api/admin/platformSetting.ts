@@ -152,3 +152,45 @@ export const getTransactionRules = () =>
 
 export const updateTransactionRule = (data: Partial<TransactionRule>) =>
   request.put<TransactionRule>('/api/admin/platform/transaction-rules', data)
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const createAppointmentRule = (data: Partial<AppointmentRule>) => {
+  return request.post<AppointmentRule>('/api/admin/appointment-rules', data)
+}
+
+export const createTransactionRule = (data: Partial<TransactionRule>) => {
+  return request.post<TransactionRule>('/api/admin/transaction-rules', data)
+}
+
+export const deleteAppointmentRule = (id: number) => {
+  return request.delete(`/api/admin/appointment-rules/${id}`)
+}
+
+export const deleteTransactionRule = (id: number) => {
+  return request.delete(`/api/admin/transaction-rules/${id}`)
+}
+
+export const resetPlatformSetting = () => {
+  return request.post('/api/admin/platform/settings/reset')
+}
+
+export const toggleAppointmentRule = (id: number) => {
+  return request.put<AppointmentRule>(`/api/admin/appointment-rules/${id}/toggle`)
+}
+
+export const togglePricingRule = (id: number) => {
+  return request.put<PricingRule>(`/api/admin/pricing-rules/${id}/toggle`)
+}
+
+export const togglePromotionRule = (id: number) => {
+  return request.put<PromotionRule>(`/api/admin/promotion-rules/${id}/toggle`)
+}
+
+export const toggleTransactionRule = (id: number) => {
+  return request.put<TransactionRule>(`/api/admin/transaction-rules/${id}/toggle`)
+}
+
+export const updatePlatformSettings = (data: PlatformSettings) => {
+  return request.put<PlatformSettings>('/api/admin/platform/settings', data)
+}

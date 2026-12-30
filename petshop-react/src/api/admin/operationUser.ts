@@ -392,3 +392,49 @@ export const getKPIS = () => request.get<KPI[]>(`${base}/performance/kpi`)
 export const deleteKPI = (id: number) => request.delete<boolean>(`${base}/performance/kpi/${id}`)
 export const getAttendanceStatsArray = (params: any) => request.get<any>(`${base}/attendance/stats`, { params })
 export type SalarySetting = any
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const addAttendance = (data: Partial<Attendance>) => {
+  return request.post<Attendance>('/api/admin/attendance', data)
+}
+
+export const addKPI = (data: Partial<KPI>) => {
+  return request.post<KPI>('/api/admin/kpis', data)
+}
+
+export const addPerformance = (data: Partial<Performance>) => {
+  return request.post<Performance>('/api/admin/performances', data)
+}
+
+export const addSalarySetting = (data: Partial<SalarySetting>) => {
+  return request.post<SalarySetting>('/api/admin/salary-settings', data)
+}
+
+export const batchDeleteOperationUsers = (ids: number[]) => {
+  return request.delete('/api/admin/operation-users/batch', { data: { ids } })
+}
+
+export const batchUpdateOperationUserStatus = (ids: number[], status: string) => {
+  return request.put('/api/admin/operation-users/batch/status', { ids, status })
+}
+
+export const deleteAttendance = (id: number) => {
+  return request.delete(`/api/admin/attendance/${id}`)
+}
+
+export const toggleOperationUserStatus = (id: number, status: string) => {
+  return request.put<OperationUser>(`/api/admin/operation-users/${id}/status`, { status })
+}
+
+export const updateAttendance = (id: number, data: Partial<Attendance>) => {
+  return request.put<Attendance>(`/api/admin/attendance/${id}`, data)
+}
+
+export const updateKPI = (id: number, data: Partial<KPI>) => {
+  return request.put<KPI>(`/api/admin/kpis/${id}`, data)
+}
+
+export const updatePerformance = (id: number, data: Partial<Performance>) => {
+  return request.put<Performance>(`/api/admin/performances/${id}`, data)
+}

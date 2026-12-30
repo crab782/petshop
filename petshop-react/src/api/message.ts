@@ -236,3 +236,87 @@ const messageApi = {
 }
 
 export default messageApi
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const messageApiCompat = {
+  getMessages(params: {
+    userId: number
+    type?: string
+    isRead?: boolean
+    priority?: number
+    page?: number
+    size?: number
+  }) {
+    return request.get<{ data: Message[] }>('/api/messages', { params })
+  },
+
+  getUnreadMessages(userId: number) {
+    return request.get<{ data: Message[] }>('/api/messages/unread', { params: { userId } })
+  },
+
+  getUnreadCount(userId: number) {
+    return request.get<{ data: number }>('/api/messages/unread-count', { params: { userId } })
+  },
+
+  getMessage(id: number) {
+    return request.get<{ data: Message }>(`/api/messages/${id}`)
+  },
+
+  sendMessage(data: SendMessageRequest) {
+    return request.post<{ data: Message }>('/api/messages', data)
+  },
+
+  markAsRead(id: number, userId: number) {
+    return request.put<{ data: void }>(`/api/messages/${id}/read`, null, { params: { userId } })
+  },
+
+  markAllAsRead(userId: number) {
+    return request.put<{ data: void }>('/api/messages/read-all', null, { params: { userId } })
+  },
+
+  markBatchAsRead(ids: number[], userId: number) {
+    return request.put<{ data: void }>('/api/messages/batch-read', ids, { params: { userId } })
+  },
+
+  deleteMessage(id: number, userId: number) {
+    return request.delete<{ data: void }>(`/api/messages/${id}`, { params: { userId } })
+  },
+
+  deleteBatch(ids: number[], userId: number) {
+    return request.delete<{ data: void }>('/api/messages/batch', { data: ids, params: { userId } })
+  },
+
+  getMessageStats(userId: number) {
+    return request.get<{ data: MessageStats }>('/api/messages/stats', { params: { userId } })
+  },
+
+  searchMessages(params: { userId: number; keyword: string; page?: number; size?: number }) {
+    return request.get<{ data: Message[] }>('/api/messages/search', { params })
+  },
+
+  getPreference(userId: number) {
+    return request.get<{ data: MessagePreference }>(`/api/message-preferences/${userId}`)
+  },
+
+  updatePreference(data: MessagePreference) {
+    return request.put<{ data: MessagePreference }>('/api/message-preferences', data)
+  },
+
+  updateChannels(userId: number, channels: string) {
+    return request.put<{ data: MessagePreference }>(`/api/message-preferences/${userId}/channels`, null, { params: { channels } })
+  },
+
+  updateTypes(userId: number, types: string) {
+    return request.put<{ data: MessagePreference }>(`/api/message-preferences/${userId}/types`, null, { params: { types } })
+  },
+
+  updateQuietMode(userId: number, quietModeStart?: string, quietModeEnd?: string) {
+    return request.put<{ data: MessagePreference }>(`/api/message-preferences/${userId}/quiet-mode`, null, {
+      params: { quietModeStart, quietModeEnd }
+    })
+  }
+}
+
+
+export { messageApiCompat as messageApiVue }

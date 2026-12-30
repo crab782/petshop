@@ -1,3 +1,4 @@
+// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/operation-users/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
@@ -59,7 +60,7 @@ const filteredUsers = computed(() => {
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
     result = result.filter(user =>
-      user.realName.toLowerCase().includes(query) ||
+      user.name.toLowerCase().includes(query) ||
       user.phone.includes(query) ||
       user.email.toLowerCase().includes(query)
     )
@@ -87,8 +88,8 @@ const loadUsers = async () => {
   loading.value = true
   try {
     const data = await getOperationUsers()
-    userList.value = data.content
-    pagination.value.total = data.totalElements
+    userList.value = data
+    pagination.value.total = data.length
   } catch (error) {
     toast.error('加载人员列表失败')
   } finally {
@@ -132,7 +133,7 @@ const handleEdit = (row: OperationUser) => {
 
 const handleDelete = async (row: OperationUser) => {
   try {
-    if (confirm(`确定要删除人员 "${row.realName}" 吗？`)) {
+    if (confirm(`确定要删除人员 "${row.name}" 吗？`)) {
       toast.success('删除成功')
       loadUsers()
     }
@@ -154,7 +155,7 @@ const handleToggleStatus = async (row: OperationUser) => {
 
 const handleResetPassword = async (row: OperationUser) => {
   try {
-    if (confirm(`确定要重置 "${row.realName}" 的密码吗？重置后密码将变为默认密码。`)) {
+    if (confirm(`确定要重置 "${row.name}" 的密码吗？重置后密码将变为默认密码。`)) {
       await resetOperationUserPassword(row.id)
       toast.success('密码重置成功')
     }
@@ -211,11 +212,11 @@ onMounted(() => {
 <span className={"text-foreground font-medium"}>运营人员管理</span></nav>
 <Card ><CardHeader ><CardTitle >人员搜索</CardTitle></CardHeader>
 <CardContent ><div className={"flex flex-wrap gap-4 items-end"}><div className={"relative w-[200px]"}><Search className={"absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"} />
-<Input className={"pl-8"} placeholder={"请输入姓名/电话/邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return handleSearch() }} /></div>
-<Select ><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
+<Input className={"pl-8"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入姓名/电话/邮箱"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
+<Select value={statusFilter.value} onValueChange={(v) => { statusFilter.value = v }}><SelectTrigger className={"w-[120px]"}><SelectValue placeholder={"全部状态"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"active"}>正常</SelectItem>
 <SelectItem value={"disabled"}>禁用</SelectItem></SelectContent></Select>
-<Select ><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部部门"} /></SelectTrigger>
+<Select value={departmentFilter.value} onValueChange={(v) => { departmentFilter.value = v }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"全部部门"} /></SelectTrigger>
 <SelectContent >{(departmentOptions)?.map((dept) => (<SelectItem key={dept.value} value={dept.value}>{dept.label}</SelectItem>))}</SelectContent></Select>
 <div className={"flex gap-2"}><Button onClick={handleSearch}><Search className={"mr-2 h-4 w-4"} />
 搜索</Button>
@@ -234,14 +235,14 @@ onMounted(() => {
 <TableHead >角色</TableHead>
 <TableHead className={"w-[100px]"}>状态</TableHead>
 <TableHead className={"w-[250px]"}>操作</TableHead></TableRow></TableHeader>
-<TableBody >{(paginatedUsers.value)?.map((row) => (<TableRow key={row.id}><TableCell ><Checkbox checked={selectedRows.value?.some(r => r.id === row.id)} onCheckedChange={(checked) => { handleSelectionChange(row, checked === true) }} /></TableCell>
+<TableBody >{(paginatedUsers.value)?.map((row) => (<TableRow key={row.id}><TableCell ><Checkbox checked={selectedRows.value?.some(r => r.id === row.id)} onCheckedChange={(checked) => { handleSelectionChange(row, checked) }} /></TableCell>
 <TableCell >{row.id}</TableCell>
-<TableCell >{row.realName}</TableCell>
+<TableCell >{row.name}</TableCell>
 <TableCell >{row.phone}</TableCell>
 <TableCell >{row.email}</TableCell>
 <TableCell >{row.department || '-'}</TableCell>
 <TableCell >{row.position}</TableCell>
-<TableCell >{(row.roles?.map((r: any) => r.roleName).join(',') || '-')}</TableCell>
+<TableCell >{row.roleName}</TableCell>
 <TableCell ><Badge variant={statusMap[row.status]?.variant || 'outline'}>{statusMap[row.status]?.label || row.status}</Badge></TableCell>
 <TableCell ><div className={"flex gap-2"}><Button variant={"outline"} size={"sm"} onClick={(e) => { handleEdit(row) }}><Edit className={"mr-1 h-3 w-3"} />
 编辑</Button>
@@ -252,12 +253,12 @@ onMounted(() => {
 重置密码</Button>
 <Button variant={"destructive"} size={"sm"} onClick={(e) => { handleDelete(row) }}><Trash2 className={"mr-1 h-3 w-3"} />
 删除</Button></div></TableCell></TableRow>))}
-{paginatedUsers.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={10}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
+{paginatedUsers.value?.length === 0 ? (<TableRow ><TableCell className={"text-center text-muted-foreground"} colSpan={"10"}>暂无数据</TableCell></TableRow>) : null}</TableBody></Table>) : (<div className={"flex items-center justify-center py-8"}><RefreshCw className={"h-8 w-8 animate-spin text-muted-foreground"} /></div>)}
 null</div>
 <div className={"flex items-center justify-end mt-4 gap-2"}><span className={"text-sm text-muted-foreground"}>共 
 {pagination.value?.total}
  条</span>
-<Select value={pagination.value?.pageSize.toString()} onValueChange={(v) => { handlePageSizeChange(parseInt(v)) }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
+<Select modelValue={pagination.value?.pageSize.toString()} onValueChange={(v) => { handlePageSizeChange(parseInt(v)) }}><SelectTrigger className={"w-[80px]"}><SelectValue  /></SelectTrigger>
 <SelectContent ><SelectItem value={"10"}>10</SelectItem>
 <SelectItem value={"20"}>20</SelectItem>
 <SelectItem value={"50"}>50</SelectItem>

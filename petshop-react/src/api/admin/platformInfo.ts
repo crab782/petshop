@@ -96,3 +96,25 @@ export const updatePlatformRule = (
 export const publishPlatformRule = (type: string) => {
   return request.put<PlatformRule>(`/api/admin/platform/rules/${type}/publish`)
 }
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const archivePlatformAnnouncement = (id: number) => {
+  return request.put<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}/archive`, {})
+}
+
+export const getPlatformAnnouncementById = (id: number) => {
+  return request.get<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}`)
+}
+
+export const getPlatformInfoById = (id: number) => {
+  return request.get<PlatformInfo>(`/api/admin/platform/infos/${id}`)
+}
+
+export const getPlatformInfos = (params?: any) => {
+  return request.get<{ total: number; data: PlatformInfo[]; page: number; pageSize: number; totalPages: number }>('/api/admin/platform/infos', { params })
+}
+
+export const getPlatformRuleByType = (type: string) => {
+  return request.get<PlatformRule>(`/api/admin/platform/rules/${type}`)
+}

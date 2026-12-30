@@ -127,4 +127,37 @@ export const getRealtimeData = () => {
   return request.get<Record<string, any>>('/api/admin/bi/dashboard/realtime')
 }
 
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
 
+export const exportDashboardData = (params?: {
+  startDate?: string
+  endDate?: string
+  format?: 'excel' | 'pdf' | 'csv'
+  includeCharts?: boolean
+}) => {
+  return request.post<{
+    downloadUrl: string
+    fileName: string
+    expiresAt: string
+  }>('/api/bi/dashboard/export', params)
+}
+
+export const getAlertStatistics = () => {
+  return request.get<{
+    totalAlerts: number
+    activeAlerts: number
+    criticalAlerts: number
+    highAlerts: number
+    mediumAlerts: number
+    lowAlerts: number
+    byType: Array<{
+      type: string
+      count: number
+      activeCount: number
+    }>
+  }>('/api/bi/dashboard/alerts/statistics')
+}
+
+export const getQuickAccess = () => {
+  return request.get<QuickAccess[]>('/api/bi/dashboard/quick-access')
+}

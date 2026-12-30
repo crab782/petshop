@@ -85,3 +85,134 @@ export const customDimensionAnalysis = (params: { dimensions: string; metrics: s
 export const drillDownAnalysis = (params: { dimension: string; value: string; metrics: string }) =>
   request.post<AnalysisMap>(`${base}/multi-dimension/drill-down`, undefined, { params })
 
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const createAnalysisModel = (data: Partial<AnalysisModel>) => {
+  return request.post<AnalysisModel>('/api/bi/analysis/models', data)
+}
+
+export const deleteAnalysisModel = (id: number) => {
+  return request.delete(`/api/bi/analysis/models/${id}`)
+}
+
+export const exportAnalysisResult = (modelId: number, resultId: number, params?: {
+  format?: 'pdf' | 'excel' | 'csv'
+  includeCharts?: boolean
+  includeRawData?: boolean
+}) => {
+  return request.post<{
+    downloadUrl: string
+    fileName: string
+    expiresAt: string
+  }>(`/api/bi/analysis/models/${modelId}/results/${resultId}/export`, params)
+}
+
+export const getAnalysisHistory = (modelId: number, params?: {
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    list: AnalysisResult[]
+  }>(`/api/bi/analysis/models/${modelId}/history`, { params })
+}
+
+export const getAnalysisModelDetail = (id: number) => {
+  return request.get<AnalysisModel>(`/api/bi/analysis/models/${id}`)
+}
+
+export const getAnalysisModels = (params?: {
+  type?: 'descriptive' | 'diagnostic' | 'predictive' | 'prescriptive'
+  category?: 'user' | 'order' | 'revenue' | 'product' | 'service' | 'merchant'
+  status?: 'active' | 'inactive'
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    list: AnalysisModel[]
+  }>('/api/bi/analysis/models', { params })
+}
+
+export const getComprehensiveAnalysis = (params?: {
+  startDate?: string
+  endDate?: string
+  categories?: ('user' | 'order' | 'revenue' | 'product' | 'service' | 'merchant')[]
+  includeInsights?: boolean
+  includeRecommendations?: boolean
+}) => {
+  return request.get<{
+    summary: {
+      totalUsers: number
+      totalOrders: number
+      totalRevenue: number
+      totalMerchants: number
+      growthRate: number
+    }
+    analyses: {
+      users?: UserAnalysis
+      orders?: OrderAnalysis
+      revenue?: RevenueAnalysis
+      products?: ProductAnalysis
+      services?: ServiceAnalysis
+      merchants?: MerchantAnalysis
+    }
+    insights: Insight[]
+    recommendations: Recommendation[]
+    generatedAt: string
+  }>('/api/bi/analysis/comprehensive', { params })
+}
+
+export const getMerchantAnalysis = (params?: {
+  startDate?: string
+  endDate?: string
+  includeCompliance?: boolean
+}) => {
+  return request.get<MerchantAnalysis>('/api/bi/analysis/merchants', { params })
+}
+
+export const getOrderAnalysis = (params?: {
+  startDate?: string
+  endDate?: string
+  includeFunnel?: boolean
+}) => {
+  return request.get<OrderAnalysis>('/api/bi/analysis/orders', { params })
+}
+
+export const getProductAnalysis = (params?: {
+  startDate?: string
+  endDate?: string
+  includeElasticity?: boolean
+}) => {
+  return request.get<ProductAnalysis>('/api/bi/analysis/products', { params })
+}
+
+export const getRevenueAnalysis = (params?: {
+  startDate?: string
+  endDate?: string
+  includeForecast?: boolean
+  forecastDays?: number
+}) => {
+  return request.get<RevenueAnalysis>('/api/bi/analysis/revenue', { params })
+}
+
+export const getServiceAnalysis = (params?: {
+  startDate?: string
+  endDate?: string
+  includeCapacity?: boolean
+}) => {
+  return request.get<ServiceAnalysis>('/api/bi/analysis/services', { params })
+}
+
+export const runAnalysisModel = (id: number, params?: {
+  startDate?: string
+  endDate?: string
+  includeInsights?: boolean
+  includeRecommendations?: boolean
+}) => {
+  return request.post<AnalysisResult>(`/api/bi/analysis/models/${id}/run`, params)
+}
+
+export const updateAnalysisModel = (id: number, data: Partial<AnalysisModel>) => {
+  return request.put<AnalysisModel>(`/api/bi/analysis/models/${id}`, data)
+}

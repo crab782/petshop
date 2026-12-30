@@ -108,3 +108,237 @@ export const getProjectStatisticsDetail = (id: number) => {
 export const getProjectReport = getProjectStatisticsDetail
 
 export const normalizeProjectList = (res: any) => toList(res)
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const batchCreateProjectMetrics = (
+  projectId: number,
+  data: ProjectMetricRequest[]
+) => {
+  return request.post<{ createdCount: number }>(
+    `/api/pms/operation-projects/${projectId}/metrics/batch`,
+    data
+  )
+}
+
+export const batchDeleteOperationProjects = (ids: number[]) => {
+  return request.delete<{ deletedCount: number }>('/api/pms/operation-projects/batch', {
+    data: { ids }
+  })
+}
+
+export const batchDeleteProjectTasks = (projectId: number, taskIds: number[]) => {
+  return request.delete<{ deletedCount: number }>(
+    `/api/pms/operation-projects/${projectId}/tasks/batch`,
+    { data: { taskIds } }
+  )
+}
+
+export const batchUpdateOperationProjectStatus = (
+  ids: number[],
+  status: 'planning' | 'ongoing' | 'completed' | 'cancelled'
+) => {
+  return request.put<{ updatedCount: number }>('/api/pms/operation-projects/batch/status', {
+    ids,
+    status
+  })
+}
+
+export const batchUpdateProjectTaskStatus = (
+  projectId: number,
+  taskIds: number[],
+  status: 'pending' | 'in_progress' | 'completed' | 'blocked'
+) => {
+  return request.put<{ updatedCount: number }>(
+    `/api/pms/operation-projects/${projectId}/tasks/batch/status`,
+    { taskIds, status }
+  )
+}
+
+export const createProjectMetric = (projectId: number, data: ProjectMetricRequest) => {
+  return request.post<ProjectMetric>(
+    `/api/pms/operation-projects/${projectId}/metrics`,
+    data
+  )
+}
+
+export const deleteProjectMetric = (projectId: number, metricId: number) => {
+  return request.delete(`/api/pms/operation-projects/${projectId}/metrics/${metricId}`)
+}
+
+export const getAllProjectEffectiveness = (params?: {
+  startDate?: string
+  endDate?: string
+  projectType?: string
+}) => {
+  return request.get<ProjectEffectiveness[]>('/api/pms/operation-projects/effectiveness', {
+    params
+  })
+}
+
+export const getMemberTaskStatistics = (assigneeId: number) => {
+  return request.get<{
+    totalTasks: number
+    completedTasks: number
+    pendingTasks: number
+    overdueTasks: number
+    completionRate: number
+    byProject: Array<{
+      projectId: number
+      projectName: string
+      taskCount: number
+      completedCount: number
+    }>
+  }>(`/api/pms/operation-projects/members/${assigneeId}/tasks/statistics`)
+}
+
+export const getMemberTasks = (
+  assigneeId: number,
+  params?: {
+    status?: string
+    projectId?: number
+    page?: number
+    pageSize?: number
+  }
+) => {
+  return request.get<ProjectTask[]>(`/api/pms/operation-projects/members/${assigneeId}/tasks`, {
+    params
+  })
+}
+
+export const getOperationProjectStatistics = (params?: {
+  startDate?: string
+  endDate?: string
+  projectType?: string
+}) => {
+  return request.get<ProjectStatistics>('/api/pms/operation-projects/statistics', { params })
+}
+
+export const getProjectEffectiveness = (id: number) => {
+  return request.get<ProjectEffectiveness>(`/api/pms/operation-projects/${id}/effectiveness`)
+}
+
+export const getProjectMetricComparison = (
+  projectId: number,
+  params?: {
+    metricNames?: string[]
+    startDate?: string
+    endDate?: string
+  }
+) => {
+  return request.get<Array<{
+    metricName: string
+    currentValue: number
+    previousValue: number
+    changeRate: number
+    trend: 'up' | 'down' | 'stable'
+  }>>(`/api/pms/operation-projects/${projectId}/metrics/comparison`, { params })
+}
+
+export const getProjectMetricDetail = (projectId: number, metricId: number) => {
+  return request.get<ProjectMetric>(
+    `/api/pms/operation-projects/${projectId}/metrics/${metricId}`
+  )
+}
+
+export const getProjectMetricStatistics = (projectId: number) => {
+  return request.get<{
+    totalMetrics: number
+    metrics: Array<{
+      metricName: string
+      avgValue: number
+      maxValue: number
+      minValue: number
+      trend: 'up' | 'down' | 'stable'
+    }>
+  }>(`/api/pms/operation-projects/${projectId}/metrics/statistics`)
+}
+
+export const getProjectMetricTrend = (
+  projectId: number,
+  metricName: string,
+  params?: {
+    startDate?: string
+    endDate?: string
+  }
+) => {
+  return request.get<Array<{
+    metricDate: string
+    metricValue: number
+    unit?: string
+  }>>(`/api/pms/operation-projects/${projectId}/metrics/${metricName}/trend`, { params })
+}
+
+export const getProjectMetrics = (
+  projectId: number,
+  params?: {
+    metricName?: string
+    startDate?: string
+    endDate?: string
+    page?: number
+    pageSize?: number
+  }
+) => {
+  return request.get<ProjectMetric[]>(
+    `/api/pms/operation-projects/${projectId}/metrics`,
+    { params }
+  )
+}
+
+export const getProjectReviewReport = (id: number) => {
+  return request.get<{
+    projectId: number
+    projectName: string
+    summary: string
+    achievements: string[]
+    issues: string[]
+    suggestions: string[]
+    roi: number
+    participationCount: number
+    satisfactionRate: number
+  }>(`/api/pms/operation-projects/${id}/review-report`)
+}
+
+export const getProjectTaskDetail = (projectId: number, taskId: number) => {
+  return request.get<ProjectTask>(
+    `/api/pms/operation-projects/${projectId}/tasks/${taskId}`
+  )
+}
+
+export const getProjectTaskProgress = (projectId: number) => {
+  return request.get<{
+    totalTasks: number
+    completedTasks: number
+    progress: number
+    estimatedCompletionDate: string
+    tasksByPriority: {
+      urgent: number
+      high: number
+      medium: number
+      low: number
+    }
+  }>(`/api/pms/operation-projects/${projectId}/tasks/progress`)
+}
+
+export const getProjectTaskStatistics = (projectId: number) => {
+  return request.get<{
+    totalTasks: number
+    pendingTasks: number
+    inProgressTasks: number
+    completedTasks: number
+    blockedTasks: number
+    completionRate: number
+    overdueTasks: number
+  }>(`/api/pms/operation-projects/${projectId}/tasks/statistics`)
+}
+
+export const updateProjectMetric = (
+  projectId: number,
+  metricId: number,
+  data: Partial<ProjectMetric>
+) => {
+  return request.put<ProjectMetric>(
+    `/api/pms/operation-projects/${projectId}/metrics/${metricId}`,
+    data
+  )
+}

@@ -203,3 +203,9 @@ export const checkResourceConflict = async (data: any) => {
     return { hasConflict: false, conflicts: [] }
   }
 }
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const deleteAppointmentException = (id: number) => {
+  return request.delete(`/api/pms/appointment-exceptions/${id}`)
+}

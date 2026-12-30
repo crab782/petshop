@@ -380,6 +380,31 @@ export const exportAuditLogs = (ids: number[], format = 'csv') => {
   return request.post<string>('/api/exception/audit-log/export', ids, { params: { format } })
 }
 
+// 批量处理异常（对齐 petshop-vue/src/api/admin/exception-management.ts:180）
+export const batchHandleExceptions = (ids: number[], action: string, data?: any) => {
+  return request.post('/api/admin/exceptions/batch/handle', { ids, action, ...data })
+}
+
+// 获取异常趋势数据
+export const getExceptionTrend = (params: { startDate: string; endDate: string; type?: string }) => {
+  return request.get<ExceptionTrendData[]>('/api/admin/exceptions/trend', { params })
+}
+
+// 获取异常类型分布
+export const getExceptionTypeDistribution = (params?: { startDate?: string; endDate?: string }) => {
+  return request.get<ExceptionTypeDistribution[]>('/api/admin/exceptions/type-distribution', { params })
+}
+
+// 获取异常模块分布
+export const getExceptionModuleDistribution = (params?: { startDate?: string; endDate?: string }) => {
+  return request.get<ExceptionModuleDistribution[]>('/api/admin/exceptions/module-distribution', { params })
+}
+
+// 切换规则启用状态
+export const toggleExceptionRule = (id: number) => {
+  return request.put<ExceptionRule>(`/api/admin/exception-rules/${id}/toggle`)
+}
+
 // 兼容旧类型别名
 export type ExceptionType = 'system' | 'business' | 'data' | 'security' | 'performance' | 'other'
 export type ExceptionStatus = 'PENDING' | 'PROCESSING' | 'RESOLVED' | 'CLOSED' | 'ESCALATED'

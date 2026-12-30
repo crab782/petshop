@@ -130,3 +130,104 @@ export const batchUpdateMerchantWeights = (params: {
   adjustment: number
   reason: string
 }) => request.post('/api/admin/bi/merchants/weights/batch-update', undefined, { params })
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const adjustMerchantWeight = (data: {
+  merchantId: number
+  weightScore: number
+  searchWeight: number
+  recommendWeight: number
+  reason: string
+  effectiveTime?: 'immediate' | 'scheduled'
+  scheduledTime?: string
+}) => {
+  return request.post<MerchantWeight>('/api/bi/merchant-weights/adjust', data)
+}
+
+export const batchAdjustMerchantWeights = (data: {
+  merchantIds: number[]
+  type: 'increase' | 'decrease' | 'custom'
+  percentage?: number
+  targetScore?: number
+  reason: string
+}) => {
+  return request.post<{
+    successCount: number
+    failCount: number
+  }>('/api/bi/merchant-weights/batch-adjust', data)
+}
+
+export const exportAlertActions = (params?: {
+  actionType?: string
+  startDate?: string
+  endDate?: string
+  format?: 'excel' | 'csv' | 'pdf'
+}) => {
+  return request.post<{
+    downloadUrl: string
+    fileName: string
+    expiresAt: string
+  }>('/api/bi/alerts/actions/export', params)
+}
+
+export const freezeMerchant = (merchantId: number, reason: string) => {
+  return request.post('/api/bi/merchant-weights/freeze', { merchantId, reason })
+}
+
+export const getAnomalies = (params?: {
+  threshold?: number
+  limit?: number
+}) => {
+  return request.get<{
+    anomalies: Array<{
+      region: string
+      metric: string
+      surgePercentage: number
+      analysis: string
+    }>
+  }>('/api/bi/region/anomalies', { params })
+}
+
+export const getRegionData = (params?: {
+  dataType?: 'orders' | 'sales' | 'users' | 'products'
+  timeDimension?: 'realtime' | 'today' | 'week' | 'custom'
+  startDate?: string
+  endDate?: string
+}) => {
+  return request.get<{
+    regions: RegionData[]
+    stats: {
+      topRegion: string
+      topValue: number
+      bottomRegion: string
+      bottomValue: number
+      average: number
+      total: number
+    }
+  }>('/api/bi/region/data', { params })
+}
+
+export const getTrendData = (params?: {
+  timeUnit?: 'hour' | 'day' | 'week' | 'month'
+  startDate?: string
+  endDate?: string
+}) => {
+  return request.get<{
+    data: TrendDataPoint[]
+  }>('/api/bi/realtime/trend', { params })
+}
+
+export const getWeightHistory = (merchantId: number, params?: {
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    list: WeightHistory[]
+  }>(`/api/bi/merchant-weights/${merchantId}/history`, { params })
+}
+
+export const unfreezeMerchant = (merchantId: number) => {
+  return request.post('/api/bi/merchant-weights/unfreeze', { merchantId })
+}

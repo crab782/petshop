@@ -217,3 +217,352 @@ export type WarningCheckType = 'revenue' | 'orders' | 'users' | 'shops' | 'produ
 
 export const triggerWarningCheck = (type: WarningCheckType) =>
   request.post(`/api/admin/data/check/${type}`)
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export function createWarningRule(data: Partial<WarningRule>) {
+  return request({
+    url: '/api/admin/statistics/warnings/rules',
+    method: 'post',
+    data
+  })
+}
+
+export function deleteWarningRule(id: number) {
+  return request({
+    url: `/api/admin/statistics/warnings/rules/${id}`,
+    method: 'delete'
+  })
+}
+
+export function exportOrderData(params: {
+  startDate: string
+  endDate: string
+  dimension: TimeDimension
+  type?: 'service' | 'product' | 'all'
+}) {
+  return request({
+    url: '/api/admin/statistics/orders/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
+  })
+}
+
+export function exportProductData(params: {
+  startDate: string
+  endDate: string
+}) {
+  return request({
+    url: '/api/admin/statistics/products/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
+  })
+}
+
+export function exportRevenueData(params: {
+  startDate: string
+  endDate: string
+  dimension: TimeDimension
+}) {
+  return request({
+    url: '/api/admin/statistics/revenue/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
+  })
+}
+
+export function exportShopData(params: {
+  startDate: string
+  endDate: string
+}) {
+  return request({
+    url: '/api/admin/statistics/shops/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
+  })
+}
+
+export function exportUserData(params: {
+  startDate: string
+  endDate: string
+}) {
+  return request({
+    url: '/api/admin/statistics/users/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
+  })
+}
+
+export function getActiveUsers(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/active',
+    method: 'get',
+    params
+  })
+}
+
+export function getOrderStatusDistribution(params?: {
+  startDate?: string
+  endDate?: string
+}) {
+  return request<OrderStatusDistribution>({
+    url: '/api/admin/statistics/orders/status-distribution',
+    method: 'get',
+    params
+  })
+}
+
+export function getOrderTrend(params: {
+  startDate: string
+  endDate: string
+  dimension: TimeDimension
+  type?: 'service' | 'product' | 'all'
+}) {
+  return request<OrderTrendData[]>({
+    url: '/api/admin/statistics/orders/trend',
+    method: 'get',
+    params
+  })
+}
+
+export function getOrderTypeDistribution(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/orders/type-distribution',
+    method: 'get',
+    params
+  })
+}
+
+export function getPaymentMethodDistribution(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/orders/payment-method-distribution',
+    method: 'get',
+    params
+  })
+}
+
+export function getProductCategoryDistribution() {
+  return request<ProductCategoryDistribution[]>({
+    url: '/api/admin/statistics/products/category-distribution',
+    method: 'get'
+  })
+}
+
+export function getProductSalesRank(params?: {
+  limit?: number
+  type?: 'sales' | 'revenue'
+}) {
+  return request<ProductSalesRank[]>({
+    url: '/api/admin/statistics/products/sales-rank',
+    method: 'get',
+    params
+  })
+}
+
+export function getProductStatusDistribution() {
+  return request<ProductStatusDistribution>({
+    url: '/api/admin/statistics/products/status-distribution',
+    method: 'get'
+  })
+}
+
+export function getProductTrend(params: {
+  startDate: string
+  endDate: string
+}) {
+  return request<ProductTrendData[]>({
+    url: '/api/admin/statistics/products/trend',
+    method: 'get',
+    params
+  })
+}
+
+export function getRecentOrders(params?: { limit?: number }) {
+  return request({
+    url: '/api/admin/statistics/orders/recent',
+    method: 'get',
+    params
+  })
+}
+
+export function getRefundStatistics(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/refund/statistics',
+    method: 'get',
+    params
+  })
+}
+
+export function getRevenueComposition(params: {
+  startDate: string
+  endDate: string
+}) {
+  return request<RevenueComposition>({
+    url: '/api/admin/statistics/revenue/composition',
+    method: 'get',
+    params
+  })
+}
+
+export function getRevenueDetails(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/revenue/details',
+    method: 'get',
+    params
+  })
+}
+
+export function getRevenueSourceDistribution(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/revenue/source-distribution',
+    method: 'get',
+    params
+  })
+}
+
+export function getRevenueTrend(params: {
+  startDate: string
+  endDate: string
+  dimension: TimeDimension
+}) {
+  return request<RevenueTrendData[]>({
+    url: '/api/admin/statistics/revenue/trend',
+    method: 'get',
+    params
+  })
+}
+
+export function getShopRegionDistribution() {
+  return request<ShopRegionDistribution[]>({
+    url: '/api/admin/statistics/shops/region-distribution',
+    method: 'get'
+  })
+}
+
+export function getShopStatusDistribution() {
+  return request<ShopStatusDistribution>({
+    url: '/api/admin/statistics/shops/status-distribution',
+    method: 'get'
+  })
+}
+
+export function getShopTrend(params: {
+  startDate: string
+  endDate: string
+}) {
+  return request<ShopTrendData[]>({
+    url: '/api/admin/statistics/shops/trend',
+    method: 'get',
+    params
+  })
+}
+
+export function getUserActiveData(params?: {
+  date?: string
+}) {
+  return request<UserActiveData>({
+    url: '/api/admin/statistics/users/active',
+    method: 'get',
+    params
+  })
+}
+
+export function getUserActivityAnalysis(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/activity-analysis',
+    method: 'get',
+    params
+  })
+}
+
+export function getUserDemographics(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/demographics',
+    method: 'get',
+    params
+  })
+}
+
+export function getUserDistribution(params?: {
+  type?: 'region' | 'age' | 'gender' | 'all'
+}) {
+  return request<UserDistribution>({
+    url: '/api/admin/statistics/users/distribution',
+    method: 'get',
+    params
+  })
+}
+
+export function getUserGrowthTrend(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/growth-trend',
+    method: 'get',
+    params
+  })
+}
+
+export function getUserRetention(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/retention',
+    method: 'get',
+    params
+  })
+}
+
+export function getUserRetentionData(params: {
+  startDate: string
+  endDate: string
+}) {
+  return request<UserRetentionData>({
+    url: '/api/admin/statistics/users/retention',
+    method: 'get',
+    params
+  })
+}
+
+export function getUserSourceChannels(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/source-channels',
+    method: 'get',
+    params
+  })
+}
+
+export function getUserTrend(params: {
+  startDate: string
+  endDate: string
+}) {
+  return request<UserTrendData[]>({
+    url: '/api/admin/statistics/users/trend',
+    method: 'get',
+    params
+  })
+}
+
+export function getWarningStats() {
+  return request<WarningStats>({
+    url: '/api/admin/statistics/warnings/stats',
+    method: 'get'
+  })
+}
+
+export function processWarning(id: number, note: string) {
+  return request({
+    url: `/api/admin/statistics/warnings/${id}/process`,
+    method: 'post',
+    data: { note }
+  })
+}
+
+export function toggleWarningRule(id: number, enabled: boolean) {
+  return request({
+    url: `/api/admin/statistics/warnings/rules/${id}/toggle`,
+    method: 'put',
+    data: { enabled }
+  })
+}

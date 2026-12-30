@@ -1215,3 +1215,6 @@ export interface AvailableSlotsResponse {
     end: string
   }
 }
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+

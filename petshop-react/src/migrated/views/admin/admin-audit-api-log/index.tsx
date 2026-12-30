@@ -127,6 +127,17 @@ onMounted(() => {
 <TableHead className={"w-32"}>IP 地址</TableHead>
 <TableHead className={"w-20"}>拦截</TableHead>
 <TableHead className={"w-40"}>请求时间</TableHead></TableRow></TableHeader>
+<TableBody >{loading.value ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 加载中... </TableCell></TableRow>) : ((tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null))}
+{tableData.value?.length === 0 ? (<TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"9"}> 暂无数据 </TableCell></TableRow>) : null}
+{(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableCell className={"font-mono text-xs"}>{row.requestId}</TableCell>
+<TableCell className={"max-w-48 truncate"} title={row.requestUrl}>{row.requestUrl}</TableCell>
+<TableCell ><Badge variant={getMethodVariant(row.requestMethod)}>{row.requestMethod}</Badge></TableCell>
+<TableCell >{row.responseCode}</TableCell>
+<TableCell >{row.executionTime}</TableCell>
+<TableCell >{row.ipAddress}</TableCell>
+<TableCell ><Badge variant={row.isBlocked ? 'destructive' : 'success'}>{row.isBlocked ? '是' : '否'}</Badge></TableCell>
+<TableCell >{row.requestTime}</TableCell></TableRow>))}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>

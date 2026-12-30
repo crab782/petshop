@@ -222,3 +222,339 @@ export const getMerchants = async (params?: any) => {
   const res: any = await getMerchantListForRule(params)
   return toList(res)
 }
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const batchCreateTrainingRecords = (
+  trainingId: number,
+  data: TrainingRecordRequest[]
+) => {
+  return request.post<{ createdCount: number }>(
+    `/api/pms/service-trainings/${trainingId}/records/batch`,
+    data
+  )
+}
+
+export const batchDeleteServiceTrainings = (ids: number[]) => {
+  return request.delete<{ deletedCount: number }>('/api/pms/service-trainings/batch', {
+    data: { ids }
+  })
+}
+
+export const batchUpdateServiceTrainingStatus = (
+  ids: number[],
+  status: 'planned' | 'ongoing' | 'completed' | 'cancelled'
+) => {
+  return request.put<{ updatedCount: number }>('/api/pms/service-trainings/batch/status', {
+    ids,
+    status
+  })
+}
+
+export const batchUpdateTrainingRecords = (
+  trainingId: number,
+  recordIds: number[],
+  data: TrainingRecordUpdateRequest
+) => {
+  return request.put<{ updatedCount: number }>(
+    `/api/pms/service-trainings/${trainingId}/records/batch`,
+    { recordIds, ...data }
+  )
+}
+
+export const calculateQualityScores = (month: string) => {
+  return request.post<{ calculatedCount: number; month: string }>(
+    '/api/pms/quality-scores/calculate',
+    { month }
+  )
+}
+
+export const createServiceTraining = (data: ServiceTrainingRequest) => {
+  return request.post<ServiceTraining>('/api/pms/service-trainings', data)
+}
+
+export const createTrainingRecord = (trainingId: number, data: TrainingRecordRequest) => {
+  return request.post<TrainingRecord>(
+    `/api/pms/service-trainings/${trainingId}/records`,
+    data
+  )
+}
+
+export const deleteServiceException = (id: number) => {
+  return request.delete(`/api/pms/service-exceptions/${id}`)
+}
+
+export const deleteServiceStandardOptimization = (id: number) => {
+  return request.delete(`/api/pms/service-standard-optimizations/${id}`)
+}
+
+export const deleteServiceTraining = (id: number) => {
+  return request.delete(`/api/pms/service-trainings/${id}`)
+}
+
+export const deleteTrainingMaterial = (id: number, fileName: string) => {
+  return request.delete(`/api/pms/service-trainings/${id}/materials/${fileName}`)
+}
+
+export const deleteTrainingRecord = (trainingId: number, recordId: number) => {
+  return request.delete(`/api/pms/service-trainings/${trainingId}/records/${recordId}`)
+}
+
+export const getMerchantTrainingRecords = (
+  merchantId: number,
+  params?: {
+    startDate?: string
+    endDate?: string
+    page?: number
+    pageSize?: number
+  }
+) => {
+  return request.get<TrainingRecord[]>(
+    `/api/pms/merchants/${merchantId}/training-records`,
+    { params }
+  )
+}
+
+export const getMerchantTrainingStatistics = (merchantId: number) => {
+  return request.get<{
+    totalTrainings: number
+    attendedTrainings: number
+    attendanceRate: number
+    avgScore: number
+    certificates: number
+  }>(`/api/pms/merchants/${merchantId}/training-statistics`)
+}
+
+export const getQualityScoreDetail = (merchantId: number, month: string) => {
+  return request.get<QualityScoreDetail>(
+    `/api/pms/quality-scores/${merchantId}/${month}`
+  )
+}
+
+export const getQualityScoreStatistics = (params?: {
+  month?: string
+}) => {
+  return request.get<{
+    avgOverallScore: number
+    highestScore: number
+    lowestScore: number
+    scoreDistribution: Array<{
+      range: string
+      count: number
+      percentage: number
+    }>
+    dimensionScores: Array<{
+      dimension: string
+      avgScore: number
+    }>
+  }>('/api/pms/quality-scores/statistics', { params })
+}
+
+export const getQualityScores = (params?: {
+  month?: string
+  merchantId?: number
+  minScore?: number
+  maxScore?: number
+  keyword?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<QualityScore[]>('/api/pms/quality-scores', { params })
+}
+
+export const getServiceExceptionDetail = (id: number) => {
+  return request.get<ServiceException>(`/api/pms/service-exceptions/${id}`)
+}
+
+export const getServiceExceptionStatistics = (params?: {
+  startDate?: string
+  endDate?: string
+  merchantId?: number
+}) => {
+  return request.get<{
+    totalCount: number
+    pendingCount: number
+    handlingCount: number
+    resolvedCount: number
+    closedCount: number
+    avgHandleTime: number
+    byType: Array<{
+      type: string
+      count: number
+      percentage: number
+    }>
+  }>('/api/pms/service-exceptions/statistics', { params })
+}
+
+export const getServiceExceptions = (params?: {
+  merchantId?: number
+  exceptionType?: string
+  status?: string
+  startDate?: string
+  endDate?: string
+  keyword?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<ServiceException[]>('/api/pms/service-exceptions', { params })
+}
+
+export const getServiceStandardOptimizationDetail = (id: number) => {
+  return request.get<ServiceStandardOptimization>(
+    `/api/pms/service-standard-optimizations/${id}`
+  )
+}
+
+export const getServiceStandardOptimizationStatistics = (params?: {
+  startDate?: string
+  endDate?: string
+}) => {
+  return request.get<{
+    totalCount: number
+    pendingCount: number
+    reviewingCount: number
+    adoptedCount: number
+    rejectedCount: number
+    adoptionRate: number
+    byServiceType: Array<{
+      serviceType: string
+      count: number
+      adoptedCount: number
+    }>
+  }>('/api/pms/service-standard-optimizations/statistics', { params })
+}
+
+export const getServiceStandardOptimizations = (params?: {
+  serviceType?: string
+  status?: string
+  source?: string
+  keyword?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<ServiceStandardOptimization[]>(
+    '/api/pms/service-standard-optimizations',
+    { params }
+  )
+}
+
+export const getServiceTrainingDetail = (id: number) => {
+  return request.get<ServiceTraining>(`/api/pms/service-trainings/${id}`)
+}
+
+export const getServiceTrainingStatistics = (params?: {
+  startDate?: string
+  endDate?: string
+  trainingType?: string
+}) => {
+  return request.get<{
+    totalTrainings: number
+    plannedTrainings: number
+    ongoingTrainings: number
+    completedTrainings: number
+    cancelledTrainings: number
+    totalParticipants: number
+    avgScore: number
+    satisfactionRate: number
+  }>('/api/pms/service-trainings/statistics', { params })
+}
+
+export const getServiceTrainings = (params?: {
+  trainingType?: string
+  status?: string
+  trainer?: string
+  startDate?: string
+  endDate?: string
+  keyword?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<ServiceTraining[]>('/api/pms/service-trainings', { params })
+}
+
+export const getTrainingMaterials = (id: number) => {
+  return request.get<{
+    trainingId: number
+    materials: Array<{
+      name: string
+      url: string
+      type: string
+      size: number
+      uploadTime: string
+    }>
+  }>(`/api/pms/service-trainings/${id}/materials`)
+}
+
+export const getTrainingRecordStatistics = (trainingId: number) => {
+  return request.get<{
+    totalRecords: number
+    presentCount: number
+    absentCount: number
+    lateCount: number
+    attendanceRate: number
+    avgScore: number
+    maxScore: number
+    minScore: number
+    passRate: number
+  }>(`/api/pms/service-trainings/${trainingId}/records/statistics`)
+}
+
+export const handleServiceException = (id: number, data: ServiceExceptionHandleRequest) => {
+  return request.put<ServiceException>(
+    `/api/pms/service-exceptions/${id}/handle`,
+    data
+  )
+}
+
+export const handleServiceStandardOptimization = (
+  id: number,
+  data: ServiceStandardOptimizationHandleRequest
+) => {
+  return request.put<ServiceStandardOptimization>(
+    `/api/pms/service-standard-optimizations/${id}/handle`,
+    data
+  )
+}
+
+export const updateServiceException = (id: number, data: Partial<ServiceException>) => {
+  return request.put<ServiceException>(`/api/pms/service-exceptions/${id}`, data)
+}
+
+export const updateServiceStandardOptimization = (
+  id: number,
+  data: Partial<ServiceStandardOptimization>
+) => {
+  return request.put<ServiceStandardOptimization>(
+    `/api/pms/service-standard-optimizations/${id}`,
+    data
+  )
+}
+
+export const updateServiceTraining = (id: number, data: ServiceTrainingUpdateRequest) => {
+  return request.put<ServiceTraining>(`/api/pms/service-trainings/${id}`, data)
+}
+
+export const updateServiceTrainingStatus = (
+  id: number,
+  status: 'planned' | 'ongoing' | 'completed' | 'cancelled'
+) => {
+  return request.put<ServiceTraining>(`/api/pms/service-trainings/${id}/status`, { status })
+}
+
+export const updateTrainingRecord = (
+  trainingId: number,
+  recordId: number,
+  data: TrainingRecordUpdateRequest
+) => {
+  return request.put<TrainingRecord>(
+    `/api/pms/service-trainings/${trainingId}/records/${recordId}`,
+    data
+  )
+}
+
+export const uploadTrainingMaterials = (id: number, formData: FormData) => {
+  return request.post<{ uploadedCount: number; files: string[] }>(
+    `/api/pms/service-trainings/${id}/materials/upload`,
+    formData
+  )
+}

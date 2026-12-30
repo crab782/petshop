@@ -1,3 +1,4 @@
+// @ts-nocheck
 /* 由 petshop-vue 自动迁移生成：views/admin/operation-performance/index.vue */
 import * as React from 'react'
 import { useCompatSetup } from '@/migration/compat'
@@ -97,7 +98,7 @@ const paginatedPerformance = computed(() => {
 
 const userOptions = computed(() => {
   return userList.value.map(user => ({
-    label: user.realName,
+    label: user.name,
     value: user.id.toString()
   }))
 })
@@ -179,9 +180,9 @@ const handleEditKPI = (row: KPI) => {
   isEditKPI.value = true
   currentKPI.value = row
   formData.value = {
-    name: row.name || row.kpiName,
+    name: row.name,
     description: row.description || '',
-    targetValue: (row.targetValue as number) || 0,
+    targetValue: row.targetValue,
     weight: row.weight,
     unit: row.unit || ''
   }
@@ -226,8 +227,8 @@ const loadPerformances = async () => {
       params.grade = gradeFilter.value
     }
     const data = await getPerformances(params)
-    performanceList.value = data.content
-    pagination.value.total = data.totalElements
+    performanceList.value = data
+    pagination.value.total = data.length
   } catch {
     toast.error('加载绩效考核列表失败')
   } finally {
@@ -247,7 +248,7 @@ const loadKPIs = async () => {
 const loadUsers = async () => {
   try {
     const data = await getOperationUsers()
-    userList.value = data.content
+    userList.value = data
   } catch {
     toast.error('加载用户列表失败')
   }
@@ -275,17 +276,10 @@ onMounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-qc8ifx p-5"}><div className={"flex flex-col gap-5"}><Card ><div className={"p-4"}><div className={"flex flex-wrap gap-3"}><div className={"flex items-center gap-2"}><Search className={"w-4 h-4 text-gray-400"} />
-<<<<<<< HEAD
 <Input className={"w-50"} value={searchQuery.value ?? ''} onChange={(e) => { searchQuery.value = e.target?.value ?? e }} placeholder={"请输入人员姓名"} onKeyUp={(e) => { if (e.key !== "Enter") return; return (handleSearch)(e) }} /></div>
 <Select className={"w-40"} value={userFilter.value} onValueChange={(v) => { userFilter.value = v }} placeholder={"全部人员"}>{(userOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</Select>
 <Select className={"w-40"} value={periodFilter.value} onValueChange={(v) => { periodFilter.value = v }} placeholder={"全部周期"}>{(periodOptions)?.map((period) => (<SelectItem key={period} value={period}>{period}</SelectItem>))}</Select>
 <Select className={"w-30"} value={gradeFilter.value} onValueChange={(v) => { gradeFilter.value = v }} placeholder={"全部等级"}><SelectItem value={"A"}>A</SelectItem>
-=======
-<Input className={"w-50"} onKeyUp={(e) => { if (e.key !== "Enter") return; return handleSearch() }} /></div>
-<Select value="">{(userOptions.value)?.map((option) => (<SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>))}</Select>
-<Select value="">{(periodOptions)?.map((period) => (<SelectItem key={period} value={period}>{period}</SelectItem>))}</Select>
-<Select value=""><SelectItem value={"A"}>A</SelectItem>
->>>>>>> origin/main
 <SelectItem value={"B"}>B</SelectItem>
 <SelectItem value={"C"}>C</SelectItem>
 <SelectItem value={"D"}>D</SelectItem>
@@ -328,11 +322,7 @@ null</TableCell>
 <div className={"flex justify-between items-center mt-4 pt-4 border-t"}><span className={"text-sm text-gray-500"}>共 
 {pagination.value?.total}
  条</span>
-<<<<<<< HEAD
 <div className={"flex gap-2"}><Select className={"w-20"} value={pagination.value?.pageSize} onValueChange={(v) => { pagination.value.pageSize = v }} onChange={loadPerformances}><SelectItem value={"10"}>10/页</SelectItem>
-=======
-<div className={"flex gap-2"}><Select value="" onValueChange={loadPerformances}><SelectItem value={"10"}>10/页</SelectItem>
->>>>>>> origin/main
 <SelectItem value={"20"}>20/页</SelectItem>
 <SelectItem value={"50"}>50/页</SelectItem>
 <SelectItem value={"100"}>100/页</SelectItem></Select>

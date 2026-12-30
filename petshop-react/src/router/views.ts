@@ -904,7 +904,6 @@ export const reactViewMap: Record<string, ReturnType<typeof lazy>> = {
   '../views/merchant/oa/statistics/index.vue': lazy(() => import('@/migrated/views/merchant/oa/statistics/index')),
   '../views/merchant/oa/tasks/create.vue': lazy(() => import('@/migrated/views/merchant/oa/tasks/create')),
   '../views/merchant/oa/tasks/detail.vue': lazy(() => import('@/migrated/views/merchant/oa/tasks/detail')),
-  '@/views/merchant/oa/tasks/detail.vue': lazy(() => import('@/migrated/views/merchant/oa/tasks/detail')),
   '../views/merchant/oa/tasks/index.vue': lazy(() => import('@/migrated/views/merchant/oa/tasks/index')),
   '../views/merchant/operating-room/index.vue': lazy(() => import('@/migrated/views/merchant/operating-room/index')),
   '@/views/merchant/operating-room/index.vue': lazy(() => import('@/migrated/views/merchant/operating-room/index')),

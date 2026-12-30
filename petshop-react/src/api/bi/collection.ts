@@ -91,3 +91,108 @@ export const getCollectionLogs = (params?: {
 
 export const getCollectionRecords = (params?: Record<string, any>) =>
   getCollectionLogs(params) as Promise<any>
+
+// ===== 以下自 petshop-vue 对齐补齐（API 导出遗漏）=====
+
+export const createDataSource = (data: Partial<DataSource>) => {
+  return request.post<DataSource>('/api/bi/collection/data-sources', data)
+}
+
+export const deleteDataSource = (id: number) => {
+  return request.delete(`/api/bi/collection/data-sources/${id}`)
+}
+
+export const exportCollectionRecords = (params?: {
+  taskId?: number
+  dataSourceId?: number
+  startDate?: string
+  endDate?: string
+  format?: 'excel' | 'csv'
+}) => {
+  return request.post<{
+    downloadUrl: string
+    fileName: string
+    expiresAt: string
+  }>('/api/bi/collection/export', params)
+}
+
+export const getCollectionRecordDetail = (id: number) => {
+  return request.get<CollectionRecord>(`/api/bi/collection/records/${id}`)
+}
+
+export const getCollectionStatistics = (params?: {
+  startDate?: string
+  endDate?: string
+  dataSourceId?: number
+}) => {
+  return request.get<{
+    totalTasks: number
+    completedTasks: number
+    failedTasks: number
+    totalRecordsCollected: number
+    avgDuration: number
+    successRate: number
+    byDataSource: Array<{
+      dataSourceId: number
+      dataSourceName: string
+      tasksCount: number
+      recordsCollected: number
+      successRate: number
+    }>
+    byDay: Array<{
+      date: string
+      tasksCount: number
+      recordsCollected: number
+      successRate: number
+    }>
+  }>('/api/bi/collection/statistics', { params })
+}
+
+export const getDataQualityMetrics = (dataSourceId?: number) => {
+  return request.get<DataQualityMetrics>('/api/bi/collection/quality-metrics', {
+    params: { dataSourceId }
+  })
+}
+
+export const getDataSourceDetail = (id: number) => {
+  return request.get<DataSource>(`/api/bi/collection/data-sources/${id}`)
+}
+
+export const getDataSources = (params?: {
+  type?: 'database' | 'api' | 'file' | 'stream'
+  status?: 'active' | 'inactive' | 'error'
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    list: DataSource[]
+  }>('/api/bi/collection/data-sources', { params })
+}
+
+export const getRealtimeMonitoring = () => {
+  return request.get<{
+    runningTasks: number
+    pendingTasks: number
+    recordsPerMinute: number
+    errorRate: number
+    activeDataSources: number
+    lastUpdated: string
+  }>('/api/bi/collection/monitoring/realtime')
+}
+
+export const testDataSourceConnection = (id: number) => {
+  return request.post<{
+    success: boolean
+    message: string
+    responseTime: number
+  }>(`/api/bi/collection/data-sources/${id}/test`)
+}
+
+export const toggleCollectionTask = (id: number, status: 'active' | 'paused') => {
+  return request.put<CollectionTask>(`/api/bi/collection/tasks/${id}/status`, { status })
+}
+
+export const updateDataSource = (id: number, data: Partial<DataSource>) => {
+  return request.put<DataSource>(`/api/bi/collection/data-sources/${id}`, data)
+}
