@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { Plus, Edit, Trash2, Search, RefreshCw, Eye, Users, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-react'
 import {
   getCustomers, deleteCustomer, Customer, CustomerListParams,
-  getCustomerStats, CustomerStats, addCustomerTag, removeCustomerTag
+  getCustomerStats, CustomerStats, addCustomerTag
 } from '@/api/crm'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -167,15 +167,6 @@ const CustomerList = () => {
     }
   }
 
-  const handleRemoveTag = async (customerId: number, tagId: number) => {
-    try {
-      await removeCustomerTag(customerId, tagId)
-      toast.success('删除标签成功')
-      fetchCustomers()
-    } catch (err: any) {
-      toast.error(err.message || '删除标签失败')
-    }
-  }
 
   const formatCurrency = (value: number) => {
     if (value === undefined || value === null) return '-'
@@ -185,11 +176,6 @@ const CustomerList = () => {
   const formatDate = (date: string | undefined) => {
     if (!date) return '-'
     return new Date(date).toLocaleDateString('zh-CN')
-  }
-
-  const getGenderLabel = (gender: string | undefined) => {
-    if (!gender) return '未知'
-    return gender === 'male' ? '男' : '女'
   }
 
   const getLevelTagClass = (level: string | undefined): string => {

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
-import { Plus, Search, RefreshCw, Eye, User, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, RefreshCw, Eye, User, ChevronLeft, ChevronRight } from 'lucide-react'
 import { getMembers, Member } from '@/api/crm'
 import { toast } from 'sonner'
 import dayjs from 'dayjs'
@@ -16,7 +16,7 @@ const MemberList = () => {
   const [loading, setLoading] = useState(false)
 
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize] = useState(10)
   const [total, setTotal] = useState(0)
 
   const [searchForm, setSearchForm] = useState({

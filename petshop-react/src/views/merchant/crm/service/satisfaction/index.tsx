@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react'
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Star, TrendingUp, Users, ThumbsUp } from 'lucide-react'
 
 const SatisfactionPage = () => {
-  const [loading] = useState(false)
 
   const stats = {
     avgSatisfaction: 4.5,

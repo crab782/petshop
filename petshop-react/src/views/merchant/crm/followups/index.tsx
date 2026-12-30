@@ -16,7 +16,7 @@ const FollowupList = () => {
   const [dialogOpen, setDialogOpen] = useState(false)
 
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize] = useState(10)
   const [total, setTotal] = useState(0)
 
   const [searchForm, setSearchForm] = useState({

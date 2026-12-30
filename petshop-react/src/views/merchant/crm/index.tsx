@@ -14,7 +14,6 @@ import {
   Search,
   RefreshCw,
   Plus,
-  Pencil,
   Eye,
   Phone,
   User
@@ -27,7 +26,6 @@ const CRMDashboard = () => {
   const navigate = useNavigate()
   const [memberList, setMemberList] = useState<Member[]>([])
   const [followupList, setFollowupList] = useState<Followup[]>([])
-  const [loading, setLoading] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [currentMember, setCurrentMember] = useState<Member | null>(null)
 
@@ -62,7 +60,6 @@ const CRMDashboard = () => {
   }
 
   const fetchMembers = async () => {
-    setLoading(true)
     try {
       const res = await getMembers({
         page,
@@ -84,8 +81,6 @@ const CRMDashboard = () => {
       console.error('获取会员列表失败:', error)
       toast.error('获取会员列表失败，请稍后重试')
       setMemberList([])
-    } finally {
-      setLoading(false)
     }
   }
   const fetchMembersRef = useRef(fetchMembers)
