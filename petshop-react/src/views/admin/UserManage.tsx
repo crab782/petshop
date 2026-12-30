@@ -56,8 +56,8 @@ const UserManage = () => {
   }, [filteredUsers, currentPage, pageSize])
 
   const totalPages = useMemo(() => {
-    return Math.ceil(pagination.total / pagination.pageSize)
-  }, [pagination.total, pagination.pageSize])
+    return Math.ceil(filteredUsers.length / pagination.pageSize)
+  }, [filteredUsers.length, pagination.pageSize])
 
   const handleSearch = () => {
     setPagination(prev => ({
@@ -91,7 +91,7 @@ const UserManage = () => {
     if (isUserSelected(user)) {
       setSelectedUsers(selectedUsers.filter(u => u.id !== user.id))
     } else {
-      setSelectedUsers([...selectedUsers, user])
+      setSelectedUsers(prev => ([...prev, user]))
     }
   }
 
@@ -292,10 +292,6 @@ const UserManage = () => {
     loadUsersRef.current()
   }, [])
 
-  useEffect(() => {
-    setPagination(prev => ({ ...prev, total: filteredUsers.length }))
-  }, [filteredUsers.length])
-
   return (
     <div className="user-management space-y-6">
       <nav className="flex items-center space-x-2 text-sm text-muted-foreground">
@@ -485,7 +481,7 @@ const UserManage = () => {
 
           <div className="flex items-center justify-between mt-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>共 {pagination.total} 条</span>
+              <span>共 {filteredUsers.length} 条</span>
               <span>每页</span>
               <select
                 value={pagination.pageSize}

@@ -230,7 +230,7 @@ const PurchaseCheck = () => {
     if (item.qualifiedQuantity + item.unqualifiedQuantity > item.receivedQuantity) {
       item.unqualifiedQuantity = item.receivedQuantity - item.qualifiedQuantity
     }
-    setCheckForm({ ...checkForm, items })
+    setCheckForm(prev => ({ ...prev, items }))
   }
 
   useEffect(() => {
@@ -359,11 +359,11 @@ const PurchaseCheck = () => {
                 <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === 1} onClick={() => setPage(1)}>
                   <ChevronLeft className="h-4 w-4 rotate-180" />
                 </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === 1} onClick={() => setPage(page - 1)}>
+                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === 1} onClick={() => setPage(prev => prev - 1)}>
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <span className="px-3 text-sm">{page} / {totalPages}</span>
-                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === totalPages} onClick={() => setPage(page + 1)}>
+                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === totalPages} onClick={() => setPage(prev => prev + 1)}>
                   <ChevronLeft className="h-4 w-4 rotate-180" />
                 </Button>
                 <Button variant="outline" size="icon" className="h-8 w-8" disabled={page === totalPages} onClick={() => setPage(totalPages)}>
@@ -401,9 +401,9 @@ const PurchaseCheck = () => {
                       checked={checkForm.qualityCheck.includes(option.value)}
                       onCheckedChange={(checked) => {
                         if (checked) {
-                          setCheckForm({ ...checkForm, qualityCheck: [...checkForm.qualityCheck, option.value] })
+                          setCheckForm(prev => ({ ...prev, qualityCheck: [...checkForm.qualityCheck, option.value] }))
                         } else {
-                          setCheckForm({ ...checkForm, qualityCheck: checkForm.qualityCheck.filter(v => v !== option.value) })
+                          setCheckForm(prev => ({ ...prev, qualityCheck: checkForm.qualityCheck.filter(v => v !== option.value) }))
                         }
                       }}
                     />
@@ -442,7 +442,7 @@ const PurchaseCheck = () => {
                           onChange={(e) => {
                             const items = [...checkForm.items]
                             items[index].receivedQuantity = parseInt(e.target.value) || 0
-                            setCheckForm({ ...checkForm, items })
+                            setCheckForm(prev => ({ ...prev, items }))
                             updateItemQuantities(index)
                           }} 
                           className="w-24" 
@@ -455,7 +455,7 @@ const PurchaseCheck = () => {
                           onChange={(e) => {
                             const items = [...checkForm.items]
                             items[index].qualifiedQuantity = parseInt(e.target.value) || 0
-                            setCheckForm({ ...checkForm, items })
+                            setCheckForm(prev => ({ ...prev, items }))
                             updateItemQuantities(index)
                           }} 
                           className="w-24" 
@@ -475,7 +475,7 @@ const PurchaseCheck = () => {
                           onChange={(e) => {
                             const items = [...checkForm.items]
                             items[index].unqualifiedReason = e.target.value
-                            setCheckForm({ ...checkForm, items })
+                            setCheckForm(prev => ({ ...prev, items }))
                           }} 
                           placeholder="不合格原因" 
                           disabled={item.unqualifiedQuantity === 0} 
@@ -491,7 +491,7 @@ const PurchaseCheck = () => {
               <label className="flex items-center gap-2 cursor-pointer">
                 <Checkbox 
                   checked={checkForm.quantityCheck}
-                  onCheckedChange={(checked) => setCheckForm({ ...checkForm, quantityCheck: checked as boolean })}
+                  onCheckedChange={(checked) => setCheckForm(prev => ({ ...prev, quantityCheck: checked as boolean }))}
                 />
                 <span className="text-sm">我已核对实物数量与记录一致</span>
               </label>
@@ -501,7 +501,7 @@ const PurchaseCheck = () => {
               <Label>验收备注</Label>
               <textarea 
                 value={checkForm.remark}
-                onChange={(e) => setCheckForm({ ...checkForm, remark: e.target.value })}
+                onChange={(e) => setCheckForm(prev => ({ ...prev, remark: e.target.value }))}
                 className="w-full min-h-[80px] px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mt-2"
                 placeholder="请输入验收备注"
               />

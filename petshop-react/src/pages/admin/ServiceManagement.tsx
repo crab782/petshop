@@ -54,23 +54,23 @@ const ServiceManagement: React.FC = () => {
   const [form] = Form.useForm()
   const pagination = usePagination(1, 10)
 
+  const fetchServicesRef = useRef<any>(undefined)
   useEffect(() => {
     fetchServicesRef.current()
-  }, [categoryFilter, statusFilter, fetchServicesRef])
+  }, [categoryFilter, statusFilter])
 
   const fetchServices = async () => {
     try {
       setLoading(true)
       const res = await getAllServices()
-      setServices(res.data)
-      pagination.setTotal(res.data.length)
+      setServices((res as any).data)
+      pagination.setTotal((res as any).data.length)
     } catch (error) {
       message.error('获取服务列表失败')
     } finally {
       setLoading(false)
     }
   }
-  const fetchServicesRef = useRef(fetchServices)
   fetchServicesRef.current = fetchServices
 
   const handleSearch = () => {

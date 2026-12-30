@@ -53,8 +53,8 @@ const ExaminationList = () => {
         startDate: searchForm.startDate || undefined,
         endDate: searchForm.endDate || undefined
       })
-      setExaminationsData(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setExaminationsData((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取检查列表失败:', error)
       toast.error('获取检查列表失败，请稍后重试')
@@ -121,7 +121,7 @@ const ExaminationList = () => {
               <label className="text-sm font-medium">关键字</label>
               <Input
                 value={searchForm.keyword}
-                onChange={(e) => setSearchForm({ ...searchForm, keyword: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, keyword: e.target.value }))}
                 placeholder="宠物名称/检查项目"
                 className="w-48"
               />
@@ -131,7 +131,7 @@ const ExaminationList = () => {
               <label className="text-sm font-medium">检查类型</label>
               <select
                 value={searchForm.examinationType}
-                onChange={(e) => setSearchForm({ ...searchForm, examinationType: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, examinationType: e.target.value }))}
                 className="px-3 py-2 border rounded-md text-sm w-36"
               >
                 <option value="">请选择</option>
@@ -147,7 +147,7 @@ const ExaminationList = () => {
               <label className="text-sm font-medium">状态</label>
               <select
                 value={searchForm.status}
-                onChange={(e) => setSearchForm({ ...searchForm, status: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, status: e.target.value }))}
                 className="px-3 py-2 border rounded-md text-sm w-32"
               >
                 <option value="">请选择</option>
@@ -162,7 +162,7 @@ const ExaminationList = () => {
               <label className="text-sm font-medium">开始日期</label>
               <Input
                 value={searchForm.startDate}
-                onChange={(e) => setSearchForm({ ...searchForm, startDate: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, startDate: e.target.value }))}
                 type="date"
                 className="w-36"
               />
@@ -172,7 +172,7 @@ const ExaminationList = () => {
               <label className="text-sm font-medium">结束日期</label>
               <Input
                 value={searchForm.endDate}
-                onChange={(e) => setSearchForm({ ...searchForm, endDate: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, endDate: e.target.value }))}
                 type="date"
                 className="w-36"
               />

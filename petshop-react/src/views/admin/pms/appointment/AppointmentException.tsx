@@ -329,7 +329,7 @@ const AppointmentException: React.FC = () => {
               <Label>Exception Type</Label>
               <Select
                 value={queryParams.exceptionType}
-                onValueChange={(v) => setQueryParams({ ...queryParams, exceptionType: v })}
+                onValueChange={(v) => setQueryParams(prev => ({ ...prev, exceptionType: v }))}
               >
                 <SelectTrigger className="w-[150px]">
                   <SelectValue placeholder="All" />
@@ -348,7 +348,7 @@ const AppointmentException: React.FC = () => {
               <Label>Status</Label>
               <Select
                 value={queryParams.status}
-                onValueChange={(v) => setQueryParams({ ...queryParams, status: v })}
+                onValueChange={(v) => setQueryParams(prev => ({ ...prev, status: v }))}
               >
                 <SelectTrigger className="w-[120px]">
                   <SelectValue placeholder="All" />
@@ -368,7 +368,7 @@ const AppointmentException: React.FC = () => {
               <Input
                 type="date"
                 value={queryParams.startDate}
-                onChange={(e) => setQueryParams({ ...queryParams, startDate: e.target.value })}
+                onChange={(e) => setQueryParams(prev => ({ ...prev, startDate: e.target.value }))}
                 className="w-[150px]"
               />
             </div>
@@ -378,7 +378,7 @@ const AppointmentException: React.FC = () => {
               <Input
                 type="date"
                 value={queryParams.endDate}
-                onChange={(e) => setQueryParams({ ...queryParams, endDate: e.target.value })}
+                onChange={(e) => setQueryParams(prev => ({ ...prev, endDate: e.target.value }))}
                 className="w-[150px]"
               />
             </div>
@@ -577,7 +577,7 @@ const AppointmentException: React.FC = () => {
               <Label>Handling Status</Label>
               <Select
                 value={handleForm.status}
-                onValueChange={(v) => setHandleForm({ ...handleForm, status: v as 'handling' | 'resolved' | 'ignored' })}
+                onValueChange={(v) => setHandleForm(prev => ({ ...prev, status: v as 'handling' | 'resolved' | 'ignored' }))}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -593,7 +593,7 @@ const AppointmentException: React.FC = () => {
               <Label>Handling Result</Label>
               <textarea
                 value={handleForm.handleResult}
-                onChange={(e) => setHandleForm({ ...handleForm, handleResult: e.target.value })}
+                onChange={(e) => setHandleForm(prev => ({ ...prev, handleResult: e.target.value }))}
                 className="w-full min-h-[100px] p-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Please enter the handling result description"
               />

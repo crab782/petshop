@@ -31,7 +31,6 @@ const UrgentTransferList: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(8)
-  const [total, setTotal] = useState(0)
 
   const [searchKeyword, setSearchKeyword] = useState('')
   const [typeFilter, setTypeFilter] = useState<string>('all')
@@ -110,9 +109,9 @@ const UrgentTransferList: React.FC = () => {
     return list
   }, [transferList, searchKeyword, typeFilter, urgencyFilter, priceMin, priceMax, sortBy])
 
-  useEffect(() => {
-    setTotal(filteredAndSortedList.length)
-  }, [filteredAndSortedList])
+  const total = filteredAndSortedList.length
+
+  const fetchTransfersRef = useRef<any>(undefined)
 
   const paginatedList = useMemo(() => {
     const start = (currentPage - 1) * pageSize
@@ -137,7 +136,6 @@ const UrgentTransferList: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchTransfersRef = useRef(fetchTransfers)
   fetchTransfersRef.current = fetchTransfers
 
   const handleSearch = () => {
@@ -220,7 +218,7 @@ const UrgentTransferList: React.FC = () => {
         <Button
           type={showFilterPanel ? 'primary' : 'default'}
           icon={<Search size={16} />}
-          onClick={() => setShowFilterPanel(!showFilterPanel)}
+          onClick={() => setShowFilterPanel(prev => !prev)}
         >
           {showFilterPanel ? '收起筛选' : '高级筛选'}
         </Button>

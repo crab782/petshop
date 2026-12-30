@@ -27,7 +27,7 @@ const MedicalRecordDetail = () => {
     setDetailLoading(true)
     try {
       const res = await getMedicalRecordDetail(recordId)
-      setRecord(res.data)
+      setRecord((res as any).data)
     } catch (error) {
       console.error('获取病历详情失败:', error)
       toast.error('获取病历详情失败')
@@ -226,7 +226,7 @@ const MedicalRecordDetail = () => {
               </div>
               <div>
                 <span className="text-sm font-medium text-gray-600">医嘱建议:</span>
-                <p className="text-sm text-gray-900 mt-1">{record.advice || '-'}</p>
+                <p className="text-sm text-gray-900 mt-1">{(record as any).advice || '-'}</p>
               </div>
             </div>
           </div>

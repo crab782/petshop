@@ -1,5 +1,7 @@
 # 端口配置修改报告
 
+> **当前状态（2026-12-30）**：本文为历史快照，记录的是曾将端口改为 8081 的一次变更。当前仓库已回到 8080：`src/main/resources/application.yml` 为 `server.port=8080`、`management.server.port=-1`，`petshop-vue/vite.config.ts` 代理目标为 `http://localhost:8080`，`petshop-vue/nginx.conf` 转发到 `http://backend:8080`。实际端口与代理请以这些配置文件为准。
+
 ## 报告概述
 
 本报告记录了将后端服务端口从8080修改为8081的完整配置变更过程，以及相应的前端代理配置更新。
@@ -149,3 +151,6 @@ curl http://localhost:5173/api/public/health
 **报告生成时间**: 2026-05-04  
 **修改版本**: v1.0  
 **报告状态**: 已完成
+# 历史快照：代理配置调整记录
+
+> 状态：历史报告，不代表当前代理配置。实际代理目标以 `vite.config.ts`、`docker-compose*.yml` 和环境变量为准。

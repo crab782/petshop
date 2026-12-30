@@ -340,7 +340,7 @@ const AppointmentResource: React.FC = () => {
               <label className="text-sm font-medium text-gray-700">Resource Type</label>
               <Select
                 value={queryParams.resourceType}
-                onValueChange={(v) => setQueryParams({ ...queryParams, resourceType: v })}
+                onValueChange={(v) => setQueryParams(prev => ({ ...prev, resourceType: v }))}
               >
                 <SelectTrigger className="w-36">
                   <SelectValue placeholder="All" />
@@ -359,7 +359,7 @@ const AppointmentResource: React.FC = () => {
               <label className="text-sm font-medium text-gray-700">Status</label>
               <Select
                 value={queryParams.status}
-                onValueChange={(v) => setQueryParams({ ...queryParams, status: v })}
+                onValueChange={(v) => setQueryParams(prev => ({ ...prev, status: v }))}
               >
                 <SelectTrigger className="w-32">
                   <SelectValue placeholder="All" />
@@ -379,7 +379,7 @@ const AppointmentResource: React.FC = () => {
               <Input
                 type="date"
                 value={queryParams.startDate}
-                onChange={(e) => setQueryParams({ ...queryParams, startDate: e.target.value })}
+                onChange={(e) => setQueryParams(prev => ({ ...prev, startDate: e.target.value }))}
                 className="w-40"
               />
             </div>
@@ -389,7 +389,7 @@ const AppointmentResource: React.FC = () => {
               <Input
                 type="date"
                 value={queryParams.endDate}
-                onChange={(e) => setQueryParams({ ...queryParams, endDate: e.target.value })}
+                onChange={(e) => setQueryParams(prev => ({ ...prev, endDate: e.target.value }))}
                 className="w-40"
               />
             </div>
@@ -580,7 +580,7 @@ const AppointmentResource: React.FC = () => {
               <Input
                 type="number"
                 value={form.merchantId}
-                onChange={(e) => setForm({ ...form, merchantId: Number(e.target.value) })}
+                onChange={(e) => setForm(prev => ({ ...prev, merchantId: Number(e.target.value) }))}
               />
             </div>
 
@@ -588,7 +588,7 @@ const AppointmentResource: React.FC = () => {
               <Label>Resource Type</Label>
               <Select
                 value={form.resourceType}
-                onValueChange={(v) => setForm({ ...form, resourceType: v as 'staff' | 'vet' | 'room' | 'equipment' })}
+                onValueChange={(v) => setForm(prev => ({ ...prev, resourceType: v as 'staff' | 'vet' | 'room' | 'equipment' }))}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -608,7 +608,7 @@ const AppointmentResource: React.FC = () => {
               <Input
                 type="number"
                 value={form.resourceId}
-                onChange={(e) => setForm({ ...form, resourceId: Number(e.target.value) })}
+                onChange={(e) => setForm(prev => ({ ...prev, resourceId: Number(e.target.value) }))}
               />
             </div>
 
@@ -616,7 +616,7 @@ const AppointmentResource: React.FC = () => {
               <Label>Resource Name</Label>
               <Input
                 value={form.resourceName}
-                onChange={(e) => setForm({ ...form, resourceName: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, resourceName: e.target.value }))}
                 placeholder="Optional"
               />
             </div>
@@ -626,7 +626,7 @@ const AppointmentResource: React.FC = () => {
               <Input
                 type="date"
                 value={form.scheduleDate}
-                onChange={(e) => setForm({ ...form, scheduleDate: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, scheduleDate: e.target.value }))}
               />
             </div>
 
@@ -636,14 +636,14 @@ const AppointmentResource: React.FC = () => {
                 <Input
                   type="time"
                   value={form.startTime}
-                  onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                  onChange={(e) => setForm(prev => ({ ...prev, startTime: e.target.value }))}
                   className="flex-1"
                 />
                 <span className="text-gray-500">to</span>
                 <Input
                   type="time"
                   value={form.endTime}
-                  onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                  onChange={(e) => setForm(prev => ({ ...prev, endTime: e.target.value }))}
                   className="flex-1"
                 />
               </div>
@@ -653,7 +653,7 @@ const AppointmentResource: React.FC = () => {
               <Label>Status</Label>
               <Select
                 value={form.status}
-                onValueChange={(v) => setForm({ ...form, status: v as 'available' | 'booked' | 'unavailable' })}
+                onValueChange={(v) => setForm(prev => ({ ...prev, status: v as 'available' | 'booked' | 'unavailable' }))}
               >
                 <SelectTrigger>
                   <SelectValue />

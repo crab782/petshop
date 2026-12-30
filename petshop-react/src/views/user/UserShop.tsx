@@ -25,9 +25,10 @@ const UserShop: React.FC = () => {
   const [isFavorited, setIsFavorited] = useState(false)
   const [activeTab, setActiveTab] = useState<'services' | 'products' | 'reviews'>('services')
 
+  const fetchShopInfoRef = useRef<any>(undefined)
   useEffect(() => {
     fetchShopInfoRef.current()
-  }, [id, fetchShopInfoRef])
+  }, [id])
 
   const fetchShopInfo = async () => {
     if (!id) return
@@ -41,10 +42,10 @@ const UserShop: React.FC = () => {
         getMerchantReviewsById(Number(id))
       ])
 
-      setMerchantInfo(infoRes.data || null)
-      setServices(servicesRes.data || [])
-      setProducts(productsRes.data || [])
-      setReviews(reviewsRes.data || [])
+      setMerchantInfo((infoRes as any).data || null)
+      setServices((servicesRes as any).data || [])
+      setProducts((productsRes as any).data || [])
+      setReviews((reviewsRes as any).data || [])
       
       // Check if favorited
       const favoritesRes = await fetch('/api/user/favorites')
@@ -57,7 +58,6 @@ const UserShop: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchShopInfoRef = useRef(fetchShopInfo)
   fetchShopInfoRef.current = fetchShopInfo
 
   const handleToggleFavorite = async () => {

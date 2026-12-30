@@ -31,13 +31,15 @@ const ServiceList: React.FC = () => {
   const [serviceType, setServiceType] = useState<string>('')
   const [filteredServices, setFilteredServices] = useState<Service[]>([])
 
+  const loadServicesRef = useRef<any>(undefined)
   useEffect(() => {
     loadServicesRef.current()
   }, [])
 
+  const filterServicesRef = useRef<any>(undefined)
   useEffect(() => {
     filterServicesRef.current()
-  }, [services, keyword, serviceType, filterServicesRef])
+  }, [services, keyword, serviceType])
 
   const loadServices = async () => {
     try {
@@ -52,7 +54,6 @@ const ServiceList: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadServicesRef = useRef(loadServices)
   loadServicesRef.current = loadServices
 
   const filterServices = () => {
@@ -72,7 +73,6 @@ const ServiceList: React.FC = () => {
 
     setFilteredServices(filtered)
   }
-  const filterServicesRef = useRef(filterServices)
   filterServicesRef.current = filterServices
 
   const getServiceTypeTag = (type?: string) => {

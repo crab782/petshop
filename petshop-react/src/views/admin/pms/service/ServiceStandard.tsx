@@ -135,9 +135,9 @@ const ServiceStandard: React.FC = () => {
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>{editingStandard ? 'Edit Standard' : 'New Standard'}</DialogTitle><DialogDescription>Fill in the standard information</DialogDescription></DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="space-y-2"><Label>Standard Name *</Label><Input value={formData.standardName} onChange={(e) => setFormData({ ...formData, standardName: e.target.value })} placeholder="Enter standard name" /></div>
+            <div className="space-y-2"><Label>Standard Name *</Label><Input value={formData.standardName} onChange={(e) => setFormData(prev => ({ ...prev, standardName: e.target.value }))} placeholder="Enter standard name" /></div>
             <div className="space-y-2"><Label>Category *</Label>
-              <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}>
+              <Select value={formData.category} onValueChange={(v) => setFormData(prev => ({ ...prev, category: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="grooming">Grooming</SelectItem>
@@ -146,10 +146,10 @@ const ServiceStandard: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2"><Label>Description</Label><textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></div>
-            <div className="space-y-2"><Label>Requirements</Label><textarea value={formData.requirements} onChange={(e) => setFormData({ ...formData, requirements: e.target.value })} className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></div>
+            <div className="space-y-2"><Label>Description</Label><textarea value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></div>
+            <div className="space-y-2"><Label>Requirements</Label><textarea value={formData.requirements} onChange={(e) => setFormData(prev => ({ ...prev, requirements: e.target.value }))} className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></div>
             <div className="space-y-2"><Label>Status</Label>
-              <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v as 'active' | 'inactive' })}>
+              <Select value={formData.status} onValueChange={(v) => setFormData(prev => ({ ...prev, status: v as 'active' | 'inactive' }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="inactive">Inactive</SelectItem></SelectContent>
               </Select>

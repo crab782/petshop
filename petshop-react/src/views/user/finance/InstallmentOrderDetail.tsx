@@ -39,24 +39,24 @@ const InstallmentOrderDetailPage: React.FC = () => {
     overdue: { text: '已逾期', color: 'red' }
   }
 
+  const loadOrderDetailRef = useRef<any>(undefined)
   useEffect(() => {
     if (id) {
       loadOrderDetailRef.current()
     }
-  }, [id, loadOrderDetailRef])
+  }, [id])
 
   const loadOrderDetail = async () => {
     setLoading(true)
     try {
       const data = await getInstallmentOrderDetail(parseInt(id!))
-      setOrder(data.data)
+      setOrder((data as any).data)
     } catch {
       message.error('加载订单详情失败')
     } finally {
       setLoading(false)
     }
   }
-  const loadOrderDetailRef = useRef(loadOrderDetail)
   loadOrderDetailRef.current = loadOrderDetail
 
   const handleRepay = (amount: number) => {

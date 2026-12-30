@@ -95,9 +95,11 @@ const ServiceTemplateEdit = () => {
       return
     }
 
+    let active = true
     const loadTemplate = async () => {
       try {
         const res = await getServiceTemplateDetail(idParam)
+        if (!active) return
         const template = res?.data ?? (res as unknown as FormData)
         setFormData({
           name: template.name || '',
@@ -106,10 +108,13 @@ const ServiceTemplateEdit = () => {
           serviceItems: template.serviceItems || [],
         })
       } catch {
-        toast.error('加载模板详情失败')
+        if (active) toast.error('加载模板详情失败')
       }
     }
     void loadTemplate()
+    return () => {
+      active = false
+    }
   }, [idParam])
 
   const updateField = <K extends keyof FormData>(key: K, value: FormData[K]) => {

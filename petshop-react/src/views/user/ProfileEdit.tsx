@@ -29,6 +29,7 @@ const ProfileEdit: React.FC = () => {
     { value: 2, label: '女' }
   ]
 
+  const fetchUserInfoRef = useRef<any>(undefined)
   useEffect(() => {
     fetchUserInfoRef.current()
   }, [])
@@ -37,7 +38,7 @@ const ProfileEdit: React.FC = () => {
     try {
       setLoading(true)
       const response = await getUserInfo()
-      const userData = response.data
+      const userData = (response as any).data
       if (userData) {
         setProfile(userData)
         setImageUrl(userData.avatar || '')
@@ -56,7 +57,6 @@ const ProfileEdit: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchUserInfoRef = useRef(fetchUserInfo)
   fetchUserInfoRef.current = fetchUserInfo
 
   const handleAvatarChange = (file: File) => {

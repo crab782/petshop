@@ -11,7 +11,9 @@ const complianceRoutes: RouteRecordRaw[] = [
     redirect: '/admin/compliance/pet-identity',
     meta: {
       title: '合规管理',
-      icon: 'Document'
+      icon: 'Document',
+      requiresAuth: true,
+      role: 'admin'
     },
     children: [
       {

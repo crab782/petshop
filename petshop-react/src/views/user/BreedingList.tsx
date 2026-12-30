@@ -50,23 +50,23 @@ const BreedingList: React.FC = () => {
     unavailable: { text: '不可配种', color: 'red' }
   }
 
+  const loadPetsRef = useRef<any>(undefined)
   useEffect(() => {
     loadPetsRef.current()
-  }, [filters.page, filters.pageSize, loadPetsRef])
+  }, [filters.page, filters.pageSize])
 
   const loadPets = async () => {
     setLoading(true)
     try {
       const res = await getBreedingList(filters)
-      setPets(res.data.list || [])
-      setTotal(res.data.total || 0)
+      setPets((res as any).data.list || [])
+      setTotal((res as any).data.total || 0)
     } catch {
       message.error('加载配种列表失败')
     } finally {
       setLoading(false)
     }
   }
-  const loadPetsRef = useRef(loadPets)
   loadPetsRef.current = loadPets
 
   const handleSearch = () => {

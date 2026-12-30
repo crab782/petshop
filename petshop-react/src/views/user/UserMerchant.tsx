@@ -42,9 +42,10 @@ const UserMerchant: React.FC = () => {
     { label: '服务数量从多到少', value: 'service_desc' }
   ]
 
+  const fetchMerchantListRef = useRef<any>(undefined)
   useEffect(() => {
     fetchMerchantListRef.current()
-  }, [currentPage, pageSize, keyword, rating, sortBy, fetchMerchantListRef])
+  }, [currentPage, pageSize, keyword, rating, sortBy])
 
   const fetchMerchantList = async () => {
     setLoading(true)
@@ -56,10 +57,10 @@ const UserMerchant: React.FC = () => {
         pageSize
       })
       const data = response.data
-      if (data && Array.isArray(data.records || data.list || data)) {
-        const merchants = data.records || data.list || data
+      if (data && Array.isArray((data as any).records || (data as any).list || data)) {
+        const merchants = (data as any).records || (data as any).list || data
         setMerchantList(merchants)
-        setTotal(data.total || merchants.length)
+        setTotal((data as any).total || merchants.length)
       }
     } catch {
       message.error('获取商家列表失败')
@@ -67,7 +68,6 @@ const UserMerchant: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchMerchantListRef = useRef(fetchMerchantList)
   fetchMerchantListRef.current = fetchMerchantList
 
   const handleSearch = () => {
@@ -97,7 +97,7 @@ const UserMerchant: React.FC = () => {
         merchant.isFavorited = true
         message.success('收藏成功')
       }
-      setMerchantList([...merchantList])
+      setMerchantList(prev => [...prev])
     } catch {
       message.error('操作失败')
     }

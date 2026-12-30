@@ -63,29 +63,29 @@ const MerchantManagement: React.FC = () => {
   const [auditForm] = Form.useForm()
   const pagination = usePagination(1, 10)
 
+  const fetchMerchantsRef = useRef<any>(undefined)
   useEffect(() => {
     fetchMerchantsRef.current()
-  }, [statusFilter, fetchMerchantsRef])
+  }, [statusFilter])
 
   const fetchMerchants = async () => {
     try {
       setLoading(true)
       const res = await getAllMerchants()
-      setMerchants(res.data)
-      pagination.setTotal(res.data.length)
+      setMerchants((res as any).data)
+      pagination.setTotal((res as any).data.length)
     } catch (error) {
       message.error('获取商家列表失败')
     } finally {
       setLoading(false)
     }
   }
-  const fetchMerchantsRef = useRef(fetchMerchants)
   fetchMerchantsRef.current = fetchMerchants
 
   const fetchMerchantDetail = async (id: number) => {
     try {
       const res = await getMerchantDetailById(id)
-      setMerchantDetail(res.data)
+      setMerchantDetail((res as any).data)
     } catch (error) {
       message.error('获取商家详情失败')
     }

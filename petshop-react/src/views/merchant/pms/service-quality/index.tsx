@@ -162,9 +162,9 @@ const ServiceQualityPage: React.FC = () => {
         sortDir: 'desc'
       })
 
-      if (res && res.data && res.data.list) {
+      if (res && (res as any).data && (res as any).data.list) {
         setQualityChecks(
-          res.data.list
+          (res as any).data.list
             .filter((r: any) => r.qualityScore)
             .map((r: any) => ({
               id: r.id,
@@ -279,7 +279,7 @@ const ServiceQualityPage: React.FC = () => {
           <CardContent>
             <div className="space-y-4">
               {scoreDistribution.map((item, index) => (
-                <div key={index}>
+                <div key={item.value}>
                   <div className="flex justify-between text-sm mb-1">
                     <span>{item.label}</span>
                     <span>{item.value}个</span>
@@ -442,11 +442,11 @@ const ServiceQualityPage: React.FC = () => {
                   <SelectItem value="50">50条/页</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(prev => prev - 1)}>
                 上一页
               </Button>
               <span className="text-sm">第 {page} 页</span>
-              <Button variant="outline" size="sm" disabled={page >= Math.ceil(totalCount / pageSize)} onClick={() => setPage(page + 1)}>
+              <Button variant="outline" size="sm" disabled={page >= Math.ceil(totalCount / pageSize)} onClick={() => setPage(prev => prev + 1)}>
                 下一页
               </Button>
             </div>

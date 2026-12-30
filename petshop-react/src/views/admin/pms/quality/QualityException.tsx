@@ -319,7 +319,7 @@ const QualityExceptionPage: React.FC = () => {
               <Label>Exception Type</Label>
               <Select
                 value={filterForm.exceptionType}
-                onValueChange={(v) => setFilterForm({ ...filterForm, exceptionType: v })}
+                onValueChange={(v) => setFilterForm(prev => ({ ...prev, exceptionType: v }))}
               >
                 <SelectTrigger className="w-36">
                   <SelectValue placeholder="All Types" />
@@ -336,7 +336,7 @@ const QualityExceptionPage: React.FC = () => {
               <Label>Status</Label>
               <Select
                 value={filterForm.status}
-                onValueChange={(v) => setFilterForm({ ...filterForm, status: v })}
+                onValueChange={(v) => setFilterForm(prev => ({ ...prev, status: v }))}
               >
                 <SelectTrigger className="w-28">
                   <SelectValue placeholder="All" />
@@ -354,7 +354,7 @@ const QualityExceptionPage: React.FC = () => {
               <Input
                 type="date"
                 value={filterForm.startDate}
-                onChange={(e) => setFilterForm({ ...filterForm, startDate: e.target.value })}
+                onChange={(e) => setFilterForm(prev => ({ ...prev, startDate: e.target.value }))}
                 className="w-36"
               />
             </div>
@@ -364,7 +364,7 @@ const QualityExceptionPage: React.FC = () => {
               <Input
                 type="date"
                 value={filterForm.endDate}
-                onChange={(e) => setFilterForm({ ...filterForm, endDate: e.target.value })}
+                onChange={(e) => setFilterForm(prev => ({ ...prev, endDate: e.target.value }))}
                 className="w-36"
               />
             </div>
@@ -443,7 +443,7 @@ const QualityExceptionPage: React.FC = () => {
                           checked={selectedIds.includes(item.id)}
                           onChange={(e) => {
                             if (e.target.checked) {
-                              setSelectedIds([...selectedIds, item.id]);
+                              setSelectedIds(prev => ([...prev, item.id]));
                             } else {
                               setSelectedIds(selectedIds.filter((id) => id !== item.id));
                             }
@@ -593,7 +593,7 @@ const QualityExceptionPage: React.FC = () => {
               <Label>Status</Label>
               <Select
                 value={processForm.status}
-                onValueChange={(v) => setProcessForm({ ...processForm, status: v })}
+                onValueChange={(v) => setProcessForm(prev => ({ ...prev, status: v }))}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -608,7 +608,7 @@ const QualityExceptionPage: React.FC = () => {
               <Label>Processing Description *</Label>
               <textarea
                 value={processForm.description}
-                onChange={(e) => setProcessForm({ ...processForm, description: e.target.value })}
+                onChange={(e) => setProcessForm(prev => ({ ...prev, description: e.target.value }))}
                 className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 placeholder="Enter processing description"
               />
@@ -617,7 +617,7 @@ const QualityExceptionPage: React.FC = () => {
               <Label>Processing Result</Label>
               <textarea
                 value={processForm.result}
-                onChange={(e) => setProcessForm({ ...processForm, result: e.target.value })}
+                onChange={(e) => setProcessForm(prev => ({ ...prev, result: e.target.value }))}
                 className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 placeholder="Enter processing result"
               />

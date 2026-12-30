@@ -58,7 +58,7 @@ const IndividualApplication: React.FC = () => {
             <Label>姓名 <span className="text-red-500">*</span></Label>
             <Input
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
               placeholder="请输入姓名"
             />
           </div>
@@ -66,7 +66,7 @@ const IndividualApplication: React.FC = () => {
             <Label>身份证号 <span className="text-red-500">*</span></Label>
             <Input
               value={form.idCard}
-              onChange={(e) => setForm({ ...form, idCard: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, idCard: e.target.value }))}
               placeholder="请输入身份证号"
             />
           </div>
@@ -74,7 +74,7 @@ const IndividualApplication: React.FC = () => {
             <Label>联系电话 <span className="text-red-500">*</span></Label>
             <Input
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
               placeholder="请输入联系电话"
             />
           </div>
@@ -82,7 +82,7 @@ const IndividualApplication: React.FC = () => {
             <Label>店铺名称</Label>
             <Input
               value={form.shopName}
-              onChange={(e) => setForm({ ...form, shopName: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, shopName: e.target.value }))}
               placeholder="请输入店铺名称"
             />
           </div>
@@ -90,7 +90,7 @@ const IndividualApplication: React.FC = () => {
             <Label>店铺地址</Label>
             <Input
               value={form.shopAddress}
-              onChange={(e) => setForm({ ...form, shopAddress: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, shopAddress: e.target.value }))}
               placeholder="请输入店铺地址"
             />
           </div>
@@ -98,7 +98,7 @@ const IndividualApplication: React.FC = () => {
             <Label>经营类型</Label>
             <select
               value={form.businessType}
-              onChange={(e) => setForm({ ...form, businessType: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, businessType: e.target.value }))}
               className="w-full border rounded p-2"
             >
               <option value="">请选择</option>
@@ -112,7 +112,7 @@ const IndividualApplication: React.FC = () => {
             <Label>从业经验</Label>
             <textarea
               value={form.experience}
-              onChange={(e) => setForm({ ...form, experience: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, experience: e.target.value }))}
               className="w-full border rounded p-2 min-h-[100px]"
               placeholder="请描述从业经验"
             />

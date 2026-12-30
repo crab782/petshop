@@ -1,3 +1,8 @@
+> 当前状态（2026-12-30）：本文件是一次历史对话记录，仅作过程存档，**不要按其中的命令和页面清单执行**：
+> - 其中的 `cg-vue` 目录名对应现在的 `petshop-vue/`。
+> - 关于 Node 24.x 必需、69 个页面、纯 Mock 运行、`/user/shop` 店铺列表、`/user/merchant/` 重定向到 `/user/merchant/1` 等结论均为当时快照；当前要求为 `^20.19.0 || >=22.12.0`（`petshop-vue/package.json`），`VITE_USE_MOCK=false`，路由定义见 `petshop-vue/src/router/`。
+> - 当前前端启动方式见根目录 `README.md` 的「前端：petshop-vue」小节（`cd petshop-vue && npm install && npm run dev`，默认端口 5173）。
+
 提示词
 
 1

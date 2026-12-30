@@ -28,24 +28,24 @@ const AdoptionDetail: React.FC = () => {
     return new Date(dateStr).toLocaleDateString('zh-CN')
   }
 
+  const loadPetDetailRef = useRef<any>(undefined)
   useEffect(() => {
     if (id) {
       loadPetDetailRef.current()
     }
-  }, [id, loadPetDetailRef])
+  }, [id])
 
   const loadPetDetail = async () => {
     setLoading(true)
     try {
       const res = await getAdoptionDetail(parseInt(id!))
-      setPet(res.data)
+      setPet((res as any).data)
     } catch {
       message.error('加载宠物详情失败')
     } finally {
       setLoading(false)
     }
   }
-  const loadPetDetailRef = useRef(loadPetDetail)
   loadPetDetailRef.current = loadPetDetail
 
   const handleApply = () => {

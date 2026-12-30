@@ -63,6 +63,7 @@ const ProductManagement: React.FC = () => {
   const [imageFiles, setImageFiles] = useState<UploadFile[]>([])
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
 
+  const loadProductsRef = useRef<any>(undefined)
   useEffect(() => {
     loadProductsRef.current()
     loadCategoriesRef.current()
@@ -73,8 +74,8 @@ const ProductManagement: React.FC = () => {
     try {
       setLoading(true)
       const res = await getMerchantProducts()
-      if (res.code === 0 && res.data) {
-        setProducts(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setProducts((res as any).data)
       }
     } catch (error) {
       console.error('加载商品列表失败:', error)
@@ -83,15 +84,14 @@ const ProductManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadProductsRef = useRef(loadProducts)
   loadProductsRef.current = loadProducts
 
   const loadCategories = async () => {
     try {
       const res = await getCategories()
-      if (res.code === 0 && res.data) {
-        setCategories(res.data)
-        const tree = buildCategoryTree(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setCategories((res as any).data)
+        const tree = buildCategoryTree((res as any).data)
         setCategoryTree(tree)
       }
     } catch (error) {
@@ -104,8 +104,8 @@ const ProductManagement: React.FC = () => {
   const loadPetTypes = async () => {
     try {
       const res = await getPetTypes()
-      if (res.code === 0 && res.data) {
-        setPetTypes(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setPetTypes((res as any).data)
       }
     } catch (error) {
       console.error('加载宠物类型失败:', error)
@@ -138,22 +138,22 @@ const ProductManagement: React.FC = () => {
   const handleEdit = async (id: number) => {
     try {
       const res = await getProductById(id)
-      if (res.code === 0 && res.data) {
-        setEditingProduct(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setEditingProduct((res as any).data)
         form.setFieldsValue({
-          ...res.data,
-          categoryId: res.data.categoryId,
-          petTypeId: res.data.petTypeId,
+          ...(res as any).data,
+          categoryId: (res as any).data.categoryId,
+          petTypeId: (res as any).data.petTypeId,
         })
-        if (res.data.image) {
+        if ((res as any).data.image) {
           const file: UploadFile = {
             uid: '-1',
             name: 'image.png',
             status: 'done',
-            url: res.data.image,
+            url: (res as any).data.image,
           }
           setImageFiles([file])
-          setImagePreviews([res.data.image])
+          setImagePreviews([(res as any).data.image])
         }
         setModalVisible(true)
       }
@@ -166,8 +166,8 @@ const ProductManagement: React.FC = () => {
   const handleView = async (id: number) => {
     try {
       const res = await getProductById(id)
-      if (res.code === 0 && res.data) {
-        setViewingProduct(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setViewingProduct((res as any).data)
         setDrawerVisible(true)
       }
     } catch (error) {

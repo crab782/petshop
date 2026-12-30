@@ -1,4 +1,6 @@
-# 快速启动指南
+# 快速启动指南（数据库优化与监控体系专题）
+
+> 说明（2026-12-30）：本文是 2026-04-26 的「任务 14.3 & 14.6 - 数据库优化与监控体系建设」专题指南，不是通用项目启动入口。通用运行方式见根目录 `README.md`。文中数据库名已按当前开发配置修正为 `cg`；`migrations/` 下的 SQL 不属于 Flyway 自动加载路径，执行前请核对。
 
 ## 任务 14.3 & 14.6 - 数据库优化与监控体系建设
 
@@ -20,8 +22,8 @@
 ### 1.2 一键部署监控栈
 
 ```powershell
-# 进入项目目录
-cd e:\g\petshop
+# 进入项目根目录（按实际检出路径）
+cd petshop
 
 # 启动监控栈（包含 Prometheus + Grafana + Alertmanager + Exporters）
 docker-compose -f docker-compose-monitoring.yml up -d
@@ -57,10 +59,10 @@ docker-compose -f docker-compose-monitoring.yml ps
 
 ```powershell
 # 1. 备份数据库（重要！）
-mysqldump -u root -p petshop > backup_$(Get-Date -Format 'yyyyMMdd_HHmmss').sql
+mysqldump -u root -p cg > backup_$(Get-Date -Format 'yyyyMMdd_HHmmss').sql
 
 # 2. 执行索引优化脚本
-mysql -u root -p petshop < migrations/V20260426__optimize_indexes.sql
+mysql -u root -p cg < migrations/V20260426__optimize_indexes.sql
 
 # 3. 验证索引创建成功
 mysql -u root -p -e "
@@ -69,7 +71,7 @@ SELECT
     INDEX_NAME,
     GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS COLUMNS
 FROM INFORMATION_SCHEMA.STATISTICS
-WHERE TABLE_SCHEMA = 'petshop'
+WHERE TABLE_SCHEMA = 'cg'
   AND TABLE_NAME IN ('merchant', 'service', 'product', 'appointment', 'product_order')
 GROUP BY TABLE_NAME, INDEX_NAME
 ORDER BY TABLE_NAME, INDEX_NAME;
@@ -103,7 +105,7 @@ Restart-Service MySQL80
 
 ```powershell
 # 执行性能对比测试
-mysql -u root -p petshop -e "
+mysql -u root -p cg -e "
 -- 测试 1：商家查询（优化前 vs 优化后）
 EXPLAIN SELECT * FROM merchant WHERE status = 'approved' ORDER BY created_at DESC LIMIT 20;
 
@@ -164,7 +166,7 @@ curl -X POST http://localhost:9093/api/v1/alerts \
         "description": "这是一条测试告警"
       },
       "startsAt": "'$(Get-Date -Format 'c')'",
-      "endsAt": "'$(Get-Date -AddMinutes 5 -Format 'c')'"
+      "endsAt": "'$( (Get-Date).AddMinutes(5).ToString('c') )'"
     }]
   }'
 ```
@@ -202,8 +204,10 @@ rate(http_server_requests_seconds_count[5m])
 
 ### 4.3 验证 Actuator 端点
 
+> 注意：`src/main/resources/application.yml` 默认设置 `management.server.port: -1`（关闭 Actuator Web 端点），`docker-compose-monitoring.yml` 的 `app` 服务未覆盖该项。若需要在 8080 端口暴露 Actuator，启动时需设置环境变量 `MANAGEMENT_SERVER_PORT=8080`，否则下列命令会返回连接失败。
+
 ```powershell
-# 健康检查
+# 健康检查（需先启用 Actuator Web 端点）
 curl http://localhost:8080/actuator/health
 
 # 查看指标

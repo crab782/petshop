@@ -36,6 +36,7 @@ const MerchantHome: React.FC = () => {
   const [recentReviews, setRecentReviews] = useState<RecentReview[]>([])
   const [appointmentStats, setAppointmentStats] = useState<AppointmentStats | null>(null)
 
+  const loadDashboardDataRef = useRef<any>(undefined)
   useEffect(() => {
     loadDashboardDataRef.current()
   }, [])
@@ -50,17 +51,17 @@ const MerchantHome: React.FC = () => {
         getMerchantAppointmentStats('week'),
       ])
 
-      if (dashboardRes.code === 0 && dashboardRes.data) {
-        setDashboardStats(dashboardRes.data)
+      if ((dashboardRes as any).code === 0 && (dashboardRes as any).data) {
+        setDashboardStats((dashboardRes as any).data)
       }
-      if (ordersRes.code === 0 && ordersRes.data) {
-        setRecentOrders(ordersRes.data)
+      if ((ordersRes as any).code === 0 && (ordersRes as any).data) {
+        setRecentOrders((ordersRes as any).data)
       }
-      if (reviewsRes.code === 0 && reviewsRes.data) {
-        setRecentReviews(reviewsRes.data)
+      if ((reviewsRes as any).code === 0 && (reviewsRes as any).data) {
+        setRecentReviews((reviewsRes as any).data)
       }
-      if (appointmentRes.code === 0 && appointmentRes.data) {
-        setAppointmentStats(appointmentRes.data)
+      if ((appointmentRes as any).code === 0 && (appointmentRes as any).data) {
+        setAppointmentStats((appointmentRes as any).data)
       }
     } catch (error) {
       console.error('加载数据失败:', error)
@@ -68,7 +69,6 @@ const MerchantHome: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadDashboardDataRef = useRef(loadDashboardData)
   loadDashboardDataRef.current = loadDashboardData
 
   const orderColumns: ColumnsType<RecentOrder> = [

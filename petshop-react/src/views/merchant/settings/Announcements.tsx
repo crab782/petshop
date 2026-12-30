@@ -99,7 +99,7 @@ const Announcements: React.FC = () => {
                 <Label>标题</Label>
                 <Input
                   value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  onChange={(e) => setForm(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="请输入公告标题"
                 />
               </div>
@@ -107,7 +107,7 @@ const Announcements: React.FC = () => {
                 <Label>内容</Label>
                 <textarea
                   value={form.content}
-                  onChange={(e) => setForm({ ...form, content: e.target.value })}
+                  onChange={(e) => setForm(prev => ({ ...prev, content: e.target.value }))}
                   className="w-full border rounded p-2 min-h-[200px]"
                   placeholder="请输入公告内容"
                 />

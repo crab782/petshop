@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Plus, Edit, Trash2, Clock, Coins, Money } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Clock, Coins, Banknote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -331,7 +331,7 @@ const AuctionManage: React.FC = () => {
                       <td className="p-3 text-right">
                         <div className="flex justify-end gap-2">
                           <Button size="sm" variant="outline" onClick={() => handleViewBids(row)}>
-                            <Money className="w-3 h-3 mr-1" />
+                            <Banknote className="w-3 h-3 mr-1" />
                             出价记录
                           </Button>
                           {row.status === 'pending' && (
@@ -445,7 +445,7 @@ const AuctionManage: React.FC = () => {
               <Label>商品名称</Label>
               <Input
                 value={auctionForm.name}
-                onChange={(e) => setAuctionForm({ ...auctionForm, name: e.target.value })}
+                onChange={(e) => setAuctionForm(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="请输入商品名称"
               />
             </div>
@@ -453,7 +453,7 @@ const AuctionManage: React.FC = () => {
               <Label>商品描述</Label>
               <textarea
                 value={auctionForm.description}
-                onChange={(e) => setAuctionForm({ ...auctionForm, description: e.target.value })}
+                onChange={(e) => setAuctionForm(prev => ({ ...prev, description: e.target.value }))}
                 className="w-full border rounded p-2 min-h-[100px]"
                 placeholder="请输入商品描述"
               />
@@ -462,7 +462,7 @@ const AuctionManage: React.FC = () => {
               <Label>商品图片</Label>
               <Input
                 value={auctionForm.image}
-                onChange={(e) => setAuctionForm({ ...auctionForm, image: e.target.value })}
+                onChange={(e) => setAuctionForm(prev => ({ ...prev, image: e.target.value }))}
                 placeholder="请输入图片 URL"
               />
             </div>
@@ -472,7 +472,7 @@ const AuctionManage: React.FC = () => {
                 <Input
                   type="number"
                   value={auctionForm.startingPrice}
-                  onChange={(e) => setAuctionForm({ ...auctionForm, startingPrice: parseFloat(e.target.value) || 0 })}
+                  onChange={(e) => setAuctionForm(prev => ({ ...prev, startingPrice: parseFloat(e.target.value) || 0 }))}
                 />
               </div>
               <div className="space-y-2">
@@ -480,7 +480,7 @@ const AuctionManage: React.FC = () => {
                 <Input
                   type="number"
                   value={auctionForm.minimumBid}
-                  onChange={(e) => setAuctionForm({ ...auctionForm, minimumBid: parseFloat(e.target.value) || 0 })}
+                  onChange={(e) => setAuctionForm(prev => ({ ...prev, minimumBid: parseFloat(e.target.value) || 0 }))}
                 />
               </div>
             </div>
@@ -489,7 +489,7 @@ const AuctionManage: React.FC = () => {
               <Input
                 type="number"
                 value={auctionForm.depositAmount}
-                onChange={(e) => setAuctionForm({ ...auctionForm, depositAmount: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => setAuctionForm(prev => ({ ...prev, depositAmount: parseFloat(e.target.value) || 0 }))}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -498,7 +498,7 @@ const AuctionManage: React.FC = () => {
                 <Input
                   type="datetime-local"
                   value={auctionForm.startTime}
-                  onChange={(e) => setAuctionForm({ ...auctionForm, startTime: e.target.value })}
+                  onChange={(e) => setAuctionForm(prev => ({ ...prev, startTime: e.target.value }))}
                 />
               </div>
               <div className="space-y-2">
@@ -506,7 +506,7 @@ const AuctionManage: React.FC = () => {
                 <Input
                   type="datetime-local"
                   value={auctionForm.endTime}
-                  onChange={(e) => setAuctionForm({ ...auctionForm, endTime: e.target.value })}
+                  onChange={(e) => setAuctionForm(prev => ({ ...prev, endTime: e.target.value }))}
                 />
               </div>
             </div>
@@ -528,7 +528,7 @@ const AuctionManage: React.FC = () => {
               <Label>商品名称</Label>
               <Input
                 value={auctionForm.name}
-                onChange={(e) => setAuctionForm({ ...auctionForm, name: e.target.value })}
+                onChange={(e) => setAuctionForm(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="请输入商品名称"
               />
             </div>
@@ -536,7 +536,7 @@ const AuctionManage: React.FC = () => {
               <Label>商品描述</Label>
               <textarea
                 value={auctionForm.description}
-                onChange={(e) => setAuctionForm({ ...auctionForm, description: e.target.value })}
+                onChange={(e) => setAuctionForm(prev => ({ ...prev, description: e.target.value }))}
                 className="w-full border rounded p-2 min-h-[100px]"
                 placeholder="请输入商品描述"
               />
@@ -545,7 +545,7 @@ const AuctionManage: React.FC = () => {
               <Label>商品图片</Label>
               <Input
                 value={auctionForm.image}
-                onChange={(e) => setAuctionForm({ ...auctionForm, image: e.target.value })}
+                onChange={(e) => setAuctionForm(prev => ({ ...prev, image: e.target.value }))}
                 placeholder="请输入图片 URL"
               />
             </div>
@@ -555,7 +555,7 @@ const AuctionManage: React.FC = () => {
                 <Input
                   type="number"
                   value={auctionForm.startingPrice}
-                  onChange={(e) => setAuctionForm({ ...auctionForm, startingPrice: parseFloat(e.target.value) || 0 })}
+                  onChange={(e) => setAuctionForm(prev => ({ ...prev, startingPrice: parseFloat(e.target.value) || 0 }))}
                 />
               </div>
               <div className="space-y-2">
@@ -563,7 +563,7 @@ const AuctionManage: React.FC = () => {
                 <Input
                   type="number"
                   value={auctionForm.minimumBid}
-                  onChange={(e) => setAuctionForm({ ...auctionForm, minimumBid: parseFloat(e.target.value) || 0 })}
+                  onChange={(e) => setAuctionForm(prev => ({ ...prev, minimumBid: parseFloat(e.target.value) || 0 }))}
                 />
               </div>
             </div>
@@ -572,7 +572,7 @@ const AuctionManage: React.FC = () => {
               <Input
                 type="number"
                 value={auctionForm.depositAmount}
-                onChange={(e) => setAuctionForm({ ...auctionForm, depositAmount: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => setAuctionForm(prev => ({ ...prev, depositAmount: parseFloat(e.target.value) || 0 }))}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -581,7 +581,7 @@ const AuctionManage: React.FC = () => {
                 <Input
                   type="datetime-local"
                   value={auctionForm.startTime}
-                  onChange={(e) => setAuctionForm({ ...auctionForm, startTime: e.target.value })}
+                  onChange={(e) => setAuctionForm(prev => ({ ...prev, startTime: e.target.value }))}
                 />
               </div>
               <div className="space-y-2">
@@ -589,7 +589,7 @@ const AuctionManage: React.FC = () => {
                 <Input
                   type="datetime-local"
                   value={auctionForm.endTime}
-                  onChange={(e) => setAuctionForm({ ...auctionForm, endTime: e.target.value })}
+                  onChange={(e) => setAuctionForm(prev => ({ ...prev, endTime: e.target.value }))}
                 />
               </div>
             </div>

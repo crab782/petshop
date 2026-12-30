@@ -21,6 +21,7 @@ const AppointmentConfirm: React.FC = () => {
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('')
   const [notes, setNotes] = useState('')
 
+  const fetchPetsRef = useRef<any>(undefined)
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search)
     const serviceId = queryParams.get('serviceId')
@@ -33,12 +34,12 @@ const AppointmentConfirm: React.FC = () => {
       fetchMerchantInfo(Number(merchantId))
     }
     fetchPetsRef.current()
-  }, [location.search, fetchPetsRef])
+  }, [location.search])
 
   const fetchServiceInfo = async (serviceId: number) => {
     try {
       const response = await getServiceById(serviceId)
-      setService(response.data || null)
+      setService((response as any).data || null)
     } catch {
       message.error('获取服务信息失败')
     }
@@ -47,7 +48,7 @@ const AppointmentConfirm: React.FC = () => {
   const fetchMerchantInfo = async (merchantId: number) => {
     try {
       const response = await getMerchantInfoById(merchantId)
-      setMerchant(response.data || null)
+      setMerchant((response as any).data || null)
     } catch {
       message.error('获取商家信息失败')
     }
@@ -56,7 +57,7 @@ const AppointmentConfirm: React.FC = () => {
   const fetchPets = async () => {
     try {
       const response = await getUserPets()
-      setPets(response.data || [])
+      setPets((response as any).data || [])
       if (pets.length > 0) {
         form.setFieldsValue({ petId: pets[0].id })
       }
@@ -64,7 +65,6 @@ const AppointmentConfirm: React.FC = () => {
       message.error('获取宠物列表失败')
     }
   }
-  const fetchPetsRef = useRef(fetchPets)
   fetchPetsRef.current = fetchPets
 
   const handleSubmit = async (values: any) => {

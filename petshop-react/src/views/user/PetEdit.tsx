@@ -26,17 +26,18 @@ const PetEdit: React.FC = () => {
     { label: '其他', value: 'other' }
   ]
 
+  const fetchPetDetailRef = useRef<any>(undefined)
   useEffect(() => {
     if (isEdit && id) {
       fetchPetDetailRef.current()
     }
-  }, [id, isEdit, fetchPetDetailRef])
+  }, [id, isEdit])
 
   const fetchPetDetail = async () => {
     setLoading(true)
     try {
       const response = await getPetById(Number(id))
-      const pet = response.data
+      const pet = (response as any).data
       if (pet) {
         form.setFieldsValue({
           name: pet.name,
@@ -56,7 +57,6 @@ const PetEdit: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchPetDetailRef = useRef(fetchPetDetail)
   fetchPetDetailRef.current = fetchPetDetail
 
   const handleSubmit = async (values: any) => {

@@ -1,8 +1,6 @@
 # cg-vue
 
-[![Test Status](https://img.shields.io/badge/tests-1643%20tests-brightgreen)](./test-results)
-[![Coverage](https://img.shields.io/badge/coverage-2.48%25-red)](./coverage/lcov-report/index.html)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+> 文档状态：这是迁移期间保留运行的 Vue 主前端。历史测试数量、覆盖率和报告不是实时状态，应以实际测试命令结果为准。仓库级迁移方向见 [项目地图](../docs/PROJECT_MAP.md)。
 
 宠物服务平台前端项目 - 基于 Vue 3 + Vite + TypeScript 构建的三端应用系统
 
@@ -66,13 +64,13 @@ npm run build
 ### Run Unit Tests with [Vitest](https://vitest.dev/)
 
 ```sh
-# 运行所有单元测试
-npm run test:unit
+# 运行一次并退出
+npm run test -- --run
 
-# 运行测试并监听文件变化
-npm run test:watch
+# 监听模式
+npm run test
 
-# 运行测试并生成覆盖率报告
+# 生成覆盖率报告
 npm run test:coverage
 ```
 
@@ -113,16 +111,8 @@ npm run test:e2e -- --debug
 
 ### 测试覆盖率
 
-当前测试覆盖率：
-
-- **语句覆盖率**：2.48% (243/9768)
-- **分支覆盖率**：2.18% (109/4980)
-- **函数覆盖率**：0.55% (23/4132)
-- **行覆盖率**：2.48% (224/9014)
-
-> 注：覆盖率较低是因为部分测试失败，需要修复测试用例以提高覆盖率
-
-查看详细的覆盖率报告：
+覆盖率会随测试用例和构建产物变化，不再维护固定数字。
+重新生成并查看报告：
 
 ```sh
 npm run test:coverage

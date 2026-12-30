@@ -232,11 +232,11 @@ const InventoryList = () => {
           <div className="flex justify-between items-center mt-4">
             <span className="text-sm text-gray-500">共 {total} 条记录</span>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(prev => prev - 1)}>
                 上一页
               </Button>
               <span className="px-3 py-1 text-sm">{page} / {Math.ceil(total / 10) || 1}</span>
-              <Button variant="outline" size="sm" disabled={page >= Math.ceil(total / 10)} onClick={() => setPage(page + 1)}>
+              <Button variant="outline" size="sm" disabled={page >= Math.ceil(total / 10)} onClick={() => setPage(prev => prev + 1)}>
                 下一页
               </Button>
             </div>

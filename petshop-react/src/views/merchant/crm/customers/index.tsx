@@ -136,7 +136,7 @@ const CustomerList = () => {
       toast.success('删除成功')
 
       if (customers.length === 1 && page > 1) {
-        setPage(page - 1)
+        setPage(prev => prev - 1)
       }
       fetchCustomers()
       loadCustomerStatsRef.current()
@@ -297,7 +297,7 @@ const CustomerList = () => {
               <label className="text-sm font-medium text-gray-700">关键字</label>
               <Input
                 value={queryParams.keyword || ''}
-                onChange={(e) => setQueryParams({ ...queryParams, keyword: e.target.value })}
+                onChange={(e) => setQueryParams(prev => ({ ...prev, keyword: e.target.value }))}
                 placeholder="客户姓名/电话"
                 className="w-[180px]"
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -305,7 +305,7 @@ const CustomerList = () => {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">客户等级</label>
-              <Select value={queryParams.levelId?.toString() || ''} onValueChange={(v) => setQueryParams({ ...queryParams, levelId: v ? Number(v) : undefined })}>
+              <Select value={queryParams.levelId?.toString() || ''} onValueChange={(v) => setQueryParams(prev => ({ ...prev, levelId: v ? Number(v) : undefined }))}>
                 <SelectTrigger className="w-[140px]">
                   <SelectValue placeholder="全部" />
                 </SelectTrigger>
@@ -319,7 +319,7 @@ const CustomerList = () => {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">性别</label>
-              <Select value={queryParams.gender || ''} onValueChange={(v) => setQueryParams({ ...queryParams, gender: v || undefined })}>
+              <Select value={queryParams.gender || ''} onValueChange={(v) => setQueryParams(prev => ({ ...prev, gender: v || undefined }))}>
                 <SelectTrigger className="w-[100px]">
                   <SelectValue placeholder="全部" />
                 </SelectTrigger>

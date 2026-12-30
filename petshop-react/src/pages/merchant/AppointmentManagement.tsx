@@ -47,6 +47,7 @@ const AppointmentManagement: React.FC = () => {
   const [currentAppointment, setCurrentAppointment] = useState<Appointment | null>(null)
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>(null)
 
+  const loadAppointmentsRef = useRef<any>(undefined)
   useEffect(() => {
     loadAppointmentsRef.current()
     loadStatsRef.current()
@@ -56,8 +57,8 @@ const AppointmentManagement: React.FC = () => {
     try {
       setLoading(true)
       const res = await getMerchantAppointments()
-      if (res.code === 0 && res.data) {
-        setAppointments(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setAppointments((res as any).data)
       }
     } catch (error) {
       console.error('加载预约列表失败:', error)
@@ -66,14 +67,13 @@ const AppointmentManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadAppointmentsRef = useRef(loadAppointments)
   loadAppointmentsRef.current = loadAppointments
 
   const loadStats = async () => {
     try {
       const res = await getMerchantAppointmentStats('month')
-      if (res.code === 0 && res.data) {
-        setStats(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setStats((res as any).data)
       }
     } catch (error) {
       console.error('加载统计数据失败:', error)
@@ -95,7 +95,7 @@ const AppointmentManagement: React.FC = () => {
   const handleUpdateStatus = async (id: number, status: string, rejectReason?: string) => {
     try {
       const res = await updateAppointmentStatus(id, status, rejectReason)
-      if (res.code === 0) {
+      if ((res as any).code === 0) {
         message.success('操作成功')
         setDetailVisible(false)
         loadAppointmentsRef.current()

@@ -160,7 +160,7 @@ const ServiceItemEditPage: React.FC = () => {
     setLoading(true)
     try {
       const detail = await getServiceItemDetail(Number(editId))
-      const data = detail.data
+      const data = (detail as any).data
       setFormData({
         id: data.id,
         name: data.name,

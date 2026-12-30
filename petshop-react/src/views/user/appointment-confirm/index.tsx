@@ -296,8 +296,6 @@ const AppointmentConfirmPage = () => {
     return () => {
       active = false
     }
-    // 仅在首次挂载时根据 URL 参数初始化
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {

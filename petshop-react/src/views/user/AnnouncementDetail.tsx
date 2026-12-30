@@ -24,9 +24,10 @@ const AnnouncementDetail: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [announcement, setAnnouncement] = useState<Announcement | null>(null)
 
+  const fetchAnnouncementRef = useRef<any>(undefined)
   useEffect(() => {
     fetchAnnouncementRef.current()
-  }, [id, fetchAnnouncementRef])
+  }, [id])
 
   const fetchAnnouncement = async () => {
     if (!id) return
@@ -44,7 +45,6 @@ const AnnouncementDetail: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchAnnouncementRef = useRef(fetchAnnouncement)
   fetchAnnouncementRef.current = fetchAnnouncement
 
   const handleBack = () => {
@@ -135,7 +135,7 @@ const AnnouncementDetail: React.FC = () => {
             {announcement.tags && announcement.tags.length > 0 && (
               <span style={{ display: 'flex', gap: 4 }}>
                 {announcement.tags.map((tag, index) => (
-                  <Badge key={index} variant="outline" text={tag} />
+                  <Badge key={index} color="default" text={tag} />
                 ))}
               </span>
             )}
@@ -150,13 +150,13 @@ const AnnouncementDetail: React.FC = () => {
           </Paragraph>
         </div>
 
-        {announcement.attachments && announcement.attachments.length > 0 && (
+        {(announcement as any).attachments && (announcement as any).attachments.length > 0 && (
           <>
             <Divider />
             <div style={{ padding: '0 16px' }}>
               <Title level={4}>附件下载</Title>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {announcement.attachments.map((attachment: any) => (
+                {(announcement as any).attachments.map((attachment: any) => (
                   <a
                     key={attachment.id}
                     href={attachment.url}

@@ -35,8 +35,8 @@ const OperatingRoomList = () => {
         pageSize,
         status: searchForm.status || undefined
       })
-      setOperatingRoomsData(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setOperatingRoomsData((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取手术室列表失败:', error)
       toast.error('获取手术室列表失败，请稍后重试')
@@ -91,7 +91,7 @@ const OperatingRoomList = () => {
               <label className="text-sm font-medium">状态</label>
               <select
                 value={searchForm.status}
-                onChange={(e) => setSearchForm({ ...searchForm, status: e.target.value })}
+                onChange={(e) => setSearchForm(prev => ({ ...prev, status: e.target.value }))}
                 className="px-3 py-2 border rounded-md text-sm w-32"
               >
                 <option value="">全部</option>

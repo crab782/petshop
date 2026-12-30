@@ -17,8 +17,8 @@ const CostPage = () => {
     setLoading(true)
     try {
       const res = await getCostRecords({ page, pageSize: 10 })
-      setCostList(res.data.data || [])
-      setTotal(res.data.total || 0)
+      setCostList((res as any).data.data || [])
+      setTotal((res as any).data?.total || 0)
     } catch (error) {
       console.error('获取成本记录失败:', error)
     } finally {
@@ -117,11 +117,11 @@ const CostPage = () => {
 
               {total > 0 && (
                 <div className="flex justify-end items-center gap-2 mt-4">
-                  <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                  <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(prev => prev - 1)}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
                   <span className="text-sm">第 {page} 页</span>
-                  <Button variant="outline" size="sm" disabled={page * 10 >= total} onClick={() => setPage(page + 1)}>
+                  <Button variant="outline" size="sm" disabled={page * 10 >= total} onClick={() => setPage(prev => prev + 1)}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>

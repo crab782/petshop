@@ -51,6 +51,7 @@ const OrderManagement: React.FC = () => {
   const [currentOrder, setCurrentOrder] = useState<MerchantOrder | null>(null)
   const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>(null)
 
+  const loadOrdersRef = useRef<any>(undefined)
   useEffect(() => {
     loadOrdersRef.current()
     loadStatsRef.current()
@@ -60,8 +61,8 @@ const OrderManagement: React.FC = () => {
     try {
       setLoading(true)
       const res = await getMerchantOrders()
-      if (res.code === 0 && res.data) {
-        setOrders(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setOrders((res as any).data)
       }
     } catch (error) {
       console.error('加载订单列表失败:', error)
@@ -70,14 +71,13 @@ const OrderManagement: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadOrdersRef = useRef(loadOrders)
   loadOrdersRef.current = loadOrders
 
   const loadStats = async () => {
     try {
       const res = await getOrderStats()
-      if (res.code === 0 && res.data) {
-        setStats(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setStats((res as any).data)
       }
     } catch (error) {
       console.error('加载统计数据失败:', error)
@@ -94,8 +94,8 @@ const OrderManagement: React.FC = () => {
   const handleViewDetail = async (id: number) => {
     try {
       const res = await getMerchantOrderDetail(id)
-      if (res.code === 0 && res.data) {
-        setCurrentOrder(res.data)
+      if ((res as any).code === 0 && (res as any).data) {
+        setCurrentOrder((res as any).data)
         setDetailVisible(true)
       }
     } catch (error) {
@@ -118,7 +118,7 @@ const OrderManagement: React.FC = () => {
         values.logisticsCompany,
         values.trackingNumber
       )
-      if (res.code === 0) {
+      if ((res as any).code === 0) {
         message.success('发货成功')
         setShippingVisible(false)
         loadOrdersRef.current()

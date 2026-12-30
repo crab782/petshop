@@ -66,7 +66,7 @@ const MedicalRecordEdit = () => {
     setDetailLoading(true)
     try {
       const res = await getMedicalRecordDetail(recordId)
-      const data = res.data
+      const data = (res as any).data
       setFormData({
         petId: data.petId,
         petName: data.petName,
@@ -145,29 +145,29 @@ const MedicalRecordEdit = () => {
       const submitData: any = {
         petId: formData.petId || 1,
         chiefComplaint: formData.chiefComplaint,
-        presentIllnessHistory: formData.presentIllnessHistory || undefined,
-        pastMedicalHistory: formData.pastMedicalHistory || undefined,
-        temperature: formData.temperature || undefined,
-        heartRate: formData.heartRate || undefined,
-        respiratoryRate: formData.respiratoryRate || undefined,
-        weight: formData.petWeight || undefined
+        presentIllnessHistory: (formData as any).presentIllnessHistory || undefined,
+        pastMedicalHistory: (formData as any).pastMedicalHistory || undefined,
+        temperature: (formData as any).temperature || undefined,
+        heartRate: (formData as any).heartRate || undefined,
+        respiratoryRate: (formData as any).respiratoryRate || undefined,
+        weight: (formData as any).petWeight || undefined
       }
 
       if (isEdit) {
         await updateMedicalRecord(recordId, {
           chiefComplaint: formData.chiefComplaint,
-          presentIllnessHistory: formData.presentIllnessHistory,
-          pastMedicalHistory: formData.pastMedicalHistory,
-          physicalExamination: formData.physicalExamination,
+          presentIllnessHistory: (formData as any).presentIllnessHistory,
+          pastMedicalHistory: (formData as any).pastMedicalHistory,
+          physicalExamination: (formData as any).physicalExamination,
           initialDiagnosis: formData.initialDiagnosis,
           finalDiagnosis: formData.finalDiagnosis,
           treatmentPlan: formData.treatmentPlan,
-          advice: formData.advice,
+          advice: (formData as any).advice,
           status: formData.status,
-          temperature: formData.temperature,
-          heartRate: formData.heartRate,
-          respiratoryRate: formData.respiratoryRate,
-          weight: formData.petWeight
+          temperature: (formData as any).temperature,
+          heartRate: (formData as any).heartRate,
+          respiratoryRate: (formData as any).respiratoryRate,
+          weight: (formData as any).petWeight
         })
         toast.success('更新成功')
       } else {
@@ -258,7 +258,7 @@ const MedicalRecordEdit = () => {
               <div className="space-y-2">
                 <label className="text-sm font-medium">宠物品种</label>
                 <Input
-                  value={formData.petBreed}
+                  value={(formData as any).petBreed}
                   onChange={(e) => updateField('petBreed', e.target.value)}
                   placeholder="请输入宠物品种"
                 />
@@ -267,7 +267,7 @@ const MedicalRecordEdit = () => {
               <div className="space-y-2">
                 <label className="text-sm font-medium">宠物年龄 (岁)</label>
                 <Input
-                  value={formData.petAge}
+                  value={(formData as any).petAge}
                   onChange={(e) => updateField('petAge', e.target.value ? Number(e.target.value) : undefined)}
                   type="number"
                   min="0"
@@ -287,7 +287,7 @@ const MedicalRecordEdit = () => {
                       <input
                         type="radio"
                         value={opt.value}
-                        checked={formData.petGender === opt.value}
+                        checked={(formData as any).petGender === opt.value}
                         onChange={(e) => updateField('petGender', e.target.value)}
                         className="h-4 w-4"
                       />
@@ -300,7 +300,7 @@ const MedicalRecordEdit = () => {
               <div className="space-y-2">
                 <label className="text-sm font-medium">宠物体重 (kg)</label>
                 <Input
-                  value={formData.petWeight}
+                  value={(formData as any).petWeight}
                   onChange={(e) => updateField('petWeight', e.target.value ? Number(e.target.value) : undefined)}
                   type="number"
                   min="0"
@@ -352,7 +352,7 @@ const MedicalRecordEdit = () => {
             <div className="space-y-2">
               <label className="text-sm font-medium">现病史</label>
               <textarea
-                value={formData.presentIllnessHistory}
+                value={(formData as any).presentIllnessHistory}
                 onChange={(e) => updateField('presentIllnessHistory', e.target.value)}
                 rows={3}
                 className="flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
@@ -363,7 +363,7 @@ const MedicalRecordEdit = () => {
             <div className="space-y-2">
               <label className="text-sm font-medium">既往病史</label>
               <textarea
-                value={formData.pastMedicalHistory}
+                value={(formData as any).pastMedicalHistory}
                 onChange={(e) => updateField('pastMedicalHistory', e.target.value)}
                 rows={3}
                 className="flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
@@ -379,7 +379,7 @@ const MedicalRecordEdit = () => {
               <div className="space-y-2">
                 <label className="text-sm font-medium">体温 (℃)</label>
                 <Input
-                  value={formData.temperature}
+                  value={(formData as any).temperature}
                   onChange={(e) => updateField('temperature', e.target.value ? Number(e.target.value) : undefined)}
                   type="number"
                   min="30"
@@ -392,7 +392,7 @@ const MedicalRecordEdit = () => {
               <div className="space-y-2">
                 <label className="text-sm font-medium">心率 (次/分)</label>
                 <Input
-                  value={formData.heartRate}
+                  value={(formData as any).heartRate}
                   onChange={(e) => updateField('heartRate', e.target.value ? Number(e.target.value) : undefined)}
                   type="number"
                   min="0"
@@ -404,7 +404,7 @@ const MedicalRecordEdit = () => {
               <div className="space-y-2">
                 <label className="text-sm font-medium">呼吸 (次/分)</label>
                 <Input
-                  value={formData.respiratoryRate}
+                  value={(formData as any).respiratoryRate}
                   onChange={(e) => updateField('respiratoryRate', e.target.value ? Number(e.target.value) : undefined)}
                   type="number"
                   min="0"
@@ -417,7 +417,7 @@ const MedicalRecordEdit = () => {
             <div className="space-y-2">
               <label className="text-sm font-medium">检查描述</label>
               <textarea
-                value={formData.physicalExamination}
+                value={(formData as any).physicalExamination}
                 onChange={(e) => updateField('physicalExamination', e.target.value)}
                 rows={3}
                 className="flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
@@ -470,7 +470,7 @@ const MedicalRecordEdit = () => {
             <div className="space-y-2">
               <label className="text-sm font-medium">医嘱建议</label>
               <textarea
-                value={formData.advice}
+                value={(formData as any).advice}
                 onChange={(e) => updateField('advice', e.target.value)}
                 rows={3}
                 className="flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"

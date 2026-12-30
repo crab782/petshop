@@ -36,6 +36,7 @@ const Checkout: React.FC = () => {
     }).format(amount)
   }
 
+  const loadDataRef = useRef<any>(undefined)
   useEffect(() => {
     loadDataRef.current()
   }, [])
@@ -47,8 +48,8 @@ const Checkout: React.FC = () => {
         getCartList({ page: 1, pageSize: 100 }),
         getAddresses()
       ])
-      setCartItems(cartRes.data || [])
-      const addressList = addressRes.data || []
+      setCartItems((cartRes as any).data || [])
+      const addressList = (addressRes as any).data || []
       setAddresses(addressList)
       const defaultAddress = addressList.find((a: Address) => a.isDefault)
       if (defaultAddress) {
@@ -62,7 +63,6 @@ const Checkout: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadDataRef = useRef(loadData)
   loadDataRef.current = loadData
 
   const selectedAddressData = addresses.find(a => a.id === selectedAddress)
@@ -107,7 +107,7 @@ const Checkout: React.FC = () => {
       }
       const res = await createOrder(orderData)
       message.success('订单创建成功')
-      navigate(`/user/pay?orderId=${res.data.orderId || res.data.id}`)
+      navigate(`/user/pay?orderId=${(res as any).data.orderId || (res as any).data.id}`)
     } catch {
       message.error('订单创建失败')
     } finally {

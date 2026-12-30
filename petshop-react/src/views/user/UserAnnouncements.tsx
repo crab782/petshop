@@ -28,6 +28,7 @@ const UserAnnouncements: React.FC = () => {
     { label: '其他', value: 'other' }
   ]
 
+  const fetchAnnouncementsRef = useRef<any>(undefined)
   useEffect(() => {
     fetchAnnouncementsRef.current()
     loadReadStatusRef.current()
@@ -50,7 +51,6 @@ const UserAnnouncements: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchAnnouncementsRef = useRef(fetchAnnouncements)
   fetchAnnouncementsRef.current = fetchAnnouncements
 
   const loadReadStatus = () => {

@@ -23,6 +23,7 @@ const UserPets: React.FC = () => {
   const [editingPet, setEditingPet] = useState<Pet | null>(null)
   const [form] = Form.useForm()
 
+  const loadPetsRef = useRef<any>(undefined)
   useEffect(() => {
     loadPetsRef.current()
   }, [])
@@ -31,8 +32,8 @@ const UserPets: React.FC = () => {
     try {
       setLoading(true)
       const response = await getUserPets()
-      if (response.code === 200) {
-        setPets(response.data || [])
+      if ((response as any).code === 200) {
+        setPets((response as any).data || [])
       }
     } catch (error) {
       console.error('Failed to load pets:', error)
@@ -41,7 +42,6 @@ const UserPets: React.FC = () => {
       setLoading(false)
     }
   }
-  const loadPetsRef = useRef(loadPets)
   loadPetsRef.current = loadPets
 
   const handleAdd = () => {
@@ -80,7 +80,7 @@ const UserPets: React.FC = () => {
         ? await updatePet(editingPet.id!, values)
         : await addPet(values)
 
-      if (response.code === 200) {
+      if ((response as any).code === 200) {
         message.success(editingPet ? '更新成功' : '添加成功')
         setModalVisible(false)
         loadPetsRef.current()

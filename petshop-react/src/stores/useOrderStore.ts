@@ -59,7 +59,7 @@ export const useOrderStore = create<OrderState>()(
           const { getProductOrders } = await import('../api/user')
           const response = await getProductOrders(params)
           set({
-            orders: response.data.data,
+            orders: (response as any).data.data,
             loading: false,
           })
         } catch (error) {
@@ -116,7 +116,7 @@ export const useOrderStore = create<OrderState>()(
           const stats = await getOrderStats(startDate, endDate)
           set({
             orderStats: {
-              ...stats.data,
+              ...(stats as any).data,
               weekGrowth: 0,
               monthGrowth: 0,
             },

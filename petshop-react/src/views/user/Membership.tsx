@@ -9,6 +9,7 @@ const Membership: React.FC = () => {
   const [levels, setLevels] = useState<MembershipLevel[]>([])
   const [activeTab, setActiveTab] = useState('overview')
 
+  const loadDataRef = useRef<any>(undefined)
   useEffect(() => {
     loadDataRef.current()
   }, [])
@@ -20,15 +21,14 @@ const Membership: React.FC = () => {
         getMembershipInfo(),
         getMembershipLevels()
       ])
-      setInfo(infoRes.data)
-      setLevels(levelsRes.data || [])
+      setInfo((infoRes as any).data)
+      setLevels((levelsRes as any).data || [])
     } catch {
       message.error('加载会员信息失败')
     } finally {
       setLoading(false)
     }
   }
-  const loadDataRef = useRef(loadData)
   loadDataRef.current = loadData
 
   const tabItems = [

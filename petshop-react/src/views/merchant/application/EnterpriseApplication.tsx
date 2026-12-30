@@ -60,7 +60,7 @@ const EnterpriseApplication: React.FC = () => {
             <Label>公司名称 <span className="text-red-500">*</span></Label>
             <Input
               value={form.companyName}
-              onChange={(e) => setForm({ ...form, companyName: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, companyName: e.target.value }))}
               placeholder="请输入公司名称"
             />
           </div>
@@ -68,7 +68,7 @@ const EnterpriseApplication: React.FC = () => {
             <Label>统一社会信用代码 <span className="text-red-500">*</span></Label>
             <Input
               value={form.unifiedSocialCreditCode}
-              onChange={(e) => setForm({ ...form, unifiedSocialCreditCode: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, unifiedSocialCreditCode: e.target.value }))}
               placeholder="请输入统一社会信用代码"
             />
           </div>
@@ -76,7 +76,7 @@ const EnterpriseApplication: React.FC = () => {
             <Label>法人代表 <span className="text-red-500">*</span></Label>
             <Input
               value={form.legalPerson}
-              onChange={(e) => setForm({ ...form, legalPerson: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, legalPerson: e.target.value }))}
               placeholder="请输入法人代表"
             />
           </div>
@@ -84,7 +84,7 @@ const EnterpriseApplication: React.FC = () => {
             <Label>联系电话 <span className="text-red-500">*</span></Label>
             <Input
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
               placeholder="请输入联系电话"
             />
           </div>
@@ -92,7 +92,7 @@ const EnterpriseApplication: React.FC = () => {
             <Label>店铺名称</Label>
             <Input
               value={form.shopName}
-              onChange={(e) => setForm({ ...form, shopName: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, shopName: e.target.value }))}
               placeholder="请输入店铺名称"
             />
           </div>
@@ -100,7 +100,7 @@ const EnterpriseApplication: React.FC = () => {
             <Label>店铺地址</Label>
             <Input
               value={form.shopAddress}
-              onChange={(e) => setForm({ ...form, shopAddress: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, shopAddress: e.target.value }))}
               placeholder="请输入店铺地址"
             />
           </div>
@@ -108,7 +108,7 @@ const EnterpriseApplication: React.FC = () => {
             <Label>注册资本</Label>
             <Input
               value={form.registeredCapital}
-              onChange={(e) => setForm({ ...form, registeredCapital: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, registeredCapital: e.target.value }))}
               placeholder="请输入注册资本"
             />
           </div>
@@ -117,14 +117,14 @@ const EnterpriseApplication: React.FC = () => {
             <Input
               type="date"
               value={form.establishmentDate}
-              onChange={(e) => setForm({ ...form, establishmentDate: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, establishmentDate: e.target.value }))}
             />
           </div>
           <div className="space-y-2">
             <Label>经营范围</Label>
             <textarea
               value={form.businessScope}
-              onChange={(e) => setForm({ ...form, businessScope: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, businessScope: e.target.value }))}
               className="w-full border rounded p-2 min-h-[100px]"
               placeholder="请输入经营范围"
             />

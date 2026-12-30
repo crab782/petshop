@@ -724,6 +724,8 @@ export interface AdoptionApplication {
   applicantPhone: string
   applicantAddress: string
   reason: string
+  contactName?: string
+  contactPhone?: string
   status: string
   type?: string
   content?: string

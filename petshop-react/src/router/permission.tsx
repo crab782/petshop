@@ -13,7 +13,7 @@ import {
 import { AUTH_ROLE_CONFIG, buildLoginRedirect, isTokenExpired, normalizeRole, readStorage } from '../auth/tokens'
 import { getMergedRouteMeta } from './meta'
 import { resolveRoute } from './navigation'
-import type { UserRole, VueRouteMeta } from './types'
+import type { UserRole, RouteMeta } from './types'
 
 interface AuthState {
   isAuthenticated: boolean
@@ -25,7 +25,7 @@ interface PermissionConfig {
   auth: AuthState
   navigate: NavigateFunction
   location: Location
-  meta?: VueRouteMeta
+  meta?: RouteMeta
 }
 
 const LOGIN_ROUTES: Record<string, { login: string; home: string }> = {
@@ -158,7 +158,7 @@ export const permissionGuard = ({ auth, navigate, location, meta }: PermissionCo
 }
 
 export const createAuthGuard =
-  (auth: AuthState, meta?: VueRouteMeta) =>
+  (auth: AuthState, meta?: RouteMeta) =>
   ({ navigate, location }: { navigate: NavigateFunction; location: Location }) => {
     permissionGuard({ auth, navigate, location, meta: meta ?? getMergedRouteMeta(location.pathname) })
   }
@@ -177,7 +177,7 @@ export const hasPermission = (auth: AuthState, requiredRole?: UserRole): boolean
 export const validateRouteMeta = (
   _pathname: string,
   auth: AuthState,
-  routeMeta?: VueRouteMeta
+  routeMeta?: RouteMeta
 ): boolean => {
   if (!routeMeta) return true
   if (routeMeta.requiresAuth && !checkAuth(auth)) return false
@@ -191,7 +191,7 @@ export const validateRouteMeta = (
   return true
 }
 
-export const canAccessRoute = (meta: VueRouteMeta | undefined, context: PermissionContext): boolean =>
+export const canAccessRoute = (meta: RouteMeta | undefined, context: PermissionContext): boolean =>
   isRouteAuthorized(meta, context)
 
 export { hasPermissionCode, getActivePermissions, getRoutePermission }

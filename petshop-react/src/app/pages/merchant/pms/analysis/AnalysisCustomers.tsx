@@ -13,7 +13,7 @@ export default function AnalysisCustomers() {
     <div className="p-6">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         {customerStats.map((stat, index) => (
-          <Card key={index}>
+          <Card key={stat.value}>
             <CardContent className="p-4">
               <div className="text-center">
                 <div className="text-2xl font-bold text-gray-800">{stat.value}</div>

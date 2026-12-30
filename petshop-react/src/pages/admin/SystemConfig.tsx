@@ -54,6 +54,7 @@ const SystemConfig: React.FC = () => {
   const [currentConfigItem, setCurrentConfigItem] = useState<ConfigItem | null>(null)
   const [configForm] = Form.useForm()
 
+  const fetchSystemConfigRef = useRef<any>(undefined)
   useEffect(() => {
     fetchSystemConfigRef.current()
     fetchConfigItemsRef.current()
@@ -63,15 +64,15 @@ const SystemConfig: React.FC = () => {
     try {
       setLoading(true)
       const res = await getSystemConfig()
-      setSystemConfig(res.data)
-      form.setFieldsValue(res.data)
-      if (res.data.websiteLogo) {
+      setSystemConfig((res as any).data)
+      form.setFieldsValue((res as any).data)
+      if ((res as any).data.websiteLogo) {
         setLogoFileList([
           {
             uid: '-1',
             name: 'logo.png',
             status: 'done',
-            url: res.data.websiteLogo,
+            url: (res as any).data.websiteLogo,
           },
         ])
       }
@@ -81,7 +82,6 @@ const SystemConfig: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchSystemConfigRef = useRef(fetchSystemConfig)
   fetchSystemConfigRef.current = fetchSystemConfig
 
   const fetchConfigItems = async () => {
@@ -148,7 +148,7 @@ const SystemConfig: React.FC = () => {
         setConfigItems(configItems.map((item) => (item.id === currentConfigItem.id ? { ...item, ...values } : item)))
         message.success('更新成功')
       } else {
-        setConfigItems([...configItems, { ...values, id: Date.now() }])
+        setConfigItems(prev => ([...prev, { ...values, id: Date.now() }]))
         message.success('添加成功')
       }
       setIsConfigModalVisible(false)

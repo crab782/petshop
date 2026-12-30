@@ -30,6 +30,7 @@ const CheckIn: React.FC = () => {
     { days: 7, points: 30 }
   ]
 
+  const loadDataRef = useRef<any>(undefined)
   useEffect(() => {
     loadDataRef.current()
   }, [])
@@ -41,15 +42,14 @@ const CheckIn: React.FC = () => {
         getCheckInStatus(),
         getCheckInRecords({ page: 1, pageSize: 30 })
       ])
-      setStatus(statusRes.data)
-      setRecords((recordsRes.data as CheckInRecordsResponse).list || [])
+      setStatus((statusRes as any).data)
+      setRecords(((recordsRes as any).data as CheckInRecordsResponse).list || [])
     } catch {
       message.error('加载数据失败')
     } finally {
       setLoading(false)
     }
   }
-  const loadDataRef = useRef(loadData)
   loadDataRef.current = loadData
 
   const handleCheckIn = async () => {

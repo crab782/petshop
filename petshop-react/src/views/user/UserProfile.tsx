@@ -35,6 +35,7 @@ const UserProfile: React.FC = () => {
   })
   const [fileList, setFileList] = useState<UploadFile[]>([])
 
+  const loadUserInfoRef = useRef<any>(undefined)
   useEffect(() => {
     loadUserInfoRef.current()
     loadStatsRef.current()
@@ -43,8 +44,8 @@ const UserProfile: React.FC = () => {
   const loadUserInfo = async () => {
     try {
       const response = await getUserInfo()
-      if (response.code === 200 && response.data) {
-        const userData = response.data
+      if ((response as any).code === 200 && (response as any).data) {
+        const userData = (response as any).data
         setUserInfo(userData)
         form.setFieldsValue({
           username: userData.username,
@@ -64,18 +65,17 @@ const UserProfile: React.FC = () => {
       console.error('Failed to load user info:', error)
     }
   }
-  const loadUserInfoRef = useRef(loadUserInfo)
   loadUserInfoRef.current = loadUserInfo
 
   const loadStats = async () => {
     try {
       setStatsLoading(true)
       const response = await getHomeStats()
-      if (response.code === 200 && response.data) {
+      if ((response as any).code === 200 && (response as any).data) {
         setStats({
-          appointmentCount: response.data.pendingAppointments || 0,
-          orderCount: response.data.petCount || 0,
-          reviewCount: response.data.reviewCount || 0
+          appointmentCount: (response as any).data.pendingAppointments || 0,
+          orderCount: (response as any).data.petCount || 0,
+          reviewCount: (response as any).data.reviewCount || 0
         })
       }
     } catch (error) {

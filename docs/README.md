@@ -2,6 +2,8 @@
 
 > **Pet Service Platform - Java to Go Migration Documentation**
 
+> 仓库级项目地图请查看 [PROJECT_MAP.md](./PROJECT_MAP.md)，文档状态清单请查看根目录 [DOCUMENTATION_INDEX.md](../DOCUMENTATION_INDEX.md)。
+
 本文档是宠物服务平台从 Java Spring Boot 迁移到 Go 语言的完整技术文档集合。
 
 ---

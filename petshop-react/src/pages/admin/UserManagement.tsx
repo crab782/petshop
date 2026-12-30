@@ -49,23 +49,23 @@ const UserManagement: React.FC = () => {
   const [form] = Form.useForm()
   const pagination = usePagination(1, 10)
 
+  const fetchUsersRef = useRef<any>(undefined)
   useEffect(() => {
     fetchUsersRef.current()
-  }, [statusFilter, fetchUsersRef])
+  }, [statusFilter])
 
   const fetchUsers = async () => {
     try {
       setLoading(true)
       const res = await getAllUsers()
-      setUsers(res.data)
-      pagination.setTotal(res.data.length)
+      setUsers((res as any).data)
+      pagination.setTotal((res as any).data.length)
     } catch (error) {
       message.error('获取用户列表失败')
     } finally {
       setLoading(false)
     }
   }
-  const fetchUsersRef = useRef(fetchUsers)
   fetchUsersRef.current = fetchUsers
 
   const handleSearch = () => {

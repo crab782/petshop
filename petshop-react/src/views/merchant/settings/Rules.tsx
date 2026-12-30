@@ -43,7 +43,7 @@ const Rules: React.FC = () => {
             <Input
               type="number"
               value={form.appointmentCancelHours}
-              onChange={(e) => setForm({ ...form, appointmentCancelHours: parseInt(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, appointmentCancelHours: parseInt(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
@@ -51,7 +51,7 @@ const Rules: React.FC = () => {
             <Input
               type="number"
               value={form.appointmentDeposit}
-              onChange={(e) => setForm({ ...form, appointmentDeposit: parseFloat(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, appointmentDeposit: parseFloat(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
@@ -59,7 +59,7 @@ const Rules: React.FC = () => {
             <Input
               type="number"
               value={form.maxAppointmentsPerDay}
-              onChange={(e) => setForm({ ...form, maxAppointmentsPerDay: parseInt(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, maxAppointmentsPerDay: parseInt(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
@@ -67,7 +67,7 @@ const Rules: React.FC = () => {
             <Input
               type="number"
               value={form.minAppointmentInterval}
-              onChange={(e) => setForm({ ...form, minAppointmentInterval: parseInt(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, minAppointmentInterval: parseInt(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
@@ -75,14 +75,14 @@ const Rules: React.FC = () => {
             <Input
               type="number"
               value={form.overtimeGracePeriod}
-              onChange={(e) => setForm({ ...form, overtimeGracePeriod: parseInt(e.target.value) || 0 })}
+              onChange={(e) => setForm(prev => ({ ...prev, overtimeGracePeriod: parseInt(e.target.value) || 0 }))}
             />
           </div>
           <div className="space-y-2">
             <Label>退款政策</Label>
             <Input
               value={form.refundPolicy}
-              onChange={(e) => setForm({ ...form, refundPolicy: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, refundPolicy: e.target.value }))}
               placeholder="请输入退款政策说明"
             />
           </div>

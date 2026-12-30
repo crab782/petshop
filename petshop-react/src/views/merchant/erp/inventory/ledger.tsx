@@ -250,11 +250,11 @@ const InventoryLedger = () => {
           <div className="flex justify-between items-center mt-4">
             <span className="text-sm text-gray-500">共 {total} 条记录</span>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(prev => prev - 1)}>
                 上一页
               </Button>
               <span className="px-3 py-1 text-sm">{page} / {Math.ceil(total / 10) || 1}</span>
-              <Button variant="outline" size="sm" disabled={page >= Math.ceil(total / 10)} onClick={() => setPage(page + 1)}>
+              <Button variant="outline" size="sm" disabled={page >= Math.ceil(total / 10)} onClick={() => setPage(prev => prev + 1)}>
                 下一页
               </Button>
             </div>
@@ -272,13 +272,13 @@ const InventoryLedger = () => {
               <Label>产品名称</Label>
               <Input 
                 value={form.productName} 
-                onChange={(e) => setForm({ ...form, productName: e.target.value })} 
+                onChange={(e) => setForm(prev => ({ ...prev, productName: e.target.value }))} 
                 placeholder="请输入产品名称" 
               />
             </div>
             <div className="space-y-2">
               <Label>类型</Label>
-              <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v as 'in' | 'out' })}>
+              <Select value={form.type} onValueChange={(v) => setForm(prev => ({ ...prev, type: v as 'in' | 'out' }))}>
                 <SelectTrigger>
                   <SelectValue placeholder="请选择类型" />
                 </SelectTrigger>
@@ -293,7 +293,7 @@ const InventoryLedger = () => {
               <Input 
                 type="number" 
                 value={form.quantity} 
-                onChange={(e) => setForm({ ...form, quantity: parseInt(e.target.value) || 0 })} 
+                onChange={(e) => setForm(prev => ({ ...prev, quantity: parseInt(e.target.value) || 0 }))} 
                 placeholder="请输入数量" 
               />
             </div>
@@ -301,7 +301,7 @@ const InventoryLedger = () => {
               <Label>备注</Label>
               <Textarea
                 value={form.remark}
-                onChange={(e) => setForm({ ...form, remark: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, remark: e.target.value }))}
                 placeholder="请输入备注"
                 rows={3}
               />

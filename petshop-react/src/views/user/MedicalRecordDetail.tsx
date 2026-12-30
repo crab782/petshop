@@ -29,24 +29,24 @@ const MedicalRecordDetailPage: React.FC = () => {
     cancelled: { text: '已取消', color: 'default' }
   }
 
+  const loadRecordDetailRef = useRef<any>(undefined)
   useEffect(() => {
     if (id) {
       loadRecordDetailRef.current()
     }
-  }, [id, loadRecordDetailRef])
+  }, [id])
 
   const loadRecordDetail = async () => {
     setLoading(true)
     try {
       const res = await getMedicalRecordDetail(parseInt(id!))
-      setRecord(res.data)
+      setRecord((res as any).data)
     } catch {
       message.error('加载病历详情失败')
     } finally {
       setLoading(false)
     }
   }
-  const loadRecordDetailRef = useRef(loadRecordDetail)
   loadRecordDetailRef.current = loadRecordDetail
 
   if (loading) {

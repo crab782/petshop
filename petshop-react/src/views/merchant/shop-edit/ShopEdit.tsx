@@ -43,7 +43,7 @@ const ShopEdit: React.FC = () => {
             <Label>店铺名称</Label>
             <Input
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
               placeholder="请输入店铺名称"
             />
           </div>
@@ -51,7 +51,7 @@ const ShopEdit: React.FC = () => {
             <Label>店铺地址</Label>
             <Input
               value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, address: e.target.value }))}
               placeholder="请输入店铺地址"
             />
           </div>
@@ -59,7 +59,7 @@ const ShopEdit: React.FC = () => {
             <Label>联系电话</Label>
             <Input
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
               placeholder="请输入联系电话"
             />
           </div>
@@ -67,7 +67,7 @@ const ShopEdit: React.FC = () => {
             <Label>营业时间</Label>
             <Input
               value={form.businessHours}
-              onChange={(e) => setForm({ ...form, businessHours: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, businessHours: e.target.value }))}
               placeholder="请输入营业时间"
             />
           </div>
@@ -75,7 +75,7 @@ const ShopEdit: React.FC = () => {
             <Label>店铺描述</Label>
             <textarea
               value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              onChange={(e) => setForm(prev => ({ ...prev, description: e.target.value }))}
               className="w-full border rounded p-2 min-h-[100px]"
               placeholder="请输入店铺描述"
             />

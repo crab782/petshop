@@ -120,7 +120,7 @@ const CustomerEdit = () => {
                   </label>
                   <Input
                     value={formData.username}
-                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, username: e.target.value }))}
                     placeholder="请输入会员名称"
                   />
                 </div>
@@ -130,7 +130,7 @@ const CustomerEdit = () => {
                   </label>
                   <Input
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                     placeholder="请输入手机号"
                   />
                 </div>
@@ -138,7 +138,7 @@ const CustomerEdit = () => {
                   <label className="text-sm font-medium mb-1 block">邮箱</label>
                   <Input
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
                     type="email"
                     placeholder="请输入邮箱"
                   />
@@ -147,7 +147,7 @@ const CustomerEdit = () => {
                   <label className="text-sm font-medium mb-1 block">会员等级</label>
                   <select
                     value={formData.levelId}
-                    onChange={(e) => setFormData({ ...formData, levelId: Number(e.target.value) })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, levelId: Number(e.target.value) }))}
                     className="w-full px-3 py-2 border rounded-md"
                   >
                     {levelOptions.map((option) => (
@@ -161,7 +161,7 @@ const CustomerEdit = () => {
                   <label className="text-sm font-medium mb-1 block">生日</label>
                   <input
                     value={formData.birthday}
-                    onChange={(e) => setFormData({ ...formData, birthday: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, birthday: e.target.value }))}
                     type="date"
                     className="w-full px-3 py-2 border rounded-md"
                   />
@@ -170,7 +170,7 @@ const CustomerEdit = () => {
                   <label className="text-sm font-medium mb-1 block">备注</label>
                   <textarea
                     value={formData.remark}
-                    onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
+                    onChange={(e) => setFormData(prev => ({ ...prev, remark: e.target.value }))}
                     rows={4}
                     className="w-full px-3 py-2 border rounded-md resize-none"
                     placeholder="请输入备注"

@@ -31,9 +31,10 @@ const ComplaintsList = () => {
   const fetchRequests = async () => {
     setLoading(true)
     try {
-      const res = await getServiceRequests({ page, pageSize: 10, type: 'complaint' })
-      setRequestList(res || [])
-      setTotal((res && 'total' in res ? res.total : 0) || 0)
+      const res: any = await getServiceRequests({ page, pageSize: 10, type: 'complaint' })
+      const list = Array.isArray(res) ? res : (res?.data ?? [])
+      setRequestList(list)
+      setTotal(Array.isArray(res) ? list.length : (res?.total ?? 0))
     } catch (error) {
       console.error('获取投诉列表失败:', error)
     } finally {
@@ -103,11 +104,11 @@ const ComplaintsList = () => {
 
               {total > 0 && (
                 <div className="flex justify-end items-center gap-2 mt-4">
-                  <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                  <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(prev => prev - 1)}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
                   <span className="text-sm">第 {page} 页</span>
-                  <Button variant="outline" size="sm" disabled={page * 10 >= total} onClick={() => setPage(page + 1)}>
+                  <Button variant="outline" size="sm" disabled={page * 10 >= total} onClick={() => setPage(prev => prev + 1)}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>

@@ -62,9 +62,9 @@ const DocumentsPage: React.FC = () => {
         keyword: searchKeyword || undefined
       })
 
-      if (res && res.data && res.data.list) {
-        setDocuments(res.data.list)
-        setTotal(res.data.total || 0)
+      if (res && (res as any).data && (res as any).data.list) {
+        setDocuments((res as any).data.list)
+        setTotal((res as any).data.total || 0)
       } else {
         setDocuments([])
         setTotal(0)
@@ -403,11 +403,11 @@ const DocumentsPage: React.FC = () => {
                   <SelectItem value="50">50条/页</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(prev => prev - 1)}>
                 上一页
               </Button>
               <span className="text-sm">第 {page} 页</span>
-              <Button variant="outline" size="sm" disabled={page >= Math.ceil(total / pageSize)} onClick={() => setPage(page + 1)}>
+              <Button variant="outline" size="sm" disabled={page >= Math.ceil(total / pageSize)} onClick={() => setPage(prev => prev + 1)}>
                 下一页
               </Button>
             </div>

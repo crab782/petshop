@@ -9,10 +9,17 @@ const ExaminationDetail = () => {
   const [examination, setExamination] = useState<Examination | null>(null)
 
   useEffect(() => {
-    if (id) {
-      getExaminationDetail(Number(id))
-        .then(res => setExamination(res.data))
-        .catch(() => toast.error('获取检查详情失败'))
+    if (!id) return
+    let active = true
+    getExaminationDetail(Number(id))
+      .then(res => {
+        if (active) setExamination((res as any).data)
+      })
+      .catch(() => {
+        if (active) toast.error('获取检查详情失败')
+      })
+    return () => {
+      active = false
     }
   }, [id])
 

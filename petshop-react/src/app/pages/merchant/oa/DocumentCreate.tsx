@@ -33,14 +33,14 @@ export default function DocumentCreate() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label className="mb-1 block">文档标题</Label>
-              <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="请输入文档标题" />
+              <Input value={form.title} onChange={(e) => setForm(prev => ({ ...prev, title: e.target.value }))} placeholder="请输入文档标题" />
             </div>
 
             <div>
               <Label className="mb-1 block">文档类型</Label>
               <select
                 value={form.docType}
-                onChange={(e) => setForm({ ...form, docType: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, docType: e.target.value }))}
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="notice">公告</option>
@@ -55,7 +55,7 @@ export default function DocumentCreate() {
               <Label className="mb-1 block">优先级</Label>
               <select
                 value={form.priority}
-                onChange={(e) => setForm({ ...form, priority: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, priority: e.target.value }))}
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="low">低</option>
@@ -69,7 +69,7 @@ export default function DocumentCreate() {
               <Label className="mb-1 block">文档内容</Label>
               <textarea
                 value={form.content}
-                onChange={(e) => setForm({ ...form, content: e.target.value })}
+                onChange={(e) => setForm(prev => ({ ...prev, content: e.target.value }))}
                 rows={10}
                 className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="请输入文档内容"

@@ -27,6 +27,7 @@ const MedicalRecordList: React.FC = () => {
     return new Date(dateStr).toLocaleDateString('zh-CN')
   }
 
+  const loadRecordsRef = useRef<any>(undefined)
   useEffect(() => {
     loadRecordsRef.current()
   }, [])
@@ -37,14 +38,13 @@ const MedicalRecordList: React.FC = () => {
       const res = await getMedicalRecords({
         petId: filters.petId ? Number(filters.petId) : undefined
       })
-      setRecords((res.data as MedicalRecordsResponse).list || [])
+      setRecords(((res as any).data as MedicalRecordsResponse).list || [])
     } catch {
       message.error('加载病历记录失败')
     } finally {
       setLoading(false)
     }
   }
-  const loadRecordsRef = useRef(loadRecords)
   loadRecordsRef.current = loadRecords
 
   const handleSearch = () => {

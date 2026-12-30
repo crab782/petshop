@@ -9,6 +9,7 @@ const InstallmentPlans: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [plans, setPlans] = useState<InstallmentPlan[]>([])
 
+  const loadPlansRef = useRef<any>(undefined)
   useEffect(() => {
     loadPlansRef.current()
   }, [])
@@ -17,14 +18,13 @@ const InstallmentPlans: React.FC = () => {
     setLoading(true)
     try {
       const res = await getInstallmentPlans()
-      setPlans(res.data || [])
+      setPlans((res as any).data || [])
     } catch {
       message.error('加载分期方案失败')
     } finally {
       setLoading(false)
     }
   }
-  const loadPlansRef = useRef(loadPlans)
   loadPlansRef.current = loadPlans
 
   const columns = [

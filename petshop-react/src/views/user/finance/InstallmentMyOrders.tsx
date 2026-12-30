@@ -43,22 +43,22 @@ const InstallmentMyOrders: React.FC = () => {
     cancelled: { text: '已取消', color: 'default', icon: <XCircle size={14} /> }
   }
 
+  const loadOrdersRef = useRef<any>(undefined)
   useEffect(() => {
     loadOrdersRef.current()
-  }, [activeTab, loadOrdersRef])
+  }, [activeTab])
 
   const loadOrders = async () => {
     setLoading(true)
     try {
       const res = await getInstallmentOrders({ status: activeTab === 'all' ? '' : activeTab })
-      setOrders(res.data.list || [])
+      setOrders((res as any).data.list || [])
     } catch {
       message.error('加载订单失败')
     } finally {
       setLoading(false)
     }
   }
-  const loadOrdersRef = useRef(loadOrders)
   loadOrdersRef.current = loadOrders
 
   const columns = [

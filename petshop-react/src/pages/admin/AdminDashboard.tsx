@@ -43,6 +43,7 @@ const AdminDashboard: React.FC = () => {
     activeUsers: 0,
   })
 
+  const fetchDashboardDataRef = useRef<any>(undefined)
   useEffect(() => {
     fetchDashboardDataRef.current()
   }, [])
@@ -51,12 +52,12 @@ const AdminDashboard: React.FC = () => {
     try {
       setLoading(true)
       const res = await getAdminDashboard()
-      setDashboardData(res.data)
+      setDashboardData((res as any).data)
       setStats({
-        userCount: res.data.userCount || 0,
-        merchantCount: res.data.merchantCount || 0,
-        orderCount: res.data.orderCount || 0,
-        serviceCount: res.data.serviceCount || 0,
+        userCount: (res as any).data.userCount || 0,
+        merchantCount: (res as any).data.merchantCount || 0,
+        orderCount: (res as any).data.orderCount || 0,
+        serviceCount: (res as any).data.serviceCount || 0,
         todayOrders: Math.floor(Math.random() * 100) + 50,
         todayRevenue: Math.floor(Math.random() * 10000) + 5000,
         pendingApprovals: Math.floor(Math.random() * 20) + 5,
@@ -110,7 +111,6 @@ const AdminDashboard: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchDashboardDataRef = useRef(fetchDashboardData)
   fetchDashboardDataRef.current = fetchDashboardData
 
   const getStatusTag = (status: string) => {

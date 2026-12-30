@@ -46,9 +46,10 @@ const UrgentTransferDetail: React.FC = () => {
     message: ''
   })
 
+  const fetchTransferRef = useRef<any>(undefined)
   useEffect(() => {
     fetchTransferRef.current()
-  }, [id, fetchTransferRef])
+  }, [id])
 
   const fetchTransfer = async () => {
     if (!id) return
@@ -64,7 +65,6 @@ const UrgentTransferDetail: React.FC = () => {
       setLoading(false)
     }
   }
-  const fetchTransferRef = useRef(fetchTransfer)
   fetchTransferRef.current = fetchTransfer
 
   const handleContact = () => {

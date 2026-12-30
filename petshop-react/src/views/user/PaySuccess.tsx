@@ -31,24 +31,24 @@ const PaySuccess: React.FC = () => {
     bank: '银行卡'
   }
 
+  const loadOrderRef = useRef<any>(undefined)
   useEffect(() => {
     if (orderId) {
       loadOrderRef.current()
     }
-  }, [orderId, loadOrderRef])
+  }, [orderId])
 
   const loadOrder = async () => {
     setLoading(true)
     try {
       const res = await getOrderDetail(parseInt(orderId!))
-      setOrder(res.data)
+      setOrder((res as any).data)
     } catch {
       // ignore
     } finally {
       setLoading(false)
     }
   }
-  const loadOrderRef = useRef(loadOrder)
   loadOrderRef.current = loadOrder
 
   if (loading) {
