@@ -87,9 +87,10 @@ const fetchDepartments = async () => {
   loadingDepartments.value = true
   try {
     const res = await getDepartmentList({ status: 'enabled' })
-    departments.value = res || []
+    departments.value = Array.isArray(res) ? res : []
   } catch (error) {
     console.error('获取科室列表失败:', error)
+    departments.value = []
   } finally {
     loadingDepartments.value = false
   }

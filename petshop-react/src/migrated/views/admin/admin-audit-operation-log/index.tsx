@@ -142,9 +142,16 @@ onMounted(() => {
 <TableHead className={"w-20"}>耗时 (ms)</TableHead>
 <TableHead className={"w-40"}>操作时间</TableHead>
 <TableHead className={"w-24"}>操作</TableHead></TableRow></TableHeader>
-<TableBody ><TableRow ><TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell></TableRow>
-null
-{(tableData.value)?.map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
+<TableBody >{loading.value ? (
+  <TableRow >
+    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 加载中... </TableCell>
+  </TableRow>
+) : (tableData.value ?? []).length === 0 ? (
+  <TableRow >
+    <TableCell className={"text-center py-8 text-muted-foreground"} colSpan={"10"}> 暂无数据 </TableCell>
+  </TableRow>
+) : (
+  (tableData.value ?? []).map((row) => (<TableRow key={row.id}><TableCell >{row.id}</TableCell>
 <TableCell >{row.operatorName}</TableCell>
 <TableCell >{row.operationModule}</TableCell>
 <TableCell >{row.operationType}</TableCell>
@@ -153,7 +160,8 @@ null
 <TableCell ><Badge variant={row.status === 'success' ? 'success' : 'destructive'}>{row.status === 'success' ? '成功' : '失败'}</Badge></TableCell>
 <TableCell >{row.executionTime}</TableCell>
 <TableCell >{row.createdAt}</TableCell>
-<TableCell ><Button size={"sm"} variant={"outline"} onClick={(e) => { handleDetail(row) }}>详情</Button></TableCell></TableRow>))}</TableBody></Table></div>
+<TableCell ><Button size={"sm"} variant={"outline"} onClick={(e) => { handleDetail(row) }}>详情</Button></TableCell></TableRow>)))
+)}</TableBody></Table></div>
 <div className={"flex items-center justify-between mt-4"}><div className={"text-sm text-muted-foreground"}> 共 
 {total.value}
  条记录 </div>

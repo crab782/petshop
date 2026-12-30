@@ -13,7 +13,7 @@ export function setupApiMocks() {
   })))
 
   vi.mock('@/api/axios', () => {
-    const resolved = () => Promise.resolve({ data: {}, total: 0, code: 200 })
+    const resolved = () => Promise.resolve({ code: 200, data: {}, total: 0 })
     const instance: Record<string, any> = Object.assign(vi.fn(resolved), {
       get: vi.fn(resolved),
       post: vi.fn(resolved),
@@ -24,18 +24,13 @@ export function setupApiMocks() {
       interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } },
       defaults: { headers: {} },
     })
-    return { axiosInstance: instance, default: instance }
+    return { axiosInstance: instance, api: instance, default: instance }
   })
 
   vi.mock('@/api/request', () => {
-    const resolved = () => Promise.resolve({ data: {}, total: 0, code: 200 })
+    const resolved = () => Promise.resolve({ code: 200, data: {}, total: 0 })
     return {
-      default: {
-        get: vi.fn(resolved),
-        post: vi.fn(resolved),
-        put: vi.fn(resolved),
-        delete: vi.fn(resolved),
-      },
+      default: resolved,
     }
   })
 
