@@ -44,16 +44,16 @@ const CampaignList = () => {
   const fetchCampaigns = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await getCampaigns({
+      const res: any = await getCampaigns({
         page,
         pageSize,
         keyword: searchForm.keyword || undefined,
         type: searchForm.type || undefined,
         status: searchForm.status || undefined
       })
-      const campaigns = Array.isArray(res) ? res : []
+      const campaigns: MarketingCampaign[] = Array.isArray(res) ? res : (res?.data ?? [])
       setCampaignList(campaigns)
-      setTotal(campaigns.length)
+      setTotal(Array.isArray(res) ? campaigns.length : (res?.total ?? campaigns.length))
     } catch (error) {
       console.error('获取活动列表失败:', error)
       toast.error('获取活动列表失败')

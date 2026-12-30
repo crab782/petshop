@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import { User, ShoppingBag, TrendingUp, Package, ArrowUpRight, ArrowDownRight, Calendar, Clock } from '@/migration/compat/icons'
 import {
   getCustomerStats, getMemberLevels, getMarketingStats,
-  getRepurchaseStats, getSurveyStats,
+  getRepurchaseStats, getSurveyStats, getCampaigns, getRepurchaseTrends,
   type CustomerStats, type MemberLevel, type MarketingStats,
   type RepurchaseStats, type SurveyStats
 } from '@/api/crm'
@@ -51,31 +51,13 @@ const { loading: levelLoading, execute: fetchLevels } = createAsync(getMemberLev
 const { loading: marketingLoading, execute: fetchMarketingStats } = createAsync(getMarketingStats)
 const { loading: repurchaseLoading, execute: fetchRepurchaseStats } = createAsync(getRepurchaseStats)
 
-const customerGrowthData = ref([
-  { date: '2024-01-01', newCustomers: 120, activeCustomers: 850 },
-  { date: '2024-01-08', newCustomers: 135, activeCustomers: 890 },
-  { date: '2024-01-15', newCustomers: 128, activeCustomers: 920 },
-  { date: '2024-01-22', newCustomers: 145, activeCustomers: 960 },
-  { date: '2024-01-29', newCustomers: 158, activeCustomers: 1020 },
-  { date: '2024-02-05', newCustomers: 172, activeCustomers: 1080 },
-  { date: '2024-02-12', newCustomers: 165, activeCustomers: 1150 }
-])
+const customerGrowthData = ref<{ date: string; newCustomers: number; activeCustomers: number }[]>([])
 
-const satisfactionData = ref([
-  { month: '1 月', satisfaction: 4.5 },
-  { month: '2 月', satisfaction: 4.6 },
-  { month: '3 月', satisfaction: 4.4 },
-  { month: '4 月', satisfaction: 4.7 },
-  { month: '5 月', satisfaction: 4.8 },
-  { month: '6 月', satisfaction: 4.9 }
-])
+const satisfactionData = ref<{ month: string; satisfaction: number }[]>([])
 
-const marketingCampaigns = ref([
-  { id: 1, name: '新年大促', type: 'discount', participants: 1250, revenue: 45800, roi: 3.2 },
-  { id: 2, name: '会员日', type: 'points', participants: 890, revenue: 32500, roi: 2.8 },
-  { id: 3, name: '满减活动', type: 'coupon', participants: 2100, revenue: 68900, roi: 4.1 },
-  { id: 4, name: '拼团活动', type: 'groupbuy', participants: 1580, revenue: 52300, roi: 3.5 }
-])
+const marketingCampaigns = ref<{ id: number; name: string; type: string; participants: number; revenue: number; roi: number }[]>([])
+
+const repurchaseTrendData = ref<{ date: string; rate: number }[]>([])
 
 const initGrowthChart = () => {
   if (!growthChartRef.value) return
@@ -154,8 +136,8 @@ const initLevelChart = () => {
         name: '会员等级',
         type: 'pie',
         radius: '60%',
-        data: memberLevels.value.map((level, index) => ({
-          value: Math.floor(Math.random() * 500) + 100,
+        data: memberLevels.value.map((level: any, index) => ({
+          value: Number(level.memberCount ?? level.userCount ?? 0),
           name: level.name,
           itemStyle: {
             color: ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444'][index % 4]
@@ -239,7 +221,7 @@ const initRepurchaseChart = () => {
     },
     xAxis: {
       type: 'category',
-      data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+      data: repurchaseTrendData.value.map((item) => item.date)
     },
     yAxis: {
       type: 'value',
@@ -251,7 +233,7 @@ const initRepurchaseChart = () => {
       {
         name: '复购率',
         type: 'bar',
-        data: [35, 38, 42, 40, 45, 52, 48],
+        data: repurchaseTrendData.value.map((item) => item.rate),
         itemStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: '#83bff6' },
@@ -294,6 +276,32 @@ const fetchAllData = async () => {
   const repurchaseStatsResult = await fetchRepurchaseStats()
   if (repurchaseStatsResult) {
     repurchaseStats.value = repurchaseStatsResult
+  }
+
+  try {
+    const campaignsRes: any = await getCampaigns({ page: 1, pageSize: 5 })
+    const campaigns = Array.isArray(campaignsRes) ? campaignsRes : (campaignsRes?.data ?? [])
+    marketingCampaigns.value = campaigns.map((c: any) => ({
+      id: c.id,
+      name: c.name,
+      type: c.type,
+      participants: c.participantCount || 0,
+      revenue: c.revenue || 0,
+      roi: c.roi || 0
+    }))
+  } catch (error) {
+    console.error('获取活动数据失败:', error)
+  }
+
+  try {
+    const trendsRes: any = await getRepurchaseTrends()
+    const trends = Array.isArray(trendsRes) ? trendsRes : (trendsRes?.data ?? [])
+    repurchaseTrendData.value = trends.map((t: any) => ({
+      date: t.date || t.month || '',
+      rate: Number(((t.repurchaseRate ?? t.rate ?? 0) <= 1 ? (t.repurchaseRate ?? t.rate ?? 0) * 100 : (t.repurchaseRate ?? t.rate ?? 0)).toFixed(1))
+    }))
+  } catch (error) {
+    console.error('获取复购趋势失败:', error)
   }
 
   nextTick(() => {
@@ -342,7 +350,7 @@ onUnmounted(() => {
 
     return { __jsx: () => (
 <div className={"vs-drnqpt crm-dashboard p-6"}><div className={"flex justify-between items-center mb-6"}><h2 className={"text-xl font-semibold text-gray-900"}>CRM 数据看板</h2>
-<Select onValueChange={(v) => { handleTimeRangeChange }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择时间范围"} /></SelectTrigger>
+<Select onValueChange={(v) => { timeRange.value = v; handleTimeRangeChange() }}><SelectTrigger className={"w-[150px]"}><SelectValue placeholder={"选择时间范围"} /></SelectTrigger>
 <SelectContent ><SelectItem value={"week"}>最近 7 天</SelectItem>
 <SelectItem value={"month"}>最近 30 天</SelectItem>
 <SelectItem value={"quarter"}>最近 90 天</SelectItem></SelectContent></Select></div>

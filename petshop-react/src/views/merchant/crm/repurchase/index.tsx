@@ -21,7 +21,7 @@ const RepurchaseIndex = () => {
     fetchStatsRef.current()
   }, [])
 
-  const topCategories = stats?.topRepurchaseCategories || ['宠物食品', '宠物用品', '洗护美容', '医疗保健']
+  const topCategories = stats?.topRepurchaseCategories ?? []
 
   return (
     <div className="p-6">
@@ -71,6 +71,11 @@ const RepurchaseIndex = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {topCategories.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={3} className="text-center py-8 text-gray-500">暂无数据</TableCell>
+                </TableRow>
+              )}
               {topCategories.map((cat, index) => (
                 <TableRow key={index}>
                   <TableCell className="font-medium">{index + 1}</TableCell>

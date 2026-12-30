@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ArrowLeft } from 'lucide-react'
-import { getMemberDetail, updateMember } from '@/api/crm'
+import { getMemberDetail, updateMember, getMemberLevels, MemberLevel } from '@/api/crm'
 import { toast } from 'sonner'
 
 const MemberEdit = () => {
@@ -25,13 +25,29 @@ const MemberEdit = () => {
     remark: ''
   })
 
-  const levelOptions = [
+  const [levelOptions, setLevelOptions] = useState<{ value: number; label: string }[]>([
     { value: 1, label: '普通会员' },
     { value: 2, label: '白银会员' },
     { value: 3, label: '黄金会员' },
     { value: 4, label: '铂金会员' },
     { value: 5, label: '钻石会员' }
-  ]
+  ])
+
+  useEffect(() => {
+    let active = true
+    const run = async () => {
+      try {
+        const levels: MemberLevel[] = await getMemberLevels()
+        if (active && Array.isArray(levels) && levels.length > 0) {
+          setLevelOptions(levels.map(level => ({ value: level.id, label: level.name })))
+        }
+      } catch (error) {
+        console.error('获取会员等级失败:', error)
+      }
+    }
+    void run()
+    return () => { active = false }
+  }, [])
 
   const handleSubmit = async () => {
     if (!formData.username) {

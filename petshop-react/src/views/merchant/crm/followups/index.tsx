@@ -50,15 +50,15 @@ const FollowupList = () => {
   const fetchFollowups = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await getFollowups({
+      const res: any = await getFollowups({
         page,
         pageSize,
         keyword: searchForm.keyword || undefined,
         status: searchForm.status || undefined
       })
-      const followups = Array.isArray(res) ? res : []
+      const followups: Followup[] = Array.isArray(res) ? res : (res?.data ?? [])
       setFollowupList(followups)
-      setTotal(followups.length)
+      setTotal(Array.isArray(res) ? followups.length : (res?.total ?? followups.length))
     } catch (error) {
       console.error('获取回访记录失败:', error)
       toast.error('获取回访记录失败')
