@@ -117,8 +117,10 @@ const ServiceCategoryEdit = () => {
   }
 
   useEffect(() => {
+    let active = true
     const init = async () => {
       const tree = await loadCategoryTree()
+      if (!active) return
       if (parentIdParam) {
         const parentId = parseInt(parentIdParam, 10)
         const parent = findCategoryById(tree, parentId)
@@ -128,9 +130,12 @@ const ServiceCategoryEdit = () => {
           level: parent ? (parent.level || 1) + 1 : 1,
         }))
       }
-      if (idParam) await loadCategoryDetail(idParam)
+      if (idParam && active) await loadCategoryDetail(idParam)
     }
     void init()
+    return () => {
+      active = false
+    }
   }, [idParam, parentIdParam])
 
   const validateForm = (): boolean => {

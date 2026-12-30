@@ -156,7 +156,7 @@ const AnalysisPage: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {overviewCards.map((card, index) => (
-          <Card key={index}>
+          <Card key={card.value}>
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>

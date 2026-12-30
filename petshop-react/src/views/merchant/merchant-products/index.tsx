@@ -116,7 +116,16 @@ export default function MerchantProductsPage() {
   }, [page, pageSize, debouncedName, queryParams.categoryId, queryParams.petTypeId, queryParams.tradeMode, queryParams.isNearExpiry, queryParams.prescriptionRequired, queryParams.status])
 
   useEffect(() => {
-    getCategories().then((res) => setCategoryOptions((res || []) as { id: number; name: string }[])).catch(() => {})
+    let active = true
+    getCategories()
+      .then((res) => {
+        if (!active) return
+        setCategoryOptions((res || []) as { id: number; name: string }[])
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
   }, [])
 
   useEffect(() => {

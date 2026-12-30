@@ -195,7 +195,7 @@ const Dashboard = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, index) => (
-          <Card key={index}>
+          <Card key={stat.value}>
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
                 <div className={`p-3 rounded-lg ${stat.bg}`}>
