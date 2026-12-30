@@ -60,8 +60,13 @@ export interface Treatment {
   petId: number
   petName: string
   petType: string
+  petBreed?: string
+  petAge?: string | number
+  petGender?: string
+  petWeight?: string | number
   ownerId: number
   ownerName: string
+  ownerPhone?: string
   doctorId: number
   doctorName: string
   treatmentType: 'internal' | 'surgical' | 'rehabilitation' | 'other'
@@ -84,7 +89,7 @@ export interface Examination {
   petType: string
   ownerId: number
   ownerName: string
-  examinationType: 'blood' | 'xray' | 'ultrasound' | 'biochemistry' | 'other'
+  examinationType: 'blood' | 'xray' | 'ultrasound' | 'biochemistry' | 'urine' | 'feces' | 'skin' | 'other' | ''
   examinationName: string
   result: string
   reportUrl: string
@@ -123,9 +128,19 @@ export interface Medicine {
   specification: string
   manufacturer: string
   price: number
+  costPrice?: number
   stock: number
+  minStock?: number
+  maxStock?: number
   unit: string
   prescriptionRequired: boolean
+  approvalNumber?: string
+  expiryDate?: string
+  storageCondition?: string
+  usage?: string
+  dosage?: string
+  contraindications?: string
+  sideEffects?: string
   status: 'available' | 'out_of_stock' | 'discontinued'
   createTime: string
   updateTime: string
@@ -139,6 +154,10 @@ export interface Hospitalization {
   medicalRecordId: number
   petId: number
   petName: string
+  petType: string
+  petBreed: string
+  petAge?: string | number
+  petWeight?: string | number
   ownerId: number
   ownerName: string
   ownerPhone: string
@@ -147,6 +166,8 @@ export interface Hospitalization {
   admissionDate: string
   expectedDischargeDate: string
   actualDischargeDate: string | null
+  chiefComplaint: string
+  diagnosis: string
   status: 'hospitalized' | 'discharged'
   notes: string
   createTime: string
@@ -403,6 +424,8 @@ export function updateMedicineStock(id: number, data: { stock: number }) {
 export function getPrescriptionList(params?: {
   page?: number
   pageSize?: number
+  keyword?: string
+  status?: string
 }) {
   return api.get<{
     total: number
