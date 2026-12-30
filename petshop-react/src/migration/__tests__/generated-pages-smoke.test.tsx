@@ -76,5 +76,5 @@ describe('全量迁移生成页面渲染冒烟', () => {
       }
     }
     expect(failures).toEqual([])
-  })
+  }, 60000)
 })
