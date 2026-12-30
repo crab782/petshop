@@ -1,36 +1,28 @@
 import { create } from 'zustand'
-import type {
-  Recommendation,
-  Insight,
-  OptimizationSuggestion,
-} from '../api/bi/recommendations'
-import type {
-  PredictionModel,
-  RevenueForecast,
-  OrderForecast,
-  UserGrowthForecast,
-} from '../api/bi/predictions'
+import type { Recommendation } from '../api/bi/recommendations'
+
+type Loose = Record<string, any>
 
 export interface BIState {
   recommendations: Recommendation[]
   currentRecommendation: Recommendation | null
-  insights: Insight[]
-  optimizationSuggestions: OptimizationSuggestion[]
-  predictionModels: PredictionModel[]
-  currentPredictionModel: PredictionModel | null
-  revenueForecast: RevenueForecast | null
-  orderForecast: OrderForecast | null
-  userGrowthForecast: UserGrowthForecast | null
+  insights: Loose[]
+  optimizationSuggestions: Loose[]
+  predictionModels: Loose[]
+  currentPredictionModel: Loose | null
+  revenueForecast: Loose | null
+  orderForecast: Loose | null
+  userGrowthForecast: Loose | null
   loading: boolean
   recommendationsLoading: boolean
   predictionsLoading: boolean
   filters: {
-    recommendationType?: 'revenue' | 'cost' | 'efficiency' | 'quality' | 'growth' | 'retention'
-    recommendationCategory?: 'pricing' | 'inventory' | 'marketing' | 'service' | 'product' | 'customer'
-    priority?: 'low' | 'medium' | 'high' | 'critical'
-    status?: 'new' | 'reviewing' | 'accepted' | 'rejected' | 'implemented'
-    predictionPeriod: number
-    predictionType: 'revenue' | 'order' | 'user'
+    recommendationType?: string
+    recommendationCategory?: string
+    priority?: string
+    status?: string
+    predictionPeriod?: number
+    predictionType?: 'revenue' | 'order' | 'user'
   }
   pagination: {
     page: number
@@ -39,7 +31,7 @@ export interface BIState {
   }
 }
 
-const DEFAULT_FILTERS = { predictionPeriod: 3 } as BIState['filters']
+const DEFAULT_FILTERS: BIState['filters'] = { predictionPeriod: 3, predictionType: 'revenue' }
 const DEFAULT_PAGINATION = { page: 1, pageSize: 20, total: 0 }
 
 type BICore = Omit<
@@ -55,14 +47,14 @@ export interface BIStore extends BICore {
   setRecommendations: (list: Recommendation[], total?: number) => void
   setCurrentRecommendation: (rec: Recommendation | null) => void
   addRecommendation: (rec: Recommendation) => void
-  updateRecommendationStatus: (id: number, status: Recommendation['status']) => void
-  setInsights: (list: Insight[]) => void
-  setOptimizationSuggestions: (list: OptimizationSuggestion[]) => void
-  setPredictionModels: (list: PredictionModel[]) => void
-  setCurrentPredictionModel: (model: PredictionModel | null) => void
-  setRevenueForecast: (data: RevenueForecast | null) => void
-  setOrderForecast: (data: OrderForecast | null) => void
-  setUserGrowthForecast: (data: UserGrowthForecast | null) => void
+  updateRecommendationStatus: (id: number, status: string) => void
+  setInsights: (list: Loose[]) => void
+  setOptimizationSuggestions: (list: Loose[]) => void
+  setPredictionModels: (list: Loose[]) => void
+  setCurrentPredictionModel: (model: Loose | null) => void
+  setRevenueForecast: (data: Loose | null) => void
+  setOrderForecast: (data: Loose | null) => void
+  setUserGrowthForecast: (data: Loose | null) => void
   setLoading: (value: boolean) => void
   setRecommendationsLoading: (value: boolean) => void
   setPredictionsLoading: (value: boolean) => void
@@ -109,9 +101,9 @@ function derive(state: BICore) {
     ...state,
     unreadRecommendationsCount: state.recommendations.filter((r) => r.status === 'new').length,
     highPriorityRecommendationsCount: state.recommendations.filter(
-      (r) => r.priority === 'critical' || r.priority === 'high'
+      (r) => r.priorityLevel === 'critical' || r.priorityLevel === 'high' || Number(r.priority) >= 8,
     ).length,
-    activeModelsCount: state.predictionModels.filter((m) => m.status === 'active').length,
+    activeModelsCount: state.predictionModels.filter((m) => m?.status === 'active').length,
     hasForecastData,
   }
 }
@@ -140,8 +132,7 @@ export const useBIStore = create<BIStore>()((set, get) => {
     setRecommendations: (list, total) =>
       update({
         recommendations: list,
-        pagination:
-          total !== undefined ? { ...get().pagination, total } : get().pagination,
+        pagination: total !== undefined ? { ...get().pagination, total } : get().pagination,
       }),
     setCurrentRecommendation: (rec) => update({ currentRecommendation: rec }),
     addRecommendation: (rec) => {
@@ -172,17 +163,14 @@ export const useBIStore = create<BIStore>()((set, get) => {
     setLoading: (value) => update({ loading: value }),
     setRecommendationsLoading: (value) => update({ recommendationsLoading: value }),
     setPredictionsLoading: (value) => update({ predictionsLoading: value }),
-    updateFilters: (newFilters) =>
-      update({ filters: { ...get().filters, ...newFilters } }),
-    updatePagination: (newPagination) =>
-      update({ pagination: { ...get().pagination, ...newPagination } }),
+    updateFilters: (newFilters) => update({ filters: { ...get().filters, ...newFilters } }),
+    updatePagination: (newPagination) => update({ pagination: { ...get().pagination, ...newPagination } }),
     resetFilters: () =>
       update({
         filters: { ...DEFAULT_FILTERS, predictionType: get().filters.predictionType },
         pagination: { ...DEFAULT_PAGINATION },
       }),
     clearCurrentRecommendation: () => update({ currentRecommendation: null }),
-    clearForecastData: () =>
-      update({ revenueForecast: null, orderForecast: null, userGrowthForecast: null }),
+    clearForecastData: () => update({ revenueForecast: null, orderForecast: null, userGrowthForecast: null }),
   }
 })

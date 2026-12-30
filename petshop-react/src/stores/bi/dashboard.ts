@@ -1,29 +1,25 @@
 import { create } from 'zustand'
-import type {
-  KeyMetrics,
-  TrendAnalysis,
-  RankingItem,
-  AlertInfo,
-} from '../../api/bi/dashboard'
+import type { KeyMetrics, TrendAnalysis, RankingItem, AlertInfo } from '../../api/bi/dashboard'
 import {
   getKeyMetrics,
   getRevenueTrend,
   getOrderTrend,
   getUserTrend,
-  getServiceRanking,
-  getProductRanking,
   getMerchantRanking,
+  getProductRanking,
+  getServiceRanking,
   getAlerts,
-  getAlertStatistics,
   getRealtimeData,
 } from '../../api/bi/dashboard'
+import { toList } from '../../views/admin/bi/components/utils'
 
 export interface RealtimeData {
-  currentOnlineUsers: number
-  currentOrders: number
-  currentRevenue: number
-  pendingAppointments: number
-  lastUpdated: string
+  currentOnlineUsers?: number
+  currentOrders?: number
+  currentRevenue?: number
+  pendingAppointments?: number
+  lastUpdated?: string
+  [key: string]: any
 }
 
 export interface ChartConfig {
@@ -53,9 +49,9 @@ export interface BiDashboardState {
   loadRevenueTrend: () => Promise<void>
   loadOrderTrend: () => Promise<void>
   loadUserTrend: () => Promise<void>
-  loadServiceRanking: (sortBy?: 'revenue' | 'appointments') => Promise<void>
-  loadProductRanking: (sortBy?: 'sales' | 'revenue') => Promise<void>
-  loadMerchantRanking: (sortBy?: 'revenue' | 'orders' | 'rating') => Promise<void>
+  loadServiceRanking: () => Promise<void>
+  loadProductRanking: () => Promise<void>
+  loadMerchantRanking: () => Promise<void>
   loadAlerts: () => Promise<void>
   loadRealtimeData: () => Promise<void>
   loadAllData: () => Promise<void>
@@ -65,13 +61,11 @@ export interface BiDashboardState {
   setDateRange: (range: [string, string]) => void
   updateChartConfig: (key: string, config: Partial<ChartConfig>) => void
   toggleChartVisibility: (key: string) => void
-  acknowledgeAlert: (alertId: number) => Promise<void>
   clearData: () => void
 }
 
 let refreshTimer: number | null = null
 
-/** 对应 Pinia useBiDashboardStore('biDashboard')，保留自动刷新定时器逻辑 */
 export const useBiDashboardStore = create<BiDashboardState>()((set, get) => ({
   loading: false,
   metricsLoading: false,
@@ -98,108 +92,90 @@ export const useBiDashboardStore = create<BiDashboardState>()((set, get) => ({
   autoRefreshInterval: 30000,
 
   loadKeyMetrics: async () => {
+    set({ metricsLoading: true })
     try {
-      set({ metricsLoading: true })
-      const [startDate, endDate] = get().dateRange
-      const data = await getKeyMetrics({ startDate, endDate, comparePeriod: true })
-      set({ keyMetrics: data })
+      set({ keyMetrics: await getKeyMetrics() })
     } catch (error) {
       console.error('加载关键指标失败:', error)
-      throw error
     } finally {
       set({ metricsLoading: false })
     }
   },
   loadRevenueTrend: async () => {
+    const [startDate, endDate] = get().dateRange
     try {
-      const [startDate, endDate] = get().dateRange
-      const data = await getRevenueTrend({ startDate, endDate, timeUnit: 'day' })
-      set({ revenueTrend: data.totalRevenue })
+      const data = await getRevenueTrend({ startDate, endDate })
+      set({ revenueTrend: (data?.currentPeriod !== undefined ? data : null) as TrendAnalysis | null })
     } catch (error) {
       console.error('加载营收趋势失败:', error)
-      throw error
     }
   },
   loadOrderTrend: async () => {
+    const [startDate, endDate] = get().dateRange
     try {
-      const [startDate, endDate] = get().dateRange
-      const data = await getOrderTrend({ startDate, endDate, timeUnit: 'day' })
-      set({ orderTrend: data.totalOrders })
+      const data = await getOrderTrend({ startDate, endDate })
+      set({ orderTrend: (data?.currentPeriod !== undefined ? data : null) as TrendAnalysis | null })
     } catch (error) {
       console.error('加载订单趋势失败:', error)
-      throw error
     }
   },
   loadUserTrend: async () => {
+    const [startDate, endDate] = get().dateRange
     try {
-      const [startDate, endDate] = get().dateRange
-      const data = await getUserTrend({ startDate, endDate, timeUnit: 'day' })
-      set({ userTrend: data.totalUsers })
+      const data = await getUserTrend({ startDate, endDate })
+      set({ userTrend: (data?.currentPeriod !== undefined ? data : null) as TrendAnalysis | null })
     } catch (error) {
       console.error('加载用户趋势失败:', error)
-      throw error
     }
   },
-  loadServiceRanking: async (sortBy = 'revenue') => {
+  loadServiceRanking: async () => {
     try {
-      const [startDate, endDate] = get().dateRange
-      const data = await getServiceRanking({ startDate, endDate, limit: 10, sortBy })
-      set({ serviceRanking: data })
+      set({ serviceRanking: toList(await getServiceRanking({ limit: 10 })) as RankingItem[] })
     } catch (error) {
       console.error('加载服务排行榜失败:', error)
-      throw error
     }
   },
-  loadProductRanking: async (sortBy = 'sales') => {
+  loadProductRanking: async () => {
     try {
-      const [startDate, endDate] = get().dateRange
-      const data = await getProductRanking({ startDate, endDate, limit: 10, sortBy })
-      set({ productRanking: data })
+      set({ productRanking: toList(await getProductRanking({ limit: 10 })) as RankingItem[] })
     } catch (error) {
       console.error('加载商品排行榜失败:', error)
-      throw error
     }
   },
-  loadMerchantRanking: async (sortBy = 'revenue') => {
+  loadMerchantRanking: async () => {
     try {
-      const [startDate, endDate] = get().dateRange
-      const data = await getMerchantRanking({ startDate, endDate, limit: 10, sortBy })
-      set({ merchantRanking: data })
+      set({ merchantRanking: toList(await getMerchantRanking({ limit: 10 })) as RankingItem[] })
     } catch (error) {
       console.error('加载商家排行榜失败:', error)
-      throw error
     }
   },
   loadAlerts: async () => {
     try {
-      const data = await getAlerts({ status: 'active', limit: 10 })
-      const stats = await getAlertStatistics()
+      const res = await getAlerts({ limit: 10 })
+      const list = toList(res) as AlertInfo[]
       set({
-        alerts: data,
+        alerts: list,
         alertStatistics: {
-          totalAlerts: stats.totalAlerts,
-          activeAlerts: stats.activeAlerts,
-          criticalAlerts: stats.criticalAlerts,
+          totalAlerts: list.length,
+          activeAlerts: list.filter((a) => a.status === 'active' || !a.status).length,
+          criticalAlerts: list.filter((a) => a.level === 'critical').length,
         },
       })
     } catch (error) {
       console.error('加载预警信息失败:', error)
-      throw error
     }
   },
   loadRealtimeData: async () => {
     try {
-      const data = await getRealtimeData()
-      set({ realtimeData: data })
+      set({ realtimeData: await getRealtimeData() as RealtimeData })
     } catch (error) {
       console.error('加载实时数据失败:', error)
-      throw error
     }
   },
   loadAllData: async () => {
     set({ loading: true })
+    const s = get()
     try {
-      const s = get()
       await Promise.all([
         s.loadKeyMetrics(),
         s.loadRevenueTrend(),
@@ -207,12 +183,10 @@ export const useBiDashboardStore = create<BiDashboardState>()((set, get) => ({
         s.loadUserTrend(),
         s.loadServiceRanking(),
         s.loadProductRanking(),
+        s.loadMerchantRanking(),
         s.loadAlerts(),
         s.loadRealtimeData(),
       ])
-    } catch (error) {
-      console.error('加载数据失败:', error)
-      throw error
     } finally {
       set({ loading: false })
     }
@@ -249,20 +223,8 @@ export const useBiDashboardStore = create<BiDashboardState>()((set, get) => ({
   toggleChartVisibility: (key) => {
     const current = get().chartConfigs[key]
     if (current) {
-      set({
-        chartConfigs: {
-          ...get().chartConfigs,
-          [key]: { ...current, visible: !current.visible },
-        },
-      })
+      set({ chartConfigs: { ...get().chartConfigs, [key]: { ...current, visible: !current.visible } } })
     }
-  },
-  acknowledgeAlert: async (alertId) => {
-    set({
-      alerts: get().alerts.map((a) =>
-        a.id === alertId ? { ...a, status: 'acknowledged' as AlertInfo['status'] } : a
-      ),
-    })
   },
   clearData: () => {
     set({
@@ -281,5 +243,4 @@ export const useBiDashboardStore = create<BiDashboardState>()((set, get) => ({
   },
 }))
 
-// 与 Vue store 初始化行为一致：创建时启动自动刷新
 useBiDashboardStore.getState().startAutoRefresh()
