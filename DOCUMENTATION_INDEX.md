@@ -139,12 +139,109 @@
 
 以下结论来自仓库提交和实际代码、配置的交叉检查：
 
-1. [petshop-go/docs/README.md](./petshop-go/docs/README.md) 仍将部分目录、路由和功能描述为通用结构或完整状态，需降级为“Go 后端入口草稿”，真实进度以 [迁移最终验收报告](./shop-go/迁移最终验收报告.md) 和 [Go 审计进度](./petshop-go/audit/审计进度.md) 为准。
+1. [petshop-go/docs/README.md](./petshop-go/docs/README.md) 已更新为迁移状态入口，不再维护固定 API 清单。
 2. [petshop-go/检查文档.md](./petshop-go/检查文档.md) 的结论是内部检查草稿，不是上线验收；其中“已验证”的构建和启动结论需在变更后重新运行。
-3. [petshop-vue/README.md](./petshop-vue/README.md) 中固定的测试数量和覆盖率已是快照，不应作为实时指标。
+3. [petshop-vue/README.md](./petshop-vue/README.md) 已移除固定测试数量和覆盖率快照，实际指标应在测试后重新获取。
 4. 根目录和 `docs/` 中大量 `*_REPORT.md`、`*SUMMARY.md`、任务完成文档和验收文档是历史交付物，不再代表当前完成度。
-5. [PROXY_CONFIG_REPORT.md](./PROXY_CONFIG_REPORT.md) 曾记录后端从 8080 改为 8081；当前代理和容器配置应以 Compose、Vite 和环境变量为准。
+5. [PROXY_CONFIG_REPORT.md](./PROXY_CONFIG_REPORT.md) 已标记为历史快照；实际代理目标应以 Compose、Vite 和环境变量为准。
 6. [MIGRATION_REPORT.md](./MIGRATION_REPORT.md)、[FINAL_ACCEPTANCE_REPORT.md](./FINAL_ACCEPTANCE_REPORT.md) 与当前 React/Go 迁移状态不能直接等同，必要时应标记为历史归档。
+
+## 建议清理候选（不直接删除）
+
+以下文档主要保留历史过程，不应再作为当前开发、上线或验收入口。删除前需逐个确认是否被脚本、引用或外部流程使用。
+
+### A. 建议直接删除的纯历史文档
+
+根目录一次性报告：
+
+- [ADMIN_API_AUDIT_REPORT.md](./ADMIN_API_AUDIT_REPORT.md)
+- [compile_verification_report.md](./compile_verification_report.md)
+- [ERROR_FIX_REPORT.md](./ERROR_FIX_REPORT.md)
+- [FINAL_ACCEPTANCE_REPORT.md](./FINAL_ACCEPTANCE_REPORT.md)
+- [INVENTORY_CONTROL_IMPLEMENTATION_SUMMARY.md](./INVENTORY_CONTROL_IMPLEMENTATION_SUMMARY.md)
+- [MIGRATION_REPORT.md](./MIGRATION_REPORT.md)
+- [PERFORMANCE_SECURITY_TASK_SUMMARY.md](./PERFORMANCE_SECURITY_TASK_SUMMARY.md)
+- [PROMOTION_IMPLEMENTATION_REPORT.md](./PROMOTION_IMPLEMENTATION_REPORT.md)
+- [PROXY_CONFIG_REPORT.md](./PROXY_CONFIG_REPORT.md)
+- [SHOP_SERVICE_IMPLEMENTATION_REPORT.md](./SHOP_SERVICE_IMPLEMENTATION_REPORT.md)
+- [TASK_8_PRODUCT_REVIEW_SUMMARY.md](./TASK_8_PRODUCT_REVIEW_SUMMARY.md)
+- [TASK_COMPLETION_SUMMARY.md](./TASK_COMPLETION_SUMMARY.md)
+- [platform-admin-api-integration-report.md](./platform-admin-api-integration-report.md)
+- [platform-admin-test-data-check-report.md](./platform-admin-test-data-check-report.md)
+
+测试、前端和安全报告：
+
+- [petshop-vue/ERP_TEST_REPORT.md](./petshop-vue/ERP_TEST_REPORT.md)
+- [petshop-vue/RISK_MODULE_COMPLETION.md](./petshop-vue/RISK_MODULE_COMPLETION.md)
+- [petshop-vue/TEST_REPORT.md](./petshop-vue/TEST_REPORT.md)
+- [petshop-vue/TEST_EXECUTION_SUMMARY.md](./petshop-vue/TEST_EXECUTION_SUMMARY.md)
+- [petshop-vue/docs/PMS_TESTING_SUMMARY.md](./petshop-vue/docs/PMS_TESTING_SUMMARY.md)
+- [petshop-vue/docs/testing-coverage-report.md](./petshop-vue/docs/testing-coverage-report.md)
+- [petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md](./petshop-react/docs/REACT_MIGRATION_COMPLETION_REPORT.md)
+- [petshop-uniapp/IMPLEMENTATION_SUMMARY.md](./petshop-uniapp/IMPLEMENTATION_SUMMARY.md)
+- [petshop-uniapp/docs/TEST_SUMMARY_REPORT.md](./petshop-uniapp/docs/TEST_SUMMARY_REPORT.md)
+- [petshop-uniapp/tests/E2E_TEST_EXECUTION_REPORT.md](./petshop-uniapp/tests/E2E_TEST_EXECUTION_REPORT.md)
+- [security-tools/IMPLEMENTATION_REPORT.md](./security-tools/IMPLEMENTATION_REPORT.md)
+- [tests/AUTO_FIX_SUMMARY.md](./tests/AUTO_FIX_SUMMARY.md)
+- [tests/PHASE5_REGRESSION_TEST_REPORT.md](./tests/PHASE5_REGRESSION_TEST_REPORT.md)
+- [tests/fixtures/TASK12_COMPLETION_REPORT.md](./tests/fixtures/TASK12_COMPLETION_REPORT.md)
+- [tests/performance/PERFORMANCE_TEST_REPORT.md](./tests/performance/PERFORMANCE_TEST_REPORT.md)
+- [tests/performance/TASK_14.2_COMPLETION_REPORT.md](./tests/performance/TASK_14.2_COMPLETION_REPORT.md)
+- [tests/report/IMPLEMENTATION_SUMMARY.md](./tests/report/IMPLEMENTATION_SUMMARY.md)
+
+专项历史报告：
+
+- [docs/backend-test-report.md](./docs/backend-test-report.md)
+- [docs/bi/BI_PERFORMANCE_TEST_REPORT.md](./docs/bi/BI_PERFORMANCE_TEST_REPORT.md)
+- [docs/cicd-configuration-report.md](./docs/cicd-configuration-report.md)
+- [docs/ERP_API_TEST_REPORT.md](./docs/ERP_API_TEST_REPORT.md)
+- [docs/erp-permission-configuration-report.md](./docs/erp-permission-configuration-report.md)
+- [docs/exception-management-test-report.md](./docs/exception-management-test-report.md)
+- [docs/his-frontend-test-report.md](./docs/his-frontend-test-report.md)
+- [docs/IMPLEMENTATION_SUMMARY.md](./docs/IMPLEMENTATION_SUMMARY.md)
+- [docs/integration/test_report.md](./docs/integration/test_report.md)
+- [docs/MerchantApiControllerTest-Report.md](./docs/MerchantApiControllerTest-Report.md)
+- [docs/OA_SECURITY_REPORT.md](./docs/OA_SECURITY_REPORT.md)
+- [docs/OA_TEST_REPORT.md](./docs/OA_TEST_REPORT.md)
+- [docs/oa-performance-security-report.md](./docs/oa-performance-security-report.md)
+- [docs/oa-system-integration-test-report.md](./docs/oa-system-integration-test-report.md)
+- [docs/open-api-acceptance-report.md](./docs/open-api-acceptance-report.md)
+- [docs/open-api-implementation-report.md](./docs/open-api-implementation-report.md)
+- [docs/PERFORMANCE_BENCHMARK_REPORT.md](./docs/PERFORMANCE_BENCHMARK_REPORT.md)
+- [docs/PHASE_14_15_COMPLETION_REPORT.md](./docs/PHASE_14_15_COMPLETION_REPORT.md)
+- [docs/PMS_EXECUTION_REPORT.md](./docs/PMS_EXECUTION_REPORT.md)
+- [docs/PMS_SERVICE_COMPLETION_SUMMARY.md](./docs/PMS_SERVICE_COMPLETION_SUMMARY.md)
+- [docs/redis-cache-performance-report.md](./docs/redis-cache-performance-report.md)
+- [docs/risk-system-test-report.md](./docs/risk-system-test-report.md)
+- [docs/SECURITY_AUDIT_REPORT.md](./docs/SECURITY_AUDIT_REPORT.md)
+- [docs/task1-service-pricing-summary.md](./docs/task1-service-pricing-summary.md)
+- [docs/test-report/user-api-test-report.md](./docs/test-report/user-api-test-report.md)
+- [docs/PMS 测试报告.md](<./docs/PMS 测试报告.md>)
+- [docs/PMS 测试和优化任务执行总结.md](<./docs/PMS 测试和优化任务执行总结.md>)
+- [docs/PMS 测试和优化完整报告.md](<./docs/PMS 测试和优化完整报告.md>)
+- [docs/风险系统测试优化报告.md](./docs/风险系统测试优化报告.md)
+- [docs/测试报告 - 商品分类系统增强.md](<./docs/测试报告 - 商品分类系统增强.md>)
+- [docs/领养宠物风险修复记录.md](./docs/领养宠物风险修复记录.md)
+- [docs/领养宠物质量收尾记录.md](./docs/领养宠物质量收尾记录.md)
+
+历史迁移重复目录：
+
+- [shop-go/](./shop-go/) 整体建议删除或归档；主要结论应以 [petshop-go/audit/](./petshop-go/audit/) 为准。
+
+### B. 建议归档而不是直接删除
+
+- 根目录旧页面访问指南、需求分析和模块功能检查报告。
+- [docs/迁移分析/接口清单/](./docs/迁移分析/接口清单/)：Java 接口基线快照。
+- [docs/迁移分析/调用链/](./docs/迁移分析/调用链/)：模块调用链快照。
+- [docs/迁移测试/](./docs/迁移测试/)：迁移测试计划与修复台账。
+- [petshop-go/audit/](./petshop-go/audit/)：当前 Go 迁移审计证据，不属于可删除清单。
+- [petshop-go/检查文档.md](./petshop-go/检查文档.md) 和 [petshop-go/迁移遗漏检查与解决文档.md](./petshop-go/迁移遗漏检查与解决文档.md)：迁移进行中的审计，不是纯报告。
+
+删除前可由用户在仓库根目录执行自检并输出候选引用：
+
+```powershell
+git grep -l "文档文件名" -- "*.md" "*.ps1" "*.yml" "*.yaml" "*.json"
+```
 
 ## 维护规则
 

@@ -7,6 +7,7 @@
 
 ## 文档导航
 
+- Monorepo 项目地图：[docs/PROJECT_MAP.md](./docs/PROJECT_MAP.md)
 - 项目结构、文档位置与文档状态：[DOCUMENTATION_INDEX.md](./DOCUMENTATION_INDEX.md)
 - 完整迁移文档：[docs/README.md](./docs/README.md)
 - Go 后端迁移入口：[petshop-go/docs/README.md](./petshop-go/docs/README.md)
@@ -25,7 +26,7 @@
 ### 环境要求
 
 - JDK 17
-- Node.js 26
+- Node.js 22.12+（与前端 Vite/Vue 工具链要求一致）
 - Docker 与 Docker Compose
 - Python 3.11+（运行接口测试时需要）
 
