@@ -30,6 +30,10 @@ while ($true) {
     } else {
         Write-Host "[WARN] origin fetch 失败"
     }
+    
+    Write-Host ""
+    Start-Sleep -Seconds $IntervalSeconds
+    Write-Host "==== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') 开始同步 ===="
 
     Write-Host " ---- origin2 ---- "
     git fetch origin2
@@ -45,6 +49,10 @@ while ($true) {
         Write-Host "[WARN] origin2 fetch 失败"
     }
     
+    Write-Host ""
+    Start-Sleep -Seconds $IntervalSeconds
+    Write-Host "==== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') 开始同步 ===="
+    
     Write-Host " ---- origin3 ---- "
     git fetch origin3
     if ($LASTEXITCODE -eq 0) {
@@ -59,6 +67,10 @@ while ($true) {
         Write-Host "[WARN] origin3 fetch 失败"
     }
     
+    Write-Host ""
+    Start-Sleep -Seconds $IntervalSeconds
+    Write-Host "==== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') 开始同步 ===="
+    
     Write-Host " ---- origin4 ---- "
     git fetch origin4
     if ($LASTEXITCODE -eq 0) {
@@ -72,6 +84,10 @@ while ($true) {
     } else {
         Write-Host "[WARN] origin4 fetch 失败"
     }
+    
+    Write-Host ""
+    Start-Sleep -Seconds $IntervalSeconds
+    Write-Host "==== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') 开始同步 ===="
     
     Write-Host " ---- origin5 ---- "
     git fetch origin5
