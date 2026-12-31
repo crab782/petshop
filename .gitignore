@@ -45,29 +45,6 @@ uploads/
 
 .freebuff/
 
-coverage-reports/
-/reports/
-tests/reports/
-tests-api/reports/
-node_modules/
-test-reports/
-__pycache__/
-tests/__pycache__/
-tests/unit/__pycache__/
-tests/report/__pycache__/
+/__pycache__/
 .trae/
-libs/
-petshop-rust/tests/performance/__pycache__/
-petshop-vue/.trae/
-tests/logs/
-tests/report/templates/
-tests/coverage-reports/
-tests/assertions/__pycache__/
-tests/fixtures/__pycache__/
-tests/integration/__pycache__/
-tests/testdata/__pycache__/
-tests/tests/
-tests/test-reports/
 cloc-2.12.exe
-petshop-vue/node_modules/
-petshop-react/node_modules/
